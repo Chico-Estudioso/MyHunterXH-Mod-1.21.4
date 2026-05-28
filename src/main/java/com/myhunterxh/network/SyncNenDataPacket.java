@@ -32,7 +32,9 @@ public record SyncNenDataPacket(
         int collapseLockout,
         int renActiveTicks,
         int renCooldownTicks,
-        boolean enActive
+        boolean enActive,
+        int gyoActiveTicks,
+        int gyoCooldownTicks
 ) implements CustomPacketPayload {
 
     public static final Type<SyncNenDataPacket> TYPE =
@@ -59,7 +61,9 @@ public record SyncNenDataPacket(
                 cap.getCollapseLockout(),
                 cap.getRenActiveTicks(),
                 cap.getRenCooldownTicks(),
-                cap.isEnActive());
+                cap.isEnActive(),
+                cap.getGyoActiveTicks(),
+                cap.getGyoCooldownTicks());
     }
 
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
@@ -80,6 +84,8 @@ public record SyncNenDataPacket(
         cap.setRenActiveTicks(renActiveTicks);
         cap.setRenCooldownTicks(renCooldownTicks);
         cap.setEnActive(enActive);
+        cap.setGyoActiveTicks(gyoActiveTicks);
+        cap.setGyoCooldownTicks(gyoCooldownTicks);
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, SyncNenDataPacket p) {
@@ -100,6 +106,8 @@ public record SyncNenDataPacket(
         buf.writeVarInt(p.renActiveTicks);
         buf.writeVarInt(p.renCooldownTicks);
         buf.writeBoolean(p.enActive);
+        buf.writeVarInt(p.gyoActiveTicks);
+        buf.writeVarInt(p.gyoCooldownTicks);
     }
 
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
@@ -120,7 +128,9 @@ public record SyncNenDataPacket(
                 buf.readVarInt(),
                 buf.readVarInt(),
                 buf.readVarInt(),
-                buf.readBoolean());
+                buf.readBoolean(),
+                buf.readVarInt(),
+                buf.readVarInt());
     }
 
     /** Manejador en cliente (solo se ejecuta en el lado cliente). */
