@@ -24,6 +24,11 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue regenTenCost;
     public final ModConfigSpec.DoubleValue regenAuraActiveCost;
 
+    // --- Ren (buff temporal) ---
+    public final ModConfigSpec.DoubleValue renBoostMultiplier;
+    public final ModConfigSpec.IntValue renDurationTicks;
+    public final ModConfigSpec.IntValue renCooldownTicks;
+
     // --- Combate ---
     public final ModConfigSpec.DoubleValue combatDamageNoNen;
     public final ModConfigSpec.DoubleValue combatDamageTen;
@@ -75,6 +80,15 @@ public final class NenConfig {
                 .defineInRange("ten_cost", 0.1, 0.0, 100.0);
         regenAuraActiveCost = b.comment("Coste pasivo de mantener el aura activa (aura/segundo)")
                 .defineInRange("aura_active_cost", 0.08, 0.0, 100.0);
+        b.pop();
+
+        b.push("ren");
+        renBoostMultiplier = b.comment("Multiplicador del pool de aura maximo mientras Ren esta activo")
+                .defineInRange("boost_multiplier", 1.5, 1.0, 10.0);
+        renDurationTicks = b.comment("Duracion del Ren en ticks (30s = 600)")
+                .defineInRange("duration_ticks", 600, 1, 72000);
+        renCooldownTicks = b.comment("Cooldown del Ren en ticks (60s = 1200)")
+                .defineInRange("cooldown_ticks", 1200, 0, 72000);
         b.pop();
 
         b.push("combat");

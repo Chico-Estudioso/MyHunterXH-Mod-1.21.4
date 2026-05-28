@@ -11,7 +11,7 @@ public final class NenKeyMappings {
 
     public static final KeyMapping TOGGLE_AURA = make("toggle_aura", GLFW.GLFW_KEY_V);
     public static final KeyMapping TEN = make("ten", GLFW.GLFW_KEY_X);
-    public static final KeyMapping REN = make("ren", GLFW.GLFW_KEY_C);
+    public static final KeyMapping REN = make("ren", GLFW.GLFW_KEY_R);
     public static final KeyMapping ZETSU = make("zetsu", GLFW.GLFW_KEY_Z);
 
     private NenKeyMappings() {}
