@@ -29,6 +29,15 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue renDurationTicks;
     public final ModConfigSpec.IntValue renCooldownTicks;
 
+    // --- Ko (golpe concentrado) ---
+    public final ModConfigSpec.DoubleValue koDamageMultiplier;
+    public final ModConfigSpec.DoubleValue koAuraCostFraction;
+    public final ModConfigSpec.IntValue koCooldownTicks;
+
+    // --- Ken (defensa total) ---
+    public final ModConfigSpec.DoubleValue kenDamageReduction;
+    public final ModConfigSpec.DoubleValue kenCostPerSecond;
+
     // --- Combate ---
     public final ModConfigSpec.DoubleValue combatDamageNoNen;
     public final ModConfigSpec.DoubleValue combatDamageTen;
@@ -89,6 +98,22 @@ public final class NenConfig {
                 .defineInRange("duration_ticks", 600, 1, 72000);
         renCooldownTicks = b.comment("Cooldown del Ren en ticks (60s = 1200)")
                 .defineInRange("cooldown_ticks", 1200, 0, 72000);
+        b.pop();
+
+        b.push("ko");
+        koDamageMultiplier = b.comment("Multiplicador de dano del golpe de Ko")
+                .defineInRange("damage_multiplier", 3.0, 1.0, 100.0);
+        koAuraCostFraction = b.comment("Fraccion del aura actual consumida al activar Ko (0-1)")
+                .defineInRange("aura_cost_fraction", 0.4, 0.0, 1.0);
+        koCooldownTicks = b.comment("Cooldown del Ko en ticks (20s = 400)")
+                .defineInRange("cooldown_ticks", 400, 0, 72000);
+        b.pop();
+
+        b.push("ken");
+        kenDamageReduction = b.comment("Reduccion de dano recibido con Ken activo (0-1)")
+                .defineInRange("damage_reduction", 0.4, 0.0, 1.0);
+        kenCostPerSecond = b.comment("Coste de mantener Ken (aura/segundo)")
+                .defineInRange("cost_per_second", 0.3, 0.0, 100.0);
         b.pop();
 
         b.push("combat");

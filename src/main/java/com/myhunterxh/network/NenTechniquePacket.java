@@ -6,6 +6,8 @@ import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.skills.AuraActivation;
 import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.system.NenCombat;
+import com.myhunterxh.nen.technique.KenHandler;
+import com.myhunterxh.nen.technique.KoHandler;
 import com.myhunterxh.nen.technique.RenHandler;
 import com.myhunterxh.nen.technique.TenHandler;
 import com.myhunterxh.nen.technique.ZetsuHandler;
@@ -28,6 +30,8 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
         TEN,
         REN,
         ZETSU,
+        KO,
+        KEN,
         OFF
     }
 
@@ -52,6 +56,8 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
                 case TEN -> TenHandler.toggle(player, cap);
                 case REN -> RenHandler.activate(player, cap);
                 case ZETSU -> ZetsuHandler.toggle(player, cap);
+                case KO -> KoHandler.activate(player, cap);
+                case KEN -> KenHandler.toggle(player, cap);
                 case OFF -> {
                     cap.setActiveTechnique(com.myhunterxh.nen.NenTechnique.NONE);
                     yield true;
@@ -84,6 +90,9 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
         }
         if (action == Action.REN && cap.getRenCooldownTicks() > 0) {
             int secs = (cap.getRenCooldownTicks() + 19) / 20;
+            player.displayClientMessage(Component.literal("En recarga... (" + secs + "s)"), true);
+        } else if (action == Action.KO && cap.getKoCooldownTicks() > 0) {
+            int secs = (cap.getKoCooldownTicks() + 19) / 20;
             player.displayClientMessage(Component.literal("En recarga... (" + secs + "s)"), true);
         }
     }

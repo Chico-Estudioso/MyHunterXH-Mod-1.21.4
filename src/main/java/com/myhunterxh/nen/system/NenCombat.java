@@ -37,7 +37,7 @@ public final class NenCombat {
         NenTechnique tech = cap.getActiveTechnique();
         return switch (tech) {
             case TEN -> cfg.combatDamageTen.get().floatValue();
-            case REN -> cfg.combatDamageRen.get().floatValue();
+            case REN, KEN -> cfg.combatDamageRen.get().floatValue(); // maxima cobertura defensiva
             case ZETSU -> cfg.combatDamageNoNen.get().floatValue(); // sin aura = vulnerable
             case NONE -> cfg.combatDamageAuraOnly.get().floatValue();
         };
