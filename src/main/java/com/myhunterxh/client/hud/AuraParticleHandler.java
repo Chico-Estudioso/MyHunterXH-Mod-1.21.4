@@ -25,9 +25,13 @@ public final class AuraParticleHandler {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
 
-        INenCapability viewer = mc.player.getData(ModCapabilities.NEN);
-        if (viewer == null || !viewer.isNenUnlocked() || viewer.getHunterLevel() < GYO_LEVEL) {
-            return; // sin Gyo no se percibe nada
+        // El jugador siempre ve su propia aura; para percibir la de otros hace falta Gyo (nivel 15+).
+        boolean isSelf = entity == mc.player;
+        if (!isSelf) {
+            INenCapability viewer = mc.player.getData(ModCapabilities.NEN);
+            if (viewer == null || !viewer.isNenUnlocked() || viewer.getHunterLevel() < GYO_LEVEL) {
+                return;
+            }
         }
 
         INenCapability cap = entity.getData(ModCapabilities.NEN);

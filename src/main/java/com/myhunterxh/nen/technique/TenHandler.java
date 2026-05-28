@@ -9,12 +9,20 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Ten: capa de aura defensiva estable. Coste pasivo bajo, compatible con el
- * movimiento normal y otorga resistencia base a ataques de Nen.
+ * Ten: capa de aura defensiva estable y tecnica pasiva por defecto. Funciona como
+ * interruptor del aura: activarla enciende el aura (coste minimo por segundo) y
+ * desactivarla la apaga. Otorga resistencia base a ataques de Nen.
  */
 public final class TenHandler {
 
     private TenHandler() {}
+
+    /** Alterna Ten/aura. Devuelve true si el estado cambio. */
+    public static boolean toggle(LivingEntity entity, INenCapability cap) {
+        return cap.getActiveTechnique() == NenTechnique.TEN
+                ? deactivate(entity, cap)
+                : activate(entity, cap);
+    }
 
     public static boolean activate(LivingEntity entity, INenCapability cap) {
         if (!SkillTree.TEN.isUnlocked(cap)) return false;
@@ -29,9 +37,14 @@ public final class TenHandler {
         return true;
     }
 
-    public static boolean deactivate(INenCapability cap) {
-        if (cap.getActiveTechnique() != NenTechnique.TEN) return false;
+    /** Apaga Ten y el aura base. */
+    public static boolean deactivate(LivingEntity entity, INenCapability cap) {
+        if (cap.getActiveTechnique() != NenTechnique.TEN && !cap.isNenActivated()) return false;
         cap.setActiveTechnique(NenTechnique.NONE);
+        cap.setNenActivated(false);
+
+        entity.level().playSound(null, entity.blockPosition(),
+                ModSounds.TEN_ACTIVATE.get(), SoundSource.PLAYERS, 0.4F, 0.8F);
         return true;
     }
 
