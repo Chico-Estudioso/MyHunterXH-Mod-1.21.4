@@ -29,7 +29,9 @@ public record SyncNenDataPacket(
         int hunterSpecialization,
         boolean examCompleted,
         int examPhase,
-        int collapseLockout
+        int collapseLockout,
+        int renActiveTicks,
+        int renCooldownTicks
 ) implements CustomPacketPayload {
 
     public static final Type<SyncNenDataPacket> TYPE =
@@ -53,7 +55,9 @@ public record SyncNenDataPacket(
                 cap.getHunterSpecialization(),
                 cap.isExamCompleted(),
                 cap.getExamPhase(),
-                cap.getCollapseLockout());
+                cap.getCollapseLockout(),
+                cap.getRenActiveTicks(),
+                cap.getRenCooldownTicks());
     }
 
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
@@ -71,6 +75,8 @@ public record SyncNenDataPacket(
         cap.setExamCompleted(examCompleted);
         cap.setExamPhase(examPhase);
         cap.setCollapseLockout(collapseLockout);
+        cap.setRenActiveTicks(renActiveTicks);
+        cap.setRenCooldownTicks(renCooldownTicks);
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, SyncNenDataPacket p) {
@@ -88,6 +94,8 @@ public record SyncNenDataPacket(
         buf.writeBoolean(p.examCompleted);
         buf.writeVarInt(p.examPhase);
         buf.writeVarInt(p.collapseLockout);
+        buf.writeVarInt(p.renActiveTicks);
+        buf.writeVarInt(p.renCooldownTicks);
     }
 
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
@@ -104,6 +112,8 @@ public record SyncNenDataPacket(
                 buf.readVarInt(),
                 buf.readVarInt(),
                 buf.readBoolean(),
+                buf.readVarInt(),
+                buf.readVarInt(),
                 buf.readVarInt(),
                 buf.readVarInt());
     }

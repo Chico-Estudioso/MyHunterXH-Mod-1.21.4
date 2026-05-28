@@ -1,6 +1,8 @@
 package com.myhunterxh.client.hud;
 
 import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.client.DeltaTracker;
@@ -65,6 +67,29 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
             if (on) {
                 graphics.fill(x + BAR_WIDTH + 2, y + 1, x + BAR_WIDTH + 6, y + 5, typeColor);
             }
+        }
+
+        // Barra de Ren: duracion (color del tipo) mientras activo; cooldown (gris) en espera.
+        int ry = y + BAR_HEIGHT + 3;
+        int renH = 4;
+        if (cap.getRenActiveTicks() > 0) {
+            int max = Math.max(1, NenConfig.COMMON.renDurationTicks.get());
+            float r = Math.min(1.0F, cap.getRenActiveTicks() / (float) max);
+            graphics.fill(x, ry, x + BAR_WIDTH, ry + renH, 0x99202020);
+            graphics.fill(x, ry, x + (int) (BAR_WIDTH * r), ry + renH, typeColor);
+            graphics.drawString(mc.font, Component.literal("REN"), x + BAR_WIDTH + 6, ry - 2, type.getColor());
+        } else if (cap.getRenCooldownTicks() > 0) {
+            int max = Math.max(1, NenConfig.COMMON.renCooldownTicks.get());
+            float r = Math.min(1.0F, cap.getRenCooldownTicks() / (float) max);
+            int secs = (cap.getRenCooldownTicks() + 19) / 20;
+            graphics.fill(x, ry, x + BAR_WIDTH, ry + renH, 0x99202020);
+            graphics.fill(x, ry, x + (int) (BAR_WIDTH * r), ry + renH, 0xFF888888);
+            graphics.drawString(mc.font, Component.literal("REN " + secs + "s"), x + BAR_WIDTH + 6, ry - 2, 0xFFAAAAAA);
+        }
+
+        // "ZETSU" parpadeante mientras la tecnica esta activa.
+        if (cap.getActiveTechnique() == NenTechnique.ZETSU && (mc.player.tickCount / 8) % 2 == 0) {
+            graphics.drawString(mc.font, Component.literal("ZETSU"), x, ry + renH + 3, 0xFFFFFFFF);
         }
     }
 }
