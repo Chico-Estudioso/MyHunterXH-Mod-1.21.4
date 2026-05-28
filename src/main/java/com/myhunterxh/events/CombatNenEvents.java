@@ -1,0 +1,97 @@
+package com.myhunterxh.events;
+
+import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.items.NenImbuedItem;
+import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.system.NenCombat;
+import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.nen.technique.TenHandler;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+
+/**
+ * Eventos de combate con Nen: aplica los multiplicadores ofensivos del aura, la
+ * resistencia de Ten y el reparto de XP de Cazador al matar. Logica de servidor.
+ */
+@EventBusSubscriber(modid = MyHunterXH.MOD_ID)
+public final class CombatNenEvents {
+
+    private CombatNenEvents() {}
+
+    @SubscribeEvent
+    public static void onIncomingDamage(final LivingIncomingDamageEvent event) {
+        LivingEntity target = event.getEntity();
+        if (target.level().isClientSide()) return;
+
+        float amount = event.getAmount();
+
+        // Atacante con un item impregnado de Nen: aplica el multiplicador segun la
+        // cobertura del objetivo y consume la impregnacion (un solo golpe).
+        if (event.getSource().getEntity() instanceof LivingEntity attacker) {
+            ItemStack weapon = attacker.getMainHandItem();
+            long gameTime = attacker.level().getGameTime();
+            if (NenImbuedItem.isImbued(weapon, gameTime)) {
+                amount = NenCombat.modifyOutgoingDamage(target, amount, true);
+                NenImbuedItem.clearImbue(weapon);
+            }
+        }
+
+        // Resistencia de Ten del objetivo frente a dano de Nen.
+        INenCapability targetCap = NenCapabilityProvider.getOrNull(target);
+        if (targetCap != null) {
+            float resist = TenHandler.damageResistance(targetCap);
+            if (resist > 0.0F) {
+                amount *= (1.0F - resist);
+            }
+        }
+
+        if (amount != event.getAmount()) {
+            event.setAmount(Math.max(0.0F, amount));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDeath(final LivingDeathEvent event) {
+        if (event.getEntity().level().isClientSide()) return;
+        if (!(event.getSource().getEntity() instanceof ServerPlayer killer)) return;
+
+        INenCapability cap = NenCapabilityProvider.get(killer);
+        if (!cap.isNenUnlocked()) return;
+
+        boolean ren = cap.getActiveTechnique() == com.myhunterxh.nen.NenTechnique.REN;
+        boolean nenActive = cap.isNenActivated();
+        int xp = NenProgression.xpForKill(nenActive, ren);
+
+        cap.addHunterXP(xp);
+        NenProgression.recalculate(cap);
+        NenCapabilityProvider.sync(killer);
+    }
+
+    /** Shift + clic derecho con un arma: impregna el item con el aura del jugador. */
+    @SubscribeEvent
+    public static void onImbue(final PlayerInteractEvent.RightClickItem event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide()) return;
+        if (!player.isShiftKeyDown()) return;
+        if (event.getHand() != InteractionHand.MAIN_HAND) return;
+
+        ItemStack stack = event.getItemStack();
+        if (stack.isEmpty() || !stack.isDamageableItem()) return; // solo armas/herramientas
+
+        if (!(player instanceof ServerPlayer serverPlayer)) return;
+        INenCapability cap = NenCapabilityProvider.get(serverPlayer);
+        if (NenImbuedItem.imbue(stack, cap, player.level().getGameTime())) {
+            NenCapabilityProvider.sync(serverPlayer);
+            event.setCanceled(true);
+        }
+    }
+}

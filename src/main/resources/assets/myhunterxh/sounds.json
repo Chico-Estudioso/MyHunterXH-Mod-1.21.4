@@ -1,0 +1,58 @@
+{
+    "nen.ren.activate": {
+        "category": "player",
+        "subtitle": "subtitles.myhunterxh.nen.ren.activate",
+        "sounds": [
+            "myhunterxh:nen/ren_activate"
+        ]
+    },
+    "nen.ten.activate": {
+        "category": "player",
+        "subtitle": "subtitles.myhunterxh.nen.ten.activate",
+        "sounds": [
+            "myhunterxh:nen/ten_activate"
+        ]
+    },
+    "nen.zetsu.activate": {
+        "category": "player",
+        "subtitle": "subtitles.myhunterxh.nen.zetsu.activate",
+        "sounds": [
+            "myhunterxh:nen/zetsu_activate"
+        ]
+    },
+    "nen.aura.activate": {
+        "category": "player",
+        "subtitle": "subtitles.myhunterxh.nen.aura.activate",
+        "sounds": [
+            "myhunterxh:nen/aura_activate"
+        ]
+    },
+    "nen.collapse": {
+        "category": "player",
+        "subtitle": "subtitles.myhunterxh.nen.collapse",
+        "sounds": [
+            "myhunterxh:nen/collapse"
+        ]
+    },
+    "nen.exam.correct": {
+        "category": "master",
+        "subtitle": "subtitles.myhunterxh.nen.exam.correct",
+        "sounds": [
+            "myhunterxh:nen/exam_correct"
+        ]
+    },
+    "nen.exam.wrong": {
+        "category": "master",
+        "subtitle": "subtitles.myhunterxh.nen.exam.wrong",
+        "sounds": [
+            "myhunterxh:nen/exam_wrong"
+        ]
+    },
+    "nen.reveal.type": {
+        "category": "master",
+        "subtitle": "subtitles.myhunterxh.nen.reveal.type",
+        "sounds": [
+            "myhunterxh:nen/reveal_type"
+        ]
+    }
+}

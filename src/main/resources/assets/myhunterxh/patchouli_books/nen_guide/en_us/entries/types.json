@@ -1,0 +1,20 @@
+{
+    "name": "The six Nen types",
+    "icon": "myhunterxh:nen_book",
+    "category": "myhunterxh:basics",
+    "sortnum": 1,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "Every user is born with an affinity. The $(6)Nen hexagon$() orders the six types: adjacent ones are compatible, opposite ones are hard to combine."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(6)Enhancer$(): boosts strength and resistance.$(br)$(9)Transmuter$(): alters aura properties.$(br)$(c)Emitter$(): projects aura at range."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(2)Conjurer$(): creates aura items and contracts.$(br)$(5)Manipulator$(): controls entities.$(br)$(d)Specialist$(): unique, unpredictable abilities."
+        }
+    ]
+}

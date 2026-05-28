@@ -1,0 +1,20 @@
+{
+    "name": "El Examen de Cazador",
+    "icon": "myhunterxh:hunter_card",
+    "category": "myhunterxh:basics",
+    "sortnum": 3,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "Habla con el $(l)Examinador$() en las Ruinas de la Asociación de Cazadores para iniciar el examen. Consta de varias fases."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(o)Test de conocimiento$(): responde correctamente a las preguntas.$(br)$(o)Arena de resistencia$(): sobrevive a las oleadas.$(br)$(o)Ingenio$(): fabrica el objeto solicitado."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Al superarlo, $(l)Isaac Netero$() te entregará la $(6)Tarjeta de Cazador$() y despertará tu Nen. Usa entonces la Copa con Hoja para revelar tu tipo."
+        }
+    ]
+}

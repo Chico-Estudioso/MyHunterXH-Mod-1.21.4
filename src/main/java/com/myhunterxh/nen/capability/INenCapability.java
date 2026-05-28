@@ -1,0 +1,75 @@
+package com.myhunterxh.nen.capability;
+
+import com.myhunterxh.nen.HunterRank;
+import com.myhunterxh.nen.NenTechnique;
+import com.myhunterxh.nen.NenType;
+
+import java.util.Map;
+
+/**
+ * Contrato de los datos de Nen de una entidad. Es deliberadamente agnostico del
+ * tipo de entidad: vale igual para Player que para cualquier LivingEntity (NPC).
+ * El cliente solo deberia leer estos datos (renderizado/HUD); la mutacion ocurre
+ * en el servidor.
+ */
+public interface INenCapability {
+
+    NenType getNenType();
+    void setNenType(NenType type);
+
+    boolean isNenUnlocked();
+    void setNenUnlocked(boolean unlocked);
+
+    boolean isNenActivated();
+    void setNenActivated(boolean activated);
+
+    NenTechnique getActiveTechnique();
+    void setActiveTechnique(NenTechnique technique);
+
+    float getCurrentAura();
+    void setCurrentAura(float aura);
+
+    float getMaxAura();
+    void setMaxAura(float maxAura);
+
+    int getHunterXP();
+    void setHunterXP(int xp);
+    void addHunterXP(int amount);
+
+    HunterRank getHunterRank();
+    void setHunterRank(HunterRank rank);
+
+    int getHunterLevel();
+    void setHunterLevel(int level);
+
+    int getHunterSpecialization();
+    void setHunterSpecialization(int specialization);
+
+    boolean isExamCompleted();
+    void setExamCompleted(boolean completed);
+
+    int getExamPhase();
+    void setExamPhase(int phase);
+
+    /** Ticks restantes de bloqueo de Nen (Colapso de Aura). 0 = puede usar Nen. */
+    int getCollapseLockout();
+    void setCollapseLockout(int ticks);
+
+    Map<String, Integer> getAbilityUsage();
+    int getAbilityUsage(String abilityId);
+    void incrementAbilityUsage(String abilityId);
+
+    // --- Utilidades de aura ---
+
+    /** Anade aura saturando entre 0 y maxAura. Devuelve el aura resultante. */
+    float addAura(float amount);
+
+    /**
+     * Intenta consumir {@code amount}. Si {@code allowNegative} es false y no hay
+     * suficiente aura, no consume nada y devuelve false.
+     */
+    boolean consumeAura(float amount, boolean allowNegative);
+
+    /** Copia profunda de todos los campos desde otra capability (respawn/clon). */
+    void copyFrom(INenCapability other);
+}

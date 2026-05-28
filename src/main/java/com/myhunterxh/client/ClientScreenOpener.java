@@ -1,0 +1,34 @@
+package com.myhunterxh.client;
+
+import com.myhunterxh.client.screen.ExamQuizScreen;
+import com.myhunterxh.client.screen.NenRevealScreen;
+import com.myhunterxh.exam.QuestionBank;
+import com.myhunterxh.nen.NenType;
+import net.minecraft.client.Minecraft;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Punto de entrada de cliente para abrir las pantallas del mod. Aislado en el paquete
+ * cliente para que el codigo comun no cargue clases de cliente en el servidor dedicado.
+ */
+public final class ClientScreenOpener {
+
+    private ClientScreenOpener() {}
+
+    public static void openReveal(NenType type) {
+        Minecraft.getInstance().setScreen(new NenRevealScreen(type));
+    }
+
+    /** Abre el test resolviendo los indices del banco a sus preguntas. */
+    public static void openQuiz(List<Integer> questionIds) {
+        List<QuestionBank.Question> questions = new ArrayList<>(questionIds.size());
+        for (int id : questionIds) {
+            if (id >= 0 && id < QuestionBank.size()) {
+                questions.add(QuestionBank.get(id));
+            }
+        }
+        Minecraft.getInstance().setScreen(new ExamQuizScreen(questionIds, questions));
+    }
+}

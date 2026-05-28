@@ -1,0 +1,77 @@
+package com.myhunterxh.nen.system;
+
+import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.nen.HunterRank;
+import com.myhunterxh.nen.capability.INenCapability;
+
+/**
+ * Progresion del Cazador: nivel (1-100), rango por XP, maxAura y multiplicador de
+ * regeneracion por tramo de nivel, y memoria muscular por habilidad.
+ */
+public final class NenProgression {
+
+    private NenProgression() {}
+
+    /**
+     * Deriva el nivel de Cazador (1-100) a partir del XP. Curva cuadratica suave:
+     * el nivel n requiere ~ n^2 * 4 XP, de modo que el nivel 100 cae cerca de 40000 XP
+     * (umbral de Elite ★5).
+     */
+    public static int levelFromXp(int xp) {
+        if (xp <= 0) return 1;
+        int level = (int) Math.floor(Math.sqrt(xp / 4.0)) + 1;
+        return Math.max(1, Math.min(100, level));
+    }
+
+    /** maxAura segun el tramo de nivel (sin contar bonus de especializacion). */
+    public static float maxAuraForLevel(int level) {
+        if (level <= 10) return 100.0F;
+        if (level <= 25) return 150.0F;
+        if (level <= 50) return 200.0F;
+        if (level <= 75) return 275.0F;
+        return 375.0F;
+    }
+
+    /** Multiplicador de regeneracion base segun el tramo de nivel. */
+    public static float regenMultiplierForLevel(int level) {
+        if (level <= 10) return 1.0F;
+        if (level <= 25) return 1.2F;
+        if (level <= 50) return 1.5F;
+        if (level <= 75) return 1.8F;
+        return 2.2F;
+    }
+
+    /**
+     * Multiplicador de coste por memoria muscular segun los usos acumulados:
+     * 1-50 -> 1.0, 51-200 -> 0.85, 201-500 -> 0.70, 500+ -> 0.60.
+     */
+    public static float muscleMemoryMultiplier(int uses) {
+        if (uses <= 50) return 1.0F;
+        if (uses <= 200) return 0.85F;
+        if (uses <= 500) return 0.70F;
+        return 0.60F;
+    }
+
+    /**
+     * Recalcula nivel, rango y maxAura de la capability tras un cambio de XP.
+     * Aplica el bonus permanente +50 de la especializacion Grandioso (6).
+     */
+    public static void recalculate(INenCapability cap) {
+        int level = levelFromXp(cap.getHunterXP());
+        cap.setHunterLevel(level);
+        cap.setHunterRank(HunterRank.fromXp(cap.getHunterXP(), cap.isNenUnlocked()));
+
+        float maxAura = maxAuraForLevel(level);
+        if (cap.getHunterSpecialization() == 6) {
+            maxAura += 50.0F;
+        }
+        cap.setMaxAura(maxAura);
+    }
+
+    /** XP que otorga matar un mob segun el estado de Nen del cazador. */
+    public static int xpForKill(boolean nenActive, boolean renActive) {
+        if (renActive) return NenConfig.COMMON.xpKillRen.get();
+        if (nenActive) return NenConfig.COMMON.xpKillNen.get();
+        return NenConfig.COMMON.xpKillNoNen.get();
+    }
+}

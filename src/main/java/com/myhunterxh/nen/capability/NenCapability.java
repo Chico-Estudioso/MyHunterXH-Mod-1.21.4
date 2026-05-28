@@ -1,0 +1,167 @@
+package com.myhunterxh.nen.capability;
+
+import com.myhunterxh.nen.HunterRank;
+import com.myhunterxh.nen.NenTechnique;
+import com.myhunterxh.nen.NenType;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
+import net.neoforged.neoforge.common.util.INBTSerializable;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Implementacion de los datos de Nen. Sirve como Data Attachment serializable de
+ * NeoForge, compartida por jugadores y NPCs.
+ */
+public class NenCapability implements INenCapability, INBTSerializable<CompoundTag> {
+
+    private NenType nenType = NenType.ENHANCER;
+    private boolean nenUnlocked = false;
+    private boolean nenActivated = false;
+    private NenTechnique activeTechnique = NenTechnique.NONE;
+    private float currentAura = 0.0F;
+    private float maxAura = 100.0F;
+    private int hunterXP = 0;
+    private HunterRank hunterRank = HunterRank.NONE;
+    private int hunterLevel = 1;
+    private int hunterSpecialization = 0;
+    private boolean examCompleted = false;
+    private int examPhase = 0;
+    private int collapseLockout = 0;
+    private final Map<String, Integer> abilityUsage = new HashMap<>();
+
+    @Override public NenType getNenType() { return nenType; }
+    @Override public void setNenType(NenType type) { this.nenType = type == null ? NenType.ENHANCER : type; }
+
+    @Override public boolean isNenUnlocked() { return nenUnlocked; }
+    @Override public void setNenUnlocked(boolean unlocked) { this.nenUnlocked = unlocked; }
+
+    @Override public boolean isNenActivated() { return nenActivated; }
+    @Override public void setNenActivated(boolean activated) { this.nenActivated = activated; }
+
+    @Override public NenTechnique getActiveTechnique() { return activeTechnique; }
+    @Override public void setActiveTechnique(NenTechnique technique) {
+        this.activeTechnique = technique == null ? NenTechnique.NONE : technique;
+    }
+
+    @Override public float getCurrentAura() { return currentAura; }
+    @Override public void setCurrentAura(float aura) { this.currentAura = Mth.clamp(aura, 0.0F, maxAura); }
+
+    @Override public float getMaxAura() { return maxAura; }
+    @Override public void setMaxAura(float maxAura) {
+        this.maxAura = Math.max(0.0F, maxAura);
+        if (currentAura > this.maxAura) currentAura = this.maxAura;
+    }
+
+    @Override public int getHunterXP() { return hunterXP; }
+    @Override public void setHunterXP(int xp) { this.hunterXP = Math.max(0, xp); }
+    @Override public void addHunterXP(int amount) { setHunterXP(this.hunterXP + amount); }
+
+    @Override public HunterRank getHunterRank() { return hunterRank; }
+    @Override public void setHunterRank(HunterRank rank) { this.hunterRank = rank == null ? HunterRank.NONE : rank; }
+
+    @Override public int getHunterLevel() { return hunterLevel; }
+    @Override public void setHunterLevel(int level) { this.hunterLevel = Mth.clamp(level, 1, 100); }
+
+    @Override public int getHunterSpecialization() { return hunterSpecialization; }
+    @Override public void setHunterSpecialization(int specialization) {
+        this.hunterSpecialization = Mth.clamp(specialization, 0, 6);
+    }
+
+    @Override public boolean isExamCompleted() { return examCompleted; }
+    @Override public void setExamCompleted(boolean completed) { this.examCompleted = completed; }
+
+    @Override public int getExamPhase() { return examPhase; }
+    @Override public void setExamPhase(int phase) { this.examPhase = Mth.clamp(phase, 0, 3); }
+
+    @Override public int getCollapseLockout() { return collapseLockout; }
+    @Override public void setCollapseLockout(int ticks) { this.collapseLockout = Math.max(0, ticks); }
+
+    @Override public Map<String, Integer> getAbilityUsage() { return abilityUsage; }
+    @Override public int getAbilityUsage(String abilityId) { return abilityUsage.getOrDefault(abilityId, 0); }
+    @Override public void incrementAbilityUsage(String abilityId) {
+        abilityUsage.merge(abilityId, 1, Integer::sum);
+    }
+
+    @Override
+    public float addAura(float amount) {
+        setCurrentAura(this.currentAura + amount);
+        return this.currentAura;
+    }
+
+    @Override
+    public boolean consumeAura(float amount, boolean allowNegative) {
+        if (amount <= 0) return true;
+        if (!allowNegative && currentAura < amount) return false;
+        setCurrentAura(this.currentAura - amount);
+        return true;
+    }
+
+    @Override
+    public void copyFrom(INenCapability other) {
+        this.nenType = other.getNenType();
+        this.nenUnlocked = other.isNenUnlocked();
+        this.nenActivated = other.isNenActivated();
+        this.activeTechnique = other.getActiveTechnique();
+        this.currentAura = other.getCurrentAura();
+        this.maxAura = other.getMaxAura();
+        this.hunterXP = other.getHunterXP();
+        this.hunterRank = other.getHunterRank();
+        this.hunterLevel = other.getHunterLevel();
+        this.hunterSpecialization = other.getHunterSpecialization();
+        this.examCompleted = other.isExamCompleted();
+        this.examPhase = other.getExamPhase();
+        this.collapseLockout = other.getCollapseLockout();
+        this.abilityUsage.clear();
+        this.abilityUsage.putAll(other.getAbilityUsage());
+    }
+
+    @Override
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("nenType", nenType.getSerialName());
+        tag.putBoolean("nenUnlocked", nenUnlocked);
+        tag.putBoolean("nenActivated", nenActivated);
+        tag.putString("activeTechnique", activeTechnique.getSerialName());
+        tag.putFloat("currentAura", currentAura);
+        tag.putFloat("maxAura", maxAura);
+        tag.putInt("hunterXP", hunterXP);
+        tag.putString("hunterRank", hunterRank.getSerialName());
+        tag.putInt("hunterLevel", hunterLevel);
+        tag.putInt("hunterSpecialization", hunterSpecialization);
+        tag.putBoolean("examCompleted", examCompleted);
+        tag.putInt("examPhase", examPhase);
+        tag.putInt("collapseLockout", collapseLockout);
+
+        CompoundTag usage = new CompoundTag();
+        abilityUsage.forEach(usage::putInt);
+        tag.put("abilityUsage", usage);
+        return tag;
+    }
+
+    @Override
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
+        nenType = NenType.byName(tag.getString("nenType"));
+        nenUnlocked = tag.getBoolean("nenUnlocked");
+        nenActivated = tag.getBoolean("nenActivated");
+        activeTechnique = NenTechnique.byName(tag.getString("activeTechnique"));
+        maxAura = tag.getFloat("maxAura");
+        if (maxAura <= 0) maxAura = 100.0F;
+        currentAura = Mth.clamp(tag.getFloat("currentAura"), 0.0F, maxAura);
+        hunterXP = tag.getInt("hunterXP");
+        hunterRank = HunterRank.byName(tag.getString("hunterRank"));
+        hunterLevel = Mth.clamp(tag.getInt("hunterLevel"), 1, 100);
+        hunterSpecialization = Mth.clamp(tag.getInt("hunterSpecialization"), 0, 6);
+        examCompleted = tag.getBoolean("examCompleted");
+        examPhase = Mth.clamp(tag.getInt("examPhase"), 0, 3);
+        collapseLockout = Math.max(0, tag.getInt("collapseLockout"));
+
+        abilityUsage.clear();
+        CompoundTag usage = tag.getCompound("abilityUsage");
+        for (String key : usage.getAllKeys()) {
+            abilityUsage.put(key, usage.getInt(key));
+        }
+    }
+}
