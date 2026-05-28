@@ -2,6 +2,9 @@ package com.myhunterxh.client;
 
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.hud.AuraParticleHandler;
+import com.myhunterxh.common.registry.ModCapabilities;
+import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.technique.EnHandler;
 import com.myhunterxh.network.NenTechniquePacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
@@ -45,6 +48,9 @@ public final class NenClientGameEvents {
         while (NenKeyMappings.KEN.consumeClick()) {
             PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.KEN));
         }
+        while (NenKeyMappings.EN.consumeClick()) {
+            PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.EN));
+        }
 
         // Particulas de aura (Gyo) de entidades cercanas.
         if (mc.isPaused()) return;
@@ -52,6 +58,17 @@ public final class NenClientGameEvents {
         for (LivingEntity entity : mc.level.getEntitiesOfClass(LivingEntity.class,
                 mc.player.getBoundingBox().inflate(radius))) {
             AuraParticleHandler.emitFor(entity);
+        }
+
+        // En: resaltado de percepcion de las entidades con aura dentro del radio (solo este cliente).
+        INenCapability localCap = mc.player.getData(ModCapabilities.NEN);
+        if (localCap != null && localCap.isEnActive()) {
+            double enRadius = EnHandler.perceptionRadius(localCap.getHunterLevel());
+            for (LivingEntity entity : mc.level.getEntitiesOfClass(LivingEntity.class,
+                    mc.player.getBoundingBox().inflate(enRadius))) {
+                if (entity == mc.player) continue;
+                AuraParticleHandler.emitEnHighlight(entity);
+            }
         }
     }
 }

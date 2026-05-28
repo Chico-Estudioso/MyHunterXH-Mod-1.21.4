@@ -31,7 +31,8 @@ public record SyncNenDataPacket(
         int examPhase,
         int collapseLockout,
         int renActiveTicks,
-        int renCooldownTicks
+        int renCooldownTicks,
+        boolean enActive
 ) implements CustomPacketPayload {
 
     public static final Type<SyncNenDataPacket> TYPE =
@@ -57,7 +58,8 @@ public record SyncNenDataPacket(
                 cap.getExamPhase(),
                 cap.getCollapseLockout(),
                 cap.getRenActiveTicks(),
-                cap.getRenCooldownTicks());
+                cap.getRenCooldownTicks(),
+                cap.isEnActive());
     }
 
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
@@ -77,6 +79,7 @@ public record SyncNenDataPacket(
         cap.setCollapseLockout(collapseLockout);
         cap.setRenActiveTicks(renActiveTicks);
         cap.setRenCooldownTicks(renCooldownTicks);
+        cap.setEnActive(enActive);
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, SyncNenDataPacket p) {
@@ -96,6 +99,7 @@ public record SyncNenDataPacket(
         buf.writeVarInt(p.collapseLockout);
         buf.writeVarInt(p.renActiveTicks);
         buf.writeVarInt(p.renCooldownTicks);
+        buf.writeBoolean(p.enActive);
     }
 
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
@@ -115,7 +119,8 @@ public record SyncNenDataPacket(
                 buf.readVarInt(),
                 buf.readVarInt(),
                 buf.readVarInt(),
-                buf.readVarInt());
+                buf.readVarInt(),
+                buf.readBoolean());
     }
 
     /** Manejador en cliente (solo se ejecuta en el lado cliente). */

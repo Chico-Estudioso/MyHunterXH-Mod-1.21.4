@@ -38,6 +38,11 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue kenDamageReduction;
     public final ModConfigSpec.DoubleValue kenCostPerSecond;
 
+    // --- En (percepcion de aura) ---
+    public final ModConfigSpec.DoubleValue enCostPerSecond;
+    public final ModConfigSpec.IntValue enRadiusBase;
+    public final ModConfigSpec.IntValue enRadiusMax;
+
     // --- Combate ---
     public final ModConfigSpec.DoubleValue combatDamageNoNen;
     public final ModConfigSpec.DoubleValue combatDamageTen;
@@ -114,6 +119,15 @@ public final class NenConfig {
                 .defineInRange("damage_reduction", 0.4, 0.0, 1.0);
         kenCostPerSecond = b.comment("Coste de mantener Ken (aura/segundo)")
                 .defineInRange("cost_per_second", 0.3, 0.0, 100.0);
+        b.pop();
+
+        b.push("en");
+        enCostPerSecond = b.comment("Coste de mantener En (aura/segundo, mayor que Ten)")
+                .defineInRange("cost_per_second", 0.25, 0.0, 100.0);
+        enRadiusBase = b.comment("Radio base de percepcion de En en bloques")
+                .defineInRange("radius_base", 16, 1, 256);
+        enRadiusMax = b.comment("Radio maximo de En al nivel 100 en bloques")
+                .defineInRange("radius_max", 32, 1, 256);
         b.pop();
 
         b.push("combat");

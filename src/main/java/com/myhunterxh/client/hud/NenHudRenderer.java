@@ -91,5 +91,10 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
         if (cap.getActiveTechnique() == NenTechnique.ZETSU && (mc.player.tickCount / 8) % 2 == 0) {
             graphics.drawString(mc.font, Component.literal("ZETSU"), x, ry + renH + 3, 0xFFFFFFFF);
         }
+
+        // Indicador de En activo (percepcion de aura).
+        if (cap.isEnActive()) {
+            graphics.drawString(mc.font, Component.literal("EN"), x + BAR_WIDTH + 6, y + 10, type.getColor());
+        }
     }
 }
