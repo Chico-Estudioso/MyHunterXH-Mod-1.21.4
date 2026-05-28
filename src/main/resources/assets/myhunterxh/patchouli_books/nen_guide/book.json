@@ -1,0 +1,7 @@
+{
+    "name": "Guía del Nen",
+    "landing_text": "Bienvenido, aspirante a Cazador. Este libro recoge todo lo que necesitas saber sobre el $(l)Nen$(): los seis tipos de aura, las técnicas fundamentales y el Examen de Cazador.",
+    "use_resource_pack": true,
+    "show_progress": false,
+    "version": 1
+}

@@ -1,0 +1,20 @@
+{
+    "name": "Core techniques",
+    "icon": "myhunterxh:nen_book",
+    "category": "myhunterxh:basics",
+    "sortnum": 2,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "$(l)Ten$(): keep your aura covering the body. Grants base resistance to Nen attacks at a minimal cost."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(l)Ren$(): concentrate and charge aura intensely. Requires standing $(o)completely still$(); any movement interrupts it."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(l)Zetsu$(): suppress all of your aura. You become invisible to other Nen users, but lose all resistance."
+        }
+    ]
+}

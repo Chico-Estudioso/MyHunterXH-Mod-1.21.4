@@ -1,0 +1,20 @@
+{
+    "name": "What is Nen?",
+    "icon": "myhunterxh:nen_book",
+    "category": "myhunterxh:basics",
+    "sortnum": 0,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "$(l)Nen$() is the ability to control aura, the life energy that flows from every living being. Those who master Nen can reinforce their body, project their will and unleash unique abilities."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Your aura is shown as $(6)Aura$() on the HUD. It regenerates over time while Nen is active and is spent when using techniques. If it hits zero in combat, you suffer an $(c)Aura Collapse$()."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "To awaken your Nen you must pass the $(l)Hunter Exam$(). Only then will your aura type be revealed through the Silver Cup and Leaf."
+        }
+    ]
+}

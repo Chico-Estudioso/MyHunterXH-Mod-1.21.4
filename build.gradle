@@ -76,8 +76,8 @@ dependencies {
     // GeckoLib 4 - animaciones de entidades (importado desde ya para entidades futuras)
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
 
-    // Patchouli - genera el NenBook in-game (la integracion concreta llega en una fase posterior)
-    // compileOnly "vazkii.patchouli:Patchouli:${patchouli_version}"
+    // Patchouli - genera el NenBook in-game (libro de Nen con paginas, lore e ilustraciones)
+    implementation "vazkii.patchouli:Patchouli:${patchouli_version}"
 }
 
 tasks.named('processResources', ProcessResources).configure {
