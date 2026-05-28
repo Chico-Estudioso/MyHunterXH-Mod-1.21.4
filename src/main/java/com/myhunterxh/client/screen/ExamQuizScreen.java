@@ -1,28 +1,34 @@
 package com.myhunterxh.client.screen;
 
 import com.myhunterxh.exam.QuestionBank;
+import com.myhunterxh.network.SubmitExamAnswersPacket;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Pantalla del test de conocimiento (Fase 1). Presenta las preguntas con opciones
- * A/B/C/D y un temporizador por pregunta. Recoge las respuestas del jugador; la
- * validacion final es responsabilidad del servidor (se enviara via paquete).
+ * A/B/C/D y un temporizador por pregunta. Recoge las respuestas y, al terminar, las
+ * envia al servidor; la validacion (aprobado/suspenso) es siempre del servidor.
  */
 public class ExamQuizScreen extends Screen {
 
+    private final List<Integer> questionIds;
     private final List<QuestionBank.Question> questions;
     private final int[] answers;
     private int current;
     private int secondsLeft;
     private int tickAccumulator;
+    private boolean submitted;
 
-    public ExamQuizScreen(List<QuestionBank.Question> questions) {
+    public ExamQuizScreen(List<Integer> questionIds, List<QuestionBank.Question> questions) {
         super(Component.translatable("screen.myhunterxh.exam_quiz"));
+        this.questionIds = questionIds;
         this.questions = questions;
         this.answers = new int[questions.size()];
         java.util.Arrays.fill(this.answers, -1);
@@ -51,7 +57,9 @@ public class ExamQuizScreen extends Screen {
     }
 
     private void answer(int choice) {
-        answers[current] = choice;
+        if (current < answers.length) {
+            answers[current] = choice;
+        }
         current++;
         secondsLeft = 60;
         if (current >= questions.size()) {
@@ -62,17 +70,12 @@ public class ExamQuizScreen extends Screen {
     }
 
     private void finish() {
-        // El recuento local es informativo; la validacion autoritativa la hace el
-        // servidor al recibir las respuestas (paquete de envio, fase posterior).
+        if (submitted) return;
+        submitted = true;
+        List<Integer> payload = new ArrayList<>(answers.length);
+        for (int a : answers) payload.add(a);
+        PacketDistributor.sendToServer(new SubmitExamAnswersPacket(payload));
         onClose();
-    }
-
-    public int correctCount() {
-        int correct = 0;
-        for (int i = 0; i < questions.size(); i++) {
-            if (answers[i] == questions.get(i).answer()) correct++;
-        }
-        return correct;
     }
 
     @Override
@@ -100,6 +103,16 @@ public class ExamQuizScreen extends Screen {
         graphics.drawCenteredString(this.font,
                 Component.literal("Tiempo: " + secondsLeft + "s"), cx, this.height / 2 - 30,
                 secondsLeft <= 10 ? 0xFFFF4040 : 0xFFAAAAAA);
+    }
+
+    @Override
+    public void onClose() {
+        // Si se cierra a la fuerza sin terminar, envia lo que haya (faltantes = -1).
+        if (!submitted && !questions.isEmpty()) {
+            finish();
+            return;
+        }
+        super.onClose();
     }
 
     @Override

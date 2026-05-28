@@ -24,5 +24,15 @@ public final class NenPacketHandler {
                 NenTechniquePacket.TYPE,
                 NenTechniquePacket.CODEC,
                 NenTechniquePacket::handleServer);
+
+        registrar.playToClient(
+                OpenExamQuizPacket.TYPE,
+                OpenExamQuizPacket.CODEC,
+                OpenExamQuizPacket::handleClient);
+
+        registrar.playToServer(
+                SubmitExamAnswersPacket.TYPE,
+                SubmitExamAnswersPacket.CODEC,
+                SubmitExamAnswersPacket::handleServer);
     }
 }

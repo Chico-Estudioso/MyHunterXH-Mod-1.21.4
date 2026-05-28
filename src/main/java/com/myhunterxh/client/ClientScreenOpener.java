@@ -6,6 +6,7 @@ import com.myhunterxh.exam.QuestionBank;
 import com.myhunterxh.nen.NenType;
 import net.minecraft.client.Minecraft;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -20,7 +21,14 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new NenRevealScreen(type));
     }
 
-    public static void openQuiz(List<QuestionBank.Question> questions) {
-        Minecraft.getInstance().setScreen(new ExamQuizScreen(questions));
+    /** Abre el test resolviendo los indices del banco a sus preguntas. */
+    public static void openQuiz(List<Integer> questionIds) {
+        List<QuestionBank.Question> questions = new ArrayList<>(questionIds.size());
+        for (int id : questionIds) {
+            if (id >= 0 && id < QuestionBank.size()) {
+                questions.add(QuestionBank.get(id));
+            }
+        }
+        Minecraft.getInstance().setScreen(new ExamQuizScreen(questionIds, questions));
     }
 }
