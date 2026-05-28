@@ -7,13 +7,16 @@ import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenCombat;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.nen.technique.TenHandler;
+import com.myhunterxh.nen.technique.ZetsuHandler;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -56,6 +59,19 @@ public final class CombatNenEvents {
 
         if (amount != event.getAmount()) {
             event.setAmount(Math.max(0.0F, amount));
+        }
+    }
+
+    /** Zetsu: los mobs hostiles no pueden fijar como objetivo a un jugador con el aura suprimida. */
+    @SubscribeEvent
+    public static void onChangeTarget(final LivingChangeTargetEvent event) {
+        if (event.getEntity().level().isClientSide()) return;
+        if (!(event.getEntity() instanceof Enemy)) return;
+        if (!(event.getNewAboutToBeSetTarget() instanceof Player player)) return;
+
+        INenCapability cap = NenCapabilityProvider.getOrNull(player);
+        if (cap != null && ZetsuHandler.isSuppressed(cap)) {
+            event.setCanceled(true);
         }
     }
 

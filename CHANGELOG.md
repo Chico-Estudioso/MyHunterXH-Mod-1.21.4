@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.3.0] — Fase 3: primeras técnicas jugables
+
+- **Ten** (toggle): la tecla enciende/apaga el aura; coste mínimo por segundo
+  mientras está activa; el jugador ve sus propias partículas según su tipo.
+- **Ren** (tecla R): amplía el pool de aura x1.5 durante 30s y entra en cooldown
+  de 60s (valores en `NenConfig`); partículas más intensas. Capability con
+  `renActiveTicks`/`renCooldownTicks`.
+- **Zetsu** (tecla Z): suprime el aura (no regenera) y vuelve al jugador
+  indetectable para mobs hostiles (cancela su targeting y limpia el aggro cercano).
+
 ## [0.2.1] — Libro guía del Nen con GUI propia
 
 Sustituye el punto 3 de la Fase 2 (Patchouli) por una solución viable: Patchouli
