@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.2.1] — Libro guía del Nen con GUI propia
+
+Sustituye el punto 3 de la Fase 2 (Patchouli) por una solución viable: Patchouli
+**no tiene release para NeoForge 1.21.4** (la línea 1.21 solo cubre 1.21–1.21.1),
+así que el NenBook usa una **GUI propia** en su lugar.
+
+- `client/screen/NenGuideScreen.java`: libro paginado (portada según el tipo de
+  Nen del jugador + páginas: qué es el Nen, los seis tipos, técnicas, examen).
+- `items/NenBook.java`: `use()` abre la guía en cliente vía `ClientScreenOpener`.
+- `client/ClientScreenOpener.java`: `openGuide(NenType)`.
+- Eliminada la dependencia de Patchouli y sus recursos `patchouli_books/` (muertos);
+  limpiado `build.gradle` y `gradle.properties`.
+
 ## [0.2.0] — Fase 2: NPCs, examen, Patchouli y assets
 
 Segunda fase, siguiendo el orden estricto del mega-prompt.

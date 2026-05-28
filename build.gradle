@@ -76,10 +76,8 @@ dependencies {
     // GeckoLib 4 - animaciones de entidades (importado desde ya para entidades futuras)
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
 
-    // Patchouli - genera el NenBook in-game. TODO: aun no existe release para
-    // 1.21.4; reactivar cuando este disponible (los recursos del libro ya estan
-    // en assets/myhunterxh/patchouli_books/nen_guide).
-    // implementation "vazkii.patchouli:Patchouli:${patchouli_version}"
+    // El NenBook usa una GUI propia (NenGuideScreen): Patchouli no tiene release
+    // para NeoForge 1.21.4 (la linea 1.21 solo cubre 1.21-1.21.1).
 }
 
 tasks.named('processResources', ProcessResources).configure {
