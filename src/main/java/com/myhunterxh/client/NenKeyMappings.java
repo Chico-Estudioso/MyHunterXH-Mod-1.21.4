@@ -14,7 +14,7 @@ public final class NenKeyMappings {
     public static final KeyMapping REN = make("ren", GLFW.GLFW_KEY_R);
     public static final KeyMapping ZETSU = make("zetsu", GLFW.GLFW_KEY_Z);
     public static final KeyMapping KO = make("ko", GLFW.GLFW_KEY_G);
-    public static final KeyMapping KEN = make("ken", GLFW.GLFW_KEY_F);
+    public static final KeyMapping KEN = make("ken", GLFW.GLFW_KEY_K);
 
     private NenKeyMappings() {}
 
