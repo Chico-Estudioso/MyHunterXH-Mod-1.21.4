@@ -13,7 +13,9 @@ public enum NenTechnique {
     /** Ren: concentra y carga el aura intensamente (requiere quietud). */
     REN("ren"),
     /** Zetsu: suprime por completo el aura propia. */
-    ZETSU("zetsu");
+    ZETSU("zetsu"),
+    /** Ken: cubre el cuerpo con aura como defensa total sostenida. */
+    KEN("ken");
 
     private final String serialName;
 

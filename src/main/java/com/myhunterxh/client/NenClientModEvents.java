@@ -28,5 +28,6 @@ public final class NenClientModEvents {
         event.register(NenKeyMappings.REN);
         event.register(NenKeyMappings.ZETSU);
         event.register(NenKeyMappings.KO);
+        event.register(NenKeyMappings.KEN);
     }
 }

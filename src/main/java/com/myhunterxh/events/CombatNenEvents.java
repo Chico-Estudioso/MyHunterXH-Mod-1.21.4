@@ -6,6 +6,7 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenCombat;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.nen.technique.KenHandler;
 import com.myhunterxh.nen.technique.KoHandler;
 import com.myhunterxh.nen.technique.TenHandler;
 import com.myhunterxh.nen.technique.ZetsuHandler;
@@ -65,6 +66,10 @@ public final class CombatNenEvents {
             float resist = TenHandler.damageResistance(targetCap);
             if (resist > 0.0F) {
                 amount *= (1.0F - resist);
+            }
+            float ken = KenHandler.damageReduction(targetCap);
+            if (ken > 0.0F) {
+                amount *= (1.0F - ken);
             }
         }
 
