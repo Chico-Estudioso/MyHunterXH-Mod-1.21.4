@@ -66,9 +66,27 @@ animations, sounds.json, patchouli_books/nen_guide).
 
 ## Sistema de Nen — referencia rápida
 
-### Técnicas (orden)
-`Ten` (mantener aura, resistencia) → `Ren` (cargar aura, requiere quietud) →
-`Zetsu` (suprimir aura, invisible al Nen) → `Hatsu` (habilidades únicas por tipo).
+### Técnicas y keybinds (definitivas, sin conflicto con Minecraft vanilla)
+| Técnica | Tecla | Tipo | Efecto |
+|---------|-------|------|--------|
+| Ten | X | toggle | enciende/apaga el aura; coste mínimo/seg; resistencia base |
+| Ren | R | buff temporal | +50% pool de aura 30s, cooldown 60s |
+| Zetsu | Z | toggle | suprime el aura; indetectable para mobs hostiles; no regenera |
+| Ko | G | golpe | próximo golpe ×3, consume 40% del aura, cooldown 20s |
+| Ken | K | toggle | −40% daño recibido, drena aura/seg |
+| En | N | toggle | percepción de aura cercana (radio escala con nivel) |
+| Gyo | C | activable | revela auras ocultas/tipo, 15s, cooldown 30s |
+
+`TOGGLE_AURA` (V) enciende el aura base sin técnica. **Reservado**: la rueda
+radial de **Hatsu** (Fase 4) se abre manteniendo **LALT**.
+
+### Arquitectura de habilidades (cara a Fase 4 — Hatsu)
+Las técnicas **base** (Ten/Ren/Zetsu/Ko/Ken/En/Gyo) tienen keybind fijo y NO van
+en la rueda. La rueda radial de Hatsu (futura) tendrá hasta 8 slots asignables
+por el jugador desde un menú (tecla H): mantener LALT abre la rueda, el ratón
+selecciona y soltar LALT activa; muestra nombre, coste de Nen y cooldown por
+slot. El sistema de Hatsu debe ser **genérico y extensible**: cada técnica Hatsu
+nueva solo se registra y queda disponible para asignar, sin tocar la rueda.
 
 ### Tipos de Nen (color · probabilidad de asignación)
 | Tipo | Color | Hex | Prob. |
