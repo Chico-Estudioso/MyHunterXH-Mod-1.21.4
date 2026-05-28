@@ -1,8 +1,7 @@
 package com.myhunterxh.nen.system;
 
 import com.myhunterxh.nen.NenType;
-
-import java.util.random.RandomGenerator;
+import net.minecraft.util.RandomSource;
 
 /**
  * Asignacion aleatoria del tipo de Nen al desbloquearlo. Probabilidades:
@@ -32,7 +31,7 @@ public final class NenAssignment {
     private NenAssignment() {}
 
     /** Elige un tipo de Nen segun la tabla de pesos. */
-    public static NenType roll(RandomGenerator random) {
+    public static NenType roll(RandomSource random) {
         int roll = random.nextInt(TOTAL_WEIGHT);
         int cursor = 0;
         for (Weighted w : TABLE) {

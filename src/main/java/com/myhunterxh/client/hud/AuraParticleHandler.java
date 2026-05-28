@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 /**
  * Emite particulas de aura del color del tipo alrededor de entidades con Ten/Ren activo.
@@ -43,11 +42,7 @@ public final class AuraParticleHandler {
         int count = tech == NenTechnique.REN ? 6 : 2;
         count = Math.max(1, (int) (count * Math.max(0.2F, ratio)));
 
-        Vector3f rgb = new Vector3f(
-                ((type.getColor() >> 16) & 0xFF) / 255.0F,
-                ((type.getColor() >> 8) & 0xFF) / 255.0F,
-                (type.getColor() & 0xFF) / 255.0F);
-        DustParticleOptions dust = new DustParticleOptions(rgb, 1.0F);
+        DustParticleOptions dust = new DustParticleOptions(type.getColor(), 1.0F);
 
         var random = entity.getRandom();
         for (int i = 0; i < count; i++) {

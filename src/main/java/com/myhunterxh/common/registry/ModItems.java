@@ -9,8 +9,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SpawnEggItem;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -42,20 +42,17 @@ public final class ModItems {
             ITEMS.registerItem("nen_imbued_token", NenImbuedItem::new,
                     new Item.Properties());
 
-    public static final DeferredItem<Item> EXAMINER_SPAWN_EGG =
+    public static final DeferredItem<SpawnEggItem> EXAMINER_SPAWN_EGG =
             ITEMS.registerItem("examiner_spawn_egg",
-                    props -> new DeferredSpawnEggItem(com.myhunterxh.common.registry.ModEntities.EXAMINER,
-                            0x2C3E50, 0xE74C3C, props));
+                    props -> new SpawnEggItem(ModEntities.EXAMINER.get(), props));
 
-    public static final DeferredItem<Item> CANDIDATE_SPAWN_EGG =
+    public static final DeferredItem<SpawnEggItem> CANDIDATE_SPAWN_EGG =
             ITEMS.registerItem("candidate_spawn_egg",
-                    props -> new DeferredSpawnEggItem(com.myhunterxh.common.registry.ModEntities.CANDIDATE,
-                            0x7F8C8D, 0x95A5A6, props));
+                    props -> new SpawnEggItem(ModEntities.CANDIDATE.get(), props));
 
-    public static final DeferredItem<Item> NETERO_SPAWN_EGG =
+    public static final DeferredItem<SpawnEggItem> NETERO_SPAWN_EGG =
             ITEMS.registerItem("netero_spawn_egg",
-                    props -> new DeferredSpawnEggItem(com.myhunterxh.common.registry.ModEntities.NETERO,
-                            0xECF0F1, 0xBDC3C7, props));
+                    props -> new SpawnEggItem(ModEntities.NETERO.get(), props));
 
     public static final Supplier<CreativeModeTab> NEN_TAB = TABS.register("nen_tab",
             () -> CreativeModeTab.builder()

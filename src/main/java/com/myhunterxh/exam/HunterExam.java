@@ -213,7 +213,7 @@ public final class HunterExam {
         giveKit(player);
         setPhase(player, ExamPhase.INGENUITY);
         player.sendSystemMessage(Component.literal(
-                "Ingenio: fabrica y porta " + session.craftTarget.getDescription().getString()
+                "Ingenio: fabrica y porta " + new ItemStack(session.craftTarget).getHoverName().getString()
                         + " en " + (session.ticksRemaining / 20) + " s."));
     }
 
