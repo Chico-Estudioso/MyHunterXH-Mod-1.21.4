@@ -1,0 +1,100 @@
+# AGENTS.md — MyHunterXH
+
+Guía mínima para que cualquier agente entienda el proyecto al instante.
+
+## Identidad
+
+- **Mod**: MyHunterXH — mod de Hunter x Hunter (sistema de Nen completo).
+- **Mod ID**: `myhunterxh` · **Paquete raíz**: `com.myhunterxh`
+- **Plataforma**: NeoForge 1.21.4 · **Java**: 21 · **Build**: Gradle (ModDevGradle).
+- **Dependencias**: GeckoLib 4 (animación de entidades), Patchouli (NenBook in-game).
+
+## Build y verificación
+
+El entorno de desarrollo bloquea los repos Maven de NeoForge/Minecraft/GeckoLib/
+Patchouli: **no se puede compilar localmente**. La verificación se hace vía
+**GitHub Actions CI** (`.github/workflows/build.yml`, ejecuta `./gradlew build`).
+Los fallos se reciben suscribiéndose a la actividad del PR.
+
+## Estructura de paquetes
+
+```
+com.myhunterxh
+├── MyHunterXH.java                  ← clase principal (@Mod), id(path) helper
+├── common/
+│   ├── registry/ {ModItems, ModEffects, ModSounds, ModCapabilities,
+│   │              ModEntities}      ← DeferredRegister
+│   └── config/ NenConfig           ← TODOS los valores numéricos (NeoForge Config)
+├── nen/
+│   ├── NenType, HunterRank, NenTechnique          ← enums base
+│   ├── capability/ {INenCapability, NenCapability, NenCapabilityProvider}
+│   ├── system/ {NenAssignment, NenRegeneration, NenCombat, NenProgression}
+│   ├── technique/ {TenHandler, RenHandler, ZetsuHandler}
+│   └── skills/ {SkillTree, AuraActivation}
+├── entity/ {AbstractNenNpc(GeoEntity), ExaminerEntity, CandidateEntity, NeteroEntity}
+├── exam/ {HunterExam, ExamPhase, QuestionBank(50 preguntas), ExamArena}
+├── items/ {SilverCupLeafItem, HunterCard, NenBook(Patchouli), NenImbuedItem}
+├── events/ {NenEventHandler, PlayerNenEvents, CombatNenEvents, ExamEvents,
+│            ModEntityAttributes}
+├── network/ {NenPacketHandler, SyncNenDataPacket, NenTechniquePacket,
+│             OpenExamQuizPacket, SubmitExamAnswersPacket}
+├── commands/ {NenCommand, GuildCommand, GuildManager, NenDuelCommand}
+└── client/
+    ├── hud/ {NenHudRenderer, AuraParticleHandler}
+    ├── entity/ {NenNpcModel, NenNpcRenderer, ModEntityRenderers}
+    ├── screen/ {ExamQuizScreen, NenRevealScreen}
+    └── {ClientNenData, ClientScreenOpener, NenKeyMappings,
+          NenClientModEvents, NenClientGameEvents}
+```
+
+Recursos: `assets/myhunterxh/` (lang es_es/en_us, models, textures, geo,
+animations, sounds.json, patchouli_books/nen_guide).
+
+## Reglas de desarrollo (obligatorias)
+
+1. **Nunca hardcodear valores numéricos** → todo va en `NenConfig`.
+2. **Capability agnóstica de entidad**: `INenCapability` funciona igual para
+   `Player` y para NPCs (`LivingEntity`). Serializa a NBT, copia al morir y
+   sincroniza cliente↔servidor en cada cambio.
+3. **Lógica de combate y de juego solo en servidor**. El cliente solo renderiza
+   y envía paquetes; nunca decide daño/estado.
+4. **EventHandlers con el side correcto** (cliente vs común).
+5. **Commits parciales**: un commit por cada punto/clase completada, mensaje
+   descriptivo (`feat(área): ...`).
+6. Sonidos: registrar `SoundEvent` + `sounds.json`; los `.ogg` pueden ir después.
+7. Entidades nuevas: importar GeckoLib desde el inicio (migrar luego es costoso).
+
+## Sistema de Nen — referencia rápida
+
+### Técnicas (orden)
+`Ten` (mantener aura, resistencia) → `Ren` (cargar aura, requiere quietud) →
+`Zetsu` (suprimir aura, invisible al Nen) → `Hatsu` (habilidades únicas por tipo).
+
+### Tipos de Nen (color · probabilidad de asignación)
+| Tipo | Color | Hex | Prob. |
+|------|-------|-----|-------|
+| ENHANCER | Dorado | #FFD700 | 35% |
+| TRANSMUTER | Azul | #1E90FF | 25% |
+| EMITTER | Rojo | #FF2020 | 15% |
+| CONJURER | Verde | #32CD32 | 10% |
+| MANIPULATOR | Morado | #9B30FF | 10% |
+| SPECIALIST | Rosa | #FF69B4 | 5% |
+
+Hexágono (adyacentes compatibles, opuestos costosos):
+ENHANCER → TRANSMUTER → EMITTER → CONJURER → MANIPULATOR → SPECIALIST → (ENHANCER).
+
+### Rangos de Cazador (umbral de XP)
+| Rango | XP |
+|-------|----|
+| Sin rango (sin Nen) | 0 |
+| Cazador (★0, tras examen) | 0 |
+| Cazador ★1 | 500 |
+| Cazador ★2 (→ especialización) | 2000 |
+| Cazador ★3 (→ sub-especialización Nen) | 6000 |
+| Cazador ★4 | 15000 |
+| Cazador ★5 (Elite) | 40000 |
+
+### Examen de Cazador (fases)
+Registro → Test de conocimiento (10/50 preguntas) → Arena de resistencia
+(oleadas) → Ingenio (crafting en laberinto) → Netero entrega la Tarjeta de
+Cazador y activa `nenUnlocked`; la Copa con Hoja revela el tipo y da el NenBook.
