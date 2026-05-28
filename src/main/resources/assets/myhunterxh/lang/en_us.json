@@ -1,0 +1,41 @@
+{
+  "itemGroup.myhunterxh.nen_tab": "MyHunterXH - Nen",
+
+  "item.myhunterxh.silver_cup_leaf": "Cup with Leaf",
+  "item.myhunterxh.silver_cup_leaf.locked": "You have no Nen yet. Pass the Hunter Exam.",
+  "item.myhunterxh.hunter_card": "Hunter License",
+  "item.myhunterxh.hunter_card.desc": "Proof of passing the Hunter Exam.",
+  "item.myhunterxh.nen_book": "Nen Book",
+  "item.myhunterxh.nen_imbued_token": "Nen Token",
+
+  "effect.myhunterxh.aura_collapse": "Aura Collapse",
+
+  "nen.myhunterxh.type.enhancer": "Enhancer",
+  "nen.myhunterxh.type.transmuter": "Transmuter",
+  "nen.myhunterxh.type.emitter": "Emitter",
+  "nen.myhunterxh.type.conjurer": "Conjurer",
+  "nen.myhunterxh.type.manipulator": "Manipulator",
+  "nen.myhunterxh.type.specialist": "Specialist",
+
+  "nen.myhunterxh.rank.none": "No Rank",
+  "nen.myhunterxh.rank.hunter": "Hunter",
+  "nen.myhunterxh.rank.star_1": "1-Star Hunter",
+  "nen.myhunterxh.rank.star_2": "2-Star Hunter",
+  "nen.myhunterxh.rank.star_3": "3-Star Hunter",
+  "nen.myhunterxh.rank.star_4": "4-Star Hunter",
+  "nen.myhunterxh.rank.star_5": "Elite Hunter",
+
+  "nen.myhunterxh.technique.none": "None",
+  "nen.myhunterxh.technique.ten": "Ten",
+  "nen.myhunterxh.technique.ren": "Ren",
+  "nen.myhunterxh.technique.zetsu": "Zetsu",
+
+  "screen.myhunterxh.nen_reveal": "Nen Reveal",
+  "screen.myhunterxh.exam_quiz": "Knowledge Test",
+
+  "key.categories.myhunterxh": "MyHunterXH - Nen",
+  "key.myhunterxh.toggle_aura": "Toggle Aura",
+  "key.myhunterxh.ten": "Ten",
+  "key.myhunterxh.ren": "Ren",
+  "key.myhunterxh.zetsu": "Zetsu"
+}

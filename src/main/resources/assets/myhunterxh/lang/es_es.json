@@ -1,0 +1,41 @@
+{
+  "itemGroup.myhunterxh.nen_tab": "MyHunterXH - Nen",
+
+  "item.myhunterxh.silver_cup_leaf": "Copa con Hoja",
+  "item.myhunterxh.silver_cup_leaf.locked": "Aun no tienes Nen. Supera el examen de Cazador.",
+  "item.myhunterxh.hunter_card": "Tarjeta de Cazador",
+  "item.myhunterxh.hunter_card.desc": "Prueba de haber superado el examen de Cazador.",
+  "item.myhunterxh.nen_book": "Libro de Nen",
+  "item.myhunterxh.nen_imbued_token": "Ficha de Nen",
+
+  "effect.myhunterxh.aura_collapse": "Colapso de Aura",
+
+  "nen.myhunterxh.type.enhancer": "Reforzamiento",
+  "nen.myhunterxh.type.transmuter": "Transformacion",
+  "nen.myhunterxh.type.emitter": "Emision",
+  "nen.myhunterxh.type.conjurer": "Materializacion",
+  "nen.myhunterxh.type.manipulator": "Manipulacion",
+  "nen.myhunterxh.type.specialist": "Especializacion",
+
+  "nen.myhunterxh.rank.none": "Sin rango",
+  "nen.myhunterxh.rank.hunter": "Cazador",
+  "nen.myhunterxh.rank.star_1": "Cazador 1 estrella",
+  "nen.myhunterxh.rank.star_2": "Cazador 2 estrellas",
+  "nen.myhunterxh.rank.star_3": "Cazador 3 estrellas",
+  "nen.myhunterxh.rank.star_4": "Cazador 4 estrellas",
+  "nen.myhunterxh.rank.star_5": "Cazador Elite",
+
+  "nen.myhunterxh.technique.none": "Ninguna",
+  "nen.myhunterxh.technique.ten": "Ten",
+  "nen.myhunterxh.technique.ren": "Ren",
+  "nen.myhunterxh.technique.zetsu": "Zetsu",
+
+  "screen.myhunterxh.nen_reveal": "Revelacion del Nen",
+  "screen.myhunterxh.exam_quiz": "Test de Conocimiento",
+
+  "key.categories.myhunterxh": "MyHunterXH - Nen",
+  "key.myhunterxh.toggle_aura": "Activar/Desactivar Aura",
+  "key.myhunterxh.ten": "Ten",
+  "key.myhunterxh.ren": "Ren",
+  "key.myhunterxh.zetsu": "Zetsu"
+}

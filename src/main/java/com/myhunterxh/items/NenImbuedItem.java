@@ -1,0 +1,74 @@
+package com.myhunterxh.items;
+
+import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.capability.INenCapability;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+
+/**
+ * Mecanica de items impregnados de Nen. El item registrado sirve de "token"; la logica
+ * estatica impregna cualquier ItemStack guardando en sus datos el tipo de aura y el
+ * tick de expiracion. El multiplicador de dano se aplica en el siguiente golpe.
+ */
+public class NenImbuedItem extends Item {
+
+    private static final String TAG_TYPE = "ImbueType";
+    private static final String TAG_EXPIRY = "ImbueExpiry"; // gametime tick
+
+    public NenImbuedItem(Properties properties) {
+        super(properties);
+    }
+
+    /**
+     * Impregna {@code stack} con el aura del usuario. Consume el aura configurada
+     * (no impregna si no hay suficiente). Devuelve true si tuvo exito.
+     */
+    public static boolean imbue(ItemStack stack, INenCapability cap, long gameTime) {
+        float cost = NenConfig.COMMON.imbueAuraCost.get().floatValue();
+        if (!cap.isNenUnlocked() || !cap.isNenActivated()) return false;
+        if (!cap.consumeAura(cost, false)) return false;
+
+        long expiry = gameTime + NenConfig.COMMON.imbueDurationTicks.get();
+        CompoundTag tag = currentTag(stack);
+        tag.putString(TAG_TYPE, cap.getNenType().getSerialName());
+        tag.putLong(TAG_EXPIRY, expiry);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        return true;
+    }
+
+    public static boolean isImbued(ItemStack stack, long gameTime) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null) return false;
+        CompoundTag tag = data.copyTag();
+        return tag.contains(TAG_EXPIRY) && tag.getLong(TAG_EXPIRY) >= gameTime;
+    }
+
+    public static NenType imbuedType(ItemStack stack) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null) return NenType.ENHANCER;
+        return NenType.byName(data.copyTag().getString(TAG_TYPE));
+    }
+
+    /** Limpia la impregnacion (tras consumir el golpe o expirar). */
+    public static void clearImbue(ItemStack stack) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null) return;
+        CompoundTag tag = data.copyTag();
+        tag.remove(TAG_TYPE);
+        tag.remove(TAG_EXPIRY);
+        if (tag.isEmpty()) {
+            stack.remove(DataComponents.CUSTOM_DATA);
+        } else {
+            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        }
+    }
+
+    private static CompoundTag currentTag(ItemStack stack) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        return data == null ? new CompoundTag() : data.copyTag();
+    }
+}

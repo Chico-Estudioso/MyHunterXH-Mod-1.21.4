@@ -1,0 +1,142 @@
+package com.myhunterxh.common.config;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+import org.apache.commons.lang3.tuple.Pair;
+
+/**
+ * Toda la configuracion numerica del sistema de Nen. Ningun valor del sistema
+ * debe estar hardcodeado: todo se lee desde aqui. Implementado con NeoForge Config.
+ */
+public final class NenConfig {
+
+    public static final ModConfigSpec SPEC;
+    public static final NenConfig COMMON;
+
+    static {
+        Pair<NenConfig, ModConfigSpec> pair = new ModConfigSpec.Builder().configure(NenConfig::new);
+        COMMON = pair.getLeft();
+        SPEC = pair.getRight();
+    }
+
+    // --- Regeneracion ---
+    public final ModConfigSpec.DoubleValue regenBasePassive;
+    public final ModConfigSpec.DoubleValue regenRenActive;
+    public final ModConfigSpec.DoubleValue regenTenCost;
+    public final ModConfigSpec.DoubleValue regenAuraActiveCost;
+
+    // --- Combate ---
+    public final ModConfigSpec.DoubleValue combatDamageNoNen;
+    public final ModConfigSpec.DoubleValue combatDamageTen;
+    public final ModConfigSpec.DoubleValue combatDamageRen;
+    public final ModConfigSpec.DoubleValue combatDamageAuraOnly;
+
+    // --- Colapso de aura ---
+    public final ModConfigSpec.IntValue collapseWeaknessDuration;
+    public final ModConfigSpec.IntValue collapseSlownessDuration;
+    public final ModConfigSpec.IntValue collapseLockoutDuration;
+
+    // --- Items impregnados ---
+    public final ModConfigSpec.DoubleValue imbueAuraCost;
+    public final ModConfigSpec.IntValue imbueDurationTicks;
+    public final ModConfigSpec.IntValue imbuePosthumousMinutes;
+
+    // --- Presencia abrumadora ---
+    public final ModConfigSpec.IntValue presenceRangeBlocks;
+    public final ModConfigSpec.IntValue presenceLevelDifferenceThreshold;
+
+    // --- Transmision de aura ---
+    public final ModConfigSpec.DoubleValue auraTransferPerSecond;
+    public final ModConfigSpec.DoubleValue auraTransferFloor;
+
+    // --- Examen ---
+    public final ModConfigSpec.IntValue examQuizQuestions;
+    public final ModConfigSpec.IntValue examQuizMinCorrect;
+    public final ModConfigSpec.IntValue examQuizSecondsPerQuestion;
+    public final ModConfigSpec.IntValue examRetryMinutes;
+    public final ModConfigSpec.IntValue examArenaSurviveSeconds;
+    public final ModConfigSpec.IntValue examCraftingSeconds;
+
+    // --- XP de cazador ---
+    public final ModConfigSpec.IntValue xpKillNoNen;
+    public final ModConfigSpec.IntValue xpKillNen;
+    public final ModConfigSpec.IntValue xpKillRen;
+    public final ModConfigSpec.IntValue xpDungeon;
+    public final ModConfigSpec.IntValue xpPvpWin;
+    public final ModConfigSpec.IntValue xpAbsorbOrb;
+    public final ModConfigSpec.IntValue xpHatsuUse;
+
+    private NenConfig(ModConfigSpec.Builder b) {
+        b.comment("MyHunterXH - configuracion del sistema de Nen").push("regen");
+        regenBasePassive = b.comment("Regeneracion pasiva base (aura/segundo) con aura activa sin tecnica")
+                .defineInRange("base_passive", 0.5, 0.0, 100.0);
+        regenRenActive = b.comment("Carga de aura con Ren activo y quieto (aura/segundo)")
+                .defineInRange("ren_active", 1.2, 0.0, 100.0);
+        regenTenCost = b.comment("Coste de mantener Ten (aura/segundo)")
+                .defineInRange("ten_cost", 0.1, 0.0, 100.0);
+        regenAuraActiveCost = b.comment("Coste pasivo de mantener el aura activa (aura/segundo)")
+                .defineInRange("aura_active_cost", 0.08, 0.0, 100.0);
+        b.pop();
+
+        b.push("combat");
+        combatDamageNoNen = b.comment("Multiplicador de dano a objetivo sin Nen")
+                .defineInRange("damage_no_nen", 2.5, 0.0, 100.0);
+        combatDamageTen = b.comment("Multiplicador de dano a objetivo con Ten activo")
+                .defineInRange("damage_ten", 1.5, 0.0, 100.0);
+        combatDamageRen = b.comment("Multiplicador de dano a objetivo con Ren activo")
+                .defineInRange("damage_ren", 1.0, 0.0, 100.0);
+        combatDamageAuraOnly = b.comment("Multiplicador de dano a objetivo con aura activa sin tecnica")
+                .defineInRange("damage_aura_only", 1.8, 0.0, 100.0);
+        b.pop();
+
+        b.push("collapse");
+        collapseWeaknessDuration = b.comment("Duracion de Weakness III en ticks (30s = 600)")
+                .defineInRange("weakness_duration", 600, 0, 72000);
+        collapseSlownessDuration = b.comment("Duracion de Slowness II en ticks")
+                .defineInRange("slowness_duration", 600, 0, 72000);
+        collapseLockoutDuration = b.comment("Bloqueo de activacion de Nen en ticks (45s = 900)")
+                .defineInRange("lockout_duration", 900, 0, 72000);
+        b.pop();
+
+        b.push("imbue");
+        imbueAuraCost = b.comment("Coste de aura al impregnar un item")
+                .defineInRange("aura_cost", 15.0, 0.0, 1000.0);
+        imbueDurationTicks = b.comment("Duracion del aura en el item en ticks (10s = 200)")
+                .defineInRange("duration_ticks", 200, 0, 72000);
+        imbuePosthumousMinutes = b.comment("Minutos reales que el item mantiene el aura tras la muerte")
+                .defineInRange("posthumous_minutes", 10, 0, 1440);
+        b.pop();
+
+        b.push("presence");
+        presenceRangeBlocks = b.comment("Radio (bloques) de la presencia abrumadora del Ren")
+                .defineInRange("range_blocks", 20, 0, 256);
+        presenceLevelDifferenceThreshold = b.comment("Diferencia de nivel para sentir la presencia")
+                .defineInRange("level_difference_threshold", 30, 0, 1000);
+        b.pop();
+
+        b.push("transfer");
+        auraTransferPerSecond = b.comment("Aura transferida por segundo entre jugadores")
+                .defineInRange("per_second", 10.0, 0.0, 1000.0);
+        auraTransferFloor = b.comment("El emisor no puede bajar de este valor al transferir")
+                .defineInRange("floor", 20.0, 0.0, 1000.0);
+        b.pop();
+
+        b.push("exam");
+        examQuizQuestions = b.defineInRange("quiz_questions", 10, 1, 50);
+        examQuizMinCorrect = b.defineInRange("quiz_min_correct", 7, 1, 50);
+        examQuizSecondsPerQuestion = b.defineInRange("quiz_seconds_per_question", 60, 5, 600);
+        examRetryMinutes = b.defineInRange("retry_minutes", 10, 0, 1440);
+        examArenaSurviveSeconds = b.defineInRange("arena_survive_seconds", 180, 10, 3600);
+        examCraftingSeconds = b.defineInRange("crafting_seconds", 300, 10, 3600);
+        b.pop();
+
+        b.push("xp");
+        xpKillNoNen = b.defineInRange("kill_no_nen", 1, 0, 100000);
+        xpKillNen = b.defineInRange("kill_nen", 3, 0, 100000);
+        xpKillRen = b.defineInRange("kill_ren", 5, 0, 100000);
+        xpDungeon = b.defineInRange("dungeon", 50, 0, 100000);
+        xpPvpWin = b.defineInRange("pvp_win", 20, 0, 100000);
+        xpAbsorbOrb = b.defineInRange("absorb_orb", 8, 0, 100000);
+        xpHatsuUse = b.defineInRange("hatsu_use", 2, 0, 100000);
+        b.pop();
+    }
+}

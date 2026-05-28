@@ -1,0 +1,71 @@
+# Changelog — MyHunterXH
+
+Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
+implementación definido en el mega-prompt del Sistema de Nen.
+
+## [0.1.0] — Fase 1: Sistema de Nen (núcleo)
+
+Primera fase: estructura del proyecto NeoForge 1.21.4 + núcleo completo del
+sistema de Nen (capability, regeneración, combate, técnicas, progresión, red,
+HUD, items, examen y comandos como framework).
+
+> **Nota de build:** este entorno bloquea `maven.neoforged.net`,
+> `libraries.minecraft.net` y `maven.minecraftforge.net`, por lo que las
+> dependencias de NeoForge/Minecraft/GeckoLib no se pueden descargar aquí y el
+> mod **no ha podido compilarse/ejecutarse en este entorno**. Requiere una
+> compilación de verificación (`./gradlew build`) en una máquina con acceso a
+> los repositorios de NeoForge.
+
+### Infraestructura del proyecto
+- `build.gradle`, `settings.gradle`, `gradle.properties`: proyecto NeoForge
+  1.21.4 con ModDevGradle, Java 21, Parchment y dependencias objetivo GeckoLib 4
+  y Patchouli declaradas.
+- `gradle/wrapper`: wrapper de Gradle 8.14.3.
+- `META-INF/neoforge.mods.toml`, `pack.mcmeta`: metadatos del mod y del pack.
+- `assets/myhunterxh/lang/{es_es,en_us}.json`: traducciones.
+- `assets/myhunterxh/models/item/*.json`: modelos de item (texturas pendientes).
+
+### Núcleo del Nen (orden de implementación 1-21)
+1. `nen/NenType.java`: 6 tipos, colores, hexágono de afinidad y costes.
+2. `nen/HunterRank.java`: rangos por umbral de XP. `nen/NenTechnique.java`: Ten/Ren/Zetsu/None.
+3. `common/config/NenConfig.java`: toda la configuración numérica (NeoForge Config).
+4. `nen/capability/INenCapability.java`, `NenCapability.java`,
+   `NenCapabilityProvider.java`: datos de Nen agnósticos de entidad, serializables a
+   NBT, con sincronización cliente-servidor.
+5. `common/registry/ModCapabilities.java`: registro como Data Attachment con copia
+   al morir.
+6. `nen/system/NenAssignment.java`: asignación aleatoria ponderada del tipo.
+7. `nen/system/NenRegeneration.java`: regeneración/consumo de aura por tick.
+8. `nen/system/NenProgression.java`: nivel (1-100), maxAura/regen por tramo,
+   memoria muscular, XP por acción.
+9. `nen/system/NenCombat.java`: multiplicadores de daño por cobertura y Colapso de Aura.
+10. `nen/technique/{TenHandler,RenHandler,ZetsuHandler}.java`: lógica de cada técnica.
+11. `nen/skills/SkillTree.java` (gates por nivel) y `AuraActivation.java` (toggle base).
+12. `events/{NenEventHandler,PlayerNenEvents,CombatNenEvents}.java`: tick de aura,
+    interrupción de Ren, Colapso, resistencia de Ten, impregnación de items y XP.
+13. `network/{SyncNenDataPacket,NenTechniquePacket,NenPacketHandler}.java`: payloads
+    de NeoForge (sync al cliente, activación desde cliente).
+14. `client/hud/NenHudRenderer.java` (barra de aura + indicadores) y
+    `AuraParticleHandler.java` (partículas de Gyo por tipo).
+15. `common/registry/ModSounds.java`: eventos de sonido (sin .ogg todavía).
+16. `common/registry/ModItems.java` + `items/{SilverCupLeafItem,HunterCard,NenBook,
+    NenImbuedItem}.java`: items y mecánica de impregnación.
+17. `exam/QuestionBank.java`: banco de 50 preguntas de HxH.
+18. `exam/{ExamPhase,HunterExam,ExamArena}.java`: controlador de fases del examen y
+    generación de arena (framework).
+19. `client/screen/{ExamQuizScreen,NenRevealScreen}.java`: pantallas de test y revelación.
+20. `common/registry/ModEffects.java`: efecto marcador de Colapso de Aura.
+21. `commands/{NenCommand,GuildCommand,GuildManager,NenDuelCommand}.java`: comandos
+    `/nen`, `/guild`, `/nenduel`.
+22. Cliente: `client/{ClientNenData,ClientScreenOpener,NenKeyMappings,
+    NenClientModEvents,NenClientGameEvents}.java`: cache de datos, apertura de
+    pantallas, teclas y registro de HUD/partículas.
+
+### Pendiente / siguientes fases
+- Verificar compilación con acceso a repos de NeoForge.
+- NPCs (Examinador, Candidatos, Netero) con GeckoLib y flujo completo del examen
+  (oleadas de arena, laberinto de crafting, paquete de envío del test).
+- Integración real de Patchouli en el NenBook.
+- Habilidades Hatsu por tipo, contratos de Conjurer, especializaciones avanzadas.
+- Archivos de sonido `.ogg` y `sounds.json`; texturas de items.
+- Buff de Aura Grupal de gremios, transmisión de aura y arena de duelos.

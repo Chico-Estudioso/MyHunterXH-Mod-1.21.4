@@ -1,0 +1,120 @@
+package com.myhunterxh.network;
+
+import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.nen.HunterRank;
+import com.myhunterxh.nen.NenTechnique;
+import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.capability.INenCapability;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+/**
+ * Paquete servidor -> cliente: replica el estado de Nen de una entidad en el cliente
+ * para HUD, particulas y percepcion (Gyo). El cliente solo lee estos datos.
+ */
+public record SyncNenDataPacket(
+        int entityId,
+        String nenType,
+        boolean nenUnlocked,
+        boolean nenActivated,
+        String activeTechnique,
+        float currentAura,
+        float maxAura,
+        int hunterXP,
+        String hunterRank,
+        int hunterLevel,
+        int hunterSpecialization,
+        boolean examCompleted,
+        int examPhase,
+        int collapseLockout
+) implements CustomPacketPayload {
+
+    public static final Type<SyncNenDataPacket> TYPE =
+            new Type<>(MyHunterXH.id("sync_nen_data"));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, SyncNenDataPacket> CODEC =
+            StreamCodec.of(SyncNenDataPacket::encode, SyncNenDataPacket::decode);
+
+    public static SyncNenDataPacket of(int entityId, INenCapability cap) {
+        return new SyncNenDataPacket(
+                entityId,
+                cap.getNenType().getSerialName(),
+                cap.isNenUnlocked(),
+                cap.isNenActivated(),
+                cap.getActiveTechnique().getSerialName(),
+                cap.getCurrentAura(),
+                cap.getMaxAura(),
+                cap.getHunterXP(),
+                cap.getHunterRank().getSerialName(),
+                cap.getHunterLevel(),
+                cap.getHunterSpecialization(),
+                cap.isExamCompleted(),
+                cap.getExamPhase(),
+                cap.getCollapseLockout());
+    }
+
+    /** Aplica los campos recibidos sobre una capability del lado cliente. */
+    public void applyTo(INenCapability cap) {
+        cap.setNenType(NenType.byName(nenType));
+        cap.setNenUnlocked(nenUnlocked);
+        cap.setNenActivated(nenActivated);
+        cap.setActiveTechnique(NenTechnique.byName(activeTechnique));
+        cap.setMaxAura(maxAura);
+        cap.setCurrentAura(currentAura);
+        cap.setHunterXP(hunterXP);
+        cap.setHunterRank(HunterRank.byName(hunterRank));
+        cap.setHunterLevel(hunterLevel);
+        cap.setHunterSpecialization(hunterSpecialization);
+        cap.setExamCompleted(examCompleted);
+        cap.setExamPhase(examPhase);
+        cap.setCollapseLockout(collapseLockout);
+    }
+
+    private static void encode(RegistryFriendlyByteBuf buf, SyncNenDataPacket p) {
+        buf.writeVarInt(p.entityId);
+        buf.writeUtf(p.nenType);
+        buf.writeBoolean(p.nenUnlocked);
+        buf.writeBoolean(p.nenActivated);
+        buf.writeUtf(p.activeTechnique);
+        buf.writeFloat(p.currentAura);
+        buf.writeFloat(p.maxAura);
+        buf.writeVarInt(p.hunterXP);
+        buf.writeUtf(p.hunterRank);
+        buf.writeVarInt(p.hunterLevel);
+        buf.writeVarInt(p.hunterSpecialization);
+        buf.writeBoolean(p.examCompleted);
+        buf.writeVarInt(p.examPhase);
+        buf.writeVarInt(p.collapseLockout);
+    }
+
+    private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
+        return new SyncNenDataPacket(
+                buf.readVarInt(),
+                buf.readUtf(),
+                buf.readBoolean(),
+                buf.readBoolean(),
+                buf.readUtf(),
+                buf.readFloat(),
+                buf.readFloat(),
+                buf.readVarInt(),
+                buf.readUtf(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readBoolean(),
+                buf.readVarInt(),
+                buf.readVarInt());
+    }
+
+    /** Manejador en cliente (solo se ejecuta en el lado cliente). */
+    public static void handleClient(SyncNenDataPacket payload, IPayloadContext context) {
+        context.enqueueWork(() -> ClientNenData.apply(payload));
+    }
+
+    @Override
+    public Type<SyncNenDataPacket> type() {
+        return TYPE;
+    }
+}

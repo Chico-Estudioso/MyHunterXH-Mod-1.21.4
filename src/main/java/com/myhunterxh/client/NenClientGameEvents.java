@@ -1,0 +1,51 @@
+package com.myhunterxh.client;
+
+import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.client.hud.AuraParticleHandler;
+import com.myhunterxh.network.NenTechniquePacket;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Eventos de cliente en el bus de juego: lee las teclas del Nen y emite los paquetes
+ * de activacion al servidor, y dibuja las particulas de aura (Gyo) de las entidades
+ * cercanas.
+ */
+@EventBusSubscriber(modid = MyHunterXH.MOD_ID, value = Dist.CLIENT)
+public final class NenClientGameEvents {
+
+    private NenClientGameEvents() {}
+
+    @SubscribeEvent
+    public static void onClientTick(final ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) return;
+
+        // Teclas (consumiendo el click para evitar repeticiones).
+        while (NenKeyMappings.TOGGLE_AURA.consumeClick()) {
+            PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.TOGGLE_AURA));
+        }
+        while (NenKeyMappings.TEN.consumeClick()) {
+            PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.TEN));
+        }
+        while (NenKeyMappings.REN.consumeClick()) {
+            PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.REN));
+        }
+        while (NenKeyMappings.ZETSU.consumeClick()) {
+            PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.ZETSU));
+        }
+
+        // Particulas de aura (Gyo) de entidades cercanas.
+        if (mc.isPaused()) return;
+        double radius = 24.0;
+        for (LivingEntity entity : mc.level.getEntitiesOfClass(LivingEntity.class,
+                mc.player.getBoundingBox().inflate(radius))) {
+            AuraParticleHandler.emitFor(entity);
+        }
+    }
+}

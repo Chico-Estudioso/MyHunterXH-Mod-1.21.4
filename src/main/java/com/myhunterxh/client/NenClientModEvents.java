@@ -1,0 +1,31 @@
+package com.myhunterxh.client;
+
+import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.client.hud.NenHudRenderer;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+
+/** Registros de cliente en el bus del mod: capa de HUD y teclas del Nen. */
+@EventBusSubscriber(modid = MyHunterXH.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+public final class NenClientModEvents {
+
+    private NenClientModEvents() {}
+
+    @SubscribeEvent
+    public static void onRegisterGuiLayers(final RegisterGuiLayersEvent event) {
+        event.registerAbove(VanillaGuiLayers.FOOD_LEVEL,
+                MyHunterXH.id("nen_hud"), new NenHudRenderer());
+    }
+
+    @SubscribeEvent
+    public static void onRegisterKeys(final RegisterKeyMappingsEvent event) {
+        event.register(NenKeyMappings.TOGGLE_AURA);
+        event.register(NenKeyMappings.TEN);
+        event.register(NenKeyMappings.REN);
+        event.register(NenKeyMappings.ZETSU);
+    }
+}

@@ -1,0 +1,80 @@
+package com.myhunterxh.events;
+
+import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.system.NenCombat;
+import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.nen.system.NenRegeneration;
+import com.myhunterxh.nen.technique.RenHandler;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+/**
+ * Eventos por jugador: tick de aura, interrupcion de Ren, comprobacion de Colapso
+ * y sincronizacion al entrar/reaparecer. Solo actua en el servidor.
+ */
+@EventBusSubscriber(modid = MyHunterXH.MOD_ID)
+public final class PlayerNenEvents {
+
+    private PlayerNenEvents() {}
+
+    @SubscribeEvent
+    public static void onPlayerTick(final PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide()) return;
+        if (!(player instanceof ServerPlayer serverPlayer)) return;
+
+        INenCapability cap = NenCapabilityProvider.get(serverPlayer);
+        if (!cap.isNenUnlocked()) return;
+
+        boolean changed = false;
+
+        // Interrupcion de Ren por movimiento.
+        changed |= RenHandler.tickInterrupt(serverPlayer, cap);
+
+        // Regeneracion/consumo de aura.
+        changed |= NenRegeneration.tick(serverPlayer, cap);
+
+        // Colapso de aura si el aura activa cae a 0.
+        if (cap.isNenActivated() && cap.getCurrentAura() <= 0.0F) {
+            NenCombat.checkCollapse(serverPlayer, cap);
+            changed = true;
+        }
+
+        // Sincroniza periodicamente o cuando hay cambios relevantes.
+        if (changed || serverPlayer.tickCount % 20 == 0) {
+            NenCapabilityProvider.sync(serverPlayer);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogin(final PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            INenCapability cap = NenCapabilityProvider.get(player);
+            NenProgression.recalculate(cap);
+            NenCapabilityProvider.sync(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(final PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            // copyOnDeath ya preserva los datos; recalculamos derivados y sincronizamos.
+            INenCapability cap = NenCapabilityProvider.get(player);
+            NenProgression.recalculate(cap);
+            NenCapabilityProvider.sync(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onChangeDimension(final PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            NenCapabilityProvider.sync(player);
+        }
+    }
+}
