@@ -3,16 +3,17 @@ package com.myhunterxh;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.common.registry.ModEffects;
+import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.network.NenPacketHandler;
 import com.mojang.logging.LogUtils;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 
 /**
@@ -37,6 +38,7 @@ public class MyHunterXH {
         ModEffects.register(modBus);
         ModSounds.register(modBus);
         ModCapabilities.register(modBus);
+        ModEntities.register(modBus);
 
         // Red (payloads de NeoForge).
         modBus.addListener(NenPacketHandler::register);
@@ -49,7 +51,7 @@ public class MyHunterXH {
         LOGGER.info("[MyHunterXH] Setup comun completado. Nen listo.");
     }
 
-    public static net.minecraft.resources.ResourceLocation id(String path) {
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 }

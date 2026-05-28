@@ -7,6 +7,13 @@
   "item.myhunterxh.hunter_card.desc": "Prueba de haber superado el examen de Cazador.",
   "item.myhunterxh.nen_book": "Libro de Nen",
   "item.myhunterxh.nen_imbued_token": "Ficha de Nen",
+  "item.myhunterxh.examiner_spawn_egg": "Generar Examinador",
+  "item.myhunterxh.candidate_spawn_egg": "Generar Candidato al Examen",
+  "item.myhunterxh.netero_spawn_egg": "Generar Isaac Netero",
+
+  "entity.myhunterxh.examiner": "Examinador",
+  "entity.myhunterxh.candidate": "Candidato al Examen",
+  "entity.myhunterxh.netero": "Isaac Netero",
 
   "effect.myhunterxh.aura_collapse": "Colapso de Aura",
 
