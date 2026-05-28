@@ -40,6 +40,41 @@ public final class NenCommand {
                 .then(Commands.literal("reset")
                         .requires(s -> s.hasPermission(2))
                         .executes(ctx -> reset(ctx.getSource()))));
+
+        // /hxh debug: utilidad de testeo (op nivel 2). No afecta a los gates de produccion.
+        dispatcher.register(Commands.literal("hxh")
+                .then(Commands.literal("debug")
+                        .requires(s -> s.hasPermission(2))
+                        .executes(ctx -> debug(ctx.getSource()))));
+    }
+
+    /** Deja al jugador listo para testear: nivel 30 (Ten/Ren/Zetsu), aura llena y tipo asignado. */
+    private static int debug(CommandSourceStack source) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.literal("Solo jugadores."));
+            return 0;
+        }
+        INenCapability cap = NenCapabilityProvider.get(player);
+
+        boolean wasUnlocked = cap.isNenUnlocked();
+        cap.setNenUnlocked(true);
+        cap.setExamCompleted(true);
+        if (!wasUnlocked) {
+            cap.setNenType(NenAssignment.roll(player.getRandom()));
+        }
+
+        // XP que da nivel 30 con la curva n^2*4 (nivel = floor(sqrt(xp/4)) + 1).
+        cap.setHunterXP((30 - 1) * (30 - 1) * 4);
+        NenProgression.recalculate(cap);
+        cap.setCurrentAura(cap.getMaxAura());
+
+        NenCapabilityProvider.sync(player);
+        source.sendSuccess(() -> Component.literal(String.format(
+                "[debug] Nivel %d, tipo %s, aura %.0f/%.0f. Ten/Ren/Zetsu desbloqueados.",
+                cap.getHunterLevel(), cap.getNenType().getDisplayName(),
+                cap.getCurrentAura(), cap.getMaxAura())), true);
+        return 1;
     }
 
     private static int status(CommandSourceStack source) {
