@@ -57,4 +57,27 @@ public final class AuraParticleHandler {
             mc.level.addParticle(dust, pos.x, pos.y, pos.z, 0.0, 0.02, 0.0);
         }
     }
+
+    /**
+     * Resaltado sutil de percepcion de En: una particula tenue del color del tipo
+     * alrededor del contorno de una entidad con aura activa (no Zetsu). Lo invoca solo
+     * el cliente del jugador que tiene En activo.
+     */
+    public static void emitEnHighlight(LivingEntity entity) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+
+        INenCapability cap = entity.getData(ModCapabilities.NEN);
+        if (cap == null || !cap.isNenUnlocked()) return;
+        if (!cap.isNenActivated() || cap.getActiveTechnique() == NenTechnique.ZETSU) return;
+
+        DustParticleOptions dust = new DustParticleOptions(cap.getNenType().getColor(), 0.8F);
+        var random = entity.getRandom();
+        double angle = random.nextDouble() * Math.PI * 2.0;
+        double r = entity.getBbWidth() * 0.8;
+        double ox = Math.cos(angle) * r;
+        double oz = Math.sin(angle) * r;
+        double oy = entity.getBbHeight() * (0.3 + random.nextDouble() * 0.7);
+        mc.level.addParticle(dust, entity.getX() + ox, entity.getY() + oy, entity.getZ() + oz, 0.0, 0.01, 0.0);
+    }
 }

@@ -29,9 +29,10 @@ public final class ZetsuHandler {
         if (!SkillTree.ZETSU.isUnlocked(cap)) return false;
         if (NenCombat.isLockedOut(cap)) return false;
 
-        // El aura queda suprimida: tecnica Zetsu, aura base apagada.
+        // El aura queda suprimida: tecnica Zetsu, aura base apagada, percepcion En off.
         cap.setActiveTechnique(NenTechnique.ZETSU);
         cap.setNenActivated(false);
+        cap.setEnActive(false);
 
         // Los mobs hostiles que ya nos perseguian pierden el objetivo.
         if (!entity.level().isClientSide()) {

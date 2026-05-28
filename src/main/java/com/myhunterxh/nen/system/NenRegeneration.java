@@ -52,23 +52,28 @@ public final class NenRegeneration {
             return 0.0F;
         }
 
-        // Ken: defensa sostenida que drena aura (sin regen pasiva mientras esta activo).
+        float delta;
         if (tech == NenTechnique.KEN) {
+            // Ken: defensa sostenida que drena aura (sin regen pasiva).
             float drain = cfg.regenAuraActiveCost.get().floatValue() + cfg.kenCostPerSecond.get().floatValue();
-            return -drain / TICKS_PER_SECOND;
+            delta = -drain / TICKS_PER_SECOND;
+        } else if (!cap.isNenActivated()) {
+            delta = 0.0F;
+        } else {
+            // Aura activa (con o sin Ten): regen pasiva - coste del aura - coste de Ten.
+            float regenPerSecond = cfg.regenBasePassive.get().floatValue() * levelMult(cap);
+            float costPerSecond = cfg.regenAuraActiveCost.get().floatValue();
+            if (tech == NenTechnique.TEN) {
+                costPerSecond += cfg.regenTenCost.get().floatValue();
+            }
+            delta = (regenPerSecond - costPerSecond) / TICKS_PER_SECOND;
         }
 
-        if (!cap.isNenActivated()) {
-            return 0.0F;
+        // En: coste adicional de percepcion mientras esta activo.
+        if (cap.isEnActive()) {
+            delta -= cfg.enCostPerSecond.get().floatValue() / TICKS_PER_SECOND;
         }
-
-        // Aura activa (con o sin Ten): regen pasiva - coste del aura - coste de Ten.
-        float regenPerSecond = cfg.regenBasePassive.get().floatValue() * levelMult(cap);
-        float costPerSecond = cfg.regenAuraActiveCost.get().floatValue();
-        if (tech == NenTechnique.TEN) {
-            costPerSecond += cfg.regenTenCost.get().floatValue();
-        }
-        return (regenPerSecond - costPerSecond) / TICKS_PER_SECOND;
+        return delta;
     }
 
     private static float levelMult(INenCapability cap) {

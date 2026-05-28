@@ -34,6 +34,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private int renCooldownTicks = 0;
     private boolean koArmed = false;
     private int koCooldownTicks = 0;
+    private boolean enActive = false;
     private final Map<String, Integer> abilityUsage = new HashMap<>();
 
     @Override public NenType getNenType() { return nenType; }
@@ -95,6 +96,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public int getKoCooldownTicks() { return koCooldownTicks; }
     @Override public void setKoCooldownTicks(int ticks) { this.koCooldownTicks = Math.max(0, ticks); }
 
+    @Override public boolean isEnActive() { return enActive; }
+    @Override public void setEnActive(boolean active) { this.enActive = active; }
+
     @Override public Map<String, Integer> getAbilityUsage() { return abilityUsage; }
     @Override public int getAbilityUsage(String abilityId) { return abilityUsage.getOrDefault(abilityId, 0); }
     @Override public void incrementAbilityUsage(String abilityId) {
@@ -134,6 +138,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.renCooldownTicks = other.getRenCooldownTicks();
         this.koArmed = other.isKoArmed();
         this.koCooldownTicks = other.getKoCooldownTicks();
+        this.enActive = other.isEnActive();
         this.abilityUsage.clear();
         this.abilityUsage.putAll(other.getAbilityUsage());
     }
@@ -158,6 +163,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putInt("renCooldownTicks", renCooldownTicks);
         tag.putBoolean("koArmed", koArmed);
         tag.putInt("koCooldownTicks", koCooldownTicks);
+        tag.putBoolean("enActive", enActive);
 
         CompoundTag usage = new CompoundTag();
         abilityUsage.forEach(usage::putInt);
@@ -185,6 +191,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         renCooldownTicks = Math.max(0, tag.getInt("renCooldownTicks"));
         koArmed = tag.getBoolean("koArmed");
         koCooldownTicks = Math.max(0, tag.getInt("koCooldownTicks"));
+        enActive = tag.getBoolean("enActive");
 
         abilityUsage.clear();
         CompoundTag usage = tag.getCompound("abilityUsage");

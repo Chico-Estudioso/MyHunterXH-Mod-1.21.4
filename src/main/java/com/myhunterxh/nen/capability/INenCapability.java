@@ -71,6 +71,10 @@ public interface INenCapability {
     int getKoCooldownTicks();
     void setKoCooldownTicks(int ticks);
 
+    /** True si En (percepcion de aura) esta activo. */
+    boolean isEnActive();
+    void setEnActive(boolean active);
+
     Map<String, Integer> getAbilityUsage();
     int getAbilityUsage(String abilityId);
     void incrementAbilityUsage(String abilityId);

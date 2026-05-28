@@ -6,6 +6,7 @@ import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.skills.AuraActivation;
 import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.system.NenCombat;
+import com.myhunterxh.nen.technique.EnHandler;
 import com.myhunterxh.nen.technique.KenHandler;
 import com.myhunterxh.nen.technique.KoHandler;
 import com.myhunterxh.nen.technique.RenHandler;
@@ -32,6 +33,7 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
         ZETSU,
         KO,
         KEN,
+        EN,
         OFF
     }
 
@@ -58,6 +60,7 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
                 case ZETSU -> ZetsuHandler.toggle(player, cap);
                 case KO -> KoHandler.activate(player, cap);
                 case KEN -> KenHandler.toggle(player, cap);
+                case EN -> EnHandler.toggle(player, cap);
                 case OFF -> {
                     cap.setActiveTechnique(com.myhunterxh.nen.NenTechnique.NONE);
                     yield true;
