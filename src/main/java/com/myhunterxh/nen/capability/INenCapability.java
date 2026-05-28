@@ -63,6 +63,14 @@ public interface INenCapability {
     int getRenCooldownTicks();
     void setRenCooldownTicks(int ticks);
 
+    /** True si el proximo golpe esta potenciado por Ko. */
+    boolean isKoArmed();
+    void setKoArmed(boolean armed);
+
+    /** Ticks restantes de cooldown de Ko. */
+    int getKoCooldownTicks();
+    void setKoCooldownTicks(int ticks);
+
     Map<String, Integer> getAbilityUsage();
     int getAbilityUsage(String abilityId);
     void incrementAbilityUsage(String abilityId);

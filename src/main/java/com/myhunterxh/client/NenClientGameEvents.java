@@ -39,6 +39,9 @@ public final class NenClientGameEvents {
         while (NenKeyMappings.ZETSU.consumeClick()) {
             PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.ZETSU));
         }
+        while (NenKeyMappings.KO.consumeClick()) {
+            PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.KO));
+        }
 
         // Particulas de aura (Gyo) de entidades cercanas.
         if (mc.isPaused()) return;

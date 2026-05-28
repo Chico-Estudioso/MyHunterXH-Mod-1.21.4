@@ -6,6 +6,7 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenCombat;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.nen.technique.KoHandler;
 import com.myhunterxh.nen.technique.TenHandler;
 import com.myhunterxh.nen.technique.ZetsuHandler;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,6 +41,16 @@ public final class CombatNenEvents {
         // Atacante con un item impregnado de Nen: aplica el multiplicador segun la
         // cobertura del objetivo y consume la impregnacion (un solo golpe).
         if (event.getSource().getEntity() instanceof LivingEntity attacker) {
+            // Ko: el golpe armado multiplica el dano y se consume.
+            INenCapability attackerCap = NenCapabilityProvider.getOrNull(attacker);
+            if (attackerCap != null && attackerCap.isKoArmed()) {
+                amount *= KoHandler.damageMultiplier();
+                attackerCap.setKoArmed(false);
+                if (attacker instanceof ServerPlayer sp) {
+                    NenCapabilityProvider.sync(sp);
+                }
+            }
+
             ItemStack weapon = attacker.getMainHandItem();
             long gameTime = attacker.level().getGameTime();
             if (NenImbuedItem.isImbued(weapon, gameTime)) {
