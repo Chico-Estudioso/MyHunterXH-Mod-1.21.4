@@ -4,10 +4,13 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.skills.AuraActivation;
+import com.myhunterxh.nen.skills.SkillTree;
+import com.myhunterxh.nen.system.NenCombat;
 import com.myhunterxh.nen.technique.RenHandler;
 import com.myhunterxh.nen.technique.TenHandler;
 import com.myhunterxh.nen.technique.ZetsuHandler;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,8 +60,32 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
 
             if (changed) {
                 NenCapabilityProvider.sync(player);
+            } else {
+                sendFailureFeedback(player, payload.action, cap);
             }
         });
+    }
+
+    /** Mensaje en la action bar cuando una tecnica no se pudo activar. */
+    private static void sendFailureFeedback(ServerPlayer player, Action action, INenCapability cap) {
+        if (NenCombat.isLockedOut(cap)) {
+            player.displayClientMessage(Component.literal("Nen bloqueado (colapso)"), true);
+            return;
+        }
+        SkillTree skill = switch (action) {
+            case TEN -> SkillTree.TEN;
+            case REN -> SkillTree.REN;
+            case ZETSU -> SkillTree.ZETSU;
+            default -> null;
+        };
+        if (skill != null && !skill.isUnlocked(cap)) {
+            player.displayClientMessage(Component.literal("Nen insuficiente"), true);
+            return;
+        }
+        if (action == Action.REN && cap.getRenCooldownTicks() > 0) {
+            int secs = (cap.getRenCooldownTicks() + 19) / 20;
+            player.displayClientMessage(Component.literal("En recarga... (" + secs + "s)"), true);
+        }
     }
 
     @Override
