@@ -1,6 +1,7 @@
 package com.myhunterxh.client;
 
 import com.myhunterxh.client.screen.ExamQuizScreen;
+import com.myhunterxh.client.screen.NenGuideScreen;
 import com.myhunterxh.client.screen.NenRevealScreen;
 import com.myhunterxh.exam.QuestionBank;
 import com.myhunterxh.nen.NenType;
@@ -19,6 +20,11 @@ public final class ClientScreenOpener {
 
     public static void openReveal(NenType type) {
         Minecraft.getInstance().setScreen(new NenRevealScreen(type));
+    }
+
+    /** Abre el libro guia del Nen (GUI propia). */
+    public static void openGuide(NenType type) {
+        Minecraft.getInstance().setScreen(new NenGuideScreen(type));
     }
 
     /** Abre el test resolviendo los indices del banco a sus preguntas. */
