@@ -3,6 +3,39 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.2.0] — Fase 2: NPCs, examen, Patchouli y assets
+
+Segunda fase, siguiendo el orden estricto del mega-prompt.
+
+> **Nota de build:** el entorno bloquea los repos Maven de NeoForge/Minecraft/
+> GeckoLib/Patchouli, por lo que la compilación se verifica vía **GitHub Actions
+> CI** (`.github/workflows/build.yml`), no localmente.
+
+### 1. GeckoLib en entidades NPC
+- `entity/AbstractNenNpc.java`: clase base `GeoEntity` con cache de animación,
+  controladores `move` (idle/walk) y `action` (gesto puntual sincronizado).
+- `entity/{ExaminerEntity,CandidateEntity,NeteroEntity}.java`: NPCs concretos.
+- `client/entity/{NenNpcModel,NenNpcRenderer,ModEntityRenderers}.java`: modelo y
+  render GeckoLib; `geo/entity/nen_npc.geo.json` y
+  `animations/entity/nen_npc.animation.json`.
+
+### 2. NPC Examinador conectado al examen
+- `ExaminerEntity.mobInteract` dispara la animación `greet` e inicia
+  `HunterExam.get().begin(player)` conectando el NPC al flujo del examen.
+
+### 3. Patchouli en el NenBook
+- `build.gradle` + `neoforge.mods.toml`: dependencia Patchouli habilitada.
+- `items/NenBook.java`: al usarlo abre el libro Patchouli `nen_guide`.
+- `assets/myhunterxh/patchouli_books/nen_guide/`: `book.json`, categoría
+  Fundamentos y entradas (intro, tipos, técnicas, examen) en es_es y en_us.
+
+### 4. Sonidos y texturas base
+- `assets/myhunterxh/sounds.json`: definición de los 8 eventos de sonido del Nen
+  con subtítulos (claves añadidas a es_es/en_us).
+- Texturas base de items y entidades ya presentes (PNG placeholder de Fase 1).
+- **Pendiente**: archivos `.ogg` (no hay encoder de audio en el entorno; el
+  `sounds.json` deja la estructura lista para añadirlos).
+
 ## [0.1.0] — Fase 1: Sistema de Nen (núcleo)
 
 Primera fase: estructura del proyecto NeoForge 1.21.4 + núcleo completo del

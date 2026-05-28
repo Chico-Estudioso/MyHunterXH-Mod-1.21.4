@@ -44,5 +44,14 @@
   "key.myhunterxh.toggle_aura": "Toggle Aura",
   "key.myhunterxh.ten": "Ten",
   "key.myhunterxh.ren": "Ren",
-  "key.myhunterxh.zetsu": "Zetsu"
+  "key.myhunterxh.zetsu": "Zetsu",
+
+  "subtitles.myhunterxh.nen.ren.activate": "Aura charging",
+  "subtitles.myhunterxh.nen.ten.activate": "Aura enveloping",
+  "subtitles.myhunterxh.nen.zetsu.activate": "Aura suppressed",
+  "subtitles.myhunterxh.nen.aura.activate": "Aura activated",
+  "subtitles.myhunterxh.nen.collapse": "Aura collapse",
+  "subtitles.myhunterxh.nen.exam.correct": "Correct answer",
+  "subtitles.myhunterxh.nen.exam.wrong": "Wrong answer",
+  "subtitles.myhunterxh.nen.reveal.type": "Nen type revealed"
 }

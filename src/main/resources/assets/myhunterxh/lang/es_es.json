@@ -44,5 +44,14 @@
   "key.myhunterxh.toggle_aura": "Activar/Desactivar Aura",
   "key.myhunterxh.ten": "Ten",
   "key.myhunterxh.ren": "Ren",
-  "key.myhunterxh.zetsu": "Zetsu"
+  "key.myhunterxh.zetsu": "Zetsu",
+
+  "subtitles.myhunterxh.nen.ren.activate": "Aura cargandose",
+  "subtitles.myhunterxh.nen.ten.activate": "Aura envolvente",
+  "subtitles.myhunterxh.nen.zetsu.activate": "Aura suprimida",
+  "subtitles.myhunterxh.nen.aura.activate": "Aura activada",
+  "subtitles.myhunterxh.nen.collapse": "Colapso de aura",
+  "subtitles.myhunterxh.nen.exam.correct": "Respuesta correcta",
+  "subtitles.myhunterxh.nen.exam.wrong": "Respuesta incorrecta",
+  "subtitles.myhunterxh.nen.reveal.type": "Revelacion del tipo de Nen"
 }
