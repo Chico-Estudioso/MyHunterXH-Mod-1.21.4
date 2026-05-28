@@ -46,9 +46,9 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
 
             boolean changed = switch (payload.action) {
                 case TOGGLE_AURA -> AuraActivation.toggle(player, cap);
-                case TEN -> TenHandler.activate(player, cap);
+                case TEN -> TenHandler.toggle(player, cap);
                 case REN -> RenHandler.activate(player, cap);
-                case ZETSU -> ZetsuHandler.activate(player, cap);
+                case ZETSU -> ZetsuHandler.toggle(player, cap);
                 case OFF -> {
                     cap.setActiveTechnique(com.myhunterxh.nen.NenTechnique.NONE);
                     yield true;

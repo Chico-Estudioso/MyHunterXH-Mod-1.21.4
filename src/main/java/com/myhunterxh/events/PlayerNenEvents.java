@@ -34,8 +34,8 @@ public final class PlayerNenEvents {
 
         boolean changed = false;
 
-        // Interrupcion de Ren por movimiento.
-        changed |= RenHandler.tickInterrupt(serverPlayer, cap);
+        // Duracion/cooldown del buff de Ren.
+        changed |= RenHandler.tick(serverPlayer, cap);
 
         // Regeneracion/consumo de aura.
         changed |= NenRegeneration.tick(serverPlayer, cap);

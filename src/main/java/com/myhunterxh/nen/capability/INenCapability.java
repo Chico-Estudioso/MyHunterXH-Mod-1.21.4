@@ -55,6 +55,14 @@ public interface INenCapability {
     int getCollapseLockout();
     void setCollapseLockout(int ticks);
 
+    /** Ticks restantes del buff de Ren (>0 = Ren activo, pool de aura aumentado). */
+    int getRenActiveTicks();
+    void setRenActiveTicks(int ticks);
+
+    /** Ticks restantes de cooldown de Ren (>0 = no se puede reactivar). */
+    int getRenCooldownTicks();
+    void setRenCooldownTicks(int ticks);
+
     Map<String, Integer> getAbilityUsage();
     int getAbilityUsage(String abilityId);
     void incrementAbilityUsage(String abilityId);

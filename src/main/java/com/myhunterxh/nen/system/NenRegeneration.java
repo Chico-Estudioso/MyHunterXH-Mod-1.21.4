@@ -47,15 +47,6 @@ public final class NenRegeneration {
         NenConfig cfg = NenConfig.COMMON;
         NenTechnique tech = cap.getActiveTechnique();
 
-        // Ren: solo carga si la entidad esta completamente quieta.
-        if (tech == NenTechnique.REN) {
-            if (isMoving(entity)) {
-                return 0.0F; // la interrupcion del movimiento la gestiona RenHandler
-            }
-            float ren = cfg.regenRenActive.get().floatValue();
-            return (ren * levelMult(cap)) / TICKS_PER_SECOND;
-        }
-
         // Zetsu: el aura esta suprimida, no regenera ni se consume pasivamente.
         if (tech == NenTechnique.ZETSU) {
             return 0.0F;

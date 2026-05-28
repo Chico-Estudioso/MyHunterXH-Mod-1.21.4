@@ -30,6 +30,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private boolean examCompleted = false;
     private int examPhase = 0;
     private int collapseLockout = 0;
+    private int renActiveTicks = 0;
+    private int renCooldownTicks = 0;
     private final Map<String, Integer> abilityUsage = new HashMap<>();
 
     @Override public NenType getNenType() { return nenType; }
@@ -79,6 +81,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public int getCollapseLockout() { return collapseLockout; }
     @Override public void setCollapseLockout(int ticks) { this.collapseLockout = Math.max(0, ticks); }
 
+    @Override public int getRenActiveTicks() { return renActiveTicks; }
+    @Override public void setRenActiveTicks(int ticks) { this.renActiveTicks = Math.max(0, ticks); }
+
+    @Override public int getRenCooldownTicks() { return renCooldownTicks; }
+    @Override public void setRenCooldownTicks(int ticks) { this.renCooldownTicks = Math.max(0, ticks); }
+
     @Override public Map<String, Integer> getAbilityUsage() { return abilityUsage; }
     @Override public int getAbilityUsage(String abilityId) { return abilityUsage.getOrDefault(abilityId, 0); }
     @Override public void incrementAbilityUsage(String abilityId) {
@@ -114,6 +122,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.examCompleted = other.isExamCompleted();
         this.examPhase = other.getExamPhase();
         this.collapseLockout = other.getCollapseLockout();
+        this.renActiveTicks = other.getRenActiveTicks();
+        this.renCooldownTicks = other.getRenCooldownTicks();
         this.abilityUsage.clear();
         this.abilityUsage.putAll(other.getAbilityUsage());
     }
@@ -134,6 +144,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putBoolean("examCompleted", examCompleted);
         tag.putInt("examPhase", examPhase);
         tag.putInt("collapseLockout", collapseLockout);
+        tag.putInt("renActiveTicks", renActiveTicks);
+        tag.putInt("renCooldownTicks", renCooldownTicks);
 
         CompoundTag usage = new CompoundTag();
         abilityUsage.forEach(usage::putInt);
@@ -157,6 +169,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         examCompleted = tag.getBoolean("examCompleted");
         examPhase = Mth.clamp(tag.getInt("examPhase"), 0, 3);
         collapseLockout = Math.max(0, tag.getInt("collapseLockout"));
+        renActiveTicks = Math.max(0, tag.getInt("renActiveTicks"));
+        renCooldownTicks = Math.max(0, tag.getInt("renCooldownTicks"));
 
         abilityUsage.clear();
         CompoundTag usage = tag.getCompound("abilityUsage");

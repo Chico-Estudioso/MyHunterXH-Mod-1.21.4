@@ -65,6 +65,10 @@ public final class NenProgression {
         if (cap.getHunterSpecialization() == 6) {
             maxAura += 50.0F;
         }
+        // Ren activo amplia temporalmente el pool de aura.
+        if (cap.getRenActiveTicks() > 0) {
+            maxAura *= NenConfig.COMMON.renBoostMultiplier.get().floatValue();
+        }
         cap.setMaxAura(maxAura);
     }
 
