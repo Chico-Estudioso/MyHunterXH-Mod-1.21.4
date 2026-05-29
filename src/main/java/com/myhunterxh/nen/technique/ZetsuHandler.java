@@ -1,13 +1,18 @@
 package com.myhunterxh.nen.technique;
 
+import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.system.NenCombat;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 
 /**
@@ -17,12 +22,15 @@ import net.minecraft.world.entity.monster.Enemy;
 public final class ZetsuHandler {
 
     private static final double DEAGGRO_RADIUS = 32.0;
+    private static final ResourceLocation SPEED_MOD_ID = MyHunterXH.id("zetsu_speed");
+    private static final AttributeModifier SPEED_BOOST =
+            new AttributeModifier(SPEED_MOD_ID, 0.30, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 
     private ZetsuHandler() {}
 
     /** Alterna Zetsu. Devuelve true si el estado cambio. */
     public static boolean toggle(LivingEntity entity, INenCapability cap) {
-        return isSuppressed(cap) ? deactivate(cap) : activate(entity, cap);
+        return isSuppressed(cap) ? deactivate(entity, cap) : activate(entity, cap);
     }
 
     public static boolean activate(LivingEntity entity, INenCapability cap) {
@@ -44,14 +52,29 @@ public final class ZetsuHandler {
             }
         }
 
+        // Speed boost: Zetsu elimina la carga del aura, liberando el cuerpo fisico.
+        var speedAttr = entity.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speedAttr != null) {
+            speedAttr.removeModifier(SPEED_MOD_ID);
+            speedAttr.addTransientModifier(SPEED_BOOST);
+        }
+
         entity.level().playSound(null, entity.blockPosition(),
                 ModSounds.ZETSU_ACTIVATE.get(), SoundSource.PLAYERS, 0.3F, 1.2F);
         return true;
     }
 
     public static boolean deactivate(INenCapability cap) {
+        return deactivate(null, cap);
+    }
+
+    public static boolean deactivate(LivingEntity entity, INenCapability cap) {
         if (cap.getActiveTechnique() != NenTechnique.ZETSU) return false;
         cap.setActiveTechnique(NenTechnique.NONE);
+        if (entity != null) {
+            var speedAttr = entity.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (speedAttr != null) speedAttr.removeModifier(SPEED_MOD_ID);
+        }
         return true;
     }
 

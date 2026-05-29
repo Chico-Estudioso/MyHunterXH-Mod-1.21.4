@@ -6,6 +6,8 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenCombat;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.technique.KenHandler;
 import com.myhunterxh.nen.technique.KoHandler;
 import com.myhunterxh.nen.technique.TenHandler;
@@ -50,6 +52,10 @@ public final class CombatNenEvents {
                 if (attacker instanceof ServerPlayer sp) {
                     NenCapabilityProvider.sync(sp);
                 }
+            }
+            // Ren: el aura concentrada potencia el cuerpo fisico (+50% dano base).
+            if (attackerCap != null && attackerCap.getActiveTechnique() == NenTechnique.REN) {
+                amount *= NenConfig.COMMON.renBoostMultiplier.get().floatValue();
             }
 
             ItemStack weapon = attacker.getMainHandItem();

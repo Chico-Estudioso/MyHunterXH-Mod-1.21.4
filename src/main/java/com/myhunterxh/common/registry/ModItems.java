@@ -1,6 +1,8 @@
 package com.myhunterxh.common.registry;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.common.registry.ModBlocks;
+import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.items.HunterCard;
 import com.myhunterxh.items.NenBook;
 import com.myhunterxh.items.NenImbuedItem;
@@ -99,6 +101,26 @@ public final class ModItems {
     public static final DeferredItem<SpawnEggItem> GING_SPAWN_EGG =
             ITEMS.registerItem("ging_spawn_egg", props -> new SpawnEggItem(ModEntities.GING.get(), props));
 
+    // Spawn eggs de NPCs del mundo (para testing y modo creativo)
+    public static final DeferredItem<SpawnEggItem> CAZADOR_NOVEL_EGG =
+            ITEMS.registerItem("cazador_novel_spawn_egg",
+                    props -> new SpawnEggItem(ModWorldNpcs.CAZADOR_NOVEL.get(), props));
+    public static final DeferredItem<SpawnEggItem> CAZADOR_EXPERIMENTADO_EGG =
+            ITEMS.registerItem("cazador_experimentado_spawn_egg",
+                    props -> new SpawnEggItem(ModWorldNpcs.CAZADOR_EXPERIMENTADO.get(), props));
+    public static final DeferredItem<SpawnEggItem> CAZADOR_ELITE_EGG =
+            ITEMS.registerItem("cazador_elite_spawn_egg",
+                    props -> new SpawnEggItem(ModWorldNpcs.CAZADOR_ELITE.get(), props));
+    public static final DeferredItem<SpawnEggItem> MAFIA_GUARD_EGG =
+            ITEMS.registerItem("mafia_guard_spawn_egg",
+                    props -> new SpawnEggItem(ModWorldNpcs.MAFIA_GUARD.get(), props));
+    public static final DeferredItem<SpawnEggItem> JEFE_MAFIOSO_EGG =
+            ITEMS.registerItem("jefe_mafioso_spawn_egg",
+                    props -> new SpawnEggItem(ModWorldNpcs.JEFE_MAFIOSO.get(), props));
+    public static final DeferredItem<SpawnEggItem> CAZADOR_RENEGADO_EGG =
+            ITEMS.registerItem("cazador_renegado_spawn_egg",
+                    props -> new SpawnEggItem(ModWorldNpcs.CAZADOR_RENEGADO.get(), props));
+
     public static final Supplier<CreativeModeTab> NEN_TAB = TABS.register("nen_tab",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.myhunterxh.nen_tab"))
@@ -109,6 +131,7 @@ public final class ModItems {
                         output.accept(NEN_BOOK.get());
                         output.accept(NEN_IMBUED_TOKEN.get());
                         output.accept(SILVA_CARD.get());
+                        output.accept(ModBlocks.MISSION_BOARD_ITEM.get());
                         output.accept(EXAMINER_SPAWN_EGG.get());
                         output.accept(CANDIDATE_SPAWN_EGG.get());
                         output.accept(NETERO_SPAWN_EGG.get());
@@ -130,6 +153,13 @@ public final class ModItems {
                         output.accept(NEFERPITOU_SPAWN_EGG.get());
                         output.accept(MOREL_SPAWN_EGG.get());
                         output.accept(GING_SPAWN_EGG.get());
+                        // NPCs del mundo
+                        output.accept(CAZADOR_NOVEL_EGG.get());
+                        output.accept(CAZADOR_EXPERIMENTADO_EGG.get());
+                        output.accept(CAZADOR_ELITE_EGG.get());
+                        output.accept(MAFIA_GUARD_EGG.get());
+                        output.accept(JEFE_MAFIOSO_EGG.get());
+                        output.accept(CAZADOR_RENEGADO_EGG.get());
                     })
                     .build());
 
