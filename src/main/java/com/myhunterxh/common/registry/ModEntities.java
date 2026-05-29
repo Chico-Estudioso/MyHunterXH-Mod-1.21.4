@@ -80,9 +80,23 @@ public final class ModEntities {
     public static final Supplier<EntityType<MentorEntity>> KURAPIKA = registerMentor(
             "kurapika", MentorRank.PRINCIPIANTE, NenType.CONJURER, "nen_chain", "dowsing_chain");
     public static final Supplier<EntityType<MentorEntity>> ILLUMI = registerMentor(
-            "illumi", MentorRank.PRINCIPIANTE, NenType.MANIPULATOR, "needle_curse");
+            "illumi", MentorRank.PRINCIPIANTE, NenType.MANIPULATOR, "needle_curse", "hypnotic_needle");
     public static final Supplier<EntityType<MentorEntity>> PAIRO = registerMentor(
             "pairo", MentorRank.PRINCIPIANTE, NenType.SPECIALIST, "nen_vision", "nen_whisper");
+
+    // AVANZADO (fase 4.3)
+    public static final Supplier<EntityType<MentorEntity>> BISCUIT = registerMentor(
+            "biscuit", MentorRank.AVANZADO, NenType.ENHANCER, "muscle_reinforce", "nen_regen_boost");
+    public static final Supplier<EntityType<MentorEntity>> HISOKA = registerMentor(
+            "hisoka", MentorRank.AVANZADO, NenType.TRANSMUTER, "bungee_gum", "texture_surprise");
+    public static final Supplier<EntityType<MentorEntity>> RAZOR = registerMentor(
+            "razor", MentorRank.AVANZADO, NenType.EMITTER, "nen_ball", "devils_gallery");
+    public static final Supplier<EntityType<MentorEntity>> SHIZUKU = registerMentor(
+            "shizuku", MentorRank.AVANZADO, NenType.CONJURER, "deme_chan", "nen_shield");
+    public static final Supplier<EntityType<MentorEntity>> KORTOPI = registerMentor(
+            "kortopi", MentorRank.AVANZADO, NenType.CONJURER, "gallery_fake", "copy_object");
+    public static final Supplier<EntityType<MentorEntity>> POUF = registerMentor(
+            "pouf", MentorRank.AVANZADO, NenType.MANIPULATOR, "scale_powder", "spiritual_message");
 
     public static MentorDef mentorDef(String name) {
         return MENTOR_DEFS.get(name);

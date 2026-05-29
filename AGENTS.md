@@ -116,7 +116,9 @@ Las técnicas Hatsu se aprenden de **mentores NPC** (`NenMentor`), no directamen
   (consume aura con multiplicador de hexágono + cooldown + XP de Hatsu).
 - Mentores concretos: `MentorEntity` (data-driven) + `MentorDef` en `ModEntities`;
   técnicas por rango en `hatsu/techniques/*` registradas en `Hatsus.init()`.
-  PRINCIPIANTE: Gon, Killua, Leorio, Kurapika, Illumi, Pairo. (AVANZADO/MAESTRO: fases 4.3/4.4.)
+  PRINCIPIANTE: Gon, Killua, Leorio, Kurapika, Illumi, Pairo.
+  AVANZADO: Biscuit, Hisoka, Razor, Shizuku, Kortopi, Pouf (+Illumi t2). (MAESTRO: fase 4.4.)
+  Pendiente: estructuras de worldgen (Dojo/Arena/Faro…) y spawn natural por biomas.
 
 ### Rangos de Cazador (umbral de XP)
 | Rango | XP |

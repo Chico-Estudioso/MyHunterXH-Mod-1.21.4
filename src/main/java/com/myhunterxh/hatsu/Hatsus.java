@@ -12,6 +12,7 @@ public final class Hatsus {
     /** Registra todas las tecnicas Hatsu. Llamado una vez durante el setup del mod. */
     public static void init() {
         com.myhunterxh.hatsu.techniques.PrincipianteHatsu.register();
-        // Avanzado y Maestro se anaden en fase 4.3 y 4.4.
+        com.myhunterxh.hatsu.techniques.AvanzadoHatsu.register();
+        // Maestro se anade en fase 4.4.
     }
 }
