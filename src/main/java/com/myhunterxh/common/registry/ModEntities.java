@@ -6,6 +6,7 @@ import com.myhunterxh.entity.ExaminerEntity;
 import com.myhunterxh.entity.MentorEntity;
 import com.myhunterxh.entity.NeteroEntity;
 import com.myhunterxh.hatsu.MentorRank;
+import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -51,16 +52,22 @@ public final class ModEntities {
 
     // --- Mentores (data-driven) ---
 
-    /** Definicion de un mentor: rango, tipo de Nen, textura y tecnicas que ensena. */
-    public record MentorDef(MentorRank rank, NenType type, ResourceLocation texture, List<String> techniqueIds) {}
+    /** Definicion de un mentor: rango, tipo, textura, rango minimo para hablar y tecnicas. */
+    public record MentorDef(MentorRank rank, NenType type, ResourceLocation texture,
+                            HunterRank minInteractRank, List<String> techniqueIds) {}
 
     private static final Map<String, MentorDef> MENTOR_DEFS = new HashMap<>();
     private static final List<Supplier<EntityType<MentorEntity>>> MENTOR_TYPES = new ArrayList<>();
 
     private static Supplier<EntityType<MentorEntity>> registerMentor(
             String name, MentorRank rank, NenType type, String... techniqueIds) {
+        return registerMentor(name, rank, type, HunterRank.HUNTER, techniqueIds);
+    }
+
+    private static Supplier<EntityType<MentorEntity>> registerMentor(
+            String name, MentorRank rank, NenType type, HunterRank minInteract, String... techniqueIds) {
         MENTOR_DEFS.put(name, new MentorDef(rank, type,
-                MyHunterXH.id("textures/entity/" + name + ".png"), List.of(techniqueIds)));
+                MyHunterXH.id("textures/entity/" + name + ".png"), minInteract, List.of(techniqueIds)));
         Supplier<EntityType<MentorEntity>> sup = ENTITIES.register(name,
                 () -> EntityType.Builder.of(MentorEntity::new, MobCategory.CREATURE)
                         .sized(0.6F, 1.95F)
@@ -97,6 +104,20 @@ public final class ModEntities {
             "kortopi", MentorRank.AVANZADO, NenType.CONJURER, "gallery_fake", "copy_object");
     public static final Supplier<EntityType<MentorEntity>> POUF = registerMentor(
             "pouf", MentorRank.AVANZADO, NenType.MANIPULATOR, "scale_powder", "spiritual_message");
+
+    // MAESTRO (fase 4.4)
+    public static final Supplier<EntityType<MentorEntity>> UVOGIN = registerMentor(
+            "uvogin", MentorRank.MAESTRO, NenType.ENHANCER, "big_bang_impact", "skin_fortification");
+    public static final Supplier<EntityType<MentorEntity>> SILVA = registerMentor(
+            "silva", MentorRank.MAESTRO, NenType.TRANSMUTER, "double_orb", "rhythm_echo");
+    public static final Supplier<EntityType<MentorEntity>> MERUEM = registerMentor(
+            "meruem", MentorRank.MAESTRO, NenType.EMITTER, "aura_radiation", "nen_absorption");
+    public static final Supplier<EntityType<MentorEntity>> NEFERPITOU = registerMentor(
+            "neferpitou", MentorRank.MAESTRO, NenType.CONJURER, "doctor_blythe", "terpsichora");
+    public static final Supplier<EntityType<MentorEntity>> MOREL = registerMentor(
+            "morel", MentorRank.MAESTRO, NenType.MANIPULATOR, "deep_purple", "smoky_jail");
+    public static final Supplier<EntityType<MentorEntity>> GING = registerMentor(
+            "ging", MentorRank.MAESTRO, NenType.SPECIALIST, HunterRank.STAR_3, "nen_copy", "aura_reading");
 
     public static MentorDef mentorDef(String name) {
         return MENTOR_DEFS.get(name);

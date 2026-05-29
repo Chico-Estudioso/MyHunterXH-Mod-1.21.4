@@ -1,8 +1,12 @@
 package com.myhunterxh.entity;
 
 import com.myhunterxh.hatsu.MentorRank;
+import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.network.OpenTrainingPacket;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -35,9 +39,20 @@ public abstract class NenMentor extends AbstractNenNpc {
     /** Ids de las tecnicas Hatsu que este mentor puede ensenar (orden de menu). */
     public abstract List<String> getTaughtTechniqueIds();
 
+    /** Rango de Cazador minimo para que el mentor hable contigo (por defecto, cualquiera). */
+    public HunterRank getMinInteractRank() {
+        return HunterRank.HUNTER;
+    }
+
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
+            INenCapability cap = NenCapabilityProvider.get(serverPlayer);
+            if (!cap.isNenUnlocked() || cap.getHunterRank().ordinal() < getMinInteractRank().ordinal()) {
+                serverPlayer.displayClientMessage(
+                        Component.literal("Este mentor no te considera digno todavia."), true);
+                return InteractionResult.SUCCESS;
+            }
             triggerAnim("greet");
             PacketDistributor.sendToPlayer(serverPlayer, new OpenTrainingPacket(this.getId()));
         }

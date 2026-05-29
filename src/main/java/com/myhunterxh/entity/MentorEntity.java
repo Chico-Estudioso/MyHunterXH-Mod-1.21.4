@@ -54,4 +54,9 @@ public class MentorEntity extends NenMentor {
     public ResourceLocation getTextureLocation() {
         return def().texture();
     }
+
+    @Override
+    public com.myhunterxh.nen.HunterRank getMinInteractRank() {
+        return def().minInteractRank();
+    }
 }
