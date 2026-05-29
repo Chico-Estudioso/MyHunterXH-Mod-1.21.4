@@ -11,6 +11,11 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
  * Paquete servidor -> cliente: replica el estado de Nen de una entidad en el cliente
  * para HUD, particulas y percepcion (Gyo). El cliente solo lee estos datos.
@@ -34,7 +39,9 @@ public record SyncNenDataPacket(
         int renCooldownTicks,
         boolean enActive,
         int gyoActiveTicks,
-        int gyoCooldownTicks
+        int gyoCooldownTicks,
+        List<String> learnedHatsu,
+        Map<String, Integer> hatsuCooldowns
 ) implements CustomPacketPayload {
 
     public static final Type<SyncNenDataPacket> TYPE =
@@ -63,7 +70,9 @@ public record SyncNenDataPacket(
                 cap.getRenCooldownTicks(),
                 cap.isEnActive(),
                 cap.getGyoActiveTicks(),
-                cap.getGyoCooldownTicks());
+                cap.getGyoCooldownTicks(),
+                new ArrayList<>(cap.getLearnedHatsu()),
+                new HashMap<>(cap.getHatsuCooldowns()));
     }
 
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
@@ -86,6 +95,10 @@ public record SyncNenDataPacket(
         cap.setEnActive(enActive);
         cap.setGyoActiveTicks(gyoActiveTicks);
         cap.setGyoCooldownTicks(gyoCooldownTicks);
+        cap.getLearnedHatsu().clear();
+        cap.getLearnedHatsu().addAll(learnedHatsu);
+        cap.getHatsuCooldowns().clear();
+        cap.getHatsuCooldowns().putAll(hatsuCooldowns);
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, SyncNenDataPacket p) {
@@ -108,6 +121,15 @@ public record SyncNenDataPacket(
         buf.writeBoolean(p.enActive);
         buf.writeVarInt(p.gyoActiveTicks);
         buf.writeVarInt(p.gyoCooldownTicks);
+        buf.writeVarInt(p.learnedHatsu.size());
+        for (String id : p.learnedHatsu) {
+            buf.writeUtf(id);
+        }
+        buf.writeVarInt(p.hatsuCooldowns.size());
+        for (Map.Entry<String, Integer> e : p.hatsuCooldowns.entrySet()) {
+            buf.writeUtf(e.getKey());
+            buf.writeVarInt(e.getValue());
+        }
     }
 
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
@@ -130,7 +152,28 @@ public record SyncNenDataPacket(
                 buf.readVarInt(),
                 buf.readBoolean(),
                 buf.readVarInt(),
-                buf.readVarInt());
+                buf.readVarInt(),
+                readStringList(buf),
+                readStringIntMap(buf));
+    }
+
+    private static List<String> readStringList(RegistryFriendlyByteBuf buf) {
+        int size = buf.readVarInt();
+        List<String> list = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            list.add(buf.readUtf());
+        }
+        return list;
+    }
+
+    private static Map<String, Integer> readStringIntMap(RegistryFriendlyByteBuf buf) {
+        int size = buf.readVarInt();
+        Map<String, Integer> map = new HashMap<>(size);
+        for (int i = 0; i < size; i++) {
+            String key = buf.readUtf();
+            map.put(key, buf.readVarInt());
+        }
+        return map;
     }
 
     /** Manejador en cliente (solo se ejecuta en el lado cliente). */

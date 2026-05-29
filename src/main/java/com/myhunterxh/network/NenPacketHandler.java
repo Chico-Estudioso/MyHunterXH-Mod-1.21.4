@@ -34,5 +34,20 @@ public final class NenPacketHandler {
                 SubmitExamAnswersPacket.TYPE,
                 SubmitExamAnswersPacket.CODEC,
                 SubmitExamAnswersPacket::handleServer);
+
+        registrar.playToClient(
+                OpenTrainingPacket.TYPE,
+                OpenTrainingPacket.CODEC,
+                OpenTrainingPacket::handleClient);
+
+        registrar.playToServer(
+                LearnHatsuPacket.TYPE,
+                LearnHatsuPacket.CODEC,
+                LearnHatsuPacket::handleServer);
+
+        registrar.playToServer(
+                ActivateHatsuPacket.TYPE,
+                ActivateHatsuPacket.CODEC,
+                ActivateHatsuPacket::handleServer);
     }
 }

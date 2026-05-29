@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.4.0] — Fase 4 (rama 1): arquitectura de Mentores y Hatsu
+
+- **Hexágono de adyacencia** actualizado (ENHANCER→TRANSMUTER→EMITTER→SPECIALIST→
+  MANIPULATOR→CONJURER) y regla de coste (mismo 1.0 / adyacente 1.5 / opuesto 2.5,
+  opuesto requiere nivel 80+) en `NenType`.
+- `hatsu.HatsuTechnique` + `HatsuRegistry` + `Hatsus`: sistema genérico y extensible
+  de técnicas Hatsu (registrar → disponible automáticamente).
+- `hatsu.MentorRank`: PRINCIPIANTE/AVANZADO/MAESTRO con rango de Cazador mínimo.
+- `entity.NenMentor` (abstracta): NPC mentor que abre el menú de entrenamiento.
+- Capability: `learnedHatsu` y `hatsuCooldowns` (NBT + sync); cooldowns tickean.
+- Red: `OpenTrainingPacket`, `LearnHatsuPacket`, `ActivateHatsuPacket`.
+- Cliente: `TrainingScreen` (menú de entrenamiento) y `HatsuWheelScreen` (rueda con
+  LALT, solo técnicas aprendidas). Sin técnicas concretas todavía (ramas 4.2–4.4).
+
 ## [0.3.1] — Fase 3 (continuación): técnicas avanzadas y utilidades
 
 - **/hxh debug** (op nivel 2): nivel 30, aura llena y tipo aleatorio para testear.

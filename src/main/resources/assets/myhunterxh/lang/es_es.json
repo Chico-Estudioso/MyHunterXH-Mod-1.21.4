@@ -40,6 +40,11 @@
   "screen.myhunterxh.nen_reveal": "Revelacion del Nen",
   "screen.myhunterxh.exam_quiz": "Test de Conocimiento",
 
+  "mentor.myhunterxh.rank.principiante": "Mentor Principiante",
+  "mentor.myhunterxh.rank.avanzado": "Mentor Avanzado",
+  "mentor.myhunterxh.rank.maestro": "Mentor Maestro",
+  "mentor.myhunterxh.learned": "Has aprendido: %s",
+
   "key.categories.myhunterxh": "MyHunterXH - Nen",
   "key.myhunterxh.toggle_aura": "Activar/Desactivar Aura",
   "key.myhunterxh.ten": "Ten",

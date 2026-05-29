@@ -5,6 +5,7 @@ import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
 
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Contrato de los datos de Nen de una entidad. Es deliberadamente agnostico del
@@ -86,6 +87,16 @@ public interface INenCapability {
     Map<String, Integer> getAbilityUsage();
     int getAbilityUsage(String abilityId);
     void incrementAbilityUsage(String abilityId);
+
+    /** Conjunto (mutable) de ids de tecnicas Hatsu aprendidas. */
+    Set<String> getLearnedHatsu();
+    boolean hasLearnedHatsu(String id);
+    void learnHatsu(String id);
+
+    /** Cooldowns por tecnica Hatsu (id -> ticks restantes). Mapa mutable. */
+    Map<String, Integer> getHatsuCooldowns();
+    int getHatsuCooldown(String id);
+    void setHatsuCooldown(String id, int ticks);
 
     // --- Utilidades de aura ---
 

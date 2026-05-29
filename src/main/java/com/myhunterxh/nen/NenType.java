@@ -1,9 +1,10 @@
 package com.myhunterxh.nen;
 
 /**
- * Los seis tipos de Nen (Hatsu). El orden de declaracion define el hexagono del Nen:
- * ENHANCER -> TRANSMUTER -> EMITTER -> CONJURER -> MANIPULATOR -> SPECIALIST -> (ENHANCER).
- * Los tipos adyacentes son mas compatibles; los opuestos, menos.
+ * Los seis tipos de Nen (Hatsu). El hexagono de adyacencia (independiente del orden
+ * de declaracion) es: ENHANCER -> TRANSMUTER -> EMITTER -> SPECIALIST -> MANIPULATOR
+ * -> CONJURER -> (ENHANCER). Los tipos adyacentes son mas compatibles; los opuestos,
+ * menos (y mas caros de aprender).
  */
 public enum NenType {
     ENHANCER("enhancer", 0xFFD700, "Reforzamiento", "Fuerza +20%, Resistencia +15%"),
@@ -59,35 +60,45 @@ public enum NenType {
     }
 
     /**
-     * Multiplicador de coste de aura al usar una habilidad asociada a {@code other},
-     * segun la posicion en el hexagono respecto a este tipo:
-     * <ul>
-     *   <li>mismo tipo: 1.0</li>
-     *   <li>adyacente: 0.8</li>
-     *   <li>a dos pasos: 1.0</li>
-     *   <li>opuesto (tres pasos): 1.5</li>
-     * </ul>
+     * Orden del hexagono de adyacencia del Nen (distinto del orden de declaracion).
+     * La distancia circular en este array determina la compatibilidad entre tipos.
      */
-    public float affinityCostMultiplier(NenType other) {
-        if (other == this) return 1.0F;
-        int n = values().length;
-        int diff = Math.floorMod(other.ordinal() - this.ordinal(), n);
-        int distance = Math.min(diff, n - diff); // 1, 2 o 3
-        return switch (distance) {
-            case 1 -> 0.8F;
-            case 3 -> 1.5F;
-            default -> 1.0F;
-        };
+    private static final NenType[] HEXAGON = {
+            ENHANCER, TRANSMUTER, EMITTER, SPECIALIST, MANIPULATOR, CONJURER
+    };
+
+    private int hexIndex() {
+        for (int i = 0; i < HEXAGON.length; i++) {
+            if (HEXAGON[i] == this) return i;
+        }
+        return 0;
+    }
+
+    /** Distancia circular en el hexagono: 0 (mismo) a 3 (opuesto). */
+    public int hexDistance(NenType other) {
+        int n = HEXAGON.length;
+        int diff = Math.floorMod(other.hexIndex() - this.hexIndex(), n);
+        return Math.min(diff, n - diff);
+    }
+
+    /**
+     * Multiplicador de coste por aprender/usar una tecnica de {@code other} segun la
+     * adyacencia en el hexagono: mismo 1.0, adyacente 1.5, dos pasos 2.0, opuesto 2.5.
+     */
+    public float costMultiplier(NenType other) {
+        return 1.0F + 0.5F * hexDistance(other);
     }
 
     public boolean isAdjacentTo(NenType other) {
-        int n = values().length;
-        int diff = Math.floorMod(other.ordinal() - this.ordinal(), n);
-        return diff == 1 || diff == n - 1;
+        return hexDistance(other) == 1;
+    }
+
+    public boolean isOpposite(NenType other) {
+        return hexDistance(other) == 3;
     }
 
     public NenType opposite() {
-        int n = values().length;
-        return values()[(ordinal() + n / 2) % n];
+        int n = HEXAGON.length;
+        return HEXAGON[(hexIndex() + n / 2) % n];
     }
 }

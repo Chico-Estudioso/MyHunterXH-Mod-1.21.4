@@ -5,11 +5,16 @@ import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.common.util.INBTSerializable;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Implementacion de los datos de Nen. Sirve como Data Attachment serializable de
@@ -38,6 +43,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private int gyoActiveTicks = 0;
     private int gyoCooldownTicks = 0;
     private final Map<String, Integer> abilityUsage = new HashMap<>();
+    private final Set<String> learnedHatsu = new HashSet<>();
+    private final Map<String, Integer> hatsuCooldowns = new HashMap<>();
 
     @Override public NenType getNenType() { return nenType; }
     @Override public void setNenType(NenType type) { this.nenType = type == null ? NenType.ENHANCER : type; }
@@ -113,6 +120,17 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         abilityUsage.merge(abilityId, 1, Integer::sum);
     }
 
+    @Override public Set<String> getLearnedHatsu() { return learnedHatsu; }
+    @Override public boolean hasLearnedHatsu(String id) { return learnedHatsu.contains(id); }
+    @Override public void learnHatsu(String id) { if (id != null && !id.isEmpty()) learnedHatsu.add(id); }
+
+    @Override public Map<String, Integer> getHatsuCooldowns() { return hatsuCooldowns; }
+    @Override public int getHatsuCooldown(String id) { return hatsuCooldowns.getOrDefault(id, 0); }
+    @Override public void setHatsuCooldown(String id, int ticks) {
+        if (ticks <= 0) hatsuCooldowns.remove(id);
+        else hatsuCooldowns.put(id, ticks);
+    }
+
     @Override
     public float addAura(float amount) {
         setCurrentAura(this.currentAura + amount);
@@ -151,6 +169,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.gyoCooldownTicks = other.getGyoCooldownTicks();
         this.abilityUsage.clear();
         this.abilityUsage.putAll(other.getAbilityUsage());
+        this.learnedHatsu.clear();
+        this.learnedHatsu.addAll(other.getLearnedHatsu());
+        this.hatsuCooldowns.clear();
+        this.hatsuCooldowns.putAll(other.getHatsuCooldowns());
     }
 
     @Override
@@ -180,6 +202,16 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         CompoundTag usage = new CompoundTag();
         abilityUsage.forEach(usage::putInt);
         tag.put("abilityUsage", usage);
+
+        ListTag hatsu = new ListTag();
+        for (String id : learnedHatsu) {
+            hatsu.add(StringTag.valueOf(id));
+        }
+        tag.put("learnedHatsu", hatsu);
+
+        CompoundTag cooldowns = new CompoundTag();
+        hatsuCooldowns.forEach(cooldowns::putInt);
+        tag.put("hatsuCooldowns", cooldowns);
         return tag;
     }
 
@@ -211,6 +243,18 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         CompoundTag usage = tag.getCompound("abilityUsage");
         for (String key : usage.getAllKeys()) {
             abilityUsage.put(key, usage.getInt(key));
+        }
+
+        learnedHatsu.clear();
+        ListTag hatsu = tag.getList("learnedHatsu", Tag.TAG_STRING);
+        for (int i = 0; i < hatsu.size(); i++) {
+            learnedHatsu.add(hatsu.getString(i));
+        }
+
+        hatsuCooldowns.clear();
+        CompoundTag cooldowns = tag.getCompound("hatsuCooldowns");
+        for (String key : cooldowns.getAllKeys()) {
+            hatsuCooldowns.put(key, cooldowns.getInt(key));
         }
     }
 }

@@ -1,13 +1,16 @@
 package com.myhunterxh.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.hud.AuraParticleHandler;
+import com.myhunterxh.client.screen.HatsuWheelScreen;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.technique.EnHandler;
 import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.network.NenTechniquePacket;
 import net.minecraft.client.Minecraft;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -29,6 +32,15 @@ public final class NenClientGameEvents {
     public static void onClientTick(final ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
+
+        // Rueda Hatsu: mantener LALT la abre si hay tecnicas aprendidas.
+        if (mc.screen == null
+                && InputConstants.isKeyDown(mc.getWindow().getWindow(), GLFW.GLFW_KEY_LEFT_ALT)) {
+            INenCapability wheelCap = mc.player.getData(ModCapabilities.NEN);
+            if (wheelCap != null && wheelCap.isNenUnlocked() && !wheelCap.getLearnedHatsu().isEmpty()) {
+                mc.setScreen(new HatsuWheelScreen());
+            }
+        }
 
         // Teclas (consumiendo el click para evitar repeticiones).
         while (NenKeyMappings.TOGGLE_AURA.consumeClick()) {

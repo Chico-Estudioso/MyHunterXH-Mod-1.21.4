@@ -40,6 +40,11 @@
   "screen.myhunterxh.nen_reveal": "Nen Reveal",
   "screen.myhunterxh.exam_quiz": "Knowledge Test",
 
+  "mentor.myhunterxh.rank.principiante": "Beginner Mentor",
+  "mentor.myhunterxh.rank.avanzado": "Advanced Mentor",
+  "mentor.myhunterxh.rank.maestro": "Master Mentor",
+  "mentor.myhunterxh.learned": "Learned: %s",
+
   "key.categories.myhunterxh": "MyHunterXH - Nen",
   "key.myhunterxh.toggle_aura": "Toggle Aura",
   "key.myhunterxh.ten": "Ten",
