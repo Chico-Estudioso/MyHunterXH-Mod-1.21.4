@@ -30,15 +30,36 @@ public class CandidateEntity extends AbstractNenNpc {
         return AbstractNenNpc.createBaseAttributes()
                 .add(Attributes.MAX_HEALTH, 16.0)
                 .add(Attributes.ATTACK_DAMAGE, 3.0)
-                .add(Attributes.MOVEMENT_SPEED, 0.28);
+                .add(Attributes.MOVEMENT_SPEED, 0.33);
     }
 
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, false));
+        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.25, false));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    /**
+     * Escala las estadisticas del Candidato segun el numero de oleada (1-based) de la
+     * Arena de Resistencia: cada oleada sube vida, dano y velocidad para que el examen
+     * sea progresivamente mas exigente.
+     */
+    public void applyWaveScaling(int wave) {
+        double health = 16.0 + (wave - 1) * 6.0;
+        double attack = 3.0 + (wave - 1) * 1.5;
+        double speed = Math.min(0.33 + (wave - 1) * 0.02, 0.45);
+
+        var maxHealth = getAttribute(Attributes.MAX_HEALTH);
+        if (maxHealth != null) {
+            maxHealth.setBaseValue(health);
+            setHealth((float) health);
+        }
+        var atk = getAttribute(Attributes.ATTACK_DAMAGE);
+        if (atk != null) atk.setBaseValue(attack);
+        var spd = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (spd != null) spd.setBaseValue(speed);
     }
 
     @Override

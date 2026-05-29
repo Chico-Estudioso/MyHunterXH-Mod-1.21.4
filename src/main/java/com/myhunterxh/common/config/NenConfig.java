@@ -78,6 +78,7 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue examRetryMinutes;
     public final ModConfigSpec.IntValue examArenaSurviveSeconds;
     public final ModConfigSpec.IntValue examCraftingSeconds;
+    public final ModConfigSpec.IntValue examFinalDuelSeconds;
 
     // --- XP de cazador ---
     public final ModConfigSpec.IntValue xpKillNoNen;
@@ -191,6 +192,8 @@ public final class NenConfig {
         examRetryMinutes = b.defineInRange("retry_minutes", 10, 0, 1440);
         examArenaSurviveSeconds = b.defineInRange("arena_survive_seconds", 180, 10, 3600);
         examCraftingSeconds = b.defineInRange("crafting_seconds", 300, 10, 3600);
+        examFinalDuelSeconds = b.comment("Duracion maxima del duelo final contra Netero (resistir = aprobar)")
+                .defineInRange("final_duel_seconds", 90, 10, 3600);
         b.pop();
 
         b.push("xp");

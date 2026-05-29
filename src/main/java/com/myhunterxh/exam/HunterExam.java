@@ -62,15 +62,25 @@ public final class HunterExam {
             Items.LADDER, Items.CHEST, Items.SHIELD, Items.BOW, Items.BREAD, Items.STONE_SWORD
     };
 
+    /** Numero de oleadas de la Arena de Resistencia. */
+    private static final int TOTAL_WAVES = 5;
+    /** Pausa (ticks) entre una oleada despejada y la siguiente. */
+    private static final int WAVE_GRACE_TICKS = 60;
+    /** Tiempo maximo (ticks) por oleada antes de forzar el avance (anti-atasco). */
+    private static final int WAVE_TIMEOUT_TICKS = 120 * 20;
+
     /** Estado de la sesion de examen de un jugador. */
     private static final class Session {
         ExamPhase phase = ExamPhase.REGISTRATION;
         List<Integer> quizIds = new ArrayList<>();
         int ticksRemaining;
-        int nextWaveIn;
         int wavesSpawned;
+        int waveGraceTicks;
+        int waveTimeoutTicks;
         BlockPos arenaCenter;
         Item craftTarget;
+        UUID neteroId;
+        List<ExamArena.BlockSnapshot> arenaBlocks;
         final List<UUID> spawnedMobs = new ArrayList<>();
     }
 
@@ -114,7 +124,14 @@ public final class HunterExam {
         cap.setExamPhase(ExamPhase.KNOWLEDGE.getIndex());
         NenCapabilityProvider.sync(player);
 
-        player.sendSystemMessage(Component.literal("[Examinador] Bienvenido. Comienza el Test de Conocimiento."));
+        // Confirmacion de registro: el aspirante queda inscrito y se explica el examen.
+        player.sendSystemMessage(Component.literal("§6§l✦ Registro confirmado ✦"));
+        player.sendSystemMessage(Component.literal(
+                "§e[Examinador] §fEstas inscrito en el Examen de Cazador. Consta de 4 fases:"));
+        player.sendSystemMessage(Component.literal(
+                "§7 1) Conocimiento  §7· 2) Arena de Resistencia  §7· 3) Ingenio  §7· 4) Duelo Final"));
+        player.sendSystemMessage(Component.literal(
+                "§e[Examinador] §fSi caes o agotas el tiempo, suspendes. ¡Comienza el Test de Conocimiento!"));
         PacketDistributor.sendToPlayer(player, new OpenExamQuizPacket(session.quizIds));
         return true;
     }
@@ -156,45 +173,86 @@ public final class HunterExam {
     private void startEndurance(ServerPlayer player, Session session) {
         session.phase = ExamPhase.ENDURANCE;
         session.arenaCenter = player.blockPosition();
-        session.ticksRemaining = NenConfig.COMMON.examArenaSurviveSeconds.get() * 20;
-        session.nextWaveIn = 0;
         session.wavesSpawned = 0;
+        session.waveGraceTicks = 0;
+        session.waveTimeoutTicks = 0;
 
         if (player.level() instanceof ServerLevel level) {
-            ExamArena.build(level, session.arenaCenter);
+            session.arenaBlocks = ExamArena.build(level, session.arenaCenter);
         }
         setPhase(player, ExamPhase.ENDURANCE);
         player.sendSystemMessage(Component.literal(
-                "Arena de Resistencia: sobrevive " + (session.ticksRemaining / 20) + " segundos."));
+                "§cArena de Resistencia: derrota " + TOTAL_WAVES + " oleadas. ¡Cada una es mas dura!"));
     }
 
+    /**
+     * Avance por oleadas dirigido por muertes: la siguiente oleada solo aparece cuando
+     * la actual ha sido eliminada (con una breve pausa). Si una oleada se atasca, un
+     * temporizador de seguridad la fuerza. Cada oleada escala en numero y estadisticas.
+     */
     private void tickEndurance(ServerPlayer player, Session session, ServerLevel level) {
-        if (session.nextWaveIn <= 0 && session.wavesSpawned < 3) {
-            spawnWave(level, session);
-            session.wavesSpawned++;
-            session.nextWaveIn = NenConfig.COMMON.examArenaSurviveSeconds.get() * 20 / 3;
-            player.sendSystemMessage(Component.literal("Oleada " + session.wavesSpawned + " de 3."));
-        } else {
-            session.nextWaveIn--;
+        // Purga los mobs muertos o desaparecidos del seguimiento.
+        session.spawnedMobs.removeIf(id -> {
+            Entity e = level.getEntity(id);
+            return e == null || !e.isAlive();
+        });
+
+        // Primera oleada: arranca de inmediato.
+        if (session.wavesSpawned == 0) {
+            startNextWave(player, session, level);
+            return;
         }
 
-        session.ticksRemaining--;
-        if (session.ticksRemaining <= 0) {
+        boolean cleared = session.spawnedMobs.isEmpty();
+        if (!cleared) {
+            session.waveTimeoutTicks--;
+            if (session.waveTimeoutTicks > 0) return;
+            // Anti-atasco: fuerza la limpieza de la oleada actual.
             removeSpawnedMobs(level, session);
-            player.sendSystemMessage(Component.literal("¡Has resistido! Pasas a la prueba de Ingenio."));
+            cleared = true;
+        }
+
+        // Oleada despejada: ¿quedan mas?
+        if (session.wavesSpawned >= TOTAL_WAVES) {
+            player.sendSystemMessage(Component.literal(
+                    "§a¡Has superado la Arena de Resistencia! Pasas a la prueba de Ingenio."));
             startIngenuity(player, session);
+            return;
+        }
+
+        // Pausa breve entre oleadas.
+        if (session.waveGraceTicks <= 0) {
+            session.waveGraceTicks = WAVE_GRACE_TICKS;
+            player.sendSystemMessage(Component.literal("§a¡Oleada despejada! Prepárate para la siguiente..."));
+            return;
+        }
+        session.waveGraceTicks--;
+        if (session.waveGraceTicks <= 0) {
+            startNextWave(player, session, level);
         }
     }
 
-    private void spawnWave(ServerLevel level, Session session) {
+    private void startNextWave(ServerPlayer player, Session session, ServerLevel level) {
+        session.wavesSpawned++;
+        session.waveTimeoutTicks = WAVE_TIMEOUT_TICKS;
+        spawnWave(level, session, player);
+        player.sendSystemMessage(Component.literal(
+                "§c§lOleada " + session.wavesSpawned + " de " + TOTAL_WAVES + "."));
+    }
+
+    private void spawnWave(ServerLevel level, Session session, ServerPlayer player) {
         BlockPos c = session.arenaCenter;
-        for (int i = 0; i < 3; i++) {
-            double angle = (Math.PI * 2 / 3) * i + session.wavesSpawned;
+        int wave = session.wavesSpawned; // 1-based
+        int count = 2 + wave; // oleada 1 -> 3 enemigos, escalando hasta 7
+        for (int i = 0; i < count; i++) {
+            double angle = (Math.PI * 2 / count) * i + wave;
             int dx = (int) (Math.cos(angle) * 10);
             int dz = (int) (Math.sin(angle) * 10);
             BlockPos pos = c.offset(dx, 0, dz);
             CandidateEntity mob = ModEntities.CANDIDATE.get().spawn(level, pos, EntitySpawnReason.EVENT);
             if (mob != null) {
+                mob.applyWaveScaling(wave);
+                mob.setTarget(player);
                 session.spawnedMobs.add(mob.getUUID());
             }
         }
@@ -246,22 +304,59 @@ public final class HunterExam {
 
     private void startFinal(ServerPlayer player, Session session) {
         session.phase = ExamPhase.FINAL;
+        session.ticksRemaining = NenConfig.COMMON.examFinalDuelSeconds.get() * 20;
         setPhase(player, ExamPhase.FINAL);
 
         if (player.level() instanceof ServerLevel level) {
-            BlockPos pos = player.blockPosition().relative(player.getDirection(), 3);
+            BlockPos pos = session.arenaCenter != null
+                    ? session.arenaCenter.offset(0, 0, 6)
+                    : player.blockPosition().relative(player.getDirection(), 3);
             NeteroEntity netero = ModEntities.NETERO.get().spawn(level, pos, EntitySpawnReason.EVENT);
             if (netero != null) {
-                netero.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
-                        player.position());
-                netero.triggerAnim("greet");
+                netero.setTarget(player);
+                session.neteroId = netero.getUUID();
                 session.spawnedMobs.add(netero.getUUID());
             }
         }
 
-        String line = NETERO_LINES[player.getRandom().nextInt(NETERO_LINES.length)];
-        player.sendSystemMessage(Component.literal("[Isaac Netero] " + line));
+        player.sendSystemMessage(Component.literal(
+                "§5§l[Isaac Netero] §r§dDemuestra tu valía en combate. ¡Resiste o haz que reconozca tu fuerza!"));
+    }
 
+    /**
+     * Duelo final: el aspirante aprueba al reducir el aura (vida) de Netero por debajo de
+     * la mitad o al resistir el duelo hasta que se agote el temporizador. Si Netero
+     * desaparece por cualquier motivo, se completa para evitar bloqueos.
+     */
+    private void tickFinal(ServerPlayer player, Session session, ServerLevel level) {
+        Entity e = session.neteroId != null ? level.getEntity(session.neteroId) : null;
+        if (!(e instanceof NeteroEntity netero) || !netero.isAlive()) {
+            finishFinal(player, session, level, "[Isaac Netero] Suficiente. Has demostrado lo que buscaba.");
+            return;
+        }
+
+        if (netero.getHealth() <= netero.getMaxHealth() * 0.5F) {
+            netero.setTarget(null);
+            netero.setHealth(netero.getMaxHealth());
+            String line = NETERO_LINES[player.getRandom().nextInt(NETERO_LINES.length)];
+            finishFinal(player, session, level, "[Isaac Netero] " + line);
+            return;
+        }
+
+        session.ticksRemaining--;
+        if (session.ticksRemaining <= 0) {
+            netero.setTarget(null);
+            netero.triggerAnim("greet");
+            finishFinal(player, session, level,
+                    "[Isaac Netero] Has resistido sin rendirte. Eso me basta, jovencito.");
+        }
+    }
+
+    /** Cierra el duelo final: limpia entidades y arena, entrega la tarjeta y cierra la sesion. */
+    private void finishFinal(ServerPlayer player, Session session, ServerLevel level, String neteroLine) {
+        player.sendSystemMessage(Component.literal("§5" + neteroLine));
+        removeSpawnedMobs(level, session);
+        ExamArena.restore(level, session.arenaBlocks);
         completeFinal(player);
         sessions.remove(player.getUUID());
     }
@@ -299,7 +394,8 @@ public final class HunterExam {
             switch (session.phase) {
                 case ENDURANCE -> tickEndurance(player, session, level);
                 case INGENUITY -> tickIngenuity(player, session);
-                default -> { /* KNOWLEDGE/FINAL: dirigidas por eventos, sin tick */ }
+                case FINAL -> tickFinal(player, session, level);
+                default -> { /* KNOWLEDGE: dirigida por eventos, sin tick */ }
             }
         }
     }
@@ -319,6 +415,7 @@ public final class HunterExam {
         Session session = sessions.remove(player.getUUID());
         if (session != null && player.level() instanceof ServerLevel level) {
             removeSpawnedMobs(level, session);
+            ExamArena.restore(level, session.arenaBlocks);
         }
         long delay = NenConfig.COMMON.examRetryMinutes.get() * 60000L;
         retryAvailableAt.put(player.getUUID(), System.currentTimeMillis() + delay);
