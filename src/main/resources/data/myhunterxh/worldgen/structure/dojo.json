@@ -1,0 +1,9 @@
+{
+    "type": "myhunterxh:mentor",
+    "biomes": "#minecraft:is_forest",
+    "step": "surface_structures",
+    "spawn_overrides": {},
+    "terrain_adaptation": "beard_thin",
+    "mentor": "biscuit",
+    "style": "dojo"
+}

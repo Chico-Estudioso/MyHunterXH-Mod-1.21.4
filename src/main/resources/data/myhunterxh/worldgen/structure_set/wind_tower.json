@@ -1,0 +1,12 @@
+{
+    "structures": [
+        { "structure": "myhunterxh:wind_tower", "weight": 1 }
+    ],
+    "placement": {
+        "type": "minecraft:concentric_rings",
+        "distance": 64,
+        "spread": 4,
+        "count": 1,
+        "preferred_biomes": "#minecraft:is_mountain"
+    }
+}

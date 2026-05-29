@@ -1,0 +1,9 @@
+{
+    "type": "myhunterxh:mentor",
+    "biomes": "#minecraft:is_badlands",
+    "step": "underground_structures",
+    "spawn_overrides": {},
+    "terrain_adaptation": "beard_thin",
+    "mentor": "meruem",
+    "style": "throne"
+}

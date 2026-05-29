@@ -57,6 +57,7 @@ public final class ModEntities {
                             HunterRank minInteractRank, List<String> techniqueIds) {}
 
     private static final Map<String, MentorDef> MENTOR_DEFS = new HashMap<>();
+    private static final Map<String, Supplier<EntityType<MentorEntity>>> MENTOR_BY_NAME = new HashMap<>();
     private static final List<Supplier<EntityType<MentorEntity>>> MENTOR_TYPES = new ArrayList<>();
 
     private static Supplier<EntityType<MentorEntity>> registerMentor(
@@ -74,6 +75,7 @@ public final class ModEntities {
                         .clientTrackingRange(10)
                         .build(entityKey(name)));
         MENTOR_TYPES.add(sup);
+        MENTOR_BY_NAME.put(name, sup);
         return sup;
     }
 
@@ -121,6 +123,10 @@ public final class ModEntities {
 
     public static MentorDef mentorDef(String name) {
         return MENTOR_DEFS.get(name);
+    }
+
+    public static Supplier<EntityType<MentorEntity>> mentorType(String name) {
+        return MENTOR_BY_NAME.get(name);
     }
 
     public static List<Supplier<EntityType<MentorEntity>>> mentorTypes() {
