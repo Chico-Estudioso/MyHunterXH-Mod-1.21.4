@@ -3,6 +3,12 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.5.6] — Fix runtime: Block id not set en MissionBoardBlock
+
+- `ModBlocks`: cambia `BLOCKS.register(() -> new MissionBoardBlock(Properties.of()...))` por
+  `BLOCKS.registerBlock(name, MissionBoardBlock::new, props)` — NeoForge 21.4.147 requiere
+  esta variante para inyectar el ID de bloque en las Properties antes de llamar al constructor.
+
 ## [0.5.5] — Fase 5 (refinamiento 2): efectos de reputación
 
 - **reputaciónAsociación > 50**: `cazador_experimentado` cancela el targeting contra
