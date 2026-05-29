@@ -33,7 +33,7 @@ public final class TenHandler {
         cap.setActiveTechnique(NenTechnique.TEN);
 
         entity.level().playSound(null, entity.blockPosition(),
-                net.minecraft.sounds.SoundEvents.AMBIENT_CAVE, SoundSource.PLAYERS, 0.4F, 1.6F);
+                net.minecraft.sounds.SoundEvents.AMBIENT_CAVE.value(), SoundSource.PLAYERS, 0.4F, 1.6F);
         return true;
     }
 
@@ -44,7 +44,7 @@ public final class TenHandler {
         cap.setNenActivated(false);
 
         entity.level().playSound(null, entity.blockPosition(),
-                net.minecraft.sounds.SoundEvents.AMBIENT_CAVE, SoundSource.PLAYERS, 0.3F, 0.9F);
+                net.minecraft.sounds.SoundEvents.AMBIENT_CAVE.value(), SoundSource.PLAYERS, 0.3F, 0.9F);
         return true;
     }
 

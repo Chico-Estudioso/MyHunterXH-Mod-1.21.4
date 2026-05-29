@@ -78,7 +78,7 @@ public final class NenCombat {
                 cfg.collapseLockoutDuration.get(), 0, false, false));
 
         entity.level().playSound(null, entity.blockPosition(),
-                net.minecraft.sounds.SoundEvents.WITHER_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F);
+                net.minecraft.sounds.SoundEvents.WITHER_SHOOT.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 
     /** True si la entidad no puede activar/usar Nen por estar en Colapso. */

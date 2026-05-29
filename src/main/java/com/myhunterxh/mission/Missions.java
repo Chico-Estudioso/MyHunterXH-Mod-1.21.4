@@ -101,7 +101,7 @@ public final class Missions {
         NenCapabilityProvider.sync(player);
 
         player.level().playSound(null, player.blockPosition(),
-                SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8F, 1.1F);
+                SoundEvents.BOOK_PAGE_TURN.value(), SoundSource.PLAYERS, 0.8F, 1.1F);
         player.displayClientMessage(Component.literal("§6Misión aceptada: §f" + describe(cap)), false);
         PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
@@ -216,7 +216,7 @@ public final class Missions {
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(player);
         player.level().playSound(null, player.blockPosition(),
-                SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.2F);
+                SoundEvents.PLAYER_LEVELUP.value(), SoundSource.PLAYERS, 0.6F, 1.2F);
         player.displayClientMessage(Component.literal("§a¡Misión completada! §fRecompensa entregada."), false);
         PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
