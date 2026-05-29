@@ -135,8 +135,9 @@ Las técnicas Hatsu se aprenden de **mentores NPC** (`NenMentor`), no directamen
 NPCs sin diálogo (comportamiento/combate/facciones). `WorldNpcEntity` (data-driven via
 `ModWorldNpcs`) para civiles/mafiosos sin Nen; `MafiaBossEntity` mini-boss; estructura
 `MafiaLairStructure`. Reputación en capability (`reputationAssociation/Mafia/Ants`).
-Regla global (ramas siguientes): los NPC con Nen solo aparecen tras el examen y escalan
-con el rango del jugador.
+Regla global: los NPC con Nen solo aparecen tras el examen y escalan con el rango del
+jugador (`NenSpawnGate` sobre `FinalizeSpawnEvent`, `NpcDef.requiredRank`). NPCs con Nen
+activan Ten al aparecer. Estructuras: `MafiaLairStructure`, `HunterPostStructure`.
 
 ### Rangos de Cazador (umbral de XP)
 | Rango | XP |

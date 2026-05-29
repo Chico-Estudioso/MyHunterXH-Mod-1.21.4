@@ -47,15 +47,39 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
         super.registerGoals();
         ModWorldNpcs.NpcDef def = def();
         if (def == null) return;
-        if (def.hostile()) {
+        if (def.hostile() || def.retaliates()) {
             this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-            this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
             if (def.ranged()) {
                 this.goalSelector.addGoal(3, new RangedAttackGoal(this, 1.0, 30, 15.0F));
             } else {
                 this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.1, false));
             }
         }
+        if (def.hostile()) {
+            this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        }
+    }
+
+    @Override
+    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(
+            net.minecraft.world.level.ServerLevelAccessor level,
+            net.minecraft.world.DifficultyInstance difficulty,
+            net.minecraft.world.entity.EntitySpawnReason reason,
+            net.minecraft.world.entity.SpawnGroupData data) {
+        net.minecraft.world.entity.SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
+        ModWorldNpcs.NpcDef def = def();
+        if (def != null && def.hasNen() && def.nenType() != null) {
+            com.myhunterxh.nen.capability.INenCapability cap =
+                    this.getData(com.myhunterxh.common.registry.ModCapabilities.NEN);
+            cap.setNenUnlocked(true);
+            cap.setNenType(def.nenType());
+            cap.setHunterLevel(10);
+            com.myhunterxh.nen.system.NenProgression.recalculate(cap);
+            cap.setNenActivated(true);
+            cap.setActiveTechnique(com.myhunterxh.nen.NenTechnique.TEN);
+            cap.setCurrentAura(cap.getMaxAura());
+        }
+        return result;
     }
 
     @Override
