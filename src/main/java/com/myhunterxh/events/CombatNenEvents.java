@@ -12,6 +12,7 @@ import com.myhunterxh.nen.technique.KenHandler;
 import com.myhunterxh.nen.technique.KoHandler;
 import com.myhunterxh.nen.technique.TenHandler;
 import com.myhunterxh.nen.technique.ZetsuHandler;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,6 +51,7 @@ public final class CombatNenEvents {
                 amount *= KoHandler.damageMultiplier();
                 attackerCap.setKoArmed(false);
                 if (attacker instanceof ServerPlayer sp) {
+                    sp.displayClientMessage(Component.literal("§6¡Ko!"), true);
                     NenCapabilityProvider.sync(sp);
                 }
             }
