@@ -3,6 +3,12 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.5.7] — Fix runtime: crash "Registry Loading" al entrar a Un Jugador
+
+- `worldgen/structure_set/wind_tower.json`: cambia placement `concentric_rings`
+  (incompatible con 1.21.4 en este contexto) a `random_spread` (spacing 48,
+  separation 16) igual que el resto de structure_sets del mod.
+
 ## [0.5.6] — Fix runtime: Block id not set en MissionBoardBlock
 
 - `ModBlocks`: cambia `BLOCKS.register(() -> new MissionBoardBlock(Properties.of()...))` por
