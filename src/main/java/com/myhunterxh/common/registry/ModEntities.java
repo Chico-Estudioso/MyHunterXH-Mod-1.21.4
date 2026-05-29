@@ -129,6 +129,20 @@ public final class ModEntities {
         return MENTOR_BY_NAME.get(name);
     }
 
+    // --- Mecanicas especiales por mentor ---
+    private static final java.util.Set<String> REQUIRES_CARD = java.util.Set.of("silva");
+    private static final Map<String, HunterRank> HOSTILE_BELOW = Map.of("uvogin", HunterRank.STAR_2);
+
+    /** True si el mentor exige la carta de acceso para hablar (Silva). */
+    public static boolean mentorRequiresCard(String name) {
+        return REQUIRES_CARD.contains(name);
+    }
+
+    /** Rango por debajo del cual el mentor es hostil, o null si nunca lo es (Uvogin). */
+    public static HunterRank mentorHostileBelow(String name) {
+        return HOSTILE_BELOW.get(name);
+    }
+
     public static List<Supplier<EntityType<MentorEntity>>> mentorTypes() {
         return MENTOR_TYPES;
     }

@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.4.5] — Fase 4 (rama 6): spawn natural y mecánicas
+
+- **Spawn natural por biomas** para los 12 mentores sin estructura propia
+  (`neoforge:add_spawns` + `RegisterSpawnPlacementsEvent`): Gon en bosques, Killua en
+  cuevas, Leorio/Pairo en llanuras, Kurapika en jungla/desierto, Illumi en bosque
+  oscuro/pantano, Pouf en jungla, Uvogin en badlands, etc.
+- **Carta de Acceso de Silva** (`silva_card`): ítem crafteable con materiales raros
+  (oro + diamante + netherita); Silva no abre el entrenamiento sin ella.
+- **Hostilidad de Uvogin**: ataca a jugadores con menos de 2★ (IA en `MentorEntity`).
+- **Pendiente** (necesitan sistemas mayores / ajuste in-game): historial real de Nen
+  Copy, copias persistentes de Gallery Fake, control WASD literal con Needle/Hypnotic,
+  y soldados-entidad de Deep Purple (hoy es daño en área).
+
 ## [0.4.4] — Fase 4 (rama 5): estructuras procedurales
 
 - Sistema de estructuras **procedural en código** (sin `.nbt`): `StructureType` +

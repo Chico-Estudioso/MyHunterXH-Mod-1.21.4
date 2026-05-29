@@ -42,6 +42,9 @@ public final class ModItems {
             ITEMS.registerItem("nen_imbued_token", NenImbuedItem::new,
                     new Item.Properties());
 
+    public static final DeferredHolder<Item, Item> SILVA_CARD =
+            ITEMS.registerItem("silva_card", Item::new, new Item.Properties().stacksTo(16));
+
     public static final DeferredItem<SpawnEggItem> EXAMINER_SPAWN_EGG =
             ITEMS.registerItem("examiner_spawn_egg",
                     props -> new SpawnEggItem(ModEntities.EXAMINER.get(), props));
@@ -105,6 +108,7 @@ public final class ModItems {
                         output.accept(HUNTER_CARD.get());
                         output.accept(NEN_BOOK.get());
                         output.accept(NEN_IMBUED_TOKEN.get());
+                        output.accept(SILVA_CARD.get());
                         output.accept(EXAMINER_SPAWN_EGG.get());
                         output.accept(CANDIDATE_SPAWN_EGG.get());
                         output.accept(NETERO_SPAWN_EGG.get());
