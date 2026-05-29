@@ -1,0 +1,9 @@
+{
+    "type": "myhunterxh:mentor",
+    "biomes": "#minecraft:is_savanna",
+    "step": "surface_structures",
+    "spawn_overrides": {},
+    "terrain_adaptation": "beard_thin",
+    "mentor": "hisoka",
+    "style": "arena"
+}

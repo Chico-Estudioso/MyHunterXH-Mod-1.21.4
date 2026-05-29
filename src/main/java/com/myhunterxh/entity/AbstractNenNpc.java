@@ -1,0 +1,113 @@
+package com.myhunterxh.entity;
+
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
+/**
+ * Clase base de los NPC del mod, con integracion completa de GeckoLib. Provee la
+ * cache de instancias de animacion, un controlador de animacion que alterna
+ * idle/walk y, opcionalmente, una animacion puntual disparada por codigo (p.ej.
+ * gestos del examen). Las subclases solo aportan textura y comportamiento.
+ */
+public abstract class AbstractNenNpc extends PathfinderMob implements GeoEntity {
+
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
+    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
+
+    // Animacion puntual sincronizada (vacia = sin gesto). El cliente la reproduce una vez.
+    private static final EntityDataAccessor<String> TRIGGERED_ANIM =
+            SynchedEntityData.defineId(AbstractNenNpc.class, EntityDataSerializers.STRING);
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+
+    protected AbstractNenNpc(EntityType<? extends PathfinderMob> type, Level level) {
+        super(type, level);
+    }
+
+    /** Atributos base comunes; las subclases pueden ajustar valores. */
+    public static AttributeSupplier.Builder createBaseAttributes() {
+        return PathfinderMob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 20.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.25)
+                .add(Attributes.FOLLOW_RANGE, 24.0);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(TRIGGERED_ANIM, "");
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.6));
+        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+    }
+
+    /** Textura del NPC, resuelta por el modelo GeckoLib compartido. */
+    public abstract ResourceLocation getTextureLocation();
+
+    /** Dispara una animacion puntual (se reproduce una vez en el cliente). */
+    public void triggerAnim(String animName) {
+        if (!level().isClientSide()) {
+            this.entityData.set(TRIGGERED_ANIM, animName == null ? "" : animName);
+        }
+    }
+
+    public String getTriggeredAnim() {
+        return this.entityData.get(TRIGGERED_ANIM);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "move", 4, this::moveController));
+        controllers.add(new AnimationController<>(this, "action", 0, this::actionController));
+    }
+
+    private PlayState moveController(AnimationState<AbstractNenNpc> state) {
+        if (state.isMoving()) {
+            return state.setAndContinue(WALK);
+        }
+        return state.setAndContinue(IDLE);
+    }
+
+    private PlayState actionController(AnimationState<AbstractNenNpc> state) {
+        String anim = getTriggeredAnim();
+        if (anim.isEmpty()) {
+            return PlayState.STOP;
+        }
+        return state.setAndContinue(RawAnimation.begin().thenPlay(anim));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false; // los NPC del examen no despawnean solos
+    }
+}

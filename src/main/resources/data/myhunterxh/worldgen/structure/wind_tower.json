@@ -1,0 +1,9 @@
+{
+    "type": "myhunterxh:mentor",
+    "biomes": "#minecraft:is_mountain",
+    "step": "surface_structures",
+    "spawn_overrides": {},
+    "terrain_adaptation": "beard_thin",
+    "mentor": "ging",
+    "style": "tower"
+}

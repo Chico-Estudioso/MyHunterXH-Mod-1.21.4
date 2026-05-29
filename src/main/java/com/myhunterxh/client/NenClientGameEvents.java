@@ -1,0 +1,99 @@
+package com.myhunterxh.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.client.hud.AuraParticleHandler;
+import com.myhunterxh.client.screen.HatsuWheelScreen;
+import com.myhunterxh.common.registry.ModCapabilities;
+import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.technique.EnHandler;
+import com.myhunterxh.nen.technique.GyoHandler;
+import com.myhunterxh.network.NenTechniquePacket;
+import net.minecraft.client.Minecraft;
+import org.lwjgl.glfw.GLFW;
+import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Eventos de cliente en el bus de juego: lee las teclas del Nen y emite los paquetes
+ * de activacion al servidor, y dibuja las particulas de aura (Gyo) de las entidades
+ * cercanas.
+ */
+@EventBusSubscriber(modid = MyHunterXH.MOD_ID, value = Dist.CLIENT)
+public final class NenClientGameEvents {
+
+    private NenClientGameEvents() {}
+
+    @SubscribeEvent
+    public static void onClientTick(final ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) return;
+
+        // Rueda Hatsu: mantener LALT la abre si hay tecnicas aprendidas.
+        if (mc.screen == null
+                && InputConstants.isKeyDown(mc.getWindow().getWindow(), GLFW.GLFW_KEY_LEFT_ALT)) {
+            INenCapability wheelCap = mc.player.getData(ModCapabilities.NEN);
+            if (wheelCap != null && wheelCap.isNenUnlocked() && !wheelCap.getLearnedHatsu().isEmpty()) {
+                mc.setScreen(new HatsuWheelScreen());
+            }
+        }
+
+        // Teclas (consumiendo el click para evitar repeticiones).
+        while (NenKeyMappings.TOGGLE_AURA.consumeClick()) {
+            PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.TOGGLE_AURA));
+        }
+        while (NenKeyMappings.TEN.consumeClick()) {
+            PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.TEN));
+        }
+        while (NenKeyMappings.REN.consumeClick()) {
+            PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.REN));
+        }
+        while (NenKeyMappings.ZETSU.consumeClick()) {
+            PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.ZETSU));
+        }
+        while (NenKeyMappings.KO.consumeClick()) {
+            PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.KO));
+        }
+        while (NenKeyMappings.KEN.consumeClick()) {
+            PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.KEN));
+        }
+        while (NenKeyMappings.EN.consumeClick()) {
+            PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.EN));
+        }
+        while (NenKeyMappings.GYO.consumeClick()) {
+            PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.GYO));
+        }
+
+        // Particulas de aura (Gyo) de entidades cercanas.
+        if (mc.isPaused()) return;
+        double radius = 24.0;
+        for (LivingEntity entity : mc.level.getEntitiesOfClass(LivingEntity.class,
+                mc.player.getBoundingBox().inflate(radius))) {
+            AuraParticleHandler.emitFor(entity);
+        }
+
+        // En: resaltado de percepcion de las entidades con aura dentro del radio (solo este cliente).
+        INenCapability localCap = mc.player.getData(ModCapabilities.NEN);
+        if (localCap != null && localCap.isEnActive()) {
+            double enRadius = EnHandler.perceptionRadius(localCap.getHunterLevel());
+            for (LivingEntity entity : mc.level.getEntitiesOfClass(LivingEntity.class,
+                    mc.player.getBoundingBox().inflate(enRadius))) {
+                if (entity == mc.player) continue;
+                AuraParticleHandler.emitEnHighlight(entity);
+            }
+        }
+
+        // Gyo: revela auras ocultas (incluido Zetsu) y el tipo de las entidades cercanas.
+        if (localCap != null && GyoHandler.isActive(localCap)) {
+            for (LivingEntity entity : mc.level.getEntitiesOfClass(LivingEntity.class,
+                    mc.player.getBoundingBox().inflate(radius))) {
+                if (entity == mc.player) continue;
+                AuraParticleHandler.emitGyoReveal(entity);
+            }
+        }
+    }
+}

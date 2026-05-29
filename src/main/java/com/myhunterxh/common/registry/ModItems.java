@@ -1,0 +1,142 @@
+package com.myhunterxh.common.registry;
+
+import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.items.HunterCard;
+import com.myhunterxh.items.NenBook;
+import com.myhunterxh.items.NenImbuedItem;
+import com.myhunterxh.items.SilverCupLeafItem;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SpawnEggItem;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.function.Supplier;
+
+/** Registro de items del mod y de la pestania creativa. */
+public final class ModItems {
+
+    public static final DeferredRegister.Items ITEMS =
+            DeferredRegister.createItems(MyHunterXH.MOD_ID);
+
+    public static final DeferredRegister<CreativeModeTab> TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MyHunterXH.MOD_ID);
+
+    public static final DeferredHolder<Item, SilverCupLeafItem> SILVER_CUP_LEAF =
+            ITEMS.registerItem("silver_cup_leaf", SilverCupLeafItem::new,
+                    new Item.Properties().stacksTo(1));
+
+    public static final DeferredHolder<Item, HunterCard> HUNTER_CARD =
+            ITEMS.registerItem("hunter_card", HunterCard::new,
+                    new Item.Properties().stacksTo(1));
+
+    public static final DeferredHolder<Item, NenBook> NEN_BOOK =
+            ITEMS.registerItem("nen_book", NenBook::new,
+                    new Item.Properties().stacksTo(1));
+
+    public static final DeferredHolder<Item, NenImbuedItem> NEN_IMBUED_TOKEN =
+            ITEMS.registerItem("nen_imbued_token", NenImbuedItem::new,
+                    new Item.Properties());
+
+    public static final DeferredHolder<Item, Item> SILVA_CARD =
+            ITEMS.registerItem("silva_card", Item::new, new Item.Properties().stacksTo(16));
+
+    public static final DeferredItem<SpawnEggItem> EXAMINER_SPAWN_EGG =
+            ITEMS.registerItem("examiner_spawn_egg",
+                    props -> new SpawnEggItem(ModEntities.EXAMINER.get(), props));
+
+    public static final DeferredItem<SpawnEggItem> CANDIDATE_SPAWN_EGG =
+            ITEMS.registerItem("candidate_spawn_egg",
+                    props -> new SpawnEggItem(ModEntities.CANDIDATE.get(), props));
+
+    public static final DeferredItem<SpawnEggItem> NETERO_SPAWN_EGG =
+            ITEMS.registerItem("netero_spawn_egg",
+                    props -> new SpawnEggItem(ModEntities.NETERO.get(), props));
+
+    // Huevos de mentores PRINCIPIANTE (fase 4.2)
+    public static final DeferredItem<SpawnEggItem> GON_SPAWN_EGG =
+            ITEMS.registerItem("gon_spawn_egg", props -> new SpawnEggItem(ModEntities.GON.get(), props));
+    public static final DeferredItem<SpawnEggItem> KILLUA_SPAWN_EGG =
+            ITEMS.registerItem("killua_spawn_egg", props -> new SpawnEggItem(ModEntities.KILLUA.get(), props));
+    public static final DeferredItem<SpawnEggItem> LEORIO_SPAWN_EGG =
+            ITEMS.registerItem("leorio_spawn_egg", props -> new SpawnEggItem(ModEntities.LEORIO.get(), props));
+    public static final DeferredItem<SpawnEggItem> KURAPIKA_SPAWN_EGG =
+            ITEMS.registerItem("kurapika_spawn_egg", props -> new SpawnEggItem(ModEntities.KURAPIKA.get(), props));
+    public static final DeferredItem<SpawnEggItem> ILLUMI_SPAWN_EGG =
+            ITEMS.registerItem("illumi_spawn_egg", props -> new SpawnEggItem(ModEntities.ILLUMI.get(), props));
+    public static final DeferredItem<SpawnEggItem> PAIRO_SPAWN_EGG =
+            ITEMS.registerItem("pairo_spawn_egg", props -> new SpawnEggItem(ModEntities.PAIRO.get(), props));
+
+    // Huevos de mentores AVANZADO (fase 4.3)
+    public static final DeferredItem<SpawnEggItem> BISCUIT_SPAWN_EGG =
+            ITEMS.registerItem("biscuit_spawn_egg", props -> new SpawnEggItem(ModEntities.BISCUIT.get(), props));
+    public static final DeferredItem<SpawnEggItem> HISOKA_SPAWN_EGG =
+            ITEMS.registerItem("hisoka_spawn_egg", props -> new SpawnEggItem(ModEntities.HISOKA.get(), props));
+    public static final DeferredItem<SpawnEggItem> RAZOR_SPAWN_EGG =
+            ITEMS.registerItem("razor_spawn_egg", props -> new SpawnEggItem(ModEntities.RAZOR.get(), props));
+    public static final DeferredItem<SpawnEggItem> SHIZUKU_SPAWN_EGG =
+            ITEMS.registerItem("shizuku_spawn_egg", props -> new SpawnEggItem(ModEntities.SHIZUKU.get(), props));
+    public static final DeferredItem<SpawnEggItem> KORTOPI_SPAWN_EGG =
+            ITEMS.registerItem("kortopi_spawn_egg", props -> new SpawnEggItem(ModEntities.KORTOPI.get(), props));
+    public static final DeferredItem<SpawnEggItem> POUF_SPAWN_EGG =
+            ITEMS.registerItem("pouf_spawn_egg", props -> new SpawnEggItem(ModEntities.POUF.get(), props));
+
+    // Huevos de mentores MAESTRO (fase 4.4)
+    public static final DeferredItem<SpawnEggItem> UVOGIN_SPAWN_EGG =
+            ITEMS.registerItem("uvogin_spawn_egg", props -> new SpawnEggItem(ModEntities.UVOGIN.get(), props));
+    public static final DeferredItem<SpawnEggItem> SILVA_SPAWN_EGG =
+            ITEMS.registerItem("silva_spawn_egg", props -> new SpawnEggItem(ModEntities.SILVA.get(), props));
+    public static final DeferredItem<SpawnEggItem> MERUEM_SPAWN_EGG =
+            ITEMS.registerItem("meruem_spawn_egg", props -> new SpawnEggItem(ModEntities.MERUEM.get(), props));
+    public static final DeferredItem<SpawnEggItem> NEFERPITOU_SPAWN_EGG =
+            ITEMS.registerItem("neferpitou_spawn_egg", props -> new SpawnEggItem(ModEntities.NEFERPITOU.get(), props));
+    public static final DeferredItem<SpawnEggItem> MOREL_SPAWN_EGG =
+            ITEMS.registerItem("morel_spawn_egg", props -> new SpawnEggItem(ModEntities.MOREL.get(), props));
+    public static final DeferredItem<SpawnEggItem> GING_SPAWN_EGG =
+            ITEMS.registerItem("ging_spawn_egg", props -> new SpawnEggItem(ModEntities.GING.get(), props));
+
+    public static final Supplier<CreativeModeTab> NEN_TAB = TABS.register("nen_tab",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.myhunterxh.nen_tab"))
+                    .icon(() -> SILVER_CUP_LEAF.get().getDefaultInstance())
+                    .displayItems((params, output) -> {
+                        output.accept(SILVER_CUP_LEAF.get());
+                        output.accept(HUNTER_CARD.get());
+                        output.accept(NEN_BOOK.get());
+                        output.accept(NEN_IMBUED_TOKEN.get());
+                        output.accept(SILVA_CARD.get());
+                        output.accept(EXAMINER_SPAWN_EGG.get());
+                        output.accept(CANDIDATE_SPAWN_EGG.get());
+                        output.accept(NETERO_SPAWN_EGG.get());
+                        output.accept(GON_SPAWN_EGG.get());
+                        output.accept(KILLUA_SPAWN_EGG.get());
+                        output.accept(LEORIO_SPAWN_EGG.get());
+                        output.accept(KURAPIKA_SPAWN_EGG.get());
+                        output.accept(ILLUMI_SPAWN_EGG.get());
+                        output.accept(PAIRO_SPAWN_EGG.get());
+                        output.accept(BISCUIT_SPAWN_EGG.get());
+                        output.accept(HISOKA_SPAWN_EGG.get());
+                        output.accept(RAZOR_SPAWN_EGG.get());
+                        output.accept(SHIZUKU_SPAWN_EGG.get());
+                        output.accept(KORTOPI_SPAWN_EGG.get());
+                        output.accept(POUF_SPAWN_EGG.get());
+                        output.accept(UVOGIN_SPAWN_EGG.get());
+                        output.accept(SILVA_SPAWN_EGG.get());
+                        output.accept(MERUEM_SPAWN_EGG.get());
+                        output.accept(NEFERPITOU_SPAWN_EGG.get());
+                        output.accept(MOREL_SPAWN_EGG.get());
+                        output.accept(GING_SPAWN_EGG.get());
+                    })
+                    .build());
+
+    private ModItems() {}
+
+    public static void register(IEventBus modBus) {
+        ITEMS.register(modBus);
+        TABS.register(modBus);
+    }
+}

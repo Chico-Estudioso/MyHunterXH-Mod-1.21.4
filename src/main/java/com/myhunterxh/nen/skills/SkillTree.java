@@ -1,0 +1,47 @@
+package com.myhunterxh.nen.skills;
+
+import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.capability.INenCapability;
+
+/**
+ * Arbol de habilidades por nivel de Cazador. Define a partir de que nivel se
+ * desbloquea cada tecnica/percepcion. No contiene logica de ejecucion, solo gates.
+ */
+public enum SkillTree {
+    AURA_ACTIVATION("aura_activation", 1),
+    TEN("ten", 5),
+    REN("ren", 10),
+    GYO("gyo", 15),
+    ZETSU("zetsu", 20),
+    IN("in", 30),
+    KO("ko", 40),
+    SHU("shu", 50),
+    EN("en", 60),
+    HATSU("hatsu", 75),
+    HATSU_ADVANCED("hatsu_advanced", 100);
+
+    private final String serialName;
+    private final int requiredLevel;
+
+    SkillTree(String serialName, int requiredLevel) {
+        this.serialName = serialName;
+        this.requiredLevel = requiredLevel;
+    }
+
+    public String getSerialName() {
+        return serialName;
+    }
+
+    public int getRequiredLevel() {
+        return requiredLevel;
+    }
+
+    /** True si la capability cumple los requisitos para usar esta habilidad. */
+    public boolean isUnlocked(INenCapability cap) {
+        if (!cap.isNenUnlocked()) return false;
+        if (cap.getHunterLevel() < requiredLevel) return false;
+        // In: solo Specialists (al maximo dominio) pueden ocultar aura de objetos.
+        if (this == IN && cap.getNenType() != NenType.SPECIALIST) return false;
+        return true;
+    }
+}

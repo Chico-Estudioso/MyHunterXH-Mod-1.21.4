@@ -1,0 +1,5 @@
+{
+    "type": "neoforge:add_spawns",
+    "biomes": ["minecraft:plains", "minecraft:sunflower_plains"],
+    "spawners": { "type": "myhunterxh:pairo", "weight": 3, "minCount": 1, "maxCount": 1 }
+}

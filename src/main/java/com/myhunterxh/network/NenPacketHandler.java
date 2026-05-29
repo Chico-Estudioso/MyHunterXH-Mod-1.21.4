@@ -1,0 +1,63 @@
+package com.myhunterxh.network;
+
+import com.myhunterxh.MyHunterXH;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+/** Registro de todos los payloads de red del mod. */
+public final class NenPacketHandler {
+
+    private static final String PROTOCOL_VERSION = "1";
+
+    private NenPacketHandler() {}
+
+    public static void register(final RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(MyHunterXH.MOD_ID)
+                .versioned(PROTOCOL_VERSION);
+
+        registrar.playToClient(
+                SyncNenDataPacket.TYPE,
+                SyncNenDataPacket.CODEC,
+                SyncNenDataPacket::handleClient);
+
+        registrar.playToServer(
+                NenTechniquePacket.TYPE,
+                NenTechniquePacket.CODEC,
+                NenTechniquePacket::handleServer);
+
+        registrar.playToClient(
+                OpenExamQuizPacket.TYPE,
+                OpenExamQuizPacket.CODEC,
+                OpenExamQuizPacket::handleClient);
+
+        registrar.playToServer(
+                SubmitExamAnswersPacket.TYPE,
+                SubmitExamAnswersPacket.CODEC,
+                SubmitExamAnswersPacket::handleServer);
+
+        registrar.playToClient(
+                OpenTrainingPacket.TYPE,
+                OpenTrainingPacket.CODEC,
+                OpenTrainingPacket::handleClient);
+
+        registrar.playToServer(
+                LearnHatsuPacket.TYPE,
+                LearnHatsuPacket.CODEC,
+                LearnHatsuPacket::handleServer);
+
+        registrar.playToServer(
+                ActivateHatsuPacket.TYPE,
+                ActivateHatsuPacket.CODEC,
+                ActivateHatsuPacket::handleServer);
+
+        registrar.playToClient(
+                OpenMissionBoardPacket.TYPE,
+                OpenMissionBoardPacket.CODEC,
+                OpenMissionBoardPacket::handleClient);
+
+        registrar.playToServer(
+                MissionActionPacket.TYPE,
+                MissionActionPacket.CODEC,
+                MissionActionPacket::handleServer);
+    }
+}

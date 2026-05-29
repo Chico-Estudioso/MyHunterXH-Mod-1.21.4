@@ -1,0 +1,5 @@
+{
+    "type": "neoforge:add_spawns",
+    "biomes": ["minecraft:plains", "minecraft:beach"],
+    "spawners": { "type": "myhunterxh:kortopi", "weight": 2, "minCount": 1, "maxCount": 1 }
+}

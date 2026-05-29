@@ -1,0 +1,150 @@
+package com.myhunterxh.nen.capability;
+
+import com.myhunterxh.nen.HunterRank;
+import com.myhunterxh.nen.NenTechnique;
+import com.myhunterxh.nen.NenType;
+
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Contrato de los datos de Nen de una entidad. Es deliberadamente agnostico del
+ * tipo de entidad: vale igual para Player que para cualquier LivingEntity (NPC).
+ * El cliente solo deberia leer estos datos (renderizado/HUD); la mutacion ocurre
+ * en el servidor.
+ */
+public interface INenCapability {
+
+    NenType getNenType();
+    void setNenType(NenType type);
+
+    boolean isNenUnlocked();
+    void setNenUnlocked(boolean unlocked);
+
+    boolean isNenActivated();
+    void setNenActivated(boolean activated);
+
+    NenTechnique getActiveTechnique();
+    void setActiveTechnique(NenTechnique technique);
+
+    float getCurrentAura();
+    void setCurrentAura(float aura);
+
+    float getMaxAura();
+    void setMaxAura(float maxAura);
+
+    int getHunterXP();
+    void setHunterXP(int xp);
+    void addHunterXP(int amount);
+
+    HunterRank getHunterRank();
+    void setHunterRank(HunterRank rank);
+
+    int getHunterLevel();
+    void setHunterLevel(int level);
+
+    int getHunterSpecialization();
+    void setHunterSpecialization(int specialization);
+
+    boolean isExamCompleted();
+    void setExamCompleted(boolean completed);
+
+    int getExamPhase();
+    void setExamPhase(int phase);
+
+    /** Ticks restantes de bloqueo de Nen (Colapso de Aura). 0 = puede usar Nen. */
+    int getCollapseLockout();
+    void setCollapseLockout(int ticks);
+
+    /** Ticks restantes del buff de Ren (>0 = Ren activo, pool de aura aumentado). */
+    int getRenActiveTicks();
+    void setRenActiveTicks(int ticks);
+
+    /** Ticks restantes de cooldown de Ren (>0 = no se puede reactivar). */
+    int getRenCooldownTicks();
+    void setRenCooldownTicks(int ticks);
+
+    /** True si el proximo golpe esta potenciado por Ko. */
+    boolean isKoArmed();
+    void setKoArmed(boolean armed);
+
+    /** Ticks restantes de cooldown de Ko. */
+    int getKoCooldownTicks();
+    void setKoCooldownTicks(int ticks);
+
+    /** True si En (percepcion de aura) esta activo. */
+    boolean isEnActive();
+    void setEnActive(boolean active);
+
+    /** Ticks restantes de Gyo activo (>0 = revelando auras ocultas). */
+    int getGyoActiveTicks();
+    void setGyoActiveTicks(int ticks);
+
+    /** Ticks restantes de cooldown de Gyo. */
+    int getGyoCooldownTicks();
+    void setGyoCooldownTicks(int ticks);
+
+    Map<String, Integer> getAbilityUsage();
+    int getAbilityUsage(String abilityId);
+    void incrementAbilityUsage(String abilityId);
+
+    /** Conjunto (mutable) de ids de tecnicas Hatsu aprendidas. */
+    Set<String> getLearnedHatsu();
+    boolean hasLearnedHatsu(String id);
+    void learnHatsu(String id);
+
+    /** Cooldowns por tecnica Hatsu (id -> ticks restantes). Mapa mutable. */
+    Map<String, Integer> getHatsuCooldowns();
+    int getHatsuCooldown(String id);
+    void setHatsuCooldown(String id, int ticks);
+
+    /** True si el jugador ha derrotado a Meruem en duelo (desbloquea sus tecnicas). */
+    boolean isDefeatedMeruem();
+    void setDefeatedMeruem(boolean defeated);
+
+    /** Reputacion con la Asociacion de Cazadores (empieza en 0). */
+    int getReputationAssociation();
+    void setReputationAssociation(int value);
+    void addReputationAssociation(int delta);
+
+    /** Reputacion con la Mafia (empieza en -50, enemigo por defecto). */
+    int getReputationMafia();
+    void setReputationMafia(int value);
+    void addReputationMafia(int delta);
+
+    /** Reputacion con las Hormigas Quimera (empieza en -100). */
+    int getReputationAnts();
+    void setReputationAnts(int value);
+    void addReputationAnts(int delta);
+
+    // --- Misiones ---
+    String getMissionType();
+    void setMissionType(String type);
+    String getMissionTarget();
+    void setMissionTarget(String target);
+    int getMissionRequired();
+    void setMissionRequired(int n);
+    int getMissionProgress();
+    void setMissionProgress(int n);
+    boolean isMissionGivesFragment();
+    void setMissionGivesFragment(boolean b);
+    boolean hasMission();
+
+    int getStarFragments();
+    void setStarFragments(int n);
+    void addStarFragments(int delta);
+
+    // --- Utilidades de aura ---
+
+    /** Anade aura saturando entre 0 y maxAura. Devuelve el aura resultante. */
+    float addAura(float amount);
+
+    /**
+     * Intenta consumir {@code amount}. Si {@code allowNegative} es false y no hay
+     * suficiente aura, no consume nada y devuelve false.
+     */
+    boolean consumeAura(float amount, boolean allowNegative);
+
+    /** Copia profunda de todos los campos desde otra capability (respawn/clon). */
+    void copyFrom(INenCapability other);
+}

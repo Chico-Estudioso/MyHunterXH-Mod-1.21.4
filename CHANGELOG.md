@@ -1,0 +1,274 @@
+# Changelog — MyHunterXH
+
+Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
+implementación definido en el mega-prompt del Sistema de Nen.
+
+## [0.5.3] — Fase 5 (rama 4): sistema de misiones
+
+- **Tablón de Misiones** (`MissionBoardBlock` + `ModBlocks`), generado en los Puestos de
+  Cazadores. Interacción por mensajes.
+- **3 tipos de misión** (`mission/Missions`): CAZA (eliminar X de un NPC, progreso vía
+  `LivingDeathEvent`), ENTREGA (llevar X de un material y entregarlo en un tablón),
+  EXPLORACIÓN (llegar a otro Puesto). Asignación aleatoria según el rango del jugador.
+- **Recompensas**: XP de Nen, oro, materiales (según tier) y reputación con la
+  Asociación. Misiones de 2★ dan **fragmentos de estrella** (5 → +2000 XP para subir de
+  rango). Estado de misión + fragmentos en la capability.
+
+## [0.5.2] — Fase 5 (rama 3): NPCs con Nen avanzado + Campamento Militar
+
+- 3 NPCs avanzados (hostiles, activan Ten al aparecer): **Soldado Peligroso** (2★, a
+  distancia), **Mercenario de Élite** (2★, melee agresivo), **Guardia Real** proto-Hormiga
+  (3★, altísima vida/daño).
+- **Campamento Militar** (`MilitaryCampStructure`/`MilitaryCampPiece`, procedural):
+  recinto con barracas y soldados patrullando (biomas de montaña).
+- Gating de spawn por rango (reutiliza `NenSpawnGate`); biome spawns, texturas y lang.
+- Aproximaciones: las múltiples técnicas Hatsu y el Ko-en-cada-golpe se representan con
+  stats elevadas (la IA de uso de técnicas concretas queda como refinamiento).
+
+## [0.5.1] — Fase 5 (rama 2): NPCs con Nen básico + Puesto de Cazadores
+
+- 6 NPCs con Nen (vía `WorldNpcEntity` ampliado): Cazador Novel/Experimentado/Élite
+  (neutrales que se defienden) y Delincuente/Asesino a Sueldo/Cazador Renegado
+  (hostiles). Al aparecer activan Nen (Ten + tipo), beneficiándose de la resistencia
+  de Ten en combate.
+- **Escala de peligro por rango**: `NenSpawnGate` (FinalizeSpawnEvent) cancela el spawn
+  natural de un NPC con Nen si no hay cerca un jugador examinado con el rango requerido
+  (Novel/Experimentado/Delincuente desde 1★/0★; Élite/Renegado/Asesino desde 2★/1★).
+- **Puesto de Cazadores** (`HunterPostStructure`/`HunterPostPiece`, procedural): caseta
+  con un atril (futuro tablón de misiones) y cazadores patrullando.
+- `NpcDef` ampliado (retaliación, Nen, tipo, rango requerido). Biome spawns, texturas y
+  traducciones.
+- Parcial/diferido: efectos finos de reputación (umbrales >50/>100) y la Hatsu aleatoria
+  real del Élite (hoy aproximada con stats).
+
+## [0.5.0] — Fase 5 (rama 1): NPCs sin Nen, Guarida de la Mafia y reputación
+
+- **Reputación** en capability: `reputationAssociation` (0), `reputationMafia` (-50),
+  `reputationAnts` (-100), con NBT y copyFrom.
+- **NPCs sin Nen** (`WorldNpcEntity` data-driven via `ModWorldNpcs`, render GeckoLib):
+  civiles neutrales (Aldeano Cazador, Comerciante, Periodista, Estudiante de Medicina)
+  y mafiosos hostiles (Matón melee, Mafioso Armado a distancia, Guardia de la Mafia).
+- **Jefe Mafioso** (`MafiaBossEntity`): mini-boss con mucha vida que invoca Guardias
+  al recibir daño.
+- **Guarida de la Mafia** (`MafiaLairStructure`/`MafiaLairPiece`, procedural): sótano
+  con cofres que genera al Jefe + guardias dentro (llanura/sabana).
+- Spawn natural por biomas para todos (no requieren Nen), atributos/renderers/
+  spawn-placements registrados; texturas placeholder y traducciones.
+
+## [0.4.5] — Fase 4 (rama 6): spawn natural y mecánicas
+
+- **Spawn natural por biomas** para los 12 mentores sin estructura propia
+  (`neoforge:add_spawns` + `RegisterSpawnPlacementsEvent`): Gon en bosques, Killua en
+  cuevas, Leorio/Pairo en llanuras, Kurapika en jungla/desierto, Illumi en bosque
+  oscuro/pantano, Pouf en jungla, Uvogin en badlands, etc.
+- **Carta de Acceso de Silva** (`silva_card`): ítem crafteable con materiales raros
+  (oro + diamante + netherita); Silva no abre el entrenamiento sin ella.
+- **Hostilidad de Uvogin**: ataca a jugadores con menos de 2★ (IA en `MentorEntity`).
+- **Pendiente** (necesitan sistemas mayores / ajuste in-game): historial real de Nen
+  Copy, copias persistentes de Gallery Fake, control WASD literal con Needle/Hypnotic,
+  y soldados-entidad de Deep Purple (hoy es daño en área).
+
+## [0.4.4] — Fase 4 (rama 5): estructuras procedurales
+
+- Sistema de estructuras **procedural en código** (sin `.nbt`): `StructureType` +
+  `StructurePieceType` (`ModStructures`), `MentorStructure` (Codec con mentor+estilo) y
+  `MentorPiece` (construye el edificio por estilo y spawnea al mentor dentro).
+- 6 estructuras (data worldgen): **Dojo** (Biscuit, bosques), **Arena** (Hisoka,
+  sabana), **Faro** (Razor, playa), **Montaña Kukuroo** (Silva, montaña, rara), **Sala
+  del Trono** (Meruem, badlands, rarísima) y **Torre del Viento** (Ging, montaña, 1 por
+  mundo vía `concentric_rings`, 60 de altura).
+- Cada estructura genera a su mentor en su interior.
+- Nota: worldgen no verificable en este entorno (sin runtime); validado solo a nivel de
+  compilación. Requiere una prueba in-game para ajustar generación/colocación.
+
+## [0.4.3] — Fase 4 (rama 4): mentores MAESTRO
+
+- 6 mentores MAESTRO: **Uvogin** (Enhancer), **Silva** (Transmuter), **Meruem**
+  (Emitter), **Neferpitou** (Conjurer, adyacente a Specialist por hexágono), **Morel**
+  (Manipulator), **Ging** (Specialist).
+- 12 técnicas MAESTRO (`techniques/MaestroHatsu`): Big Bang Impact, Skin Fortification,
+  Double Orb, Rhythm Echo, Aura Radiation, Nen Absorption, Doctor Blythe, Terpsichora,
+  Deep Purple, Smoky Jail, Nen Copy (placeholder), Aura Reading.
+- **Mecánica de duelo de Meruem**: capability `defeatedMeruem`; derrotarlo (muerte por
+  el jugador) desbloquea aprender sus técnicas; `LearnHatsuPacket` lo exige.
+- **Ging** requiere 3★ para hablar (`MentorDef.minInteractRank`); gate genérico en
+  `NenMentor`.
+- Huevos de spawn, texturas placeholder y traducciones es/en.
+- **Pendiente** (worldgen verificable): estructuras (Kukuroo, Trono, Torre del Viento,
+  Dojo, Arena, Faro), spawn natural, hostilidad de Uvogin (<2★), carta de acceso de
+  Silva, y el historial para Nen Copy de Ging.
+
+## [0.4.2] — Fase 4 (rama 3): mentores AVANZADO
+
+- 6 mentores AVANZADO: **Biscuit** (Enhancer), **Hisoka** (Transmuter), **Razor**
+  (Emitter), **Shizuku** y **Kortopi** (Conjurer), **Pouf** (Manipulator); además
+  Illumi aprende su 2ª técnica avanzada (Hypnotic Needle).
+- 13 técnicas Hatsu AVANZADO (`techniques/AvanzadoHatsu`): refuerzo muscular,
+  regeneración de Nen, Bungee Gum (atrae), Texture Surprise (invisibilidad), Nen Ball,
+  Devil's Gallery (bloquea proyectiles), Deme-chan (aspira ítems), Nen Shield,
+  Gallery Fake, Copy Object, Scale Powder, Spiritual Message, Hypnotic Needle.
+- Huevos de spawn, texturas placeholder y traducciones es/en.
+- **Estructuras** (Dojo/Arena/Faro) y spawn natural: pendientes de una pasada de
+  worldgen verificable (las estructuras requieren `.nbt` binarios no autorables aquí).
+
+## [0.4.1] — Fase 4 (rama 2): mentores PRINCIPIANTE
+
+- 6 mentores (`MentorEntity` data-driven): **Gon** (Enhancer), **Killua** (Transmuter),
+  **Leorio** (Emitter), **Kurapika** (Conjurer), **Illumi** (Manipulator), **Pairo**
+  (Specialist), con su rango, tipo, textura y técnicas vía `MentorDef` en `ModEntities`.
+- 11 técnicas Hatsu PRINCIPIANTE funcionales (`techniques/PrincipianteHatsu`): Jajanken
+  Rock, Aura Burst, Lightning Palm, Speed Burst, Nen Punch a distancia, Medical Nen,
+  Nen Chain, Dowsing Chain, Needle Curse, Nen Vision, Nen Whisper.
+- Registro de atributos y renderers de mentores por bucle; huevos de spawn para los 6.
+- **Spawn**: por ahora vía huevos (testeable con creativo/`/hxh debug`). El spawn
+  natural por biomas se añadirá tras verificar la API de SpawnPlacements.
+
+## [0.4.0] — Fase 4 (rama 1): arquitectura de Mentores y Hatsu
+
+- **Hexágono de adyacencia** actualizado (ENHANCER→TRANSMUTER→EMITTER→SPECIALIST→
+  MANIPULATOR→CONJURER) y regla de coste (mismo 1.0 / adyacente 1.5 / opuesto 2.5,
+  opuesto requiere nivel 80+) en `NenType`.
+- `hatsu.HatsuTechnique` + `HatsuRegistry` + `Hatsus`: sistema genérico y extensible
+  de técnicas Hatsu (registrar → disponible automáticamente).
+- `hatsu.MentorRank`: PRINCIPIANTE/AVANZADO/MAESTRO con rango de Cazador mínimo.
+- `entity.NenMentor` (abstracta): NPC mentor que abre el menú de entrenamiento.
+- Capability: `learnedHatsu` y `hatsuCooldowns` (NBT + sync); cooldowns tickean.
+- Red: `OpenTrainingPacket`, `LearnHatsuPacket`, `ActivateHatsuPacket`.
+- Cliente: `TrainingScreen` (menú de entrenamiento) y `HatsuWheelScreen` (rueda con
+  LALT, solo técnicas aprendidas). Sin técnicas concretas todavía (ramas 4.2–4.4).
+
+## [0.3.1] — Fase 3 (continuación): técnicas avanzadas y utilidades
+
+- **/hxh debug** (op nivel 2): nivel 30, aura llena y tipo aleatorio para testear.
+- **HUD**: barras de duración/cooldown de Ren, indicador "ZETSU"/"EN", mensajes de
+  fallo de técnica ("Nen insuficiente", "En recarga...").
+- **Keybinds definitivas** sin conflicto con vanilla; LALT reservado para la rueda
+  de Hatsu (Fase 4).
+- **Ko** (G): golpe ×3, consume 40% del aura, cooldown 20s.
+- **Ken** (K): defensa total −40% daño, drena aura/seg.
+- **En** (N): percepción de aura cercana (radio 16→32 según nivel), drena aura/seg.
+- **Gyo** (C): revela auras ocultas (incl. Zetsu) y el tipo 15s, cooldown 30s,
+  con viñeta de color en pantalla.
+
+## [0.3.0] — Fase 3: primeras técnicas jugables
+
+- **Ten** (toggle): la tecla enciende/apaga el aura; coste mínimo por segundo
+  mientras está activa; el jugador ve sus propias partículas según su tipo.
+- **Ren** (tecla R): amplía el pool de aura x1.5 durante 30s y entra en cooldown
+  de 60s (valores en `NenConfig`); partículas más intensas. Capability con
+  `renActiveTicks`/`renCooldownTicks`.
+- **Zetsu** (tecla Z): suprime el aura (no regenera) y vuelve al jugador
+  indetectable para mobs hostiles (cancela su targeting y limpia el aggro cercano).
+
+## [0.2.1] — Libro guía del Nen con GUI propia
+
+Sustituye el punto 3 de la Fase 2 (Patchouli) por una solución viable: Patchouli
+**no tiene release para NeoForge 1.21.4** (la línea 1.21 solo cubre 1.21–1.21.1),
+así que el NenBook usa una **GUI propia** en su lugar.
+
+- `client/screen/NenGuideScreen.java`: libro paginado (portada según el tipo de
+  Nen del jugador + páginas: qué es el Nen, los seis tipos, técnicas, examen).
+- `items/NenBook.java`: `use()` abre la guía en cliente vía `ClientScreenOpener`.
+- `client/ClientScreenOpener.java`: `openGuide(NenType)`.
+- Eliminada la dependencia de Patchouli y sus recursos `patchouli_books/` (muertos);
+  limpiado `build.gradle` y `gradle.properties`.
+
+## [0.2.0] — Fase 2: NPCs, examen, Patchouli y assets
+
+Segunda fase, siguiendo el orden estricto del mega-prompt.
+
+> **Nota de build:** el entorno bloquea los repos Maven de NeoForge/Minecraft/
+> GeckoLib/Patchouli, por lo que la compilación se verifica vía **GitHub Actions
+> CI** (`.github/workflows/build.yml`), no localmente.
+
+### 1. GeckoLib en entidades NPC
+- `entity/AbstractNenNpc.java`: clase base `GeoEntity` con cache de animación,
+  controladores `move` (idle/walk) y `action` (gesto puntual sincronizado).
+- `entity/{ExaminerEntity,CandidateEntity,NeteroEntity}.java`: NPCs concretos.
+- `client/entity/{NenNpcModel,NenNpcRenderer,ModEntityRenderers}.java`: modelo y
+  render GeckoLib; `geo/entity/nen_npc.geo.json` y
+  `animations/entity/nen_npc.animation.json`.
+
+### 2. NPC Examinador conectado al examen
+- `ExaminerEntity.mobInteract` dispara la animación `greet` e inicia
+  `HunterExam.get().begin(player)` conectando el NPC al flujo del examen.
+
+### 3. Patchouli en el NenBook
+- `build.gradle` + `neoforge.mods.toml`: dependencia Patchouli habilitada.
+- `items/NenBook.java`: al usarlo abre el libro Patchouli `nen_guide`.
+- `assets/myhunterxh/patchouli_books/nen_guide/`: `book.json`, categoría
+  Fundamentos y entradas (intro, tipos, técnicas, examen) en es_es y en_us.
+
+### 4. Sonidos y texturas base
+- `assets/myhunterxh/sounds.json`: definición de los 8 eventos de sonido del Nen
+  con subtítulos (claves añadidas a es_es/en_us).
+- Texturas base de items y entidades ya presentes (PNG placeholder de Fase 1).
+- **Pendiente**: archivos `.ogg` (no hay encoder de audio en el entorno; el
+  `sounds.json` deja la estructura lista para añadirlos).
+
+## [0.1.0] — Fase 1: Sistema de Nen (núcleo)
+
+Primera fase: estructura del proyecto NeoForge 1.21.4 + núcleo completo del
+sistema de Nen (capability, regeneración, combate, técnicas, progresión, red,
+HUD, items, examen y comandos como framework).
+
+> **Nota de build:** este entorno bloquea `maven.neoforged.net`,
+> `libraries.minecraft.net` y `maven.minecraftforge.net`, por lo que las
+> dependencias de NeoForge/Minecraft/GeckoLib no se pueden descargar aquí y el
+> mod **no ha podido compilarse/ejecutarse en este entorno**. Requiere una
+> compilación de verificación (`./gradlew build`) en una máquina con acceso a
+> los repositorios de NeoForge.
+
+### Infraestructura del proyecto
+- `build.gradle`, `settings.gradle`, `gradle.properties`: proyecto NeoForge
+  1.21.4 con ModDevGradle, Java 21, Parchment y dependencias objetivo GeckoLib 4
+  y Patchouli declaradas.
+- `gradle/wrapper`: wrapper de Gradle 8.14.3.
+- `META-INF/neoforge.mods.toml`, `pack.mcmeta`: metadatos del mod y del pack.
+- `assets/myhunterxh/lang/{es_es,en_us}.json`: traducciones.
+- `assets/myhunterxh/models/item/*.json`: modelos de item (texturas pendientes).
+
+### Núcleo del Nen (orden de implementación 1-21)
+1. `nen/NenType.java`: 6 tipos, colores, hexágono de afinidad y costes.
+2. `nen/HunterRank.java`: rangos por umbral de XP. `nen/NenTechnique.java`: Ten/Ren/Zetsu/None.
+3. `common/config/NenConfig.java`: toda la configuración numérica (NeoForge Config).
+4. `nen/capability/INenCapability.java`, `NenCapability.java`,
+   `NenCapabilityProvider.java`: datos de Nen agnósticos de entidad, serializables a
+   NBT, con sincronización cliente-servidor.
+5. `common/registry/ModCapabilities.java`: registro como Data Attachment con copia
+   al morir.
+6. `nen/system/NenAssignment.java`: asignación aleatoria ponderada del tipo.
+7. `nen/system/NenRegeneration.java`: regeneración/consumo de aura por tick.
+8. `nen/system/NenProgression.java`: nivel (1-100), maxAura/regen por tramo,
+   memoria muscular, XP por acción.
+9. `nen/system/NenCombat.java`: multiplicadores de daño por cobertura y Colapso de Aura.
+10. `nen/technique/{TenHandler,RenHandler,ZetsuHandler}.java`: lógica de cada técnica.
+11. `nen/skills/SkillTree.java` (gates por nivel) y `AuraActivation.java` (toggle base).
+12. `events/{NenEventHandler,PlayerNenEvents,CombatNenEvents}.java`: tick de aura,
+    interrupción de Ren, Colapso, resistencia de Ten, impregnación de items y XP.
+13. `network/{SyncNenDataPacket,NenTechniquePacket,NenPacketHandler}.java`: payloads
+    de NeoForge (sync al cliente, activación desde cliente).
+14. `client/hud/NenHudRenderer.java` (barra de aura + indicadores) y
+    `AuraParticleHandler.java` (partículas de Gyo por tipo).
+15. `common/registry/ModSounds.java`: eventos de sonido (sin .ogg todavía).
+16. `common/registry/ModItems.java` + `items/{SilverCupLeafItem,HunterCard,NenBook,
+    NenImbuedItem}.java`: items y mecánica de impregnación.
+17. `exam/QuestionBank.java`: banco de 50 preguntas de HxH.
+18. `exam/{ExamPhase,HunterExam,ExamArena}.java`: controlador de fases del examen y
+    generación de arena (framework).
+19. `client/screen/{ExamQuizScreen,NenRevealScreen}.java`: pantallas de test y revelación.
+20. `common/registry/ModEffects.java`: efecto marcador de Colapso de Aura.
+21. `commands/{NenCommand,GuildCommand,GuildManager,NenDuelCommand}.java`: comandos
+    `/nen`, `/guild`, `/nenduel`.
+22. Cliente: `client/{ClientNenData,ClientScreenOpener,NenKeyMappings,
+    NenClientModEvents,NenClientGameEvents}.java`: cache de datos, apertura de
+    pantallas, teclas y registro de HUD/partículas.
+
+### Pendiente / siguientes fases
+- Verificar compilación con acceso a repos de NeoForge.
+- NPCs (Examinador, Candidatos, Netero) con GeckoLib y flujo completo del examen
+  (oleadas de arena, laberinto de crafting, paquete de envío del test).
+- Integración real de Patchouli en el NenBook.
+- Habilidades Hatsu por tipo, contratos de Conjurer, especializaciones avanzadas.
+- Archivos de sonido `.ogg` y `sounds.json`; texturas de items.
+- Buff de Aura Grupal de gremios, transmisión de aura y arena de duelos.

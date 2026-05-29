@@ -1,0 +1,29 @@
+package com.myhunterxh.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
+import org.lwjgl.glfw.GLFW;
+
+/** Teclas del Nen. Se registran en el bus del mod (lado cliente). */
+public final class NenKeyMappings {
+
+    private static final String CATEGORY = "key.categories.myhunterxh";
+
+    // Teclas definitivas de las tecnicas base (sin conflicto con Minecraft vanilla).
+    public static final KeyMapping TOGGLE_AURA = make("toggle_aura", GLFW.GLFW_KEY_V);
+    public static final KeyMapping TEN = make("ten", GLFW.GLFW_KEY_X);
+    public static final KeyMapping REN = make("ren", GLFW.GLFW_KEY_R);
+    public static final KeyMapping ZETSU = make("zetsu", GLFW.GLFW_KEY_Z);
+    public static final KeyMapping KO = make("ko", GLFW.GLFW_KEY_G);
+    public static final KeyMapping KEN = make("ken", GLFW.GLFW_KEY_K);
+    public static final KeyMapping EN = make("en", GLFW.GLFW_KEY_N);
+    public static final KeyMapping GYO = make("gyo", GLFW.GLFW_KEY_C);
+    // Reservado para la Fase 4: la rueda radial de Hatsu se abrira manteniendo LALT
+    // (GLFW_KEY_LEFT_ALT). Las tecnicas base de arriba NO van en la rueda.
+
+    private NenKeyMappings() {}
+
+    private static KeyMapping make(String name, int key) {
+        return new KeyMapping("key.myhunterxh." + name, InputConstants.Type.KEYSYM, key, CATEGORY);
+    }
+}

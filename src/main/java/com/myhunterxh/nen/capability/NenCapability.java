@@ -1,0 +1,333 @@
+package com.myhunterxh.nen.capability;
+
+import com.myhunterxh.nen.HunterRank;
+import com.myhunterxh.nen.NenTechnique;
+import com.myhunterxh.nen.NenType;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.util.Mth;
+import net.neoforged.neoforge.common.util.INBTSerializable;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Implementacion de los datos de Nen. Sirve como Data Attachment serializable de
+ * NeoForge, compartida por jugadores y NPCs.
+ */
+public class NenCapability implements INenCapability, INBTSerializable<CompoundTag> {
+
+    private NenType nenType = NenType.ENHANCER;
+    private boolean nenUnlocked = false;
+    private boolean nenActivated = false;
+    private NenTechnique activeTechnique = NenTechnique.NONE;
+    private float currentAura = 0.0F;
+    private float maxAura = 100.0F;
+    private int hunterXP = 0;
+    private HunterRank hunterRank = HunterRank.NONE;
+    private int hunterLevel = 1;
+    private int hunterSpecialization = 0;
+    private boolean examCompleted = false;
+    private int examPhase = 0;
+    private int collapseLockout = 0;
+    private int renActiveTicks = 0;
+    private int renCooldownTicks = 0;
+    private boolean koArmed = false;
+    private int koCooldownTicks = 0;
+    private boolean enActive = false;
+    private int gyoActiveTicks = 0;
+    private int gyoCooldownTicks = 0;
+    private final Map<String, Integer> abilityUsage = new HashMap<>();
+    private final Set<String> learnedHatsu = new HashSet<>();
+    private final Map<String, Integer> hatsuCooldowns = new HashMap<>();
+    private boolean defeatedMeruem = false;
+    private int reputationAssociation = 0;
+    private int reputationMafia = -50;
+    private int reputationAnts = -100;
+    private String missionType = "";
+    private String missionTarget = "";
+    private int missionRequired = 0;
+    private int missionProgress = 0;
+    private boolean missionGivesFragment = false;
+    private int starFragments = 0;
+
+    @Override public NenType getNenType() { return nenType; }
+    @Override public void setNenType(NenType type) { this.nenType = type == null ? NenType.ENHANCER : type; }
+
+    @Override public boolean isNenUnlocked() { return nenUnlocked; }
+    @Override public void setNenUnlocked(boolean unlocked) { this.nenUnlocked = unlocked; }
+
+    @Override public boolean isNenActivated() { return nenActivated; }
+    @Override public void setNenActivated(boolean activated) { this.nenActivated = activated; }
+
+    @Override public NenTechnique getActiveTechnique() { return activeTechnique; }
+    @Override public void setActiveTechnique(NenTechnique technique) {
+        this.activeTechnique = technique == null ? NenTechnique.NONE : technique;
+    }
+
+    @Override public float getCurrentAura() { return currentAura; }
+    @Override public void setCurrentAura(float aura) { this.currentAura = Mth.clamp(aura, 0.0F, maxAura); }
+
+    @Override public float getMaxAura() { return maxAura; }
+    @Override public void setMaxAura(float maxAura) {
+        this.maxAura = Math.max(0.0F, maxAura);
+        if (currentAura > this.maxAura) currentAura = this.maxAura;
+    }
+
+    @Override public int getHunterXP() { return hunterXP; }
+    @Override public void setHunterXP(int xp) { this.hunterXP = Math.max(0, xp); }
+    @Override public void addHunterXP(int amount) { setHunterXP(this.hunterXP + amount); }
+
+    @Override public HunterRank getHunterRank() { return hunterRank; }
+    @Override public void setHunterRank(HunterRank rank) { this.hunterRank = rank == null ? HunterRank.NONE : rank; }
+
+    @Override public int getHunterLevel() { return hunterLevel; }
+    @Override public void setHunterLevel(int level) { this.hunterLevel = Mth.clamp(level, 1, 100); }
+
+    @Override public int getHunterSpecialization() { return hunterSpecialization; }
+    @Override public void setHunterSpecialization(int specialization) {
+        this.hunterSpecialization = Mth.clamp(specialization, 0, 6);
+    }
+
+    @Override public boolean isExamCompleted() { return examCompleted; }
+    @Override public void setExamCompleted(boolean completed) { this.examCompleted = completed; }
+
+    @Override public int getExamPhase() { return examPhase; }
+    @Override public void setExamPhase(int phase) { this.examPhase = Mth.clamp(phase, 0, 3); }
+
+    @Override public int getCollapseLockout() { return collapseLockout; }
+    @Override public void setCollapseLockout(int ticks) { this.collapseLockout = Math.max(0, ticks); }
+
+    @Override public int getRenActiveTicks() { return renActiveTicks; }
+    @Override public void setRenActiveTicks(int ticks) { this.renActiveTicks = Math.max(0, ticks); }
+
+    @Override public int getRenCooldownTicks() { return renCooldownTicks; }
+    @Override public void setRenCooldownTicks(int ticks) { this.renCooldownTicks = Math.max(0, ticks); }
+
+    @Override public boolean isKoArmed() { return koArmed; }
+    @Override public void setKoArmed(boolean armed) { this.koArmed = armed; }
+
+    @Override public int getKoCooldownTicks() { return koCooldownTicks; }
+    @Override public void setKoCooldownTicks(int ticks) { this.koCooldownTicks = Math.max(0, ticks); }
+
+    @Override public boolean isEnActive() { return enActive; }
+    @Override public void setEnActive(boolean active) { this.enActive = active; }
+
+    @Override public int getGyoActiveTicks() { return gyoActiveTicks; }
+    @Override public void setGyoActiveTicks(int ticks) { this.gyoActiveTicks = Math.max(0, ticks); }
+
+    @Override public int getGyoCooldownTicks() { return gyoCooldownTicks; }
+    @Override public void setGyoCooldownTicks(int ticks) { this.gyoCooldownTicks = Math.max(0, ticks); }
+
+    @Override public Map<String, Integer> getAbilityUsage() { return abilityUsage; }
+    @Override public int getAbilityUsage(String abilityId) { return abilityUsage.getOrDefault(abilityId, 0); }
+    @Override public void incrementAbilityUsage(String abilityId) {
+        abilityUsage.merge(abilityId, 1, Integer::sum);
+    }
+
+    @Override public Set<String> getLearnedHatsu() { return learnedHatsu; }
+    @Override public boolean hasLearnedHatsu(String id) { return learnedHatsu.contains(id); }
+    @Override public void learnHatsu(String id) { if (id != null && !id.isEmpty()) learnedHatsu.add(id); }
+
+    @Override public Map<String, Integer> getHatsuCooldowns() { return hatsuCooldowns; }
+    @Override public int getHatsuCooldown(String id) { return hatsuCooldowns.getOrDefault(id, 0); }
+    @Override public void setHatsuCooldown(String id, int ticks) {
+        if (ticks <= 0) hatsuCooldowns.remove(id);
+        else hatsuCooldowns.put(id, ticks);
+    }
+
+    @Override public boolean isDefeatedMeruem() { return defeatedMeruem; }
+    @Override public void setDefeatedMeruem(boolean defeated) { this.defeatedMeruem = defeated; }
+
+    @Override public int getReputationAssociation() { return reputationAssociation; }
+    @Override public void setReputationAssociation(int value) { this.reputationAssociation = value; }
+    @Override public void addReputationAssociation(int delta) { this.reputationAssociation += delta; }
+
+    @Override public int getReputationMafia() { return reputationMafia; }
+    @Override public void setReputationMafia(int value) { this.reputationMafia = value; }
+    @Override public void addReputationMafia(int delta) { this.reputationMafia += delta; }
+
+    @Override public int getReputationAnts() { return reputationAnts; }
+    @Override public void setReputationAnts(int value) { this.reputationAnts = value; }
+    @Override public void addReputationAnts(int delta) { this.reputationAnts += delta; }
+
+    @Override public String getMissionType() { return missionType; }
+    @Override public void setMissionType(String type) { this.missionType = type == null ? "" : type; }
+    @Override public String getMissionTarget() { return missionTarget; }
+    @Override public void setMissionTarget(String target) { this.missionTarget = target == null ? "" : target; }
+    @Override public int getMissionRequired() { return missionRequired; }
+    @Override public void setMissionRequired(int n) { this.missionRequired = n; }
+    @Override public int getMissionProgress() { return missionProgress; }
+    @Override public void setMissionProgress(int n) { this.missionProgress = n; }
+    @Override public boolean isMissionGivesFragment() { return missionGivesFragment; }
+    @Override public void setMissionGivesFragment(boolean b) { this.missionGivesFragment = b; }
+    @Override public boolean hasMission() { return missionType != null && !missionType.isEmpty(); }
+
+    @Override public int getStarFragments() { return starFragments; }
+    @Override public void setStarFragments(int n) { this.starFragments = Math.max(0, n); }
+    @Override public void addStarFragments(int delta) { this.starFragments = Math.max(0, starFragments + delta); }
+
+    @Override
+    public float addAura(float amount) {
+        setCurrentAura(this.currentAura + amount);
+        return this.currentAura;
+    }
+
+    @Override
+    public boolean consumeAura(float amount, boolean allowNegative) {
+        if (amount <= 0) return true;
+        if (!allowNegative && currentAura < amount) return false;
+        setCurrentAura(this.currentAura - amount);
+        return true;
+    }
+
+    @Override
+    public void copyFrom(INenCapability other) {
+        this.nenType = other.getNenType();
+        this.nenUnlocked = other.isNenUnlocked();
+        this.nenActivated = other.isNenActivated();
+        this.activeTechnique = other.getActiveTechnique();
+        this.currentAura = other.getCurrentAura();
+        this.maxAura = other.getMaxAura();
+        this.hunterXP = other.getHunterXP();
+        this.hunterRank = other.getHunterRank();
+        this.hunterLevel = other.getHunterLevel();
+        this.hunterSpecialization = other.getHunterSpecialization();
+        this.examCompleted = other.isExamCompleted();
+        this.examPhase = other.getExamPhase();
+        this.collapseLockout = other.getCollapseLockout();
+        this.renActiveTicks = other.getRenActiveTicks();
+        this.renCooldownTicks = other.getRenCooldownTicks();
+        this.koArmed = other.isKoArmed();
+        this.koCooldownTicks = other.getKoCooldownTicks();
+        this.enActive = other.isEnActive();
+        this.gyoActiveTicks = other.getGyoActiveTicks();
+        this.gyoCooldownTicks = other.getGyoCooldownTicks();
+        this.abilityUsage.clear();
+        this.abilityUsage.putAll(other.getAbilityUsage());
+        this.learnedHatsu.clear();
+        this.learnedHatsu.addAll(other.getLearnedHatsu());
+        this.hatsuCooldowns.clear();
+        this.hatsuCooldowns.putAll(other.getHatsuCooldowns());
+        this.defeatedMeruem = other.isDefeatedMeruem();
+        this.reputationAssociation = other.getReputationAssociation();
+        this.reputationMafia = other.getReputationMafia();
+        this.reputationAnts = other.getReputationAnts();
+        this.missionType = other.getMissionType();
+        this.missionTarget = other.getMissionTarget();
+        this.missionRequired = other.getMissionRequired();
+        this.missionProgress = other.getMissionProgress();
+        this.missionGivesFragment = other.isMissionGivesFragment();
+        this.starFragments = other.getStarFragments();
+    }
+
+    @Override
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("nenType", nenType.getSerialName());
+        tag.putBoolean("nenUnlocked", nenUnlocked);
+        tag.putBoolean("nenActivated", nenActivated);
+        tag.putString("activeTechnique", activeTechnique.getSerialName());
+        tag.putFloat("currentAura", currentAura);
+        tag.putFloat("maxAura", maxAura);
+        tag.putInt("hunterXP", hunterXP);
+        tag.putString("hunterRank", hunterRank.getSerialName());
+        tag.putInt("hunterLevel", hunterLevel);
+        tag.putInt("hunterSpecialization", hunterSpecialization);
+        tag.putBoolean("examCompleted", examCompleted);
+        tag.putInt("examPhase", examPhase);
+        tag.putInt("collapseLockout", collapseLockout);
+        tag.putInt("renActiveTicks", renActiveTicks);
+        tag.putInt("renCooldownTicks", renCooldownTicks);
+        tag.putBoolean("koArmed", koArmed);
+        tag.putInt("koCooldownTicks", koCooldownTicks);
+        tag.putBoolean("enActive", enActive);
+        tag.putInt("gyoActiveTicks", gyoActiveTicks);
+        tag.putInt("gyoCooldownTicks", gyoCooldownTicks);
+
+        CompoundTag usage = new CompoundTag();
+        abilityUsage.forEach(usage::putInt);
+        tag.put("abilityUsage", usage);
+
+        ListTag hatsu = new ListTag();
+        for (String id : learnedHatsu) {
+            hatsu.add(StringTag.valueOf(id));
+        }
+        tag.put("learnedHatsu", hatsu);
+
+        CompoundTag cooldowns = new CompoundTag();
+        hatsuCooldowns.forEach(cooldowns::putInt);
+        tag.put("hatsuCooldowns", cooldowns);
+        tag.putBoolean("defeatedMeruem", defeatedMeruem);
+        tag.putInt("reputationAssociation", reputationAssociation);
+        tag.putInt("reputationMafia", reputationMafia);
+        tag.putInt("reputationAnts", reputationAnts);
+        tag.putString("missionType", missionType);
+        tag.putString("missionTarget", missionTarget);
+        tag.putInt("missionRequired", missionRequired);
+        tag.putInt("missionProgress", missionProgress);
+        tag.putBoolean("missionGivesFragment", missionGivesFragment);
+        tag.putInt("starFragments", starFragments);
+        return tag;
+    }
+
+    @Override
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
+        nenType = NenType.byName(tag.getString("nenType"));
+        nenUnlocked = tag.getBoolean("nenUnlocked");
+        nenActivated = tag.getBoolean("nenActivated");
+        activeTechnique = NenTechnique.byName(tag.getString("activeTechnique"));
+        maxAura = tag.getFloat("maxAura");
+        if (maxAura <= 0) maxAura = 100.0F;
+        currentAura = Mth.clamp(tag.getFloat("currentAura"), 0.0F, maxAura);
+        hunterXP = tag.getInt("hunterXP");
+        hunterRank = HunterRank.byName(tag.getString("hunterRank"));
+        hunterLevel = Mth.clamp(tag.getInt("hunterLevel"), 1, 100);
+        hunterSpecialization = Mth.clamp(tag.getInt("hunterSpecialization"), 0, 6);
+        examCompleted = tag.getBoolean("examCompleted");
+        examPhase = Mth.clamp(tag.getInt("examPhase"), 0, 3);
+        collapseLockout = Math.max(0, tag.getInt("collapseLockout"));
+        renActiveTicks = Math.max(0, tag.getInt("renActiveTicks"));
+        renCooldownTicks = Math.max(0, tag.getInt("renCooldownTicks"));
+        koArmed = tag.getBoolean("koArmed");
+        koCooldownTicks = Math.max(0, tag.getInt("koCooldownTicks"));
+        enActive = tag.getBoolean("enActive");
+        gyoActiveTicks = Math.max(0, tag.getInt("gyoActiveTicks"));
+        gyoCooldownTicks = Math.max(0, tag.getInt("gyoCooldownTicks"));
+
+        abilityUsage.clear();
+        CompoundTag usage = tag.getCompound("abilityUsage");
+        for (String key : usage.getAllKeys()) {
+            abilityUsage.put(key, usage.getInt(key));
+        }
+
+        learnedHatsu.clear();
+        ListTag hatsu = tag.getList("learnedHatsu", Tag.TAG_STRING);
+        for (int i = 0; i < hatsu.size(); i++) {
+            learnedHatsu.add(hatsu.getString(i));
+        }
+
+        hatsuCooldowns.clear();
+        CompoundTag cooldowns = tag.getCompound("hatsuCooldowns");
+        for (String key : cooldowns.getAllKeys()) {
+            hatsuCooldowns.put(key, cooldowns.getInt(key));
+        }
+        defeatedMeruem = tag.getBoolean("defeatedMeruem");
+        if (tag.contains("reputationAssociation")) {
+            reputationAssociation = tag.getInt("reputationAssociation");
+            reputationMafia = tag.getInt("reputationMafia");
+            reputationAnts = tag.getInt("reputationAnts");
+        }
+        missionType = tag.getString("missionType");
+        missionTarget = tag.getString("missionTarget");
+        missionRequired = tag.getInt("missionRequired");
+        missionProgress = tag.getInt("missionProgress");
+        missionGivesFragment = tag.getBoolean("missionGivesFragment");
+        starFragments = Math.max(0, tag.getInt("starFragments"));
+    }
+}
