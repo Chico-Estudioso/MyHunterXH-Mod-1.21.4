@@ -54,6 +54,20 @@ public final class ModItems {
             ITEMS.registerItem("netero_spawn_egg",
                     props -> new SpawnEggItem(ModEntities.NETERO.get(), props));
 
+    // Huevos de mentores PRINCIPIANTE (fase 4.2)
+    public static final DeferredItem<SpawnEggItem> GON_SPAWN_EGG =
+            ITEMS.registerItem("gon_spawn_egg", props -> new SpawnEggItem(ModEntities.GON.get(), props));
+    public static final DeferredItem<SpawnEggItem> KILLUA_SPAWN_EGG =
+            ITEMS.registerItem("killua_spawn_egg", props -> new SpawnEggItem(ModEntities.KILLUA.get(), props));
+    public static final DeferredItem<SpawnEggItem> LEORIO_SPAWN_EGG =
+            ITEMS.registerItem("leorio_spawn_egg", props -> new SpawnEggItem(ModEntities.LEORIO.get(), props));
+    public static final DeferredItem<SpawnEggItem> KURAPIKA_SPAWN_EGG =
+            ITEMS.registerItem("kurapika_spawn_egg", props -> new SpawnEggItem(ModEntities.KURAPIKA.get(), props));
+    public static final DeferredItem<SpawnEggItem> ILLUMI_SPAWN_EGG =
+            ITEMS.registerItem("illumi_spawn_egg", props -> new SpawnEggItem(ModEntities.ILLUMI.get(), props));
+    public static final DeferredItem<SpawnEggItem> PAIRO_SPAWN_EGG =
+            ITEMS.registerItem("pairo_spawn_egg", props -> new SpawnEggItem(ModEntities.PAIRO.get(), props));
+
     public static final Supplier<CreativeModeTab> NEN_TAB = TABS.register("nen_tab",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.myhunterxh.nen_tab"))
@@ -66,6 +80,12 @@ public final class ModItems {
                         output.accept(EXAMINER_SPAWN_EGG.get());
                         output.accept(CANDIDATE_SPAWN_EGG.get());
                         output.accept(NETERO_SPAWN_EGG.get());
+                        output.accept(GON_SPAWN_EGG.get());
+                        output.accept(KILLUA_SPAWN_EGG.get());
+                        output.accept(LEORIO_SPAWN_EGG.get());
+                        output.accept(KURAPIKA_SPAWN_EGG.get());
+                        output.accept(ILLUMI_SPAWN_EGG.get());
+                        output.accept(PAIRO_SPAWN_EGG.get());
                     })
                     .build());
 

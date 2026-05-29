@@ -1,0 +1,224 @@
+package com.myhunterxh.hatsu.techniques;
+
+import com.myhunterxh.hatsu.HatsuRegistry;
+import com.myhunterxh.hatsu.HatsuTechnique;
+import com.myhunterxh.hatsu.MentorRank;
+import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.capability.INenCapability;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Optional;
+
+/**
+ * Tecnicas Hatsu de los mentores PRINCIPIANTE (fase 4.2). Se registran como subclases
+ * anonimas; el sistema las expone automaticamente en entrenamiento y rueda.
+ */
+public final class PrincipianteHatsu {
+
+    private PrincipianteHatsu() {}
+
+    public static void register() {
+        // ── ENHANCER (Gon) ──
+        HatsuRegistry.register(new HatsuTechnique("jajanken_rock", NenType.ENHANCER, MentorRank.PRINCIPIANTE, 25F, 60, 50F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                LivingEntity t = targetInFront(p, 5.0);
+                if (t == null) return false;
+                float dmg = 4.0F * (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE);
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), dmg);
+                pushAway(p, t, 1.2);
+                burst(p, t.position(), 0xFFD700, 30);
+                return true;
+            }
+        });
+        HatsuRegistry.register(new HatsuTechnique("aura_burst", NenType.ENHANCER, MentorRank.PRINCIPIANTE, 20F, 100, 50F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                boolean any = false;
+                for (LivingEntity t : nearbyLiving(p, 4.0)) {
+                    pushAway(p, t, 1.6);
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 2.0F);
+                    any = true;
+                }
+                burst(p, p.position(), 0xFFD700, 60);
+                return any || true;
+            }
+        });
+
+        // ── TRANSMUTER (Killua) ──
+        HatsuRegistry.register(new HatsuTechnique("lightning_palm", NenType.TRANSMUTER, MentorRank.PRINCIPIANTE, 15F, 60, 40F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                LivingEntity t = targetInFront(p, 4.0);
+                if (t == null) return false;
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 6.0F);
+                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 6));
+                t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 20, 2));
+                burst(p, t.position(), 0x1E90FF, 25);
+                return true;
+            }
+        });
+        HatsuRegistry.register(new HatsuTechnique("speed_burst", NenType.TRANSMUTER, MentorRank.PRINCIPIANTE, 15F, 200, 40F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 160, 1));
+                burst(p, p.position(), 0x1E90FF, 20);
+                return true;
+            }
+        });
+
+        // ── EMITTER (Leorio) ──
+        HatsuRegistry.register(new HatsuTechnique("nen_punch_ranged", NenType.EMITTER, MentorRank.PRINCIPIANTE, 20F, 60, 45F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                LivingEntity t = targetInFront(p, 20.0);
+                if (t == null) return false;
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 8.0F);
+                pushAway(p, t, 0.8);
+                burst(p, t.position(), 0xFF2020, 25);
+                return true;
+            }
+        });
+        HatsuRegistry.register(new HatsuTechnique("medical_nen", NenType.EMITTER, MentorRank.PRINCIPIANTE, 25F, 100, 45F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                Player ally = nearestOtherPlayer(p, 8.0);
+                LivingEntity target = ally != null ? ally : p;
+                target.heal(8.0F);
+                burst(p, target.position(), 0xFF2020, 20);
+                return true;
+            }
+        });
+
+        // ── CONJURER (Kurapika) ──
+        HatsuRegistry.register(new HatsuTechnique("nen_chain", NenType.CONJURER, MentorRank.PRINCIPIANTE, 20F, 120, 45F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                LivingEntity t = targetInFront(p, 6.0);
+                if (t == null) return false;
+                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 9));
+                t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 3));
+                burst(p, t.position(), 0x32CD32, 25);
+                return true;
+            }
+        });
+        HatsuRegistry.register(new HatsuTechnique("dowsing_chain", NenType.CONJURER, MentorRank.PRINCIPIANTE, 10F, 200, 45F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                int count = 0;
+                for (LivingEntity t : nearbyLiving(p, 32.0)) {
+                    t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
+                    count++;
+                }
+                p.displayClientMessage(Component.literal("Dowsing: " + count + " seres cercanos"), true);
+                return true;
+            }
+        });
+
+        // ── MANIPULATOR (Illumi) ──
+        HatsuRegistry.register(new HatsuTechnique("needle_curse", NenType.MANIPULATOR, MentorRank.PRINCIPIANTE, 25F, 200, 50F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                LivingEntity t = targetInFront(p, 6.0);
+                if (!(t instanceof Mob mob)) return false;
+                Mob other = nearestOtherMob(p, mob, 16.0);
+                if (other != null) mob.setTarget(other);
+                mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 160, 1));
+                mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 160, 0));
+                burst(p, mob.position(), 0x9B30FF, 20);
+                return true;
+            }
+        });
+
+        // ── SPECIALIST (Pairo) ──
+        HatsuRegistry.register(new HatsuTechnique("nen_vision", NenType.SPECIALIST, MentorRank.PRINCIPIANTE, 5F, 100, 40F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                cap.setEnActive(true);
+                p.displayClientMessage(Component.literal("Vision de Nen activada"), true);
+                return true;
+            }
+        });
+        HatsuRegistry.register(new HatsuTechnique("nen_whisper", NenType.SPECIALIST, MentorRank.PRINCIPIANTE, 5F, 40, 40F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                Player other = nearestOtherPlayer(p, 64.0);
+                if (other instanceof ServerPlayer sp) {
+                    sp.displayClientMessage(Component.literal("[Susurro de Nen] " + p.getGameProfile().getName()), true);
+                    p.displayClientMessage(Component.literal("Susurro enviado"), true);
+                    return true;
+                }
+                p.displayClientMessage(Component.literal("Nadie cerca a quien susurrar"), true);
+                return false;
+            }
+        });
+    }
+
+    // ── Helpers ──
+
+    private static LivingEntity targetInFront(ServerPlayer p, double range) {
+        Vec3 eye = p.getEyePosition();
+        Vec3 look = p.getLookAngle();
+        Vec3 end = eye.add(look.scale(range));
+        AABB box = p.getBoundingBox().expandTowards(look.scale(range)).inflate(1.0);
+        LivingEntity best = null;
+        double bestDist = range + 1.0;
+        for (Entity e : p.level().getEntities(p, box, x -> x instanceof LivingEntity && x.isAlive())) {
+            Optional<Vec3> clip = e.getBoundingBox().inflate(0.3).clip(eye, end);
+            if (clip.isPresent()) {
+                double d = eye.distanceTo(clip.get());
+                if (d < bestDist) {
+                    bestDist = d;
+                    best = (LivingEntity) e;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static java.util.List<LivingEntity> nearbyLiving(ServerPlayer p, double range) {
+        return p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range),
+                e -> e != p && e.isAlive());
+    }
+
+    private static Player nearestOtherPlayer(ServerPlayer p, double range) {
+        Player best = null;
+        double bestSq = range * range;
+        for (Player other : p.level().players()) {
+            if (other == p) continue;
+            double sq = other.distanceToSqr(p);
+            if (sq <= bestSq) {
+                bestSq = sq;
+                best = other;
+            }
+        }
+        return best;
+    }
+
+    private static Mob nearestOtherMob(ServerPlayer p, Mob exclude, double range) {
+        Mob best = null;
+        double bestSq = range * range;
+        for (Mob m : p.level().getEntitiesOfClass(Mob.class, exclude.getBoundingBox().inflate(range))) {
+            if (m == exclude || !m.isAlive()) continue;
+            double sq = m.distanceToSqr(exclude);
+            if (sq <= bestSq) {
+                bestSq = sq;
+                best = m;
+            }
+        }
+        return best;
+    }
+
+    private static void pushAway(ServerPlayer p, LivingEntity target, double strength) {
+        Vec3 dir = target.position().subtract(p.position()).normalize();
+        target.push(dir.x * strength, 0.4, dir.z * strength);
+        target.hurtMarked = true;
+    }
+
+    private static void burst(ServerPlayer p, Vec3 pos, int rgb, int count) {
+        ServerLevel level = p.serverLevel();
+        DustParticleOptions dust = new DustParticleOptions(rgb, 1.2F);
+        level.sendParticles(dust, pos.x, pos.y + 1.0, pos.z, count, 0.4, 0.6, 0.4, 0.01);
+    }
+}
