@@ -2,12 +2,39 @@
 
 Guía mínima para que cualquier agente entienda el proyecto al instante.
 
+## Estado del proyecto (traspaso de sesión)
+
+Fases 1–5 **completas y mergeadas a `main`** (CI verde en cada PR). Resumen:
+- **Fase 1**: núcleo del sistema de Nen (capability, regen, combate, red, HUD, items,
+  examen, comandos).
+- **Fase 2**: GeckoLib en NPCs, Examinador→examen, NenBook (GUI propia, Patchouli no
+  existe para 1.21.4), `sounds.json`.
+- **Fase 3**: técnicas jugables Ten/Ren/Zetsu/Ko/Ken/En/Gyo + HUD de cooldowns +
+  `/hxh debug` (op2: nivel 30, aura, tipo).
+- **Fase 4**: Mentores y Hatsu (registro genérico `HatsuRegistry`, ~36 técnicas, rueda
+  LALT, 18 mentores, estructuras procedurales, duelo de Meruem, gate de Ging).
+- **Fase 5**: NPCs (civiles, mafiosos, cazadores/criminales con Nen, avanzados),
+  estructuras (Guarida Mafia, Puesto Cazadores, Campamento Militar), reputación, spawn
+  por rango (`NenSpawnGate`) y sistema de misiones (`MissionBoardBlock`/`Missions`).
+
+**Limitaciones del entorno**: no hay runtime/`runClient` ni acceso a Maven; todo se
+verifica solo con CI (compilación). **Pendiente de validar in-game**: worldgen
+(generación/colocación de estructuras y spawns por bioma), efectos de técnicas y UI.
+**Refinables/diferidos**: `.ogg` reales, GUI del tablón de misiones (hoy por mensajes),
+efectos finos de reputación (umbrales >50/>100), Nen Copy con historial, Gallery Fake
+persistente, control WASD de mobs, soldados-entidad de Deep Purple, texturas reales
+(hoy placeholders copiados de `examiner.png`).
+
+**Flujo de trabajo**: una rama por tarea (`claude/...`), PR draft, CI verde antes de
+mergear, actualizar AGENTS.md y CHANGELOG.md en cada merge.
+
 ## Identidad
 
 - **Mod**: MyHunterXH — mod de Hunter x Hunter (sistema de Nen completo).
 - **Mod ID**: `myhunterxh` · **Paquete raíz**: `com.myhunterxh`
 - **Plataforma**: NeoForge 1.21.4 · **Java**: 21 · **Build**: Gradle (ModDevGradle).
-- **Dependencias**: GeckoLib 4 (animación de entidades), Patchouli (NenBook in-game).
+- **Dependencias**: GeckoLib 4 (animación de entidades). Patchouli **no** se usa (sin
+  release para 1.21.4): el NenBook usa una GUI propia (`NenGuideScreen`).
 
 ## Build y verificación
 
