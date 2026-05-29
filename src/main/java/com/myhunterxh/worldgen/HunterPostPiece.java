@@ -4,7 +4,9 @@ import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.common.registry.ModStructures;
 import com.myhunterxh.common.registry.ModWorldNpcs;
+import com.myhunterxh.entity.MentorEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -19,6 +21,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * Puesto de Cazadores: caseta de madera con tablon de misiones, cazadores patrullando
@@ -30,8 +33,7 @@ public class HunterPostPiece extends StructurePiece {
     private static final int RADIUS = 5;
 
     // Mentores principiante que pueden aparecer aleatoriamente en el puesto.
-    @SuppressWarnings("unchecked")
-    private static final List<net.neoforged.neoforge.registries.DeferredHolder<?, ?>> MENTORS =
+    private static final List<Supplier<EntityType<MentorEntity>>> MENTORS =
             List.of(ModEntities.GON, ModEntities.KILLUA, ModEntities.LEORIO,
                     ModEntities.KURAPIKA, ModEntities.ILLUMI, ModEntities.PAIRO);
 
@@ -120,10 +122,7 @@ public class HunterPostPiece extends StructurePiece {
             ModWorldNpcs.CAZADOR_EXPERIMENTADO.get().spawn(server, center.offset(-2, 0, 0), EntitySpawnReason.STRUCTURE);
             // Mentor principiante aleatorio
             int mentorIdx = rng.nextInt(MENTORS.size());
-            @SuppressWarnings("unchecked")
-            var mentorType = (net.minecraft.world.entity.EntityType<com.myhunterxh.entity.MentorEntity>)
-                    MENTORS.get(mentorIdx).get();
-            mentorType.spawn(server, center, EntitySpawnReason.STRUCTURE);
+            MENTORS.get(mentorIdx).get().spawn(server, center, EntitySpawnReason.STRUCTURE);
         }
     }
 
