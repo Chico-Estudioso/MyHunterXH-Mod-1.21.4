@@ -1,6 +1,8 @@
 package com.myhunterxh.common.registry;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.worldgen.HunterPostPiece;
+import com.myhunterxh.worldgen.HunterPostStructure;
 import com.myhunterxh.worldgen.MafiaLairPiece;
 import com.myhunterxh.worldgen.MafiaLairStructure;
 import com.myhunterxh.worldgen.MentorPiece;
@@ -43,6 +45,15 @@ public final class ModStructures {
 
     public static final Supplier<StructurePieceType> MAFIA_LAIR_PIECE =
             STRUCTURE_PIECES.register("mafia_lair", () -> (StructurePieceType.ContextlessType) MafiaLairPiece::new);
+
+    public static final Supplier<StructureType<HunterPostStructure>> HUNTER_POST =
+            STRUCTURE_TYPES.register("hunter_post", () -> {
+                StructureType<HunterPostStructure> type = () -> HunterPostStructure.CODEC;
+                return type;
+            });
+
+    public static final Supplier<StructurePieceType> HUNTER_POST_PIECE =
+            STRUCTURE_PIECES.register("hunter_post", () -> (StructurePieceType.ContextlessType) HunterPostPiece::new);
 
     private ModStructures() {}
 

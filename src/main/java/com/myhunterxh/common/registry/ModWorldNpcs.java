@@ -3,6 +3,8 @@ package com.myhunterxh.common.registry;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.entity.MafiaBossEntity;
 import com.myhunterxh.entity.WorldNpcEntity;
+import com.myhunterxh.nen.HunterRank;
+import com.myhunterxh.nen.NenType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -23,8 +25,13 @@ public final class ModWorldNpcs {
     public static final DeferredRegister<EntityType<?>> NPCS =
             DeferredRegister.create(Registries.ENTITY_TYPE, MyHunterXH.MOD_ID);
 
-    /** Datos de un NPC del mundo. */
-    public record NpcDef(ResourceLocation texture, boolean hostile, boolean ranged,
+    /**
+     * Datos de un NPC del mundo. {@code retaliates}=neutral que se defiende al ser
+     * atacado; {@code hasNen}/{@code nenType}=activa Nen al spawnear; {@code requiredRank}=
+     * rango minimo de Cazador del jugador cercano para que aparezca (null = sin requisito).
+     */
+    public record NpcDef(ResourceLocation texture, boolean hostile, boolean retaliates, boolean ranged,
+                         boolean hasNen, NenType nenType, HunterRank requiredRank,
                          double health, double damage, double speed) {}
 
     private static final Map<String, NpcDef> DEFS = new HashMap<>();
@@ -37,8 +44,15 @@ public final class ModWorldNpcs {
     private static Supplier<EntityType<WorldNpcEntity>> register(
             String name, MobCategory category, boolean hostile, boolean ranged,
             double health, double damage, double speed) {
+        return register(name, category, hostile, false, ranged, false, null, null, health, damage, speed);
+    }
+
+    private static Supplier<EntityType<WorldNpcEntity>> register(
+            String name, MobCategory category, boolean hostile, boolean retaliates, boolean ranged,
+            boolean hasNen, NenType nenType, HunterRank requiredRank,
+            double health, double damage, double speed) {
         DEFS.put(name, new NpcDef(MyHunterXH.id("textures/entity/" + name + ".png"),
-                hostile, ranged, health, damage, speed));
+                hostile, retaliates, ranged, hasNen, nenType, requiredRank, health, damage, speed));
         Supplier<EntityType<WorldNpcEntity>> sup = NPCS.register(name,
                 () -> EntityType.Builder.of(WorldNpcEntity::new, category)
                         .sized(0.6F, 1.95F).clientTrackingRange(10).build(key(name)));
@@ -64,6 +78,28 @@ public final class ModWorldNpcs {
     public static final Supplier<EntityType<WorldNpcEntity>> MAFIA_GUARD =
             register("guardia_mafia", MobCategory.MONSTER, true, false, 30.0, 6.0, 0.28);
 
+    // Cazadores con Nen basico (neutrales, se defienden). requiredRank = rango del jugador.
+    public static final Supplier<EntityType<WorldNpcEntity>> CAZADOR_NOVEL = register(
+            "cazador_novel", MobCategory.CREATURE, false, true, false, true, NenType.ENHANCER,
+            HunterRank.STAR_1, 24.0, 3.0, 0.28);
+    public static final Supplier<EntityType<WorldNpcEntity>> CAZADOR_EXPERIMENTADO = register(
+            "cazador_experimentado", MobCategory.CREATURE, false, true, false, true, NenType.TRANSMUTER,
+            HunterRank.STAR_1, 30.0, 4.0, 0.3);
+    public static final Supplier<EntityType<WorldNpcEntity>> CAZADOR_ELITE = register(
+            "cazador_elite", MobCategory.CREATURE, false, true, true, true, NenType.EMITTER,
+            HunterRank.STAR_2, 40.0, 5.0, 0.3);
+
+    // Criminales con Nen (hostiles).
+    public static final Supplier<EntityType<WorldNpcEntity>> DELINCUENTE_NEN = register(
+            "delincuente_nen", MobCategory.MONSTER, true, false, false, true, NenType.ENHANCER,
+            HunterRank.HUNTER, 24.0, 4.0, 0.28);
+    public static final Supplier<EntityType<WorldNpcEntity>> ASESINO_SUELDO = register(
+            "asesino_sueldo", MobCategory.MONSTER, true, false, false, true, NenType.TRANSMUTER,
+            HunterRank.STAR_1, 28.0, 6.0, 0.34);
+    public static final Supplier<EntityType<WorldNpcEntity>> CAZADOR_RENEGADO = register(
+            "cazador_renegado", MobCategory.MONSTER, true, false, false, true, NenType.SPECIALIST,
+            HunterRank.STAR_2, 40.0, 8.0, 0.3);
+
     // Jefe Mafioso (mini-boss)
     public static final Supplier<EntityType<MafiaBossEntity>> JEFE_MAFIOSO = NPCS.register("jefe_mafioso",
             () -> EntityType.Builder.of(MafiaBossEntity::new, MobCategory.MONSTER)
@@ -72,7 +108,8 @@ public final class ModWorldNpcs {
     static {
         // El jefe usa WorldNpcEntity.registerGoals/getTextureLocation, asi que necesita def.
         DEFS.put("jefe_mafioso", new NpcDef(
-                MyHunterXH.id("textures/entity/jefe_mafioso.png"), true, false, 120.0, 10.0, 0.25));
+                MyHunterXH.id("textures/entity/jefe_mafioso.png"), true, false, false, false, null, null,
+                120.0, 10.0, 0.25));
     }
 
     public static NpcDef npcDef(String name) {

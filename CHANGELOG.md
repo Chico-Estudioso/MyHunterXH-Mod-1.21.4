@@ -3,6 +3,22 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.5.1] — Fase 5 (rama 2): NPCs con Nen básico + Puesto de Cazadores
+
+- 6 NPCs con Nen (vía `WorldNpcEntity` ampliado): Cazador Novel/Experimentado/Élite
+  (neutrales que se defienden) y Delincuente/Asesino a Sueldo/Cazador Renegado
+  (hostiles). Al aparecer activan Nen (Ten + tipo), beneficiándose de la resistencia
+  de Ten en combate.
+- **Escala de peligro por rango**: `NenSpawnGate` (FinalizeSpawnEvent) cancela el spawn
+  natural de un NPC con Nen si no hay cerca un jugador examinado con el rango requerido
+  (Novel/Experimentado/Delincuente desde 1★/0★; Élite/Renegado/Asesino desde 2★/1★).
+- **Puesto de Cazadores** (`HunterPostStructure`/`HunterPostPiece`, procedural): caseta
+  con un atril (futuro tablón de misiones) y cazadores patrullando.
+- `NpcDef` ampliado (retaliación, Nen, tipo, rango requerido). Biome spawns, texturas y
+  traducciones.
+- Parcial/diferido: efectos finos de reputación (umbrales >50/>100) y la Hatsu aleatoria
+  real del Élite (hoy aproximada con stats).
+
 ## [0.5.0] — Fase 5 (rama 1): NPCs sin Nen, Guarida de la Mafia y reputación
 
 - **Reputación** en capability: `reputationAssociation` (0), `reputationMafia` (-50),

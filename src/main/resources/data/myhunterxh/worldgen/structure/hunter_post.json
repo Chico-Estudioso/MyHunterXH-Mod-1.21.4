@@ -1,0 +1,7 @@
+{
+    "type": "myhunterxh:hunter_post",
+    "biomes": ["minecraft:plains", "minecraft:meadow", "minecraft:forest", "minecraft:taiga"],
+    "step": "surface_structures",
+    "spawn_overrides": {},
+    "terrain_adaptation": "beard_thin"
+}
