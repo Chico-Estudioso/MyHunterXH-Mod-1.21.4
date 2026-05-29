@@ -67,8 +67,9 @@ public class HunterPostPiece extends StructurePiece {
         set(level, box, new BlockPos(doorX, floorY + 1, z0), Blocks.AIR.defaultBlockState());
         set(level, box, new BlockPos(doorX, floorY + 2, z0), Blocks.AIR.defaultBlockState());
 
-        // Atril: marcador del futuro tablon de misiones (fase 5.4).
-        set(level, box, new BlockPos((x0 + x1) / 2, floorY + 1, (z0 + z1) / 2 + 1), Blocks.LECTERN.defaultBlockState());
+        // Tablon de misiones.
+        set(level, box, new BlockPos((x0 + x1) / 2, floorY + 1, (z0 + z1) / 2 + 1),
+                com.myhunterxh.common.registry.ModBlocks.MISSION_BOARD.get().defaultBlockState());
 
         // Cazadores patrullando.
         int cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;

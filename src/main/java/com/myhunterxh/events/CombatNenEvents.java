@@ -115,6 +115,12 @@ public final class CombatNenEvents {
 
         cap.addHunterXP(xp);
         NenProgression.recalculate(cap);
+
+        // Progreso de misiones de caza.
+        com.myhunterxh.mission.Missions.onKill(killer,
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                        .getKey(event.getEntity().getType()).getPath());
+
         NenCapabilityProvider.sync(killer);
     }
 

@@ -49,6 +49,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private int reputationAssociation = 0;
     private int reputationMafia = -50;
     private int reputationAnts = -100;
+    private String missionType = "";
+    private String missionTarget = "";
+    private int missionRequired = 0;
+    private int missionProgress = 0;
+    private boolean missionGivesFragment = false;
+    private int starFragments = 0;
 
     @Override public NenType getNenType() { return nenType; }
     @Override public void setNenType(NenType type) { this.nenType = type == null ? NenType.ENHANCER : type; }
@@ -150,6 +156,22 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public void setReputationAnts(int value) { this.reputationAnts = value; }
     @Override public void addReputationAnts(int delta) { this.reputationAnts += delta; }
 
+    @Override public String getMissionType() { return missionType; }
+    @Override public void setMissionType(String type) { this.missionType = type == null ? "" : type; }
+    @Override public String getMissionTarget() { return missionTarget; }
+    @Override public void setMissionTarget(String target) { this.missionTarget = target == null ? "" : target; }
+    @Override public int getMissionRequired() { return missionRequired; }
+    @Override public void setMissionRequired(int n) { this.missionRequired = n; }
+    @Override public int getMissionProgress() { return missionProgress; }
+    @Override public void setMissionProgress(int n) { this.missionProgress = n; }
+    @Override public boolean isMissionGivesFragment() { return missionGivesFragment; }
+    @Override public void setMissionGivesFragment(boolean b) { this.missionGivesFragment = b; }
+    @Override public boolean hasMission() { return missionType != null && !missionType.isEmpty(); }
+
+    @Override public int getStarFragments() { return starFragments; }
+    @Override public void setStarFragments(int n) { this.starFragments = Math.max(0, n); }
+    @Override public void addStarFragments(int delta) { this.starFragments = Math.max(0, starFragments + delta); }
+
     @Override
     public float addAura(float amount) {
         setCurrentAura(this.currentAura + amount);
@@ -196,6 +218,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.reputationAssociation = other.getReputationAssociation();
         this.reputationMafia = other.getReputationMafia();
         this.reputationAnts = other.getReputationAnts();
+        this.missionType = other.getMissionType();
+        this.missionTarget = other.getMissionTarget();
+        this.missionRequired = other.getMissionRequired();
+        this.missionProgress = other.getMissionProgress();
+        this.missionGivesFragment = other.isMissionGivesFragment();
+        this.starFragments = other.getStarFragments();
     }
 
     @Override
@@ -239,6 +267,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putInt("reputationAssociation", reputationAssociation);
         tag.putInt("reputationMafia", reputationMafia);
         tag.putInt("reputationAnts", reputationAnts);
+        tag.putString("missionType", missionType);
+        tag.putString("missionTarget", missionTarget);
+        tag.putInt("missionRequired", missionRequired);
+        tag.putInt("missionProgress", missionProgress);
+        tag.putBoolean("missionGivesFragment", missionGivesFragment);
+        tag.putInt("starFragments", starFragments);
         return tag;
     }
 
@@ -289,5 +323,11 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
             reputationMafia = tag.getInt("reputationMafia");
             reputationAnts = tag.getInt("reputationAnts");
         }
+        missionType = tag.getString("missionType");
+        missionTarget = tag.getString("missionTarget");
+        missionRequired = tag.getInt("missionRequired");
+        missionProgress = tag.getInt("missionProgress");
+        missionGivesFragment = tag.getBoolean("missionGivesFragment");
+        starFragments = Math.max(0, tag.getInt("starFragments"));
     }
 }
