@@ -3,10 +3,9 @@
         { "structure": "myhunterxh:wind_tower", "weight": 1 }
     ],
     "placement": {
-        "type": "minecraft:concentric_rings",
-        "distance": 64,
-        "spread": 4,
-        "count": 1,
-        "preferred_biomes": "#minecraft:is_mountain"
+        "type": "minecraft:random_spread",
+        "spacing": 48,
+        "separation": 16,
+        "salt": 184719308
     }
 }
