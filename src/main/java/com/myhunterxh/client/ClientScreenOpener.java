@@ -1,6 +1,7 @@
 package com.myhunterxh.client;
 
 import com.myhunterxh.client.screen.ExamQuizScreen;
+import com.myhunterxh.client.screen.MissionBoardScreen;
 import com.myhunterxh.client.screen.NenGuideScreen;
 import com.myhunterxh.client.screen.NenRevealScreen;
 import com.myhunterxh.client.screen.TrainingScreen;
@@ -38,6 +39,11 @@ public final class ClientScreenOpener {
         if (entity instanceof NenMentor mentor) {
             mc.setScreen(new TrainingScreen(mentor));
         }
+    }
+
+    /** Abre la pantalla del tablón de misiones. */
+    public static void openMissionBoard() {
+        Minecraft.getInstance().setScreen(new MissionBoardScreen());
     }
 
     /** Abre el test resolviendo los indices del banco a sus preguntas. */

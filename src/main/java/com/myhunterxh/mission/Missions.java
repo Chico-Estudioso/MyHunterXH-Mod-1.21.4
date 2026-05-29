@@ -4,15 +4,17 @@ import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.network.OpenMissionBoardPacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Logica del sistema de misiones (tablon de los Puestos de Cazadores). Interaccion por
- * mensajes: asigna una mision segun el rango, reporta progreso y entrega recompensas.
+ * Lógica del sistema de misiones. Al interactuar con el tablón se abre la GUI
+ * (OpenMissionBoardPacket). Los botones de la GUI envían MissionActionPacket al servidor.
  */
 public final class Missions {
 
@@ -20,28 +22,48 @@ public final class Missions {
 
     private Missions() {}
 
-    /** Interaccion del jugador con un tablon de misiones. */
+    /** Interacción con el tablón: envía el paquete para abrir la GUI en el cliente. */
     public static void interact(ServerPlayer player) {
         INenCapability cap = NenCapabilityProvider.get(player);
         if (!cap.isNenUnlocked()) {
-            player.displayClientMessage(Component.literal("Solo los Cazadores examinados aceptan misiones."), false);
+            player.displayClientMessage(
+                    Component.literal("Solo los Cazadores examinados aceptan misiones."), false);
             return;
         }
-        if (!cap.hasMission()) {
-            assign(player, cap);
-            return;
-        }
-        switch (cap.getMissionType()) {
-            case "entrega" -> tryDeliver(player, cap);
-            case "exploracion" -> complete(player, cap); // llegar a otro tablon la completa
-            default -> report(player, cap);              // caza: se completa al matar
+        PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
+    }
+
+    /** Maneja las acciones enviadas desde los botones de la GUI. */
+    public static void handleAction(ServerPlayer player, String action) {
+        INenCapability cap = NenCapabilityProvider.get(player);
+        if (!cap.isNenUnlocked()) return;
+        switch (action) {
+            case "accept" -> { if (!cap.hasMission()) assign(player, cap); }
+            case "submit" -> {
+                if (!cap.hasMission()) return;
+                if ("entrega".equals(cap.getMissionType())) tryDeliver(player, cap);
+                else if ("exploracion".equals(cap.getMissionType())) complete(player, cap);
+                else report(player, cap);
+            }
+            case "cancel" -> { if (cap.hasMission()) cancelMission(player, cap); }
         }
     }
 
+    /** Nivel de tier del jugador (0 = sin estrella, 1 = 1★, 2+ = 2★+). */
+    public static int tier(INenCapability cap) {
+        return Math.max(0, cap.getHunterRank().ordinal() - HunterRank.HUNTER.ordinal());
+    }
+
+    /** Descripción legible de la misión activa. */
+    public static String describeActive(INenCapability cap) {
+        return describe(cap);
+    }
+
+    // ---- lógica interna -------------------------------------------------------
+
     private static void assign(ServerPlayer player, INenCapability cap) {
         RandomSource rng = player.getRandom();
-        HunterRank rank = cap.getHunterRank();
-        int tier = Math.max(0, rank.ordinal() - HunterRank.HUNTER.ordinal()); // 0=sin estrella, 1=1*, 2+=2*
+        int t = tier(cap);
         int roll = rng.nextInt(3);
 
         String type;
@@ -51,13 +73,13 @@ public final class Missions {
 
         if (roll == 0) {
             type = "caza";
-            if (tier >= 2) { target = "cazador_renegado"; required = 3; fragment = true; }
-            else if (tier == 1) { target = "delincuente_nen"; required = 4; }
+            if (t >= 2) { target = "cazador_renegado"; required = 3; fragment = true; }
+            else if (t == 1) { target = "delincuente_nen"; required = 4; }
             else { target = "maton_callejero"; required = 5; }
         } else if (roll == 1) {
             type = "entrega";
             target = "minecraft:iron_ingot";
-            required = 8 + tier * 4;
+            required = 8 + t * 4;
         } else {
             type = "exploracion";
             target = "puesto";
@@ -71,11 +93,12 @@ public final class Missions {
         cap.setMissionGivesFragment(fragment);
         NenCapabilityProvider.sync(player);
 
-        player.displayClientMessage(Component.literal("Nueva mision: " + describe(cap)), false);
+        player.displayClientMessage(Component.literal("Misión aceptada: " + describe(cap)), false);
+        PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
 
     private static void report(ServerPlayer player, INenCapability cap) {
-        player.displayClientMessage(Component.literal("Mision en curso: " + describe(cap)
+        player.displayClientMessage(Component.literal("Misión en curso: " + describe(cap)
                 + " (" + cap.getMissionProgress() + "/" + cap.getMissionRequired() + ")"), false);
     }
 
@@ -83,11 +106,10 @@ public final class Missions {
         int needed = cap.getMissionRequired();
         int have = player.getInventory().countItem(itemFromId(cap.getMissionTarget()));
         if (have < needed) {
-            player.displayClientMessage(Component.literal("Entrega: faltan recursos ("
-                    + have + "/" + needed + ")"), false);
+            player.displayClientMessage(Component.literal(
+                    "Entrega: faltan recursos (" + have + "/" + needed + ")"), false);
             return;
         }
-        // Consume los items requeridos.
         int toRemove = needed;
         for (int i = 0; i < player.getInventory().getContainerSize() && toRemove > 0; i++) {
             ItemStack stack = player.getInventory().getItem(i);
@@ -100,7 +122,18 @@ public final class Missions {
         complete(player, cap);
     }
 
-    /** Avanza el progreso de una mision de caza al matar al objetivo. */
+    private static void cancelMission(ServerPlayer player, INenCapability cap) {
+        cap.setMissionType("");
+        cap.setMissionTarget("");
+        cap.setMissionRequired(0);
+        cap.setMissionProgress(0);
+        cap.setMissionGivesFragment(false);
+        NenCapabilityProvider.sync(player);
+        player.displayClientMessage(Component.literal("Misión cancelada."), false);
+        PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
+    }
+
+    /** Avanza el progreso de una misión de caza al matar al objetivo. */
     public static void onKill(ServerPlayer player, String entityName) {
         INenCapability cap = NenCapabilityProvider.get(player);
         if (!"caza".equals(cap.getMissionType())) return;
@@ -116,13 +149,12 @@ public final class Missions {
     }
 
     private static void complete(ServerPlayer player, INenCapability cap) {
-        int tier = Math.max(0, cap.getHunterRank().ordinal() - HunterRank.HUNTER.ordinal());
+        int t = tier(cap);
 
-        // Recompensas: XP de Nen, oro, materiales y reputacion.
-        cap.addHunterXP(50 + tier * 75);
-        cap.addReputationAssociation(10 + tier * 5);
-        giveItem(player, new ItemStack(Items.GOLD_INGOT, 3 + tier * 2));
-        giveItem(player, new ItemStack(tier >= 2 ? Items.DIAMOND : Items.IRON_INGOT, 1 + tier));
+        cap.addHunterXP(50 + t * 75);
+        cap.addReputationAssociation(10 + t * 5);
+        giveItem(player, new ItemStack(Items.GOLD_INGOT, 3 + t * 2));
+        giveItem(player, new ItemStack(t >= 2 ? Items.DIAMOND : Items.IRON_INGOT, 1 + t));
 
         if (cap.isMissionGivesFragment()) {
             cap.addStarFragments(1);
@@ -143,7 +175,8 @@ public final class Missions {
         cap.setMissionGivesFragment(false);
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(player);
-        player.displayClientMessage(Component.literal("¡Mision completada! Recompensa entregada."), false);
+        player.displayClientMessage(Component.literal("¡Misión completada! Recompensa entregada."), false);
+        PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
 
     private static void giveItem(ServerPlayer player, ItemStack stack) {
@@ -160,7 +193,7 @@ public final class Missions {
     private static String describe(INenCapability cap) {
         return switch (cap.getMissionType()) {
             case "caza" -> "Eliminar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
-            case "entrega" -> "Entregar " + cap.getMissionRequired() + "x " + cap.getMissionTarget() + " en otro Puesto";
+            case "entrega" -> "Entregar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
             case "exploracion" -> "Llegar a otro Puesto de Cazadores";
             default -> "-";
         };
