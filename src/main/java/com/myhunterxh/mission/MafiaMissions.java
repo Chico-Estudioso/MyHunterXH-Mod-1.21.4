@@ -1,0 +1,95 @@
+package com.myhunterxh.mission;
+
+import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.system.NenProgression;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/**
+ * Misiones alternativas del Jefe Mafioso, disponibles cuando
+ * reputaciónMafia > 50. Misiones de tipo "trabajo sucio": caza de objetivos
+ * específicos con recompensas en efectivo (lingotes de oro) y reputación mafia.
+ */
+public final class MafiaMissions {
+
+    private MafiaMissions() {}
+
+    /** Interacción con el Jefe Mafioso: abre flujo de misiones alternativas. */
+    public static void interact(ServerPlayer player) {
+        INenCapability cap = NenCapabilityProvider.get(player);
+
+        if (cap.hasMission()) {
+            if ("mafia_caza".equals(cap.getMissionType())) {
+                report(player, cap);
+            } else {
+                player.displayClientMessage(Component.literal(
+                        "Ya tienes una misión activa. Termínala primero."), false);
+            }
+            return;
+        }
+        assign(player, cap);
+    }
+
+    private static void assign(ServerPlayer player, INenCapability cap) {
+        RandomSource rng = player.getRandom();
+        int repMafia = cap.getReputationMafia();
+
+        // Objetivos según reputación con la mafia (>50 garantizado, más altos con más rep).
+        String target;
+        int required;
+        if (repMafia > 150) {
+            target = "cazador_elite";
+            required = 2;
+        } else if (repMafia > 100) {
+            target = "cazador_experimentado";
+            required = 3;
+        } else {
+            // rep 51-100: targets más suaves
+            String[] pool = { "cazador_novel", "delincuente_nen" };
+            target = pool[rng.nextInt(pool.length)];
+            required = 4;
+        }
+
+        cap.setMissionType("mafia_caza");
+        cap.setMissionTarget(target);
+        cap.setMissionRequired(required);
+        cap.setMissionProgress(0);
+        cap.setMissionGivesFragment(false);
+        NenCapabilityProvider.sync(player);
+
+        player.displayClientMessage(Component.literal(
+                "[Mafia] Misión: Eliminar " + required + "x " + target), false);
+    }
+
+    private static void report(ServerPlayer player, INenCapability cap) {
+        player.displayClientMessage(Component.literal("[Mafia] En curso: eliminar "
+                + cap.getMissionTarget()
+                + " (" + cap.getMissionProgress() + "/" + cap.getMissionRequired() + ")"), false);
+    }
+
+    /** Completa una misión de mafia (llamado desde Missions.onKill cuando tipo=mafia_caza). */
+    public static void complete(ServerPlayer player, INenCapability cap) {
+        // Recompensas: mucho oro, reputación con la mafia, sin XP de Cazador.
+        int bonus = Math.max(0, cap.getReputationMafia() / 50);
+        giveItem(player, new ItemStack(Items.GOLD_INGOT, 8 + bonus * 4));
+        cap.addReputationMafia(15 + bonus * 5);
+
+        cap.setMissionType("");
+        cap.setMissionTarget("");
+        cap.setMissionRequired(0);
+        cap.setMissionProgress(0);
+        NenProgression.recalculate(cap);
+        NenCapabilityProvider.sync(player);
+        player.displayClientMessage(Component.literal("[Mafia] ¡Trabajo completado! El jefe está satisfecho."), false);
+    }
+
+    private static void giveItem(ServerPlayer player, ItemStack stack) {
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
+        }
+    }
+}

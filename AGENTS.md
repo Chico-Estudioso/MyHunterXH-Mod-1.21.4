@@ -168,7 +168,9 @@ activan Ten al aparecer. Estructuras: `MafiaLairStructure`, `HunterPostStructure
 NPCs avanzados (Soldado/Mercenario/Guardia Real) gateados a 2★/3★.
 Misiones: `MissionBoardBlock` (en Puestos) + `mission/Missions` (CAZA/ENTREGA/
 EXPLORACIÓN), recompensas (XP, oro, reputación) y fragmentos de estrella en capability.
-Pendiente/refinable: GUI del tablón (hoy por mensajes) y efectos finos de reputación.
+GUI del tablón: `MissionBoardScreen` + `OpenMissionBoardPacket`/`MissionActionPacket`.
+Reputación: `ReputationEffects` (LivingChangeTargetEvent) + `ReputationAllyGoal`;
+misiones de mafia via `MafiaMissions` (jefe con rep>50). **Todo refinado y mergeado.**
 
 ### Rangos de Cazador (umbral de XP)
 | Rango | XP |
