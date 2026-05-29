@@ -3,7 +3,21 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
-## [0.5.7] — Fix runtime: crash "Registry Loading" al entrar a Un Jugador
+## [0.5.8] — Mecánicas de combate: Ko feedback, En Glowing (pendiente merge PR #28)
+
+- **Ko**: mensaje en action bar `¡Ko activado! Próximo golpe x3` al armar y `¡Ko!` al disparar
+- **En**: aplica efecto `Glowing` (contorno visible a través de paredes) a todas las entidades
+  vivas dentro del radio de percepción cada segundo mientras En está activo
+
+## [0.5.7] — Ren daño x1.5, Zetsu speed +30%, MissionBoard en creativo, spawn eggs WorldNpcs
+
+- **Ren**: multiplicador de daño x1.5 en ataques cuando Ren está activo (`renBoostMultiplier`)
+- **Zetsu**: speed boost +30% (`ADD_MULTIPLIED_BASE`) al activar; se elimina al desactivar
+- **MissionBoardBlock**: añadido al tab creativo `nen_tab`
+- **Spawn eggs WorldNpcs**: `cazador_novel`, `cazador_experimentado`, `cazador_elite`,
+  `mafia_guard`, `jefe_mafioso`, `cazador_renegado` añadidos al tab creativo
+
+## [0.5.7-fix] — Fix runtime: crash "Registry Loading" al entrar a Un Jugador
 
 - `worldgen/structure_set/wind_tower.json`: cambia placement `concentric_rings`
   (incompatible con 1.21.4 en este contexto) a `random_spread` (spacing 48,
