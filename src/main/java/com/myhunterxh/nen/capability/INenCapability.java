@@ -102,6 +102,21 @@ public interface INenCapability {
     boolean isDefeatedMeruem();
     void setDefeatedMeruem(boolean defeated);
 
+    /** Reputacion con la Asociacion de Cazadores (empieza en 0). */
+    int getReputationAssociation();
+    void setReputationAssociation(int value);
+    void addReputationAssociation(int delta);
+
+    /** Reputacion con la Mafia (empieza en -50, enemigo por defecto). */
+    int getReputationMafia();
+    void setReputationMafia(int value);
+    void addReputationMafia(int delta);
+
+    /** Reputacion con las Hormigas Quimera (empieza en -100). */
+    int getReputationAnts();
+    void setReputationAnts(int value);
+    void addReputationAnts(int delta);
+
     // --- Utilidades de aura ---
 
     /** Anade aura saturando entre 0 y maxAura. Devuelve el aura resultante. */

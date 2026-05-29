@@ -2,7 +2,9 @@ package com.myhunterxh.client.entity;
 
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.registry.ModEntities;
+import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.MentorEntity;
+import com.myhunterxh.entity.WorldNpcEntity;
 import net.minecraft.world.entity.EntityType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -25,5 +27,9 @@ public final class ModEntityRenderers {
         for (Supplier<EntityType<MentorEntity>> mentor : ModEntities.mentorTypes()) {
             event.registerEntityRenderer(mentor.get(), NenNpcRenderer::new);
         }
+        for (Supplier<EntityType<WorldNpcEntity>> npc : ModWorldNpcs.npcTypes()) {
+            event.registerEntityRenderer(npc.get(), NenNpcRenderer::new);
+        }
+        event.registerEntityRenderer(ModWorldNpcs.JEFE_MAFIOSO.get(), NenNpcRenderer::new);
     }
 }

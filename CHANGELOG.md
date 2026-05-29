@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.5.0] — Fase 5 (rama 1): NPCs sin Nen, Guarida de la Mafia y reputación
+
+- **Reputación** en capability: `reputationAssociation` (0), `reputationMafia` (-50),
+  `reputationAnts` (-100), con NBT y copyFrom.
+- **NPCs sin Nen** (`WorldNpcEntity` data-driven via `ModWorldNpcs`, render GeckoLib):
+  civiles neutrales (Aldeano Cazador, Comerciante, Periodista, Estudiante de Medicina)
+  y mafiosos hostiles (Matón melee, Mafioso Armado a distancia, Guardia de la Mafia).
+- **Jefe Mafioso** (`MafiaBossEntity`): mini-boss con mucha vida que invoca Guardias
+  al recibir daño.
+- **Guarida de la Mafia** (`MafiaLairStructure`/`MafiaLairPiece`, procedural): sótano
+  con cofres que genera al Jefe + guardias dentro (llanura/sabana).
+- Spawn natural por biomas para todos (no requieren Nen), atributos/renderers/
+  spawn-placements registrados; texturas placeholder y traducciones.
+
 ## [0.4.5] — Fase 4 (rama 6): spawn natural y mecánicas
 
 - **Spawn natural por biomas** para los 12 mentores sin estructura propia

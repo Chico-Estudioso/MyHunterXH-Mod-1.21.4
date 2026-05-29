@@ -1,0 +1,5 @@
+{
+    "type": "neoforge:add_spawns",
+    "biomes": ["minecraft:plains", "minecraft:meadow", "minecraft:savanna"],
+    "spawners": { "type": "myhunterxh:maton_callejero", "weight": 8, "minCount": 1, "maxCount": 3 }
+}
