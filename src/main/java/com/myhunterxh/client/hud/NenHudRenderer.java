@@ -118,6 +118,18 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
             g.drawString(mc.font, Component.literal("EN ●"), x + BAR_W + 6, baseY + BAR_H + 1, type.getColor());
         }
 
+        // --- Imbue: barra de duración del aura en el item ---
+        if (mc.player != null && mc.level != null) {
+            net.minecraft.world.item.ItemStack held = mc.player.getMainHandItem();
+            long gt = mc.level.getGameTime();
+            if (com.myhunterxh.items.NenImbuedItem.isImbued(held, gt)) {
+                long remaining = com.myhunterxh.items.NenImbuedItem.remainingTicks(held, gt);
+                long total = com.myhunterxh.common.config.NenConfig.COMMON.imbueDurationTicks.get();
+                int imbueColor = 0xFF000000 | com.myhunterxh.items.NenImbuedItem.imbuedType(held).getColor();
+                ry = drawBar(g, mc, x, ry, "NEN✦", (int) remaining, (int) total, imbueColor, 0xFF222222, false);
+            }
+        }
+
         // --- Gyo: vineta de color del tipo en los bordes de la pantalla ---
         if (GyoHandler.isActive(cap)) {
             int screenW = g.guiWidth();

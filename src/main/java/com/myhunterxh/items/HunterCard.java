@@ -5,10 +5,13 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
 
@@ -25,7 +28,16 @@ public class HunterCard extends Item {
     }
 
     @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        if (level.isClientSide()) {
+            com.myhunterxh.client.ClientScreenOpener.openHunterCard();
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.literal("§7[Clic derecho para ver tu expediente]"));
         tooltip.add(Component.translatable("item.myhunterxh.hunter_card.desc"));
         if (FMLEnvironment.dist != Dist.CLIENT) return;
         Player player = Minecraft.getInstance().player;

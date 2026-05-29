@@ -39,7 +39,7 @@ public class SilverCupLeafItem extends Item {
             com.myhunterxh.client.ClientScreenOpener.openReveal(cap.getNenType());
         } else {
             level.playSound(null, player.blockPosition(),
-                    ModSounds.REVEAL_TYPE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+                    net.minecraft.sounds.SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
             // Entrega automatica del NenBook personalizado del tipo.
             ItemStack book = NenBook.createFor(cap.getNenType());
             if (!player.getInventory().add(book)) {

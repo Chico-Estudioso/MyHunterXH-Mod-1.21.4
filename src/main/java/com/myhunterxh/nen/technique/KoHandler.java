@@ -28,7 +28,7 @@ public final class KoHandler {
         cap.setKoCooldownTicks(NenConfig.COMMON.koCooldownTicks.get());
 
         entity.level().playSound(null, entity.blockPosition(),
-                ModSounds.REN_ACTIVATE.get(), SoundSource.PLAYERS, 0.8F, 1.5F);
+                net.minecraft.sounds.SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.6F, 1.8F);
         return true;
     }
 

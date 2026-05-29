@@ -46,6 +46,11 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new MissionBoardScreen());
     }
 
+    /** Abre la pantalla detallada de la Tarjeta de Cazador. */
+    public static void openHunterCard() {
+        Minecraft.getInstance().setScreen(new HunterCardScreen());
+    }
+
     /** Abre el test resolviendo los indices del banco a sus preguntas. */
     public static void openQuiz(List<Integer> questionIds) {
         List<QuestionBank.Question> questions = new ArrayList<>(questionIds.size());

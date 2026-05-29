@@ -7,6 +7,8 @@ import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.network.OpenMissionBoardPacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -42,7 +44,7 @@ public final class Missions {
             case "submit" -> {
                 if (!cap.hasMission()) return;
                 if ("entrega".equals(cap.getMissionType())) tryDeliver(player, cap);
-                else if ("exploracion".equals(cap.getMissionType())) complete(player, cap);
+                else if ("exploracion".equals(cap.getMissionType())) tryExplore(player, cap);
                 else report(player, cap);
             }
             case "cancel" -> { if (cap.hasMission()) cancelMission(player, cap); }
@@ -86,6 +88,11 @@ public final class Missions {
             required = 1;
         }
 
+        // Para exploración: guardar posición de origen como "X:Z" en target
+        if ("exploracion".equals(type)) {
+            target = (int) player.getX() + ":" + (int) player.getZ();
+        }
+
         cap.setMissionType(type);
         cap.setMissionTarget(target);
         cap.setMissionRequired(required);
@@ -93,7 +100,9 @@ public final class Missions {
         cap.setMissionGivesFragment(fragment);
         NenCapabilityProvider.sync(player);
 
-        player.displayClientMessage(Component.literal("Misión aceptada: " + describe(cap)), false);
+        player.level().playSound(null, player.blockPosition(),
+                SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8F, 1.1F);
+        player.displayClientMessage(Component.literal("§6Misión aceptada: §f" + describe(cap)), false);
         PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
 
@@ -118,6 +127,25 @@ public final class Missions {
                 stack.shrink(take);
                 toRemove -= take;
             }
+        }
+        complete(player, cap);
+    }
+
+    private static void tryExplore(ServerPlayer player, INenCapability cap) {
+        // target guardado como "X:Z" al aceptar; verificar distancia mínima de 200 bloques.
+        String[] parts = cap.getMissionTarget().split(":");
+        if (parts.length == 2) {
+            try {
+                double ox = Double.parseDouble(parts[0]);
+                double oz = Double.parseDouble(parts[1]);
+                double dx = player.getX() - ox;
+                double dz = player.getZ() - oz;
+                if (Math.sqrt(dx * dx + dz * dz) < 200.0) {
+                    player.displayClientMessage(Component.literal(
+                            "§cDebes viajar al menos 200 bloques del puesto de origen."), false);
+                    return;
+                }
+            } catch (NumberFormatException ignored) {}
         }
         complete(player, cap);
     }
@@ -187,7 +215,9 @@ public final class Missions {
         cap.setMissionGivesFragment(false);
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(player);
-        player.displayClientMessage(Component.literal("¡Misión completada! Recompensa entregada."), false);
+        player.level().playSound(null, player.blockPosition(),
+                SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.2F);
+        player.displayClientMessage(Component.literal("§a¡Misión completada! §fRecompensa entregada."), false);
         PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
 
@@ -206,7 +236,7 @@ public final class Missions {
         return switch (cap.getMissionType()) {
             case "caza" -> "Eliminar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
             case "entrega" -> "Entregar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
-            case "exploracion" -> "Llegar a otro Puesto de Cazadores";
+            case "exploracion" -> "Llegar a otro Puesto (200+ bloques del origen)";
             default -> "-";
         };
     }

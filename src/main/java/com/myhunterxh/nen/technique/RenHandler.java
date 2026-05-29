@@ -32,7 +32,7 @@ public final class RenHandler {
         cap.setCurrentAura(cap.getMaxAura());
 
         entity.level().playSound(null, entity.blockPosition(),
-                ModSounds.REN_ACTIVATE.get(), SoundSource.PLAYERS, 1.0F, 0.6F);
+                net.minecraft.sounds.SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.5F, 0.4F);
         return true;
     }
 

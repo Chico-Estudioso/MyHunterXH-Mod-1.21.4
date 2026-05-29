@@ -59,8 +59,13 @@ public final class ZetsuHandler {
             speedAttr.addTransientModifier(SPEED_BOOST);
         }
 
+        // Limpia la impregnación de Nen del item en mano (Zetsu suprime toda el aura).
+        if (!entity.level().isClientSide()) {
+            com.myhunterxh.items.NenImbuedItem.clearImbue(entity.getMainHandItem());
+        }
+
         entity.level().playSound(null, entity.blockPosition(),
-                ModSounds.ZETSU_ACTIVATE.get(), SoundSource.PLAYERS, 0.3F, 1.2F);
+                net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.4F, 1.4F);
         return true;
     }
 

@@ -74,7 +74,7 @@ public record LearnHatsuPacket(int mentorId, String techniqueId) implements Cust
             NenCapabilityProvider.sync(player);
 
             player.level().playSound(null, player.blockPosition(),
-                    ModSounds.REVEAL_TYPE.get(), SoundSource.PLAYERS, 0.8F, 1.2F);
+                    net.minecraft.sounds.SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.8F, 1.2F);
             player.displayClientMessage(Component.translatable("mentor.myhunterxh.learned",
                     Component.translatable(tech.nameKey())), false);
         });
