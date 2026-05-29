@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.5.2] — Fase 5 (rama 3): NPCs con Nen avanzado + Campamento Militar
+
+- 3 NPCs avanzados (hostiles, activan Ten al aparecer): **Soldado Peligroso** (2★, a
+  distancia), **Mercenario de Élite** (2★, melee agresivo), **Guardia Real** proto-Hormiga
+  (3★, altísima vida/daño).
+- **Campamento Militar** (`MilitaryCampStructure`/`MilitaryCampPiece`, procedural):
+  recinto con barracas y soldados patrullando (biomas de montaña).
+- Gating de spawn por rango (reutiliza `NenSpawnGate`); biome spawns, texturas y lang.
+- Aproximaciones: las múltiples técnicas Hatsu y el Ko-en-cada-golpe se representan con
+  stats elevadas (la IA de uso de técnicas concretas queda como refinamiento).
+
 ## [0.5.1] — Fase 5 (rama 2): NPCs con Nen básico + Puesto de Cazadores
 
 - 6 NPCs con Nen (vía `WorldNpcEntity` ampliado): Cazador Novel/Experimentado/Élite

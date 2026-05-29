@@ -1,0 +1,11 @@
+{
+    "structures": [
+        { "structure": "myhunterxh:military_camp", "weight": 1 }
+    ],
+    "placement": {
+        "type": "minecraft:random_spread",
+        "spacing": 60,
+        "separation": 20,
+        "salt": 184720201
+    }
+}

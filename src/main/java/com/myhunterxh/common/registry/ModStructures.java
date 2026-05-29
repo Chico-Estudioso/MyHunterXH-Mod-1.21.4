@@ -7,6 +7,8 @@ import com.myhunterxh.worldgen.MafiaLairPiece;
 import com.myhunterxh.worldgen.MafiaLairStructure;
 import com.myhunterxh.worldgen.MentorPiece;
 import com.myhunterxh.worldgen.MentorStructure;
+import com.myhunterxh.worldgen.MilitaryCampPiece;
+import com.myhunterxh.worldgen.MilitaryCampStructure;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -54,6 +56,15 @@ public final class ModStructures {
 
     public static final Supplier<StructurePieceType> HUNTER_POST_PIECE =
             STRUCTURE_PIECES.register("hunter_post", () -> (StructurePieceType.ContextlessType) HunterPostPiece::new);
+
+    public static final Supplier<StructureType<MilitaryCampStructure>> MILITARY_CAMP =
+            STRUCTURE_TYPES.register("military_camp", () -> {
+                StructureType<MilitaryCampStructure> type = () -> MilitaryCampStructure.CODEC;
+                return type;
+            });
+
+    public static final Supplier<StructurePieceType> MILITARY_CAMP_PIECE =
+            STRUCTURE_PIECES.register("military_camp", () -> (StructurePieceType.ContextlessType) MilitaryCampPiece::new);
 
     private ModStructures() {}
 
