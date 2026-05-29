@@ -29,7 +29,7 @@ public final class AuraActivation {
         }
 
         entity.level().playSound(null, entity.blockPosition(),
-                ModSounds.AURA_ACTIVATE.get(), SoundSource.PLAYERS, 0.7F, newState ? 1.0F : 0.8F);
+                com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"), SoundSource.PLAYERS, 0.7F, newState ? 1.0F : 0.8F);
         return true;
     }
 

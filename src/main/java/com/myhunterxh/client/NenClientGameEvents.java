@@ -5,11 +5,16 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.hud.AuraParticleHandler;
 import com.myhunterxh.client.screen.HatsuWheelScreen;
 import com.myhunterxh.common.registry.ModCapabilities;
+import com.myhunterxh.items.NenImbuedItem;
+import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.technique.EnHandler;
 import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.network.NenTechniquePacket;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.api.distmarker.Dist;
@@ -66,6 +71,22 @@ public final class NenClientGameEvents {
         }
         while (NenKeyMappings.GYO.consumeClick()) {
             PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.GYO));
+        }
+
+        // Partículas de imbue en el item principal (efecto Haki visual).
+        if (mc.level != null) {
+            ItemStack held = mc.player.getMainHandItem();
+            long gt = mc.level.getGameTime();
+            if (NenImbuedItem.isImbued(held, gt) && gt % 3 == 0) {
+                NenType nt = NenImbuedItem.imbuedType(held);
+                DustParticleOptions dust = new DustParticleOptions(nt.getColor(), 0.8F);
+                Vec3 pos = mc.player.getEyePosition().subtract(0, 0.6, 0)
+                        .add(mc.player.getLookAngle().scale(0.5));
+                mc.level.addParticle(dust, pos.x, pos.y, pos.z,
+                        (mc.player.getRandom().nextDouble() - 0.5) * 0.15,
+                        (mc.player.getRandom().nextDouble() - 0.5) * 0.15,
+                        (mc.player.getRandom().nextDouble() - 0.5) * 0.15);
+            }
         }
 
         // Particulas de aura (Gyo) de entidades cercanas.

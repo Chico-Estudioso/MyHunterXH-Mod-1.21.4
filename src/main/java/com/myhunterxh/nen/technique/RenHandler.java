@@ -32,7 +32,7 @@ public final class RenHandler {
         cap.setCurrentAura(cap.getMaxAura());
 
         entity.level().playSound(null, entity.blockPosition(),
-                ModSounds.REN_ACTIVATE.get(), SoundSource.PLAYERS, 1.0F, 0.6F);
+                com.myhunterxh.common.registry.ModSounds.vanilla("entity.lightning_bolt.thunder"), SoundSource.PLAYERS, 0.5F, 0.4F);
         return true;
     }
 

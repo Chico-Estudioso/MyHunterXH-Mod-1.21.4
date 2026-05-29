@@ -29,7 +29,7 @@ public final class EnHandler {
         cap.setEnActive(true);
 
         entity.level().playSound(null, entity.blockPosition(),
-                ModSounds.AURA_ACTIVATE.get(), SoundSource.PLAYERS, 0.5F, 1.3F);
+                com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"), SoundSource.PLAYERS, 0.5F, 1.3F);
         return true;
     }
 
@@ -38,7 +38,7 @@ public final class EnHandler {
         cap.setEnActive(false);
 
         entity.level().playSound(null, entity.blockPosition(),
-                ModSounds.AURA_ACTIVATE.get(), SoundSource.PLAYERS, 0.4F, 0.9F);
+                com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"), SoundSource.PLAYERS, 0.4F, 0.9F);
         return true;
     }
 

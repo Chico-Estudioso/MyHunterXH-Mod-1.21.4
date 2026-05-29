@@ -33,7 +33,7 @@ public final class TenHandler {
         cap.setActiveTechnique(NenTechnique.TEN);
 
         entity.level().playSound(null, entity.blockPosition(),
-                ModSounds.TEN_ACTIVATE.get(), SoundSource.PLAYERS, 0.5F, 1.0F);
+                com.myhunterxh.common.registry.ModSounds.vanilla("ambient.cave"), SoundSource.PLAYERS, 0.4F, 1.6F);
         return true;
     }
 
@@ -44,7 +44,7 @@ public final class TenHandler {
         cap.setNenActivated(false);
 
         entity.level().playSound(null, entity.blockPosition(),
-                ModSounds.TEN_ACTIVATE.get(), SoundSource.PLAYERS, 0.4F, 0.8F);
+                com.myhunterxh.common.registry.ModSounds.vanilla("ambient.cave"), SoundSource.PLAYERS, 0.3F, 0.9F);
         return true;
     }
 

@@ -67,6 +67,32 @@ public class NenImbuedItem extends Item {
         }
     }
 
+    /**
+     * Multiplicador de daño base según el tipo de Nen del portador.
+     * ENHANCER obtiene el mayor boost (especialista en potencia física),
+     * el resto escala según afinidad.
+     */
+    public static float damageMultiplier(NenType type) {
+        return switch (type) {
+            case ENHANCER   -> 1.50F;
+            case SPECIALIST -> 1.45F;
+            case TRANSMUTER -> 1.40F;
+            case EMITTER    -> 1.30F;
+            case CONJURER   -> 1.25F;
+            case MANIPULATOR-> 1.20F;
+        };
+    }
+
+    /** Ticks restantes de imbuición (0 si no está imbuido o ha expirado). */
+    public static long remainingTicks(ItemStack stack, long gameTime) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null) return 0;
+        CompoundTag tag = data.copyTag();
+        if (!tag.contains(TAG_EXPIRY)) return 0;
+        long expiry = tag.getLong(TAG_EXPIRY);
+        return Math.max(0, expiry - gameTime);
+    }
+
     private static CompoundTag currentTag(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         return data == null ? new CompoundTag() : data.copyTag();

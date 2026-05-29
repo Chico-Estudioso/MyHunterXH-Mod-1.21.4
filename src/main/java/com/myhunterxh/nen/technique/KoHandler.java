@@ -28,7 +28,7 @@ public final class KoHandler {
         cap.setKoCooldownTicks(NenConfig.COMMON.koCooldownTicks.get());
 
         entity.level().playSound(null, entity.blockPosition(),
-                ModSounds.REN_ACTIVATE.get(), SoundSource.PLAYERS, 0.8F, 1.5F);
+                com.myhunterxh.common.registry.ModSounds.vanilla("block.anvil.land"), SoundSource.PLAYERS, 0.6F, 1.8F);
         return true;
     }
 

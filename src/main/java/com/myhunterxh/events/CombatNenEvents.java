@@ -63,8 +63,16 @@ public final class CombatNenEvents {
             ItemStack weapon = attacker.getMainHandItem();
             long gameTime = attacker.level().getGameTime();
             if (NenImbuedItem.isImbued(weapon, gameTime)) {
+                // Bonus de tipo (Haki-like): depende del tipo de Nen del atacante
+                com.myhunterxh.nen.NenType imbueType = NenImbuedItem.imbuedType(weapon);
+                amount *= NenImbuedItem.damageMultiplier(imbueType);
+                // Además aplica el modificador defensivo del objetivo
                 amount = NenCombat.modifyOutgoingDamage(target, amount, true);
                 NenImbuedItem.clearImbue(weapon);
+                // Sonido de golpe imbuido
+                attacker.level().playSound(null, attacker.blockPosition(),
+                        com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"),
+                        net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.8F);
             }
         }
 
@@ -141,12 +149,15 @@ public final class CombatNenEvents {
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
 
         ItemStack stack = event.getItemStack();
-        if (stack.isEmpty() || !stack.isDamageableItem()) return; // solo armas/herramientas
+        if (stack.isEmpty()) return;
 
         if (!(player instanceof ServerPlayer serverPlayer)) return;
         INenCapability cap = NenCapabilityProvider.get(serverPlayer);
         if (NenImbuedItem.imbue(stack, cap, player.level().getGameTime())) {
             NenCapabilityProvider.sync(serverPlayer);
+            player.level().playSound(null, player.blockPosition(),
+                    com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"),
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 1.4F);
             event.setCanceled(true);
         }
     }
