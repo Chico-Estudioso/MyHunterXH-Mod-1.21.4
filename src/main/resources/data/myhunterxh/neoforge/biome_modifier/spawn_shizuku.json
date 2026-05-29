@@ -1,0 +1,5 @@
+{
+    "type": "neoforge:add_spawns",
+    "biomes": ["minecraft:dripstone_caves", "minecraft:stony_peaks"],
+    "spawners": { "type": "myhunterxh:shizuku", "weight": 2, "minCount": 1, "maxCount": 1 }
+}

@@ -126,6 +126,10 @@ Las técnicas Hatsu se aprenden de **mentores NPC** (`NenMentor`), no directamen
   `ModStructures`): un `StructureType` parametrizado por mentor+estilo; cada estructura
   concreta es data worldgen (`data/myhunterxh/worldgen/structure[_set]`). Spawnean a su
   mentor dentro. Dojo/Arena/Faro/Kukuroo/Trono/Torre del Viento.
+- Spawn natural por biomas (`neoforge:add_spawns` + `ModSpawns`/RegisterSpawnPlacements)
+  para mentores sin estructura. Gates: carta de acceso de Silva (`silva_card`) y
+  hostilidad de Uvogin (<2★, IA en `MentorEntity`). Mapas en `ModEntities`
+  (`mentorRequiresCard`/`mentorHostileBelow`).
 
 ### Rangos de Cazador (umbral de XP)
 | Rango | XP |

@@ -44,6 +44,11 @@ public abstract class NenMentor extends AbstractNenNpc {
         return HunterRank.HUNTER;
     }
 
+    /** True si el mentor exige la carta de acceso (Silva). */
+    public boolean requiresAccessCard() {
+        return false;
+    }
+
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
@@ -51,6 +56,12 @@ public abstract class NenMentor extends AbstractNenNpc {
             if (!cap.isNenUnlocked() || cap.getHunterRank().ordinal() < getMinInteractRank().ordinal()) {
                 serverPlayer.displayClientMessage(
                         Component.literal("Este mentor no te considera digno todavia."), true);
+                return InteractionResult.SUCCESS;
+            }
+            if (requiresAccessCard() && !serverPlayer.getInventory()
+                    .contains(com.myhunterxh.common.registry.ModItems.SILVA_CARD.get().getDefaultInstance())) {
+                serverPlayer.displayClientMessage(
+                        Component.literal("Necesitas la Carta de Acceso para entrar."), true);
                 return InteractionResult.SUCCESS;
             }
             triggerAnim("greet");
