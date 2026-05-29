@@ -1,14 +1,20 @@
 package com.myhunterxh.entity;
 
+import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.common.registry.ModWorldNpcs;
+import com.myhunterxh.mission.MafiaMissions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /**
@@ -41,6 +47,19 @@ public class MafiaBossEntity extends WorldNpcEntity {
             reinforcementWaves++;
         }
         return result;
+    }
+
+    /** Con reputaciónMafia > 50, el Jefe ofrece misiones alternativas en vez de atacar. */
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!level().isClientSide() && player instanceof ServerPlayer sp) {
+            int repMafia = sp.getData(ModCapabilities.NEN).getReputationMafia();
+            if (repMafia > 50) {
+                MafiaMissions.interact(sp);
+                return InteractionResult.SUCCESS;
+            }
+        }
+        return super.mobInteract(player, hand);
     }
 
     private void summonGuards(ServerLevel level) {

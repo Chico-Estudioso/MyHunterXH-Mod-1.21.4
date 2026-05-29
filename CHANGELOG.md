@@ -3,6 +3,25 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.5.5] — Fase 5 (refinamiento 2): efectos de reputación
+
+- **reputaciónAsociación > 50**: `cazador_experimentado` cancela el targeting contra
+  el jugador (ni ataca ni hace represalia) via `ReputationEffects` (`LivingChangeTargetEvent`).
+- **reputaciónAsociación > 100**: `cazador_elite` actúa como aliado activo; se añade
+  `ReputationAllyGoal` (meta NearestAttackableTarget filtrada) en `WorldNpcEntity`.
+- **reputaciónMafia > 0**: mafiosos (`maton_callejero`, `mafioso_armado`,
+  `guardia_mafia`) ignoran al jugador via el mismo event handler.
+- **reputaciónMafia > 50**: `MafiaBossEntity.mobInteract()` abre misiones alternativas
+  (`MafiaMissions`): eliminar objetivos del mundo cazador, recompensas en oro y rep mafia.
+  `Missions.onKill` gestiona el tipo `"mafia_caza"`.
+
+## [0.5.4] — Fase 5 (refinamiento 1): GUI del tablón de misiones
+
+- `OpenMissionBoardPacket` (server→client) + `MissionActionPacket` (client→server).
+- `MissionBoardScreen`: lista misiones disponibles por rango, misión activa con barra
+  de progreso, botones Aceptar / Entregar / Cancelar.
+- `Missions` refactorizado: `interact()` envía la GUI; `handleAction()` gestiona botones.
+
 ## [0.5.3] — Fase 5 (rama 4): sistema de misiones
 
 - **Tablón de Misiones** (`MissionBoardBlock` + `ModBlocks`), generado en los Puestos de

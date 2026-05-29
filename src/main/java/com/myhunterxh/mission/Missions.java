@@ -133,9 +133,21 @@ public final class Missions {
         PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
 
-    /** Avanza el progreso de una misión de caza al matar al objetivo. */
+    /** Avanza el progreso de una misión de caza (o mafia_caza) al matar al objetivo. */
     public static void onKill(ServerPlayer player, String entityName) {
         INenCapability cap = NenCapabilityProvider.get(player);
+        if ("mafia_caza".equals(cap.getMissionType())) {
+            if (!entityName.equals(cap.getMissionTarget())) return;
+            cap.setMissionProgress(cap.getMissionProgress() + 1);
+            if (cap.getMissionProgress() >= cap.getMissionRequired()) {
+                MafiaMissions.complete(player, cap);
+            } else {
+                NenCapabilityProvider.sync(player);
+                player.displayClientMessage(Component.literal("[Mafia] " + cap.getMissionProgress()
+                        + "/" + cap.getMissionRequired()), true);
+            }
+            return;
+        }
         if (!"caza".equals(cap.getMissionType())) return;
         if (!entityName.equals(cap.getMissionTarget())) return;
         cap.setMissionProgress(cap.getMissionProgress() + 1);
