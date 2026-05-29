@@ -68,6 +68,20 @@ public final class ModItems {
     public static final DeferredItem<SpawnEggItem> PAIRO_SPAWN_EGG =
             ITEMS.registerItem("pairo_spawn_egg", props -> new SpawnEggItem(ModEntities.PAIRO.get(), props));
 
+    // Huevos de mentores AVANZADO (fase 4.3)
+    public static final DeferredItem<SpawnEggItem> BISCUIT_SPAWN_EGG =
+            ITEMS.registerItem("biscuit_spawn_egg", props -> new SpawnEggItem(ModEntities.BISCUIT.get(), props));
+    public static final DeferredItem<SpawnEggItem> HISOKA_SPAWN_EGG =
+            ITEMS.registerItem("hisoka_spawn_egg", props -> new SpawnEggItem(ModEntities.HISOKA.get(), props));
+    public static final DeferredItem<SpawnEggItem> RAZOR_SPAWN_EGG =
+            ITEMS.registerItem("razor_spawn_egg", props -> new SpawnEggItem(ModEntities.RAZOR.get(), props));
+    public static final DeferredItem<SpawnEggItem> SHIZUKU_SPAWN_EGG =
+            ITEMS.registerItem("shizuku_spawn_egg", props -> new SpawnEggItem(ModEntities.SHIZUKU.get(), props));
+    public static final DeferredItem<SpawnEggItem> KORTOPI_SPAWN_EGG =
+            ITEMS.registerItem("kortopi_spawn_egg", props -> new SpawnEggItem(ModEntities.KORTOPI.get(), props));
+    public static final DeferredItem<SpawnEggItem> POUF_SPAWN_EGG =
+            ITEMS.registerItem("pouf_spawn_egg", props -> new SpawnEggItem(ModEntities.POUF.get(), props));
+
     public static final Supplier<CreativeModeTab> NEN_TAB = TABS.register("nen_tab",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.myhunterxh.nen_tab"))
@@ -86,6 +100,12 @@ public final class ModItems {
                         output.accept(KURAPIKA_SPAWN_EGG.get());
                         output.accept(ILLUMI_SPAWN_EGG.get());
                         output.accept(PAIRO_SPAWN_EGG.get());
+                        output.accept(BISCUIT_SPAWN_EGG.get());
+                        output.accept(HISOKA_SPAWN_EGG.get());
+                        output.accept(RAZOR_SPAWN_EGG.get());
+                        output.accept(SHIZUKU_SPAWN_EGG.get());
+                        output.accept(KORTOPI_SPAWN_EGG.get());
+                        output.accept(POUF_SPAWN_EGG.get());
                     })
                     .build());
 

@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.4.2] — Fase 4 (rama 3): mentores AVANZADO
+
+- 6 mentores AVANZADO: **Biscuit** (Enhancer), **Hisoka** (Transmuter), **Razor**
+  (Emitter), **Shizuku** y **Kortopi** (Conjurer), **Pouf** (Manipulator); además
+  Illumi aprende su 2ª técnica avanzada (Hypnotic Needle).
+- 13 técnicas Hatsu AVANZADO (`techniques/AvanzadoHatsu`): refuerzo muscular,
+  regeneración de Nen, Bungee Gum (atrae), Texture Surprise (invisibilidad), Nen Ball,
+  Devil's Gallery (bloquea proyectiles), Deme-chan (aspira ítems), Nen Shield,
+  Gallery Fake, Copy Object, Scale Powder, Spiritual Message, Hypnotic Needle.
+- Huevos de spawn, texturas placeholder y traducciones es/en.
+- **Estructuras** (Dojo/Arena/Faro) y spawn natural: pendientes de una pasada de
+  worldgen verificable (las estructuras requieren `.nbt` binarios no autorables aquí).
+
 ## [0.4.1] — Fase 4 (rama 2): mentores PRINCIPIANTE
 
 - 6 mentores (`MentorEntity` data-driven): **Gon** (Enhancer), **Killua** (Transmuter),
