@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.6.1] — HUD expandido, Gyo cancelable y SkillTree para Gyo
+
+- **HUD más grande y completo**: barra de aura ampliada (81→100 px, 9→11 px de alto);
+  barras secundarias para Ren (duración/cooldown), Ko (cooldown + indicador armado dorado),
+  Ken (barra de aura como duracion sostenida en azul), Gyo (duración/cooldown) y Zetsu.
+- **Gyo cancelable**: `GyoHandler.toggle()` permite cancelar Gyo antes de que expire (inicia
+  cooldown igualmente). La tecla de Gyo ahora actúa como toggle.
+- **SkillTree para Gyo**: `GyoHandler.activate` ya comprueba `SkillTree.GYO.isUnlocked(cap)`
+  en lugar de solo `isNenUnlocked()` (consistente con Ko/Ken).
+
 ## [0.6.0] — Examen: arena por oleadas con escalado, limpieza de arena y duelo final contra Netero
 
 - **Oleadas dirigidas por muerte**: la Arena de Resistencia avanza a la siguiente oleada
