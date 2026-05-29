@@ -49,5 +49,15 @@ public final class NenPacketHandler {
                 ActivateHatsuPacket.TYPE,
                 ActivateHatsuPacket.CODEC,
                 ActivateHatsuPacket::handleServer);
+
+        registrar.playToClient(
+                OpenMissionBoardPacket.TYPE,
+                OpenMissionBoardPacket.CODEC,
+                OpenMissionBoardPacket::handleClient);
+
+        registrar.playToServer(
+                MissionActionPacket.TYPE,
+                MissionActionPacket.CODEC,
+                MissionActionPacket::handleServer);
     }
 }
