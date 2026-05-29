@@ -45,6 +45,12 @@ public final class PlayerNenEvents {
         // Duracion/cooldown de Gyo.
         changed |= GyoHandler.tick(cap);
 
+        // Cooldowns de tecnicas Hatsu (el sync periodico actualiza el HUD/rueda).
+        if (!cap.getHatsuCooldowns().isEmpty()) {
+            cap.getHatsuCooldowns().replaceAll((id, t) -> t - 1);
+            cap.getHatsuCooldowns().values().removeIf(t -> t <= 0);
+        }
+
         // Regeneracion/consumo de aura.
         changed |= NenRegeneration.tick(serverPlayer, cap);
 

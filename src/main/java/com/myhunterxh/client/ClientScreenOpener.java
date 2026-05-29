@@ -3,9 +3,12 @@ package com.myhunterxh.client;
 import com.myhunterxh.client.screen.ExamQuizScreen;
 import com.myhunterxh.client.screen.NenGuideScreen;
 import com.myhunterxh.client.screen.NenRevealScreen;
+import com.myhunterxh.client.screen.TrainingScreen;
+import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.exam.QuestionBank;
 import com.myhunterxh.nen.NenType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +28,16 @@ public final class ClientScreenOpener {
     /** Abre el libro guia del Nen (GUI propia). */
     public static void openGuide(NenType type) {
         Minecraft.getInstance().setScreen(new NenGuideScreen(type));
+    }
+
+    /** Abre el menu de entrenamiento del mentor con el id de entidad indicado. */
+    public static void openTraining(int mentorId) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        Entity entity = mc.level.getEntity(mentorId);
+        if (entity instanceof NenMentor mentor) {
+            mc.setScreen(new TrainingScreen(mentor));
+        }
     }
 
     /** Abre el test resolviendo los indices del banco a sus preguntas. */

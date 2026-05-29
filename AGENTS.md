@@ -98,8 +98,22 @@ nueva solo se registra y queda disponible para asignar, sin tocar la rueda.
 | MANIPULATOR | Morado | #9B30FF | 10% |
 | SPECIALIST | Rosa | #FF69B4 | 5% |
 
-Hexágono (adyacentes compatibles, opuestos costosos):
-ENHANCER → TRANSMUTER → EMITTER → CONJURER → MANIPULATOR → SPECIALIST → (ENHANCER).
+Hexágono de adyacencia (en `NenType.HEXAGON`, distinto del orden de declaración):
+ENHANCER → TRANSMUTER → EMITTER → SPECIALIST → MANIPULATOR → CONJURER → (ENHANCER).
+Coste por aprender/usar técnica de otro tipo (`NenType.costMultiplier`): mismo 1.0,
+adyacente 1.5, dos pasos 2.0, opuesto 2.5. El tipo opuesto exige nivel 80+.
+
+### Sistema de Mentores y Hatsu (Fase 4)
+Las técnicas Hatsu se aprenden de **mentores NPC** (`NenMentor`), no directamente.
+- `hatsu.HatsuTechnique` (abstracta) + `hatsu.HatsuRegistry`: registro genérico;
+  cada técnica nueva se registra en `hatsu.Hatsus.init()` y queda disponible.
+- `hatsu.MentorRank` (PRINCIPIANTE/AVANZADO/MAESTRO) exige rango de Cazador mínimo.
+- Capability: `learnedHatsu` (aprendidas) y `hatsuCooldowns` (id→ticks), serializadas
+  y sincronizadas.
+- Flujo: interactuar con mentor → `OpenTrainingPacket` → `TrainingScreen` →
+  `LearnHatsuPacket` (valida rango/coste/hexágono, aprende). La **rueda** (LALT,
+  `HatsuWheelScreen`) muestra solo lo aprendido; soltar LALT → `ActivateHatsuPacket`
+  (consume aura con multiplicador de hexágono + cooldown + XP de Hatsu).
 
 ### Rangos de Cazador (umbral de XP)
 | Rango | XP |
