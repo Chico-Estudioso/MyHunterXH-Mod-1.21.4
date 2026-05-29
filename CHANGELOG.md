@@ -3,7 +3,15 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
-## [0.5.8] — Mecánicas de combate: Ko feedback, En Glowing (pendiente merge PR #28)
+## [0.5.9] — Texturas reales, HunterCard tooltip, Potenciador, Ko/Ken por SkillTree
+
+- **Texturas NPC**: 38 archivos de textura de entidades reemplazados con assets reales del usuario
+- **Texturas items**: `silver_cup_leaf`, `nen_book`, `hunter_card` reemplazados con assets reales
+- **HunterCard**: tooltip muestra Rango, Nivel, Tipo de Nen y XP del portador (lectura client-side)
+- **"Potenciador"**: corregido `es_es.json` — tipo ENHANCER ahora se muestra como "Potenciador"
+- **SkillTree**: añadido `KEN` (nivel 30); Ko (nivel 40) y Ken (nivel 30) ahora comprueban `SkillTree.isUnlocked(cap)` en lugar de solo `isNenUnlocked()`
+
+## [0.5.8] — Mecánicas de combate: Ko feedback, En Glowing
 
 - **Ko**: mensaje en action bar `¡Ko activado! Próximo golpe x3` al armar y `¡Ko!` al disparar
 - **En**: aplica efecto `Glowing` (contorno visible a través de paredes) a todas las entidades
