@@ -80,4 +80,26 @@ public final class AuraParticleHandler {
         double oy = entity.getBbHeight() * (0.3 + random.nextDouble() * 0.7);
         mc.level.addParticle(dust, entity.getX() + ox, entity.getY() + oy, entity.getZ() + oz, 0.0, 0.01, 0.0);
     }
+
+    /**
+     * Revelado de Gyo: muestra el color del tipo de cualquier entidad con Nen, incluso
+     * si esta en Zetsu o con el aura apagada (revela auras ocultas). Solo lo invoca el
+     * cliente del jugador con Gyo activo.
+     */
+    public static void emitGyoReveal(LivingEntity entity) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+
+        INenCapability cap = entity.getData(ModCapabilities.NEN);
+        if (cap == null || !cap.isNenUnlocked()) return;
+
+        DustParticleOptions dust = new DustParticleOptions(cap.getNenType().getColor(), 1.0F);
+        var random = entity.getRandom();
+        for (int i = 0; i < 2; i++) {
+            double ox = (random.nextDouble() - 0.5) * entity.getBbWidth() * 1.4;
+            double oy = random.nextDouble() * entity.getBbHeight();
+            double oz = (random.nextDouble() - 0.5) * entity.getBbWidth() * 1.4;
+            mc.level.addParticle(dust, entity.getX() + ox, entity.getY() + oy, entity.getZ() + oz, 0.0, 0.01, 0.0);
+        }
+    }
 }

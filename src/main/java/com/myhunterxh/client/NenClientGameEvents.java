@@ -5,6 +5,7 @@ import com.myhunterxh.client.hud.AuraParticleHandler;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.technique.EnHandler;
+import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.network.NenTechniquePacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
@@ -51,6 +52,9 @@ public final class NenClientGameEvents {
         while (NenKeyMappings.EN.consumeClick()) {
             PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.EN));
         }
+        while (NenKeyMappings.GYO.consumeClick()) {
+            PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.GYO));
+        }
 
         // Particulas de aura (Gyo) de entidades cercanas.
         if (mc.isPaused()) return;
@@ -68,6 +72,15 @@ public final class NenClientGameEvents {
                     mc.player.getBoundingBox().inflate(enRadius))) {
                 if (entity == mc.player) continue;
                 AuraParticleHandler.emitEnHighlight(entity);
+            }
+        }
+
+        // Gyo: revela auras ocultas (incluido Zetsu) y el tipo de las entidades cercanas.
+        if (localCap != null && GyoHandler.isActive(localCap)) {
+            for (LivingEntity entity : mc.level.getEntitiesOfClass(LivingEntity.class,
+                    mc.player.getBoundingBox().inflate(radius))) {
+                if (entity == mc.player) continue;
+                AuraParticleHandler.emitGyoReveal(entity);
             }
         }
     }

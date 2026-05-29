@@ -43,6 +43,10 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue enRadiusBase;
     public final ModConfigSpec.IntValue enRadiusMax;
 
+    // --- Gyo (revelar auras ocultas) ---
+    public final ModConfigSpec.IntValue gyoDurationTicks;
+    public final ModConfigSpec.IntValue gyoCooldownTicks;
+
     // --- Combate ---
     public final ModConfigSpec.DoubleValue combatDamageNoNen;
     public final ModConfigSpec.DoubleValue combatDamageTen;
@@ -128,6 +132,13 @@ public final class NenConfig {
                 .defineInRange("radius_base", 16, 1, 256);
         enRadiusMax = b.comment("Radio maximo de En al nivel 100 en bloques")
                 .defineInRange("radius_max", 32, 1, 256);
+        b.pop();
+
+        b.push("gyo");
+        gyoDurationTicks = b.comment("Duracion de Gyo en ticks (15s = 300)")
+                .defineInRange("duration_ticks", 300, 1, 72000);
+        gyoCooldownTicks = b.comment("Cooldown de Gyo en ticks (30s = 600)")
+                .defineInRange("cooldown_ticks", 600, 0, 72000);
         b.pop();
 
         b.push("combat");

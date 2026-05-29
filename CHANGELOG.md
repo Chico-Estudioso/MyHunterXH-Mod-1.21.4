@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.3.1] — Fase 3 (continuación): técnicas avanzadas y utilidades
+
+- **/hxh debug** (op nivel 2): nivel 30, aura llena y tipo aleatorio para testear.
+- **HUD**: barras de duración/cooldown de Ren, indicador "ZETSU"/"EN", mensajes de
+  fallo de técnica ("Nen insuficiente", "En recarga...").
+- **Keybinds definitivas** sin conflicto con vanilla; LALT reservado para la rueda
+  de Hatsu (Fase 4).
+- **Ko** (G): golpe ×3, consume 40% del aura, cooldown 20s.
+- **Ken** (K): defensa total −40% daño, drena aura/seg.
+- **En** (N): percepción de aura cercana (radio 16→32 según nivel), drena aura/seg.
+- **Gyo** (C): revela auras ocultas (incl. Zetsu) y el tipo 15s, cooldown 30s,
+  con viñeta de color en pantalla.
+
 ## [0.3.0] — Fase 3: primeras técnicas jugables
 
 - **Ten** (toggle): la tecla enciende/apaga el aura; coste mínimo por segundo

@@ -6,6 +6,7 @@ import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenCombat;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.nen.system.NenRegeneration;
+import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.nen.technique.KoHandler;
 import com.myhunterxh.nen.technique.RenHandler;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,6 +41,9 @@ public final class PlayerNenEvents {
 
         // Cooldown de Ko.
         changed |= KoHandler.tick(cap);
+
+        // Duracion/cooldown de Gyo.
+        changed |= GyoHandler.tick(cap);
 
         // Regeneracion/consumo de aura.
         changed |= NenRegeneration.tick(serverPlayer, cap);

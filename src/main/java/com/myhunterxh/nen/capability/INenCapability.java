@@ -75,6 +75,14 @@ public interface INenCapability {
     boolean isEnActive();
     void setEnActive(boolean active);
 
+    /** Ticks restantes de Gyo activo (>0 = revelando auras ocultas). */
+    int getGyoActiveTicks();
+    void setGyoActiveTicks(int ticks);
+
+    /** Ticks restantes de cooldown de Gyo. */
+    int getGyoCooldownTicks();
+    void setGyoCooldownTicks(int ticks);
+
     Map<String, Integer> getAbilityUsage();
     int getAbilityUsage(String abilityId);
     void incrementAbilityUsage(String abilityId);

@@ -5,6 +5,7 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.technique.GyoHandler;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -95,6 +96,18 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
         // Indicador de En activo (percepcion de aura).
         if (cap.isEnActive()) {
             graphics.drawString(mc.font, Component.literal("EN"), x + BAR_WIDTH + 6, y + 10, type.getColor());
+        }
+
+        // Gyo: vineta de color del tipo en los bordes de la pantalla mientras esta activo.
+        if (GyoHandler.isActive(cap)) {
+            int col = type.getColor();
+            int strong = 0x55000000 | col;
+            int fade = col; // alfa 0
+            int band = 38;
+            graphics.fillGradient(0, 0, screenW, band, strong, fade);
+            graphics.fillGradient(0, screenH - band, screenW, screenH, fade, strong);
+            graphics.fill(0, 0, 8, screenH, 0x44000000 | col);
+            graphics.fill(screenW - 8, 0, screenW, screenH, 0x44000000 | col);
         }
     }
 }
