@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.6.2] — Estructuras con NPCs: Hunter Post con mentor, Mafia Lair con tablón y decoración
+
+- **Hunter Post**: spacing 26→48 chunks (menos puestos, más especiales); radio 4→5;
+  techo de losa, linternas en esquinas, cofre de suministros. Spawna un mentor
+  principiante aleatorio (Gon/Killua/Leorio/Kurapika/Illumi/Pairo) junto a los 2 cazadores.
+- **Mafia Lair**: añadido `MissionBoardBlock` en el interior; 4 guardias en lugar de 2
+  (Jefe + 2 guardias + 2 matones); decoración mejorada (ladrillos de piedra variados
+  cracked/mossy, antorchas en paredes, barriles como mesa de reuniones, escalones de entrada).
+- **MilitaryCamp**: sin cambios (ya tenía NPCs; se conserva).
+
 ## [0.6.1] — HUD expandido, Gyo cancelable y SkillTree para Gyo
 
 - **HUD más grande y completo**: barra de aura ampliada (81→100 px, 9→11 px de alto);
