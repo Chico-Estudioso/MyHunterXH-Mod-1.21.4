@@ -44,6 +44,14 @@ public record LearnHatsuPacket(int mentorId, String techniqueId) implements Cust
             HatsuTechnique tech = HatsuRegistry.get(payload.techniqueId);
             if (tech == null || cap.hasLearnedHatsu(payload.techniqueId)) return;
 
+            // Meruem solo ensena tras ser derrotado en duelo.
+            String mentorName = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                    .getKey(mentor.getType()).getPath();
+            if (mentorName.equals("meruem") && !cap.isDefeatedMeruem()) {
+                player.displayClientMessage(Component.literal("Debes derrotar a Meruem en duelo primero"), true);
+                return;
+            }
+
             if (!tech.rank().canTrain(cap.getHunterRank())) {
                 player.displayClientMessage(Component.literal("Rango de Cazador insuficiente"), true);
                 return;

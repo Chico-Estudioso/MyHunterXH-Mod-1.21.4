@@ -3,6 +3,23 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.4.3] — Fase 4 (rama 4): mentores MAESTRO
+
+- 6 mentores MAESTRO: **Uvogin** (Enhancer), **Silva** (Transmuter), **Meruem**
+  (Emitter), **Neferpitou** (Conjurer, adyacente a Specialist por hexágono), **Morel**
+  (Manipulator), **Ging** (Specialist).
+- 12 técnicas MAESTRO (`techniques/MaestroHatsu`): Big Bang Impact, Skin Fortification,
+  Double Orb, Rhythm Echo, Aura Radiation, Nen Absorption, Doctor Blythe, Terpsichora,
+  Deep Purple, Smoky Jail, Nen Copy (placeholder), Aura Reading.
+- **Mecánica de duelo de Meruem**: capability `defeatedMeruem`; derrotarlo (muerte por
+  el jugador) desbloquea aprender sus técnicas; `LearnHatsuPacket` lo exige.
+- **Ging** requiere 3★ para hablar (`MentorDef.minInteractRank`); gate genérico en
+  `NenMentor`.
+- Huevos de spawn, texturas placeholder y traducciones es/en.
+- **Pendiente** (worldgen verificable): estructuras (Kukuroo, Trono, Torre del Viento,
+  Dojo, Arena, Faro), spawn natural, hostilidad de Uvogin (<2★), carta de acceso de
+  Silva, y el historial para Nen Copy de Ging.
+
 ## [0.4.2] — Fase 4 (rama 3): mentores AVANZADO
 
 - 6 mentores AVANZADO: **Biscuit** (Enhancer), **Hisoka** (Transmuter), **Razor**

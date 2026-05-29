@@ -98,6 +98,10 @@ public interface INenCapability {
     int getHatsuCooldown(String id);
     void setHatsuCooldown(String id, int ticks);
 
+    /** True si el jugador ha derrotado a Meruem en duelo (desbloquea sus tecnicas). */
+    boolean isDefeatedMeruem();
+    void setDefeatedMeruem(boolean defeated);
+
     // --- Utilidades de aura ---
 
     /** Anade aura saturando entre 0 y maxAura. Devuelve el aura resultante. */

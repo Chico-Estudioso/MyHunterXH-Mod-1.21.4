@@ -82,6 +82,20 @@ public final class ModItems {
     public static final DeferredItem<SpawnEggItem> POUF_SPAWN_EGG =
             ITEMS.registerItem("pouf_spawn_egg", props -> new SpawnEggItem(ModEntities.POUF.get(), props));
 
+    // Huevos de mentores MAESTRO (fase 4.4)
+    public static final DeferredItem<SpawnEggItem> UVOGIN_SPAWN_EGG =
+            ITEMS.registerItem("uvogin_spawn_egg", props -> new SpawnEggItem(ModEntities.UVOGIN.get(), props));
+    public static final DeferredItem<SpawnEggItem> SILVA_SPAWN_EGG =
+            ITEMS.registerItem("silva_spawn_egg", props -> new SpawnEggItem(ModEntities.SILVA.get(), props));
+    public static final DeferredItem<SpawnEggItem> MERUEM_SPAWN_EGG =
+            ITEMS.registerItem("meruem_spawn_egg", props -> new SpawnEggItem(ModEntities.MERUEM.get(), props));
+    public static final DeferredItem<SpawnEggItem> NEFERPITOU_SPAWN_EGG =
+            ITEMS.registerItem("neferpitou_spawn_egg", props -> new SpawnEggItem(ModEntities.NEFERPITOU.get(), props));
+    public static final DeferredItem<SpawnEggItem> MOREL_SPAWN_EGG =
+            ITEMS.registerItem("morel_spawn_egg", props -> new SpawnEggItem(ModEntities.MOREL.get(), props));
+    public static final DeferredItem<SpawnEggItem> GING_SPAWN_EGG =
+            ITEMS.registerItem("ging_spawn_egg", props -> new SpawnEggItem(ModEntities.GING.get(), props));
+
     public static final Supplier<CreativeModeTab> NEN_TAB = TABS.register("nen_tab",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.myhunterxh.nen_tab"))
@@ -106,6 +120,12 @@ public final class ModItems {
                         output.accept(SHIZUKU_SPAWN_EGG.get());
                         output.accept(KORTOPI_SPAWN_EGG.get());
                         output.accept(POUF_SPAWN_EGG.get());
+                        output.accept(UVOGIN_SPAWN_EGG.get());
+                        output.accept(SILVA_SPAWN_EGG.get());
+                        output.accept(MERUEM_SPAWN_EGG.get());
+                        output.accept(NEFERPITOU_SPAWN_EGG.get());
+                        output.accept(MOREL_SPAWN_EGG.get());
+                        output.accept(GING_SPAWN_EGG.get());
                     })
                     .build());
 

@@ -45,6 +45,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final Map<String, Integer> abilityUsage = new HashMap<>();
     private final Set<String> learnedHatsu = new HashSet<>();
     private final Map<String, Integer> hatsuCooldowns = new HashMap<>();
+    private boolean defeatedMeruem = false;
 
     @Override public NenType getNenType() { return nenType; }
     @Override public void setNenType(NenType type) { this.nenType = type == null ? NenType.ENHANCER : type; }
@@ -131,6 +132,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         else hatsuCooldowns.put(id, ticks);
     }
 
+    @Override public boolean isDefeatedMeruem() { return defeatedMeruem; }
+    @Override public void setDefeatedMeruem(boolean defeated) { this.defeatedMeruem = defeated; }
+
     @Override
     public float addAura(float amount) {
         setCurrentAura(this.currentAura + amount);
@@ -173,6 +177,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.learnedHatsu.addAll(other.getLearnedHatsu());
         this.hatsuCooldowns.clear();
         this.hatsuCooldowns.putAll(other.getHatsuCooldowns());
+        this.defeatedMeruem = other.isDefeatedMeruem();
     }
 
     @Override
@@ -212,6 +217,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         CompoundTag cooldowns = new CompoundTag();
         hatsuCooldowns.forEach(cooldowns::putInt);
         tag.put("hatsuCooldowns", cooldowns);
+        tag.putBoolean("defeatedMeruem", defeatedMeruem);
         return tag;
     }
 
@@ -256,5 +262,6 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         for (String key : cooldowns.getAllKeys()) {
             hatsuCooldowns.put(key, cooldowns.getInt(key));
         }
+        defeatedMeruem = tag.getBoolean("defeatedMeruem");
     }
 }

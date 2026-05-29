@@ -13,6 +13,6 @@ public final class Hatsus {
     public static void init() {
         com.myhunterxh.hatsu.techniques.PrincipianteHatsu.register();
         com.myhunterxh.hatsu.techniques.AvanzadoHatsu.register();
-        // Maestro se anade en fase 4.4.
+        com.myhunterxh.hatsu.techniques.MaestroHatsu.register();
     }
 }

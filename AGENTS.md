@@ -117,8 +117,11 @@ Las técnicas Hatsu se aprenden de **mentores NPC** (`NenMentor`), no directamen
 - Mentores concretos: `MentorEntity` (data-driven) + `MentorDef` en `ModEntities`;
   técnicas por rango en `hatsu/techniques/*` registradas en `Hatsus.init()`.
   PRINCIPIANTE: Gon, Killua, Leorio, Kurapika, Illumi, Pairo.
-  AVANZADO: Biscuit, Hisoka, Razor, Shizuku, Kortopi, Pouf (+Illumi t2). (MAESTRO: fase 4.4.)
-  Pendiente: estructuras de worldgen (Dojo/Arena/Faro…) y spawn natural por biomas.
+  AVANZADO: Biscuit, Hisoka, Razor, Shizuku, Kortopi, Pouf (+Illumi t2).
+  MAESTRO: Uvogin, Silva, Meruem, Neferpitou, Morel, Ging. Gates especiales:
+  `MentorDef.minInteractRank` (Ging=3★) y `defeatedMeruem` (duelo previo a aprender
+  de Meruem). Pendiente: estructuras de worldgen, spawn natural, hostilidad/carta de
+  acceso y el historial de Nen Copy.
 
 ### Rangos de Cazador (umbral de XP)
 | Rango | XP |

@@ -97,6 +97,16 @@ public final class CombatNenEvents {
         if (!(event.getSource().getEntity() instanceof ServerPlayer killer)) return;
 
         INenCapability cap = NenCapabilityProvider.get(killer);
+
+        // Duelo de Meruem: derrotarlo desbloquea el aprendizaje de sus tecnicas.
+        if (event.getEntity() instanceof com.myhunterxh.entity.MentorEntity mentor
+                && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                        .getKey(mentor.getType()).getPath().equals("meruem")) {
+            cap.setDefeatedMeruem(true);
+            killer.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "Has derrotado a Meruem. Ahora puede ensenarte."), false);
+        }
+
         if (!cap.isNenUnlocked()) return;
 
         boolean ren = cap.getActiveTechnique() == com.myhunterxh.nen.NenTechnique.REN;
