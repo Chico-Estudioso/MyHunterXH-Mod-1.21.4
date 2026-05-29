@@ -70,7 +70,7 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
                 }
                 case KEN -> KenHandler.toggle(player, cap);
                 case EN -> EnHandler.toggle(player, cap);
-                case GYO -> GyoHandler.activate(player, cap);
+                case GYO -> GyoHandler.toggle(player, cap);
                 case OFF -> {
                     cap.setActiveTechnique(com.myhunterxh.nen.NenTechnique.NONE);
                     yield true;

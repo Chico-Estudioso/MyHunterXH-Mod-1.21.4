@@ -13,101 +13,150 @@ import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.network.chat.Component;
 
 /**
- * HUD del aura: barra en la esquina inferior izquierda (encima de la barra de comida),
- * con el color del tipo de Nen, el texto "Aura: X / Y" y un indicador de tecnica.
+ * HUD del aura: barra en la esquina inferior izquierda con el color del tipo de Nen,
+ * texto de aura, tecnica activa y barras de cooldown para cada tecnica (Ren, Ko, Ken,
+ * Gyo, Zetsu, En).
  */
 public final class NenHudRenderer implements LayeredDraw.Layer {
 
-    private static final int BAR_WIDTH = 81;
-    private static final int BAR_HEIGHT = 9;
+    private static final int BAR_W = 100;
+    private static final int BAR_H = 11;
+    private static final int SMALL_H = 5;
+    private static final int GAP = 3;
 
     @Override
-    public void render(GuiGraphics graphics, DeltaTracker delta) {
+    public void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
 
         INenCapability cap = ClientNenData.localPlayer();
         if (cap == null || !cap.isNenUnlocked()) return;
 
-        int screenW = graphics.guiWidth();
-        int screenH = graphics.guiHeight();
-
+        int screenH = g.guiHeight();
         int x = 10;
-        int y = screenH - 50;
+        // Empezamos desde abajo; calcula cuantas filas dibujamos para subir el bloque.
+        int rowsBelow = countRows(cap);
+        int baseY = screenH - 49 - rowsBelow * (SMALL_H + GAP);
 
         NenType type = cap.getNenType();
         int typeColor = 0xFF000000 | type.getColor();
         float ratio = cap.getMaxAura() > 0 ? cap.getCurrentAura() / cap.getMaxAura() : 0.0F;
         ratio = Math.max(0.0F, Math.min(1.0F, ratio));
 
-        // Fondo gris oscuro semitransparente.
-        graphics.fill(x, y, x + BAR_WIDTH, y + BAR_HEIGHT, 0x99202020);
-
-        // Relleno del color del tipo. Si hay Colapso, parpadea en rojo.
+        // --- Barra de aura principal ---
+        g.fill(x, baseY, x + BAR_W, baseY + BAR_H, 0x99202020);
         boolean collapsing = cap.getCollapseLockout() > 0;
         int fillColor = typeColor;
-        if (collapsing && (mc.player.tickCount / 5) % 2 == 0) {
-            fillColor = 0xFFFF0000;
-        }
-        int filled = (int) (BAR_WIDTH * ratio);
-        if (filled > 0) {
-            graphics.fill(x, y, x + filled, y + BAR_HEIGHT, fillColor);
-        }
+        if (collapsing && (mc.player.tickCount / 5) % 2 == 0) fillColor = 0xFFFF0000;
+        int filled = (int) (BAR_W * ratio);
+        if (filled > 0) g.fill(x, baseY, x + filled, baseY + BAR_H, fillColor);
 
-        // Texto "Aura: X / Y".
+        // Texto aura encima de la barra
         String auraText = String.format("Aura: %.0f / %.0f", cap.getCurrentAura(), cap.getMaxAura());
-        graphics.drawString(mc.font, Component.literal(auraText), x, y - 10, type.getColor());
+        g.drawString(mc.font, Component.literal(auraText), x, baseY - 10, type.getColor());
 
-        // Indicador de tecnica activa.
+        // Tecnica activa a la derecha de la barra
         String tech = cap.getActiveTechnique().getHudLabel();
-        graphics.drawString(mc.font, Component.literal(tech), x + BAR_WIDTH + 6, y, type.getColor());
+        g.drawString(mc.font, Component.literal(tech), x + BAR_W + 6, baseY + 1, type.getColor());
 
-        // Circulo pulsante si el aura esta activa.
+        // Punto pulsante si el aura esta activa
         if (cap.isNenActivated()) {
             boolean on = (mc.player.tickCount / 10) % 2 == 0;
-            if (on) {
-                graphics.fill(x + BAR_WIDTH + 2, y + 1, x + BAR_WIDTH + 6, y + 5, typeColor);
-            }
+            if (on) g.fill(x + BAR_W + 2, baseY + 3, x + BAR_W + 6, baseY + 7, typeColor);
         }
 
-        // Barra de Ren: duracion (color del tipo) mientras activo; cooldown (gris) en espera.
-        int ry = y + BAR_HEIGHT + 3;
-        int renH = 4;
+        int ry = baseY + BAR_H + GAP;
+
+        // --- Ren: duracion o cooldown ---
         if (cap.getRenActiveTicks() > 0) {
-            int max = Math.max(1, NenConfig.COMMON.renDurationTicks.get());
-            float r = Math.min(1.0F, cap.getRenActiveTicks() / (float) max);
-            graphics.fill(x, ry, x + BAR_WIDTH, ry + renH, 0x99202020);
-            graphics.fill(x, ry, x + (int) (BAR_WIDTH * r), ry + renH, typeColor);
-            graphics.drawString(mc.font, Component.literal("REN"), x + BAR_WIDTH + 6, ry - 2, type.getColor());
+            ry = drawBar(g, mc, x, ry, "REN", cap.getRenActiveTicks(),
+                    NenConfig.COMMON.renDurationTicks.get(), typeColor, type.getColor(), false);
         } else if (cap.getRenCooldownTicks() > 0) {
-            int max = Math.max(1, NenConfig.COMMON.renCooldownTicks.get());
-            float r = Math.min(1.0F, cap.getRenCooldownTicks() / (float) max);
-            int secs = (cap.getRenCooldownTicks() + 19) / 20;
-            graphics.fill(x, ry, x + BAR_WIDTH, ry + renH, 0x99202020);
-            graphics.fill(x, ry, x + (int) (BAR_WIDTH * r), ry + renH, 0xFF888888);
-            graphics.drawString(mc.font, Component.literal("REN " + secs + "s"), x + BAR_WIDTH + 6, ry - 2, 0xFFAAAAAA);
+            ry = drawBar(g, mc, x, ry, "REN", cap.getRenCooldownTicks(),
+                    NenConfig.COMMON.renCooldownTicks.get(), 0xFF888888, 0xFFAAAAAA, true);
         }
 
-        // "ZETSU" parpadeante mientras la tecnica esta activa.
+        // --- Ko: cooldown (armado se indica en action bar) ---
+        if (cap.getKoCooldownTicks() > 0) {
+            ry = drawBar(g, mc, x, ry, "KO", cap.getKoCooldownTicks(),
+                    NenConfig.COMMON.koCooldownTicks.get(), 0xFF888888, 0xFFAAAAAA, true);
+        } else if (cap.isKoArmed()) {
+            // Ko armado: barra llena dorada
+            g.fill(x, ry, x + BAR_W, ry + SMALL_H, 0x99202020);
+            g.fill(x, ry, x + BAR_W, ry + SMALL_H, 0xFFFFAA00);
+            g.drawString(mc.font, Component.literal("KO ★"), x + BAR_W + 6, ry - 2, 0xFFFFAA00);
+            ry += SMALL_H + GAP;
+        }
+
+        // --- Ken: activo (drena aura) ---
+        if (cap.getActiveTechnique() == NenTechnique.KEN) {
+            // Muestra cuanta aura queda como indicador de duracion sostenida
+            g.fill(x, ry, x + BAR_W, ry + SMALL_H, 0x99202020);
+            int kenFill = (int) (BAR_W * ratio);
+            if (kenFill > 0) g.fill(x, ry, x + kenFill, ry + SMALL_H, 0xFF44AAFF);
+            g.drawString(mc.font, Component.literal("KEN"), x + BAR_W + 6, ry - 2, 0xFF44AAFF);
+            ry += SMALL_H + GAP;
+        }
+
+        // --- Gyo: duracion activa o cooldown ---
+        if (cap.getGyoActiveTicks() > 0) {
+            ry = drawBar(g, mc, x, ry, "GYO", cap.getGyoActiveTicks(),
+                    NenConfig.COMMON.gyoDurationTicks.get(), typeColor, type.getColor(), false);
+        } else if (cap.getGyoCooldownTicks() > 0) {
+            ry = drawBar(g, mc, x, ry, "GYO", cap.getGyoCooldownTicks(),
+                    NenConfig.COMMON.gyoCooldownTicks.get(), 0xFF888888, 0xFFAAAAAA, true);
+        }
+
+        // --- Zetsu parpadeante ---
         if (cap.getActiveTechnique() == NenTechnique.ZETSU && (mc.player.tickCount / 8) % 2 == 0) {
-            graphics.drawString(mc.font, Component.literal("ZETSU"), x, ry + renH + 3, 0xFFFFFFFF);
+            g.drawString(mc.font, Component.literal("ZETSU"), x, ry, 0xFFFFFFFF);
+            ry += mc.font.lineHeight + GAP;
         }
 
-        // Indicador de En activo (percepcion de aura).
+        // --- En activo ---
         if (cap.isEnActive()) {
-            graphics.drawString(mc.font, Component.literal("EN"), x + BAR_WIDTH + 6, y + 10, type.getColor());
+            g.drawString(mc.font, Component.literal("EN ●"), x + BAR_W + 6, baseY + BAR_H + 1, type.getColor());
         }
 
-        // Gyo: vineta de color del tipo en los bordes de la pantalla mientras esta activo.
+        // --- Gyo: vineta de color del tipo en los bordes de la pantalla ---
         if (GyoHandler.isActive(cap)) {
+            int screenW = g.guiWidth();
             int col = type.getColor();
             int strong = 0x55000000 | col;
-            int fade = col; // alfa 0
+            int fade = col;
             int band = 38;
-            graphics.fillGradient(0, 0, screenW, band, strong, fade);
-            graphics.fillGradient(0, screenH - band, screenW, screenH, fade, strong);
-            graphics.fill(0, 0, 8, screenH, 0x44000000 | col);
-            graphics.fill(screenW - 8, 0, screenW, screenH, 0x44000000 | col);
+            g.fillGradient(0, 0, screenW, band, strong, fade);
+            g.fillGradient(0, screenH - band, screenW, screenH, fade, strong);
+            g.fill(0, 0, 8, screenH, 0x44000000 | col);
+            g.fill(screenW - 8, 0, screenW, screenH, 0x44000000 | col);
         }
+    }
+
+    /**
+     * Dibuja una barra secundaria (SMALL_H px de alto) con etiqueta a la derecha.
+     * Devuelve la nueva Y despues de la barra.
+     */
+    private static int drawBar(GuiGraphics g, Minecraft mc,
+                                int x, int y,
+                                String label, int current, int max,
+                                int barColor, int labelColor, boolean showSecs) {
+        float r = max > 0 ? Math.min(1.0F, current / (float) max) : 0.0F;
+        g.fill(x, y, x + BAR_W, y + SMALL_H, 0x99202020);
+        int w = (int) (BAR_W * r);
+        if (w > 0) g.fill(x, y, x + w, y + SMALL_H, barColor);
+        String lbl = showSecs ? label + " " + ((current + 19) / 20) + "s" : label;
+        g.drawString(mc.font, Component.literal(lbl), x + BAR_W + 6, y - 2, labelColor);
+        return y + SMALL_H + GAP;
+    }
+
+    /** Cuenta cuantas barras secundarias se van a dibujar para calcular el offset vertical. */
+    private static int countRows(INenCapability cap) {
+        int rows = 0;
+        if (cap.getRenActiveTicks() > 0 || cap.getRenCooldownTicks() > 0) rows++;
+        if (cap.getKoCooldownTicks() > 0 || cap.isKoArmed()) rows++;
+        if (cap.getActiveTechnique() == NenTechnique.KEN) rows++;
+        if (cap.getGyoActiveTicks() > 0 || cap.getGyoCooldownTicks() > 0) rows++;
+        if (cap.getActiveTechnique() == NenTechnique.ZETSU) rows++;
+        return rows;
     }
 }
