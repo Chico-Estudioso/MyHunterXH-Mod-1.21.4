@@ -65,7 +65,7 @@ public final class ZetsuHandler {
         }
 
         entity.level().playSound(null, entity.blockPosition(),
-                net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT.value(), SoundSource.PLAYERS, 0.4F, 1.4F);
+                com.myhunterxh.common.registry.ModSounds.vanilla("entity.enderman.teleport"), SoundSource.PLAYERS, 0.4F, 1.4F);
         return true;
     }
 

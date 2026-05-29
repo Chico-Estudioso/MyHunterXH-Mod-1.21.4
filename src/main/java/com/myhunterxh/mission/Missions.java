@@ -7,7 +7,6 @@ import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.network.OpenMissionBoardPacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -101,7 +100,7 @@ public final class Missions {
         NenCapabilityProvider.sync(player);
 
         player.level().playSound(null, player.blockPosition(),
-                SoundEvents.BOOK_PAGE_TURN.value(), SoundSource.PLAYERS, 0.8F, 1.1F);
+                com.myhunterxh.common.registry.ModSounds.vanilla("item.book.page_turn"), SoundSource.PLAYERS, 0.8F, 1.1F);
         player.displayClientMessage(Component.literal("§6Misión aceptada: §f" + describe(cap)), false);
         PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
@@ -216,7 +215,7 @@ public final class Missions {
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(player);
         player.level().playSound(null, player.blockPosition(),
-                SoundEvents.PLAYER_LEVELUP.value(), SoundSource.PLAYERS, 0.6F, 1.2F);
+                com.myhunterxh.common.registry.ModSounds.vanilla("entity.player.levelup"), SoundSource.PLAYERS, 0.6F, 1.2F);
         player.displayClientMessage(Component.literal("§a¡Misión completada! §fRecompensa entregada."), false);
         PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }

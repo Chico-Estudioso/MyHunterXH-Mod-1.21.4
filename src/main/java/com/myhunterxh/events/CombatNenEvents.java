@@ -71,7 +71,7 @@ public final class CombatNenEvents {
                 NenImbuedItem.clearImbue(weapon);
                 // Sonido de golpe imbuido
                 attacker.level().playSound(null, attacker.blockPosition(),
-                        net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE.value(),
+                        com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"),
                         net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.8F);
             }
         }
@@ -156,7 +156,7 @@ public final class CombatNenEvents {
         if (NenImbuedItem.imbue(stack, cap, player.level().getGameTime())) {
             NenCapabilityProvider.sync(serverPlayer);
             player.level().playSound(null, player.blockPosition(),
-                    net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE.value(),
+                    com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"),
                     net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 1.4F);
             event.setCanceled(true);
         }

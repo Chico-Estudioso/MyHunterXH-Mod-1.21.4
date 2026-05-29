@@ -26,7 +26,7 @@ public final class GyoHandler {
         cap.setGyoActiveTicks(NenConfig.COMMON.gyoDurationTicks.get());
 
         entity.level().playSound(null, entity.blockPosition(),
-                net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE.value(), SoundSource.PLAYERS, 0.5F, 1.6F);
+                com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"), SoundSource.PLAYERS, 0.5F, 1.6F);
         return true;
     }
 
@@ -36,7 +36,7 @@ public final class GyoHandler {
         cap.setGyoActiveTicks(0);
         cap.setGyoCooldownTicks(NenConfig.COMMON.gyoCooldownTicks.get());
         entity.level().playSound(null, entity.blockPosition(),
-                net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE.value(), SoundSource.PLAYERS, 0.3F, 0.8F);
+                com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"), SoundSource.PLAYERS, 0.3F, 0.8F);
         return true;
     }
 

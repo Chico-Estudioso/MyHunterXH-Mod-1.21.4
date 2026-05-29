@@ -32,7 +32,7 @@ public final class KenHandler {
         cap.setActiveTechnique(NenTechnique.KEN);
 
         entity.level().playSound(null, entity.blockPosition(),
-                net.minecraft.sounds.SoundEvents.ITEM_SHIELD_BLOCK.value(), SoundSource.PLAYERS, 0.7F, 0.7F);
+                com.myhunterxh.common.registry.ModSounds.vanilla("item.shield.block"), SoundSource.PLAYERS, 0.7F, 0.7F);
         return true;
     }
 
@@ -42,7 +42,7 @@ public final class KenHandler {
         cap.setNenActivated(false);
 
         entity.level().playSound(null, entity.blockPosition(),
-                net.minecraft.sounds.SoundEvents.ITEM_SHIELD_BLOCK.value(), SoundSource.PLAYERS, 0.4F, 0.6F);
+                com.myhunterxh.common.registry.ModSounds.vanilla("item.shield.block"), SoundSource.PLAYERS, 0.4F, 0.6F);
         return true;
     }
 

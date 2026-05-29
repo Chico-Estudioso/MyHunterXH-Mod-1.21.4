@@ -1,6 +1,7 @@
 package com.myhunterxh.common.registry;
 
 import com.myhunterxh.MyHunterXH;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -31,6 +32,19 @@ public final class ModSounds {
     private static DeferredHolder<SoundEvent, SoundEvent> register(String path) {
         ResourceLocation loc = ResourceLocation.fromNamespaceAndPath(MyHunterXH.MOD_ID, path);
         return SOUNDS.register(path, () -> SoundEvent.createVariableRangeEvent(loc));
+    }
+
+    /**
+     * Obtiene un SoundEvent de vanilla por su ID de sonido (e.g. "entity.player.levelup").
+     * Más robusto que usar los campos estáticos de SoundEvents, cuyos nombres varían
+     * entre versiones y mappings.
+     */
+    public static SoundEvent vanilla(String soundId) {
+        SoundEvent event = BuiltInRegistries.SOUND_EVENT.getValue(
+                ResourceLocation.withDefaultNamespace(soundId));
+        // Fallback a un sonido nulo no-crash si el ID no existe
+        return event != null ? event : SoundEvent.createVariableRangeEvent(
+                ResourceLocation.withDefaultNamespace(soundId));
     }
 
     public static void register(IEventBus modBus) {
