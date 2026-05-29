@@ -1,6 +1,8 @@
 package com.myhunterxh.common.registry;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.worldgen.MafiaLairPiece;
+import com.myhunterxh.worldgen.MafiaLairStructure;
 import com.myhunterxh.worldgen.MentorPiece;
 import com.myhunterxh.worldgen.MentorStructure;
 import net.minecraft.core.registries.Registries;
@@ -32,6 +34,15 @@ public final class ModStructures {
 
     public static final Supplier<StructurePieceType> MENTOR_PIECE =
             STRUCTURE_PIECES.register("mentor", () -> (StructurePieceType.ContextlessType) MentorPiece::new);
+
+    public static final Supplier<StructureType<MafiaLairStructure>> MAFIA_LAIR =
+            STRUCTURE_TYPES.register("mafia_lair", () -> {
+                StructureType<MafiaLairStructure> type = () -> MafiaLairStructure.CODEC;
+                return type;
+            });
+
+    public static final Supplier<StructurePieceType> MAFIA_LAIR_PIECE =
+            STRUCTURE_PIECES.register("mafia_lair", () -> (StructurePieceType.ContextlessType) MafiaLairPiece::new);
 
     private ModStructures() {}
 

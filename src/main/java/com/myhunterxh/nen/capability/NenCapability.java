@@ -46,6 +46,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final Set<String> learnedHatsu = new HashSet<>();
     private final Map<String, Integer> hatsuCooldowns = new HashMap<>();
     private boolean defeatedMeruem = false;
+    private int reputationAssociation = 0;
+    private int reputationMafia = -50;
+    private int reputationAnts = -100;
 
     @Override public NenType getNenType() { return nenType; }
     @Override public void setNenType(NenType type) { this.nenType = type == null ? NenType.ENHANCER : type; }
@@ -135,6 +138,18 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public boolean isDefeatedMeruem() { return defeatedMeruem; }
     @Override public void setDefeatedMeruem(boolean defeated) { this.defeatedMeruem = defeated; }
 
+    @Override public int getReputationAssociation() { return reputationAssociation; }
+    @Override public void setReputationAssociation(int value) { this.reputationAssociation = value; }
+    @Override public void addReputationAssociation(int delta) { this.reputationAssociation += delta; }
+
+    @Override public int getReputationMafia() { return reputationMafia; }
+    @Override public void setReputationMafia(int value) { this.reputationMafia = value; }
+    @Override public void addReputationMafia(int delta) { this.reputationMafia += delta; }
+
+    @Override public int getReputationAnts() { return reputationAnts; }
+    @Override public void setReputationAnts(int value) { this.reputationAnts = value; }
+    @Override public void addReputationAnts(int delta) { this.reputationAnts += delta; }
+
     @Override
     public float addAura(float amount) {
         setCurrentAura(this.currentAura + amount);
@@ -178,6 +193,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.hatsuCooldowns.clear();
         this.hatsuCooldowns.putAll(other.getHatsuCooldowns());
         this.defeatedMeruem = other.isDefeatedMeruem();
+        this.reputationAssociation = other.getReputationAssociation();
+        this.reputationMafia = other.getReputationMafia();
+        this.reputationAnts = other.getReputationAnts();
     }
 
     @Override
@@ -218,6 +236,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         hatsuCooldowns.forEach(cooldowns::putInt);
         tag.put("hatsuCooldowns", cooldowns);
         tag.putBoolean("defeatedMeruem", defeatedMeruem);
+        tag.putInt("reputationAssociation", reputationAssociation);
+        tag.putInt("reputationMafia", reputationMafia);
+        tag.putInt("reputationAnts", reputationAnts);
         return tag;
     }
 
@@ -263,5 +284,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
             hatsuCooldowns.put(key, cooldowns.getInt(key));
         }
         defeatedMeruem = tag.getBoolean("defeatedMeruem");
+        if (tag.contains("reputationAssociation")) {
+            reputationAssociation = tag.getInt("reputationAssociation");
+            reputationMafia = tag.getInt("reputationMafia");
+            reputationAnts = tag.getInt("reputationAnts");
+        }
     }
 }

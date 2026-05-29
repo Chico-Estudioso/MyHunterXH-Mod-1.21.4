@@ -131,6 +131,13 @@ Las técnicas Hatsu se aprenden de **mentores NPC** (`NenMentor`), no directamen
   hostilidad de Uvogin (<2★, IA en `MentorEntity`). Mapas en `ModEntities`
   (`mentorRequiresCard`/`mentorHostileBelow`).
 
+### Fase 5 — Población del mundo (en progreso)
+NPCs sin diálogo (comportamiento/combate/facciones). `WorldNpcEntity` (data-driven via
+`ModWorldNpcs`) para civiles/mafiosos sin Nen; `MafiaBossEntity` mini-boss; estructura
+`MafiaLairStructure`. Reputación en capability (`reputationAssociation/Mafia/Ants`).
+Regla global (ramas siguientes): los NPC con Nen solo aparecen tras el examen y escalan
+con el rango del jugador.
+
 ### Rangos de Cazador (umbral de XP)
 | Rango | XP |
 |-------|----|

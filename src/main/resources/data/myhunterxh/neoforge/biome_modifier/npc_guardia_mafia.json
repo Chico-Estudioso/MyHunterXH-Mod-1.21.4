@@ -1,0 +1,5 @@
+{
+    "type": "neoforge:add_spawns",
+    "biomes": ["minecraft:plains", "minecraft:savanna"],
+    "spawners": { "type": "myhunterxh:guardia_mafia", "weight": 2, "minCount": 1, "maxCount": 1 }
+}
