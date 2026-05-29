@@ -3,6 +3,23 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.6.0] — Examen: arena por oleadas con escalado, limpieza de arena y duelo final contra Netero
+
+- **Oleadas dirigidas por muerte**: la Arena de Resistencia avanza a la siguiente oleada
+  al eliminar la actual (con pausa de 3s), en lugar de esperar a un temporizador fijo.
+  5 oleadas en total con un anti-atasco de seguridad por oleada.
+- **Escalado de dificultad**: cada oleada añade enemigos (3→7) y sube vida, daño y
+  velocidad de los Candidatos (`CandidateEntity.applyWaveScaling`).
+- **Enemigos más rápidos**: velocidad base de Candidato 0.28 → 0.33 y `MeleeAttackGoal`
+  más agresivo; los enemigos fijan al jugador como objetivo al aparecer.
+- **Limpieza de la arena**: `ExamArena` guarda el estado original de cada bloque y lo
+  restaura al terminar (éxito o fallo) — la arena ya no queda en el mundo.
+- **Duelo final contra Netero**: Netero ahora es un combate real (120 vida, daño 6, IA de
+  melee). Se aprueba reduciéndolo a la mitad de vida o resistiendo el duelo
+  (`examFinalDuelSeconds`, def. 90s). Entrega la tarjeta tras el combate.
+- **Mensaje de confirmación de registro**: al inscribirse, el Examinador confirma la
+  inscripción y explica las 4 fases del examen.
+
 ## [0.5.9] — Texturas reales, HunterCard tooltip, Potenciador, Ko/Ken por SkillTree
 
 - **Texturas NPC**: 38 archivos de textura de entidades reemplazados con assets reales del usuario
