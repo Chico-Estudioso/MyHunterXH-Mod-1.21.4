@@ -3,6 +3,18 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.4.1] — Fase 4 (rama 2): mentores PRINCIPIANTE
+
+- 6 mentores (`MentorEntity` data-driven): **Gon** (Enhancer), **Killua** (Transmuter),
+  **Leorio** (Emitter), **Kurapika** (Conjurer), **Illumi** (Manipulator), **Pairo**
+  (Specialist), con su rango, tipo, textura y técnicas vía `MentorDef` en `ModEntities`.
+- 11 técnicas Hatsu PRINCIPIANTE funcionales (`techniques/PrincipianteHatsu`): Jajanken
+  Rock, Aura Burst, Lightning Palm, Speed Burst, Nen Punch a distancia, Medical Nen,
+  Nen Chain, Dowsing Chain, Needle Curse, Nen Vision, Nen Whisper.
+- Registro de atributos y renderers de mentores por bucle; huevos de spawn para los 6.
+- **Spawn**: por ahora vía huevos (testeable con creativo/`/hxh debug`). El spawn
+  natural por biomas se añadirá tras verificar la API de SpawnPlacements.
+
 ## [0.4.0] — Fase 4 (rama 1): arquitectura de Mentores y Hatsu
 
 - **Hexágono de adyacencia** actualizado (ENHANCER→TRANSMUTER→EMITTER→SPECIALIST→

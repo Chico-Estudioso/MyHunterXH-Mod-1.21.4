@@ -11,6 +11,7 @@ public final class Hatsus {
 
     /** Registra todas las tecnicas Hatsu. Llamado una vez durante el setup del mod. */
     public static void init() {
-        // Las tecnicas concretas se anaden en las ramas de mentores (fase 4.2 - 4.4).
+        com.myhunterxh.hatsu.techniques.PrincipianteHatsu.register();
+        // Avanzado y Maestro se anaden en fase 4.3 y 4.4.
     }
 }
