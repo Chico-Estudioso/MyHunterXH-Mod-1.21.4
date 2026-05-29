@@ -117,6 +117,23 @@ public interface INenCapability {
     void setReputationAnts(int value);
     void addReputationAnts(int delta);
 
+    // --- Misiones ---
+    String getMissionType();
+    void setMissionType(String type);
+    String getMissionTarget();
+    void setMissionTarget(String target);
+    int getMissionRequired();
+    void setMissionRequired(int n);
+    int getMissionProgress();
+    void setMissionProgress(int n);
+    boolean isMissionGivesFragment();
+    void setMissionGivesFragment(boolean b);
+    boolean hasMission();
+
+    int getStarFragments();
+    void setStarFragments(int n);
+    void addStarFragments(int delta);
+
     // --- Utilidades de aura ---
 
     /** Anade aura saturando entre 0 y maxAura. Devuelve el aura resultante. */

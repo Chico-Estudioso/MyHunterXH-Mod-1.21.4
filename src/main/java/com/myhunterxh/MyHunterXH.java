@@ -34,6 +34,8 @@ public class MyHunterXH {
         modContainer.registerConfig(ModConfig.Type.COMMON, NenConfig.SPEC);
 
         // Registros diferidos en el bus del mod.
+        // ModBlocks primero: registra el BlockItem del tablon dentro de ModItems.ITEMS.
+        com.myhunterxh.common.registry.ModBlocks.register(modBus);
         ModItems.register(modBus);
         ModEffects.register(modBus);
         ModSounds.register(modBus);

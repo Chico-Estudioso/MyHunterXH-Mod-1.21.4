@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.5.3] — Fase 5 (rama 4): sistema de misiones
+
+- **Tablón de Misiones** (`MissionBoardBlock` + `ModBlocks`), generado en los Puestos de
+  Cazadores. Interacción por mensajes.
+- **3 tipos de misión** (`mission/Missions`): CAZA (eliminar X de un NPC, progreso vía
+  `LivingDeathEvent`), ENTREGA (llevar X de un material y entregarlo en un tablón),
+  EXPLORACIÓN (llegar a otro Puesto). Asignación aleatoria según el rango del jugador.
+- **Recompensas**: XP de Nen, oro, materiales (según tier) y reputación con la
+  Asociación. Misiones de 2★ dan **fragmentos de estrella** (5 → +2000 XP para subir de
+  rango). Estado de misión + fragmentos en la capability.
+
 ## [0.5.2] — Fase 5 (rama 3): NPCs con Nen avanzado + Campamento Militar
 
 - 3 NPCs avanzados (hostiles, activan Ten al aparecer): **Soldado Peligroso** (2★, a
