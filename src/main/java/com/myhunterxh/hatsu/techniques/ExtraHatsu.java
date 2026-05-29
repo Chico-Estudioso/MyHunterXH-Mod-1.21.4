@@ -1,0 +1,332 @@
+package com.myhunterxh.hatsu.techniques;
+
+import com.myhunterxh.hatsu.HatsuRegistry;
+import com.myhunterxh.hatsu.HatsuTechnique;
+import com.myhunterxh.hatsu.MentorRank;
+import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.capability.INenCapability;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Optional;
+
+/**
+ * Segunda tanda de tecnicas Hatsu: una tecnica extra por cada mentor, acorde a su tipo
+ * y rango. Amplia el repertorio aprendible mas alla de las 36 base. Se registran como
+ * subclases anonimas; el sistema las expone automaticamente en entrenamiento y rueda.
+ */
+public final class ExtraHatsu {
+
+    private ExtraHatsu() {}
+
+    public static void register() {
+        // ════════════════ PRINCIPIANTE ════════════════
+
+        // Gon (ENHANCER) — Jajanken: Tijera. Corte rapido, daño medio, cooldown bajo.
+        HatsuRegistry.register(new HatsuTechnique("jajanken_scissors", NenType.ENHANCER, MentorRank.PRINCIPIANTE, 18F, 40, 55F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                LivingEntity t = targetInFront(p, 4.0);
+                if (t == null) return false;
+                float dmg = 2.5F * (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE);
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), dmg);
+                burst(p, t.position(), 0xFFD700, 18);
+                return true;
+            }
+        });
+
+        // Killua (TRANSMUTER) — Aceleracion: dash con velocidad y salto.
+        HatsuRegistry.register(new HatsuTechnique("electric_dash", NenType.TRANSMUTER, MentorRank.PRINCIPIANTE, 18F, 120, 45F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                Vec3 look = p.getLookAngle();
+                p.push(look.x * 2.0, 0.4, look.z * 2.0);
+                p.hurtMarked = true;
+                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 2));
+                p.addEffect(new MobEffectInstance(MobEffects.JUMP, 100, 1));
+                burst(p, p.position(), 0x1E90FF, 25);
+                return true;
+            }
+        });
+
+        // Leorio (EMITTER) — Onda de Nen: empuje y daño frontal a varios.
+        HatsuRegistry.register(new HatsuTechnique("nen_wave", NenType.EMITTER, MentorRank.PRINCIPIANTE, 22F, 90, 50F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                Vec3 look = p.getLookAngle();
+                boolean any = false;
+                for (LivingEntity t : nearbyLiving(p, 6.0)) {
+                    Vec3 to = t.position().subtract(p.position()).normalize();
+                    if (to.dot(look) > 0.3) {
+                        t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 5.0F);
+                        pushAway(p, t, 1.4);
+                        any = true;
+                    }
+                }
+                burst(p, p.getEyePosition().add(look.scale(2)), 0xFF2020, 30);
+                return any;
+            }
+        });
+
+        // Kurapika (CONJURER) — Cadena del Juicio: marca a un objetivo (debilidad larga).
+        HatsuRegistry.register(new HatsuTechnique("judgment_chain", NenType.CONJURER, MentorRank.PRINCIPIANTE, 22F, 160, 50F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                LivingEntity t = targetInFront(p, 8.0);
+                if (t == null) return false;
+                t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 300, 2));
+                t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 300, 0));
+                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
+                burst(p, t.position(), 0x32CD32, 25);
+                return true;
+            }
+        });
+
+        // Illumi (MANIPULATOR) — Aguja de control: inmoviliza brevemente.
+        HatsuRegistry.register(new HatsuTechnique("pin_needle", NenType.MANIPULATOR, MentorRank.PRINCIPIANTE, 20F, 140, 50F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                LivingEntity t = targetInFront(p, 7.0);
+                if (t == null) return false;
+                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 9));
+                t.addEffect(new MobEffectInstance(MobEffects.JUMP, 60, 250)); // impide saltar (valor negativo efectivo)
+                burst(p, t.position(), 0x9B30FF, 20);
+                return true;
+            }
+        });
+
+        // Pairo (SPECIALIST) — Sentido del Aura: revela seres cercanos (radio amplio).
+        HatsuRegistry.register(new HatsuTechnique("aura_sense", NenType.SPECIALIST, MentorRank.PRINCIPIANTE, 8F, 120, 45F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                int count = 0;
+                for (LivingEntity t : nearbyLiving(p, 24.0)) {
+                    t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 120, 0));
+                    count++;
+                }
+                p.displayClientMessage(Component.literal("Sentido del Aura: " + count + " seres percibidos"), true);
+                return true;
+            }
+        });
+
+        // ════════════════ AVANZADO ════════════════
+
+        // Biscuit (ENHANCER) — Cookie-chan: cura y regeneracion propias.
+        HatsuRegistry.register(new HatsuTechnique("cookie_heal", NenType.ENHANCER, MentorRank.AVANZADO, 30F, 240, 80F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                p.heal(6.0F);
+                p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1));
+                p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 300, 1));
+                burst(p, p.position(), 0xFF69B4, 30);
+                return true;
+            }
+        });
+
+        // Hisoka (TRANSMUTER) — Bungee Gum: atrae al enemigo hacia el jugador.
+        HatsuRegistry.register(new HatsuTechnique("bungee_pull", NenType.TRANSMUTER, MentorRank.AVANZADO, 25F, 120, 75F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                LivingEntity t = targetInFront(p, 16.0);
+                if (t == null) return false;
+                Vec3 dir = p.position().subtract(t.position()).normalize();
+                t.push(dir.x * 2.2, 0.3, dir.z * 2.2);
+                t.hurtMarked = true;
+                burst(p, t.position(), 0xFF1493, 20);
+                return true;
+            }
+        });
+
+        // Razor (EMITTER) — Descarga de Nen: daño a varios objetivos en cono.
+        HatsuRegistry.register(new HatsuTechnique("nen_volley", NenType.EMITTER, MentorRank.AVANZADO, 35F, 160, 80F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                Vec3 look = p.getLookAngle();
+                int hits = 0;
+                for (LivingEntity t : nearbyLiving(p, 18.0)) {
+                    Vec3 to = t.position().subtract(p.position()).normalize();
+                    if (to.dot(look) > 0.6) {
+                        t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 8.0F);
+                        burst(p, t.position(), 0xFF2020, 15);
+                        hits++;
+                    }
+                }
+                return hits > 0;
+            }
+        });
+
+        // Shizuku (CONJURER) — Barrera de Nen: resistencia + ignifuga.
+        HatsuRegistry.register(new HatsuTechnique("nen_barrier", NenType.CONJURER, MentorRank.AVANZADO, 28F, 220, 75F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 240, 1));
+                p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 240, 0));
+                burst(p, p.position(), 0x32CD32, 30);
+                return true;
+            }
+        });
+
+        // Kortopi (CONJURER) — Doble Falso: enemigos cercanos pierden el objetivo.
+        HatsuRegistry.register(new HatsuTechnique("fake_double", NenType.CONJURER, MentorRank.AVANZADO, 25F, 200, 75F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                int count = 0;
+                for (LivingEntity t : nearbyLiving(p, 12.0)) {
+                    if (t instanceof Mob mob && mob.getTarget() == p) {
+                        mob.setTarget(null);
+                        mob.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 80, 0));
+                        count++;
+                    }
+                }
+                burst(p, p.position(), 0x808080, 40);
+                p.displayClientMessage(Component.literal("Doble Falso: " + count + " enemigos confundidos"), true);
+                return true;
+            }
+        });
+
+        // Pouf (MANIPULATOR) — Nube de Esporas: veneno y lentitud en area.
+        HatsuRegistry.register(new HatsuTechnique("spore_cloud", NenType.MANIPULATOR, MentorRank.AVANZADO, 30F, 180, 80F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                boolean any = false;
+                for (LivingEntity t : nearbyLiving(p, 6.0)) {
+                    t.addEffect(new MobEffectInstance(MobEffects.POISON, 120, 1));
+                    t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 1));
+                    any = true;
+                }
+                burst(p, p.position(), 0x9932CC, 60);
+                return any || true;
+            }
+        });
+
+        // ════════════════ MAESTRO ════════════════
+
+        // Uvogin (ENHANCER) — Rugido de Nen: empuje masivo + daño + lentitud en area amplia.
+        HatsuRegistry.register(new HatsuTechnique("nen_roar", NenType.ENHANCER, MentorRank.MAESTRO, 45F, 240, 120F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                boolean any = false;
+                for (LivingEntity t : nearbyLiving(p, 8.0)) {
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 8.0F);
+                    pushAway(p, t, 2.2);
+                    t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
+                    any = true;
+                }
+                burst(p, p.position(), 0xFFD700, 80);
+                return any || true;
+            }
+        });
+
+        // Silva (TRANSMUTER) — Ciclotron: orbe que daña objetivo y cercanos.
+        HatsuRegistry.register(new HatsuTechnique("ripper_cyclotron", NenType.TRANSMUTER, MentorRank.MAESTRO, 40F, 200, 120F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                LivingEntity t = targetInFront(p, 24.0);
+                if (t == null) return false;
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 16.0F);
+                for (LivingEntity near : t.level().getEntitiesOfClass(LivingEntity.class,
+                        t.getBoundingBox().inflate(4.0), e -> e != p && e.isAlive())) {
+                    near.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 8.0F);
+                }
+                burst(p, t.position(), 0x00CED1, 50);
+                return true;
+            }
+        });
+
+        // Meruem (EMITTER) — Bomba Rosa: explosion AoE potente alrededor del objetivo.
+        HatsuRegistry.register(new HatsuTechnique("rose_bomb", NenType.EMITTER, MentorRank.MAESTRO, 50F, 300, 120F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                LivingEntity t = targetInFront(p, 20.0);
+                Vec3 center = t != null ? t.position() : p.getEyePosition().add(p.getLookAngle().scale(8));
+                boolean any = false;
+                for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class,
+                        new AABB(center, center).inflate(5.0), x -> x != p && x.isAlive())) {
+                    e.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 14.0F);
+                    pushAway(p, e, 1.0);
+                    any = true;
+                }
+                burst(p, center, 0xFF1493, 90);
+                return any;
+            }
+        });
+
+        // Neferpitou (CONJURER) — Danza de Marionetas: aturde a los enemigos cercanos.
+        HatsuRegistry.register(new HatsuTechnique("puppeteer_dance", NenType.CONJURER, MentorRank.MAESTRO, 45F, 260, 120F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                int count = 0;
+                for (LivingEntity t : nearbyLiving(p, 8.0)) {
+                    t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 160, 4));
+                    t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 160, 0));
+                    t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 160, 2));
+                    if (t instanceof Mob mob) mob.setTarget(null);
+                    count++;
+                }
+                burst(p, p.position(), 0x32CD32, 60);
+                p.displayClientMessage(Component.literal("Danza de Marionetas: " + count + " controlados"), true);
+                return count > 0;
+            }
+        });
+
+        // Morel (MANIPULATOR) — Clon de Humo: invisibilidad y velocidad para escapar.
+        HatsuRegistry.register(new HatsuTechnique("smoke_clone", NenType.MANIPULATOR, MentorRank.MAESTRO, 35F, 240, 120F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 200, 0));
+                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 1));
+                for (LivingEntity t : nearbyLiving(p, 8.0)) {
+                    if (t instanceof Mob mob && mob.getTarget() == p) mob.setTarget(null);
+                }
+                burst(p, p.position(), 0x696969, 70);
+                return true;
+            }
+        });
+
+        // Ging (SPECIALIST) — Percepcion Total: revela todo en gran radio.
+        HatsuRegistry.register(new HatsuTechnique("nen_insight", NenType.SPECIALIST, MentorRank.MAESTRO, 20F, 200, 120F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                cap.setEnActive(true);
+                int count = 0;
+                for (LivingEntity t : nearbyLiving(p, 40.0)) {
+                    t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0));
+                    count++;
+                }
+                p.displayClientMessage(Component.literal("Percepción Total: " + count + " seres revelados"), true);
+                return true;
+            }
+        });
+    }
+
+    // ── Helpers (identicos al resto de tiers) ──
+
+    private static LivingEntity targetInFront(ServerPlayer p, double range) {
+        Vec3 eye = p.getEyePosition();
+        Vec3 look = p.getLookAngle();
+        Vec3 end = eye.add(look.scale(range));
+        AABB box = p.getBoundingBox().expandTowards(look.scale(range)).inflate(1.0);
+        LivingEntity best = null;
+        double bestDist = range + 1.0;
+        for (Entity e : p.level().getEntities(p, box, x -> x instanceof LivingEntity && x.isAlive())) {
+            Optional<Vec3> clip = e.getBoundingBox().inflate(0.3).clip(eye, end);
+            if (clip.isPresent()) {
+                double d = eye.distanceTo(clip.get());
+                if (d < bestDist) {
+                    bestDist = d;
+                    best = (LivingEntity) e;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static java.util.List<LivingEntity> nearbyLiving(ServerPlayer p, double range) {
+        return p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range),
+                e -> e != p && e.isAlive());
+    }
+
+    private static void pushAway(ServerPlayer p, LivingEntity target, double strength) {
+        Vec3 dir = target.position().subtract(p.position()).normalize();
+        target.push(dir.x * strength, 0.4, dir.z * strength);
+        target.hurtMarked = true;
+    }
+
+    private static void burst(ServerPlayer p, Vec3 pos, int rgb, int count) {
+        ServerLevel level = p.serverLevel();
+        DustParticleOptions dust = new DustParticleOptions(rgb, 1.2F);
+        level.sendParticles(dust, pos.x, pos.y + 1.0, pos.z, count, 0.4, 0.6, 0.4, 0.01);
+    }
+}

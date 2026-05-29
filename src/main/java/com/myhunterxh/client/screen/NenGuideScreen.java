@@ -1,11 +1,17 @@
 package com.myhunterxh.client.screen;
 
+import com.myhunterxh.common.registry.ModCapabilities;
+import com.myhunterxh.hatsu.HatsuRegistry;
+import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.capability.INenCapability;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -59,6 +65,37 @@ public class NenGuideScreen extends Screen {
         pages.add(new Page(Component.literal("El Examen de Cazador"), List.of(
                 Component.literal("Habla con el Examinador en las Ruinas de la Asociación para iniciar el examen: test de conocimiento, arena de resistencia e ingenio."),
                 Component.literal("Al superarlo, Isaac Netero te entrega la Tarjeta de Cazador y despierta tu Nen. Usa la Copa con Hoja para revelar tu tipo."))));
+
+        buildLearnedPages();
+    }
+
+    private void buildLearnedPages() {
+        Player player = Minecraft.getInstance().player;
+        if (player == null || !player.hasData(ModCapabilities.NEN)) return;
+        INenCapability cap = player.getData(ModCapabilities.NEN);
+        java.util.Set<String> learned = cap.getLearnedHatsu();
+        if (learned.isEmpty()) return;
+
+        List<Component> entries = new ArrayList<>();
+        for (String id : learned) {
+            HatsuTechnique tech = HatsuRegistry.get(id);
+            if (tech == null) continue;
+            String name = net.minecraft.locale.Language.getInstance()
+                    .getOrDefault("hatsu.myhunterxh." + id, id);
+            String desc = net.minecraft.locale.Language.getInstance()
+                    .getOrDefault("hatsu.myhunterxh." + id + ".desc", "");
+            entries.add(Component.literal("§e" + name + "§r"));
+            if (!desc.isEmpty()) entries.add(Component.literal(desc));
+        }
+
+        int perPage = 3;
+        for (int i = 0; i < entries.size(); i += perPage * 2) {
+            List<Component> slice = new ArrayList<>();
+            for (int j = i; j < Math.min(i + perPage * 2, entries.size()); j++) {
+                slice.add(entries.get(j));
+            }
+            pages.add(new Page(Component.literal("Técnicas Aprendidas"), slice));
+        }
     }
 
     @Override
