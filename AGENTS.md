@@ -122,6 +122,10 @@ Las técnicas Hatsu se aprenden de **mentores NPC** (`NenMentor`), no directamen
   `MentorDef.minInteractRank` (Ging=3★) y `defeatedMeruem` (duelo previo a aprender
   de Meruem). Pendiente: estructuras de worldgen, spawn natural, hostilidad/carta de
   acceso y el historial de Nen Copy.
+- Estructuras **procedurales en código** (`worldgen/MentorStructure`+`MentorPiece`,
+  `ModStructures`): un `StructureType` parametrizado por mentor+estilo; cada estructura
+  concreta es data worldgen (`data/myhunterxh/worldgen/structure[_set]`). Spawnean a su
+  mentor dentro. Dojo/Arena/Faro/Kukuroo/Trono/Torre del Viento.
 
 ### Rangos de Cazador (umbral de XP)
 | Rango | XP |

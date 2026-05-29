@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.4.4] — Fase 4 (rama 5): estructuras procedurales
+
+- Sistema de estructuras **procedural en código** (sin `.nbt`): `StructureType` +
+  `StructurePieceType` (`ModStructures`), `MentorStructure` (Codec con mentor+estilo) y
+  `MentorPiece` (construye el edificio por estilo y spawnea al mentor dentro).
+- 6 estructuras (data worldgen): **Dojo** (Biscuit, bosques), **Arena** (Hisoka,
+  sabana), **Faro** (Razor, playa), **Montaña Kukuroo** (Silva, montaña, rara), **Sala
+  del Trono** (Meruem, badlands, rarísima) y **Torre del Viento** (Ging, montaña, 1 por
+  mundo vía `concentric_rings`, 60 de altura).
+- Cada estructura genera a su mentor en su interior.
+- Nota: worldgen no verificable en este entorno (sin runtime); validado solo a nivel de
+  compilación. Requiere una prueba in-game para ajustar generación/colocación.
+
 ## [0.4.3] — Fase 4 (rama 4): mentores MAESTRO
 
 - 6 mentores MAESTRO: **Uvogin** (Enhancer), **Silva** (Transmuter), **Meruem**
