@@ -3,7 +3,6 @@ package com.myhunterxh.client.screen;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.mission.Missions;
 import com.myhunterxh.nen.capability.INenCapability;
-import com.myhunterxh.nen.system.NenProgression;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
