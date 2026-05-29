@@ -137,7 +137,9 @@ NPCs sin diálogo (comportamiento/combate/facciones). `WorldNpcEntity` (data-dri
 `MafiaLairStructure`. Reputación en capability (`reputationAssociation/Mafia/Ants`).
 Regla global: los NPC con Nen solo aparecen tras el examen y escalan con el rango del
 jugador (`NenSpawnGate` sobre `FinalizeSpawnEvent`, `NpcDef.requiredRank`). NPCs con Nen
-activan Ten al aparecer. Estructuras: `MafiaLairStructure`, `HunterPostStructure`.
+activan Ten al aparecer. Estructuras: `MafiaLairStructure`, `HunterPostStructure`, `MilitaryCampStructure`.
+NPCs avanzados (Soldado/Mercenario/Guardia Real) gateados a 2★/3★. Falta: tablón de
+misiones (rama 4) y efectos finos de reputación.
 
 ### Rangos de Cazador (umbral de XP)
 | Rango | XP |

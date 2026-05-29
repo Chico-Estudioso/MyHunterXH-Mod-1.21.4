@@ -100,6 +100,17 @@ public final class ModWorldNpcs {
             "cazador_renegado", MobCategory.MONSTER, true, false, false, true, NenType.SPECIALIST,
             HunterRank.STAR_2, 40.0, 8.0, 0.3);
 
+    // NPCs con Nen avanzado (requieren 2 estrellas+).
+    public static final Supplier<EntityType<WorldNpcEntity>> SOLDADO_PELIGROSO = register(
+            "soldado_peligroso", MobCategory.MONSTER, true, false, true, true, NenType.MANIPULATOR,
+            HunterRank.STAR_2, 50.0, 7.0, 0.3);
+    public static final Supplier<EntityType<WorldNpcEntity>> MERCENARIO_ELITE = register(
+            "mercenario_elite", MobCategory.MONSTER, true, false, false, true, NenType.ENHANCER,
+            HunterRank.STAR_2, 55.0, 11.0, 0.34);
+    public static final Supplier<EntityType<WorldNpcEntity>> GUARDIA_REAL = register(
+            "guardia_real", MobCategory.MONSTER, true, false, false, true, NenType.SPECIALIST,
+            HunterRank.STAR_3, 100.0, 16.0, 0.34);
+
     // Jefe Mafioso (mini-boss)
     public static final Supplier<EntityType<MafiaBossEntity>> JEFE_MAFIOSO = NPCS.register("jefe_mafioso",
             () -> EntityType.Builder.of(MafiaBossEntity::new, MobCategory.MONSTER)
