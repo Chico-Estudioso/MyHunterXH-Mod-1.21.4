@@ -3,6 +3,7 @@ package com.myhunterxh.nen.technique;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.system.NenCombat;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,7 +17,7 @@ public final class KoHandler {
     private KoHandler() {}
 
     public static boolean activate(LivingEntity entity, INenCapability cap) {
-        if (!cap.isNenUnlocked()) return false;
+        if (!SkillTree.KO.isUnlocked(cap)) return false;
         if (NenCombat.isLockedOut(cap)) return false;
         if (cap.getKoCooldownTicks() > 0) return false;
         if (cap.getCurrentAura() <= 0.0F) return false;

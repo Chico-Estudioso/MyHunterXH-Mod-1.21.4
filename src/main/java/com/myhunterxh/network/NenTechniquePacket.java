@@ -95,6 +95,10 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
             case TEN -> SkillTree.TEN;
             case REN -> SkillTree.REN;
             case ZETSU -> SkillTree.ZETSU;
+            case KEN -> SkillTree.KEN;
+            case KO -> SkillTree.KO;
+            case EN -> SkillTree.EN;
+            case GYO -> SkillTree.GYO;
             default -> null;
         };
         if (skill != null && !skill.isUnlocked(cap)) {

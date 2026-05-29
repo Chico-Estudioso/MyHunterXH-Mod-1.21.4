@@ -4,6 +4,7 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.system.NenCombat;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,7 +24,7 @@ public final class KenHandler {
     }
 
     public static boolean activate(LivingEntity entity, INenCapability cap) {
-        if (!cap.isNenUnlocked()) return false;
+        if (!SkillTree.KEN.isUnlocked(cap)) return false;
         if (NenCombat.isLockedOut(cap)) return false;
         if (cap.getCurrentAura() <= 0.0F) return false;
 
