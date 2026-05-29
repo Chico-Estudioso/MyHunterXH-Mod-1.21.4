@@ -6,9 +6,13 @@ import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenCombat;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.nen.system.NenRegeneration;
+import com.myhunterxh.nen.technique.EnHandler;
 import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.nen.technique.KoHandler;
 import com.myhunterxh.nen.technique.RenHandler;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -58,6 +62,17 @@ public final class PlayerNenEvents {
         if (cap.isNenActivated() && cap.getCurrentAura() <= 0.0F) {
             NenCombat.checkCollapse(serverPlayer, cap);
             changed = true;
+        }
+
+        // En: aplica Glowing a entidades cercanas cada segundo para que el jugador las vea
+        // a través de paredes/oscuridad. También visible para otros con Gyo activo.
+        if (serverPlayer.tickCount % 20 == 0 && cap.isEnActive()) {
+            double enRadius = EnHandler.perceptionRadius(cap.getHunterLevel());
+            for (LivingEntity nearby : serverPlayer.serverLevel().getEntitiesOfClass(
+                    LivingEntity.class, serverPlayer.getBoundingBox().inflate(enRadius),
+                    e -> e != serverPlayer)) {
+                nearby.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0, false, false));
+            }
         }
 
         // Sincroniza periodicamente o cuando hay cambios relevantes.

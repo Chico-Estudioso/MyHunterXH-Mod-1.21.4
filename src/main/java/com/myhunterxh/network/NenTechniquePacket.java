@@ -60,7 +60,14 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
                 case TEN -> TenHandler.toggle(player, cap);
                 case REN -> RenHandler.activate(player, cap);
                 case ZETSU -> ZetsuHandler.toggle(player, cap);
-                case KO -> KoHandler.activate(player, cap);
+                case KO -> {
+                    boolean armed = KoHandler.activate(player, cap);
+                    if (armed) {
+                        player.displayClientMessage(Component.literal("§6¡Ko activado! Próximo golpe x" +
+                                (int) KoHandler.damageMultiplier()), true);
+                    }
+                    yield armed;
+                }
                 case KEN -> KenHandler.toggle(player, cap);
                 case EN -> EnHandler.toggle(player, cap);
                 case GYO -> GyoHandler.activate(player, cap);
