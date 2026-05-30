@@ -73,13 +73,13 @@ public class NenCombatGoal extends Goal {
     private void activate(NenType type, int power, int dur, LivingEntity target, ServerLevel level) {
         switch (type) {
             case ENHANCER -> {
-                mob.addEffect(new MobEffectInstance(MobEffects.STRENGTH, dur, 1 + power, false, false));
+                mob.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1 + power, false, false));
                 particles(level, mob, 20, 0.4, ParticleTypes.FLAME);
                 sound(level, "entity.blaze.shoot", 0.5f, 1.4f);
             }
             case TRANSMUTER -> {
-                mob.addEffect(new MobEffectInstance(MobEffects.SPEED,    dur, 1 + power, false, false));
-                mob.addEffect(new MobEffectInstance(MobEffects.STRENGTH, dur, power,     false, false));
+                mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,    dur, 1 + power, false, false));
+                mob.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, power,     false, false));
                 particles(level, mob, 25, 0.4, ParticleTypes.ELECTRIC_SPARK);
                 sound(level, "entity.lightning_bolt.impact", 0.4f, 1.6f);
             }
@@ -106,8 +106,8 @@ public class NenCombatGoal extends Goal {
                 sound(level, "entity.elder_guardian.curse", 0.5f, 1.3f);
             }
             case SPECIALIST -> {
-                mob.addEffect(new MobEffectInstance(MobEffects.STRENGTH, dur, 1 + power, false, false));
-                mob.addEffect(new MobEffectInstance(MobEffects.SPEED,    dur, 1,         false, false));
+                mob.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1 + power, false, false));
+                mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,    dur, 1,         false, false));
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, dur / 2, 1, false, false));
                 particles(level, mob, 30, 0.6, ParticleTypes.DRAGON_BREATH);
                 sound(level, "entity.ender_dragon.growl", 0.4f, 1.8f);
