@@ -1,5 +1,6 @@
 package com.myhunterxh.client.screen;
 
+import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.nen.NenType;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -7,9 +8,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * Pantalla de revelacion del tipo de Nen (Copa con Hoja). Muestra el tipo descubierto,
- * su color y su texto de flavor. La animacion de la copa/hoja se ampliara en una fase
- * posterior; aqui se presenta la informacion del tipo.
+ * Pantalla de revelación del tipo de Nen (Copa con Hoja). Muestra el tipo descubierto
+ * con una animación dramática: oscurecimiento, orbe creciente del color del tipo,
+ * nombre del tipo con glow y texto de flavor.
  */
 public class NenRevealScreen extends Screen {
 
@@ -35,27 +36,66 @@ public class NenRevealScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        // Fondo negro que se desvanece lentamente
+        float progress = Math.min(1f, ticks / 60f); // 0→1 en 3 s
+        int bgAlpha = (int) (200 + 55 * progress);
+        g.fill(0, 0, g.guiWidth(), g.guiHeight(), NenUI.withAlpha(0x000000, bgAlpha));
 
         int cx = this.width / 2;
-        int color = 0xFF000000 | type.getColor();
+        int cy = this.height / 2 - 10;
+        int typeRgb = type.getColor();
+        int typeColor = 0xFF000000 | typeRgb;
+        int[] grad = NenUI.auraGradient(type);
 
-        graphics.drawCenteredString(this.font,
-                Component.literal("Tu tipo de Nen"), cx, 40, 0xFFFFFFFF);
-        graphics.drawCenteredString(this.font,
-                Component.literal(type.getDisplayName().toUpperCase()), cx, 70, color);
+        // Orbe que emerge del centro
+        int maxR = 55;
+        int orbR = (int) (maxR * Math.min(1f, ticks / 40f));
 
-        // "Copa" con el agua del color del tipo (representacion simple).
-        int cupW = 60, cupH = 40;
-        int cupX = cx - cupW / 2;
-        int cupY = 95;
-        int waterLevel = (int) (cupH * Math.min(1.0F, ticks / 40.0F));
-        graphics.fill(cupX, cupY, cupX + cupW, cupY + cupH, 0x33FFFFFF);
-        graphics.fill(cupX, cupY + (cupH - waterLevel), cupX + cupW, cupY + cupH, color);
+        if (orbR > 2) {
+            // Glow exterior pulsante
+            float pulse = 0.5f + 0.5f * (float) Math.sin(ticks * 0.18);
+            NenUI.glow(g, cx, cy, orbR, typeRgb, (int) (30 + 40 * pulse), 5);
+            // Orbe lleno (revelación instantánea)
+            NenUI.orbGauge(g, cx, cy, orbR, 1f, grad, NenUI.withAlpha(0x050508, 0xCC));
+            NenUI.ring(g, cx, cy, orbR + 1, 2, NenUI.withAlpha(NenUI.GOLD & 0xFFFFFF,
+                    (int)(255 * Math.min(1f, ticks / 50f))));
+        }
 
-        graphics.drawCenteredString(this.font,
-                Component.literal(type.getFlavor()), cx, cupY + cupH + 20, 0xFFCCCCCC);
+        // Viñeta de bordes del color del tipo
+        if (progress > 0.2f) {
+            int vAlpha = (int) (0x44 * Math.min(1f, (progress - 0.2f) / 0.4f));
+            NenUI.ring(g, cx, cy, 1, 1, 0); // dummy
+            g.fillGradient(0, 0, g.guiWidth(), 40, NenUI.withAlpha(typeRgb, vAlpha), 0);
+            g.fillGradient(0, g.guiHeight() - 40, g.guiWidth(), g.guiHeight(),
+                    0, NenUI.withAlpha(typeRgb, vAlpha));
+        }
+
+        // Título "Tu tipo de Nen" (se desvanece hacia arriba)
+        int titleA = (int) (255 * Math.min(1f, ticks / 30f));
+        g.drawCenteredString(this.font, Component.literal("Tu tipo de Nen"),
+                cx, cy - orbR - 28, NenUI.withAlpha(0xFFFFFF, titleA));
+
+        // Nombre del tipo con flash de entrada
+        if (ticks > 20) {
+            float nameProgress = Math.min(1f, (ticks - 20) / 25f);
+            int nameA = (int) (255 * nameProgress);
+            String typeName = type.getDisplayName().toUpperCase();
+            // Sombra
+            g.drawCenteredString(this.font, Component.literal(typeName),
+                    cx + 1, cy + orbR + 12 + 1, NenUI.withAlpha(0x000000, nameA / 2));
+            g.drawCenteredString(this.font, Component.literal(typeName),
+                    cx, cy + orbR + 12, NenUI.withAlpha(typeRgb, nameA));
+        }
+
+        // Flavor text
+        if (ticks > 45) {
+            int flavorA = (int) (200 * Math.min(1f, (ticks - 45) / 20f));
+            g.drawCenteredString(this.font, Component.literal(type.getFlavor()),
+                    cx, cy + orbR + 28, NenUI.withAlpha(0xCCCCCC, flavorA));
+        }
+
+        super.render(g, mouseX, mouseY, partial);
     }
 
     @Override
