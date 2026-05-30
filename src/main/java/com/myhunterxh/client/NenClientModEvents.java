@@ -1,6 +1,7 @@
 package com.myhunterxh.client;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.client.hud.NenFeedbackOverlay;
 import com.myhunterxh.client.hud.NenHudRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -19,6 +20,9 @@ public final class NenClientModEvents {
     public static void onRegisterGuiLayers(final RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.FOOD_LEVEL,
                 MyHunterXH.id("nen_hud"), new NenHudRenderer());
+        // El feedback (toasts y destellos) se dibuja por encima del HUD.
+        event.registerAbove(MyHunterXH.id("nen_hud"),
+                MyHunterXH.id("nen_feedback"), new NenFeedbackOverlay());
     }
 
     @SubscribeEvent
