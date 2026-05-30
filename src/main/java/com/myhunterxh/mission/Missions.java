@@ -192,8 +192,11 @@ public final class Missions {
 
         cap.addHunterXP(50 + t * 75);
         cap.addReputationAssociation(10 + t * 5);
+        cap.addJenny(500 + t * 750);
+        cap.addMissionsCompleted(1);
         giveItem(player, new ItemStack(Items.GOLD_INGOT, 3 + t * 2));
         giveItem(player, new ItemStack(t >= 2 ? Items.DIAMOND : Items.IRON_INGOT, 1 + t));
+        giveItem(player, new ItemStack(com.myhunterxh.common.registry.ModItems.JENNY.get(), 5 + t * 5));
 
         if (cap.isMissionGivesFragment()) {
             cap.addStarFragments(1);

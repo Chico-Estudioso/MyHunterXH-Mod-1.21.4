@@ -55,6 +55,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private int missionProgress = 0;
     private boolean missionGivesFragment = false;
     private int starFragments = 0;
+    private int jenny = 0;
+    private int missionsCompleted = 0;
 
     @Override public NenType getNenType() { return nenType; }
     @Override public void setNenType(NenType type) { this.nenType = type == null ? NenType.ENHANCER : type; }
@@ -172,6 +174,14 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public void setStarFragments(int n) { this.starFragments = Math.max(0, n); }
     @Override public void addStarFragments(int delta) { this.starFragments = Math.max(0, starFragments + delta); }
 
+    @Override public int getJenny() { return jenny; }
+    @Override public void setJenny(int amount) { this.jenny = Math.max(0, amount); }
+    @Override public void addJenny(int delta) { this.jenny = Math.max(0, jenny + delta); }
+
+    @Override public int getMissionsCompleted() { return missionsCompleted; }
+    @Override public void setMissionsCompleted(int n) { this.missionsCompleted = Math.max(0, n); }
+    @Override public void addMissionsCompleted(int delta) { this.missionsCompleted = Math.max(0, missionsCompleted + delta); }
+
     @Override
     public float addAura(float amount) {
         setCurrentAura(this.currentAura + amount);
@@ -224,6 +234,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.missionProgress = other.getMissionProgress();
         this.missionGivesFragment = other.isMissionGivesFragment();
         this.starFragments = other.getStarFragments();
+        this.jenny = other.getJenny();
+        this.missionsCompleted = other.getMissionsCompleted();
     }
 
     @Override
@@ -273,6 +285,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putInt("missionProgress", missionProgress);
         tag.putBoolean("missionGivesFragment", missionGivesFragment);
         tag.putInt("starFragments", starFragments);
+        tag.putInt("jenny", jenny);
+        tag.putInt("missionsCompleted", missionsCompleted);
         return tag;
     }
 
@@ -329,5 +343,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         missionProgress = tag.getInt("missionProgress");
         missionGivesFragment = tag.getBoolean("missionGivesFragment");
         starFragments = Math.max(0, tag.getInt("starFragments"));
+        jenny = Math.max(0, tag.getInt("jenny"));
+        missionsCompleted = Math.max(0, tag.getInt("missionsCompleted"));
     }
 }

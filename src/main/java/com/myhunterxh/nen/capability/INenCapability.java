@@ -134,6 +134,16 @@ public interface INenCapability {
     void setStarFragments(int n);
     void addStarFragments(int delta);
 
+    // --- Moneda (Jenny) ---
+    int getJenny();
+    void setJenny(int amount);
+    void addJenny(int delta);
+
+    // --- Estadísticas ---
+    int getMissionsCompleted();
+    void setMissionsCompleted(int n);
+    void addMissionsCompleted(int delta);
+
     // --- Utilidades de aura ---
 
     /** Anade aura saturando entre 0 y maxAura. Devuelve el aura resultante. */
