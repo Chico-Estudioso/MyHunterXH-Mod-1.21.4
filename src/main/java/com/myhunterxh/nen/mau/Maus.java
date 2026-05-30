@@ -83,8 +83,8 @@ public final class Maus {
                 SoundSource.PLAYERS, 1.2F, 0.7F);
         level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 6, 1.5, 0.2, 1.5, 0.0);
         crater(level, p.blockPosition(), 2);
-        for (LivingEntity e : livingAround(p, c, 5.0)) {
-            pushFrom(e, c, 1.4, 0.9);
+        for (LivingEntity e : MauTechnique.livingAround(p, c, 5.0)) {
+            MauTechnique.pushFrom(e, c, 1.4, 0.9);
             e.hurtServer(level, p.damageSources().playerAttack(p), 4.0F);
         }
     }
@@ -139,7 +139,7 @@ public final class Maus {
         for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
             BlockPos col = at.offset(dx, 0, dz);
             BlockPos up = col.above();
-            if (level.getBlockState(col).isSolidRender(level, col) && level.getBlockState(up).isAir()) {
+            if (level.getBlockState(col).isSolidRender() && level.getBlockState(up).isAir()) {
                 level.setBlockAndUpdate(up, Blocks.FIRE.defaultBlockState());
             }
         }
@@ -165,7 +165,7 @@ public final class Maus {
             }
         }
         for (LivingEntity e : near) {
-            pushFrom(e, impact, 1.2, 0.3);
+            MauTechnique.pushFrom(e, impact, 1.2, 0.3);
             e.hurtServer(level, p.damageSources().playerAttack(p), 2.0F);
         }
         level.playSound(null, at, com.myhunterxh.common.registry.ModSounds.vanilla("entity.player.splash"),
@@ -180,7 +180,7 @@ public final class Maus {
             BlockState st = level.getBlockState(pos);
             if (st.getFluidState().is(Fluids.WATER) && st.getFluidState().isSource()) {
                 level.setBlockAndUpdate(pos, Blocks.ICE.defaultBlockState());
-            } else if (st.isSolidRender(level, pos) && level.getBlockState(pos.above()).isAir()) {
+            } else if (st.isSolidRender() && level.getBlockState(pos.above()).isAir()) {
                 level.setBlockAndUpdate(pos.above(), Blocks.SNOW.defaultBlockState());
             }
         }
@@ -230,8 +230,8 @@ public final class Maus {
 
     private static void elementWind(ServerPlayer p, ServerLevel level, Vec3 impact) {
         // Onda de presion: empuja todo y destruye bloques fragiles (plantas, hojas).
-        for (LivingEntity e : livingAround(p, impact, 5.0)) {
-            pushFrom(e, impact, 1.8, 0.6);
+        for (LivingEntity e : MauTechnique.livingAround(p, impact, 5.0)) {
+            MauTechnique.pushFrom(e, impact, 1.8, 0.6);
         }
         BlockPos at = BlockPos.containing(impact);
         for (int dx = -3; dx <= 3; dx++) for (int dy = -2; dy <= 2; dy++) for (int dz = -3; dz <= 3; dz++) {
@@ -255,7 +255,8 @@ public final class Maus {
         cloud.setPotionContents(new net.minecraft.world.item.alchemy.PotionContents(
                 java.util.Optional.empty(), java.util.Optional.empty(),
                 List.of(new MobEffectInstance(MobEffects.POISON, 80, 0),
-                        new MobEffectInstance(MobEffects.WITHER, 40, 0))));
+                        new MobEffectInstance(MobEffects.WITHER, 40, 0)),
+                java.util.Optional.empty()));
         cloud.setOwner(p);
         level.addFreshEntity(cloud);
         level.playSound(null, BlockPos.containing(impact),
@@ -291,7 +292,7 @@ public final class Maus {
                         // Quema bloques inflamables y marca el final.
                         BlockPos endPos = BlockPos.containing(end);
                         if (t % 5 == 0 && level.getBlockState(endPos).isAir()
-                                && level.getBlockState(endPos.below()).isSolidRender(level, endPos.below())) {
+                                && level.getBlockState(endPos.below()).isSolidRender()) {
                             level.setBlockAndUpdate(endPos, Blocks.FIRE.defaultBlockState());
                         }
                         if (t >= dur) {
