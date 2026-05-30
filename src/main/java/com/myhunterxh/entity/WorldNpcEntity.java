@@ -99,7 +99,7 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(getType());
         if ("comerciante_ambulante".equals(key.getPath())
                 && !level().isClientSide()
