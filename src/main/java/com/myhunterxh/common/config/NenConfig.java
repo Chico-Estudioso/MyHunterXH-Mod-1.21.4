@@ -33,6 +33,11 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue koDamageMultiplier;
     public final ModConfigSpec.DoubleValue koAuraCostFraction;
     public final ModConfigSpec.IntValue koCooldownTicks;
+    // Multiplicadores de Ko por tier (dañoKo = 1×mult; el puño supera armas vanilla a tier alto)
+    public final ModConfigSpec.DoubleValue koTierPrincipiante;
+    public final ModConfigSpec.DoubleValue koTierAvanzado;
+    public final ModConfigSpec.DoubleValue koTierExperto;
+    public final ModConfigSpec.DoubleValue koTierElite;
 
     // --- Ken (defensa total) ---
     public final ModConfigSpec.DoubleValue kenDamageReduction;
@@ -52,6 +57,16 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue combatDamageTen;
     public final ModConfigSpec.DoubleValue combatDamageRen;
     public final ModConfigSpec.DoubleValue combatDamageAuraOnly;
+    // Resistencia de TEN por tier (reducción de daño entrante, 0–1)
+    public final ModConfigSpec.DoubleValue tenResistPrincipiante;
+    public final ModConfigSpec.DoubleValue tenResistAvanzado;
+    public final ModConfigSpec.DoubleValue tenResistExperto;
+    public final ModConfigSpec.DoubleValue tenResistElite;
+    // Resistencia de KEN/REN por tier (reducción de daño entrante, 0–1)
+    public final ModConfigSpec.DoubleValue kenResistPrincipiante;
+    public final ModConfigSpec.DoubleValue kenResistAvanzado;
+    public final ModConfigSpec.DoubleValue kenResistExperto;
+    public final ModConfigSpec.DoubleValue kenResistElite;
 
     // --- Colapso de aura ---
     public final ModConfigSpec.IntValue collapseWeaknessDuration;
@@ -62,6 +77,9 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue imbueAuraCost;
     public final ModConfigSpec.IntValue imbueDurationTicks;
     public final ModConfigSpec.IntValue imbuePosthumousMinutes;
+    // Factor de canalización de Ko según lo que llevas en la mano (0–1)
+    public final ModConfigSpec.DoubleValue channelingFactorImbued;  // arma vanilla imbuida
+    public final ModConfigSpec.DoubleValue channelingFactorVanilla; // arma vanilla sin imbue
 
     // --- Presencia abrumadora ---
     public final ModConfigSpec.IntValue presenceRangeBlocks;
@@ -117,6 +135,14 @@ public final class NenConfig {
                 .defineInRange("aura_cost_fraction", 0.4, 0.0, 1.0);
         koCooldownTicks = b.comment("Cooldown del Ko en ticks (20s = 400)")
                 .defineInRange("cooldown_ticks", 400, 0, 72000);
+        koTierPrincipiante = b.comment("Multiplicador Ko tier Principiante (lvl 0-4, ~hierro)")
+                .defineInRange("tier_principiante", 6.0, 1.0, 1000.0);
+        koTierAvanzado = b.comment("Multiplicador Ko tier Avanzado (lvl 5-14, ~netherita)")
+                .defineInRange("tier_avanzado", 12.0, 1.0, 1000.0);
+        koTierExperto = b.comment("Multiplicador Ko tier Experto (lvl 15-29, sobrehumano)")
+                .defineInRange("tier_experto", 20.0, 1.0, 1000.0);
+        koTierElite = b.comment("Multiplicador Ko tier Elite (lvl 30+, nivel Meruem)")
+                .defineInRange("tier_elite", 40.0, 1.0, 1000.0);
         b.pop();
 
         b.push("ken");
@@ -151,6 +177,22 @@ public final class NenConfig {
                 .defineInRange("damage_ren", 1.0, 0.0, 100.0);
         combatDamageAuraOnly = b.comment("Multiplicador de dano a objetivo con aura activa sin tecnica")
                 .defineInRange("damage_aura_only", 1.8, 0.0, 100.0);
+        tenResistPrincipiante = b.comment("Resistencia TEN tier Principiante (0-1)")
+                .defineInRange("ten_resist_principiante", 0.30, 0.0, 1.0);
+        tenResistAvanzado = b.comment("Resistencia TEN tier Avanzado (0-1)")
+                .defineInRange("ten_resist_avanzado", 0.55, 0.0, 1.0);
+        tenResistExperto = b.comment("Resistencia TEN tier Experto (0-1)")
+                .defineInRange("ten_resist_experto", 0.75, 0.0, 1.0);
+        tenResistElite = b.comment("Resistencia TEN tier Elite (0-1)")
+                .defineInRange("ten_resist_elite", 0.90, 0.0, 1.0);
+        kenResistPrincipiante = b.comment("Resistencia KEN/REN tier Principiante (0-1)")
+                .defineInRange("ken_resist_principiante", 0.50, 0.0, 1.0);
+        kenResistAvanzado = b.comment("Resistencia KEN/REN tier Avanzado (0-1)")
+                .defineInRange("ken_resist_avanzado", 0.75, 0.0, 1.0);
+        kenResistExperto = b.comment("Resistencia KEN/REN tier Experto (0-1)")
+                .defineInRange("ken_resist_experto", 0.90, 0.0, 1.0);
+        kenResistElite = b.comment("Resistencia KEN/REN tier Elite (0-1)")
+                .defineInRange("ken_resist_elite", 0.97, 0.0, 1.0);
         b.pop();
 
         b.push("collapse");
@@ -169,6 +211,10 @@ public final class NenConfig {
                 .defineInRange("duration_ticks", 200, 0, 72000);
         imbuePosthumousMinutes = b.comment("Minutos reales que el item mantiene el aura tras la muerte")
                 .defineInRange("posthumous_minutes", 10, 0, 1440);
+        channelingFactorImbued = b.comment("Factor de canalización Ko con arma vanilla imbuida (mano vacía = 1.0)")
+                .defineInRange("channeling_factor_imbued", 0.7, 0.0, 1.0);
+        channelingFactorVanilla = b.comment("Factor de canalización Ko con arma vanilla sin imbue (casi nulo)")
+                .defineInRange("channeling_factor_vanilla", 0.25, 0.0, 1.0);
         b.pop();
 
         b.push("presence");
