@@ -1,6 +1,5 @@
 package com.myhunterxh.client;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.hud.AuraParticleHandler;
 import com.myhunterxh.client.screen.HatsuWheelScreen;
@@ -15,7 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.glfw.GLFW;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -38,9 +36,8 @@ public final class NenClientGameEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
 
-        // Rueda Hatsu: mantener LALT la abre si hay tecnicas aprendidas.
-        if (mc.screen == null
-                && InputConstants.isKeyDown(mc.getWindow().getWindow(), GLFW.GLFW_KEY_LEFT_ALT)) {
+        // Rueda Hatsu: mantener la tecla asignada (por defecto LALT) la abre si hay tecnicas aprendidas.
+        if (mc.screen == null && NenKeyMappings.HATSU_WHEEL.isDown()) {
             INenCapability wheelCap = mc.player.getData(ModCapabilities.NEN);
             if (wheelCap != null && wheelCap.isNenUnlocked() && !wheelCap.getLearnedHatsu().isEmpty()) {
                 mc.setScreen(new HatsuWheelScreen());
