@@ -1,18 +1,15 @@
 package com.myhunterxh.client.screen;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.ActivateHatsuPacket;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,8 +42,8 @@ public class HatsuWheelScreen extends Screen {
 
     @Override
     public void tick() {
-        long window = Minecraft.getInstance().getWindow().getWindow();
-        if (!InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_ALT)) {
+        // Se cierra y activa al soltar la tecla asignada a la rueda (configurable).
+        if (!com.myhunterxh.client.NenKeyMappings.HATSU_WHEEL.isDown()) {
             activateAndClose();
         }
     }

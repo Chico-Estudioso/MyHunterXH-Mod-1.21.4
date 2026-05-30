@@ -35,5 +35,6 @@ public final class NenClientModEvents {
         event.register(NenKeyMappings.KEN);
         event.register(NenKeyMappings.EN);
         event.register(NenKeyMappings.GYO);
+        event.register(NenKeyMappings.HATSU_WHEEL);
     }
 }

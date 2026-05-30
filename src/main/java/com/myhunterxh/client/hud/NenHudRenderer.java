@@ -1,6 +1,7 @@
 package com.myhunterxh.client.hud;
 
 import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.client.NenKeyMappings;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.HunterRank;
@@ -106,29 +107,35 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
     private void drawTechniqueRing(GuiGraphics g, Font font, INenCapability cap,
                                    int cx, int cy, int tick, int typeColor) {
         NenTechnique tech = cap.getActiveTechnique();
-        // 6 chips repartidos: arriba, y en sentido horario.
-        chip(g, font, cx, cy, 0, "T", tech == NenTechnique.TEN, false,
+        // 6 chips repartidos: arriba, y en sentido horario. La etiqueta de cada chip es la
+        // tecla realmente asignada (se actualiza si el jugador la reconfigura en Controles).
+        chip(g, font, cx, cy, 0, keyLabel(NenKeyMappings.TEN), tech == NenTechnique.TEN, false,
                 cap.getActiveTechnique() == NenTechnique.TEN ? 1f : 0f, typeColor, tick);
 
         boolean renActive = cap.getRenActiveTicks() > 0;
         float renCd = cap.getRenCooldownTicks() > 0
                 ? cap.getRenCooldownTicks() / (float) NenConfig.COMMON.renCooldownTicks.get() : 0f;
-        chip(g, font, cx, cy, 1, "R", renActive, renCd > 0, renCd, typeColor, tick);
+        chip(g, font, cx, cy, 1, keyLabel(NenKeyMappings.REN), renActive, renCd > 0, renCd, typeColor, tick);
 
         boolean koArmed = cap.isKoArmed();
         float koCd = cap.getKoCooldownTicks() > 0
                 ? cap.getKoCooldownTicks() / (float) NenConfig.COMMON.koCooldownTicks.get() : 0f;
-        chip(g, font, cx, cy, 2, "★", koArmed, koCd > 0, koCd,
+        chip(g, font, cx, cy, 2, keyLabel(NenKeyMappings.KO), koArmed, koCd > 0, koCd,
                 koArmed ? 0xFFD23C : typeColor, tick);
 
-        chip(g, font, cx, cy, 3, "K", tech == NenTechnique.KEN, false, 0f, 0xFF44AAFF, tick);
+        chip(g, font, cx, cy, 3, keyLabel(NenKeyMappings.KEN), tech == NenTechnique.KEN, false, 0f, 0xFF44AAFF, tick);
 
         boolean gyoActive = cap.getGyoActiveTicks() > 0;
         float gyoCd = cap.getGyoCooldownTicks() > 0
                 ? cap.getGyoCooldownTicks() / (float) NenConfig.COMMON.gyoCooldownTicks.get() : 0f;
-        chip(g, font, cx, cy, 4, "G", gyoActive, gyoCd > 0, gyoCd, typeColor, tick);
+        chip(g, font, cx, cy, 4, keyLabel(NenKeyMappings.GYO), gyoActive, gyoCd > 0, gyoCd, typeColor, tick);
 
-        chip(g, font, cx, cy, 5, "E", cap.isEnActive(), false, 0f, typeColor, tick);
+        chip(g, font, cx, cy, 5, keyLabel(NenKeyMappings.EN), cap.isEnActive(), false, 0f, typeColor, tick);
+    }
+
+    /** Etiqueta corta de la tecla asignada a una técnica (mayúscula, p. ej. "X", "N"). */
+    private static String keyLabel(net.minecraft.client.KeyMapping mapping) {
+        return mapping.getKey().getDisplayName().getString().toUpperCase(java.util.Locale.ROOT);
     }
 
     /**
