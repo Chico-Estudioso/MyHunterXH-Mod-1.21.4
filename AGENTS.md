@@ -4,7 +4,7 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 
 ## Estado del proyecto (traspaso de sesión)
 
-Fases 1–5 **completas y mergeadas a `main`** (CI verde en cada PR). Resumen:
+Fases 1–5 + Fase X partes 1–3 **completas y mergeadas a `main`** (CI verde en cada PR). Resumen:
 - **Fase 1**: núcleo del sistema de Nen (capability, regen, combate, red, HUD, items,
   examen, comandos).
 - **Fase 2**: GeckoLib en NPCs, Examinador→examen, NenBook (GUI propia, Patchouli no
@@ -16,6 +16,14 @@ Fases 1–5 **completas y mergeadas a `main`** (CI verde en cada PR). Resumen:
 - **Fase 5**: NPCs (civiles, mafiosos, cazadores/criminales con Nen, avanzados),
   estructuras (Guarida Mafia, Puesto Cazadores, Campamento Militar), reputación, spawn
   por rango (`NenSpawnGate`) y sistema de misiones (`MissionBoardBlock`/`Missions`).
+- **Fase X – Parte 2** (PR #40): `NenType.UNKNOWN` (blanco, "???") hasta que la Copa
+  con Hoja revela el tipo real; HUD muestra "???" en blanco mientras UNKNOWN.
+- **Fase X – Parte 3** (PR #41): Técnicas **Mau (触)** — instinto innato por tipo,
+  activado con Shift+clic derecho mano vacía; `MauTechnique`, `MauRegistry`, `Maus`,
+  `MauEffects`, `ActivateMauPacket`; `ElementAffinity` para el Transmutador.
+- **Fase X – Parte 1** (PR #42, en curso): `HatsuImpact` — efectos de impacto
+  destructivo y ambiental sobre los Hatsus existentes (cráteres, explosiones, huellas
+  elementales) sin tocar valores de daño.
 
 **Limitaciones del entorno**: no hay runtime/`runClient` ni acceso a Maven; todo se
 verifica solo con CI (compilación). **Pendiente de validar in-game**: worldgen

@@ -39,6 +39,7 @@ public final class PrincipianteHatsu {
                 t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), dmg);
                 pushAway(p, t, 1.2);
                 burst(p, t.position(), 0xFFD700, 30);
+                com.myhunterxh.hatsu.HatsuImpact.crater(p.serverLevel(), t.blockPosition());
                 return true;
             }
         });
@@ -51,6 +52,7 @@ public final class PrincipianteHatsu {
                     any = true;
                 }
                 burst(p, p.position(), 0xFFD700, 60);
+                com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), p.position());
                 return any || true;
             }
         });
