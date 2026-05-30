@@ -30,6 +30,11 @@ public final class NenPacketHandler {
                 OpenExamQuizPacket.CODEC,
                 OpenExamQuizPacket::handleClient);
 
+        registrar.playToClient(
+                OpenNenRevealPacket.TYPE,
+                OpenNenRevealPacket.CODEC,
+                OpenNenRevealPacket::handleClient);
+
         registrar.playToServer(
                 SubmitExamAnswersPacket.TYPE,
                 SubmitExamAnswersPacket.CODEC,

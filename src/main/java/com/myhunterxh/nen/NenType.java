@@ -12,7 +12,14 @@ public enum NenType {
     EMITTER("emitter", 0xFF2020, "Emision", "Proyectiles de aura, Alcance +25%"),
     CONJURER("conjurer", 0x32CD32, "Materializacion", "Crea items/armas de Nen, contratos de Nen"),
     MANIPULATOR("manipulator", 0x9B30FF, "Manipulacion", "Control de entidades, ralentiza enemigos"),
-    SPECIALIST("specialist", 0xFF69B4, "Especializacion", "Habilidades unicas e impredecibles");
+    SPECIALIST("specialist", 0xFF69B4, "Especializacion", "Habilidades unicas e impredecibles"),
+    /**
+     * Estado previo a la revelacion: tras el examen el jugador tiene Nen desbloqueado
+     * pero su tipo aun no se ha desvelado (la Copa con Hoja lo determina). El HUD lo
+     * muestra en blanco con "???". No participa en el hexagono ni en la asignacion
+     * aleatoria.
+     */
+    UNKNOWN("unknown", 0xFFFFFF, "Desconocido", "Tu tipo de Nen aun no se ha revelado. Usa la Copa con Hoja.");
 
     private final String serialName;
     private final int color;

@@ -48,6 +48,7 @@ public final class NenUI {
             case CONJURER    -> new int[]{0xFF1E7A1E, 0xFF7CFF6B};
             case MANIPULATOR -> new int[]{0xFF5B1F9E, 0xFFC97BFF};
             case SPECIALIST  -> new int[]{0xFFB81E74, 0xFFFF9AD5};
+            case UNKNOWN     -> new int[]{0xFF6A6A6A, 0xFFFFFFFF};
         };
     }
 

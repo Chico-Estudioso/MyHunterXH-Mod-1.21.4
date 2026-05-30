@@ -94,6 +94,7 @@ public class NenImbuedItem extends Item {
             case EMITTER    -> 1.30F;
             case CONJURER   -> 1.25F;
             case MANIPULATOR-> 1.20F;
+            case UNKNOWN    -> 1.0F; // tipo aun no revelado: sin bono de afinidad
         };
     }
 

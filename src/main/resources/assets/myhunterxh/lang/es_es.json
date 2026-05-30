@@ -151,6 +151,7 @@
   "nen.myhunterxh.type.conjurer": "Materializacion",
   "nen.myhunterxh.type.manipulator": "Manipulacion",
   "nen.myhunterxh.type.specialist": "Especializacion",
+  "nen.myhunterxh.type.unknown": "Desconocido",
 
   "nen.myhunterxh.rank.none": "Sin rango",
   "nen.myhunterxh.rank.hunter": "Cazador",
