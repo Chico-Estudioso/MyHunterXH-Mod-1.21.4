@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.9.0] — 2026-05-30 — Combate más letal, IA de mentores y UI nítida
+
+### UI nítida (adiós desenfoque)
+
+- **Todas las pantallas del mod dejan de desenfocar el mundo de fondo.** El
+  `Screen.renderBackground` de vanilla aplica un *blur* al mundo que hacía que la UI se
+  viera borrosa. Ahora `HunterCardScreen`, `MissionBoardScreen`, `ExamQuizScreen`,
+  `NenGuideScreen` y `ShopScreen` usan `NenUI.screenBackdrop` (degradado oscuro plano,
+  sin blur) → texto y paneles totalmente crujientes.
+
 ## [0.8.2] — 2026-05-30 — Assets reales, huevos de spawn coloreados y nombres de tipo corregidos
 
 ### Texturas (assets del usuario)

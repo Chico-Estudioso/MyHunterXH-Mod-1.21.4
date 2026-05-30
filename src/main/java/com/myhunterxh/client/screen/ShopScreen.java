@@ -67,7 +67,7 @@ public class ShopScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        renderBackground(g, mouseX, mouseY, partial);
+        NenUI.screenBackdrop(g, this.width, this.height);
 
         int cx     = width / 2;
         int left   = cx - PANEL_W / 2;

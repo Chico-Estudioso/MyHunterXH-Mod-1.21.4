@@ -164,4 +164,13 @@ public final class NenUI {
         g.fill(x, y + h - 1, x + w, y + h, GOLD);          // subrayado dorado
         g.fill(x, y, x + w, y + 1, withAlpha(GOLD, 90));   // brillo superior
     }
+
+    /**
+     * Fondo de pantalla NÍTIDO: degradado oscuro plano que sustituye al
+     * {@code renderBackground} de vanilla (que desenfoca el mundo y hace que la UI
+     * parezca borrosa). Las pantallas del mod lo usan para verse limpias y crujientes.
+     */
+    public static void screenBackdrop(GuiGraphics g, int width, int height) {
+        g.fillGradient(0, 0, width, height, 0xD8070709, 0xEC050507);
+    }
 }
