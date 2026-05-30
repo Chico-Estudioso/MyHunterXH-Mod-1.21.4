@@ -1,5 +1,6 @@
 package com.myhunterxh.client.screen;
 
+import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.exam.QuestionBank;
 import com.myhunterxh.network.SubmitExamAnswersPacket;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,9 +15,12 @@ import java.util.List;
 /**
  * Pantalla del test de conocimiento (Fase 1). Presenta las preguntas con opciones
  * A/B/C/D y un temporizador por pregunta. Recoge las respuestas y, al terminar, las
- * envia al servidor; la validacion (aprobado/suspenso) es siempre del servidor.
+ * envía al servidor; la validación (aprobado/suspenso) es siempre del servidor.
  */
 public class ExamQuizScreen extends Screen {
+
+    private static final int PANEL_W = 320;
+    private static final int PANEL_H = 200;
 
     private final List<Integer> questionIds;
     private final List<QuestionBank.Question> questions;
@@ -46,7 +50,8 @@ public class ExamQuizScreen extends Screen {
         QuestionBank.Question q = questions.get(current);
         int bw = 220;
         int bx = this.width / 2 - bw / 2;
-        int by = this.height / 2 - 10;
+        int panelTop = this.height / 2 - PANEL_H / 2;
+        int by = panelTop + 80;
         for (int i = 0; i < 4; i++) {
             final int choice = i;
             String prefix = switch (i) { case 0 -> "A) "; case 1 -> "B) "; case 2 -> "C) "; default -> "D) "; };
@@ -57,9 +62,7 @@ public class ExamQuizScreen extends Screen {
     }
 
     private void answer(int choice) {
-        if (current < answers.length) {
-            answers[current] = choice;
-        }
+        if (current < answers.length) answers[current] = choice;
         current++;
         secondsLeft = 60;
         if (current >= questions.size()) {
@@ -84,30 +87,56 @@ public class ExamQuizScreen extends Screen {
         if (++tickAccumulator >= 20) {
             tickAccumulator = 0;
             if (--secondsLeft <= 0) {
-                answer(-1); // sin respuesta: cuenta como incorrecta
+                answer(-1);
             }
         }
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        renderBackground(g, mouseX, mouseY, partialTick);
         if (current >= questions.size()) return;
 
         int cx = this.width / 2;
+        int cy = this.height / 2;
+        int panelLeft = cx - PANEL_W / 2;
+        int panelTop  = cy - PANEL_H / 2;
+
+        // Panel con cabecera dorada
+        NenUI.panel(g, panelLeft, panelTop, PANEL_W, PANEL_H, NenUI.PANEL_BG, NenUI.GOLD_DARK);
+        NenUI.headerBanner(g, panelLeft + 1, panelTop + 1, PANEL_W - 2, 18);
+
+        // Progreso de preguntas
+        g.drawCenteredString(this.font,
+                Component.literal("✦ Examen de Cazador — Pregunta " + (current + 1) + " / " + questions.size()),
+                cx, panelTop + 6, NenUI.GOLD);
+
+        // Separador bajo cabecera
+        g.fill(panelLeft + 4, panelTop + 20, panelLeft + PANEL_W - 4, panelTop + 21, NenUI.GOLD_DARK);
+
+        // Temporizador con barra visual
+        float timeFrac = secondsLeft / 60f;
+        int timerColor = secondsLeft <= 10 ? 0xFFFF4040 : (secondsLeft <= 20 ? 0xFFFFAA00 : 0xFF44DDAA);
+        int timerW = PANEL_W - 20;
+        g.fill(panelLeft + 10, panelTop + 24, panelLeft + 10 + timerW, panelTop + 28, 0xFF1A1A1A);
+        g.fill(panelLeft + 10, panelTop + 24, panelLeft + 10 + (int)(timerW * timeFrac), panelTop + 28, timerColor);
+        g.drawString(this.font, secondsLeft + "s", panelLeft + PANEL_W - 28, panelTop + 24, timerColor, true);
+
+        // Pregunta
         QuestionBank.Question q = questions.get(current);
-        graphics.drawCenteredString(this.font,
-                Component.literal("Pregunta " + (current + 1) + " / " + questions.size()), cx, 30, 0xFFFFFFFF);
-        graphics.drawCenteredString(this.font,
-                Component.literal(q.prompt()), cx, 55, 0xFFFFD700);
-        graphics.drawCenteredString(this.font,
-                Component.literal("Tiempo: " + secondsLeft + "s"), cx, this.height / 2 - 30,
-                secondsLeft <= 10 ? 0xFFFF4040 : 0xFFAAAAAA);
+        // Dividir texto largo en líneas
+        int textW = PANEL_W - 20;
+        int qy = panelTop + 36;
+        for (net.minecraft.util.FormattedCharSequence line : font.split(Component.literal(q.prompt()), textW)) {
+            g.drawCenteredString(this.font, line, cx, qy, NenUI.GOLD);
+            qy += font.lineHeight + 1;
+        }
+
+        super.render(g, mouseX, mouseY, partialTick);
     }
 
     @Override
     public void onClose() {
-        // Si se cierra a la fuerza sin terminar, envia lo que haya (faltantes = -1).
         if (!submitted && !questions.isEmpty()) {
             finish();
             return;
@@ -116,7 +145,5 @@ public class ExamQuizScreen extends Screen {
     }
 
     @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+    public boolean isPauseScreen() { return false; }
 }

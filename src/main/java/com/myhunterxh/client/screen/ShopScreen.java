@@ -1,6 +1,7 @@
 package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.BuyItemPacket;
 import com.myhunterxh.shop.ShopCatalog;
@@ -42,7 +43,6 @@ public class ShopScreen extends Screen {
         for (int i = 0; i < catalog.size(); i++) {
             ShopEntry entry = catalog.get(i);
             int rowY = top + 34 + i * ROW_H;
-
             boolean unlocked  = cap == null || entry.isUnlocked(cap.getReputationAssociation());
             int price         = cap == null ? entry.basePriceJenny() : entry.finalPrice(cap.getReputationAssociation());
             boolean canAfford = cap != null && cap.getJenny() >= price;
@@ -73,51 +73,53 @@ public class ShopScreen extends Screen {
         int left   = cx - PANEL_W / 2;
         int top    = height / 2 - PANEL_H / 2;
         int right  = left + PANEL_W;
-        int bottom = top + PANEL_H;
 
-        // Panel fondo
-        g.fill(left, top, right, bottom, 0xDD1A2E1A);
-        g.fill(left, top,     right, top + 2,    0xFFFFD700);
-        g.fill(left, bottom - 2, right, bottom,  0xFFFFD700);
-        g.fill(left, top,     left + 2, bottom,  0xFFFFD700);
-        g.fill(right - 2, top, right, bottom,    0xFFFFD700);
-
-        g.drawCenteredString(font, "§6Mercado Ambulante", cx, top + 8, 0xFFFFFFFF);
+        // Panel + cabecera
+        NenUI.panel(g, left, top, PANEL_W, PANEL_H, NenUI.PANEL_BG, NenUI.GOLD_DARK);
+        NenUI.headerBanner(g, left + 1, top + 1, PANEL_W - 2, 20);
+        g.drawCenteredString(font, "✦ Mercado Ambulante ✦", cx, top + 7, NenUI.GOLD);
 
         INenCapability cap   = ClientNenData.localPlayer();
-        int jenny    = cap != null ? cap.getJenny()                  : 0;
-        int repAssoc = cap != null ? cap.getReputationAssociation()  : 0;
+        int jenny    = cap != null ? cap.getJenny()                 : 0;
+        int repAssoc = cap != null ? cap.getReputationAssociation() : 0;
 
-        g.drawString(font, "§eJenny: " + jenny + "  §7Rep. Asoc.: " + repAssoc,
-                left + 8, top + 20, 0xFFFFFFFF);
+        g.drawString(font, "Jenny: §e" + jenny + "  §7Rep: " + repAssoc,
+                left + 8, top + 23, 0xFFCCCCCC);
 
-        // Separador
-        g.fill(left + 4, top + 30, right - 4, top + 32, 0xFFFFD700);
+        // Separador dorado bajo la cabecera de stats
+        g.fill(left + 4, top + 33, right - 4, top + 34, NenUI.GOLD_DARK);
 
         List<ShopEntry> catalog = ShopCatalog.forVendor(vendorId);
         for (int i = 0; i < catalog.size(); i++) {
             ShopEntry entry = catalog.get(i);
             int rowY = top + 34 + i * ROW_H;
-
             boolean unlocked  = entry.isUnlocked(repAssoc);
             int price         = entry.finalPrice(repAssoc);
             boolean canAfford = jenny >= price;
             boolean discounted = price < entry.basePriceJenny();
 
-            if (i % 2 == 0) g.fill(left + 4, rowY, right - 74, rowY + ROW_H, 0x22FFFFFF);
+            // Fila alternada con acento de color del tipo
+            if (i % 2 == 0) g.fill(left + 4, rowY, right - 70, rowY + ROW_H, NenUI.withAlpha(0xFFFFFF, 0x0A));
+
+            // Acento lateral en la fila hovered
+            boolean hovered = mouseX >= left + 4 && mouseX < right - 70
+                    && mouseY >= rowY && mouseY < rowY + ROW_H;
+            if (hovered && unlocked) {
+                g.fill(left + 4, rowY, left + 5, rowY + ROW_H, NenUI.GOLD);
+            }
 
             int textColor;
             String label;
             if (!unlocked) {
-                label     = "§7[Rep. " + entry.minRepAssoc() + " necesaria] "
+                label     = "§7[Rep. " + entry.minRepAssoc() + "] "
                             + entry.stack().getHoverName().getString() + " x" + entry.stack().getCount();
-                textColor = 0xFF666666;
+                textColor = 0xFF555566;
             } else {
                 label     = entry.stack().getHoverName().getString() + " x" + entry.stack().getCount()
                             + (discounted ? " §a(-" + (entry.basePriceJenny() - price) + "J)" : "");
-                textColor = canAfford ? 0xFFFFFFFF : 0xFFAA4444;
+                textColor = canAfford ? 0xFFEEEEEE : 0xFFAA4444;
             }
-            g.drawString(font, label, left + 8, rowY + 7, textColor);
+            g.drawString(font, label, left + 10, rowY + 7, textColor);
         }
 
         super.render(g, mouseX, mouseY, partial);

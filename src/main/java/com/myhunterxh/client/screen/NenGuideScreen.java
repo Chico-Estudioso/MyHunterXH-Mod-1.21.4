@@ -1,5 +1,6 @@
 package com.myhunterxh.client.screen;
 
+import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
@@ -17,21 +18,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Libro guia del Nen: GUI propia y sencilla (alternativa a Patchouli, que no tiene
- * release para 1.21.4). Muestra paginas paginadas con el contenido de la guia y una
- * primera pagina personalizada segun el tipo de Nen del jugador.
+ * Libro guía del Nen con estética HxH: portada personalizada por tipo de Nen,
+ * páginas con panel + cabecera dorada, mini-orbe del tipo en la esquina.
  */
 public class NenGuideScreen extends Screen {
 
     private record Page(Component title, List<Component> paragraphs) {}
 
-    private static final int TEXT_WIDTH = 240;
-    private static final int TITLE_COLOR = 0xFFFFD700;
-    private static final int BODY_COLOR = 0xFFE0E0E0;
+    private static final int PAGE_W = 280;
+    private static final int PAGE_H = 230;
+    private static final int TEXT_WIDTH = PAGE_W - 24;
 
     private final NenType type;
     private final List<Page> pages = new ArrayList<>();
     private int index;
+    private int ticks;
 
     private Button prev;
     private Button next;
@@ -43,7 +44,7 @@ public class NenGuideScreen extends Screen {
     }
 
     private void buildPages() {
-        pages.add(new Page(Component.literal("Guía del Nen"), List.of(
+        pages.add(new Page(Component.literal("Guía del Nen — " + type.getDisplayName()), List.of(
                 Component.literal("Bienvenido, aspirante a Cazador. Esta guía recoge lo esencial sobre el Nen."),
                 Component.literal("Tu afinidad: " + type.getDisplayName().toUpperCase()),
                 Component.literal(type.getFlavor()))));
@@ -99,14 +100,21 @@ public class NenGuideScreen extends Screen {
     }
 
     @Override
+    public void tick() { ticks++; }
+
+    @Override
     protected void init() {
-        int y = this.height - 36;
-        this.prev = addRenderableWidget(Button.builder(Component.literal("< Anterior"), b -> turn(-1))
-                .bounds(this.width / 2 - 130, y, 80, 20).build());
-        this.next = addRenderableWidget(Button.builder(Component.literal("Siguiente >"), b -> turn(1))
-                .bounds(this.width / 2 + 50, y, 80, 20).build());
+        int cy = this.height / 2;
+        int top = cy - PAGE_H / 2;
+        int bottom = top + PAGE_H;
+        int cx = this.width / 2;
+
+        this.prev = addRenderableWidget(Button.builder(Component.literal("◀"), b -> turn(-1))
+                .bounds(cx - PAGE_W / 2 - 26, bottom - 22, 22, 18).build());
+        this.next = addRenderableWidget(Button.builder(Component.literal("▶"), b -> turn(1))
+                .bounds(cx + PAGE_W / 2 + 4, bottom - 22, 22, 18).build());
         addRenderableWidget(Button.builder(Component.literal("Cerrar"), b -> onClose())
-                .bounds(this.width / 2 - 40, y, 80, 20).build());
+                .bounds(cx - 30, bottom + 4, 60, 16).build());
         updateButtons();
     }
 
@@ -121,30 +129,54 @@ public class NenGuideScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        renderBackground(g, mouseX, mouseY, partialTick);
+
+        int cx = this.width / 2;
+        int cy = this.height / 2;
+        int left = cx - PAGE_W / 2;
+        int top  = cy - PAGE_H / 2;
+        int right = left + PAGE_W;
+
+        // Panel
+        NenUI.panel(g, left, top, PAGE_W, PAGE_H, NenUI.PANEL_BG, NenUI.GOLD_DARK);
+
+        // Cabecera con gradiente
+        NenUI.headerBanner(g, left + 1, top + 1, PAGE_W - 2, 20);
+
+        // Mini-orbe del tipo pulsante en la cabecera
+        float pulse = 0.5f + 0.5f * (float) Math.sin(ticks * 0.15);
+        int orbColor = 0xFF000000 | type.getColor();
+        NenUI.disc(g, right - 14, top + 10, 7, NenUI.withAlpha(type.getColor(), (int)(0x88 + 0x44 * pulse)));
+        NenUI.ring(g, right - 14, top + 10, 8, 1, NenUI.GOLD_DARK);
 
         Page page = pages.get(index);
-        int cx = this.width / 2;
+        g.drawCenteredString(this.font, page.title(), cx - 8, top + 7, NenUI.GOLD);
 
-        graphics.drawCenteredString(this.font, page.title(), cx, 30, TITLE_COLOR);
-
-        int x = cx - TEXT_WIDTH / 2;
-        int y = 56;
+        // Cuerpo de texto
+        int x = left + 12;
+        int y = top + 28;
         for (Component paragraph : page.paragraphs()) {
             for (FormattedCharSequence line : this.font.split(paragraph, TEXT_WIDTH)) {
-                graphics.drawString(this.font, line, x, y, BODY_COLOR);
+                g.drawString(this.font, line, x, y, 0xFFDDDDEE);
                 y += this.font.lineHeight + 2;
             }
             y += 6;
         }
 
-        graphics.drawCenteredString(this.font,
-                Component.literal((index + 1) + " / " + pages.size()), cx, this.height - 52, 0xFFAAAAAA);
+        // Número de página + barra de progreso de lectura
+        String pageNum = (index + 1) + " / " + pages.size();
+        g.drawCenteredString(this.font, Component.literal(pageNum),
+                cx, top + PAGE_H - 14, 0xFF666688);
+        int barW = PAGE_W - 40;
+        float progress = pages.size() > 1 ? (float) index / (pages.size() - 1) : 1f;
+        g.fill(left + 20, top + PAGE_H - 6, right - 20, top + PAGE_H - 4, 0xFF1A1A2E);
+        g.fill(left + 20, top + PAGE_H - 6, left + 20 + (int)(barW * progress), top + PAGE_H - 4,
+                NenUI.withAlpha(NenUI.GOLD_DARK & 0xFFFFFF, 0xAA));
+
+        super.render(g, mouseX, mouseY, partialTick);
     }
 
     @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+    public boolean isPauseScreen() { return false; }
 }
