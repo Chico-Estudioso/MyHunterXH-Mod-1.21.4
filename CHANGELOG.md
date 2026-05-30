@@ -21,11 +21,14 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 ### Huevos de spawn coloreados
 
-- Los huevos de spawn del mod pasan de `SpawnEggItem` sin color a
-  **`DeferredSpawnEggItem`** (NeoForge) con **dos tonos**: color base temático del personaje
+- Los 27 huevos de spawn reciben **dos tonos** mediante definiciones de modelo de ítem
+  (`assets/myhunterxh/items/<huevo>.json`, base `minecraft:item/template_spawn_egg` con
+  `tints` `minecraft:constant`) — la forma nativa de 1.21.4 (los colores ya no van en el
+  constructor Java, por eso `SpawnEggItem` se mantiene). Color base temático del personaje
   + moteado con el **color de su tipo de Nen** (Potenciador dorado, Transmutador azul,
-  Emisor rojo, Conjurador verde, Manipulador morado, Especialista rosa). Asociación de
-  Cazadores en dorado y mafia en rojo oscuro. Coherente con el HUD.
+  Emisor rojo, Conjurador verde, Manipulador morado, Especialista rosa); Asociación de
+  Cazadores en dorado y mafia en rojo oscuro. Coherente con el HUD. Estas definiciones
+  además dan a los huevos un modelo de ítem propio (antes no tenían).
 
 ### Nombres de los tipos de Nen (es_es)
 

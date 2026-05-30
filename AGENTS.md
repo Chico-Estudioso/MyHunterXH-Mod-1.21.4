@@ -34,8 +34,9 @@ Fases 1–5 + Fase X partes 1–3 **completas y mergeadas a `main`** (CI verde e
   Altura `H` 290→304 para que en Transmutadores el contenido no pise el botón "Cerrar".
 - **Assets + huevos + nombres** (PR actual): 32 skins de NPC y 3 texturas de ítem
   (hunter_card/nen_book/silver_cup_leaf) reemplazadas con arte real; icono del tab creativo
-  = Tarjeta de Cazador. Huevos de spawn migrados a `DeferredSpawnEggItem` con dos tonos
-  (base del personaje + color del tipo de Nen). Nombres es_es de tipos corregidos
+  = Tarjeta de Cazador. Huevos de spawn coloreados vía tints en `assets/myhunterxh/items/`
+  (template_spawn_egg + minecraft:constant; en 1.21.4 el color no va en el constructor):
+  base del personaje + color del tipo de Nen. Nombres es_es de tipos corregidos
   (Transmutador/Emisor/Conjurador/Manipulador/Especialista; Potenciador ya estaba).
 
 **Limitaciones del entorno**: no hay runtime/`runClient` ni acceso a Maven; todo se
