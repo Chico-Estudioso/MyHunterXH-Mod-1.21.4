@@ -3,6 +3,38 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.8.2] — 2026-05-30 — Assets reales, huevos de spawn coloreados y nombres de tipo corregidos
+
+### Texturas (assets del usuario)
+
+- **32 skins de NPC** reemplazadas con el arte definitivo (formato player 64×64, compatible
+  con el modelo GeckoLib `nen_npc`): mentores (Gon, Killua, Leorio, Kurapika, Illumi, Pairo,
+  Biscuit, Hisoka, Razor, Shizuku, Kortopi, Pouf, Uvogin, Meruem, Neferpitou, Morel, Ging),
+  examen (Examinador, Netero) y NPCs del mundo (cazadores novel/experimentado/élite/renegado,
+  delincuente, asesino a sueldo, mercenario de élite, soldado peligroso, guardia real,
+  guardia mafia, matón callejero, mafioso armado, aldeano cazador).
+- **Ítems**: `hunter_card`, `nen_book` y `silver_cup_leaf` con sus texturas reales,
+  normalizadas a 128×128 cuadradas (la Copa con Hoja, con transparencia, se encaja con
+  relleno transparente sin distorsión; el libro se recorta centrado).
+- **Icono del tab creativo** = Tarjeta de Cazador: el grupo `nen_tab` ahora usa
+  `HUNTER_CARD` como icono (antes la Copa con Hoja), tal y como se pidió.
+
+### Huevos de spawn coloreados
+
+- Los huevos de spawn del mod pasan de `SpawnEggItem` sin color a
+  **`DeferredSpawnEggItem`** (NeoForge) con **dos tonos**: color base temático del personaje
+  + moteado con el **color de su tipo de Nen** (Potenciador dorado, Transmutador azul,
+  Emisor rojo, Conjurador verde, Manipulador morado, Especialista rosa). Asociación de
+  Cazadores en dorado y mafia en rojo oscuro. Coherente con el HUD.
+
+### Nombres de los tipos de Nen (es_es)
+
+- Corregidas erratas: `transmuter` "Transformacion"→**"Transmutador"**, `emitter`
+  "Emision"→**"Emisor"**, `conjurer` "Materializacion"→**"Conjurador"**, `manipulator`
+  "Manipulacion"→**"Manipulador"**, `specialist` "Especializacion"→**"Especialista"**
+  (`enhancer` ya era "Potenciador"). Mismos nombres en el fallback de `NenType`. El inglés
+  se mantiene (Enhancer/Transmuter/Emitter/Conjurer/Manipulator/Specialist).
+
 ## [0.8.1] — 2026-05-30 — Fix: Tarjeta de Cazador ya no se ve borrosa
 
 ### Correcciones

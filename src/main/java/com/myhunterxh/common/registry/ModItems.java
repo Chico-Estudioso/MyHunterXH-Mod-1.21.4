@@ -14,6 +14,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -58,84 +59,96 @@ public final class ModItems {
     public static final DeferredHolder<Item, JennyItem> JENNY =
             ITEMS.registerItem("jenny", JennyItem::new, new Item.Properties().stacksTo(64));
 
+    // ── Colores recurrentes de los huevos (tono base · tono de moteado) ──────────
+    // El moteado de cada usuario de Nen reutiliza el color de su tipo (coherencia con
+    // el HUD); la asociacion de cazadores usa su dorado y la mafia su rojo oscuro.
+    private static final int HUNTER_GOLD = 0xE8C24A;
+    private static final int ENH  = 0xFFD700; // Potenciador
+    private static final int TRA  = 0x1E90FF; // Transmutador
+    private static final int EMI  = 0xFF2020; // Emisor
+    private static final int CON  = 0x32CD32; // Conjurador
+    private static final int MAN  = 0x9B30FF; // Manipulador
+    private static final int SPE  = 0xFF69B4; // Especialista
+
+    // ── Huevos de entidades del examen ───────────────────────────────────────────
     public static final DeferredItem<SpawnEggItem> EXAMINER_SPAWN_EGG =
             ITEMS.registerItem("examiner_spawn_egg",
-                    props -> new SpawnEggItem(ModEntities.EXAMINER.get(), props));
+                    props -> new DeferredSpawnEggItem(ModEntities.EXAMINER, 0x2B2B33, HUNTER_GOLD, props));
 
     public static final DeferredItem<SpawnEggItem> CANDIDATE_SPAWN_EGG =
             ITEMS.registerItem("candidate_spawn_egg",
-                    props -> new SpawnEggItem(ModEntities.CANDIDATE.get(), props));
+                    props -> new DeferredSpawnEggItem(ModEntities.CANDIDATE, 0x9AA0A6, 0xCFD6DC, props));
 
     public static final DeferredItem<SpawnEggItem> NETERO_SPAWN_EGG =
             ITEMS.registerItem("netero_spawn_egg",
-                    props -> new SpawnEggItem(ModEntities.NETERO.get(), props));
+                    props -> new DeferredSpawnEggItem(ModEntities.NETERO, 0x7A1F1F, HUNTER_GOLD, props));
 
     // Huevos de mentores PRINCIPIANTE (fase 4.2)
     public static final DeferredItem<SpawnEggItem> GON_SPAWN_EGG =
-            ITEMS.registerItem("gon_spawn_egg", props -> new SpawnEggItem(ModEntities.GON.get(), props));
+            ITEMS.registerItem("gon_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.GON, 0x2F7A2F, ENH, props));
     public static final DeferredItem<SpawnEggItem> KILLUA_SPAWN_EGG =
-            ITEMS.registerItem("killua_spawn_egg", props -> new SpawnEggItem(ModEntities.KILLUA.get(), props));
+            ITEMS.registerItem("killua_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.KILLUA, 0x5B7FA6, TRA, props));
     public static final DeferredItem<SpawnEggItem> LEORIO_SPAWN_EGG =
-            ITEMS.registerItem("leorio_spawn_egg", props -> new SpawnEggItem(ModEntities.LEORIO.get(), props));
+            ITEMS.registerItem("leorio_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.LEORIO, 0x8A6E4B, EMI, props));
     public static final DeferredItem<SpawnEggItem> KURAPIKA_SPAWN_EGG =
-            ITEMS.registerItem("kurapika_spawn_egg", props -> new SpawnEggItem(ModEntities.KURAPIKA.get(), props));
+            ITEMS.registerItem("kurapika_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.KURAPIKA, 0xCBA135, CON, props));
     public static final DeferredItem<SpawnEggItem> ILLUMI_SPAWN_EGG =
-            ITEMS.registerItem("illumi_spawn_egg", props -> new SpawnEggItem(ModEntities.ILLUMI.get(), props));
+            ITEMS.registerItem("illumi_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.ILLUMI, 0x1A1A1F, MAN, props));
     public static final DeferredItem<SpawnEggItem> PAIRO_SPAWN_EGG =
-            ITEMS.registerItem("pairo_spawn_egg", props -> new SpawnEggItem(ModEntities.PAIRO.get(), props));
+            ITEMS.registerItem("pairo_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.PAIRO, 0x6B4A2F, SPE, props));
 
     // Huevos de mentores AVANZADO (fase 4.3)
     public static final DeferredItem<SpawnEggItem> BISCUIT_SPAWN_EGG =
-            ITEMS.registerItem("biscuit_spawn_egg", props -> new SpawnEggItem(ModEntities.BISCUIT.get(), props));
+            ITEMS.registerItem("biscuit_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.BISCUIT, 0xE89AB0, ENH, props));
     public static final DeferredItem<SpawnEggItem> HISOKA_SPAWN_EGG =
-            ITEMS.registerItem("hisoka_spawn_egg", props -> new SpawnEggItem(ModEntities.HISOKA.get(), props));
+            ITEMS.registerItem("hisoka_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.HISOKA, 0xB02A5A, TRA, props));
     public static final DeferredItem<SpawnEggItem> RAZOR_SPAWN_EGG =
-            ITEMS.registerItem("razor_spawn_egg", props -> new SpawnEggItem(ModEntities.RAZOR.get(), props));
+            ITEMS.registerItem("razor_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.RAZOR, 0x356E8F, EMI, props));
     public static final DeferredItem<SpawnEggItem> SHIZUKU_SPAWN_EGG =
-            ITEMS.registerItem("shizuku_spawn_egg", props -> new SpawnEggItem(ModEntities.SHIZUKU.get(), props));
+            ITEMS.registerItem("shizuku_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.SHIZUKU, 0x2B2B33, CON, props));
     public static final DeferredItem<SpawnEggItem> KORTOPI_SPAWN_EGG =
-            ITEMS.registerItem("kortopi_spawn_egg", props -> new SpawnEggItem(ModEntities.KORTOPI.get(), props));
+            ITEMS.registerItem("kortopi_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.KORTOPI, 0x4A3A2A, CON, props));
     public static final DeferredItem<SpawnEggItem> POUF_SPAWN_EGG =
-            ITEMS.registerItem("pouf_spawn_egg", props -> new SpawnEggItem(ModEntities.POUF.get(), props));
+            ITEMS.registerItem("pouf_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.POUF, 0x2A2D6E, MAN, props));
 
     // Huevos de mentores MAESTRO (fase 4.4)
     public static final DeferredItem<SpawnEggItem> UVOGIN_SPAWN_EGG =
-            ITEMS.registerItem("uvogin_spawn_egg", props -> new SpawnEggItem(ModEntities.UVOGIN.get(), props));
+            ITEMS.registerItem("uvogin_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.UVOGIN, 0x6B4A2F, ENH, props));
     public static final DeferredItem<SpawnEggItem> SILVA_SPAWN_EGG =
-            ITEMS.registerItem("silva_spawn_egg", props -> new SpawnEggItem(ModEntities.SILVA.get(), props));
+            ITEMS.registerItem("silva_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.SILVA, 0xCFCFD6, TRA, props));
     public static final DeferredItem<SpawnEggItem> MERUEM_SPAWN_EGG =
-            ITEMS.registerItem("meruem_spawn_egg", props -> new SpawnEggItem(ModEntities.MERUEM.get(), props));
+            ITEMS.registerItem("meruem_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.MERUEM, 0x4B6B4B, EMI, props));
     public static final DeferredItem<SpawnEggItem> NEFERPITOU_SPAWN_EGG =
-            ITEMS.registerItem("neferpitou_spawn_egg", props -> new SpawnEggItem(ModEntities.NEFERPITOU.get(), props));
+            ITEMS.registerItem("neferpitou_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.NEFERPITOU, 0xE6E6E6, CON, props));
     public static final DeferredItem<SpawnEggItem> MOREL_SPAWN_EGG =
-            ITEMS.registerItem("morel_spawn_egg", props -> new SpawnEggItem(ModEntities.MOREL.get(), props));
+            ITEMS.registerItem("morel_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.MOREL, 0x2A2A2A, MAN, props));
     public static final DeferredItem<SpawnEggItem> GING_SPAWN_EGG =
-            ITEMS.registerItem("ging_spawn_egg", props -> new SpawnEggItem(ModEntities.GING.get(), props));
+            ITEMS.registerItem("ging_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.GING, 0x4A6B2F, SPE, props));
 
     // Spawn eggs de NPCs del mundo (para testing y modo creativo)
     public static final DeferredItem<SpawnEggItem> CAZADOR_NOVEL_EGG =
             ITEMS.registerItem("cazador_novel_spawn_egg",
-                    props -> new SpawnEggItem(ModWorldNpcs.CAZADOR_NOVEL.get(), props));
+                    props -> new DeferredSpawnEggItem(ModWorldNpcs.CAZADOR_NOVEL, 0x4B6B2F, HUNTER_GOLD, props));
     public static final DeferredItem<SpawnEggItem> CAZADOR_EXPERIMENTADO_EGG =
             ITEMS.registerItem("cazador_experimentado_spawn_egg",
-                    props -> new SpawnEggItem(ModWorldNpcs.CAZADOR_EXPERIMENTADO.get(), props));
+                    props -> new DeferredSpawnEggItem(ModWorldNpcs.CAZADOR_EXPERIMENTADO, 0x2F5F4F, HUNTER_GOLD, props));
     public static final DeferredItem<SpawnEggItem> CAZADOR_ELITE_EGG =
             ITEMS.registerItem("cazador_elite_spawn_egg",
-                    props -> new SpawnEggItem(ModWorldNpcs.CAZADOR_ELITE.get(), props));
+                    props -> new DeferredSpawnEggItem(ModWorldNpcs.CAZADOR_ELITE, 0x1E3A6E, ENH, props));
     public static final DeferredItem<SpawnEggItem> MAFIA_GUARD_EGG =
             ITEMS.registerItem("mafia_guard_spawn_egg",
-                    props -> new SpawnEggItem(ModWorldNpcs.MAFIA_GUARD.get(), props));
+                    props -> new DeferredSpawnEggItem(ModWorldNpcs.MAFIA_GUARD, 0x1A1A1A, 0x8A0000, props));
     public static final DeferredItem<SpawnEggItem> JEFE_MAFIOSO_EGG =
             ITEMS.registerItem("jefe_mafioso_spawn_egg",
-                    props -> new SpawnEggItem(ModWorldNpcs.JEFE_MAFIOSO.get(), props));
+                    props -> new DeferredSpawnEggItem(ModWorldNpcs.JEFE_MAFIOSO, 0x241A14, HUNTER_GOLD, props));
     public static final DeferredItem<SpawnEggItem> CAZADOR_RENEGADO_EGG =
             ITEMS.registerItem("cazador_renegado_spawn_egg",
-                    props -> new SpawnEggItem(ModWorldNpcs.CAZADOR_RENEGADO.get(), props));
+                    props -> new DeferredSpawnEggItem(ModWorldNpcs.CAZADOR_RENEGADO, 0x5A1E1E, EMI, props));
 
     public static final Supplier<CreativeModeTab> NEN_TAB = TABS.register("nen_tab",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.myhunterxh.nen_tab"))
-                    .icon(() -> SILVER_CUP_LEAF.get().getDefaultInstance())
+                    .icon(() -> HUNTER_CARD.get().getDefaultInstance())
                     .displayItems((params, output) -> {
                         output.accept(SILVER_CUP_LEAF.get());
                         output.accept(HUNTER_CARD.get());
