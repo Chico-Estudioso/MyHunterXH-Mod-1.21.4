@@ -74,7 +74,7 @@ public abstract class NenMentor extends AbstractNenNpc {
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2, true));
         // Objetivos: responder a quien le haya herido, luego al jugador más cercano
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
                 entity -> isMentorHostile()));
         // Comportamiento pacífico en metas de menor prioridad (stroll, look)
         super.registerGoals();
