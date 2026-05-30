@@ -16,8 +16,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public class MissionBoardScreen extends Screen {
 
-    private static final int PANEL_W = 260;
-    private static final int PANEL_H = 200;
+    private static final int PANEL_W = 280;
+    private static final int PANEL_H = 220;
 
     public MissionBoardScreen() {
         super(Component.literal("Tablón de Misiones"));
@@ -52,8 +52,8 @@ public class MissionBoardScreen extends Screen {
                         onClose();
                     }).bounds(left + 20, bottom - 52, 80, 20).build());
 
-            // En misiones de caza, entregar es informativo (se resuelve al matar).
-            if ("caza".equals(type)) {
+            // En misiones de caza (y élite), entregar es informativo (se resuelve al matar).
+            if ("caza".equals(type) || "caza_elite".equals(type)) {
                 this.children().stream()
                         .filter(w -> w instanceof Button b && b.getMessage().getString().equals("Entregar"))
                         .forEach(w -> ((Button) w).active = false);
@@ -109,7 +109,13 @@ public class MissionBoardScreen extends Screen {
             g.drawString(this.font, missionPreview("entrega", t), left + 16, y, 0xFF55FFFF);
             y += 12;
             g.drawString(this.font, missionPreview("exploracion", t), left + 16, y, 0xFF55FF55);
-            y += 20;
+            y += 12;
+            if (cap.getReputationAssociation() >= 100) {
+                g.drawString(this.font, "§b[ÉLITE] " + missionPreview("caza_elite", t), left + 16, y, 0xFF55FFFF);
+            } else {
+                g.drawString(this.font, "§7[ÉLITE] Requiere Rep. Asociación ≥ 100", left + 16, y, 0xFF666666);
+            }
+            y += 16;
             g.drawString(this.font, "Pulsa 'Aceptar misión' para obtener una aleatoria.", left + 10, y, 0xFFAAAAAA);
         } else {
             String type = cap.getMissionType();
@@ -120,21 +126,23 @@ public class MissionBoardScreen extends Screen {
             y += 14;
 
             int mColor = switch (type) {
-                case "caza" -> 0xFFFFAA00;
-                case "entrega" -> 0xFF55FFFF;
-                default -> 0xFF55FF55;
+                case "caza"       -> 0xFFFFAA00;
+                case "caza_elite" -> 0xFF55FFFF;
+                case "entrega"    -> 0xFF55FFFF;
+                default           -> 0xFF55FF55;
             };
             g.drawString(this.font, Missions.describeActive(cap), left + 16, y, mColor);
             y += 20;
 
-            // Barra de progreso (solo para caza; entrega/exploración usan inventario).
-            if ("caza".equals(type)) {
+            // Barra de progreso para misiones de caza (normal y élite).
+            if ("caza".equals(type) || "caza_elite".equals(type)) {
                 g.drawString(this.font, "Progreso: " + progress + " / " + required, left + 10, y, 0xFFFFFFFF);
                 y += 12;
                 int barW = PANEL_W - 40;
                 int filled = required > 0 ? (int) ((float) progress / required * barW) : 0;
                 g.fill(left + 20, y, left + 20 + barW, y + 8, 0xFF444444);
-                g.fill(left + 20, y, left + 20 + filled, y + 8, 0xFFFFAA00);
+                int barColor = "caza_elite".equals(type) ? 0xFF55FFFF : 0xFFFFAA00;
+                g.fill(left + 20, y, left + 20 + filled, y + 8, barColor);
                 y += 14;
             } else if ("entrega".equals(type)) {
                 g.drawString(this.font, "Lleva los materiales a este Puesto y pulsa Entregar.",
@@ -161,6 +169,7 @@ public class MissionBoardScreen extends Screen {
                 String enemy = t >= 2 ? "cazador_renegado x3 ★" : t == 1 ? "delincuente_nen x4" : "maton_callejero x5";
                 yield "Caza: Eliminar " + enemy;
             }
+            case "caza_elite" -> "Caza Élite: mercenario_elite x3 (o guardia_real x2 si rep≥200)";
             case "entrega" -> "Entrega: " + (8 + t * 4) + "x lingote de hierro";
             default -> "Exploración: Llegar a otro Puesto";
         };

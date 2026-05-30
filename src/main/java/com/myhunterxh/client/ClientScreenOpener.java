@@ -5,6 +5,7 @@ import com.myhunterxh.client.screen.HunterCardScreen;
 import com.myhunterxh.client.screen.MissionBoardScreen;
 import com.myhunterxh.client.screen.NenGuideScreen;
 import com.myhunterxh.client.screen.NenRevealScreen;
+import com.myhunterxh.client.screen.ShopScreen;
 import com.myhunterxh.client.screen.TrainingScreen;
 import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.exam.QuestionBank;
@@ -50,6 +51,11 @@ public final class ClientScreenOpener {
     /** Abre la pantalla detallada de la Tarjeta de Cazador. */
     public static void openHunterCard() {
         Minecraft.getInstance().setScreen(new HunterCardScreen());
+    }
+
+    /** Abre la pantalla de tienda del NPC indicado. */
+    public static void openShop(String vendorId) {
+        Minecraft.getInstance().setScreen(new ShopScreen(vendorId));
     }
 
     /** Abre el test resolviendo los indices del banco a sus preguntas. */

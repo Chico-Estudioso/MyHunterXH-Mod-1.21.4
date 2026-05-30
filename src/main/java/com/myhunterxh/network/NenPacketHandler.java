@@ -59,5 +59,15 @@ public final class NenPacketHandler {
                 MissionActionPacket.TYPE,
                 MissionActionPacket.CODEC,
                 MissionActionPacket::handleServer);
+
+        registrar.playToClient(
+                OpenShopPacket.TYPE,
+                OpenShopPacket.CODEC,
+                OpenShopPacket::handleClient);
+
+        registrar.playToServer(
+                BuyItemPacket.TYPE,
+                BuyItemPacket.CODEC,
+                BuyItemPacket::handleServer);
     }
 }

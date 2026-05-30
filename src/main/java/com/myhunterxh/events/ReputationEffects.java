@@ -24,12 +24,16 @@ import java.util.Set;
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID)
 public final class ReputationEffects {
 
-    private static final int REP_ASSOC_NO_AGGRO = 50;
-    private static final int REP_MAFIA_IGNORE   = 0;
+    /** Rep. con la Asociación necesaria para que cazadores experimentados no ataquen. */
+    private static final int REP_ASSOC_NO_AGGRO_EXP   = 50;
+    /** Rep. con la Asociación necesaria para que cazadores élite no ataquen. */
+    private static final int REP_ASSOC_NO_AGGRO_ELITE  = 100;
+    /** Rep. con la Mafia necesaria para que matones/armados ignoren al jugador. */
+    private static final int REP_MAFIA_IGNORE_BASIC    = 0;
+    /** Rep. con la Mafia necesaria para que los guardias de la mafia ignoren al jugador. */
+    private static final int REP_MAFIA_IGNORE_GUARDS   = 100;
 
-    /** IDs de entidad considerados "mafiosos" para el efecto de reputación. */
-    private static final Set<String> MAFIOSO_IDS = Set.of(
-            "maton_callejero", "mafioso_armado", "guardia_mafia");
+    private static final Set<String> MAFIOSO_BASIC_IDS = Set.of("maton_callejero", "mafioso_armado");
 
     private ReputationEffects() {}
 
@@ -44,14 +48,28 @@ public final class ReputationEffects {
 
         // Cazadores Experimentados no atacan al jugador con rep > 50
         if ("cazador_experimentado".equals(npcId)
-                && cap.getReputationAssociation() > REP_ASSOC_NO_AGGRO) {
+                && cap.getReputationAssociation() > REP_ASSOC_NO_AGGRO_EXP) {
             event.setCanceled(true);
             return;
         }
 
-        // Mafiosos ignoran al jugador con rep > 0
-        if (MAFIOSO_IDS.contains(npcId)
-                && cap.getReputationMafia() > REP_MAFIA_IGNORE) {
+        // Cazadores de Élite no atacan al jugador con rep > 100
+        if ("cazador_elite".equals(npcId)
+                && cap.getReputationAssociation() > REP_ASSOC_NO_AGGRO_ELITE) {
+            event.setCanceled(true);
+            return;
+        }
+
+        // Matones y mafiosos armados ignoran al jugador con rep mafia > 0
+        if (MAFIOSO_BASIC_IDS.contains(npcId)
+                && cap.getReputationMafia() > REP_MAFIA_IGNORE_BASIC) {
+            event.setCanceled(true);
+            return;
+        }
+
+        // Guardias de la mafia ignoran al jugador con rep mafia > 100
+        if ("guardia_mafia".equals(npcId)
+                && cap.getReputationMafia() > REP_MAFIA_IGNORE_GUARDS) {
             event.setCanceled(true);
         }
     }

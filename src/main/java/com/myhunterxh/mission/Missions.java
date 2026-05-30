@@ -65,6 +65,14 @@ public final class Missions {
     private static void assign(ServerPlayer player, INenCapability cap) {
         RandomSource rng = player.getRandom();
         int t = tier(cap);
+        int repAssoc = cap.getReputationAssociation();
+
+        // Misiones de alto rango exclusivas con reputación suficiente (10% de probabilidad extra).
+        if (repAssoc >= 100 && rng.nextInt(10) == 0) {
+            assignEliteMission(player, cap, repAssoc);
+            return;
+        }
+
         int roll = rng.nextInt(3);
 
         String type;
@@ -102,6 +110,33 @@ public final class Missions {
         player.level().playSound(null, player.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("item.book.page_turn"), SoundSource.PLAYERS, 0.8F, 1.1F);
         player.displayClientMessage(Component.literal("§6Misión aceptada: §f" + describe(cap)), false);
+        PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
+    }
+
+    /**
+     * Misión de élite disponible solo con reputación ≥ 100.
+     * Caza a los criminales más peligrosos y garantiza un fragmento de estrella.
+     */
+    private static void assignEliteMission(ServerPlayer player, INenCapability cap, int repAssoc) {
+        String target;
+        int required;
+        if (repAssoc >= 200) {
+            target   = "guardia_real";
+            required = 2;
+        } else {
+            target   = "mercenario_elite";
+            required = 3;
+        }
+        cap.setMissionType("caza_elite");
+        cap.setMissionTarget(target);
+        cap.setMissionRequired(required);
+        cap.setMissionProgress(0);
+        cap.setMissionGivesFragment(true);
+        NenCapabilityProvider.sync(player);
+        player.level().playSound(null, player.blockPosition(),
+                com.myhunterxh.common.registry.ModSounds.vanilla("item.book.page_turn"), SoundSource.PLAYERS, 0.8F, 1.3F);
+        player.displayClientMessage(Component.literal(
+                "§b[ÉLITE] §6Misión de Alto Rango: §fEliminar " + required + "x " + target + " §7(★ fragmento garantizado)"), false);
         PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
 
@@ -175,7 +210,7 @@ public final class Missions {
             }
             return;
         }
-        if (!"caza".equals(cap.getMissionType())) return;
+        if (!"caza".equals(cap.getMissionType()) && !"caza_elite".equals(cap.getMissionType())) return;
         if (!entityName.equals(cap.getMissionTarget())) return;
         cap.setMissionProgress(cap.getMissionProgress() + 1);
         if (cap.getMissionProgress() >= cap.getMissionRequired()) {
@@ -189,10 +224,11 @@ public final class Missions {
 
     private static void complete(ServerPlayer player, INenCapability cap) {
         int t = tier(cap);
+        boolean elite = "caza_elite".equals(cap.getMissionType());
 
-        cap.addHunterXP(50 + t * 75);
-        cap.addReputationAssociation(10 + t * 5);
-        cap.addJenny(500 + t * 750);
+        cap.addHunterXP(elite ? 300 + t * 150 : 50 + t * 75);
+        cap.addReputationAssociation(elite ? 25 + t * 10 : 10 + t * 5);
+        cap.addJenny(elite ? 2000 + t * 1500 : 500 + t * 750);
         cap.addMissionsCompleted(1);
         giveItem(player, new ItemStack(Items.GOLD_INGOT, 3 + t * 2));
         giveItem(player, new ItemStack(t >= 2 ? Items.DIAMOND : Items.IRON_INGOT, 1 + t));
@@ -236,8 +272,9 @@ public final class Missions {
 
     private static String describe(INenCapability cap) {
         return switch (cap.getMissionType()) {
-            case "caza" -> "Eliminar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
-            case "entrega" -> "Entregar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
+            case "caza"      -> "Eliminar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
+            case "caza_elite"-> "[ÉLITE] Eliminar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
+            case "entrega"   -> "Entregar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
             case "exploracion" -> "Llegar a otro Puesto (200+ bloques del origen)";
             default -> "-";
         };
