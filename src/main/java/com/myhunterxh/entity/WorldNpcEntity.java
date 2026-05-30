@@ -4,6 +4,10 @@ import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.ai.ReputationAllyGoal;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import com.myhunterxh.network.OpenShopPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -92,6 +96,18 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
     public ResourceLocation getTextureLocation() {
         ModWorldNpcs.NpcDef def = def();
         return def != null ? def.texture() : com.myhunterxh.MyHunterXH.id("textures/entity/examiner.png");
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(getType());
+        if ("comerciante_ambulante".equals(key.getPath())
+                && !level().isClientSide()
+                && player instanceof ServerPlayer sp) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new OpenShopPacket("comerciante"));
+            return InteractionResult.SUCCESS;
+        }
+        return super.mobInteract(player, hand);
     }
 
     @Override

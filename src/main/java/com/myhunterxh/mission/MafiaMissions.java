@@ -77,6 +77,9 @@ public final class MafiaMissions {
         int bonus = Math.max(0, cap.getReputationMafia() / 50);
         giveItem(player, new ItemStack(Items.GOLD_INGOT, 8 + bonus * 4));
         cap.addReputationMafia(15 + bonus * 5);
+        cap.addJenny(800 + bonus * 600);
+        cap.addMissionsCompleted(1);
+        giveItem(player, new ItemStack(com.myhunterxh.common.registry.ModItems.JENNY.get(), 8 + bonus * 4));
 
         cap.setMissionType("");
         cap.setMissionTarget("");

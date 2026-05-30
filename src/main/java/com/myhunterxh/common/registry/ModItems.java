@@ -4,6 +4,7 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.items.HunterCard;
+import com.myhunterxh.items.JennyItem;
 import com.myhunterxh.items.NenBook;
 import com.myhunterxh.items.NenImbuedItem;
 import com.myhunterxh.items.SilverCupLeafItem;
@@ -46,6 +47,10 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, Item> SILVA_CARD =
             ITEMS.registerItem("silva_card", Item::new, new Item.Properties().stacksTo(16));
+
+    /** Moneda del mundo HxH. Se obtiene completando misiones y se gasta en NPCs. */
+    public static final DeferredHolder<Item, JennyItem> JENNY =
+            ITEMS.registerItem("jenny", JennyItem::new, new Item.Properties().stacksTo(64));
 
     public static final DeferredItem<SpawnEggItem> EXAMINER_SPAWN_EGG =
             ITEMS.registerItem("examiner_spawn_egg",
@@ -131,6 +136,7 @@ public final class ModItems {
                         output.accept(NEN_BOOK.get());
                         output.accept(NEN_IMBUED_TOKEN.get());
                         output.accept(SILVA_CARD.get());
+                        output.accept(JENNY.get());
                         output.accept(ModBlocks.MISSION_BOARD_ITEM.get());
                         output.accept(EXAMINER_SPAWN_EGG.get());
                         output.accept(CANDIDATE_SPAWN_EGG.get());
