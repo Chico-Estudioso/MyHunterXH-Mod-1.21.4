@@ -1,5 +1,6 @@
 package com.myhunterxh.hatsu;
 
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.server.level.ServerPlayer;
@@ -55,4 +56,12 @@ public abstract class HatsuTechnique {
      * los gestiona el invocador; aqui solo va el efecto. Devuelve true si se ejecuto.
      */
     public abstract boolean execute(ServerPlayer player, INenCapability cap);
+
+    /**
+     * Escala un valor de dano base por el multiplicador global de Hatsu de {@link NenConfig}.
+     * Todas las tecnicas pasan su dano por aqui para ser "mas destructivas" sin hardcodear.
+     */
+    protected static float scaled(float baseDamage) {
+        return baseDamage * (float) NenConfig.COMMON.hatsuDamageMultiplier.get();
+    }
 }

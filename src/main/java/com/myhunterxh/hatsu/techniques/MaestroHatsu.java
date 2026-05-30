@@ -32,7 +32,7 @@ public final class MaestroHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 // Golpe al suelo devastador — radio extendido, doble onda
                 for (LivingEntity t : nearbyLiving(p, 10.0)) {
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 18.0F);
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(18.0F));
                     pushAway(p, t, 2.5);
                     t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 3));
                 }
@@ -56,7 +56,7 @@ public final class MaestroHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 int hit = 0;
                 for (LivingEntity t : nearbyLiving(p, 16.0)) {
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 10.0F);
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(10.0F));
                     burst(p, t.position(), 0x1E90FF, 20);
                     com.myhunterxh.hatsu.HatsuImpact.elementalGround(p.serverLevel(), t.position(), cap.getElementAffinity());
                     if (++hit >= 2) break;
@@ -80,7 +80,7 @@ public final class MaestroHatsu {
         HatsuRegistry.register(new HatsuTechnique("aura_radiation", NenType.EMITTER, MentorRank.MAESTRO, 40F, 160, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 for (LivingEntity t : nearbyLiving(p, 5.0)) {
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 8.0F);
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(8.0F));
                 }
                 burst(p, p.position(), 0xFF2020, 60);
                 com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), p.position());
@@ -98,7 +98,7 @@ public final class MaestroHatsu {
                     cap.addAura(drained);
                     if (t instanceof ServerPlayer sp) com.myhunterxh.nen.capability.NenCapabilityProvider.sync(sp);
                 }
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 4.0F);
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(4.0F));
                 burst(p, t.position(), 0xFF2020, 25);
                 return true;
             }
@@ -133,7 +133,7 @@ public final class MaestroHatsu {
         HatsuRegistry.register(new HatsuTechnique("deep_purple", NenType.MANIPULATOR, MentorRank.MAESTRO, 40F, 240, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 for (LivingEntity t : nearbyLiving(p, 8.0)) {
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 6.0F);
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(6.0F));
                     t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 1));
                 }
                 burst(p, p.position(), 0x9B30FF, 60);

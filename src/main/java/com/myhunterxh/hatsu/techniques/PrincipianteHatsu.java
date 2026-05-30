@@ -36,7 +36,7 @@ public final class PrincipianteHatsu {
                 LivingEntity t = targetInFront(p, 5.0);
                 if (t == null) return false;
                 float dmg = 4.0F * (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE);
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), dmg);
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(dmg));
                 pushAway(p, t, 1.2);
                 burst(p, t.position(), 0xFFD700, 30);
                 com.myhunterxh.hatsu.HatsuImpact.crater(p.serverLevel(), t.blockPosition());
@@ -48,7 +48,7 @@ public final class PrincipianteHatsu {
                 boolean any = false;
                 for (LivingEntity t : nearbyLiving(p, 4.0)) {
                     pushAway(p, t, 1.6);
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 2.0F);
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(2.0F));
                     any = true;
                 }
                 burst(p, p.position(), 0xFFD700, 60);
@@ -62,14 +62,14 @@ public final class PrincipianteHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 LivingEntity primary = targetInFront(p, 5.0);
                 if (primary == null) return false;
-                primary.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 8.0F);
+                primary.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(8.0F));
                 primary.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 8));
                 primary.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 3));
                 primary.push(0, 0.5, 0);
                 // Cadena de rayo a entidades cercanas al objetivo
                 for (LivingEntity chain : p.serverLevel().getEntitiesOfClass(LivingEntity.class,
                         primary.getBoundingBox().inflate(3.5), e -> e != p && e != primary && e.isAlive())) {
-                    chain.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 4.0F);
+                    chain.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(4.0F));
                     chain.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 4));
                     burst(p, chain.position(), 0xAADDFF, 10);
                 }
@@ -94,7 +94,7 @@ public final class PrincipianteHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 LivingEntity t = targetInFront(p, 20.0);
                 if (t == null) return false;
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 8.0F);
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(8.0F));
                 pushAway(p, t, 0.8);
                 burst(p, t.position(), 0xFF2020, 25);
                 return true;

@@ -5,6 +5,13 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 ## [0.9.0] — 2026-05-30 — Combate más letal, IA de mentores y UI nítida
 
+### Hatsus más destructivas
+
+- **Multiplicador global de daño de Hatsu** en `NenConfig` (`hatsu.damage_multiplier`,
+  def. **1.75**): todas las técnicas pegan más fuerte. Implementado con un helper
+  `HatsuTechnique.scaled(base)` por el que pasan los **19 puntos de daño** de las técnicas
+  (Principiante/Avanzado/Maestro/Extra) — nada hardcodeado, un solo valor lo controla.
+
 ### UI nítida (adiós desenfoque)
 
 - **Todas las pantallas del mod dejan de desenfocar el mundo de fondo.** El
