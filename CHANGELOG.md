@@ -3,6 +3,41 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.7.0] — Técnicas Mau (触): instinto innato de cada tipo de Nen
+
+Nueva mecánica **Mau**, la técnica innata de cada tipo de Nen. Se activa con
+**Shift + clic derecho con la mano vacía**, tiene coste de aura bajo (menor que
+cualquier Hatsu, `mau.aura_cost` def. 4.0) y cooldown corto (`mau.cooldown_ticks`
+def. 100). **No modifica los valores de daño del Nen existentes.**
+
+- **Arquitectura** (`nen/mau/`): `MauTechnique` (abstracta + helpers de raycast,
+  partículas y empuje), `MauRegistry` (una Mau por tipo), `Maus.init()` y
+  `MauEffects` (gestor de efectos con duración ticking en `ServerTickEvent.Post`).
+- **Activación**: `client/MauInput` detecta el gesto (RightClickEmpty/Block/Entity con
+  sneak + manos vacías) y envía `ActivateMauPacket` (C2S); el servidor valida
+  tipo/cooldown/aura y ejecuta. Cooldown reusando el mapa `hatsuCooldowns` (clave "mau").
+- **Potenciador**: gran salto y, al aterrizar, onda de choque que rompe bloques no
+  irrompibles en radio (cráter) y lanza entidades por los aires (+Resistencia breve).
+- **Transmutador**: **afinidad elemental aleatoria** (`ElementAffinity`, guardada en la
+  capability y sincronizada) que se despierta al revelar el tipo en la Copa. Proyectil
+  hitscan según afinidad: **Fuego** (prende bloques + ignición), **Agua** (empuja, apaga
+  fuegos, lava→obsidiana/adoquín), **Hielo** (agua→hielo, nieve, Slowness severo),
+  **Rayo** (encadena rayos visuales a 3 entidades, estilo Killua), **Tierra** (columna
+  de bloques como barrera), **Viento** (onda que empuja y destruye bloques frágiles),
+  **Veneno** (nube `AreaEffectCloud` 3s con Veneno + Wither leve).
+- **Emisor**: rayo de aura sostenido ~2s (daño continuo en línea), quema bloques
+  inflamables en su trayectoria y pulso final de daño extra al objetivo.
+- **Conjurador**: conjura una **Pistola de Nen** (`ConjuredNenPistolItem`, ítem nuevo)
+  con 5 balas de aura hitscan que atraviesan entidades pero no bloques y dejan partícula
+  de impacto; se disipa al vaciarse; solo una a la vez.
+- **Manipulador**: proyectil de manipulación — levita la entidad enfocada y la lanza
+  hacia donde mira el jugador; levanta el bloque mirado como `FallingBlockEntity` (daña
+  al caer si es pesado); absorbe fluidos en un radio pequeño.
+- **Especialista**: pequeña zona de dominio (6s) con partículas densas; aplica Slowness
+  severo + Ceguera a enemigos dentro y cura al Especialista por cada entidad presente.
+- Sonidos vanilla distintos por Mau; traducciones de `ElementAffinity` y del ítem
+  `nen_pistol` (es/en).
+
 ## [0.6.3] — Tipo de Nen oculto hasta la prueba de la Copa
 
 - **`NenType.UNKNOWN`**: nuevo estado (blanco, "Desconocido"). Tras aprobar el Examen de

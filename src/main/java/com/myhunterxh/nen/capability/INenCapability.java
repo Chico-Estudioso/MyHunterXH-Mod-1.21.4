@@ -1,5 +1,6 @@
 package com.myhunterxh.nen.capability;
 
+import com.myhunterxh.nen.ElementAffinity;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
@@ -20,6 +21,10 @@ public interface INenCapability {
 
     boolean isNenUnlocked();
     void setNenUnlocked(boolean unlocked);
+
+    /** Afinidad elemental (solo relevante para el Transmutador; NONE en el resto). */
+    ElementAffinity getElementAffinity();
+    void setElementAffinity(ElementAffinity affinity);
 
     boolean isNenActivated();
     void setNenActivated(boolean activated);

@@ -52,6 +52,10 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue gyoDurationTicks;
     public final ModConfigSpec.IntValue gyoCooldownTicks;
 
+    // --- Mau (触, instinto innato del tipo de Nen) ---
+    public final ModConfigSpec.DoubleValue mauAuraCost;     // coste bajo, menor que cualquier Hatsu
+    public final ModConfigSpec.IntValue mauCooldownTicks;
+
     // --- Combate ---
     public final ModConfigSpec.DoubleValue combatDamageNoNen;
     public final ModConfigSpec.DoubleValue combatDamageTen;
@@ -166,6 +170,13 @@ public final class NenConfig {
                 .defineInRange("duration_ticks", 300, 1, 72000);
         gyoCooldownTicks = b.comment("Cooldown de Gyo en ticks (30s = 600)")
                 .defineInRange("cooldown_ticks", 600, 0, 72000);
+        b.pop();
+
+        b.push("mau");
+        mauAuraCost = b.comment("Coste de aura de una tecnica Mau (debe ser menor que cualquier Hatsu)")
+                .defineInRange("aura_cost", 4.0, 0.0, 1000.0);
+        mauCooldownTicks = b.comment("Cooldown de Mau en ticks (5s = 100)")
+                .defineInRange("cooldown_ticks", 100, 0, 72000);
         b.pop();
 
         b.push("combat");

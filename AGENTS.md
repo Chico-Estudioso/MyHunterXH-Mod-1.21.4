@@ -107,6 +107,22 @@ animations, sounds.json, patchouli_books/nen_guide).
 `TOGGLE_AURA` (V) enciende el aura base sin técnica. **Reservado**: la rueda
 radial de **Hatsu** (Fase 4) se abre manteniendo **LALT**.
 
+### Técnicas Mau (触, instinto innato del tipo)
+Mecánica innata de cada tipo de Nen, en `nen/mau/`. Se activa con **Shift + clic derecho
+con la mano vacía** (`client/MauInput` → `ActivateMauPacket` C2S → el servidor valida
+tipo/cooldown/aura y ejecuta `MauRegistry.forType(type)`). Coste bajo (`mau.aura_cost`) y
+cooldown corto (`mau.cooldown_ticks`, reusa el mapa `hatsuCooldowns` con la clave "mau").
+Los efectos con duración (rayo del Emisor, zona del Especialista, levitación del
+Manipulador) se ticking en `MauEffects` (`ServerTickEvent.Post`). El **Transmutador** tiene
+una `ElementAffinity` aleatoria (capability + sync, asignada al revelar el tipo en la Copa)
+que determina su proyectil elemental. El **Conjurador** invoca `ConjuredNenPistolItem`
+(`nen_pistol`, 5 balas hitscan). **Las Mau no tocan los valores de daño del Nen existentes.**
+
+### Tipo de Nen oculto hasta la Copa
+Tras el examen, `cap.setNenType(NenType.UNKNOWN)` (blanco, "???") — el tipo real se decide
+y revela al usar la Copa con Hoja (`SilverCupLeafItem`, servidor: `NenAssignment.roll` +
+`OpenNenRevealPacket` S2C). El HUD muestra orbe blanco con "???" mientras sea UNKNOWN.
+
 ### Arquitectura de habilidades (cara a Fase 4 — Hatsu)
 Las técnicas **base** (Ten/Ren/Zetsu/Ko/Ken/En/Gyo) tienen keybind fijo y NO van
 en la rueda. La rueda radial de Hatsu (futura) tendrá hasta 8 slots asignables

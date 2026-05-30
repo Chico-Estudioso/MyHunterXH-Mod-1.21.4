@@ -23,6 +23,7 @@ import java.util.Map;
 public record SyncNenDataPacket(
         int entityId,
         String nenType,
+        String elementAffinity,
         boolean nenUnlocked,
         boolean nenActivated,
         String activeTechnique,
@@ -54,6 +55,7 @@ public record SyncNenDataPacket(
         return new SyncNenDataPacket(
                 entityId,
                 cap.getNenType().getSerialName(),
+                cap.getElementAffinity().getSerialName(),
                 cap.isNenUnlocked(),
                 cap.isNenActivated(),
                 cap.getActiveTechnique().getSerialName(),
@@ -78,6 +80,7 @@ public record SyncNenDataPacket(
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
     public void applyTo(INenCapability cap) {
         cap.setNenType(NenType.byName(nenType));
+        cap.setElementAffinity(com.myhunterxh.nen.ElementAffinity.byName(elementAffinity));
         cap.setNenUnlocked(nenUnlocked);
         cap.setNenActivated(nenActivated);
         cap.setActiveTechnique(NenTechnique.byName(activeTechnique));
@@ -104,6 +107,7 @@ public record SyncNenDataPacket(
     private static void encode(RegistryFriendlyByteBuf buf, SyncNenDataPacket p) {
         buf.writeVarInt(p.entityId);
         buf.writeUtf(p.nenType);
+        buf.writeUtf(p.elementAffinity);
         buf.writeBoolean(p.nenUnlocked);
         buf.writeBoolean(p.nenActivated);
         buf.writeUtf(p.activeTechnique);
@@ -135,6 +139,7 @@ public record SyncNenDataPacket(
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
         return new SyncNenDataPacket(
                 buf.readVarInt(),
+                buf.readUtf(),
                 buf.readUtf(),
                 buf.readBoolean(),
                 buf.readBoolean(),
