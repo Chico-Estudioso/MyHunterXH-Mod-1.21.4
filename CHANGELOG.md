@@ -3,6 +3,23 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.8.1] — 2026-05-30 — Fix: Tarjeta de Cazador ya no se ve borrosa
+
+### Correcciones
+
+- **`HunterCardScreen` nítida**: el panel de la Tarjeta era semitransparente
+  (`PANEL_BG`, alfa ≈ 90%), así que el **desenfoque del mundo** que pinta
+  `renderBackground` se colaba por detrás y dejaba una neblina borrosa sobre todo el
+  texto. Ahora la pantalla usa un panel **opaco** dedicado y el contenido se ve limpio.
+- **`NenUI.screenPanel(...)`** (nuevo): panel de fondo **totalmente opaco** con degradado
+  vertical sutil (`SCREEN_BG_TOP`/`SCREEN_BG_BOT`) y el mismo marco dorado que
+  `NenUI.panel`. Pensado para pantallas a fondo completo. La constante translúcida
+  compartida `PANEL_BG` se conserva intacta para el **HUD** (que sí debe ser translúcido
+  al ir superpuesto al mundo).
+- **Solapamiento corregido**: altura de la Tarjeta `H` 290 → 304. En **Transmutadores**
+  (con línea de *Afinidad elemental* + misión activa con progreso) el contenido llegaba a
+  pisar el botón "Cerrar"; ahora hay margen suficiente.
+
 ## [0.8.0] — 2026-05-30 — Fase X Parte 2: UX, Afinidad Elemental y Hatsus mejorados
 
 ### Correcciones y mejoras

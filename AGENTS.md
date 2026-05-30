@@ -23,10 +23,15 @@ Fases 1–5 + Fase X partes 1–3 **completas y mergeadas a `main`** (CI verde e
   `MauEffects`, `ActivateMauPacket`; `ElementAffinity` para el Transmutador.
 - **Fase X – Parte 1** (PR #42): `HatsuImpact` — efectos de impacto destructivo y
   ambiental sobre los Hatsus existentes (cráteres, explosiones, huellas elementales).
-- **Fase X – Parte 2** (PR actual): UX y pulido — pick-block en NPCs, ElementAffinity
+- **Fase X – Parte 2** (PR #44): UX y pulido — pick-block en NPCs, ElementAffinity
   visible en HunterCardScreen, Hatsu Wheel con clic para activar (ya no hold+release),
   textos con sombra, técnicas de Killua/Uvogin/Silva muy mejoradas (cadena de rayo,
   shockwave, AoE ampliado), nombres de NenType con tildes correctas, skin de Silva.
+- **Fix UI Tarjeta** (PR actual): `HunterCardScreen` ya no se ve borrosa. El panel era
+  translúcido (`PANEL_BG`) y dejaba pasar el desenfoque del mundo de `renderBackground`;
+  ahora usa `NenUI.screenPanel` (panel **opaco** dedicado a pantallas, con degradado
+  `SCREEN_BG_TOP/BOT` y el mismo marco dorado). `PANEL_BG` sigue translúcido para el HUD.
+  Altura `H` 290→304 para que en Transmutadores el contenido no pise el botón "Cerrar".
 
 **Limitaciones del entorno**: no hay runtime/`runClient` ni acceso a Maven; todo se
 verifica solo con CI (compilación). **Pendiente de validar in-game**: worldgen

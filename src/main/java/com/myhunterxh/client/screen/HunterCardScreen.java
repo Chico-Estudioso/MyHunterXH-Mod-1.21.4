@@ -21,7 +21,7 @@ import net.minecraft.world.entity.player.Player;
 public class HunterCardScreen extends Screen {
 
     private static final int W = 280;
-    private static final int H = 290;
+    private static final int H = 304;
 
     public HunterCardScreen() {
         super(Component.literal("Tarjeta de Cazador"));
@@ -48,8 +48,8 @@ public class HunterCardScreen extends Screen {
         int top    = cy - H / 2;
         int right  = left + W;
 
-        // Panel principal
-        NenUI.panel(g, left, top, W, H, NenUI.PANEL_BG, NenUI.GOLD_DARK);
+        // Panel principal (opaco: evita que el desenfoque del mundo se cuele y emborrone la UI)
+        NenUI.screenPanel(g, left, top, W, H, NenUI.GOLD_DARK);
 
         // Cabecera dorada
         NenUI.headerBanner(g, left + 1, top + 1, W - 2, 20);
