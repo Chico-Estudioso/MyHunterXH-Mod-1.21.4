@@ -48,11 +48,22 @@ public final class ExtraHatsu {
         HatsuRegistry.register(new HatsuTechnique("electric_dash", NenType.TRANSMUTER, MentorRank.PRINCIPIANTE, 18F, 120, 45F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 Vec3 look = p.getLookAngle();
-                p.push(look.x * 2.0, 0.4, look.z * 2.0);
+                // Impulso violento hacia adelante
+                p.push(look.x * 3.5, 0.6, look.z * 3.5);
                 p.hurtMarked = true;
-                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 2));
-                p.addEffect(new MobEffectInstance(MobEffects.JUMP, 100, 1));
-                burst(p, p.position(), 0x1E90FF, 25);
+                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 120, 3));
+                p.addEffect(new MobEffectInstance(MobEffects.JUMP, 120, 2));
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 80, 1));
+                burst(p, p.position(), 0x1E90FF, 60);
+                // Daño de rayo a entidades en la trayectoria
+                Vec3 dest = p.position().add(look.scale(5.0));
+                for (LivingEntity t : p.serverLevel().getEntitiesOfClass(LivingEntity.class,
+                        new AABB(p.position(), dest).inflate(1.5), e -> e != p && e.isAlive())) {
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 6.0F);
+                    t.push(look.x * 1.5, 0.5, look.z * 1.5);
+                    burst(p, t.position(), 0x66BBFF, 20);
+                }
+                com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), dest);
                 return true;
             }
         });
@@ -220,12 +231,21 @@ public final class ExtraHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 LivingEntity t = targetInFront(p, 24.0);
                 if (t == null) return false;
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 16.0F);
+                // Daño principal masivo + elevacion
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 22.0F);
+                t.push(0, 1.2, 0);
+                // AoE ampliado con push rotacional
+                int chainHit = 0;
                 for (LivingEntity near : t.level().getEntitiesOfClass(LivingEntity.class,
-                        t.getBoundingBox().inflate(4.0), e -> e != p && e.isAlive())) {
-                    near.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 8.0F);
+                        t.getBoundingBox().inflate(6.0), e -> e != p && e != t && e.isAlive())) {
+                    near.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 11.0F);
+                    Vec3 dir = near.position().subtract(t.position()).normalize();
+                    near.push(dir.x * 1.8, 0.6, dir.z * 1.8);
+                    burst(p, near.position(), 0x00CED1, 20);
+                    chainHit++;
                 }
-                burst(p, t.position(), 0x00CED1, 50);
+                burst(p, t.position(), 0x00CED1, 80);
+                com.myhunterxh.hatsu.HatsuImpact.blast(p.serverLevel(), t.position());
                 com.myhunterxh.hatsu.HatsuImpact.elementalGround(p.serverLevel(), t.position(), cap.getElementAffinity());
                 return true;
             }

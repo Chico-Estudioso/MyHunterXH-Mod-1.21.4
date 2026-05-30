@@ -30,11 +30,14 @@ public final class MaestroHatsu {
         // ── ENHANCER (Uvogin) ──
         HatsuRegistry.register(new HatsuTechnique("big_bang_impact", NenType.ENHANCER, MentorRank.MAESTRO, 45F, 240, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                for (LivingEntity t : nearbyLiving(p, 6.0)) {
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 12.0F);
-                    pushAway(p, t, 1.8);
+                // Golpe al suelo devastador — radio extendido, doble onda
+                for (LivingEntity t : nearbyLiving(p, 10.0)) {
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 18.0F);
+                    pushAway(p, t, 2.5);
+                    t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 3));
                 }
-                burst(p, p.position(), 0xFFD700, 80);
+                burst(p, p.position(), 0xFFD700, 140);
+                com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), p.position());
                 com.myhunterxh.hatsu.HatsuImpact.blast(p.serverLevel(), p.position());
                 return true;
             }

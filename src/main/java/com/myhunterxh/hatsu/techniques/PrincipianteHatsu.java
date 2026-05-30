@@ -60,19 +60,31 @@ public final class PrincipianteHatsu {
         // ── TRANSMUTER (Killua) ──
         HatsuRegistry.register(new HatsuTechnique("lightning_palm", NenType.TRANSMUTER, MentorRank.PRINCIPIANTE, 15F, 60, 40F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                LivingEntity t = targetInFront(p, 4.0);
-                if (t == null) return false;
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 6.0F);
-                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 6));
-                t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 20, 2));
-                burst(p, t.position(), 0x1E90FF, 25);
+                LivingEntity primary = targetInFront(p, 5.0);
+                if (primary == null) return false;
+                primary.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 8.0F);
+                primary.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 8));
+                primary.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 3));
+                primary.push(0, 0.5, 0);
+                // Cadena de rayo a entidades cercanas al objetivo
+                for (LivingEntity chain : p.serverLevel().getEntitiesOfClass(LivingEntity.class,
+                        primary.getBoundingBox().inflate(3.5), e -> e != p && e != primary && e.isAlive())) {
+                    chain.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 4.0F);
+                    chain.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 4));
+                    burst(p, chain.position(), 0xAADDFF, 10);
+                }
+                burst(p, primary.position(), 0x1E90FF, 50);
+                com.myhunterxh.hatsu.HatsuImpact.blast(p.serverLevel(), primary.position());
                 return true;
             }
         });
         HatsuRegistry.register(new HatsuTechnique("speed_burst", NenType.TRANSMUTER, MentorRank.PRINCIPIANTE, 15F, 200, 40F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 160, 1));
-                burst(p, p.position(), 0x1E90FF, 20);
+                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 3));
+                p.addEffect(new MobEffectInstance(MobEffects.JUMP, 200, 2));
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 1));
+                burst(p, p.position(), 0x1E90FF, 60);
+                com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), p.position());
                 return true;
             }
         });

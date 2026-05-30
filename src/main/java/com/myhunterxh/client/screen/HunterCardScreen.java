@@ -3,7 +3,9 @@ package com.myhunterxh.client.screen;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.mission.Missions;
+import com.myhunterxh.nen.ElementAffinity;
 import com.myhunterxh.nen.NenTier;
+import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -72,13 +74,13 @@ public class HunterCardScreen extends Screen {
         NenUI.disc(g, right - 22, top + 12, 8, NenUI.withAlpha(cap.getNenType().getColor(), 0xCC));
         NenUI.ring(g, right - 22, top + 12, 9, 1, NenUI.GOLD_DARK);
 
-        g.drawString(font, "Nombre: §e" + player.getGameProfile().getName(), left + 12, y, 0xFFFFFFFF);
+        g.drawString(font, "Nombre: §e" + player.getGameProfile().getName(), left + 12, y, 0xFFFFFFFF, true);
         y += 12;
 
         String rankName = cap.getHunterRank().getDisplayName();
         int stars = Math.max(0, cap.getHunterRank().ordinal() - 2);
         String starStr = "★".repeat(stars) + "☆".repeat(Math.max(0, 3 - stars));
-        g.drawString(font, "Rango: §6" + rankName + " §e" + starStr, left + 12, y, 0xFFFFFFFF);
+        g.drawString(font, "Rango: §6" + rankName + " §e" + starStr, left + 12, y, 0xFFFFFFFF, true);
         y += 12;
 
         NenTier tier = NenTier.fromLevel(cap.getHunterLevel());
@@ -89,7 +91,7 @@ public class HunterCardScreen extends Screen {
             case ELITE        -> "§6Élite";
         };
         g.drawString(font, "Nivel: §b" + cap.getHunterLevel() + " §7/ §b100  §f[" + tierLabel + "§f]",
-                left + 12, y, 0xFFFFFFFF);
+                left + 12, y, 0xFFFFFFFF, true);
         y += 10;
 
         // Barra de XP con gradiente
@@ -112,9 +114,23 @@ public class HunterCardScreen extends Screen {
         String nenName = net.minecraft.locale.Language.getInstance()
                 .getOrDefault("nen.myhunterxh.type." + cap.getNenType().name().toLowerCase(),
                         cap.getNenType().getDisplayName());
-        g.drawString(font, "Tipo de Nen: ", left + 12, y, 0xFFFFFFFF);
-        g.drawString(font, nenName, left + 12 + font.width("Tipo de Nen: "), y, nenColor);
-        y += 14;
+        g.drawString(font, "Tipo de Nen: ", left + 12, y, 0xFFFFFFFF, true);
+        g.drawString(font, nenName, left + 12 + font.width("Tipo de Nen: "), y, nenColor, true);
+        y += 12;
+
+        // Afinidad elemental (solo Transmutadores)
+        if (cap.getNenType() == NenType.TRANSMUTER) {
+            ElementAffinity ea = cap.getElementAffinity();
+            if (ea != null && ea != ElementAffinity.NONE) {
+                int eaColor = 0xFF000000 | ea.getColor();
+                String eaLabel = net.minecraft.locale.Language.getInstance()
+                        .getOrDefault(ea.getTranslationKey(), ea.getDisplayName());
+                g.drawString(font, "Afinidad: ", left + 12, y, 0xFFFFFFFF, true);
+                g.drawString(font, "⚡ " + eaLabel, left + 12 + font.width("Afinidad: "), y, eaColor, true);
+                y += 12;
+            }
+        }
+        y += 2;
 
         // === ESTADÍSTICAS (separador) ===
         g.fill(left + 10, y, right - 10, y + 1, NenUI.withAlpha(NenUI.GOLD_DARK & 0xFFFFFF, 0x66));
