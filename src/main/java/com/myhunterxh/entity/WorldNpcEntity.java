@@ -1,6 +1,7 @@
 package com.myhunterxh.entity;
 
 import com.myhunterxh.common.registry.ModWorldNpcs;
+import com.myhunterxh.entity.ai.NenCombatGoal;
 import com.myhunterxh.entity.ai.ReputationAllyGoal;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -62,6 +63,10 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
         }
         if (def.hostile()) {
             this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        }
+        // NPCs con Nen: activan técnicas de combate por tipo cada 4-7 segundos.
+        if (def.hasNen()) {
+            this.goalSelector.addGoal(2, new NenCombatGoal(this));
         }
         // Cazadores de Élite con rep > 100: aliados activos que atacan amenazas cercanas.
         ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(getType());
