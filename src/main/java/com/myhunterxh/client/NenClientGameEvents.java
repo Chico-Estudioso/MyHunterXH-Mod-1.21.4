@@ -36,11 +36,13 @@ public final class NenClientGameEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
 
-        // Rueda Hatsu: mantener la tecla asignada (por defecto LALT) la abre si hay tecnicas aprendidas.
-        if (mc.screen == null && NenKeyMappings.HATSU_WHEEL.isDown()) {
-            INenCapability wheelCap = mc.player.getData(ModCapabilities.NEN);
-            if (wheelCap != null && wheelCap.isNenUnlocked() && !wheelCap.getLearnedHatsu().isEmpty()) {
-                mc.setScreen(new HatsuWheelScreen());
+        // Rueda Hatsu: un clic en la tecla asignada la abre (no es necesario mantenerla).
+        while (NenKeyMappings.HATSU_WHEEL.consumeClick()) {
+            if (mc.screen == null) {
+                INenCapability wheelCap = mc.player.getData(ModCapabilities.NEN);
+                if (wheelCap != null && wheelCap.isNenUnlocked()) {
+                    mc.setScreen(new HatsuWheelScreen());
+                }
             }
         }
 

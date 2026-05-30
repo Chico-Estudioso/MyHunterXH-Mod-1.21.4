@@ -15,9 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Rueda radial de Hatsu: se abre manteniendo LALT y muestra solo las técnicas ya
- * aprendidas. El ratón selecciona el sector; al soltar LALT se activa la técnica
- * seleccionada. Las técnicas base (Ten/Ren/...) no aparecen aquí.
+ * Rueda radial de Hatsu: se abre presionando la tecla asignada. El jugador
+ * mueve el raton hacia la tecnica deseada y hace clic para activarla.
+ * Presionar ESC o la misma tecla de nuevo cierra sin seleccionar.
  */
 public class HatsuWheelScreen extends Screen {
 
@@ -42,21 +42,28 @@ public class HatsuWheelScreen extends Screen {
 
     @Override
     public void tick() {
-        // Se cierra y activa al soltar la tecla asignada a la rueda (configurable).
-        if (!com.myhunterxh.client.NenKeyMappings.HATSU_WHEEL.isDown()) {
-            activateAndClose();
-        }
+        // La rueda se mantiene abierta hasta que el jugador haga clic o presione ESC.
+        // Ya no se cierra al soltar la tecla.
     }
 
-    private void activateAndClose() {
-        if (hovered >= 0 && hovered < learned.size()) {
-            HatsuTechnique tech = learned.get(hovered);
+    private void activateAndClose(int index) {
+        if (index >= 0 && index < learned.size()) {
+            HatsuTechnique tech = learned.get(index);
             INenCapability cap = ClientNenData.localPlayer();
             if (cap == null || cap.getHatsuCooldown(tech.id()) <= 0) {
                 PacketDistributor.sendToServer(new ActivateHatsuPacket(tech.id()));
             }
         }
         onClose();
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && hovered >= 0) {
+            activateAndClose(hovered);
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
@@ -69,10 +76,19 @@ public class HatsuWheelScreen extends Screen {
         if (n > 0) {
             double dx = mouseX - cx;
             double dy = mouseY - cy;
-            if (Math.sqrt(dx * dx + dy * dy) > 20) {
+            double dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist > 20) {
                 double ang = Math.atan2(dy, dx) + Math.PI / 2.0;
                 ang = (ang % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-                hovered = (int) Math.round(ang / (Math.PI * 2) * n) % n;
+                int candidate = (int) Math.round(ang / (Math.PI * 2) * n) % n;
+                // Verifica que el raton este cerca del nodo (dentro de NODE_R px)
+                double angNode = (Math.PI * 2 * candidate / n) - Math.PI / 2.0;
+                int px = cx + (int) (Math.cos(angNode) * RADIUS);
+                int py = cy + (int) (Math.sin(angNode) * RADIUS);
+                double nodeDist = Math.sqrt((mouseX - px) * (mouseX - px) + (mouseY - py) * (mouseY - py));
+                if (nodeDist <= NODE_R || dist > 30) {
+                    hovered = candidate;
+                }
             }
         }
 
@@ -83,7 +99,7 @@ public class HatsuWheelScreen extends Screen {
         int typeColor = cap != null ? cap.getNenType().getColor() : 0xFFD23C;
         int[] grad = cap != null ? NenUI.auraGradient(cap.getNenType()) : new int[]{0xFFB86C0A, 0xFFFFE55C};
 
-        // Anillo guía
+        // Anillo guia
         NenUI.ring(g, cx, cy, RADIUS, 1, NenUI.withAlpha(NenUI.GOLD_DARK & 0xFFFFFF, 0x44));
         NenUI.ring(g, cx, cy, RADIUS + 1, 1, NenUI.withAlpha(typeColor, 0x22));
 
@@ -98,9 +114,13 @@ public class HatsuWheelScreen extends Screen {
         }
         g.drawCenteredString(this.font, "HATSU", cx, cy - 3, NenUI.GOLD);
 
+        // Instrucción
+        g.drawCenteredString(this.font, Component.literal("§7Clic para activar  |  ESC para cerrar"),
+                cx, cy + 24, 0xFF888899);
+
         if (n == 0) {
             g.drawCenteredString(this.font,
-                    Component.literal("Sin técnicas Hatsu aprendidas"), cx, cy + 28, 0xFF888899);
+                    Component.literal("Sin técnicas Hatsu aprendidas"), cx, cy + 40, 0xFF888899);
             return;
         }
 
@@ -124,11 +144,13 @@ public class HatsuWheelScreen extends Screen {
 
             if (isHov) {
                 NenUI.glow(g, px, py, NODE_R / 2, typeColor, 30, 3);
+                // Indicador de clic
+                g.drawCenteredString(this.font, Component.literal("▶ Clic ◀"), px, py + 14, NenUI.GOLD);
             }
 
             // Barrido de cooldown
             if (onCd && cap != null) {
-                int maxCd = 100; // fallback razonable; el valor real no está expuesto en la interfaz
+                int maxCd = 100;
                 float cdFrac = Math.min(1f, cd / (float) maxCd);
                 NenUI.arc(g, px, py, NODE_R / 2, 2, 0f, cdFrac, 0xCC888888);
             }
@@ -136,7 +158,6 @@ public class HatsuWheelScreen extends Screen {
             int nameColor = isHov ? 0xFFFFFFFF : (onCd ? 0xFF666688 : 0xFFCCCCDD);
             String name = net.minecraft.locale.Language.getInstance()
                     .getOrDefault("hatsu.myhunterxh." + tech.id(), tech.id());
-            // Truncar si es muy largo
             if (font.width(name) > NODE_R * 2 - 4) {
                 name = font.plainSubstrByWidth(name, NODE_R * 2 - 4) + "…";
             }

@@ -21,9 +21,12 @@ Fases 1–5 + Fase X partes 1–3 **completas y mergeadas a `main`** (CI verde e
 - **Fase X – Parte 3** (PR #41): Técnicas **Mau (触)** — instinto innato por tipo,
   activado con Shift+clic derecho mano vacía; `MauTechnique`, `MauRegistry`, `Maus`,
   `MauEffects`, `ActivateMauPacket`; `ElementAffinity` para el Transmutador.
-- **Fase X – Parte 1** (PR #42, en curso): `HatsuImpact` — efectos de impacto
-  destructivo y ambiental sobre los Hatsus existentes (cráteres, explosiones, huellas
-  elementales) sin tocar valores de daño.
+- **Fase X – Parte 1** (PR #42): `HatsuImpact` — efectos de impacto destructivo y
+  ambiental sobre los Hatsus existentes (cráteres, explosiones, huellas elementales).
+- **Fase X – Parte 2** (PR actual): UX y pulido — pick-block en NPCs, ElementAffinity
+  visible en HunterCardScreen, Hatsu Wheel con clic para activar (ya no hold+release),
+  textos con sombra, técnicas de Killua/Uvogin/Silva muy mejoradas (cadena de rayo,
+  shockwave, AoE ampliado), nombres de NenType con tildes correctas, skin de Silva.
 
 **Limitaciones del entorno**: no hay runtime/`runClient` ni acceso a Maven; todo se
 verifica solo con CI (compilación). **Pendiente de validar in-game**: worldgen

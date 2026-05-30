@@ -7,6 +7,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -109,5 +111,11 @@ public abstract class AbstractNenNpc extends PathfinderMob implements GeoEntity 
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return false; // los NPC del examen no despawnean solos
+    }
+
+    @Override
+    public ItemStack getPickResult() {
+        SpawnEggItem egg = SpawnEggItem.byId(this.getType());
+        return egg != null ? new ItemStack(egg) : ItemStack.EMPTY;
     }
 }

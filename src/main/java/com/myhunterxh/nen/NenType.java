@@ -7,12 +7,12 @@ package com.myhunterxh.nen;
  * menos (y mas caros de aprender).
  */
 public enum NenType {
-    ENHANCER("enhancer", 0xFFD700, "Reforzamiento", "Fuerza +20%, Resistencia +15%"),
-    TRANSMUTER("transmuter", 0x1E90FF, "Transformacion", "Velocidad de ataque +15%, altera propiedades del aura"),
-    EMITTER("emitter", 0xFF2020, "Emision", "Proyectiles de aura, Alcance +25%"),
-    CONJURER("conjurer", 0x32CD32, "Materializacion", "Crea items/armas de Nen, contratos de Nen"),
-    MANIPULATOR("manipulator", 0x9B30FF, "Manipulacion", "Control de entidades, ralentiza enemigos"),
-    SPECIALIST("specialist", 0xFF69B4, "Especializacion", "Habilidades unicas e impredecibles"),
+    ENHANCER("enhancer", 0xFFD700, "Reforzamiento", "Dominas el Nen de refuerzo. Tu aura fortalece tu cuerpo mas alla de sus limites."),
+    TRANSMUTER("transmuter", 0x1E90FF, "Transmutacion", "Tu aura adopta propiedades de otros elementos. La velocidad y el engano son tus aliados."),
+    EMITTER("emitter", 0xFF2020, "Emision", "Puedes separar tu aura de tu cuerpo. Tus ataques a distancia son devastadores."),
+    CONJURER("conjurer", 0x32CD32, "Materializacion", "Manifiestas objetos reales con tu Nen. Los contratos que impones son inquebrantables."),
+    MANIPULATOR("manipulator", 0x9B30FF, "Manipulacion", "Controlas a los que te rodean. Tu voluntad se convierte en la de los demas."),
+    SPECIALIST("specialist", 0xFF69B4, "Especializacion", "Tu Nen es unico. Eres impredecible, y eso te hace peligroso."),
     /**
      * Estado previo a la revelacion: tras el examen el jugador tiene Nen desbloqueado
      * pero su tipo aun no se ha desvelado (la Copa con Hoja lo determina). El HUD lo

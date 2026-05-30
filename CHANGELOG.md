@@ -3,6 +3,42 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.8.0] — 2026-05-30 — Fase X Parte 2: UX, Afinidad Elemental y Hatsus mejorados
+
+### Correcciones y mejoras
+
+- **`AbstractNenNpc.getPickResult()`**: el clic central del ratón sobre cualquier NPC
+  del mod ahora devuelve su huevo de spawneo (buscado por `SpawnEggItem.byId`). Funciona
+  en modo creativo para todos los mentores, NPCs del mundo y entidades especiales.
+- **`HunterCardScreen`**: añadida sección de **Afinidad Elemental** para Transmutadores
+  (solo visible si el tipo ya está revelado y la afinidad no es NONE). Muestra el icono
+  ⚡ y el nombre de la afinidad con el color del elemento. Todos los textos de la pantalla
+  ahora usan `dropShadow=true` para mejor legibilidad.
+- **`HatsuWheelScreen` — clic para activar**: la rueda ya no necesita mantener la tecla
+  pulsada. Se abre con un solo pulso de la tecla asignada y se cierra con ESC o haciendo
+  clic en una técnica. El jugador puede mover el ratón con calma y hacer clic cuando
+  esté listo. Añadido indicador "▶ Clic ◀" en el nodo seleccionado.
+- **`NenClientGameEvents`**: cambio de `isDown()` a `consumeClick()` para la apertura de
+  la rueda de Hatsu — ya no se abre continuamente mientras se mantiene la tecla.
+- **`NenType`**: nombres de tipos corregidos con tildes correctas (Transmutación,
+  Emisión, Materialización, Manipulación, Especialización) y textos de sabor mejorados
+  para la pantalla de revelación de la Copa con Hoja.
+- **Skin de Silva**: placeholder mejorado (silueta de asesino plateado) hasta que el
+  artista aporte la textura definitiva.
+
+### Técnicas Hatsu mejoradas
+
+- **`lightning_palm` (Killua)**: cadena de rayo a entidades en radio 3.5 del objetivo
+  (+4 dmg + slowness), empuje vertical, blast de impacto. Daño principal +2.
+- **`speed_burst` (Killua)**: +Speed IV + Jump III + DamagBoost II; shockwave visual;
+  duración extendida a 10 s.
+- **`electric_dash` (Killua)**: impulso 75% más fuerte (×3.5), daño de rayo a entidades
+  en la trayectoria, shockwave en el punto de aterrizaje.
+- **`big_bang_impact` (Uvogin)**: radio extendido a 10 bloques, daño +6, push ×2.5,
+  SLOWDOWN en afectados, shockwave + blast combinados.
+- **`ripper_cyclotron` (Silva)**: daño principal +6, AoE radio ampliado a 6 bloques con
+  push rotacional, blast + huella elemental (doble efecto).
+
 ## [0.7.1] — Efectos de impacto destructivo en Hatsus (Fase X, Parte 1)
 
 Añade impacto físico y ambiental a los Hatsus existentes sin modificar valores de daño.
