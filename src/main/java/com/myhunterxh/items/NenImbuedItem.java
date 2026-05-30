@@ -97,6 +97,17 @@ public class NenImbuedItem extends Item {
         };
     }
 
+    /**
+     * Factor de canalización del Ko según el conductor en la mano:
+     * 1.0 = mano vacía (conductor perfecto), 0.7 = arma imbuida, 0.25 = acero crudo.
+     * Penaliza usar armas vanilla con Ko, incentivando el combate a puño.
+     */
+    public static float channelingFactor(ItemStack weapon, long gameTime) {
+        if (weapon.isEmpty()) return 1.0f;
+        if (isImbued(weapon, gameTime)) return NenConfig.COMMON.channelingFactorImbued.get().floatValue();
+        return NenConfig.COMMON.channelingFactorVanilla.get().floatValue();
+    }
+
     /** Ticks restantes de imbuición (0 si no está imbuido o ha expirado). */
     public static long remainingTicks(ItemStack stack, long gameTime) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);

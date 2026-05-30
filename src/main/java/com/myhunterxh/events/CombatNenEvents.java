@@ -2,15 +2,14 @@ package com.myhunterxh.events;
 
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.items.NenImbuedItem;
+import com.myhunterxh.nen.NenTier;
+import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenCombat;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.NenTechnique;
-import com.myhunterxh.nen.technique.KenHandler;
-import com.myhunterxh.nen.technique.KoHandler;
-import com.myhunterxh.nen.technique.TenHandler;
 import com.myhunterxh.nen.technique.ZetsuHandler;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,56 +40,70 @@ public final class CombatNenEvents {
         if (target.level().isClientSide()) return;
 
         float amount = event.getAmount();
+        boolean nenHit = false;
 
-        // Atacante con un item impregnado de Nen: aplica el multiplicador segun la
-        // cobertura del objetivo y consume la impregnacion (un solo golpe).
         if (event.getSource().getEntity() instanceof LivingEntity attacker) {
-            // Ko: el golpe armado multiplica el dano y se consume.
             INenCapability attackerCap = NenCapabilityProvider.getOrNull(attacker);
+            ItemStack weapon = attacker.getMainHandItem();
+            long gameTime = attacker.level().getGameTime();
+
+            // Ko: concentra el aura en el golpe.
+            // El puño (mano vacía) canaliza a pleno; armas vanilla apenas canalizan.
+            // Resultado: max(dañoKo·canalización, dañoArma) → el puño supera armas vanilla
+            // a partir del tier Avanzado.
             if (attackerCap != null && attackerCap.isKoArmed()) {
-                amount *= KoHandler.damageMultiplier();
+                NenTier tier = NenTier.fromLevel(attackerCap.getHunterLevel());
+                float channeling = NenImbuedItem.channelingFactor(weapon, gameTime);
+                float koDmg = tier.koMultiplier() * channeling;
+                amount = Math.max(koDmg, amount);
                 attackerCap.setKoArmed(false);
+                nenHit = true;
                 if (attacker instanceof ServerPlayer sp) {
                     sp.displayClientMessage(Component.literal("§6¡Ko!"), true);
                     NenCapabilityProvider.sync(sp);
                 }
             }
-            // Ren: el aura concentrada potencia el cuerpo fisico (+50% dano base).
+
+            // Ren: el aura desbordada potencia el cuerpo físico.
             if (attackerCap != null && attackerCap.getActiveTechnique() == NenTechnique.REN) {
                 amount *= NenConfig.COMMON.renBoostMultiplier.get().floatValue();
+                nenHit = true;
             }
 
-            ItemStack weapon = attacker.getMainHandItem();
-            long gameTime = attacker.level().getGameTime();
+            // Imbue: bonus de tipo en el siguiente golpe (consumible, dura 10s).
+            // Imbuir transforma un arma vanilla en conductora parcial de Nen.
             if (NenImbuedItem.isImbued(weapon, gameTime)) {
-                // Bonus de tipo (Haki-like): depende del tipo de Nen del atacante
-                com.myhunterxh.nen.NenType imbueType = NenImbuedItem.imbuedType(weapon);
+                NenType imbueType = NenImbuedItem.imbuedType(weapon);
                 amount *= NenImbuedItem.damageMultiplier(imbueType);
-                // Además aplica el modificador defensivo del objetivo
-                amount = NenCombat.modifyOutgoingDamage(target, amount, true);
                 NenImbuedItem.clearImbue(weapon);
-                // Sonido de golpe imbuido
+                nenHit = true;
                 attacker.level().playSound(null, attacker.blockPosition(),
                         com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"),
                         net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.8F);
             }
+
+            // Los golpes de Nen penetran más a objetivos sin aura o con aura baja.
+            if (nenHit) {
+                amount = NenCombat.modifyOutgoingDamage(target, amount, true);
+            }
         }
 
-        // Resistencia de Ten del objetivo frente a dano de Nen.
+        // Defensa del objetivo: Ten y Ken/Ren escalan con el tier del portador del aura.
+        // Reemplaza los valores planos anteriores con progresión real (×0.30→0.90 para Ten,
+        // ×0.50→0.97 para Ken/Ren según hunterLevel).
         INenCapability targetCap = NenCapabilityProvider.getOrNull(target);
-        if (targetCap != null) {
-            float resist = TenHandler.damageResistance(targetCap);
-            if (resist > 0.0F) {
-                amount *= (1.0F - resist);
-            }
-            float ken = KenHandler.damageReduction(targetCap);
-            if (ken > 0.0F) {
-                amount *= (1.0F - ken);
-            }
+        if (targetCap != null && targetCap.isNenActivated()) {
+            NenTier targetTier = NenTier.fromLevel(targetCap.getHunterLevel());
+            float resist = switch (targetCap.getActiveTechnique()) {
+                case TEN      -> targetTier.tenResistance();
+                case KEN, REN -> targetTier.kenResistance();
+                default       -> 0.0f;
+            };
+            if (resist > 0.0f) amount *= (1.0f - resist);
         }
 
         if (amount != event.getAmount()) {
-            event.setAmount(Math.max(0.0F, amount));
+            event.setAmount(Math.max(0.0f, amount));
         }
     }
 
