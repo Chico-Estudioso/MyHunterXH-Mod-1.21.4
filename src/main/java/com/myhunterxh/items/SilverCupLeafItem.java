@@ -35,11 +35,19 @@ public class SilverCupLeafItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        if (level.isClientSide()) {
-            com.myhunterxh.client.ClientScreenOpener.openReveal(cap.getNenType());
-        } else {
+        // Toda la logica (asignacion del tipo) corre en servidor; el cliente solo
+        // abre la pantalla cuando recibe el paquete con el tipo ya resuelto.
+        if (!level.isClientSide() && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            // Primera vez: el tipo aun esta oculto -> la copa lo determina ahora.
+            if (cap.getNenType() == com.myhunterxh.nen.NenType.UNKNOWN) {
+                cap.setNenType(com.myhunterxh.nen.system.NenAssignment.roll(serverPlayer.getRandom()));
+                com.myhunterxh.nen.capability.NenCapabilityProvider.sync(serverPlayer);
+            }
             level.playSound(null, player.blockPosition(),
-                    com.myhunterxh.common.registry.ModSounds.vanilla("item.totem.use"), SoundSource.PLAYERS, 1.0F, 1.0F);
+                    ModSounds.vanilla("item.totem.use"), SoundSource.PLAYERS, 1.0F, 1.0F);
+            // Abre la revelacion con el tipo ya resuelto en servidor.
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(serverPlayer,
+                    new com.myhunterxh.network.OpenNenRevealPacket(cap.getNenType().getSerialName()));
             // Entrega automatica del NenBook personalizado del tipo.
             ItemStack book = NenBook.createFor(cap.getNenType());
             if (!player.getInventory().add(book)) {

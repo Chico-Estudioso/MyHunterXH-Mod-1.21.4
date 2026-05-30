@@ -3,6 +3,21 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.6.3] — Tipo de Nen oculto hasta la prueba de la Copa
+
+- **`NenType.UNKNOWN`**: nuevo estado (blanco, "Desconocido"). Tras aprobar el Examen de
+  Cazador el tipo queda **oculto** (`UNKNOWN`); ya no se asigna el tipo real en
+  `HunterExam.completeFinal`.
+- **La Copa con Hoja determina y revela el tipo**: `SilverCupLeafItem` ahora corre toda la
+  lógica en servidor — si el tipo es `UNKNOWN`, hace el `NenAssignment.roll`, lo asigna,
+  sincroniza y abre la pantalla de revelación con el tipo ya resuelto vía el nuevo paquete
+  S2C `OpenNenRevealPacket` (evita la condición de carrera del antiguo `openReveal`
+  client-side que leía la capability desactualizada).
+- **HUD refleja el ocultamiento**: el orbe de aura se dibuja en blanco con "???" mientras el
+  tipo sea `UNKNOWN` (`NenHudRenderer`); `NenUI.auraGradient` y `NenImbuedItem.damageMultiplier`
+  cubren el caso `UNKNOWN` (gradiente gris→blanco, sin bono de afinidad).
+- Traducciones `nen.myhunterxh.type.unknown` (es/en).
+
 ## [0.6.2] — Estructuras con NPCs: Hunter Post con mentor, Mafia Lair con tablón y decoración
 
 - **Hunter Post**: spacing 26→48 chunks (menos puestos, más especiales); radio 4→5;

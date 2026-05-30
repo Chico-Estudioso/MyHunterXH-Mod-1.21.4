@@ -40,6 +40,8 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
         Font font = mc.font;
         int tick = mc.player.tickCount;
         NenType type = cap.getNenType();
+        // El tipo permanece oculto hasta la prueba de la Copa con Hoja: orbe blanco + "???".
+        boolean hidden = type == NenType.UNKNOWN;
         int[] grad = NenUI.auraGradient(type);
         int typeColor = 0xFF000000 | type.getColor();
 
@@ -66,11 +68,16 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
         // borde del orbe
         NenUI.ring(g, cx, cy, ORB_R + 1, 1, active ? NenUI.GOLD : 0xFF555555);
 
-        // --- número de aura centrado en el orbe ---
-        String auraNum = String.valueOf((int) cap.getCurrentAura());
-        g.drawString(font, auraNum, cx - font.width(auraNum) / 2, cy - 8, 0xFFFFFFFF, true);
-        String maxNum = "/" + (int) cap.getMaxAura();
-        g.drawString(font, maxNum, cx - font.width(maxNum) / 2, cy + 2, 0xFFB0B0B0, true);
+        // --- número de aura centrado en el orbe (o "???" si el tipo está oculto) ---
+        if (hidden) {
+            String q = "???";
+            g.drawString(font, q, cx - font.width(q) / 2, cy - 3, 0xFFFFFFFF, true);
+        } else {
+            String auraNum = String.valueOf((int) cap.getCurrentAura());
+            g.drawString(font, auraNum, cx - font.width(auraNum) / 2, cy - 8, 0xFFFFFFFF, true);
+            String maxNum = "/" + (int) cap.getMaxAura();
+            g.drawString(font, maxNum, cx - font.width(maxNum) / 2, cy + 2, 0xFFB0B0B0, true);
+        }
 
         // --- anillo de técnicas ---
         drawTechniqueRing(g, font, cap, cx, cy, tick, typeColor);

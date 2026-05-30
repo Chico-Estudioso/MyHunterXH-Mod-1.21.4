@@ -7,7 +7,7 @@ import com.myhunterxh.entity.CandidateEntity;
 import com.myhunterxh.entity.NeteroEntity;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
-import com.myhunterxh.nen.system.NenAssignment;
+import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.network.OpenExamQuizPacket;
 import net.minecraft.core.BlockPos;
@@ -366,7 +366,8 @@ public final class HunterExam {
         INenCapability cap = NenCapabilityProvider.get(player);
         cap.setExamCompleted(true);
         cap.setNenUnlocked(true);
-        cap.setNenType(NenAssignment.roll(player.getRandom()));
+        // El tipo permanece oculto (UNKNOWN) hasta la prueba de la Copa con Hoja.
+        cap.setNenType(NenType.UNKNOWN);
         NenProgression.recalculate(cap);
         cap.setCurrentAura(cap.getMaxAura());
 
