@@ -3,6 +3,29 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.7.1] — Efectos de impacto destructivo en Hatsus (Fase X, Parte 1)
+
+Añade impacto físico y ambiental a los Hatsus existentes sin modificar valores de daño.
+
+- **`HatsuImpact`** (`hatsu/`): clase utilitaria compartida con cuatro helpers:
+  `crater(level, center)` (cráter pequeño), `blast(level, center)` (explosión grande con
+  sonido), `shockwave(level, center)` (onda de choque visual + cráter) y
+  `elementalGround(level, impact, affinity)` (alteración elemental del terreno por
+  afinidad del Transmutador). Todo respeta bedrock/obsidiana (techo de dureza config).
+- **Config** (`impact.*`): interruptor maestro `block_damage` (anti-griefing), techo de
+  dureza `max_block_hardness` (def. 5.0), radio `crater_radius` (def. 2),
+  radio `explosion_radius` (def. 3), interruptor `elemental_terrain`. Ningún valor
+  hardcodeado.
+- **Hatsus modificados** (solo se añaden efectos de entorno, daño intacto):
+  - `jajanken_rock` → cráter pequeño en el bloque bajo el objetivo al impactar.
+  - `aura_burst` → onda de choque visual en la posición del caster.
+  - `big_bang_impact` → explosión de terreno grande (`blast`) centrada en el caster.
+  - `aura_radiation` → onda de choque visual en la posición del caster.
+  - `double_orb` → huella elemental en cada objetivo impactado según `ElementAffinity`.
+  - `nen_roar` → onda de choque masiva al aterrizar el rugido.
+  - `ripper_cyclotron` → huella elemental en el punto de impacto del objetivo.
+  - `rose_bomb` → explosión de terreno grande (`blast`) centrada en la detonación.
+
 ## [0.7.0] — Técnicas Mau (触): instinto innato de cada tipo de Nen
 
 Nueva mecánica **Mau**, la técnica innata de cada tipo de Nen. Se activa con

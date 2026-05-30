@@ -35,6 +35,7 @@ public final class MaestroHatsu {
                     pushAway(p, t, 1.8);
                 }
                 burst(p, p.position(), 0xFFD700, 80);
+                com.myhunterxh.hatsu.HatsuImpact.blast(p.serverLevel(), p.position());
                 return true;
             }
         });
@@ -54,6 +55,7 @@ public final class MaestroHatsu {
                 for (LivingEntity t : nearbyLiving(p, 16.0)) {
                     t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 10.0F);
                     burst(p, t.position(), 0x1E90FF, 20);
+                    com.myhunterxh.hatsu.HatsuImpact.elementalGround(p.serverLevel(), t.position(), cap.getElementAffinity());
                     if (++hit >= 2) break;
                 }
                 return hit > 0;
@@ -78,6 +80,7 @@ public final class MaestroHatsu {
                     t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 8.0F);
                 }
                 burst(p, p.position(), 0xFF2020, 60);
+                com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), p.position());
                 return true;
             }
         });

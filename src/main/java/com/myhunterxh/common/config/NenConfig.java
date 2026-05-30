@@ -56,6 +56,13 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue mauAuraCost;     // coste bajo, menor que cualquier Hatsu
     public final ModConfigSpec.IntValue mauCooldownTicks;
 
+    // --- Impacto destructivo de Hatsus (efectos ambientales, NO tocan el dano) ---
+    public final ModConfigSpec.BooleanValue impactBlockDamage;       // interruptor maestro (anti-griefing)
+    public final ModConfigSpec.DoubleValue impactMaxBlockHardness;   // techo de dureza (respeta obsidiana/bedrock)
+    public final ModConfigSpec.IntValue impactCraterRadius;          // crateres pequenos (Jajanken Rock, etc.)
+    public final ModConfigSpec.IntValue impactExplosionRadius;       // explosiones grandes (Big Bang, Rose Bomb)
+    public final ModConfigSpec.BooleanValue impactElementalTerrain;  // efectos elementales en terreno (Transmutador)
+
     // --- Combate ---
     public final ModConfigSpec.DoubleValue combatDamageNoNen;
     public final ModConfigSpec.DoubleValue combatDamageTen;
@@ -177,6 +184,19 @@ public final class NenConfig {
                 .defineInRange("aura_cost", 4.0, 0.0, 1000.0);
         mauCooldownTicks = b.comment("Cooldown de Mau en ticks (5s = 100)")
                 .defineInRange("cooldown_ticks", 100, 0, 72000);
+        b.pop();
+
+        b.push("impact");
+        impactBlockDamage = b.comment("Permite que los Hatsus de impacto rompan/alteren bloques (anti-griefing si false)")
+                .define("block_damage", true);
+        impactMaxBlockHardness = b.comment("Dureza maxima de bloque destruible por impacto (respeta obsidiana/bedrock)")
+                .defineInRange("max_block_hardness", 5.0, 0.0, 1000.0);
+        impactCraterRadius = b.comment("Radio (bloques) de los crateres pequenos de impacto fisico")
+                .defineInRange("crater_radius", 2, 0, 16);
+        impactExplosionRadius = b.comment("Radio (bloques) de los crateres de las grandes explosiones")
+                .defineInRange("explosion_radius", 3, 0, 32);
+        impactElementalTerrain = b.comment("Permite efectos elementales en el terreno de los Hatsus del Transmutador")
+                .define("elemental_terrain", true);
         b.pop();
 
         b.push("combat");

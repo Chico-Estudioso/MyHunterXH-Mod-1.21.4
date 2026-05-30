@@ -210,6 +210,7 @@ public final class ExtraHatsu {
                     any = true;
                 }
                 burst(p, p.position(), 0xFFD700, 80);
+                com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), p.position());
                 return any || true;
             }
         });
@@ -225,6 +226,7 @@ public final class ExtraHatsu {
                     near.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 8.0F);
                 }
                 burst(p, t.position(), 0x00CED1, 50);
+                com.myhunterxh.hatsu.HatsuImpact.elementalGround(p.serverLevel(), t.position(), cap.getElementAffinity());
                 return true;
             }
         });
@@ -242,6 +244,7 @@ public final class ExtraHatsu {
                     any = true;
                 }
                 burst(p, center, 0xFF1493, 90);
+                com.myhunterxh.hatsu.HatsuImpact.blast(p.serverLevel(), center);
                 return any;
             }
         });
