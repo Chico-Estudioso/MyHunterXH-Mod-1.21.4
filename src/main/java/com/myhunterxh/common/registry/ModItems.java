@@ -48,6 +48,12 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> SILVA_CARD =
             ITEMS.registerItem("silva_card", Item::new, new Item.Properties().stacksTo(16));
 
+    /** Pistola de Nen conjurada por la Mau del Conjurador (5 balas, se disipa al vaciarse). */
+    public static final DeferredHolder<Item, com.myhunterxh.items.ConjuredNenPistolItem> NEN_PISTOL =
+            ITEMS.registerItem("nen_pistol",
+                    com.myhunterxh.items.ConjuredNenPistolItem::new,
+                    new Item.Properties().stacksTo(1));
+
     /** Moneda del mundo HxH. Se obtiene completando misiones y se gasta en NPCs. */
     public static final DeferredHolder<Item, JennyItem> JENNY =
             ITEMS.registerItem("jenny", JennyItem::new, new Item.Properties().stacksTo(64));

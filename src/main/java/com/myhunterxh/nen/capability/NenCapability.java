@@ -23,6 +23,7 @@ import java.util.Set;
 public class NenCapability implements INenCapability, INBTSerializable<CompoundTag> {
 
     private NenType nenType = NenType.ENHANCER;
+    private com.myhunterxh.nen.ElementAffinity elementAffinity = com.myhunterxh.nen.ElementAffinity.NONE;
     private boolean nenUnlocked = false;
     private boolean nenActivated = false;
     private NenTechnique activeTechnique = NenTechnique.NONE;
@@ -60,6 +61,11 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
 
     @Override public NenType getNenType() { return nenType; }
     @Override public void setNenType(NenType type) { this.nenType = type == null ? NenType.ENHANCER : type; }
+
+    @Override public com.myhunterxh.nen.ElementAffinity getElementAffinity() { return elementAffinity; }
+    @Override public void setElementAffinity(com.myhunterxh.nen.ElementAffinity affinity) {
+        this.elementAffinity = affinity == null ? com.myhunterxh.nen.ElementAffinity.NONE : affinity;
+    }
 
     @Override public boolean isNenUnlocked() { return nenUnlocked; }
     @Override public void setNenUnlocked(boolean unlocked) { this.nenUnlocked = unlocked; }
@@ -199,6 +205,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override
     public void copyFrom(INenCapability other) {
         this.nenType = other.getNenType();
+        this.elementAffinity = other.getElementAffinity();
         this.nenUnlocked = other.isNenUnlocked();
         this.nenActivated = other.isNenActivated();
         this.activeTechnique = other.getActiveTechnique();
@@ -242,6 +249,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         tag.putString("nenType", nenType.getSerialName());
+        tag.putString("elementAffinity", elementAffinity.getSerialName());
         tag.putBoolean("nenUnlocked", nenUnlocked);
         tag.putBoolean("nenActivated", nenActivated);
         tag.putString("activeTechnique", activeTechnique.getSerialName());
@@ -293,6 +301,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
         nenType = NenType.byName(tag.getString("nenType"));
+        elementAffinity = com.myhunterxh.nen.ElementAffinity.byName(tag.getString("elementAffinity"));
         nenUnlocked = tag.getBoolean("nenUnlocked");
         nenActivated = tag.getBoolean("nenActivated");
         activeTechnique = NenTechnique.byName(tag.getString("activeTechnique"));

@@ -40,7 +40,15 @@ public class SilverCupLeafItem extends Item {
         if (!level.isClientSide() && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
             // Primera vez: el tipo aun esta oculto -> la copa lo determina ahora.
             if (cap.getNenType() == com.myhunterxh.nen.NenType.UNKNOWN) {
-                cap.setNenType(com.myhunterxh.nen.system.NenAssignment.roll(serverPlayer.getRandom()));
+                com.myhunterxh.nen.NenType rolled =
+                        com.myhunterxh.nen.system.NenAssignment.roll(serverPlayer.getRandom());
+                cap.setNenType(rolled);
+                // El Transmutador despierta ademas una afinidad elemental aleatoria
+                // (inspirado en Killua y su afinidad al rayo); determina su tecnica Mau.
+                if (rolled == com.myhunterxh.nen.NenType.TRANSMUTER) {
+                    cap.setElementAffinity(
+                            com.myhunterxh.nen.ElementAffinity.rollReal(serverPlayer.getRandom()));
+                }
                 com.myhunterxh.nen.capability.NenCapabilityProvider.sync(serverPlayer);
             }
             level.playSound(null, player.blockPosition(),
