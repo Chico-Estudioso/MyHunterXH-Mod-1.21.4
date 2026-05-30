@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -31,7 +32,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.List;
 
 /**
- * Mentor de Nen: NPC que ensena tecnicas Hatsu. Al interactuar, abre el menu de
+ * Mentor de Nen: NPC que enseña técnicas Hatsu. Al interactuar, abre el menú de
  * entrenamiento. Si el jugador le ataca, entra en modo hostil y usa técnicas de Nen
  * para defenderse (golpe melee + ráfaga de aura periódica).
  */
@@ -72,25 +73,24 @@ public abstract class NenMentor extends AbstractNenNpc {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2, true));
-        // Objetivos: responder a quien le haya herido, luego al jugador más cercano
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<Player>(this, Player.class, 10, true, false,
                 entity -> isMentorHostile()));
-        // Comportamiento pacífico en metas de menor prioridad (stroll, look)
+        // Comportamiento pacífico (stroll, look) heredado de AbstractNenNpc
         super.registerGoals();
     }
 
     // ── Combate ───────────────────────────────────────────────────────────────
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        boolean result = super.hurt(source, amount);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean result = super.hurtServer(level, source, amount);
         if (result && source.getEntity() instanceof Player attacker) {
             if (!isMentorHostile()) {
                 setHostile(true);
                 attacker.displayClientMessage(
                         Component.literal("§c" + getDisplayName().getString() + ": ¡Te arrepentirás de esto!"), true);
-                level().playSound(null, blockPosition(),
+                level.playSound(null, blockPosition(),
                         ModSounds.vanilla("entity.lightning_bolt.thunder"), SoundSource.HOSTILE, 0.5F, 1.4F);
             }
             this.setTarget(attacker);
@@ -99,37 +99,30 @@ public abstract class NenMentor extends AbstractNenNpc {
     }
 
     @Override
-    public void customServerAiStep() {
-        super.customServerAiStep();
+    public void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         if (!isMentorHostile()) return;
 
         auraBlastTimer--;
         if (auraBlastTimer > 0) return;
 
-        // Ráfaga de aura: daño en área de 4 bloques alrededor del mentor
         LivingEntity target = getTarget();
         if (target == null) return;
-
-        double dist = distanceTo(target);
-        if (dist > 8.0) return;
+        if (distanceTo(target) > 8.0) return;
 
         auraBlastTimer = AURA_BLAST_COOLDOWN;
-
-        int nenArgb = 0xFF000000 | getMentorType().getColor();
         float blastDamage = 4.0F + getMentorRank().ordinal() * 2.0F;
 
-        List<LivingEntity> nearby = level().getEntitiesOfClass(LivingEntity.class,
+        List<LivingEntity> nearby = level.getEntitiesOfClass(LivingEntity.class,
                 new AABB(getX() - 4, getY() - 2, getZ() - 4, getX() + 4, getY() + 2, getZ() + 4));
         for (LivingEntity entity : nearby) {
             if (entity instanceof Player) {
-                entity.hurt(damageSources().magic(), blastDamage);
+                entity.hurtServer(level, damageSources().magic(), blastDamage);
             }
         }
 
-        level().playSound(null, blockPosition(),
+        level.playSound(null, blockPosition(),
                 ModSounds.vanilla("entity.ender_dragon.flap"), SoundSource.HOSTILE, 0.6F, 1.6F);
-
-        // Partículas del tipo de Nen en el servidor (usa broadcastBreakEvent como hook visual)
         triggerAnim("attack");
     }
 
@@ -157,7 +150,6 @@ public abstract class NenMentor extends AbstractNenNpc {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (isMentorHostile()) {
-            // Mentor en modo hostil: no abre menú
             player.displayClientMessage(
                     Component.literal("§c" + getDisplayName().getString() + " no quiere hablar contigo ahora."), true);
             return InteractionResult.SUCCESS;

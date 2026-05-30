@@ -45,7 +45,7 @@ public final class NenClientModEvents {
      * en MinePiece. El color se multiplica pixel a pixel con la textura original.
      */
     @SubscribeEvent
-    public static void onRegisterItemColors(final RegisterColorHandlersEvent.Item event) {
+    public static void onRegisterItemColors(final RegisterColorHandlersEvent.Items event) {
         Item[] allItems = BuiltInRegistries.ITEM.stream().toArray(Item[]::new);
         event.register((stack, tintIndex) -> {
             if (tintIndex != 0) return -1;
