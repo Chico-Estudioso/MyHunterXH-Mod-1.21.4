@@ -8,6 +8,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.CustomModelData;
+
+import java.util.List;
 
 /**
  * Mecanica de items impregnados de Nen. El item registrado sirve de "token"; la logica
@@ -37,7 +40,16 @@ public class NenImbuedItem extends Item {
         tag.putString(TAG_TYPE, cap.getNenType().getSerialName());
         tag.putLong(TAG_EXPIRY, expiry);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        // Aplica el color del Nen como tinte de textura (data-driven, 1.21.4).
+        // Los modelos vanilla sobrescritos por el mod leen colors[0] vía custom_model_data.
+        applyTint(stack, 0xFF000000 | cap.getNenType().getColor());
         return true;
+    }
+
+    /** Escribe el color de tinte en el componente custom_model_data (colors[0]). */
+    private static void applyTint(ItemStack stack, int argb) {
+        stack.set(DataComponents.CUSTOM_MODEL_DATA,
+                new CustomModelData(List.of(), List.of(), List.of(), List.of(argb)));
     }
 
     public static boolean isImbued(ItemStack stack, long gameTime) {
@@ -65,6 +77,8 @@ public class NenImbuedItem extends Item {
         } else {
             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         }
+        // Retira el tinte de textura.
+        stack.remove(DataComponents.CUSTOM_MODEL_DATA);
     }
 
     /**

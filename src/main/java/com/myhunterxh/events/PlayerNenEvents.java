@@ -75,6 +75,13 @@ public final class PlayerNenEvents {
             }
         }
 
+        // Limpia el tinte/imbuición de la mano cuando el aura del item ha expirado.
+        net.minecraft.world.item.ItemStack held = serverPlayer.getMainHandItem();
+        if (held.has(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA)
+                && !com.myhunterxh.items.NenImbuedItem.isImbued(held, serverPlayer.level().getGameTime())) {
+            com.myhunterxh.items.NenImbuedItem.clearImbue(held);
+        }
+
         // Sincroniza periodicamente o cuando hay cambios relevantes.
         if (changed || serverPlayer.tickCount % 20 == 0) {
             NenCapabilityProvider.sync(serverPlayer);
