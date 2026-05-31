@@ -4,6 +4,7 @@ import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.particle.AuraParticleOptions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.entity.LivingEntity;
@@ -46,15 +47,17 @@ public final class AuraParticleHandler {
         int count = tech == NenTechnique.REN ? 6 : 2;
         count = Math.max(1, (int) (count * Math.max(0.2F, ratio)));
 
-        DustParticleOptions dust = new DustParticleOptions(type.getColor(), 1.0F);
+        // Aura Ki ascendente del color del tipo (estilo Ki de Dragon Ball).
+        AuraParticleOptions aura = new AuraParticleOptions(type.getColor());
 
         var random = entity.getRandom();
         for (int i = 0; i < count; i++) {
-            double ox = (random.nextDouble() - 0.5) * entity.getBbWidth() * 1.4;
-            double oy = random.nextDouble() * entity.getBbHeight();
-            double oz = (random.nextDouble() - 0.5) * entity.getBbWidth() * 1.4;
+            // Las llamas nacen cerca del contorno del cuerpo y suben.
+            double ox = (random.nextDouble() - 0.5) * entity.getBbWidth() * 1.2;
+            double oy = random.nextDouble() * entity.getBbHeight() * 0.9;
+            double oz = (random.nextDouble() - 0.5) * entity.getBbWidth() * 1.2;
             Vec3 pos = entity.position().add(ox, oy, oz);
-            mc.level.addParticle(dust, pos.x, pos.y, pos.z, 0.0, 0.02, 0.0);
+            mc.level.addParticle(aura, pos.x, pos.y, pos.z, 0.0, 0.0, 0.0);
         }
     }
 
