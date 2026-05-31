@@ -42,7 +42,19 @@ public record SyncNenDataPacket(
         int gyoActiveTicks,
         int gyoCooldownTicks,
         List<String> learnedHatsu,
-        Map<String, Integer> hatsuCooldowns
+        Map<String, Integer> hatsuCooldowns,
+        boolean defeatedMeruem,
+        int reputationAssociation,
+        int reputationMafia,
+        int reputationAnts,
+        int jenny,
+        int starFragments,
+        int missionsCompleted,
+        String missionType,
+        String missionTarget,
+        int missionRequired,
+        int missionProgress,
+        boolean missionGivesFragment
 ) implements CustomPacketPayload {
 
     public static final Type<SyncNenDataPacket> TYPE =
@@ -74,7 +86,19 @@ public record SyncNenDataPacket(
                 cap.getGyoActiveTicks(),
                 cap.getGyoCooldownTicks(),
                 new ArrayList<>(cap.getLearnedHatsu()),
-                new HashMap<>(cap.getHatsuCooldowns()));
+                new HashMap<>(cap.getHatsuCooldowns()),
+                cap.isDefeatedMeruem(),
+                cap.getReputationAssociation(),
+                cap.getReputationMafia(),
+                cap.getReputationAnts(),
+                cap.getJenny(),
+                cap.getStarFragments(),
+                cap.getMissionsCompleted(),
+                cap.getMissionType(),
+                cap.getMissionTarget(),
+                cap.getMissionRequired(),
+                cap.getMissionProgress(),
+                cap.isMissionGivesFragment());
     }
 
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
@@ -102,6 +126,18 @@ public record SyncNenDataPacket(
         cap.getLearnedHatsu().addAll(learnedHatsu);
         cap.getHatsuCooldowns().clear();
         cap.getHatsuCooldowns().putAll(hatsuCooldowns);
+        cap.setDefeatedMeruem(defeatedMeruem);
+        cap.setReputationAssociation(reputationAssociation);
+        cap.setReputationMafia(reputationMafia);
+        cap.setReputationAnts(reputationAnts);
+        cap.setJenny(jenny);
+        cap.setStarFragments(starFragments);
+        cap.setMissionsCompleted(missionsCompleted);
+        cap.setMissionType(missionType);
+        cap.setMissionTarget(missionTarget);
+        cap.setMissionRequired(missionRequired);
+        cap.setMissionProgress(missionProgress);
+        cap.setMissionGivesFragment(missionGivesFragment);
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, SyncNenDataPacket p) {
@@ -134,6 +170,18 @@ public record SyncNenDataPacket(
             buf.writeUtf(e.getKey());
             buf.writeVarInt(e.getValue());
         }
+        buf.writeBoolean(p.defeatedMeruem);
+        buf.writeVarInt(p.reputationAssociation);
+        buf.writeVarInt(p.reputationMafia);
+        buf.writeVarInt(p.reputationAnts);
+        buf.writeVarInt(p.jenny);
+        buf.writeVarInt(p.starFragments);
+        buf.writeVarInt(p.missionsCompleted);
+        buf.writeUtf(p.missionType);
+        buf.writeUtf(p.missionTarget);
+        buf.writeVarInt(p.missionRequired);
+        buf.writeVarInt(p.missionProgress);
+        buf.writeBoolean(p.missionGivesFragment);
     }
 
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
@@ -159,7 +207,19 @@ public record SyncNenDataPacket(
                 buf.readVarInt(),
                 buf.readVarInt(),
                 readStringList(buf),
-                readStringIntMap(buf));
+                readStringIntMap(buf),
+                buf.readBoolean(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readUtf(),
+                buf.readUtf(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readBoolean());
     }
 
     private static List<String> readStringList(RegistryFriendlyByteBuf buf) {

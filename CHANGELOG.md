@@ -5,6 +5,16 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 ## [0.9.0] — 2026-05-30 — Combate más letal, IA de mentores y UI nítida
 
+### Misiones pulidas
+
+- **La Tarjeta de Cazador ya muestra datos reales de misión/economía/reputación.** El
+  `SyncNenDataPacket` no replicaba al cliente la misión activa, jenny, fragmentos de
+  estrella, misiones completadas, reputación (Asociación/Mafia/Hormigas) ni "Meruem
+  vencido"; la Tarjeta los leía de una capability cliente desactualizada y salían a 0/vacío.
+  Ahora se sincronizan los 12 campos → la Tarjeta refleja el estado correcto.
+- **Misiones de mafia visibles**: `Missions.describe` ya describe el tipo `mafia_caza`
+  (antes mostraba "-") y el tablón pinta su barra de progreso y color (rojo mafia).
+
 ### Mentores: fuertes, usan Hatsus y dan mucha XP
 
 - **Stats por rango** (config `mentor.*`): vida base 80 +60/rango (Principiante 80 ·
