@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.9.1] — 2026-05-31 — Mentores que escalan con el jugador
+
+- **Mentores más fuertes y que escalan contigo**: vida, daño y **velocidad** ahora suben
+  con (a) su rango y (b) el **nivel de Cazador del jugador** que los enfrenta — cuanto más
+  fuerte eres, más fuerte es el mentor. Al entrar en combate (`hurtServer`) se recalculan
+  con la fuerza del atacante (`NenMentor.applyStats`). Nuevos valores en `NenConfig`
+  (`mentor.*`): `base_movement_speed` (0.3), `speed_per_rank` (0.02),
+  `health_per_player_level` (5), `attack_per_player_level` (0.5),
+  `speed_per_player_level` (0.001). Subidos también los base: vida 100 (+80/rango),
+  daño 12 (+6/rango). Ej.: un Maestro frente a un jugador nivel 50 ≈ 510 vida.
+
 ## [0.9.0] — 2026-05-30 — Combate más letal, IA de mentores y UI nítida
 
 ### Misiones pulidas

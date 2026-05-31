@@ -94,6 +94,8 @@ public abstract class NenMentor extends AbstractNenNpc {
                         Component.literal("§c" + getDisplayName().getString() + ": ¡Te arrepentirás de esto!"), true);
                 level.playSound(null, blockPosition(),
                         ModSounds.vanilla("entity.lightning_bolt.thunder"), SoundSource.HOSTILE, 0.5F, 1.4F);
+                // Al entrar en combate escala su poder con la fuerza del jugador que lo reta.
+                if (attacker instanceof ServerPlayer sp) applyStats(sp);
             }
             this.setTarget(attacker);
         }
@@ -103,7 +105,7 @@ public abstract class NenMentor extends AbstractNenNpc {
     @Override
     public void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
-        if (!rankStatsApplied) applyRankStats();
+        if (!rankStatsApplied) applyStats(null);
         if (!isMentorHostile()) return;
 
         if (auraBlastTimer-- > 0) return;
@@ -117,18 +119,34 @@ public abstract class NenMentor extends AbstractNenNpc {
         castHatsu(level, target);
     }
 
-    /** Sube la vida y el daño del mentor según su rango (valores de NenConfig), una sola vez. */
-    private void applyRankStats() {
+    /**
+     * Ajusta vida, daño y velocidad del mentor. Escala con su rango y, si se le pasa el
+     * jugador que lo enfrenta, también con su nivel de Cazador (cuanto más fuerte el
+     * jugador, más fuerte el mentor). Valores de {@link NenConfig}. Cura a vida máxima.
+     */
+    private void applyStats(ServerPlayer scaleWith) {
         rankStatsApplied = true;
         int rankBonus = getMentorRank().ordinal();
-        double hp = NenConfig.COMMON.mentorBaseMaxHealth.get()
-                + rankBonus * NenConfig.COMMON.mentorMaxHealthPerRank.get();
-        double atk = NenConfig.COMMON.mentorBaseAttackDamage.get()
-                + rankBonus * NenConfig.COMMON.mentorAttackPerRank.get();
+        int playerLevel = scaleWith == null ? 0
+                : NenCapabilityProvider.get(scaleWith).getHunterLevel();
+        NenConfig cfg = NenConfig.COMMON;
+
+        double hp = cfg.mentorBaseMaxHealth.get()
+                + rankBonus * cfg.mentorMaxHealthPerRank.get()
+                + playerLevel * cfg.mentorHealthPerPlayerLevel.get();
+        double atk = cfg.mentorBaseAttackDamage.get()
+                + rankBonus * cfg.mentorAttackPerRank.get()
+                + playerLevel * cfg.mentorAttackPerPlayerLevel.get();
+        double speed = cfg.mentorBaseMovementSpeed.get()
+                + rankBonus * cfg.mentorSpeedPerRank.get()
+                + playerLevel * cfg.mentorSpeedPerPlayerLevel.get();
+
         var hpAttr = getAttribute(Attributes.MAX_HEALTH);
         if (hpAttr != null) hpAttr.setBaseValue(hp);
         var atkAttr = getAttribute(Attributes.ATTACK_DAMAGE);
         if (atkAttr != null) atkAttr.setBaseValue(atk);
+        var spdAttr = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (spdAttr != null) spdAttr.setBaseValue(speed);
         setHealth((float) hp);
     }
 
