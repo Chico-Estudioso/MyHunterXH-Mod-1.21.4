@@ -62,6 +62,6 @@ public abstract class HatsuTechnique {
      * Todas las tecnicas pasan su dano por aqui para ser "mas destructivas" sin hardcodear.
      */
     protected static float scaled(float baseDamage) {
-        return baseDamage * (float) NenConfig.COMMON.hatsuDamageMultiplier.get();
+        return baseDamage * NenConfig.COMMON.hatsuDamageMultiplier.get().floatValue();
     }
 }
