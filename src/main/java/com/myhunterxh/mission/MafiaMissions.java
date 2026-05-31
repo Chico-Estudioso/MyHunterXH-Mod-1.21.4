@@ -1,5 +1,6 @@
 package com.myhunterxh.mission;
 
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenProgression;
@@ -37,14 +38,15 @@ public final class MafiaMissions {
     private static void assign(ServerPlayer player, INenCapability cap) {
         RandomSource rng = player.getRandom();
         int repMafia = cap.getReputationMafia();
+        NenConfig c = NenConfig.COMMON;
 
-        // Objetivos según reputación con la mafia (>50 garantizado, más altos con más rep).
+        // Objetivos según reputación con la mafia (umbrales en NenConfig).
         String target;
         int required;
-        if (repMafia > 150) {
+        if (repMafia > c.mafiaRepThresholdHigh.get()) {
             target = "cazador_elite";
             required = 2;
-        } else if (repMafia > 100) {
+        } else if (repMafia > c.mafiaRepThresholdMid.get()) {
             target = "cazador_experimentado";
             required = 3;
         } else {
@@ -74,12 +76,14 @@ public final class MafiaMissions {
     /** Completa una misión de mafia (llamado desde Missions.onKill cuando tipo=mafia_caza). */
     public static void complete(ServerPlayer player, INenCapability cap) {
         // Recompensas: mucho oro, reputación con la mafia, sin XP de Cazador.
+        NenConfig c = NenConfig.COMMON;
         int bonus = Math.max(0, cap.getReputationMafia() / 50);
-        giveItem(player, new ItemStack(Items.GOLD_INGOT, 8 + bonus * 4));
-        cap.addReputationMafia(15 + bonus * 5);
-        cap.addJenny(800 + bonus * 600);
+        giveItem(player, new ItemStack(Items.GOLD_INGOT, c.mafiaGoldBase.get() + bonus * c.mafiaGoldPerBonus.get()));
+        cap.addReputationMafia(c.mafiaRepReward.get() + bonus * c.mafiaRepRewardPerBonus.get());
+        cap.addJenny(c.mafiaJennyBase.get() + bonus * c.mafiaJennyPerBonus.get());
         cap.addMissionsCompleted(1);
-        giveItem(player, new ItemStack(com.myhunterxh.common.registry.ModItems.JENNY.get(), 8 + bonus * 4));
+        giveItem(player, new ItemStack(com.myhunterxh.common.registry.ModItems.JENNY.get(),
+                c.mafiaJennyItemBase.get() + bonus * c.mafiaJennyItemPerBonus.get()));
 
         cap.setMissionType("");
         cap.setMissionTarget("");

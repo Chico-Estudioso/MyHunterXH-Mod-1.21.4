@@ -1,6 +1,7 @@
 package com.myhunterxh.events;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -12,15 +13,23 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 
+import java.util.Set;
+
 /**
- * Regla global: los NPC con Nen solo aparecen si hay cerca un jugador examinado cuyo
- * rango alcanza el requisito del NPC (escala de peligro por rango). Solo afecta a los
- * spawns naturales/de generacion.
+ * Regla global de aparicion de NPCs (solo spawns naturales/de generacion), modulada por
+ * la reputacion del jugador examinado mas cercano:
+ * <ul>
+ *   <li>NPC con Nen: aparecen si el rango del jugador alcanza el requisito. Para los
+ *       criminales, una reputacion muy baja (notorio) baja el requisito un tier (te
+ *       buscan mas) y una reputacion alta (respetado) lo sube (te evitan).</li>
+ *   <li>Mafiosos (sin Nen): no aparecen cerca de un jugador aliado de la mafia.</li>
+ * </ul>
  */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID)
 public final class NenSpawnGate {
 
-    private static final double CHECK_RADIUS = 96.0;
+    private static final Set<String> MAFIA_FACTION_IDS =
+            Set.of("maton_callejero", "mafioso_armado", "guardia_mafia");
 
     private NenSpawnGate() {}
 
@@ -31,18 +40,35 @@ public final class NenSpawnGate {
         EntitySpawnReason reason = event.getSpawnType();
         if (reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION) return;
 
-        ModWorldNpcs.NpcDef def = ModWorldNpcs.npcDef(
-                BuiltInRegistries.ENTITY_TYPE.getKey(npc.getType()).getPath());
-        if (def == null || def.requiredRank() == null) return;
+        String id = BuiltInRegistries.ENTITY_TYPE.getKey(npc.getType()).getPath();
+        ModWorldNpcs.NpcDef def = ModWorldNpcs.npcDef(id);
+        if (def == null) return;
 
-        Player nearest = npc.level().getNearestPlayer(npc, CHECK_RADIUS);
-        boolean allowed = false;
-        if (nearest != null) {
-            INenCapability cap = NenCapabilityProvider.getOrNull(nearest);
-            if (cap != null && cap.isNenUnlocked()
-                    && cap.getHunterRank().ordinal() >= def.requiredRank().ordinal()) {
-                allowed = true;
+        NenConfig c = NenConfig.COMMON;
+        Player nearest = npc.level().getNearestPlayer(npc, c.spawnCheckRadius.get().doubleValue());
+        INenCapability cap = nearest != null ? NenCapabilityProvider.getOrNull(nearest) : null;
+
+        // Mafiosos (sin Nen): se retiran del territorio de un jugador aliado de la mafia.
+        if (MAFIA_FACTION_IDS.contains(id)) {
+            if (cap != null && cap.getReputationMafia() >= c.spawnMafiaAllyThreshold.get()) {
+                event.setSpawnCancelled(true);
             }
+            return;
+        }
+
+        // NPCs sin requisito de rango (civiles): no se tocan.
+        if (def.requiredRank() == null) return;
+
+        boolean allowed = false;
+        if (cap != null && cap.isNenUnlocked()) {
+            int effectiveReq = def.requiredRank().ordinal();
+            // Los criminales con Nen reaccionan a tu reputacion con la Asociacion.
+            if (def.hostile() && def.hasNen()) {
+                int rep = cap.getReputationAssociation();
+                if (rep <= c.spawnNotoriousThreshold.get()) effectiveReq -= 1;       // notorio: te buscan
+                else if (rep >= c.spawnRespectedThreshold.get()) effectiveReq += 1;  // respetado: te evitan
+            }
+            if (cap.getHunterRank().ordinal() >= effectiveReq) allowed = true;
         }
         if (!allowed) {
             event.setSpawnCancelled(true);

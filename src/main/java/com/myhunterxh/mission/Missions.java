@@ -1,6 +1,8 @@
 package com.myhunterxh.mission;
 
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.HunterRank;
+import com.myhunterxh.nen.ReputationStanding;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenProgression;
@@ -19,8 +21,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public final class Missions {
 
-    private static final int FRAGMENTS_PER_STAR = 5;
-
     private Missions() {}
 
     /** Interacción con el tablón: envía el paquete para abrir la GUI en el cliente. */
@@ -38,8 +38,15 @@ public final class Missions {
     public static void handleAction(ServerPlayer player, String action) {
         INenCapability cap = NenCapabilityProvider.get(player);
         if (!cap.isNenUnlocked()) return;
+        // "accept" = aleatoria (compat); "accept:<tipo>" = el jugador elige el tipo en el tablon.
+        if (action.startsWith("accept")) {
+            if (!cap.hasMission()) {
+                int sep = action.indexOf(':');
+                assign(player, cap, sep >= 0 ? action.substring(sep + 1) : "");
+            }
+            return;
+        }
         switch (action) {
-            case "accept" -> { if (!cap.hasMission()) assign(player, cap); }
             case "submit" -> {
                 if (!cap.hasMission()) return;
                 if ("entrega".equals(cap.getMissionType())) tryDeliver(player, cap);
@@ -47,6 +54,7 @@ public final class Missions {
                 else report(player, cap);
             }
             case "cancel" -> { if (cap.hasMission()) cancelMission(player, cap); }
+            default -> {}
         }
     }
 
@@ -62,42 +70,59 @@ public final class Missions {
 
     // ---- lógica interna -------------------------------------------------------
 
-    private static void assign(ServerPlayer player, INenCapability cap) {
+    /**
+     * Asigna una misión. {@code requested} vacío = aleatoria (compat); en otro caso es el
+     * tipo elegido por el jugador en el tablón ("caza"/"entrega"/"exploracion"/"caza_elite").
+     */
+    private static void assign(ServerPlayer player, INenCapability cap, String requested) {
         RandomSource rng = player.getRandom();
         int t = tier(cap);
         int repAssoc = cap.getReputationAssociation();
+        NenConfig c = NenConfig.COMMON;
 
-        // Misiones de alto rango exclusivas con reputación suficiente (10% de probabilidad extra).
-        if (repAssoc >= 100 && rng.nextInt(10) == 0) {
+        String type = requested == null ? "" : requested;
+        if (type.isEmpty()) {
+            // Aleatoria: con reputación suficiente, opción de misión de élite.
+            if (repAssoc >= c.missionEliteRepRequirement.get() && rng.nextInt(c.missionEliteChanceOneIn.get()) == 0) {
+                type = "caza_elite";
+            } else {
+                type = switch (rng.nextInt(3)) {
+                    case 0 -> "caza";
+                    case 1 -> "entrega";
+                    default -> "exploracion";
+                };
+            }
+        }
+
+        if ("caza_elite".equals(type)) {
+            if (repAssoc < c.missionEliteRepRequirement.get()) {
+                player.displayClientMessage(Component.literal("§7Las misiones de élite requieren Rep. Asociación ≥ "
+                        + c.missionEliteRepRequirement.get() + "."), false);
+                return;
+            }
             assignEliteMission(player, cap, repAssoc);
             return;
         }
 
-        int roll = rng.nextInt(3);
-
-        String type;
-        String target = "";
+        String target;
         int required;
         boolean fragment = false;
-
-        if (roll == 0) {
-            type = "caza";
-            if (t >= 2) { target = "cazador_renegado"; required = 3; fragment = true; }
-            else if (t == 1) { target = "delincuente_nen"; required = 4; }
-            else { target = "maton_callejero"; required = 5; }
-        } else if (roll == 1) {
-            type = "entrega";
-            target = "minecraft:iron_ingot";
-            required = 8 + t * 4;
-        } else {
-            type = "exploracion";
-            target = "puesto";
-            required = 1;
-        }
-
-        // Para exploración: guardar posición de origen como "X:Z" en target
-        if ("exploracion".equals(type)) {
-            target = (int) player.getX() + ":" + (int) player.getZ();
+        switch (type) {
+            case "caza" -> {
+                if (t >= 2) { target = "cazador_renegado"; required = 3; fragment = true; }
+                else if (t == 1) { target = "delincuente_nen"; required = 4; }
+                else { target = "maton_callejero"; required = 5; }
+            }
+            case "entrega" -> {
+                target = "minecraft:iron_ingot";
+                required = 8 + t * 4;
+            }
+            case "exploracion" -> {
+                // Guardar posición de origen como "X:Z" en target.
+                target = (int) player.getX() + ":" + (int) player.getZ();
+                required = 1;
+            }
+            default -> { return; }
         }
 
         cap.setMissionType(type);
@@ -120,7 +145,7 @@ public final class Missions {
     private static void assignEliteMission(ServerPlayer player, INenCapability cap, int repAssoc) {
         String target;
         int required;
-        if (repAssoc >= 200) {
+        if (repAssoc >= NenConfig.COMMON.missionEliteRepRequirementHigh.get()) {
             target   = "guardia_real";
             required = 2;
         } else {
@@ -225,24 +250,32 @@ public final class Missions {
     private static void complete(ServerPlayer player, INenCapability cap) {
         int t = tier(cap);
         boolean elite = "caza_elite".equals(cap.getMissionType());
+        NenConfig c = NenConfig.COMMON;
+        int oldRep = cap.getReputationAssociation();
 
-        cap.addHunterXP(elite ? 300 + t * 150 : 50 + t * 75);
-        cap.addReputationAssociation(elite ? 25 + t * 10 : 10 + t * 5);
-        cap.addJenny(elite ? 2000 + t * 1500 : 500 + t * 750);
+        cap.addHunterXP(elite ? c.missionEliteXpBase.get() + t * c.missionEliteXpPerTier.get()
+                              : c.missionXpBase.get() + t * c.missionXpPerTier.get());
+        cap.addReputationAssociation(elite ? c.missionEliteRepBase.get() + t * c.missionEliteRepPerTier.get()
+                                           : c.missionRepBase.get() + t * c.missionRepPerTier.get());
+        cap.addJenny(elite ? c.missionEliteJennyBase.get() + t * c.missionEliteJennyPerTier.get()
+                           : c.missionJennyBase.get() + t * c.missionJennyPerTier.get());
         cap.addMissionsCompleted(1);
-        giveItem(player, new ItemStack(Items.GOLD_INGOT, 3 + t * 2));
-        giveItem(player, new ItemStack(t >= 2 ? Items.DIAMOND : Items.IRON_INGOT, 1 + t));
-        giveItem(player, new ItemStack(com.myhunterxh.common.registry.ModItems.JENNY.get(), 5 + t * 5));
+        giveItem(player, new ItemStack(Items.GOLD_INGOT, c.missionGoldBase.get() + t * c.missionGoldPerTier.get()));
+        giveItem(player, new ItemStack(t >= 2 ? Items.DIAMOND : Items.IRON_INGOT,
+                c.missionBonusItemsBase.get() + t * c.missionBonusItemsPerTier.get()));
+        giveItem(player, new ItemStack(com.myhunterxh.common.registry.ModItems.JENNY.get(),
+                c.missionJennyItemBase.get() + t * c.missionJennyItemPerTier.get()));
 
         if (cap.isMissionGivesFragment()) {
             cap.addStarFragments(1);
-            if (cap.getStarFragments() >= FRAGMENTS_PER_STAR) {
-                cap.setStarFragments(cap.getStarFragments() - FRAGMENTS_PER_STAR);
-                cap.addHunterXP(2000);
+            int perStar = c.missionFragmentsPerStar.get();
+            if (cap.getStarFragments() >= perStar) {
+                cap.setStarFragments(cap.getStarFragments() - perStar);
+                cap.addHunterXP(c.missionStarBonusXp.get());
                 player.displayClientMessage(Component.literal("¡Has reunido una estrella de Cazador!"), false);
             } else {
                 player.displayClientMessage(Component.literal("Fragmento de estrella ("
-                        + cap.getStarFragments() + "/" + FRAGMENTS_PER_STAR + ")"), false);
+                        + cap.getStarFragments() + "/" + perStar + ")"), false);
             }
         }
 
@@ -253,6 +286,7 @@ public final class Missions {
         cap.setMissionGivesFragment(false);
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(player);
+        ReputationStanding.announceIfChanged(player, oldRep, cap.getReputationAssociation());
         player.level().playSound(null, player.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("entity.player.levelup"), SoundSource.PLAYERS, 0.6F, 1.2F);
         player.displayClientMessage(Component.literal("§a¡Misión completada! §fRecompensa entregada."), false);

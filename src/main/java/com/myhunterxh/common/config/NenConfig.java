@@ -136,6 +136,56 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue xpAbsorbOrb;
     public final ModConfigSpec.IntValue xpHatsuUse;
 
+    // --- Misiones (recompensas y umbrales) ---
+    public final ModConfigSpec.IntValue missionXpBase;
+    public final ModConfigSpec.IntValue missionXpPerTier;
+    public final ModConfigSpec.IntValue missionRepBase;
+    public final ModConfigSpec.IntValue missionRepPerTier;
+    public final ModConfigSpec.IntValue missionJennyBase;
+    public final ModConfigSpec.IntValue missionJennyPerTier;
+    public final ModConfigSpec.IntValue missionGoldBase;
+    public final ModConfigSpec.IntValue missionGoldPerTier;
+    public final ModConfigSpec.IntValue missionBonusItemsBase;
+    public final ModConfigSpec.IntValue missionBonusItemsPerTier;
+    public final ModConfigSpec.IntValue missionJennyItemBase;
+    public final ModConfigSpec.IntValue missionJennyItemPerTier;
+    public final ModConfigSpec.IntValue missionEliteXpBase;
+    public final ModConfigSpec.IntValue missionEliteXpPerTier;
+    public final ModConfigSpec.IntValue missionEliteRepBase;
+    public final ModConfigSpec.IntValue missionEliteRepPerTier;
+    public final ModConfigSpec.IntValue missionEliteJennyBase;
+    public final ModConfigSpec.IntValue missionEliteJennyPerTier;
+    public final ModConfigSpec.IntValue missionFragmentsPerStar;
+    public final ModConfigSpec.IntValue missionStarBonusXp;
+    public final ModConfigSpec.IntValue missionEliteRepRequirement;
+    public final ModConfigSpec.IntValue missionEliteRepRequirementHigh;
+    public final ModConfigSpec.IntValue missionEliteChanceOneIn;
+    public final ModConfigSpec.IntValue mafiaRepThresholdMid;
+    public final ModConfigSpec.IntValue mafiaRepThresholdHigh;
+    public final ModConfigSpec.IntValue mafiaGoldBase;
+    public final ModConfigSpec.IntValue mafiaGoldPerBonus;
+    public final ModConfigSpec.IntValue mafiaRepReward;
+    public final ModConfigSpec.IntValue mafiaRepRewardPerBonus;
+    public final ModConfigSpec.IntValue mafiaJennyBase;
+    public final ModConfigSpec.IntValue mafiaJennyPerBonus;
+    public final ModConfigSpec.IntValue mafiaJennyItemBase;
+    public final ModConfigSpec.IntValue mafiaJennyItemPerBonus;
+
+    // --- Reputacion (umbrales de comportamiento y rango social) ---
+    public final ModConfigSpec.IntValue repAssocNoAggroExp;
+    public final ModConfigSpec.IntValue repAssocNoAggroElite;
+    public final ModConfigSpec.IntValue repMafiaIgnoreBasic;
+    public final ModConfigSpec.IntValue repMafiaIgnoreGuards;
+    public final ModConfigSpec.IntValue repStandingRecognized;
+    public final ModConfigSpec.IntValue repStandingRespected;
+    public final ModConfigSpec.IntValue repStandingLegend;
+
+    // --- Spawn de NPCs (ligado a rango y reputacion) ---
+    public final ModConfigSpec.IntValue spawnCheckRadius;
+    public final ModConfigSpec.IntValue spawnNotoriousThreshold;
+    public final ModConfigSpec.IntValue spawnRespectedThreshold;
+    public final ModConfigSpec.IntValue spawnMafiaAllyThreshold;
+
     private NenConfig(ModConfigSpec.Builder b) {
         b.comment("MyHunterXH - configuracion del sistema de Nen").push("regen");
         regenBasePassive = b.comment("Regeneracion pasiva base (aura/segundo) con aura activa sin tecnica")
@@ -333,6 +383,62 @@ public final class NenConfig {
         xpPvpWin = b.defineInRange("pvp_win", 20, 0, 100000);
         xpAbsorbOrb = b.defineInRange("absorb_orb", 8, 0, 100000);
         xpHatsuUse = b.defineInRange("hatsu_use", 2, 0, 100000);
+        b.pop();
+
+        b.comment("Recompensas y umbrales del sistema de misiones (t = tier de rango sobre Cazador)")
+                .push("missions");
+        missionXpBase = b.comment("XP de cazador base por mision normal completada").defineInRange("xp_base", 50, 0, 100000);
+        missionXpPerTier = b.comment("XP extra por tier de rango").defineInRange("xp_per_tier", 75, 0, 100000);
+        missionRepBase = b.comment("Reputacion Asociacion base por mision normal").defineInRange("rep_base", 10, 0, 100000);
+        missionRepPerTier = b.defineInRange("rep_per_tier", 5, 0, 100000);
+        missionJennyBase = b.comment("Jenny base por mision normal").defineInRange("jenny_base", 500, 0, 1000000);
+        missionJennyPerTier = b.defineInRange("jenny_per_tier", 750, 0, 1000000);
+        missionGoldBase = b.comment("Lingotes de oro de recompensa (base)").defineInRange("gold_base", 3, 0, 64);
+        missionGoldPerTier = b.defineInRange("gold_per_tier", 2, 0, 64);
+        missionBonusItemsBase = b.comment("Items extra hierro/diamante (base)").defineInRange("bonus_items_base", 1, 0, 64);
+        missionBonusItemsPerTier = b.defineInRange("bonus_items_per_tier", 1, 0, 64);
+        missionJennyItemBase = b.comment("Monedas Jenny (item) de recompensa (base)").defineInRange("jenny_item_base", 5, 0, 64);
+        missionJennyItemPerTier = b.defineInRange("jenny_item_per_tier", 5, 0, 64);
+        missionEliteXpBase = b.comment("XP base por mision de elite").defineInRange("elite_xp_base", 300, 0, 100000);
+        missionEliteXpPerTier = b.defineInRange("elite_xp_per_tier", 150, 0, 100000);
+        missionEliteRepBase = b.defineInRange("elite_rep_base", 25, 0, 100000);
+        missionEliteRepPerTier = b.defineInRange("elite_rep_per_tier", 10, 0, 100000);
+        missionEliteJennyBase = b.defineInRange("elite_jenny_base", 2000, 0, 1000000);
+        missionEliteJennyPerTier = b.defineInRange("elite_jenny_per_tier", 1500, 0, 1000000);
+        missionFragmentsPerStar = b.comment("Fragmentos de estrella para ganar una estrella de Cazador").defineInRange("fragments_per_star", 5, 1, 100);
+        missionStarBonusXp = b.comment("XP extra al reunir una estrella").defineInRange("star_bonus_xp", 2000, 0, 100000);
+        missionEliteRepRequirement = b.comment("Rep. Asociacion minima para misiones de elite").defineInRange("elite_rep_requirement", 100, 0, 100000);
+        missionEliteRepRequirementHigh = b.comment("Rep. Asociacion para el objetivo de elite mas duro (guardia_real)").defineInRange("elite_rep_requirement_high", 200, 0, 100000);
+        missionEliteChanceOneIn = b.comment("Probabilidad (1 entre N) de mision de elite al pedir una aleatoria").defineInRange("elite_chance_one_in", 10, 1, 1000);
+        mafiaRepThresholdMid = b.comment("Rep. Mafia para objetivos de mafia intermedios").defineInRange("mafia_rep_threshold_mid", 100, 0, 100000);
+        mafiaRepThresholdHigh = b.comment("Rep. Mafia para los objetivos de mafia mas duros").defineInRange("mafia_rep_threshold_high", 150, 0, 100000);
+        mafiaGoldBase = b.defineInRange("mafia_gold_base", 8, 0, 64);
+        mafiaGoldPerBonus = b.defineInRange("mafia_gold_per_bonus", 4, 0, 64);
+        mafiaRepReward = b.defineInRange("mafia_rep_reward", 15, 0, 100000);
+        mafiaRepRewardPerBonus = b.defineInRange("mafia_rep_reward_per_bonus", 5, 0, 100000);
+        mafiaJennyBase = b.defineInRange("mafia_jenny_base", 800, 0, 1000000);
+        mafiaJennyPerBonus = b.defineInRange("mafia_jenny_per_bonus", 600, 0, 1000000);
+        mafiaJennyItemBase = b.defineInRange("mafia_jenny_item_base", 8, 0, 64);
+        mafiaJennyItemPerBonus = b.defineInRange("mafia_jenny_item_per_bonus", 4, 0, 64);
+        b.pop();
+
+        b.comment("Umbrales de reputacion: comportamiento de NPCs y rango social del jugador")
+                .push("reputation");
+        repAssocNoAggroExp = b.comment("Rep. Asociacion para que cazadores experimentados no ataquen").defineInRange("assoc_no_aggro_exp", 50, 0, 100000);
+        repAssocNoAggroElite = b.comment("Rep. Asociacion para que cazadores elite no ataquen").defineInRange("assoc_no_aggro_elite", 100, 0, 100000);
+        repMafiaIgnoreBasic = b.comment("Rep. Mafia para que matones/armados ignoren al jugador").defineInRange("mafia_ignore_basic", 0, -100000, 100000);
+        repMafiaIgnoreGuards = b.comment("Rep. Mafia para que los guardias de la mafia ignoren al jugador").defineInRange("mafia_ignore_guards", 100, -100000, 100000);
+        repStandingRecognized = b.comment("Rep. Asociacion para el rango social 'Reconocido'").defineInRange("standing_recognized", 25, 0, 100000);
+        repStandingRespected = b.comment("Rep. Asociacion para el rango social 'Respetado'").defineInRange("standing_respected", 75, 0, 100000);
+        repStandingLegend = b.comment("Rep. Asociacion para el rango social 'Leyenda'").defineInRange("standing_legend", 150, 0, 100000);
+        b.pop();
+
+        b.comment("Aparicion de NPCs: gate por rango del jugador cercano, modulado por reputacion")
+                .push("spawn");
+        spawnCheckRadius = b.comment("Radio (bloques) para buscar un jugador valido al decidir un spawn de NPC").defineInRange("check_radius", 96, 16, 256);
+        spawnNotoriousThreshold = b.comment("Rep. Asociacion <= este valor: los criminales con Nen te buscan (spawnean a un tier por debajo de tu rango)").defineInRange("notorious_threshold", -50, -100000, 100000);
+        spawnRespectedThreshold = b.comment("Rep. Asociacion >= este valor: los criminales con Nen te evitan (exigen un tier mas de tu rango)").defineInRange("respected_threshold", 75, 0, 100000);
+        spawnMafiaAllyThreshold = b.comment("Rep. Mafia >= este valor: los mafiosos no aparecen cerca de ti (territorio aliado)").defineInRange("mafia_ally_threshold", 100, 0, 100000);
         b.pop();
     }
 }
