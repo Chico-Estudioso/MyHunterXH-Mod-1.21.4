@@ -2,6 +2,7 @@ package com.myhunterxh.client;
 
 import com.myhunterxh.client.screen.ExamQuizScreen;
 import com.myhunterxh.client.screen.HunterCardScreen;
+import com.myhunterxh.client.screen.MafiaMissionScreen;
 import com.myhunterxh.client.screen.MissionBoardScreen;
 import com.myhunterxh.client.screen.NenGuideScreen;
 import com.myhunterxh.client.screen.NenRevealScreen;
@@ -46,6 +47,11 @@ public final class ClientScreenOpener {
     /** Abre la pantalla del tablón de misiones. */
     public static void openMissionBoard() {
         Minecraft.getInstance().setScreen(new MissionBoardScreen());
+    }
+
+    /** Abre la pantalla de trabajos del Jefe Mafioso. */
+    public static void openMafiaMission() {
+        Minecraft.getInstance().setScreen(new MafiaMissionScreen());
     }
 
     /** Abre la pantalla detallada de la Tarjeta de Cazador. */
