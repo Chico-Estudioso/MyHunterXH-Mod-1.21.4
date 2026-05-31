@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "PPP",
+        "WSW",
+        "WWW"
+    ],
+    "key": {
+        "P": "minecraft:paper",
+        "S": "minecraft:stick",
+        "W": "#minecraft:planks"
+    },
+    "result": {
+        "id": "myhunterxh:mission_board",
+        "count": 1
+    }
+}
