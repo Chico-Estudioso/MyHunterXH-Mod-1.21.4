@@ -12,7 +12,12 @@ implementación definido en el mega-prompt del Sistema de Nen.
   página ni la barra de progreso. Antes empaquetaba 3 técnicas por página con un tope fijo
   y las descripciones largas se salían del panel.
 - **Una página detallada por cada Hatsu aprendida**, con **tipo, coste de aura, recarga y
-  mentor** leídos en vivo de `HatsuRegistry`, además de su descripción (de los lang).
+  mentor** leídos en vivo de `HatsuRegistry`, y tres apartados de texto: **Descripción**,
+  **Uso** y **Cómo usarlo**.
+- **Descripciones de las 54 Hatsus reescritas (es_es y en_us)** a partir de la mecánica
+  real de cada `execute(...)` (daño, rango, efectos de estado, empujes), cada una con sus
+  campos `.desc` / `.use` / `.howto`. Añadidos a `en_us` los **18 nombres de técnica que
+  faltaban** (las "extra"), dejando ambos idiomas con las 54 completas.
 
 ## [0.11.0] — 2026-05-31 — GUI de trabajos de la mafia
 

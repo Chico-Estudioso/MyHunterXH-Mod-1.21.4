@@ -94,13 +94,17 @@ public class NenGuideScreen extends Screen {
             if (tech == null) continue;
             String name = lang.getOrDefault("hatsu.myhunterxh." + id, id);
             String desc = lang.getOrDefault("hatsu.myhunterxh." + id + ".desc", "");
+            String use = lang.getOrDefault("hatsu.myhunterxh." + id + ".use", "");
+            String howto = lang.getOrDefault("hatsu.myhunterxh." + id + ".howto", "");
 
             List<Component> paras = new ArrayList<>();
             paras.add(Component.literal("§7Tipo: §f" + tech.type().getDisplayName()
                     + "  §7Coste: §f" + (int) tech.baseNenCost() + " aura"
                     + "  §7Recarga: §f" + (tech.cooldownTicks() / 20) + "s"));
             paras.add(Component.literal("§7Mentor: §f" + rankLabel(tech)));
-            if (!desc.isEmpty()) paras.add(Component.literal("§r" + desc));
+            if (!desc.isEmpty()) paras.add(Component.literal("§6Descripción: §r" + desc));
+            if (!use.isEmpty()) paras.add(Component.literal("§6Uso: §r" + use));
+            if (!howto.isEmpty()) paras.add(Component.literal("§6Cómo usarlo: §r" + howto));
             sections.add(new Section("§e" + name, paras));
         }
     }
