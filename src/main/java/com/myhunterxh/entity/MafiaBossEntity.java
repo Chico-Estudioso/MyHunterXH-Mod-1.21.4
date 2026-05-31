@@ -1,5 +1,6 @@
 package com.myhunterxh.entity;
 
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.mission.MafiaMissions;
@@ -49,12 +50,12 @@ public class MafiaBossEntity extends WorldNpcEntity {
         return result;
     }
 
-    /** Con reputaciónMafia > 50, el Jefe ofrece misiones alternativas en vez de atacar. */
+    /** Con reputaciónMafia suficiente, el Jefe ofrece misiones alternativas en vez de atacar. */
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!level().isClientSide() && player instanceof ServerPlayer sp) {
             int repMafia = sp.getData(ModCapabilities.NEN).getReputationMafia();
-            if (repMafia > 50) {
+            if (repMafia > NenConfig.COMMON.repMafiaMissionsUnlock.get()) {
                 MafiaMissions.interact(sp);
                 return InteractionResult.SUCCESS;
             }

@@ -176,6 +176,7 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue repAssocNoAggroElite;
     public final ModConfigSpec.IntValue repMafiaIgnoreBasic;
     public final ModConfigSpec.IntValue repMafiaIgnoreGuards;
+    public final ModConfigSpec.IntValue repMafiaMissionsUnlock;
     public final ModConfigSpec.IntValue repStandingRecognized;
     public final ModConfigSpec.IntValue repStandingRespected;
     public final ModConfigSpec.IntValue repStandingLegend;
@@ -428,6 +429,7 @@ public final class NenConfig {
         repAssocNoAggroElite = b.comment("Rep. Asociacion para que cazadores elite no ataquen").defineInRange("assoc_no_aggro_elite", 100, 0, 100000);
         repMafiaIgnoreBasic = b.comment("Rep. Mafia para que matones/armados ignoren al jugador").defineInRange("mafia_ignore_basic", 0, -100000, 100000);
         repMafiaIgnoreGuards = b.comment("Rep. Mafia para que los guardias de la mafia ignoren al jugador").defineInRange("mafia_ignore_guards", 100, -100000, 100000);
+        repMafiaMissionsUnlock = b.comment("Rep. Mafia para que el Jefe Mafioso ofrezca trabajos en vez de atacar").defineInRange("mafia_missions_unlock", 50, -100000, 100000);
         repStandingRecognized = b.comment("Rep. Asociacion para el rango social 'Reconocido'").defineInRange("standing_recognized", 25, 0, 100000);
         repStandingRespected = b.comment("Rep. Asociacion para el rango social 'Respetado'").defineInRange("standing_respected", 75, 0, 100000);
         repStandingLegend = b.comment("Rep. Asociacion para el rango social 'Leyenda'").defineInRange("standing_legend", 150, 0, 100000);
