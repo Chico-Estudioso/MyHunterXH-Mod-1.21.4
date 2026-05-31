@@ -32,6 +32,15 @@ Fases 1–5 + Fase X partes 1–3 **completas y mergeadas a `main`** (CI verde e
   ahora usa `NenUI.screenPanel` (panel **opaco** dedicado a pantallas, con degradado
   `SCREEN_BG_TOP/BOT` y el mismo marco dorado). `PANEL_BG` sigue translúcido para el HUD.
   Altura `H` 290→304 para que en Transmutadores el contenido no pise el botón "Cerrar".
+- **Combate/UI/misiones 0.9.0** (PR actual): (1) Hatsus más destructivas vía
+  `hatsu.damage_multiplier` + helper `HatsuTechnique.scaled()`. (2) Mentores fuertes
+  (stats por rango en `NenConfig`), que al ser atacados desatan una Hatsu tematizada por
+  su tipo (`NenMentor.castHatsu`) y dan mucha XP al morir (`mentor.xp_multiplier` ×
+  rango). (3) Todas las pantallas usan `NenUI.screenBackdrop` (sin desenfoque del mundo).
+  (4) `SyncNenDataPacket` sincroniza misión/jenny/fragmentos/reputación/Meruem → Tarjeta
+  con datos reales; `mafia_caza` descrito y con barra en el tablón. NOTA: el daño de
+  Hatsus va por `scaled()` — recordar `.get().floatValue()`, no `(float)` directo sobre
+  un `DoubleValue` (no compila).
 - **Assets + huevos + nombres** (PR actual): 32 skins de NPC y 3 texturas de ítem
   (hunter_card/nen_book/silver_cup_leaf) reemplazadas con arte real; icono del tab creativo
   = Tarjeta de Cazador. Huevos de spawn coloreados vía tints en `assets/myhunterxh/items/`
