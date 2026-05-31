@@ -2,7 +2,9 @@ package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ui.NenUI;
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.mission.Missions;
+import com.myhunterxh.nen.ReputationStanding;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.MissionActionPacket;
 import net.minecraft.client.gui.GuiGraphics;
@@ -35,12 +37,15 @@ public class MissionBoardScreen extends Screen {
         boolean hasMission = cap != null && cap.hasMission();
 
         if (!hasMission) {
-            addRenderableWidget(Button.builder(
-                    Component.literal("Aceptar misión"),
-                    b -> {
-                        PacketDistributor.sendToServer(new MissionActionPacket("accept"));
-                        onClose();
-                    }).bounds(left + 20, bottom - 52, 100, 20).build());
+            // El jugador elige el tipo de misión (en vez de una aleatoria).
+            addTypeButton("Caza", "caza", left + 8, bottom - 80, 84);
+            addTypeButton("Entrega", "entrega", left + 98, bottom - 80, 84);
+            addTypeButton("Exploración", "exploracion", left + 188, bottom - 80, 84);
+
+            int rep = cap != null ? cap.getReputationAssociation() : 0;
+            if (rep >= NenConfig.COMMON.missionEliteRepRequirement.get()) {
+                addTypeButton("★ Élite", "caza_elite", left + 98, bottom - 56, 84);
+            }
         } else {
             String type = cap.getMissionType();
 
@@ -70,6 +75,13 @@ public class MissionBoardScreen extends Screen {
                 b -> onClose()).bounds(cx - 30, bottom - 24, 60, 20).build());
     }
 
+    private void addTypeButton(String label, String type, int x, int y, int w) {
+        addRenderableWidget(Button.builder(Component.literal(label), b -> {
+            PacketDistributor.sendToServer(new MissionActionPacket("accept:" + type));
+            onClose();
+        }).bounds(x, y, w, 20).build());
+    }
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         NenUI.screenBackdrop(g, this.width, this.height);
@@ -93,6 +105,14 @@ public class MissionBoardScreen extends Screen {
         int t = Missions.tier(cap);
         int y = top + 26;
 
+        // Rango social con la Asociación de Cazadores.
+        ReputationStanding.Standing standing = ReputationStanding.of(cap.getReputationAssociation());
+        g.drawString(this.font, "Asociación: ", left + 10, y, 0xFFAAAAAA);
+        g.drawString(this.font,
+                ReputationStanding.label(standing) + " (" + cap.getReputationAssociation() + ")",
+                left + 10 + this.font.width("Asociación: "), y, ReputationStanding.color(standing));
+        y += 14;
+
         if (!cap.hasMission()) {
             g.drawString(this.font, "Misiones disponibles para tu rango:", left + 10, y, 0xFFCCCCCC);
             y += 14;
@@ -105,14 +125,15 @@ public class MissionBoardScreen extends Screen {
             missionRow(g, left, y, PANEL_W, "Exploración", missionPreview("exploracion", t), 0xFF55FF55);
             y += 14;
 
-            if (cap.getReputationAssociation() >= 100) {
+            int eliteReq = NenConfig.COMMON.missionEliteRepRequirement.get();
+            if (cap.getReputationAssociation() >= eliteReq) {
                 missionRow(g, left, y, PANEL_W, "ÉLITE", missionPreview("caza_elite", t), 0xFFCC88FF);
             } else {
                 g.fill(left + 6, y, left + 8, y + 10, 0xFF444444);
-                g.drawString(this.font, "§7[ÉLITE] Requiere Rep. Asociación ≥ 100", left + 12, y, 0xFF555566);
+                g.drawString(this.font, "§7[ÉLITE] Requiere Rep. Asociación ≥ " + eliteReq, left + 12, y, 0xFF555566);
             }
             y += 18;
-            g.drawString(this.font, "Pulsa 'Aceptar misión' para obtener una aleatoria.",
+            g.drawString(this.font, "Elige el tipo de misión en los botones de abajo.",
                     left + 10, y, 0xFF777788);
         } else {
             String type = cap.getMissionType();
@@ -174,7 +195,8 @@ public class MissionBoardScreen extends Screen {
                 String enemy = t >= 2 ? "cazador_renegado x3 ★" : t == 1 ? "delincuente_nen x4" : "maton_callejero x5";
                 yield "Eliminar " + enemy;
             }
-            case "caza_elite" -> "mercenario_elite x3 (o guardia_real x2 si rep≥200)";
+            case "caza_elite" -> "mercenario_elite x3 (o guardia_real x2 si rep≥"
+                    + NenConfig.COMMON.missionEliteRepRequirementHigh.get() + ")";
             case "entrega"    -> (8 + t * 4) + "x lingote de hierro";
             default           -> "Llegar a otro Puesto";
         };
