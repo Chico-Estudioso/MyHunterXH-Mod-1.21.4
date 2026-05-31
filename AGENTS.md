@@ -47,7 +47,11 @@ Fases 1–5 + Fase X partes 1–3 **completas y mergeadas a `main`** (CI verde e
   (template_spawn_egg + minecraft:constant; en 1.21.4 el color no va en el constructor):
   base del personaje + color del tipo de Nen. Nombres es_es de tipos corregidos
   (Transmutador/Emisor/Conjurador/Manipulador/Especialista; Potenciador ya estaba).
-- **Misiones/reputación/tablones/spawn** (rama actual): el tablón deja **elegir el tipo**
+- **GUI trabajos de mafia** (rama actual): el Jefe Mafioso ya no da misiones por chat, sino
+  `MafiaMissionScreen` (réplica roja del tablón) vía `OpenMafiaMissionPacket`/`MafiaActionPacket`
+  (`MafiaMissions.interact` abre la GUI, `handleAction` acepta/abandona). Umbral de desbloqueo
+  a config (`reputation.mafia_missions_unlock`).
+- **Misiones/reputación/tablones/spawn** (PR #46): el tablón deja **elegir el tipo**
   de misión (`accept:<tipo>`, antes solo aleatoria); todos los valores de misión/mafia
   movidos a `NenConfig` (secciones `missions`, `reputation`, `spawn`). **Rango social**
   (`ReputationStanding`: Desconocido/Reconocido/Respetado/Leyenda) mostrado en el tablón y

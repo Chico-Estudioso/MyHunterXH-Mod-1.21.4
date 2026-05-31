@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.11.0] — 2026-05-31 — GUI de trabajos de la mafia
+
+- **Las misiones del Jefe Mafioso dejan de ser por chat**: nueva pantalla
+  `MafiaMissionScreen` (tema rojo) que se abre al interactuar con el Jefe cuando tu
+  Rep. Mafia supera el umbral. Muestra tu reputación con la mafia, el objetivo disponible
+  según ella, el trabajo activo con **barra de progreso**, y botones **Aceptar trabajo /
+  Abandonar trabajo** — igual de pulida que el tablón de cazadores.
+- Nuevos paquetes `OpenMafiaMissionPacket` (servidor→cliente) y `MafiaActionPacket`
+  (cliente→servidor). `MafiaMissions.interact` ahora **abre la GUI** y `MafiaMissions.handleAction`
+  procesa aceptar/abandonar (método `cancel` nuevo); las acciones refrescan la pantalla.
+- El umbral para que el Jefe ofrezca trabajos (antes `50` hardcodeado en `MafiaBossEntity`)
+  se mueve a `NenConfig` (`reputation.mafia_missions_unlock`).
+
 ## [0.10.0] — 2026-05-31 — Misiones, reputación, tablones y aparición
 
 ### Misiones

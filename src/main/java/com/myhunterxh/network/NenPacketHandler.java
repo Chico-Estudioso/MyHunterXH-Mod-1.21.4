@@ -79,5 +79,15 @@ public final class NenPacketHandler {
                 BuyItemPacket.TYPE,
                 BuyItemPacket.CODEC,
                 BuyItemPacket::handleServer);
+
+        registrar.playToClient(
+                OpenMafiaMissionPacket.TYPE,
+                OpenMafiaMissionPacket.CODEC,
+                OpenMafiaMissionPacket::handleClient);
+
+        registrar.playToServer(
+                MafiaActionPacket.TYPE,
+                MafiaActionPacket.CODEC,
+                MafiaActionPacket::handleServer);
     }
 }

@@ -4,11 +4,13 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.network.OpenMafiaMissionPacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Misiones alternativas del Jefe Mafioso, disponibles cuando
@@ -19,20 +21,21 @@ public final class MafiaMissions {
 
     private MafiaMissions() {}
 
-    /** Interacción con el Jefe Mafioso: abre flujo de misiones alternativas. */
+    /** Interacción con el Jefe Mafioso: abre la pantalla de trabajos de la mafia. */
     public static void interact(ServerPlayer player) {
-        INenCapability cap = NenCapabilityProvider.get(player);
+        PacketDistributor.sendToPlayer(player, new OpenMafiaMissionPacket());
+    }
 
-        if (cap.hasMission()) {
-            if ("mafia_caza".equals(cap.getMissionType())) {
-                report(player, cap);
-            } else {
-                player.displayClientMessage(Component.literal(
-                        "Ya tienes una misión activa. Termínala primero."), false);
-            }
-            return;
+    /** Acciones desde la pantalla de trabajos (aceptar / abandonar). */
+    public static void handleAction(ServerPlayer player, String action) {
+        INenCapability cap = NenCapabilityProvider.get(player);
+        // Solo si el Jefe ofrece trabajos (misma puerta que el mob interact).
+        if (cap.getReputationMafia() <= NenConfig.COMMON.repMafiaMissionsUnlock.get()) return;
+        switch (action) {
+            case "accept" -> { if (!cap.hasMission()) assign(player, cap); }
+            case "cancel" -> { if ("mafia_caza".equals(cap.getMissionType())) cancel(player, cap); }
+            default -> {}
         }
-        assign(player, cap);
     }
 
     private static void assign(ServerPlayer player, INenCapability cap) {
@@ -65,12 +68,19 @@ public final class MafiaMissions {
 
         player.displayClientMessage(Component.literal(
                 "[Mafia] Misión: Eliminar " + required + "x " + target), false);
+        // Refresca la pantalla con el trabajo recién aceptado.
+        PacketDistributor.sendToPlayer(player, new OpenMafiaMissionPacket());
     }
 
-    private static void report(ServerPlayer player, INenCapability cap) {
-        player.displayClientMessage(Component.literal("[Mafia] En curso: eliminar "
-                + cap.getMissionTarget()
-                + " (" + cap.getMissionProgress() + "/" + cap.getMissionRequired() + ")"), false);
+    private static void cancel(ServerPlayer player, INenCapability cap) {
+        cap.setMissionType("");
+        cap.setMissionTarget("");
+        cap.setMissionRequired(0);
+        cap.setMissionProgress(0);
+        cap.setMissionGivesFragment(false);
+        NenCapabilityProvider.sync(player);
+        player.displayClientMessage(Component.literal("[Mafia] Has abandonado el trabajo."), false);
+        PacketDistributor.sendToPlayer(player, new OpenMafiaMissionPacket());
     }
 
     /** Completa una misión de mafia (llamado desde Missions.onKill cuando tipo=mafia_caza). */
