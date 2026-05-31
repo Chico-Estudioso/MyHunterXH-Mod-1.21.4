@@ -58,6 +58,8 @@ public final class ModItems {
     public static final DeferredHolder<Item, JennyItem> JENNY =
             ITEMS.registerItem("jenny", JennyItem::new, new Item.Properties().stacksTo(64));
 
+    // Los colores de los huevos se definen como tints en los modelos de item
+    // (assets/myhunterxh/items/<huevo>.json) — en 1.21.4 ya no van en el constructor.
     public static final DeferredItem<SpawnEggItem> EXAMINER_SPAWN_EGG =
             ITEMS.registerItem("examiner_spawn_egg",
                     props -> new SpawnEggItem(ModEntities.EXAMINER.get(), props));
@@ -135,7 +137,7 @@ public final class ModItems {
     public static final Supplier<CreativeModeTab> NEN_TAB = TABS.register("nen_tab",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.myhunterxh.nen_tab"))
-                    .icon(() -> SILVER_CUP_LEAF.get().getDefaultInstance())
+                    .icon(() -> HUNTER_CARD.get().getDefaultInstance())
                     .displayItems((params, output) -> {
                         output.accept(SILVER_CUP_LEAF.get());
                         output.accept(HUNTER_CARD.get());

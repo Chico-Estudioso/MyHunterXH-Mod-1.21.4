@@ -72,7 +72,7 @@ public class MissionBoardScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        renderBackground(g, mouseX, mouseY, partial);
+        NenUI.screenBackdrop(g, this.width, this.height);
 
         int cx = this.width / 2;
         int cy = this.height / 2;
@@ -125,6 +125,7 @@ public class MissionBoardScreen extends Screen {
             int mColor = switch (type) {
                 case "caza"       -> 0xFFFFAA00;
                 case "caza_elite" -> 0xFFCC88FF;
+                case "mafia_caza" -> 0xFFFF4444;
                 case "entrega"    -> 0xFF55FFFF;
                 default           -> 0xFF55FF55;
             };
@@ -133,7 +134,7 @@ public class MissionBoardScreen extends Screen {
             g.drawString(this.font, Missions.describeActive(cap), left + 12, y, mColor);
             y += 20;
 
-            if ("caza".equals(type) || "caza_elite".equals(type)) {
+            if ("caza".equals(type) || "caza_elite".equals(type) || "mafia_caza".equals(type)) {
                 g.drawString(this.font, "Progreso: " + progress + " / " + required, left + 10, y, 0xFFFFFFFF);
                 y += 12;
                 int barW = PANEL_W - 40;

@@ -38,7 +38,7 @@ public final class ExtraHatsu {
                 LivingEntity t = targetInFront(p, 4.0);
                 if (t == null) return false;
                 float dmg = 2.5F * (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE);
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), dmg);
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(dmg));
                 burst(p, t.position(), 0xFFD700, 18);
                 return true;
             }
@@ -59,7 +59,7 @@ public final class ExtraHatsu {
                 Vec3 dest = p.position().add(look.scale(5.0));
                 for (LivingEntity t : p.serverLevel().getEntitiesOfClass(LivingEntity.class,
                         new AABB(p.position(), dest).inflate(1.5), e -> e != p && e.isAlive())) {
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 6.0F);
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(6.0F));
                     t.push(look.x * 1.5, 0.5, look.z * 1.5);
                     burst(p, t.position(), 0x66BBFF, 20);
                 }
@@ -76,7 +76,7 @@ public final class ExtraHatsu {
                 for (LivingEntity t : nearbyLiving(p, 6.0)) {
                     Vec3 to = t.position().subtract(p.position()).normalize();
                     if (to.dot(look) > 0.3) {
-                        t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 5.0F);
+                        t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(5.0F));
                         pushAway(p, t, 1.4);
                         any = true;
                     }
@@ -158,7 +158,7 @@ public final class ExtraHatsu {
                 for (LivingEntity t : nearbyLiving(p, 18.0)) {
                     Vec3 to = t.position().subtract(p.position()).normalize();
                     if (to.dot(look) > 0.6) {
-                        t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 8.0F);
+                        t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(8.0F));
                         burst(p, t.position(), 0xFF2020, 15);
                         hits++;
                     }
@@ -215,7 +215,7 @@ public final class ExtraHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 boolean any = false;
                 for (LivingEntity t : nearbyLiving(p, 8.0)) {
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 8.0F);
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(8.0F));
                     pushAway(p, t, 2.2);
                     t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
                     any = true;
@@ -232,13 +232,13 @@ public final class ExtraHatsu {
                 LivingEntity t = targetInFront(p, 24.0);
                 if (t == null) return false;
                 // Daño principal masivo + elevacion
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 22.0F);
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(22.0F));
                 t.push(0, 1.2, 0);
                 // AoE ampliado con push rotacional
                 int chainHit = 0;
                 for (LivingEntity near : t.level().getEntitiesOfClass(LivingEntity.class,
                         t.getBoundingBox().inflate(6.0), e -> e != p && e != t && e.isAlive())) {
-                    near.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 11.0F);
+                    near.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(11.0F));
                     Vec3 dir = near.position().subtract(t.position()).normalize();
                     near.push(dir.x * 1.8, 0.6, dir.z * 1.8);
                     burst(p, near.position(), 0x00CED1, 20);
@@ -259,7 +259,7 @@ public final class ExtraHatsu {
                 boolean any = false;
                 for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class,
                         new AABB(center, center).inflate(5.0), x -> x != p && x.isAlive())) {
-                    e.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 14.0F);
+                    e.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(14.0F));
                     pushAway(p, e, 1.0);
                     any = true;
                 }

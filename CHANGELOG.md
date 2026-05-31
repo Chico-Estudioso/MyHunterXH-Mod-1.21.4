@@ -3,6 +3,111 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.9.1] — 2026-05-31 — Mentores que escalan con el jugador
+
+- **Mentores más fuertes y que escalan contigo**: vida, daño y **velocidad** ahora suben
+  con (a) su rango y (b) el **nivel de Cazador del jugador** que los enfrenta — cuanto más
+  fuerte eres, más fuerte es el mentor. Al entrar en combate (`hurtServer`) se recalculan
+  con la fuerza del atacante (`NenMentor.applyStats`). Nuevos valores en `NenConfig`
+  (`mentor.*`): `base_movement_speed` (0.3), `speed_per_rank` (0.02),
+  `health_per_player_level` (5), `attack_per_player_level` (0.5),
+  `speed_per_player_level` (0.001). Subidos también los base: vida 100 (+80/rango),
+  daño 12 (+6/rango). Ej.: un Maestro frente a un jugador nivel 50 ≈ 510 vida.
+
+## [0.9.0] — 2026-05-30 — Combate más letal, IA de mentores y UI nítida
+
+### Misiones pulidas
+
+- **La Tarjeta de Cazador ya muestra datos reales de misión/economía/reputación.** El
+  `SyncNenDataPacket` no replicaba al cliente la misión activa, jenny, fragmentos de
+  estrella, misiones completadas, reputación (Asociación/Mafia/Hormigas) ni "Meruem
+  vencido"; la Tarjeta los leía de una capability cliente desactualizada y salían a 0/vacío.
+  Ahora se sincronizan los 12 campos → la Tarjeta refleja el estado correcto.
+- **Misiones de mafia visibles**: `Missions.describe` ya describe el tipo `mafia_caza`
+  (antes mostraba "-") y el tablón pinta su barra de progreso y color (rojo mafia).
+
+### Mentores: fuertes, usan Hatsus y dan mucha XP
+
+- **Stats por rango** (config `mentor.*`): vida base 80 +60/rango (Principiante 80 ·
+  Avanzado 140 · Maestro 200) y daño 10 +5/rango (10 · 15 · 20), aplicados por instancia
+  al entrar en el mundo (`NenMentor.applyRankStats`). Antes todos tenían 30 vida / 6 daño.
+- **Usan Hatsus en combate**: al ser atacados se vuelven hostiles y, cada
+  `mentor.hatsu_interval_ticks` (def. 60), desatan una **técnica Hatsu tematizada por su
+  tipo de Nen** sobre el objetivo y los enemigos cercanos: daño en área (factor de su daño
+  de ataque) + efecto característico (Potenciador ralentiza, Transmutador slow fuerte,
+  Emisor debilita, Conjurador slow+debilidad y se cura, Manipulador levita, Especialista
+  ciega y se cura) + impacto ambiental (`HatsuImpact.shockwave`). Todo configurable.
+- **Mucha XP de Cazador al derrotarlos**: en `CombatNenEvents.onDeath`, multiplicador
+  `mentor.xp_multiplier` (def. 40) × (1 + rango) sobre la XP base. Mensaje de recompensa
+  en pantalla. Maestros como Meruem/Silva dan recompensas enormes.
+
+### Hatsus más destructivas
+
+- **Multiplicador global de daño de Hatsu** en `NenConfig` (`hatsu.damage_multiplier`,
+  def. **1.75**): todas las técnicas pegan más fuerte. Implementado con un helper
+  `HatsuTechnique.scaled(base)` por el que pasan los **19 puntos de daño** de las técnicas
+  (Principiante/Avanzado/Maestro/Extra) — nada hardcodeado, un solo valor lo controla.
+
+### UI nítida (adiós desenfoque)
+
+- **Todas las pantallas del mod dejan de desenfocar el mundo de fondo.** El
+  `Screen.renderBackground` de vanilla aplica un *blur* al mundo que hacía que la UI se
+  viera borrosa. Ahora `HunterCardScreen`, `MissionBoardScreen`, `ExamQuizScreen`,
+  `NenGuideScreen` y `ShopScreen` usan `NenUI.screenBackdrop` (degradado oscuro plano,
+  sin blur) → texto y paneles totalmente crujientes.
+
+## [0.8.2] — 2026-05-30 — Assets reales, huevos de spawn coloreados y nombres de tipo corregidos
+
+### Texturas (assets del usuario)
+
+- **32 skins de NPC** reemplazadas con el arte definitivo (formato player 64×64, compatible
+  con el modelo GeckoLib `nen_npc`): mentores (Gon, Killua, Leorio, Kurapika, Illumi, Pairo,
+  Biscuit, Hisoka, Razor, Shizuku, Kortopi, Pouf, Uvogin, Meruem, Neferpitou, Morel, Ging),
+  examen (Examinador, Netero) y NPCs del mundo (cazadores novel/experimentado/élite/renegado,
+  delincuente, asesino a sueldo, mercenario de élite, soldado peligroso, guardia real,
+  guardia mafia, matón callejero, mafioso armado, aldeano cazador).
+- **Ítems**: `hunter_card`, `nen_book` y `silver_cup_leaf` con sus texturas reales,
+  normalizadas a 128×128 cuadradas (la Copa con Hoja, con transparencia, se encaja con
+  relleno transparente sin distorsión; el libro se recorta centrado).
+- **Icono del tab creativo** = Tarjeta de Cazador: el grupo `nen_tab` ahora usa
+  `HUNTER_CARD` como icono (antes la Copa con Hoja), tal y como se pidió.
+
+### Huevos de spawn coloreados
+
+- Los 27 huevos de spawn reciben **dos tonos** mediante definiciones de modelo de ítem
+  (`assets/myhunterxh/items/<huevo>.json`, base `minecraft:item/template_spawn_egg` con
+  `tints` `minecraft:constant`) — la forma nativa de 1.21.4 (los colores ya no van en el
+  constructor Java, por eso `SpawnEggItem` se mantiene). Color base temático del personaje
+  + moteado con el **color de su tipo de Nen** (Potenciador dorado, Transmutador azul,
+  Emisor rojo, Conjurador verde, Manipulador morado, Especialista rosa); Asociación de
+  Cazadores en dorado y mafia en rojo oscuro. Coherente con el HUD. Estas definiciones
+  además dan a los huevos un modelo de ítem propio (antes no tenían).
+
+### Nombres de los tipos de Nen (es_es)
+
+- Corregidas erratas: `transmuter` "Transformacion"→**"Transmutador"**, `emitter`
+  "Emision"→**"Emisor"**, `conjurer` "Materializacion"→**"Conjurador"**, `manipulator`
+  "Manipulacion"→**"Manipulador"**, `specialist` "Especializacion"→**"Especialista"**
+  (`enhancer` ya era "Potenciador"). Mismos nombres en el fallback de `NenType`. El inglés
+  se mantiene (Enhancer/Transmuter/Emitter/Conjurer/Manipulator/Specialist).
+
+## [0.8.1] — 2026-05-30 — Fix: Tarjeta de Cazador ya no se ve borrosa
+
+### Correcciones
+
+- **`HunterCardScreen` nítida**: el panel de la Tarjeta era semitransparente
+  (`PANEL_BG`, alfa ≈ 90%), así que el **desenfoque del mundo** que pinta
+  `renderBackground` se colaba por detrás y dejaba una neblina borrosa sobre todo el
+  texto. Ahora la pantalla usa un panel **opaco** dedicado y el contenido se ve limpio.
+- **`NenUI.screenPanel(...)`** (nuevo): panel de fondo **totalmente opaco** con degradado
+  vertical sutil (`SCREEN_BG_TOP`/`SCREEN_BG_BOT`) y el mismo marco dorado que
+  `NenUI.panel`. Pensado para pantallas a fondo completo. La constante translúcida
+  compartida `PANEL_BG` se conserva intacta para el **HUD** (que sí debe ser translúcido
+  al ir superpuesto al mundo).
+- **Solapamiento corregido**: altura de la Tarjeta `H` 290 → 304. En **Transmutadores**
+  (con línea de *Afinidad elemental* + misión activa con progreso) el contenido llegaba a
+  pisar el botón "Cerrar"; ahora hay margen suficiente.
+
 ## [0.8.0] — 2026-05-30 — Fase X Parte 2: UX, Afinidad Elemental y Hatsus mejorados
 
 ### Correcciones y mejoras

@@ -63,6 +63,24 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue impactExplosionRadius;       // explosiones grandes (Big Bang, Rose Bomb)
     public final ModConfigSpec.BooleanValue impactElementalTerrain;  // efectos elementales en terreno (Transmutador)
 
+    // --- Hatsu (tecnicas aprendidas de mentores) ---
+    public final ModConfigSpec.DoubleValue hatsuDamageMultiplier; // sube el dano de TODAS las Hatsu
+
+    // --- Mentores (combate y recompensa) ---
+    public final ModConfigSpec.DoubleValue mentorBaseMaxHealth;
+    public final ModConfigSpec.DoubleValue mentorMaxHealthPerRank;
+    public final ModConfigSpec.DoubleValue mentorBaseAttackDamage;
+    public final ModConfigSpec.DoubleValue mentorAttackPerRank;
+    public final ModConfigSpec.DoubleValue mentorBaseMovementSpeed;
+    public final ModConfigSpec.DoubleValue mentorSpeedPerRank;
+    public final ModConfigSpec.DoubleValue mentorHealthPerPlayerLevel;
+    public final ModConfigSpec.DoubleValue mentorAttackPerPlayerLevel;
+    public final ModConfigSpec.DoubleValue mentorSpeedPerPlayerLevel;
+    public final ModConfigSpec.IntValue mentorHatsuIntervalTicks;
+    public final ModConfigSpec.DoubleValue mentorHatsuDamageFactor;
+    public final ModConfigSpec.IntValue mentorHatsuRadius;
+    public final ModConfigSpec.DoubleValue xpMentorMultiplier;
+
     // --- Combate ---
     public final ModConfigSpec.DoubleValue combatDamageNoNen;
     public final ModConfigSpec.DoubleValue combatDamageTen;
@@ -197,6 +215,40 @@ public final class NenConfig {
                 .defineInRange("explosion_radius", 3, 0, 32);
         impactElementalTerrain = b.comment("Permite efectos elementales en el terreno de los Hatsus del Transmutador")
                 .define("elemental_terrain", true);
+        b.pop();
+
+        b.push("hatsu");
+        hatsuDamageMultiplier = b.comment("Multiplicador global del dano de TODAS las tecnicas Hatsu (mas destructivas)")
+                .defineInRange("damage_multiplier", 1.75, 0.1, 100.0);
+        b.pop();
+
+        b.push("mentor");
+        mentorBaseMaxHealth = b.comment("Vida base de un mentor (antes de sumar por rango)")
+                .defineInRange("base_max_health", 100.0, 1.0, 10000.0);
+        mentorMaxHealthPerRank = b.comment("Vida extra por rango del mentor (PRINCIPIANTE 0, AVANZADO 1, MAESTRO 2)")
+                .defineInRange("max_health_per_rank", 80.0, 0.0, 10000.0);
+        mentorBaseAttackDamage = b.comment("Dano de ataque base de un mentor (antes de sumar por rango)")
+                .defineInRange("base_attack_damage", 12.0, 0.0, 10000.0);
+        mentorAttackPerRank = b.comment("Dano de ataque extra por rango del mentor")
+                .defineInRange("attack_per_rank", 6.0, 0.0, 10000.0);
+        mentorBaseMovementSpeed = b.comment("Velocidad de movimiento base de un mentor (vanilla ~0.25)")
+                .defineInRange("base_movement_speed", 0.3, 0.0, 2.0);
+        mentorSpeedPerRank = b.comment("Velocidad de movimiento extra por rango del mentor")
+                .defineInRange("speed_per_rank", 0.02, 0.0, 1.0);
+        mentorHealthPerPlayerLevel = b.comment("Vida extra del mentor por nivel de Cazador del jugador que lo enfrenta")
+                .defineInRange("health_per_player_level", 5.0, 0.0, 1000.0);
+        mentorAttackPerPlayerLevel = b.comment("Dano extra del mentor por nivel de Cazador del jugador")
+                .defineInRange("attack_per_player_level", 0.5, 0.0, 1000.0);
+        mentorSpeedPerPlayerLevel = b.comment("Velocidad extra del mentor por nivel de Cazador del jugador")
+                .defineInRange("speed_per_player_level", 0.001, 0.0, 1.0);
+        mentorHatsuIntervalTicks = b.comment("Cada cuantos ticks un mentor en combate desata una Hatsu (60 = 3s)")
+                .defineInRange("hatsu_interval_ticks", 60, 10, 72000);
+        mentorHatsuDamageFactor = b.comment("Dano de la Hatsu del mentor como factor de su dano de ataque")
+                .defineInRange("hatsu_damage_factor", 1.5, 0.0, 100.0);
+        mentorHatsuRadius = b.comment("Radio (bloques) del area afectada por la Hatsu del mentor")
+                .defineInRange("hatsu_radius", 6, 1, 64);
+        xpMentorMultiplier = b.comment("Multiplicador de XP de cazador al derrotar a un mentor (escala ademas con su rango)")
+                .defineInRange("xp_multiplier", 40.0, 1.0, 100000.0);
         b.pop();
 
         b.push("combat");

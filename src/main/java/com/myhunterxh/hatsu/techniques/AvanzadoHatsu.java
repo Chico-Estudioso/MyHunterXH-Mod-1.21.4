@@ -86,7 +86,7 @@ public final class AvanzadoHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 LivingEntity t = targetInFront(p, 30.0);
                 if (t == null) return false;
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 14.0F);
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(14.0F));
                 pushAway(p, t, 1.0);
                 burst(p, t.position(), 0xFF2020, 40);
                 return true;

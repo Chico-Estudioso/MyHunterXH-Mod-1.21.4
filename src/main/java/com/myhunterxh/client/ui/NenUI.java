@@ -18,6 +18,9 @@ public final class NenUI {
     public static final int GOLD_DARK   = 0xFF8A6E1E;
     public static final int PANEL_BG    = 0xE6101012;
     public static final int PANEL_BG_HI = 0xE61C1C22;
+    /** Fondo OPACO para pantallas a fondo completo (degradado vertical). */
+    public static final int SCREEN_BG_TOP = 0xFF16161D;
+    public static final int SCREEN_BG_BOT = 0xFF0B0B0F;
 
     // ── color helpers ───────────────────────────────────────────────────────
 
@@ -135,10 +138,39 @@ public final class NenUI {
         g.fill(x2 - 1, y + 1, x2, y2 - 1, border);
     }
 
+    /**
+     * Panel OPACO para pantallas a fondo completo. A diferencia de {@link #panel}
+     * (translúcido, pensado para el HUD superpuesto al mundo), su fondo es totalmente
+     * opaco con un degradado vertical sutil: así el desenfoque del mundo que dibuja
+     * {@code renderBackground} no se cuela a través del panel y emborrona el texto.
+     * Mismo marco dorado que {@link #panel} para mantener coherencia visual.
+     */
+    public static void screenPanel(GuiGraphics g, int x, int y, int w, int h, int border) {
+        int x2 = x + w, y2 = y + h;
+        // fondo opaco con esquinas mordidas (1px) y degradado vertical
+        g.fillGradient(x + 1, y, x2 - 1, y2, SCREEN_BG_TOP, SCREEN_BG_BOT);
+        g.fillGradient(x, y + 1, x2, y2 - 1, SCREEN_BG_TOP, SCREEN_BG_BOT);
+        // borde superior/inferior
+        g.fill(x + 1, y, x2 - 1, y + 1, border);
+        g.fill(x + 1, y2 - 1, x2 - 1, y2, border);
+        // borde izq/der
+        g.fill(x, y + 1, x + 1, y2 - 1, border);
+        g.fill(x2 - 1, y + 1, x2, y2 - 1, border);
+    }
+
     /** Banner de cabecera con degradado dorado (para títulos de pantallas). */
     public static void headerBanner(GuiGraphics g, int x, int y, int w, int h) {
         g.fillGradient(x, y, x + w, y + h, PANEL_BG_HI, PANEL_BG);
         g.fill(x, y + h - 1, x + w, y + h, GOLD);          // subrayado dorado
         g.fill(x, y, x + w, y + 1, withAlpha(GOLD, 90));   // brillo superior
+    }
+
+    /**
+     * Fondo de pantalla NÍTIDO: degradado oscuro plano que sustituye al
+     * {@code renderBackground} de vanilla (que desenfoca el mundo y hace que la UI
+     * parezca borrosa). Las pantallas del mod lo usan para verse limpias y crujientes.
+     */
+    public static void screenBackdrop(GuiGraphics g, int width, int height) {
+        g.fillGradient(0, 0, width, height, 0xD8070709, 0xEC050507);
     }
 }

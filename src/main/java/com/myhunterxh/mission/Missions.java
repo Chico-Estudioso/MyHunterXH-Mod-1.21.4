@@ -274,6 +274,7 @@ public final class Missions {
         return switch (cap.getMissionType()) {
             case "caza"      -> "Eliminar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
             case "caza_elite"-> "[ÉLITE] Eliminar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
+            case "mafia_caza"-> "[MAFIA] Eliminar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
             case "entrega"   -> "Entregar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
             case "exploracion" -> "Llegar a otro Puesto (200+ bloques del origen)";
             default -> "-";

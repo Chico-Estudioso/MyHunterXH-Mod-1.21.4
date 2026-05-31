@@ -94,7 +94,7 @@ public class ExamQuizScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        renderBackground(g, mouseX, mouseY, partialTick);
+        NenUI.screenBackdrop(g, this.width, this.height);
         if (current >= questions.size()) return;
 
         int cx = this.width / 2;
