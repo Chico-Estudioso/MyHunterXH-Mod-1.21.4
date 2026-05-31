@@ -3,6 +3,22 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.12.0] — 2026-05-31 — Guía del Nen: Hatsus detallados y sin desborde
+
+- **`NenGuideScreen` (libro del Nen) ya no desborda la pantalla**: el contenido se modela
+  como secciones y se **pagina por líneas medidas** (parte el texto con `font.split` al
+  ancho del panel y cuenta cuántas líneas caben en el alto disponible). Si una sección no
+  cabe, continúa en una página nueva marcada "(cont.)"; el texto nunca pisa el número de
+  página ni la barra de progreso. Antes empaquetaba 3 técnicas por página con un tope fijo
+  y las descripciones largas se salían del panel.
+- **Una página detallada por cada Hatsu aprendida**, con **tipo, coste de aura, recarga y
+  mentor** leídos en vivo de `HatsuRegistry`, y tres apartados de texto: **Descripción**,
+  **Uso** y **Cómo usarlo**.
+- **Descripciones de las 54 Hatsus reescritas (es_es y en_us)** a partir de la mecánica
+  real de cada `execute(...)` (daño, rango, efectos de estado, empujes), cada una con sus
+  campos `.desc` / `.use` / `.howto`. Añadidos a `en_us` los **18 nombres de técnica que
+  faltaban** (las "extra"), dejando ambos idiomas con las 54 completas.
+
 ## [0.11.0] — 2026-05-31 — GUI de trabajos de la mafia
 
 - **Las misiones del Jefe Mafioso dejan de ser por chat**: nueva pantalla
