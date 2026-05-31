@@ -3,6 +3,41 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.10.0] — 2026-05-31 — Misiones, reputación, tablones y aparición
+
+### Misiones
+
+- **Elegir el tipo de misión en el tablón.** Antes un único botón daba una misión
+  aleatoria; ahora hay botones **Caza / Entrega / Exploración** (+ **★ Élite** si tu
+  Rep. Asociación alcanza el umbral). El paquete cliente→servidor codifica la elección
+  como `accept:<tipo>`; `accept` a secas sigue dando una aleatoria (compat / jefe mafia).
+- **Todos los valores de misión a `NenConfig`** (sección `missions`): XP/reputación/jenny
+  base y por tier (normal y élite), oro y otros ítems de recompensa, `fragments_per_star`,
+  `star_bonus_xp`, requisitos de élite (`elite_rep_requirement` 100, `..._high` 200),
+  probabilidad de élite aleatoria y todas las recompensas/umbrales de las misiones de
+  mafia. Antes estaban hardcodeados en `Missions`/`MafiaMissions` (violaba la regla nº 1).
+
+### Reputación de cazadores
+
+- **Rango social** (`ReputationStanding`): Desconocido → Reconocido → Respetado → Leyenda
+  según tu Rep. Asociación (umbrales en `NenConfig` sección `reputation`). El tablón muestra
+  tu rango social con su color, y al **cruzar un umbral** recibes un aviso.
+- **Umbrales de comportamiento a config**: que cazadores experimentados/élite no ataquen y
+  que mafiosos/guardias te ignoren ya no son constantes hardcodeadas en `ReputationEffects`.
+
+### Tablones de misiones
+
+- **Crafteable** (receta con tablones + papel + palo) y con **loot table** para
+  recuperarlo al picarlo. Antes solo aparecía en la estructura rara del Puesto o en creativo.
+
+### Cómo aparecen los NPCs
+
+- **Spawn ligado a rango y reputación** (`NenSpawnGate`, sección `spawn` de config):
+  - Criminales con Nen: si eres **notorio** (Rep. Asociación ≤ umbral) bajan un tier el
+    requisito de rango → **te buscan más**; si eres **respetado** (≥ umbral) lo suben → **te evitan**.
+  - Mafiosos (sin Nen): no aparecen cerca de un jugador **aliado de la mafia** (Rep. Mafia ≥ umbral).
+  - El radio de búsqueda del jugador (`check_radius`, antes 96 fijo) ya es configurable.
+
 ## [0.9.1] — 2026-05-31 — Mentores que escalan con el jugador
 
 - **Mentores más fuertes y que escalan contigo**: vida, daño y **velocidad** ahora suben

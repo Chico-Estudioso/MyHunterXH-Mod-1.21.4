@@ -47,12 +47,18 @@ Fases 1–5 + Fase X partes 1–3 **completas y mergeadas a `main`** (CI verde e
   (template_spawn_egg + minecraft:constant; en 1.21.4 el color no va en el constructor):
   base del personaje + color del tipo de Nen. Nombres es_es de tipos corregidos
   (Transmutador/Emisor/Conjurador/Manipulador/Especialista; Potenciador ya estaba).
+- **Misiones/reputación/tablones/spawn** (rama actual): el tablón deja **elegir el tipo**
+  de misión (`accept:<tipo>`, antes solo aleatoria); todos los valores de misión/mafia
+  movidos a `NenConfig` (secciones `missions`, `reputation`, `spawn`). **Rango social**
+  (`ReputationStanding`: Desconocido/Reconocido/Respetado/Leyenda) mostrado en el tablón y
+  avisado al cruzar umbral. Tablón **crafteable** (receta + loot table). `NenSpawnGate`
+  liga el spawn a reputación: notorio → criminales te buscan (−1 tier), respetado → te
+  evitan (+1 tier), aliado de la mafia → mafiosos no spawnean cerca.
 
 **Limitaciones del entorno**: no hay runtime/`runClient` ni acceso a Maven; todo se
 verifica solo con CI (compilación). **Pendiente de validar in-game**: worldgen
 (generación/colocación de estructuras y spawns por bioma), efectos de técnicas y UI.
-**Refinables/diferidos**: `.ogg` reales, GUI del tablón de misiones (hoy por mensajes),
-efectos finos de reputación (umbrales >50/>100), Nen Copy con historial, Gallery Fake
+**Refinables/diferidos**: `.ogg` reales, Nen Copy con historial, Gallery Fake
 persistente, control WASD de mobs, soldados-entidad de Deep Purple, texturas reales
 (hoy placeholders copiados de `examiner.png`).
 
