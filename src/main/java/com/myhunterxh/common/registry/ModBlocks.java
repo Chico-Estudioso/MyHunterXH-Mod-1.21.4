@@ -3,14 +3,16 @@ package com.myhunterxh.common.registry;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.block.MissionBoardBlock;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Bloques del mod (tablon de misiones). */
+/** Bloques del mod: tablon de misiones y lote decorativo del mundo HxH. */
 public final class ModBlocks {
 
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MyHunterXH.MOD_ID);
@@ -21,6 +23,54 @@ public final class ModBlocks {
 
     public static final DeferredItem<BlockItem> MISSION_BOARD_ITEM =
             ModItems.ITEMS.registerSimpleBlockItem("mission_board", MISSION_BOARD);
+
+    // --- Lote decorativo (fase de assets) ---
+    public static final DeferredBlock<Block> NEN_ORE = simple("nen_ore",
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0F, 3.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.STONE));
+
+    public static final DeferredBlock<Block> NEN_CRYSTAL_BLOCK = simple("nen_crystal_block",
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(2.5F)
+                    .sound(SoundType.AMETHYST).lightLevel(s -> 6));
+
+    public static final DeferredBlock<Block> HUNTER_ASSOCIATION_LAMP = simple("hunter_association_lamp",
+            BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(1.5F)
+                    .sound(SoundType.LANTERN).lightLevel(s -> 15));
+
+    public static final DeferredBlock<Block> EXAM_ARENA_TILE = simple("exam_arena_tile",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(2.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.STONE));
+
+    public static final DeferredBlock<Block> MAFIA_FLOOR = simple("mafia_floor",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE_TILES));
+
+    public static final DeferredBlock<Block> TRAINING_DUMMY = simple("training_dummy",
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F)
+                    .sound(SoundType.WOOD));
+
+    public static final DeferredBlock<Block> NEN_FORGE = simple("nen_forge",
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.5F)
+                    .requiresCorrectToolForDrops().sound(SoundType.STONE).lightLevel(s -> 8));
+
+    public static final DeferredBlock<Block> JENNY_VAULT = simple("jenny_vault",
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.0F, 6.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL));
+
+    public static final DeferredBlock<Block> AURA_LANTERN = simple("aura_lantern",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(1.5F)
+                    .sound(SoundType.LANTERN).lightLevel(s -> 14));
+
+    public static final DeferredBlock<Block> REINFORCED_MISSION_BOARD = simple("reinforced_mission_board",
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(3.0F)
+                    .sound(SoundType.WOOD));
+
+    /** Registra un bloque simple junto con su BlockItem (en ModItems.ITEMS). */
+    private static DeferredBlock<Block> simple(String name, BlockBehaviour.Properties props) {
+        DeferredBlock<Block> block = BLOCKS.registerBlock(name, Block::new, props);
+        ModItems.ITEMS.registerSimpleBlockItem(name, block);
+        return block;
+    }
 
     private ModBlocks() {}
 

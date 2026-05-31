@@ -1,7 +1,6 @@
 {
   "itemGroup.myhunterxh.nen_tab": "MyHunterXH - Nen",
   "block.myhunterxh.mission_board": "Mission Board",
-
   "item.myhunterxh.silver_cup_leaf": "Cup with Leaf",
   "item.myhunterxh.silver_cup_leaf.locked": "You have no Nen yet. Pass the Hunter Exam.",
   "item.myhunterxh.hunter_card": "Hunter License",
@@ -13,7 +12,6 @@
   "item.myhunterxh.examiner_spawn_egg": "Spawn Examiner",
   "item.myhunterxh.candidate_spawn_egg": "Spawn Exam Candidate",
   "item.myhunterxh.netero_spawn_egg": "Spawn Isaac Netero",
-
   "entity.myhunterxh.aldeano_cazador": "Hunter Villager",
   "entity.myhunterxh.comerciante_ambulante": "Wandering Trader",
   "entity.myhunterxh.periodista": "Journalist",
@@ -142,9 +140,7 @@
   "hatsu.myhunterxh.nen_copy.desc": "Copies the last technique received",
   "hatsu.myhunterxh.aura_reading": "Aura Reading",
   "hatsu.myhunterxh.aura_reading.desc": "Reveals the target's level and type",
-
   "effect.myhunterxh.aura_collapse": "Aura Collapse",
-
   "nen.myhunterxh.type.enhancer": "Enhancer",
   "nen.myhunterxh.type.transmuter": "Transmuter",
   "nen.myhunterxh.type.emitter": "Emitter",
@@ -160,7 +156,6 @@
   "nen.myhunterxh.element.tierra": "Earth",
   "nen.myhunterxh.element.viento": "Wind",
   "nen.myhunterxh.element.veneno": "Poison",
-
   "nen.myhunterxh.rank.none": "No Rank",
   "nen.myhunterxh.rank.hunter": "Hunter",
   "nen.myhunterxh.rank.star_1": "1-Star Hunter",
@@ -168,20 +163,16 @@
   "nen.myhunterxh.rank.star_3": "3-Star Hunter",
   "nen.myhunterxh.rank.star_4": "4-Star Hunter",
   "nen.myhunterxh.rank.star_5": "Elite Hunter",
-
   "nen.myhunterxh.technique.none": "None",
   "nen.myhunterxh.technique.ten": "Ten",
   "nen.myhunterxh.technique.ren": "Ren",
   "nen.myhunterxh.technique.zetsu": "Zetsu",
-
   "screen.myhunterxh.nen_reveal": "Nen Reveal",
   "screen.myhunterxh.exam_quiz": "Knowledge Test",
-
   "mentor.myhunterxh.rank.principiante": "Beginner Mentor",
   "mentor.myhunterxh.rank.avanzado": "Advanced Mentor",
   "mentor.myhunterxh.rank.maestro": "Master Mentor",
   "mentor.myhunterxh.learned": "Learned: %s",
-
   "key.categories.myhunterxh": "MyHunterXH - Nen",
   "key.myhunterxh.toggle_aura": "Toggle Aura",
   "key.myhunterxh.ten": "Ten",
@@ -192,7 +183,6 @@
   "key.myhunterxh.en": "En (aura perception)",
   "key.myhunterxh.gyo": "Gyo (see hidden auras)",
   "key.myhunterxh.hatsu_wheel": "Hatsu Wheel (hold)",
-
   "subtitles.myhunterxh.nen.ren.activate": "Aura charging",
   "subtitles.myhunterxh.nen.ten.activate": "Aura enveloping",
   "subtitles.myhunterxh.nen.zetsu.activate": "Aura suppressed",
@@ -200,5 +190,24 @@
   "subtitles.myhunterxh.nen.collapse": "Aura collapse",
   "subtitles.myhunterxh.nen.exam.correct": "Correct answer",
   "subtitles.myhunterxh.nen.exam.wrong": "Wrong answer",
-  "subtitles.myhunterxh.nen.reveal.type": "Nen type revealed"
+  "subtitles.myhunterxh.nen.reveal.type": "Nen type revealed",
+  "block.myhunterxh.nen_ore": "Nen Ore",
+  "block.myhunterxh.nen_crystal_block": "Aura Crystal Block",
+  "block.myhunterxh.hunter_association_lamp": "Hunter Association Lamp",
+  "block.myhunterxh.exam_arena_tile": "Exam Arena Tile",
+  "block.myhunterxh.mafia_floor": "Mafia Marble Floor",
+  "block.myhunterxh.training_dummy": "Training Dummy",
+  "block.myhunterxh.nen_forge": "Nen Forge",
+  "block.myhunterxh.jenny_vault": "Jenny Vault",
+  "block.myhunterxh.aura_lantern": "Aura Lantern",
+  "block.myhunterxh.reinforced_mission_board": "Reinforced Mission Board",
+  "item.myhunterxh.star_fragment": "Star Fragment",
+  "item.myhunterxh.aura_gem": "Aura Gem",
+  "item.myhunterxh.nen_bandages": "Nen Bandages",
+  "item.myhunterxh.conjure_blueprint": "Conjuring Blueprint",
+  "item.myhunterxh.hunter_license_gold": "Gold Hunter License",
+  "item.myhunterxh.aura_vial": "Aura Vial",
+  "item.myhunterxh.phantom_brooch": "Phantom Troupe Brooch",
+  "item.myhunterxh.chain_jail_link": "Chain Jail Link",
+  "item.myhunterxh.nen_dice": "Nen Dice"
 }

@@ -58,6 +58,26 @@ public final class ModItems {
     public static final DeferredHolder<Item, JennyItem> JENNY =
             ITEMS.registerItem("jenny", JennyItem::new, new Item.Properties().stacksTo(64));
 
+    // --- Lote de items tematicos (fase de assets) ---
+    public static final DeferredHolder<Item, Item> STAR_FRAGMENT =
+            ITEMS.registerItem("star_fragment", Item::new, new Item.Properties().stacksTo(64));
+    public static final DeferredHolder<Item, Item> AURA_GEM =
+            ITEMS.registerItem("aura_gem", Item::new, new Item.Properties().stacksTo(64));
+    public static final DeferredHolder<Item, Item> NEN_BANDAGES =
+            ITEMS.registerItem("nen_bandages", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> CONJURE_BLUEPRINT =
+            ITEMS.registerItem("conjure_blueprint", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> HUNTER_LICENSE_GOLD =
+            ITEMS.registerItem("hunter_license_gold", Item::new, new Item.Properties().stacksTo(1));
+    public static final DeferredHolder<Item, Item> AURA_VIAL =
+            ITEMS.registerItem("aura_vial", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> PHANTOM_BROOCH =
+            ITEMS.registerItem("phantom_brooch", Item::new, new Item.Properties().stacksTo(1));
+    public static final DeferredHolder<Item, Item> CHAIN_JAIL_LINK =
+            ITEMS.registerItem("chain_jail_link", Item::new, new Item.Properties().stacksTo(64));
+    public static final DeferredHolder<Item, Item> NEN_DICE =
+            ITEMS.registerItem("nen_dice", Item::new, new Item.Properties().stacksTo(16));
+
     // Los colores de los huevos se definen como tints en los modelos de item
     // (assets/myhunterxh/items/<huevo>.json) — en 1.21.4 ya no van en el constructor.
     public static final DeferredItem<SpawnEggItem> EXAMINER_SPAWN_EGG =
@@ -145,7 +165,29 @@ public final class ModItems {
                         output.accept(NEN_IMBUED_TOKEN.get());
                         output.accept(SILVA_CARD.get());
                         output.accept(JENNY.get());
+                        output.accept(NEN_PISTOL.get());
+                        // Lote de items tematicos
+                        output.accept(STAR_FRAGMENT.get());
+                        output.accept(AURA_GEM.get());
+                        output.accept(NEN_BANDAGES.get());
+                        output.accept(CONJURE_BLUEPRINT.get());
+                        output.accept(HUNTER_LICENSE_GOLD.get());
+                        output.accept(AURA_VIAL.get());
+                        output.accept(PHANTOM_BROOCH.get());
+                        output.accept(CHAIN_JAIL_LINK.get());
+                        output.accept(NEN_DICE.get());
+                        // Bloques
                         output.accept(ModBlocks.MISSION_BOARD_ITEM.get());
+                        output.accept(ModBlocks.NEN_ORE.get());
+                        output.accept(ModBlocks.NEN_CRYSTAL_BLOCK.get());
+                        output.accept(ModBlocks.HUNTER_ASSOCIATION_LAMP.get());
+                        output.accept(ModBlocks.EXAM_ARENA_TILE.get());
+                        output.accept(ModBlocks.MAFIA_FLOOR.get());
+                        output.accept(ModBlocks.TRAINING_DUMMY.get());
+                        output.accept(ModBlocks.NEN_FORGE.get());
+                        output.accept(ModBlocks.JENNY_VAULT.get());
+                        output.accept(ModBlocks.AURA_LANTERN.get());
+                        output.accept(ModBlocks.REINFORCED_MISSION_BOARD.get());
                         output.accept(EXAMINER_SPAWN_EGG.get());
                         output.accept(CANDIDATE_SPAWN_EGG.get());
                         output.accept(NETERO_SPAWN_EGG.get());

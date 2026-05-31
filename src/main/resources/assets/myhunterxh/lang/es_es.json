@@ -1,7 +1,6 @@
 {
   "itemGroup.myhunterxh.nen_tab": "MyHunterXH - Nen",
   "block.myhunterxh.mission_board": "Tablón de Misiones",
-
   "item.myhunterxh.silver_cup_leaf": "Copa con Hoja",
   "item.myhunterxh.silver_cup_leaf.locked": "Aun no tienes Nen. Supera el examen de Cazador.",
   "item.myhunterxh.hunter_card": "Tarjeta de Cazador",
@@ -14,7 +13,6 @@
   "item.myhunterxh.examiner_spawn_egg": "Generar Examinador",
   "item.myhunterxh.candidate_spawn_egg": "Generar Candidato al Examen",
   "item.myhunterxh.netero_spawn_egg": "Generar Isaac Netero",
-
   "entity.myhunterxh.aldeano_cazador": "Aldeano Cazador",
   "entity.myhunterxh.comerciante_ambulante": "Comerciante Ambulante",
   "entity.myhunterxh.periodista": "Periodista",
@@ -143,9 +141,7 @@
   "hatsu.myhunterxh.nen_copy.desc": "Copia la ultima tecnica recibida",
   "hatsu.myhunterxh.aura_reading": "Lectura de Aura",
   "hatsu.myhunterxh.aura_reading.desc": "Revela nivel y tipo del objetivo",
-
   "effect.myhunterxh.aura_collapse": "Colapso de Aura",
-
   "nen.myhunterxh.type.enhancer": "Potenciador",
   "nen.myhunterxh.type.transmuter": "Transmutador",
   "nen.myhunterxh.type.emitter": "Emisor",
@@ -161,7 +157,6 @@
   "nen.myhunterxh.element.tierra": "Tierra",
   "nen.myhunterxh.element.viento": "Viento",
   "nen.myhunterxh.element.veneno": "Veneno",
-
   "nen.myhunterxh.rank.none": "Sin rango",
   "nen.myhunterxh.rank.hunter": "Cazador",
   "nen.myhunterxh.rank.star_1": "Cazador 1 estrella",
@@ -169,20 +164,16 @@
   "nen.myhunterxh.rank.star_3": "Cazador 3 estrellas",
   "nen.myhunterxh.rank.star_4": "Cazador 4 estrellas",
   "nen.myhunterxh.rank.star_5": "Cazador Elite",
-
   "nen.myhunterxh.technique.none": "Ninguna",
   "nen.myhunterxh.technique.ten": "Ten",
   "nen.myhunterxh.technique.ren": "Ren",
   "nen.myhunterxh.technique.zetsu": "Zetsu",
-
   "screen.myhunterxh.nen_reveal": "Revelacion del Nen",
   "screen.myhunterxh.exam_quiz": "Test de Conocimiento",
-
   "mentor.myhunterxh.rank.principiante": "Mentor Principiante",
   "mentor.myhunterxh.rank.avanzado": "Mentor Avanzado",
   "mentor.myhunterxh.rank.maestro": "Mentor Maestro",
   "mentor.myhunterxh.learned": "Has aprendido: %s",
-
   "key.categories.myhunterxh": "MyHunterXH - Nen",
   "key.myhunterxh.toggle_aura": "Activar/Desactivar Aura",
   "key.myhunterxh.ten": "Ten",
@@ -193,7 +184,6 @@
   "key.myhunterxh.en": "En (percepcion de aura)",
   "key.myhunterxh.gyo": "Gyo (ver auras ocultas)",
   "key.myhunterxh.hatsu_wheel": "Rueda de Hatsu (mantener)",
-
   "subtitles.myhunterxh.nen.ren.activate": "Aura cargandose",
   "subtitles.myhunterxh.nen.ten.activate": "Aura envolvente",
   "subtitles.myhunterxh.nen.zetsu.activate": "Aura suprimida",
@@ -202,7 +192,6 @@
   "subtitles.myhunterxh.nen.exam.correct": "Respuesta correcta",
   "subtitles.myhunterxh.nen.exam.wrong": "Respuesta incorrecta",
   "subtitles.myhunterxh.nen.reveal.type": "Revelacion del tipo de Nen",
-
   "hatsu.myhunterxh.jajanken_scissors": "Jajanken: Tijeras",
   "hatsu.myhunterxh.jajanken_scissors.desc": "Gon lanza dedos de aura afilados como cuchillas que penetran la armadura y hacen sangrar al objetivo durante varios segundos.",
   "hatsu.myhunterxh.electric_dash": "Descarga Electrica",
@@ -215,7 +204,6 @@
   "hatsu.myhunterxh.pin_needle.desc": "Illumi clava agujas invisibles en un radio de 6 bloques que controlan a todos los mobs cercanos y los vuelven contra sus aliados.",
   "hatsu.myhunterxh.aura_sense": "Sentido del Aura",
   "hatsu.myhunterxh.aura_sense.desc": "Pairo agudiza los sentidos de Nen durante 30s: el jugador ve el aura de todos los seres en 32 bloques y detecta ataques inminentes.",
-
   "hatsu.myhunterxh.cookie_heal": "Curar con Galleta",
   "hatsu.myhunterxh.cookie_heal.desc": "Biscuit materializa una galleta de Nen que al ingerirla regenera salud rapidamente y elimina efectos de debilidad activos.",
   "hatsu.myhunterxh.bungee_pull": "Tirón de Bungee",
@@ -228,7 +216,6 @@
   "hatsu.myhunterxh.fake_double.desc": "Kortopi crea una copia exacta del jugador que desvía la atencion de los mobs durante unos segundos antes de desvanecerse.",
   "hatsu.myhunterxh.spore_cloud": "Nube de Esporas",
   "hatsu.myhunterxh.spore_cloud.desc": "Pouf libera una nube de esporas en un radio de 5 bloques que confunde y ralentiza a los mobs afectados durante 8 segundos.",
-
   "hatsu.myhunterxh.nen_roar": "Rugido de Nen",
   "hatsu.myhunterxh.nen_roar.desc": "Uvogin exhala una onda de choque de aura pura que lanza por los aires a todos los enemigos en un cono de 8 bloques y los ensordece.",
   "hatsu.myhunterxh.ripper_cyclotron": "Ripper Cyclotron",
@@ -240,5 +227,24 @@
   "hatsu.myhunterxh.smoke_clone": "Clon de Humo",
   "hatsu.myhunterxh.smoke_clone.desc": "Morel crea un clon de humo que atrae a los enemigos cercanos y explota en una nube que ciega a quienes la inhalen.",
   "hatsu.myhunterxh.nen_insight": "Perspicacia de Nen",
-  "hatsu.myhunterxh.nen_insight.desc": "Ging analiza el aura del objetivo revelando su tipo exacto de Nen, nivel de poder, tecnicas activas y su punto debil durante 30s."
+  "hatsu.myhunterxh.nen_insight.desc": "Ging analiza el aura del objetivo revelando su tipo exacto de Nen, nivel de poder, tecnicas activas y su punto debil durante 30s.",
+  "block.myhunterxh.nen_ore": "Mineral de Nen",
+  "block.myhunterxh.nen_crystal_block": "Bloque de Cristal de Aura",
+  "block.myhunterxh.hunter_association_lamp": "Lámpara de la Asociación",
+  "block.myhunterxh.exam_arena_tile": "Baldosa de la Arena del Examen",
+  "block.myhunterxh.mafia_floor": "Suelo de Mármol Mafioso",
+  "block.myhunterxh.training_dummy": "Muñeco de Entrenamiento",
+  "block.myhunterxh.nen_forge": "Forja de Nen",
+  "block.myhunterxh.jenny_vault": "Caja Fuerte de Jenny",
+  "block.myhunterxh.aura_lantern": "Farol de Aura",
+  "block.myhunterxh.reinforced_mission_board": "Tablón de Misiones Reforzado",
+  "item.myhunterxh.star_fragment": "Fragmento de Estrella",
+  "item.myhunterxh.aura_gem": "Gema de Aura",
+  "item.myhunterxh.nen_bandages": "Vendas de Nen",
+  "item.myhunterxh.conjure_blueprint": "Plano de Conjuración",
+  "item.myhunterxh.hunter_license_gold": "Licencia de Cazador Dorada",
+  "item.myhunterxh.aura_vial": "Vial de Aura",
+  "item.myhunterxh.phantom_brooch": "Broche del Genei Ryodan",
+  "item.myhunterxh.chain_jail_link": "Eslabón de Cadena",
+  "item.myhunterxh.nen_dice": "Dado de Nen"
 }
