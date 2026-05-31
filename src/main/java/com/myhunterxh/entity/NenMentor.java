@@ -1,6 +1,8 @@
 package com.myhunterxh.entity;
 
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModSounds;
+import com.myhunterxh.hatsu.HatsuImpact;
 import com.myhunterxh.hatsu.MentorRank;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenType;
@@ -17,9 +19,12 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -40,10 +45,9 @@ public abstract class NenMentor extends AbstractNenNpc {
     private static final EntityDataAccessor<Boolean> HOSTILE =
             SynchedEntityData.defineId(NenMentor.class, EntityDataSerializers.BOOLEAN);
 
-    /** Cooldown en ticks entre ráfagas de aura (4 segundos). */
-    private static final int AURA_BLAST_COOLDOWN = 80;
-
     private int auraBlastTimer = 0;
+    /** Los atributos por rango (vida/daño) se aplican una vez al entrar en el mundo. */
+    private boolean rankStatsApplied = false;
 
     protected NenMentor(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -99,29 +103,81 @@ public abstract class NenMentor extends AbstractNenNpc {
     @Override
     public void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (!rankStatsApplied) applyRankStats();
         if (!isMentorHostile()) return;
 
-        auraBlastTimer--;
-        if (auraBlastTimer > 0) return;
+        if (auraBlastTimer-- > 0) return;
 
         LivingEntity target = getTarget();
         if (target == null) return;
-        if (distanceTo(target) > 8.0) return;
+        // Margen extra sobre el radio para que los Emisores ataquen también a media distancia.
+        if (distanceTo(target) > NenConfig.COMMON.mentorHatsuRadius.get() + 6) return;
 
-        auraBlastTimer = AURA_BLAST_COOLDOWN;
-        float blastDamage = 4.0F + getMentorRank().ordinal() * 2.0F;
+        auraBlastTimer = NenConfig.COMMON.mentorHatsuIntervalTicks.get();
+        castHatsu(level, target);
+    }
 
-        List<LivingEntity> nearby = level.getEntitiesOfClass(LivingEntity.class,
-                new AABB(getX() - 4, getY() - 2, getZ() - 4, getX() + 4, getY() + 2, getZ() + 4));
-        for (LivingEntity entity : nearby) {
-            if (entity instanceof Player) {
-                entity.hurtServer(level, damageSources().magic(), blastDamage);
-            }
+    /** Sube la vida y el daño del mentor según su rango (valores de NenConfig), una sola vez. */
+    private void applyRankStats() {
+        rankStatsApplied = true;
+        int rankBonus = getMentorRank().ordinal();
+        double hp = NenConfig.COMMON.mentorBaseMaxHealth.get()
+                + rankBonus * NenConfig.COMMON.mentorMaxHealthPerRank.get();
+        double atk = NenConfig.COMMON.mentorBaseAttackDamage.get()
+                + rankBonus * NenConfig.COMMON.mentorAttackPerRank.get();
+        var hpAttr = getAttribute(Attributes.MAX_HEALTH);
+        if (hpAttr != null) hpAttr.setBaseValue(hp);
+        var atkAttr = getAttribute(Attributes.ATTACK_DAMAGE);
+        if (atkAttr != null) atkAttr.setBaseValue(atk);
+        setHealth((float) hp);
+    }
+
+    /**
+     * Desata una técnica Hatsu tematizada por el tipo de Nen del mentor sobre su objetivo
+     * y los enemigos cercanos: daño en área + efecto característico + impacto ambiental.
+     */
+    private void castHatsu(ServerLevel level, LivingEntity target) {
+        NenType type = getMentorType();
+        int radius = NenConfig.COMMON.mentorHatsuRadius.get();
+        float dmg = (float) (getAttributeValue(Attributes.ATTACK_DAMAGE)
+                * NenConfig.COMMON.mentorHatsuDamageFactor.get());
+
+        AABB area = new AABB(getX() - radius, getY() - 3, getZ() - radius,
+                getX() + radius, getY() + 3, getZ() + radius);
+        List<LivingEntity> affected = level.getEntitiesOfClass(LivingEntity.class, area,
+                e -> e != this && (e == target || e instanceof Player));
+        DamageSource src = damageSources().magic();
+        for (LivingEntity e : affected) {
+            e.hurtServer(level, src, dmg);
+            applyTypeEffect(type, e);
+        }
+
+        switch (type) {
+            case ENHANCER, EMITTER -> HatsuImpact.shockwave(level, position());
+            case TRANSMUTER -> HatsuImpact.shockwave(level, target.position());
+            case CONJURER, SPECIALIST -> heal(dmg * 0.5F); // se recupera al castear
+            default -> { }
         }
 
         level.playSound(null, blockPosition(),
-                ModSounds.vanilla("entity.ender_dragon.flap"), SoundSource.HOSTILE, 0.6F, 1.6F);
+                ModSounds.vanilla("entity.ender_dragon.flap"), SoundSource.HOSTILE, 0.7F, 1.4F);
         triggerAnim("attack");
+    }
+
+    /** Efecto de estado característico del tipo de Nen del mentor. */
+    private static void applyTypeEffect(NenType type, LivingEntity e) {
+        switch (type) {
+            case ENHANCER    -> e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+            case TRANSMUTER  -> e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
+            case EMITTER     -> e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 1));
+            case CONJURER    -> {
+                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 2));
+                e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 1));
+            }
+            case MANIPULATOR -> e.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 40, 0));
+            case SPECIALIST  -> e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 80, 0));
+            default -> { }
+        }
     }
 
     // ── Interacción ───────────────────────────────────────────────────────────

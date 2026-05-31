@@ -142,6 +142,16 @@ public final class CombatNenEvents {
         boolean nenActive = cap.isNenActivated();
         int xp = NenProgression.xpForKill(nenActive, ren);
 
+        // Derrotar a un mentor otorga MUCHA mas XP de cazador (escala con su rango).
+        if (event.getEntity() instanceof com.myhunterxh.entity.MentorEntity slainMentor) {
+            double mult = com.myhunterxh.common.config.NenConfig.COMMON.xpMentorMultiplier.get()
+                    * (1 + slainMentor.getMentorRank().ordinal());
+            xp = (int) Math.round(xp * mult);
+            killer.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "§6+§e" + xp + " §6XP de Cazador por derrotar a "
+                            + slainMentor.getDisplayName().getString()), true);
+        }
+
         cap.addHunterXP(xp);
         NenProgression.recalculate(cap);
 

@@ -5,6 +5,21 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 ## [0.9.0] — 2026-05-30 — Combate más letal, IA de mentores y UI nítida
 
+### Mentores: fuertes, usan Hatsus y dan mucha XP
+
+- **Stats por rango** (config `mentor.*`): vida base 80 +60/rango (Principiante 80 ·
+  Avanzado 140 · Maestro 200) y daño 10 +5/rango (10 · 15 · 20), aplicados por instancia
+  al entrar en el mundo (`NenMentor.applyRankStats`). Antes todos tenían 30 vida / 6 daño.
+- **Usan Hatsus en combate**: al ser atacados se vuelven hostiles y, cada
+  `mentor.hatsu_interval_ticks` (def. 60), desatan una **técnica Hatsu tematizada por su
+  tipo de Nen** sobre el objetivo y los enemigos cercanos: daño en área (factor de su daño
+  de ataque) + efecto característico (Potenciador ralentiza, Transmutador slow fuerte,
+  Emisor debilita, Conjurador slow+debilidad y se cura, Manipulador levita, Especialista
+  ciega y se cura) + impacto ambiental (`HatsuImpact.shockwave`). Todo configurable.
+- **Mucha XP de Cazador al derrotarlos**: en `CombatNenEvents.onDeath`, multiplicador
+  `mentor.xp_multiplier` (def. 40) × (1 + rango) sobre la XP base. Mensaje de recompensa
+  en pantalla. Maestros como Meruem/Silva dan recompensas enormes.
+
 ### Hatsus más destructivas
 
 - **Multiplicador global de daño de Hatsu** en `NenConfig` (`hatsu.damage_multiplier`,

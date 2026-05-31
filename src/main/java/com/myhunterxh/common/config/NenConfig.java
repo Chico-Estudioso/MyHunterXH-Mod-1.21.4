@@ -72,6 +72,8 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue mentorBaseAttackDamage;
     public final ModConfigSpec.DoubleValue mentorAttackPerRank;
     public final ModConfigSpec.IntValue mentorHatsuIntervalTicks;
+    public final ModConfigSpec.DoubleValue mentorHatsuDamageFactor;
+    public final ModConfigSpec.IntValue mentorHatsuRadius;
     public final ModConfigSpec.DoubleValue xpMentorMultiplier;
 
     // --- Combate ---
@@ -226,6 +228,10 @@ public final class NenConfig {
                 .defineInRange("attack_per_rank", 5.0, 0.0, 10000.0);
         mentorHatsuIntervalTicks = b.comment("Cada cuantos ticks un mentor en combate desata una Hatsu (60 = 3s)")
                 .defineInRange("hatsu_interval_ticks", 60, 10, 72000);
+        mentorHatsuDamageFactor = b.comment("Dano de la Hatsu del mentor como factor de su dano de ataque")
+                .defineInRange("hatsu_damage_factor", 1.5, 0.0, 100.0);
+        mentorHatsuRadius = b.comment("Radio (bloques) del area afectada por la Hatsu del mentor")
+                .defineInRange("hatsu_radius", 6, 1, 64);
         xpMentorMultiplier = b.comment("Multiplicador de XP de cazador al derrotar a un mentor (escala ademas con su rango)")
                 .defineInRange("xp_multiplier", 40.0, 1.0, 100000.0);
         b.pop();
