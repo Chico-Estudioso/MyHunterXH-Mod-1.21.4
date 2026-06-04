@@ -147,6 +147,16 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue rolePrestigePerContract;
     public final ModConfigSpec.IntValue rolePrestigePerKill;
 
+    // --- Clanes (bonus de atributo de inicio) ---
+    public final ModConfigSpec.DoubleValue clanHealthBonus;
+    public final ModConfigSpec.DoubleValue clanSpeedBonus;
+    public final ModConfigSpec.DoubleValue clanAttackBonus;
+    public final ModConfigSpec.DoubleValue clanArmorBonus;
+    public final ModConfigSpec.DoubleValue clanAttackSpeedBonus;
+    public final ModConfigSpec.DoubleValue clanKnockbackBonus;
+    public final ModConfigSpec.DoubleValue clanReachBonus;
+    public final ModConfigSpec.DoubleValue clanLuckBonus;
+
     // --- Misiones (recompensas y umbrales) ---
     public final ModConfigSpec.IntValue missionXpBase;
     public final ModConfigSpec.IntValue missionXpPerTier;
@@ -483,6 +493,26 @@ public final class NenConfig {
         rolePrestigePerKill = b.comment(
                 "Prestigio del rol activo ganado por accion de combate afin (p.ej. Outlaw al matar jugador/NPC hostil)")
                 .defineInRange("prestige_per_kill", 1, 0, 1000);
+        b.pop();
+
+        b.comment("Clanes/apellidos: bonus de atributo base de inicio (creacion de personaje)")
+                .push("clan");
+        clanHealthBonus = b.comment("Zoldyck: vida maxima extra (ADD_VALUE, 2 = +1 corazon)")
+                .defineInRange("health_bonus", 6.0, 0.0, 100.0);
+        clanSpeedBonus = b.comment("Freecs: velocidad de movimiento (fraccion ADD_MULTIPLIED_BASE)")
+                .defineInRange("speed_bonus", 0.08, 0.0, 10.0);
+        clanAttackBonus = b.comment("Krueger: dano de ataque extra (ADD_VALUE)")
+                .defineInRange("attack_bonus", 1.5, 0.0, 100.0);
+        clanArmorBonus = b.comment("Hui Guo Rou: armadura extra (ADD_VALUE)")
+                .defineInRange("armor_bonus", 3.0, 0.0, 100.0);
+        clanAttackSpeedBonus = b.comment("Netero: velocidad de ataque (fraccion ADD_MULTIPLIED_BASE)")
+                .defineInRange("attack_speed_bonus", 0.25, 0.0, 10.0);
+        clanKnockbackBonus = b.comment("Biscuit: resistencia al empuje (0-1, ADD_VALUE)")
+                .defineInRange("knockback_bonus", 0.3, 0.0, 1.0);
+        clanReachBonus = b.comment("Lucilfer: alcance de interaccion de bloque (ADD_VALUE)")
+                .defineInRange("reach_bonus", 1.0, 0.0, 10.0);
+        clanLuckBonus = b.comment("Nostrade/Pariston: suerte/botin (ADD_VALUE)")
+                .defineInRange("luck_bonus", 2.0, 0.0, 100.0);
         b.pop();
     }
 }

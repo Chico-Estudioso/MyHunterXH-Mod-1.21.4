@@ -114,9 +114,16 @@ public final class PlayerNenEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             INenCapability cap = NenCapabilityProvider.get(player);
             NenProgression.recalculate(cap);
-            // Re-aplica los modificadores de atributo del rol (no persisten entre sesiones).
+            // Re-aplica los modificadores de atributo del rol y del clan (no persisten entre sesiones).
             com.myhunterxh.nen.system.RoleAttributes.apply(player, cap);
+            com.myhunterxh.nen.system.ClanAttributes.apply(player, cap.getHunterClan());
             NenCapabilityProvider.sync(player);
+
+            // Mundo nuevo / personaje sin crear: abre la creación de personaje automáticamente.
+            if (!cap.isCharacterCreated()) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                        new com.myhunterxh.network.OpenCharacterCreationPacket());
+            }
         }
     }
 
@@ -127,6 +134,7 @@ public final class PlayerNenEvents {
             INenCapability cap = NenCapabilityProvider.get(player);
             NenProgression.recalculate(cap);
             com.myhunterxh.nen.system.RoleAttributes.apply(player, cap);
+            com.myhunterxh.nen.system.ClanAttributes.apply(player, cap.getHunterClan());
             NenCapabilityProvider.sync(player);
         }
     }

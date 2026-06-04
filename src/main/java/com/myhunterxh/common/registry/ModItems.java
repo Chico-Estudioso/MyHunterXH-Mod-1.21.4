@@ -64,6 +64,12 @@ public final class ModItems {
                     com.myhunterxh.items.HunterComputerItem::new,
                     new Item.Properties().stacksTo(1));
 
+    /** Perfil de Cazador: abre la creacion de personaje (test, clan, resumen). */
+    public static final DeferredHolder<Item, com.myhunterxh.items.HunterProfileItem> HUNTER_PROFILE =
+            ITEMS.registerItem("hunter_profile",
+                    com.myhunterxh.items.HunterProfileItem::new,
+                    new Item.Properties().stacksTo(1));
+
     // Los colores de los huevos se definen como tints en los modelos de item
     // (assets/myhunterxh/items/<huevo>.json) — en 1.21.4 ya no van en el constructor.
     public static final DeferredItem<SpawnEggItem> EXAMINER_SPAWN_EGG =
@@ -152,6 +158,7 @@ public final class ModItems {
                         output.accept(SILVA_CARD.get());
                         output.accept(JENNY.get());
                         output.accept(HUNTER_COMPUTER.get());
+                        output.accept(HUNTER_PROFILE.get());
                         output.accept(ModBlocks.MISSION_BOARD_ITEM.get());
                         output.accept(EXAMINER_SPAWN_EGG.get());
                         output.accept(CANDIDATE_SPAWN_EGG.get());

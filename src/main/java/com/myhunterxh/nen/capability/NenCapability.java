@@ -61,6 +61,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     // --- Rol de cazador y prestigio por rol (Fase 6) ---
     private com.myhunterxh.nen.HunterRole hunterRole = com.myhunterxh.nen.HunterRole.NONE;
     private final Map<String, Integer> rolePrestige = new java.util.HashMap<>();
+    // --- Creacion de personaje (Fase 6) ---
+    private com.myhunterxh.nen.HunterClan hunterClan = com.myhunterxh.nen.HunterClan.NONE;
+    private NenType personalityLeaning = NenType.UNKNOWN;
+    private boolean characterCreated = false;
 
     @Override public NenType getNenType() { return nenType; }
     @Override public void setNenType(NenType type) { this.nenType = type == null ? NenType.ENHANCER : type; }
@@ -207,6 +211,17 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     }
     @Override public int getActiveRolePrestige() { return getRolePrestige(hunterRole); }
 
+    @Override public com.myhunterxh.nen.HunterClan getHunterClan() { return hunterClan; }
+    @Override public void setHunterClan(com.myhunterxh.nen.HunterClan clan) {
+        this.hunterClan = clan == null ? com.myhunterxh.nen.HunterClan.NONE : clan;
+    }
+    @Override public NenType getPersonalityLeaning() { return personalityLeaning; }
+    @Override public void setPersonalityLeaning(NenType type) {
+        this.personalityLeaning = type == null ? NenType.UNKNOWN : type;
+    }
+    @Override public boolean isCharacterCreated() { return characterCreated; }
+    @Override public void setCharacterCreated(boolean created) { this.characterCreated = created; }
+
     @Override
     public float addAura(float amount) {
         setCurrentAura(this.currentAura + amount);
@@ -268,6 +283,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
             int p = other.getRolePrestige(r);
             if (p > 0) this.rolePrestige.put(r.getSerialName(), p);
         }
+        this.hunterClan = other.getHunterClan();
+        this.personalityLeaning = other.getPersonalityLeaning();
+        this.characterCreated = other.isCharacterCreated();
     }
 
     @Override
@@ -324,6 +342,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         CompoundTag prestige = new CompoundTag();
         rolePrestige.forEach(prestige::putInt);
         tag.put("rolePrestige", prestige);
+        tag.putString("hunterClan", hunterClan.getSerialName());
+        tag.putString("personalityLeaning", personalityLeaning.getSerialName());
+        tag.putBoolean("characterCreated", characterCreated);
         return tag;
     }
 
@@ -389,5 +410,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         for (String key : prestige.getAllKeys()) {
             rolePrestige.put(key, prestige.getInt(key));
         }
+        hunterClan = com.myhunterxh.nen.HunterClan.byName(tag.getString("hunterClan"));
+        personalityLeaning = NenType.byName(tag.getString("personalityLeaning"));
+        characterCreated = tag.getBoolean("characterCreated");
     }
 }

@@ -161,6 +161,19 @@ public interface INenCapability {
     /** Prestigio del rol actualmente activo (0 si NONE). */
     int getActiveRolePrestige();
 
+    // --- Creación de personaje (Fase 6) ---
+    /** Clan/apellido elegido en la creación de personaje. NONE = sin elegir. */
+    com.myhunterxh.nen.HunterClan getHunterClan();
+    void setHunterClan(com.myhunterxh.nen.HunterClan clan);
+
+    /** Tipo de Nen hacia el que inclinó el test de personalidad (orientativo, no asigna). */
+    com.myhunterxh.nen.NenType getPersonalityLeaning();
+    void setPersonalityLeaning(com.myhunterxh.nen.NenType type);
+
+    /** True si el jugador ya completó la creación de personaje (no se repite). */
+    boolean isCharacterCreated();
+    void setCharacterCreated(boolean created);
+
     // --- Utilidades de aura ---
 
     /** Anade aura saturando entre 0 y maxAura. Devuelve el aura resultante. */
