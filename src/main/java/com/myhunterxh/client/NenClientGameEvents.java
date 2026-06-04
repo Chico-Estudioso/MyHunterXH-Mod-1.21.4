@@ -36,7 +36,8 @@ public final class NenClientGameEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
 
-        // Rueda Hatsu: un clic en la tecla asignada la abre (no es necesario mantenerla).
+        // Rueda Hatsu: pulsar la tecla la abre; se activa la técnica al SOLTAR la tecla
+        // (la propia pantalla detecta la liberación). Mantén pulsado, apunta y suelta.
         while (NenKeyMappings.HATSU_WHEEL.consumeClick()) {
             if (mc.screen == null) {
                 INenCapability wheelCap = mc.player.getData(ModCapabilities.NEN);

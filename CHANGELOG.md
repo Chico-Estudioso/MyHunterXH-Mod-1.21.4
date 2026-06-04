@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.17.1] — 2026-06-04 — Rueda de Hatsu: activar al soltar la tecla
+
+- **La rueda de Hatsu se activa al SOLTAR la tecla** (por defecto LALT), estilo menú radial,
+  en vez de exigir un clic. Se mantiene pulsada, se apunta con el ratón a la técnica y al
+  soltar se lanza la resaltada; si se apunta al centro, cierra sin activar. ESC sigue
+  cancelando y el clic sigue funcionando como atajo alternativo.
+- La liberación se detecta en `HatsuWheelScreen.tick()` con `InputConstants.isKeyDown`
+  (consulta directa a GLFW, válida con la pantalla abierta). Respeta el rebind de la tecla;
+  si está asignada a un botón de ratón, recae en el clic. Textos de ayuda actualizados.
+
 ## [0.17.0] — 2026-06-04 — Fase 6 (5/5): Creación de personaje
 
 Interfaz de creación de personaje en tres pantallas, que se abre automáticamente al entrar

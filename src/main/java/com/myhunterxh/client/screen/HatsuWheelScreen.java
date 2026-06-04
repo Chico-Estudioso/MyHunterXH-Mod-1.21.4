@@ -1,11 +1,14 @@
 package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.client.NenKeyMappings;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.ActivateHatsuPacket;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -15,9 +18,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Rueda radial de Hatsu: se abre presionando la tecla asignada. El jugador
- * mueve el raton hacia la tecnica deseada y hace clic para activarla.
- * Presionar ESC o la misma tecla de nuevo cierra sin seleccionar.
+ * Rueda radial de Hatsu: se abre manteniendo la tecla asignada (por defecto LALT). El
+ * jugador mueve el raton hacia la tecnica deseada y la <b>activa al soltar la tecla</b>
+ * (sin clic). Si suelta apuntando al centro, se cierra sin activar nada. ESC tambien cierra,
+ * y un clic sigue funcionando como atajo alternativo.
  */
 public class HatsuWheelScreen extends Screen {
 
@@ -25,6 +29,8 @@ public class HatsuWheelScreen extends Screen {
     private static final int NODE_R = 42;
     private final List<HatsuTechnique> learned = new ArrayList<>();
     private int hovered = -1;
+    /** True una vez detectada la tecla mantenida; al dejar de estarlo, se activa. */
+    private boolean keyWasDown = false;
 
     public HatsuWheelScreen() {
         super(Component.literal("Rueda Hatsu"));
@@ -42,8 +48,27 @@ public class HatsuWheelScreen extends Screen {
 
     @Override
     public void tick() {
-        // La rueda se mantiene abierta hasta que el jugador haga clic o presione ESC.
-        // Ya no se cierra al soltar la tecla.
+        // Radial menu: se activa al SOLTAR la tecla que abrio la rueda.
+        boolean down = isWheelKeyDown();
+        if (down) {
+            keyWasDown = true;
+        } else if (keyWasDown) {
+            // Se solto la tecla: lanza la tecnica resaltada (o cierra si apunta al centro).
+            activateAndClose(hovered);
+        }
+        // Si nunca se llego a detectar la tecla mantenida (tap muy rapido o bind a raton),
+        // la rueda permanece abierta y se cierra con ESC o se activa con clic.
+    }
+
+    /** True si la tecla configurada para la rueda sigue fisicamente pulsada. */
+    private boolean isWheelKeyDown() {
+        InputConstants.Key key = NenKeyMappings.HATSU_WHEEL.getKey();
+        if (key.getType() != InputConstants.Type.KEYSYM
+                || key.getValue() == InputConstants.UNKNOWN.getValue()) {
+            return false; // bind a raton/desconocido: sin deteccion de release (se usa clic)
+        }
+        long window = Minecraft.getInstance().getWindow().getWindow();
+        return InputConstants.isKeyDown(window, key.getValue());
     }
 
     private void activateAndClose(int index) {
@@ -115,7 +140,7 @@ public class HatsuWheelScreen extends Screen {
         g.drawCenteredString(this.font, "HATSU", cx, cy - 3, NenUI.GOLD);
 
         // Instrucción
-        g.drawCenteredString(this.font, Component.literal("§7Clic para activar  |  ESC para cerrar"),
+        g.drawCenteredString(this.font, Component.literal("§7Suelta la tecla para activar  |  ESC para cancelar"),
                 cx, cy + 24, 0xFF888899);
 
         if (n == 0) {
@@ -144,8 +169,8 @@ public class HatsuWheelScreen extends Screen {
 
             if (isHov) {
                 NenUI.glow(g, px, py, NODE_R / 2, typeColor, 30, 3);
-                // Indicador de clic
-                g.drawCenteredString(this.font, Component.literal("▶ Clic ◀"), px, py + 14, NenUI.GOLD);
+                // Indicador de selección (se activa al soltar la tecla)
+                g.drawCenteredString(this.font, Component.literal("▶ Soltar ◀"), px, py + 14, NenUI.GOLD);
             }
 
             // Barrido de cooldown
