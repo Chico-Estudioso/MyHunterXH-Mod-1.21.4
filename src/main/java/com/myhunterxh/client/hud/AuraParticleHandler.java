@@ -4,6 +4,7 @@ import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.particle.AuraParticleOptions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.entity.LivingEntity;
@@ -60,7 +61,9 @@ public final class AuraParticleHandler {
      */
     private static void emitAuraColumn(Minecraft mc, LivingEntity entity, NenType type,
                                        int ringPoints, float intensity, boolean ren) {
-        DustParticleOptions dust = new DustParticleOptions(type.getColor(), ren ? 1.3F : 1.0F);
+        // Aura Ki ascendente del color del tipo (estilo Ki de Dragon Ball), dispuesta como
+        // columna cilindrica alrededor del cuerpo.
+        AuraParticleOptions aura = new AuraParticleOptions(type.getColor());
         var random = entity.getRandom();
 
         double radius = entity.getBbWidth() * 0.6 + 0.15;
@@ -75,8 +78,8 @@ public final class AuraParticleHandler {
             double oz = Math.sin(angle) * r;
             double oy = random.nextDouble() * height;
             Vec3 pos = entity.position().add(ox, oy, oz);
-            // Ligera componente hacia dentro + ascenso (efecto de aura que envuelve y sube).
-            mc.level.addParticle(dust, pos.x, pos.y, pos.z, -ox * 0.02, rise, -oz * 0.02);
+            // Ligera componente hacia dentro + ascenso (la llama envuelve el cuerpo y sube).
+            mc.level.addParticle(aura, pos.x, pos.y, pos.z, -ox * 0.02, rise, -oz * 0.02);
         }
 
         // Nucleo ascendente extra con Ren (columna central mas densa).
@@ -87,7 +90,7 @@ public final class AuraParticleHandler {
                 double oz = (random.nextDouble() - 0.5) * radius * 0.5;
                 double oy = random.nextDouble() * height;
                 Vec3 pos = entity.position().add(ox, oy, oz);
-                mc.level.addParticle(dust, pos.x, pos.y, pos.z, 0.0, rise * 1.5, 0.0);
+                mc.level.addParticle(aura, pos.x, pos.y, pos.z, 0.0, rise * 1.5, 0.0);
             }
         }
     }

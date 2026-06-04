@@ -39,6 +39,7 @@ public class MyHunterXH {
         ModItems.register(modBus);
         ModEffects.register(modBus);
         ModSounds.register(modBus);
+        com.myhunterxh.common.registry.ModParticles.register(modBus);
         ModCapabilities.register(modBus);
         ModEntities.register(modBus);
         com.myhunterxh.common.registry.ModWorldNpcs.register(modBus);

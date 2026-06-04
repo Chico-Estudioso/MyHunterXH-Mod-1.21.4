@@ -8,7 +8,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import com.myhunterxh.client.particle.AuraParticle;
+import com.myhunterxh.common.registry.ModParticles;
 
 /** Registros de cliente en el bus del mod: capa de HUD y teclas del Nen. */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -23,6 +26,11 @@ public final class NenClientModEvents {
         // El feedback (toasts y destellos) se dibuja por encima del HUD.
         event.registerAbove(MyHunterXH.id("nen_hud"),
                 MyHunterXH.id("nen_feedback"), new NenFeedbackOverlay());
+    }
+
+    @SubscribeEvent
+    public static void onRegisterParticleProviders(final RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(ModParticles.NEN_AURA.get(), AuraParticle.Provider::new);
     }
 
     @SubscribeEvent
