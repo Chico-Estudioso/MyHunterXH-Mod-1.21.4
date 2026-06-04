@@ -431,5 +431,14 @@
   "personality.myhunterxh.q.desire.a.destruction": "Destrucción",
   "personality.myhunterxh.q.desire.a.creation": "Crear algo propio",
   "personality.myhunterxh.q.desire.a.dominion": "Dominio sobre otros",
-  "personality.myhunterxh.q.desire.a.transcend": "Trascender lo conocido"
+  "personality.myhunterxh.q.desire.a.transcend": "Trascender lo conocido",
+  "item.myhunterxh.star_fragment": "Fragmento de Estrella",
+  "item.myhunterxh.aura_gem": "Gema de Aura",
+  "item.myhunterxh.nen_bandages": "Vendas de Nen",
+  "item.myhunterxh.conjure_blueprint": "Plano de Conjuración",
+  "item.myhunterxh.hunter_license_gold": "Licencia de Cazador Dorada",
+  "item.myhunterxh.aura_vial": "Vial de Aura",
+  "item.myhunterxh.phantom_brooch": "Broche del Genei Ryodan",
+  "item.myhunterxh.chain_jail_link": "Eslabón de Cadena",
+  "item.myhunterxh.nen_dice": "Dado de Nen"
 }

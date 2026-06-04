@@ -430,5 +430,14 @@
   "personality.myhunterxh.q.desire.a.destruction": "Destruction",
   "personality.myhunterxh.q.desire.a.creation": "To create something of my own",
   "personality.myhunterxh.q.desire.a.dominion": "Dominion over others",
-  "personality.myhunterxh.q.desire.a.transcend": "To transcend the known"
+  "personality.myhunterxh.q.desire.a.transcend": "To transcend the known",
+  "item.myhunterxh.star_fragment": "Star Fragment",
+  "item.myhunterxh.aura_gem": "Aura Gem",
+  "item.myhunterxh.nen_bandages": "Nen Bandages",
+  "item.myhunterxh.conjure_blueprint": "Conjuring Blueprint",
+  "item.myhunterxh.hunter_license_gold": "Gold Hunter License",
+  "item.myhunterxh.aura_vial": "Aura Vial",
+  "item.myhunterxh.phantom_brooch": "Phantom Troupe Brooch",
+  "item.myhunterxh.chain_jail_link": "Chain Jail Link",
+  "item.myhunterxh.nen_dice": "Nen Dice"
 }
