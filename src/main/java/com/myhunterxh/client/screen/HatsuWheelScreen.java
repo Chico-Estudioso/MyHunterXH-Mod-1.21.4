@@ -47,6 +47,17 @@ public class HatsuWheelScreen extends Screen {
     public boolean isPauseScreen() { return false; }
 
     @Override
+    protected void init() {
+        // Corrige el "cursor clavado al centro": al abrirse desde un tick de juego, el raton
+        // puede seguir en modo capturado (GLFW DISABLED, estilo cámara FPS), lo que fija
+        // mouseX/mouseY en el centro y arrastra el cursor de vuelta. Lo liberamos explícito
+        // para poder apuntar a los sectores de la rueda.
+        if (this.minecraft != null && this.minecraft.mouseHandler.isMouseGrabbed()) {
+            this.minecraft.mouseHandler.releaseMouse();
+        }
+    }
+
+    @Override
     public void tick() {
         // Radial menu: se activa al SOLTAR la tecla que abrio la rueda.
         boolean down = isWheelKeyDown();

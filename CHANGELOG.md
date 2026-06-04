@@ -12,6 +12,10 @@ implementación definido en el mega-prompt del Sistema de Nen.
 - La liberación se detecta en `HatsuWheelScreen.tick()` con `InputConstants.isKeyDown`
   (consulta directa a GLFW, válida con la pantalla abierta). Respeta el rebind de la tecla;
   si está asignada a un botón de ratón, recae en el clic. Textos de ayuda actualizados.
+- **Corregido el "cursor clavado al centro"**: al abrirse desde un tick de juego, el ratón
+  podía quedar en modo capturado (GLFW `DISABLED`, estilo cámara FPS), fijando el cursor en
+  el centro y arrastrándolo de vuelta. `HatsuWheelScreen.init()` ahora **libera el ratón**
+  (`mouseHandler.releaseMouse()`) para poder apuntar a los sectores con normalidad.
 
 ## [0.17.0] — 2026-06-04 — Fase 6 (5/5): Creación de personaje
 
