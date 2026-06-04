@@ -89,5 +89,10 @@ public final class NenPacketHandler {
                 MafiaActionPacket.TYPE,
                 MafiaActionPacket.CODEC,
                 MafiaActionPacket::handleServer);
+
+        registrar.playToServer(
+                SelectRolePacket.TYPE,
+                SelectRolePacket.CODEC,
+                SelectRolePacket::handleServer);
     }
 }

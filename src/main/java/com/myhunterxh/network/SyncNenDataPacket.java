@@ -54,7 +54,9 @@ public record SyncNenDataPacket(
         String missionTarget,
         int missionRequired,
         int missionProgress,
-        boolean missionGivesFragment
+        boolean missionGivesFragment,
+        String hunterRole,
+        int activeRolePrestige
 ) implements CustomPacketPayload {
 
     public static final Type<SyncNenDataPacket> TYPE =
@@ -98,7 +100,9 @@ public record SyncNenDataPacket(
                 cap.getMissionTarget(),
                 cap.getMissionRequired(),
                 cap.getMissionProgress(),
-                cap.isMissionGivesFragment());
+                cap.isMissionGivesFragment(),
+                cap.getHunterRole().getSerialName(),
+                cap.getActiveRolePrestige());
     }
 
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
@@ -138,6 +142,9 @@ public record SyncNenDataPacket(
         cap.setMissionRequired(missionRequired);
         cap.setMissionProgress(missionProgress);
         cap.setMissionGivesFragment(missionGivesFragment);
+        com.myhunterxh.nen.HunterRole role = com.myhunterxh.nen.HunterRole.byName(hunterRole);
+        cap.setHunterRole(role);
+        cap.setRolePrestige(role, activeRolePrestige);
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, SyncNenDataPacket p) {
@@ -182,6 +189,8 @@ public record SyncNenDataPacket(
         buf.writeVarInt(p.missionRequired);
         buf.writeVarInt(p.missionProgress);
         buf.writeBoolean(p.missionGivesFragment);
+        buf.writeUtf(p.hunterRole);
+        buf.writeVarInt(p.activeRolePrestige);
     }
 
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
@@ -219,7 +228,9 @@ public record SyncNenDataPacket(
                 buf.readUtf(),
                 buf.readVarInt(),
                 buf.readVarInt(),
-                buf.readBoolean());
+                buf.readBoolean(),
+                buf.readUtf(),
+                buf.readVarInt());
     }
 
     private static List<String> readStringList(RegistryFriendlyByteBuf buf) {

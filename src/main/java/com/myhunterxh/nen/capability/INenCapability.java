@@ -149,6 +149,18 @@ public interface INenCapability {
     void setMissionsCompleted(int n);
     void addMissionsCompleted(int delta);
 
+    // --- Rol de cazador y prestigio (Fase 6) ---
+    /** Rol (trabajo extra) elegido tras el examen. NONE = aun no elegido. */
+    com.myhunterxh.nen.HunterRole getHunterRole();
+    void setHunterRole(com.myhunterxh.nen.HunterRole role);
+
+    /** Prestigio acumulado en un rol concreto. */
+    int getRolePrestige(com.myhunterxh.nen.HunterRole role);
+    void setRolePrestige(com.myhunterxh.nen.HunterRole role, int value);
+    void addRolePrestige(com.myhunterxh.nen.HunterRole role, int delta);
+    /** Prestigio del rol actualmente activo (0 si NONE). */
+    int getActiveRolePrestige();
+
     // --- Utilidades de aura ---
 
     /** Anade aura saturando entre 0 y maxAura. Devuelve el aura resultante. */
