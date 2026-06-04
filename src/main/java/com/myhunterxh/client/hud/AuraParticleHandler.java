@@ -43,19 +43,63 @@ public final class AuraParticleHandler {
 
         NenType type = cap.getNenType();
         float ratio = cap.getMaxAura() > 0 ? cap.getCurrentAura() / cap.getMaxAura() : 0.0F;
-        int count = tech == NenTechnique.REN ? 6 : 2;
-        count = Math.max(1, (int) (count * Math.max(0.2F, ratio)));
 
-        DustParticleOptions dust = new DustParticleOptions(type.getColor(), 1.0F);
+        // Intensidad del aura: con Ren sube la densidad y la altura del cilindro.
+        boolean ren = tech == NenTechnique.REN;
+        int ringPoints = ren ? 10 : 5;          // puntos alrededor del cilindro por tick
+        float intensity = ren ? renIntensity(cap) : 0.5f;
+        intensity *= Math.max(0.2f, ratio);     // el aura baja merma el efecto
 
+        emitAuraColumn(mc, entity, type, ringPoints, intensity, ren);
+    }
+
+    /**
+     * Zona cilindrica de particulas de aura alrededor de la entidad. El radio es el del
+     * cuerpo; la altura sube con la intensidad (Ren). Las particulas nacen en el anillo y
+     * ascienden, dando una columna de aura visible. Color = tipo de Nen.
+     */
+    private static void emitAuraColumn(Minecraft mc, LivingEntity entity, NenType type,
+                                       int ringPoints, float intensity, boolean ren) {
+        DustParticleOptions dust = new DustParticleOptions(type.getColor(), ren ? 1.3F : 1.0F);
         var random = entity.getRandom();
-        for (int i = 0; i < count; i++) {
-            double ox = (random.nextDouble() - 0.5) * entity.getBbWidth() * 1.4;
-            double oy = random.nextDouble() * entity.getBbHeight();
-            double oz = (random.nextDouble() - 0.5) * entity.getBbWidth() * 1.4;
+
+        double radius = entity.getBbWidth() * 0.6 + 0.15;
+        double height = entity.getBbHeight() * (0.9 + 0.6 * intensity); // mas alto con Ren
+        double rise = 0.04 + 0.06 * intensity;
+
+        for (int i = 0; i < ringPoints; i++) {
+            // Distribucion en anillo con jitter, a una altura aleatoria del cilindro.
+            double angle = (Math.PI * 2.0 / ringPoints) * i + random.nextDouble() * 0.4;
+            double r = radius * (0.85 + random.nextDouble() * 0.3);
+            double ox = Math.cos(angle) * r;
+            double oz = Math.sin(angle) * r;
+            double oy = random.nextDouble() * height;
             Vec3 pos = entity.position().add(ox, oy, oz);
-            mc.level.addParticle(dust, pos.x, pos.y, pos.z, 0.0, 0.02, 0.0);
+            // Ligera componente hacia dentro + ascenso (efecto de aura que envuelve y sube).
+            mc.level.addParticle(dust, pos.x, pos.y, pos.z, -ox * 0.02, rise, -oz * 0.02);
         }
+
+        // Nucleo ascendente extra con Ren (columna central mas densa).
+        if (ren) {
+            int core = Math.max(1, (int) (3 * intensity));
+            for (int i = 0; i < core; i++) {
+                double ox = (random.nextDouble() - 0.5) * radius * 0.5;
+                double oz = (random.nextDouble() - 0.5) * radius * 0.5;
+                double oy = random.nextDouble() * height;
+                Vec3 pos = entity.position().add(ox, oy, oz);
+                mc.level.addParticle(dust, pos.x, pos.y, pos.z, 0.0, rise * 1.5, 0.0);
+            }
+        }
+    }
+
+    /**
+     * Intensidad [0.4..1.0] del aura segun el nivel de Ren activo. Como el mod modela Ren
+     * por ticks restantes (no por nivel discreto), se deriva del nivel de Cazador: a mayor
+     * nivel, el Ren es mas intenso (cilindro mas denso y alto).
+     */
+    private static float renIntensity(INenCapability cap) {
+        int level = cap.getHunterLevel();
+        return 0.4f + Math.min(0.6f, level / 100.0f * 0.6f);
     }
 
     /**
