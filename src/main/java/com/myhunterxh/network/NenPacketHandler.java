@@ -94,5 +94,15 @@ public final class NenPacketHandler {
                 SelectRolePacket.TYPE,
                 SelectRolePacket.CODEC,
                 SelectRolePacket::handleServer);
+
+        registrar.playToClient(
+                OpenHunterComputerPacket.TYPE,
+                OpenHunterComputerPacket.CODEC,
+                OpenHunterComputerPacket::handleClient);
+
+        registrar.playToServer(
+                HunterComputerActionPacket.TYPE,
+                HunterComputerActionPacket.CODEC,
+                HunterComputerActionPacket::handleServer);
     }
 }

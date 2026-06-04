@@ -58,6 +58,12 @@ public final class ModItems {
     public static final DeferredHolder<Item, JennyItem> JENNY =
             ITEMS.registerItem("jenny", JennyItem::new, new Item.Properties().stacksTo(64));
 
+    /** Ordenador de Cazador: abre la GUI de contratos categorizados. */
+    public static final DeferredHolder<Item, com.myhunterxh.items.HunterComputerItem> HUNTER_COMPUTER =
+            ITEMS.registerItem("hunter_computer",
+                    com.myhunterxh.items.HunterComputerItem::new,
+                    new Item.Properties().stacksTo(1));
+
     // Los colores de los huevos se definen como tints en los modelos de item
     // (assets/myhunterxh/items/<huevo>.json) — en 1.21.4 ya no van en el constructor.
     public static final DeferredItem<SpawnEggItem> EXAMINER_SPAWN_EGG =
@@ -145,6 +151,7 @@ public final class ModItems {
                         output.accept(NEN_IMBUED_TOKEN.get());
                         output.accept(SILVA_CARD.get());
                         output.accept(JENNY.get());
+                        output.accept(HUNTER_COMPUTER.get());
                         output.accept(ModBlocks.MISSION_BOARD_ITEM.get());
                         output.accept(EXAMINER_SPAWN_EGG.get());
                         output.accept(CANDIDATE_SPAWN_EGG.get());

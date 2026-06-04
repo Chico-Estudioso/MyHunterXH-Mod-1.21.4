@@ -88,9 +88,20 @@ public final class MafiaMissions {
         // Recompensas: mucho oro, reputación con la mafia, sin XP de Cazador.
         NenConfig c = NenConfig.COMMON;
         int bonus = Math.max(0, cap.getReputationMafia() / 50);
-        giveItem(player, new ItemStack(Items.GOLD_INGOT, c.mafiaGoldBase.get() + bonus * c.mafiaGoldPerBonus.get()));
+        // El Cazarrecompensas gana en TODOS los contratos: aqui, oro/jenny extra y algo de
+        // XP de Cazador (que estos trabajos normalmente no dan) escalado por su bonus de rol.
+        float bountyMult = com.myhunterxh.nen.system.RoleAttributes.contractBonus(cap);
+        boolean isBounty = cap.getHunterRole() == com.myhunterxh.nen.HunterRole.BOUNTY;
+        giveItem(player, new ItemStack(Items.GOLD_INGOT,
+                Math.round((c.mafiaGoldBase.get() + bonus * c.mafiaGoldPerBonus.get()) * bountyMult)));
         cap.addReputationMafia(c.mafiaRepReward.get() + bonus * c.mafiaRepRewardPerBonus.get());
-        cap.addJenny(c.mafiaJennyBase.get() + bonus * c.mafiaJennyPerBonus.get());
+        cap.addJenny(Math.round((c.mafiaJennyBase.get() + bonus * c.mafiaJennyPerBonus.get()) * bountyMult));
+        if (isBounty) {
+            int xp = Math.round((c.missionXpBase.get() + Missions.tier(cap) * c.missionXpPerTier.get())
+                    * bountyMult);
+            cap.addHunterXP(xp);
+            player.displayClientMessage(Component.literal("§6◎ +§e" + xp + " §6XP de Cazarrecompensas"), true);
+        }
         cap.addMissionsCompleted(1);
         giveItem(player, new ItemStack(com.myhunterxh.common.registry.ModItems.JENNY.get(),
                 c.mafiaJennyItemBase.get() + bonus * c.mafiaJennyItemPerBonus.get()));

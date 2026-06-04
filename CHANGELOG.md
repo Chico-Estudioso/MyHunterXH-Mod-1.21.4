@@ -3,6 +3,25 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.16.0] — 2026-06-04 — Fase 6 (4/5): Contratos de Cazador (Ordenador + mafia)
+
+Nuevo sistema de **contratos** sobre el de misiones existente (reutiliza el slot de misión
+de la capability; **no** duplica estado ni reescribe `Missions`).
+
+- **`HunterComputerItem`** (ítem nuevo, textura 32×32 + modelo): clic derecho abre la GUI de
+  contratos si eres Cazador examinado.
+- **`HunterComputerScreen`** (estilo `MissionBoardScreen`): cuatro categorías —
+  **Cazarrecompensas** (eliminar objetivo NPC), **Recolección** (reunir ítems del mod),
+  **Exploración** (viajar lejos) y **Eliminación masiva** (matar X de un mob). Muestra el
+  contrato activo con progreso y botones Entregar/Cancelar.
+- **`HunterContracts`**: asigna cada categoría reutilizando el slot de misión; nuevo tipo
+  `exterminio` (eliminación masiva) integrado en `Missions.onKill`/`describe`.
+- **Recompensa principal = XP de Cazador**. El **rol Cazarrecompensas** recibe bonus en
+  **todos** los contratos: `Missions.complete` aplica `RoleAttributes.contractBonus` a la XP,
+  y `MafiaMissions.complete` da oro/jenny extra + XP (que normalmente no da) a los Bounty.
+- Red: `OpenHunterComputerPacket` (S2C) + `HunterComputerActionPacket` (C2S). Item en el tab
+  creativo; lang es/en.
+
 ## [0.15.0] — 2026-06-04 — Fase 6 (3/5): Aura cilíndrica de Ten
 
 - **Zona cilíndrica de aura alrededor del jugador con Ten/Ren activo**: `AuraParticleHandler`
