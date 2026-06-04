@@ -3,6 +3,26 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.17.0] — 2026-06-04 — Fase 6 (5/5): Creación de personaje
+
+Interfaz de creación de personaje en tres pantallas, que se abre automáticamente al entrar
+a un mundo nuevo (personaje sin crear) o con el nuevo ítem **Perfil de Cazador**.
+
+- **Pantalla 1 — Test de personalidad** (inspirado en Hisoka): `PersonalityTest` con 5
+  preguntas de elección múltiple; cada respuesta inclina hacia un tipo de Nen. **No asigna**
+  el Nen: guarda la inclinación como dato (`personalityLeaning`) para la prueba de la Copa.
+- **Pantalla 2 — Clan/apellido**: `HunterClan` (Zoldyck, Freecs, Nostrade, Krueger,
+  Lucilfer, Hui Guo Rou, Netero, Pariston, Biscuit), cada uno con un **bonus de atributo
+  base de inicio** coherente con el anime (vida, velocidad, daño, armadura, etc.) aplicado
+  con `ClanAttributes` (modificadores permanentes; re-aplicado en login/respawn). Config
+  sección `clan`.
+- **Pantalla 3 — Resumen**: nombre, clan, bonus y texto de que aún no conoce su tipo de Nen
+  (debe pasar el Examen y usar la Copa con Hoja).
+- **Capability**: `hunterClan`, `personalityLeaning`, `characterCreated` (NBT, copyFrom, sync).
+- **Ítems**: `hunter_profile` (abre la creación) con textura 32×32 + modelo, en el tab
+  creativo. Red: `OpenCharacterCreationPacket` (S2C) + `SubmitCharacterPacket` (C2S).
+  `CharacterCreationScreen` (estilo de las pantallas del mod). Lang es/en.
+
 ## [0.16.0] — 2026-06-04 — Fase 6 (4/5): Contratos de Cazador (Ordenador + mafia)
 
 Nuevo sistema de **contratos** sobre el de misiones existente (reutiliza el slot de misión

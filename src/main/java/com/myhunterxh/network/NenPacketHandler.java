@@ -104,5 +104,15 @@ public final class NenPacketHandler {
                 HunterComputerActionPacket.TYPE,
                 HunterComputerActionPacket.CODEC,
                 HunterComputerActionPacket::handleServer);
+
+        registrar.playToClient(
+                OpenCharacterCreationPacket.TYPE,
+                OpenCharacterCreationPacket.CODEC,
+                OpenCharacterCreationPacket::handleClient);
+
+        registrar.playToServer(
+                SubmitCharacterPacket.TYPE,
+                SubmitCharacterPacket.CODEC,
+                SubmitCharacterPacket::handleServer);
     }
 }

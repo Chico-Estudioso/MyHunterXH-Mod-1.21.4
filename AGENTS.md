@@ -76,7 +76,12 @@ Cazarrecompensas/Recolección/Exploración/Eliminación masiva) sobre el sistema
 (reutiliza el slot de misión; nuevo tipo `exterminio`). `HunterContracts` asigna;
 `OpenHunterComputerPacket`/`HunterComputerActionPacket`. Recompensa = XP de Cazador; el rol
 Cazarrecompensas (`RoleAttributes.contractBonus`) recibe bonus en board, ordenador y mafia.
-Pendiente: (5) creación de personaje (test, clan, resumen).
+(5/5) **Creación de personaje** — `CharacterCreationScreen` (test `PersonalityTest` que solo
+guarda `personalityLeaning`, no asigna Nen → clan `HunterClan` con bonus de atributo vía
+`ClanAttributes` → resumen), auto-abierta en login si `!characterCreated`, o con el ítem
+`hunter_profile`. Capability: `hunterClan`/`personalityLeaning`/`characterCreated`. Red:
+`OpenCharacterCreationPacket`+`SubmitCharacterPacket`. Config `clan`. **Fase 6 completa**
+(5 ramas apiladas: progresion→roles→auras→contratos→creacion).
 
 **Limitaciones del entorno**: no hay runtime/`runClient` ni acceso a Maven; todo se
 verifica solo con CI (compilación). **Pendiente de validar in-game**: worldgen
