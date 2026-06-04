@@ -235,14 +235,16 @@ public final class Missions {
             }
             return;
         }
-        if (!"caza".equals(cap.getMissionType()) && !"caza_elite".equals(cap.getMissionType())) return;
+        String mt = cap.getMissionType();
+        if (!"caza".equals(mt) && !"caza_elite".equals(mt) && !"exterminio".equals(mt)) return;
         if (!entityName.equals(cap.getMissionTarget())) return;
         cap.setMissionProgress(cap.getMissionProgress() + 1);
         if (cap.getMissionProgress() >= cap.getMissionRequired()) {
             complete(player, cap);
         } else {
             NenCapabilityProvider.sync(player);
-            player.displayClientMessage(Component.literal("Caza: " + cap.getMissionProgress()
+            String label = "exterminio".equals(mt) ? "Exterminio: " : "Caza: ";
+            player.displayClientMessage(Component.literal(label + cap.getMissionProgress()
                     + "/" + cap.getMissionRequired()), true);
         }
     }
@@ -253,8 +255,12 @@ public final class Missions {
         NenConfig c = NenConfig.COMMON;
         int oldRep = cap.getReputationAssociation();
 
-        cap.addHunterXP(elite ? c.missionEliteXpBase.get() + t * c.missionEliteXpPerTier.get()
-                              : c.missionXpBase.get() + t * c.missionXpPerTier.get());
+        // Recompensa principal = XP de Cazador. El rol Cazarrecompensas la incrementa en
+        // TODOS los contratos (board, ordenador o mafia, via su propio complete()).
+        int baseXp = elite ? c.missionEliteXpBase.get() + t * c.missionEliteXpPerTier.get()
+                           : c.missionXpBase.get() + t * c.missionXpPerTier.get();
+        cap.addHunterXP(Math.round(baseXp
+                * com.myhunterxh.nen.system.RoleAttributes.contractBonus(cap)));
         cap.addReputationAssociation(elite ? c.missionEliteRepBase.get() + t * c.missionEliteRepPerTier.get()
                                            : c.missionRepBase.get() + t * c.missionRepPerTier.get());
         cap.addJenny(elite ? c.missionEliteJennyBase.get() + t * c.missionEliteJennyPerTier.get()
@@ -309,6 +315,7 @@ public final class Missions {
             case "caza"      -> "Eliminar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
             case "caza_elite"-> "[ÉLITE] Eliminar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
             case "mafia_caza"-> "[MAFIA] Eliminar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
+            case "exterminio"-> "Exterminar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
             case "entrega"   -> "Entregar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
             case "exploracion" -> "Llegar a otro Puesto (200+ bloques del origen)";
             default -> "-";

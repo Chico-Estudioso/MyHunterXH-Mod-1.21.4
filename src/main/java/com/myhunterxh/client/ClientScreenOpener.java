@@ -64,6 +64,11 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.RoleSelectScreen());
     }
 
+    /** Abre la pantalla del Ordenador de Cazador (contratos). */
+    public static void openHunterComputer() {
+        Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.HunterComputerScreen());
+    }
+
     /** Abre la pantalla de tienda del NPC indicado. */
     public static void openShop(String vendorId) {
         Minecraft.getInstance().setScreen(new ShopScreen(vendorId));

@@ -70,9 +70,13 @@ de velocidad/armadura + bonus de daño/contrato/regen), `SelectRolePacket`+`Role
 visión del Buscador en `PlayerNenEvents`. Config `role`.
 (3/5) **Aura cilíndrica** — `AuraParticleHandler.emitFor` extendido: las partículas de
 Ten/Ren forman un anillo del radio del cuerpo que asciende (columna); densidad/altura suben
-con Ren (`renIntensity`) y bajan con aura baja; Zetsu las elimina. Pendientes: (4) contratos
-(Ordenador `HunterComputerItem` + mafia con bonus Cazarrecompensas), (5) creación de
-personaje (test, clan, resumen).
+con Ren (`renIntensity`) y bajan con aura baja; Zetsu las elimina.
+(4/5) **Contratos** — `HunterComputerItem` + `HunterComputerScreen` (4 categorías:
+Cazarrecompensas/Recolección/Exploración/Eliminación masiva) sobre el sistema `Missions`
+(reutiliza el slot de misión; nuevo tipo `exterminio`). `HunterContracts` asigna;
+`OpenHunterComputerPacket`/`HunterComputerActionPacket`. Recompensa = XP de Cazador; el rol
+Cazarrecompensas (`RoleAttributes.contractBonus`) recibe bonus en board, ordenador y mafia.
+Pendiente: (5) creación de personaje (test, clan, resumen).
 
 **Limitaciones del entorno**: no hay runtime/`runClient` ni acceso a Maven; todo se
 verifica solo con CI (compilación). **Pendiente de validar in-game**: worldgen
