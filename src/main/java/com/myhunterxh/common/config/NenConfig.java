@@ -141,6 +141,12 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue progressionNenDamageMax;
     public final ModConfigSpec.DoubleValue progressionMaxAuraPerLevel;
 
+    // --- Roles de cazador (prestigio y bonus) ---
+    public final ModConfigSpec.IntValue roleMedicRegenBaseTicks;
+    public final ModConfigSpec.IntValue roleMedicRegenTicksPerPrestige;
+    public final ModConfigSpec.IntValue rolePrestigePerContract;
+    public final ModConfigSpec.IntValue rolePrestigePerKill;
+
     // --- Misiones (recompensas y umbrales) ---
     public final ModConfigSpec.IntValue missionXpBase;
     public final ModConfigSpec.IntValue missionXpPerTier;
@@ -461,6 +467,22 @@ public final class NenConfig {
         progressionMaxAuraPerLevel = b.comment(
                 "Aura maxima extra por nivel de Cazador, sumada a los tramos de maxAuraForLevel")
                 .defineInRange("max_aura_per_level", 1.5, 0.0, 1000.0);
+        b.pop();
+
+        b.comment("Roles de cazador (trabajos extra): prestigio y sus bonus")
+                .push("role");
+        roleMedicRegenBaseTicks = b.comment(
+                "Medico: intervalo base (ticks) entre puntos de regeneracion pasiva a prestigio 1")
+                .defineInRange("medic_regen_base_ticks", 200, 20, 12000);
+        roleMedicRegenTicksPerPrestige = b.comment(
+                "Medico: ticks que se restan al intervalo de regeneracion por cada punto de prestigio")
+                .defineInRange("medic_regen_ticks_per_prestige", 8, 0, 1000);
+        rolePrestigePerContract = b.comment(
+                "Prestigio del rol activo ganado al completar un contrato afin al rol")
+                .defineInRange("prestige_per_contract", 1, 0, 1000);
+        rolePrestigePerKill = b.comment(
+                "Prestigio del rol activo ganado por accion de combate afin (p.ej. Outlaw al matar jugador/NPC hostil)")
+                .defineInRange("prestige_per_kill", 1, 0, 1000);
         b.pop();
     }
 }

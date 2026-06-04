@@ -58,6 +58,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private int starFragments = 0;
     private int jenny = 0;
     private int missionsCompleted = 0;
+    // --- Rol de cazador y prestigio por rol (Fase 6) ---
+    private com.myhunterxh.nen.HunterRole hunterRole = com.myhunterxh.nen.HunterRole.NONE;
+    private final Map<String, Integer> rolePrestige = new java.util.HashMap<>();
 
     @Override public NenType getNenType() { return nenType; }
     @Override public void setNenType(NenType type) { this.nenType = type == null ? NenType.ENHANCER : type; }
@@ -188,6 +191,22 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public void setMissionsCompleted(int n) { this.missionsCompleted = Math.max(0, n); }
     @Override public void addMissionsCompleted(int delta) { this.missionsCompleted = Math.max(0, missionsCompleted + delta); }
 
+    @Override public com.myhunterxh.nen.HunterRole getHunterRole() { return hunterRole; }
+    @Override public void setHunterRole(com.myhunterxh.nen.HunterRole role) {
+        this.hunterRole = role == null ? com.myhunterxh.nen.HunterRole.NONE : role;
+    }
+    @Override public int getRolePrestige(com.myhunterxh.nen.HunterRole role) {
+        return role == null ? 0 : rolePrestige.getOrDefault(role.getSerialName(), 0);
+    }
+    @Override public void setRolePrestige(com.myhunterxh.nen.HunterRole role, int value) {
+        if (role == null || role == com.myhunterxh.nen.HunterRole.NONE) return;
+        rolePrestige.put(role.getSerialName(), Math.max(0, value));
+    }
+    @Override public void addRolePrestige(com.myhunterxh.nen.HunterRole role, int delta) {
+        setRolePrestige(role, getRolePrestige(role) + delta);
+    }
+    @Override public int getActiveRolePrestige() { return getRolePrestige(hunterRole); }
+
     @Override
     public float addAura(float amount) {
         setCurrentAura(this.currentAura + amount);
@@ -243,6 +262,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.starFragments = other.getStarFragments();
         this.jenny = other.getJenny();
         this.missionsCompleted = other.getMissionsCompleted();
+        this.hunterRole = other.getHunterRole();
+        this.rolePrestige.clear();
+        for (com.myhunterxh.nen.HunterRole r : com.myhunterxh.nen.HunterRole.values()) {
+            int p = other.getRolePrestige(r);
+            if (p > 0) this.rolePrestige.put(r.getSerialName(), p);
+        }
     }
 
     @Override
@@ -295,6 +320,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putInt("starFragments", starFragments);
         tag.putInt("jenny", jenny);
         tag.putInt("missionsCompleted", missionsCompleted);
+        tag.putString("hunterRole", hunterRole.getSerialName());
+        CompoundTag prestige = new CompoundTag();
+        rolePrestige.forEach(prestige::putInt);
+        tag.put("rolePrestige", prestige);
         return tag;
     }
 
@@ -354,5 +383,11 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         starFragments = Math.max(0, tag.getInt("starFragments"));
         jenny = Math.max(0, tag.getInt("jenny"));
         missionsCompleted = Math.max(0, tag.getInt("missionsCompleted"));
+        hunterRole = com.myhunterxh.nen.HunterRole.byName(tag.getString("hunterRole"));
+        rolePrestige.clear();
+        CompoundTag prestige = tag.getCompound("rolePrestige");
+        for (String key : prestige.getAllKeys()) {
+            rolePrestige.put(key, prestige.getInt(key));
+        }
     }
 }

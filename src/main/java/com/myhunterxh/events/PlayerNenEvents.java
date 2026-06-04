@@ -75,6 +75,9 @@ public final class PlayerNenEvents {
             }
         }
 
+        // Rol de cazador: efectos pasivos por prestigio (Medico regenera, Buscador ve de noche).
+        tickRoleEffects(serverPlayer, cap);
+
         // Limpia el tinte/imbuición de la mano cuando el aura del item ha expirado.
         net.minecraft.world.item.ItemStack held = serverPlayer.getMainHandItem();
         if (held.has(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA)
@@ -88,11 +91,31 @@ public final class PlayerNenEvents {
         }
     }
 
+    /** Efectos pasivos del rol activo segun su prestigio. Servidor. */
+    private static void tickRoleEffects(ServerPlayer player, INenCapability cap) {
+        if (cap.getHunterRole() == com.myhunterxh.nen.HunterRole.NONE) return;
+
+        // Medico: regeneracion pasiva (1 punto de vida cada intervalo dependiente del prestigio).
+        int interval = com.myhunterxh.nen.system.RoleAttributes.medicRegenIntervalTicks(cap);
+        if (interval != Integer.MAX_VALUE && player.tickCount % interval == 0
+                && player.getHealth() < player.getMaxHealth()) {
+            player.heal(1.0F);
+        }
+
+        // Buscador: vision nocturna permanente mientras tenga prestigio (refresca el efecto).
+        if (com.myhunterxh.nen.system.RoleAttributes.isSeekerActive(cap)
+                && player.tickCount % 40 == 0) {
+            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 220, 0, false, false));
+        }
+    }
+
     @SubscribeEvent
     public static void onLogin(final PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             INenCapability cap = NenCapabilityProvider.get(player);
             NenProgression.recalculate(cap);
+            // Re-aplica los modificadores de atributo del rol (no persisten entre sesiones).
+            com.myhunterxh.nen.system.RoleAttributes.apply(player, cap);
             NenCapabilityProvider.sync(player);
         }
     }
@@ -103,6 +126,7 @@ public final class PlayerNenEvents {
             // copyOnDeath ya preserva los datos; recalculamos derivados y sincronizamos.
             INenCapability cap = NenCapabilityProvider.get(player);
             NenProgression.recalculate(cap);
+            com.myhunterxh.nen.system.RoleAttributes.apply(player, cap);
             NenCapabilityProvider.sync(player);
         }
     }

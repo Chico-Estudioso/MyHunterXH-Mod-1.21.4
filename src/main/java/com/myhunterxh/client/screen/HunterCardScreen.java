@@ -33,6 +33,20 @@ public class HunterCardScreen extends Screen {
     protected void init() {
         int cx = this.width / 2;
         int bottom = this.height / 2 + H / 2;
+
+        // Boton para elegir rol si el jugador tiene Nen pero aun no ha elegido uno.
+        Player player = Minecraft.getInstance().player;
+        if (player != null) {
+            INenCapability cap = player.getData(ModCapabilities.NEN);
+            if (cap != null && cap.isNenUnlocked()
+                    && cap.getHunterRole() == com.myhunterxh.nen.HunterRole.NONE) {
+                addRenderableWidget(Button.builder(
+                        Component.translatable("role.myhunterxh.choose_button"),
+                        b -> com.myhunterxh.client.ClientScreenOpener.openRoleSelect())
+                        .bounds(cx - 70, bottom - 44, 140, 18).build());
+            }
+        }
+
         addRenderableWidget(Button.builder(Component.literal("Cerrar"), b -> onClose())
                 .bounds(cx - 30, bottom - 22, 60, 18).build());
     }
@@ -84,6 +98,20 @@ public class HunterCardScreen extends Screen {
         String starStr = "★".repeat(stars) + "☆".repeat(Math.max(0, 3 - stars));
         g.drawString(font, "Rango: §6" + rankName + " §e" + starStr, left + 12, y, 0xFFFFFFFF, true);
         y += 12;
+
+        // Rol y marcador de prestigio propio del rol (en lugar de estrellas).
+        com.myhunterxh.nen.HunterRole role = cap.getHunterRole();
+        if (role != com.myhunterxh.nen.HunterRole.NONE) {
+            int roleColor = 0xFF000000 | role.getColor();
+            String roleName = net.minecraft.locale.Language.getInstance()
+                    .getOrDefault(role.getTranslationKey(), role.getDisplayName());
+            int prestige = cap.getActiveRolePrestige();
+            g.drawString(font, "Rol: ", left + 12, y, 0xFFFFFFFF, true);
+            g.drawString(font, roleName + " " + role.getPrestigeIcon().repeat(Math.min(prestige, 10))
+                            + " §7(" + prestige + ")",
+                    left + 12 + font.width("Rol: "), y, roleColor, true);
+            y += 12;
+        }
 
         NenTier tier = NenTier.fromLevel(cap.getHunterLevel());
         String tierLabel = switch (tier) {

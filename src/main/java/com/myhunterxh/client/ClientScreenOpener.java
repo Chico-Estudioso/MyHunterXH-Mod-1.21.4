@@ -59,6 +59,11 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new HunterCardScreen());
     }
 
+    /** Abre la pantalla de eleccion de rol (trabajo extra). */
+    public static void openRoleSelect() {
+        Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.RoleSelectScreen());
+    }
+
     /** Abre la pantalla de tienda del NPC indicado. */
     public static void openShop(String vendorId) {
         Minecraft.getInstance().setScreen(new ShopScreen(vendorId));

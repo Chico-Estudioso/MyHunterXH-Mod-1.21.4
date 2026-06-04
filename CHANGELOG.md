@@ -3,6 +3,27 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.14.0] — 2026-06-04 — Fase 6 (2/5): Roles de cazador y prestigio
+
+Sistema de **roles (trabajos extra)** que el jugador elige tras el examen. Cada rol tiene
+su propio marcador de prestigio (no estrellas) y mejora un atributo base de Minecraft al
+ganar prestigio. **Extiende** la capability, la Tarjeta y el combate; no reescribe nada.
+
+- **`HunterRole`** (enum): Cazador ★ (daño Nen), Forajido ☠ (velocidad), Cazador de
+  Tesoros ♛ (armadura), Cazarrecompensas ◎ (bonus en todos los contratos), Médico ✚
+  (regeneración pasiva), Buscador ⚲ (visión nocturna + detección). Cada uno con icono,
+  color y bonus por prestigio.
+- **Capability**: nuevos campos `hunterRole` + mapa `rolePrestige` (NBT, `copyFrom`, sync
+  en `SyncNenDataPacket`).
+- **`RoleAttributes`**: aplica/quita `AttributeModifier` permanentes (velocidad, armadura)
+  según el prestigio; expone `nenDamageBonus`/`contractBonus` (no-atributo) y la cadencia
+  de regeneración del Médico. Se re-aplica en login/respawn.
+- **`SelectRolePacket`** (C2S) + **`RoleSelectScreen`** (estilo `MissionBoardScreen`):
+  elección única tras el examen, abierta con un botón en la Tarjeta de Cazador.
+- **Combate**: el rol Cazador suma daño de Nen; el Forajido gana prestigio al matar
+  jugadores/hostiles. **`PlayerNenEvents`** aplica regen del Médico y visión del Buscador.
+- **Tarjeta**: línea de rol + marcador de prestigio. Config: sección `role`. Lang es/en.
+
 ## [0.13.0] — 2026-06-04 — Fase 6 (1/5): Progresión como eje central
 
 La progresión de nivel de Cazador pasa a notarse claramente en combate y queda explicada

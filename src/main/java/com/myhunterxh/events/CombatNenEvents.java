@@ -88,6 +88,8 @@ public final class CombatNenEvents {
                 // Progresion: a mayor nivel de Cazador, mas dano de Nen (encima de lo anterior).
                 if (attackerCap != null) {
                     amount *= NenProgression.nenDamageScale(attackerCap.getHunterLevel());
+                    // Rol Cazador: prestigio en estrellas anade dano de Nen adicional.
+                    amount *= com.myhunterxh.nen.system.RoleAttributes.nenDamageBonus(attackerCap);
                 }
             }
         }
@@ -158,6 +160,16 @@ public final class CombatNenEvents {
 
         cap.addHunterXP(xp);
         NenProgression.recalculate(cap);
+
+        // Prestigio de rol por combate: el Forajido (Outlaw) gana calaveras al matar
+        // jugadores u hostiles; recalcula sus modificadores de atributo.
+        if (cap.getHunterRole() == com.myhunterxh.nen.HunterRole.OUTLAW
+                && (event.getEntity() instanceof Player
+                    || event.getEntity() instanceof Enemy)) {
+            cap.addRolePrestige(com.myhunterxh.nen.HunterRole.OUTLAW,
+                    com.myhunterxh.common.config.NenConfig.COMMON.rolePrestigePerKill.get());
+            com.myhunterxh.nen.system.RoleAttributes.apply(killer, cap);
+        }
 
         // Progreso de misiones de caza.
         com.myhunterxh.mission.Missions.onKill(killer,
