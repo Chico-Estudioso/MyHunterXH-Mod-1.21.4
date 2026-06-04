@@ -18,8 +18,9 @@ public final class NenKeyMappings {
     public static final KeyMapping KEN = make("ken", GLFW.GLFW_KEY_K);
     public static final KeyMapping EN = make("en", GLFW.GLFW_KEY_N);
     public static final KeyMapping GYO = make("gyo", GLFW.GLFW_KEY_C);
-    // Rueda radial de Hatsu: se abre manteniendo esta tecla (por defecto LALT) y se cierra
-    // al soltarla. Es configurable desde Opciones → Controles. Las tecnicas base NO van en la rueda.
+    // Rueda radial de Hatsu: se abre manteniendo esta tecla (por defecto LALT) y al soltarla
+    // activa la tecnica resaltada (sin clic). Configurable desde Opciones → Controles.
+    // Las tecnicas base NO van en la rueda.
     public static final KeyMapping HATSU_WHEEL = make("hatsu_wheel", GLFW.GLFW_KEY_LEFT_ALT);
 
     private NenKeyMappings() {}
