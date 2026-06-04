@@ -3,6 +3,27 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.18.0] — 2026-06-04 — Aura Ki (partícula) + lote de ítems temáticos
+
+Rescata y reconcilia el trabajo del PR #49 (que había quedado obsoleto contra `main`),
+trasplantándolo limpio sobre la Fase 6.
+
+- **Partícula de aura Ki** (estilo Dragon Ball): `ModParticles` (`ParticleType` `nen_aura`),
+  `AuraParticleOptions` (transporta el color del tipo) y `AuraParticle` (flipbook de 8
+  frames, asciende, brilla a luz plena y se desvanece). Registrada en el bus del mod y como
+  sprite provider de cliente.
+- **`AuraParticleHandler` reconciliado**: la **columna cilíndrica** de Ten/Ren (Fase 6,
+  punto 3) ahora emite la **partícula Ki** en lugar de `dust`; En/Gyo siguen usando `dust`
+  (son puntos de percepción, no llama). Intensidad/altura por Ren intactas.
+- **9 ítems temáticos** coleccionables/decorativos (`Item::new`): Fragmento de Estrella,
+  Gema de Aura, Vendas de Nen, Plano de Conjuración, Licencia de Cazador Dorada, Vial de
+  Aura, Broche del Genei Ryodan, Eslabón de Cadena, Dado de Nen — con textura 32×32, modelo,
+  definición `items/` (1.21.4), lang es/en y entrada en el tab creativo.
+- **`nen_pistol` ya tiene textura propia** (antes reusaba la del token); su modelo y `items/`
+  apuntan a ella. Texturas mejoradas de `hunter_card`, `nen_book`, `silver_cup_leaf`.
+- Pendiente del lote (PR siguiente): **bloques temáticos** (mena/cristal de Nen, yunque,
+  maniquí, etc.) que requieren blockstates, modelos y loot tables.
+
 ## [0.17.0] — 2026-06-04 — Fase 6 (5/5): Creación de personaje
 
 Interfaz de creación de personaje en tres pantallas, que se abre automáticamente al entrar
