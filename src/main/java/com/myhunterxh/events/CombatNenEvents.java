@@ -85,6 +85,10 @@ public final class CombatNenEvents {
             // Los golpes de Nen penetran más a objetivos sin aura o con aura baja.
             if (nenHit) {
                 amount = NenCombat.modifyOutgoingDamage(target, amount, true);
+                // Progresion: a mayor nivel de Cazador, mas dano de Nen (encima de lo anterior).
+                if (attackerCap != null) {
+                    amount *= NenProgression.nenDamageScale(attackerCap.getHunterLevel());
+                }
             }
         }
 

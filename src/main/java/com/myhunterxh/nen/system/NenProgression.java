@@ -62,6 +62,8 @@ public final class NenProgression {
         cap.setHunterRank(HunterRank.fromXp(cap.getHunterXP(), cap.isNenUnlocked()));
 
         float maxAura = maxAuraForLevel(level);
+        // Crecimiento continuo de aura por nivel, ENCIMA de los tramos (la progresion se nota).
+        maxAura += level * NenConfig.COMMON.progressionMaxAuraPerLevel.get().floatValue();
         if (cap.getHunterSpecialization() == 6) {
             maxAura += 50.0F;
         }
@@ -77,5 +79,28 @@ public final class NenProgression {
         if (renActive) return NenConfig.COMMON.xpKillRen.get();
         if (nenActive) return NenConfig.COMMON.xpKillNen.get();
         return NenConfig.COMMON.xpKillNoNen.get();
+    }
+
+    /**
+     * Multiplicador de dano de Nen que aporta el nivel de Cazador. Se aplica ENCIMA del
+     * dano ya calculado (Ko, Ren, imbue): a mayor nivel, mas pega el Nen. Crece de forma
+     * lineal por nivel con un techo configurable. Nivel 1 -> x1.0; nivel 50 con los
+     * valores por defecto -> x1.98; topado en x(1 + nen_damage_max).
+     */
+    public static float nenDamageScale(int level) {
+        float perLevel = NenConfig.COMMON.progressionNenDamagePerLevel.get().floatValue();
+        float max = NenConfig.COMMON.progressionNenDamageMax.get().floatValue();
+        float bonus = Math.min(max, Math.max(0, level - 1) * perLevel);
+        return 1.0F + bonus;
+    }
+
+    /**
+     * XP que falta para alcanzar el siguiente rango de estrellas, o -1 si ya es el maximo.
+     * Util para mostrar requisitos de progresion en la Tarjeta de Cazador.
+     */
+    public static int xpToNextRank(INenCapability cap) {
+        int threshold = cap.getHunterRank().xpToNext();
+        if (threshold < 0) return -1;
+        return Math.max(0, threshold - cap.getHunterXP());
     }
 }

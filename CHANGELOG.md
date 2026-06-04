@@ -3,6 +3,25 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.13.0] — 2026-06-04 — Fase 6 (1/5): Progresión como eje central
+
+La progresión de nivel de Cazador pasa a notarse claramente en combate y queda explicada
+en la Tarjeta. **Extiende** los sistemas existentes (`NenProgression`, `NenCombat`,
+`CombatNenEvents`, `HunterCardScreen`) sin reescribirlos ni tocar el daño base vanilla.
+
+- **Escalado de daño de Nen por nivel** (`NenProgression.nenDamageScale`): los golpes que
+  canalizan Nen (Ko, Ren, arma imbuida) pegan más a mayor nivel de Cazador. Se aplica
+  **encima** del daño ya calculado en `CombatNenEvents` (no reemplaza nada). Config:
+  `progression.nen_damage_per_level` (def. 0.02 = +2 %/nivel) topado en
+  `progression.nen_damage_max` (def. 2.0 → hasta ×3).
+- **Aura máxima creciente por nivel**: además de los tramos de `maxAuraForLevel`, ahora
+  suma `progression.max_aura_per_level` (def. 1.5) × nivel, de modo que cada nivel se nota.
+- **Tarjeta de Cazador más informativa**: bajo la barra de XP muestra el **siguiente rango
+  de estrellas y la XP que falta**; al pie, una sección **"Para progresar"** con acciones
+  recomendadas según el rango actual (`RankRequirements`, claves de traducción es/en).
+  Altura de la tarjeta 304 → 348 para dar cabida.
+- **Sin valores hardcodeados**: nueva sección `progression` en `NenConfig`.
+
 ## [0.12.0] — 2026-05-31 — Guía del Nen: Hatsus detallados y sin desborde
 
 - **`NenGuideScreen` (libro del Nen) ya no desborda la pantalla**: el contenido se modela

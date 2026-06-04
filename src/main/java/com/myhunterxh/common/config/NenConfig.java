@@ -136,6 +136,11 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue xpAbsorbOrb;
     public final ModConfigSpec.IntValue xpHatsuUse;
 
+    // --- Progresion por nivel (escalado encima de los valores base existentes) ---
+    public final ModConfigSpec.DoubleValue progressionNenDamagePerLevel;
+    public final ModConfigSpec.DoubleValue progressionNenDamageMax;
+    public final ModConfigSpec.DoubleValue progressionMaxAuraPerLevel;
+
     // --- Misiones (recompensas y umbrales) ---
     public final ModConfigSpec.IntValue missionXpBase;
     public final ModConfigSpec.IntValue missionXpPerTier;
@@ -441,6 +446,21 @@ public final class NenConfig {
         spawnNotoriousThreshold = b.comment("Rep. Asociacion <= este valor: los criminales con Nen te buscan (spawnean a un tier por debajo de tu rango)").defineInRange("notorious_threshold", -50, -100000, 100000);
         spawnRespectedThreshold = b.comment("Rep. Asociacion >= este valor: los criminales con Nen te evitan (exigen un tier mas de tu rango)").defineInRange("respected_threshold", 75, 0, 100000);
         spawnMafiaAllyThreshold = b.comment("Rep. Mafia >= este valor: los mafiosos no aparecen cerca de ti (territorio aliado)").defineInRange("mafia_ally_threshold", 100, 0, 100000);
+        b.pop();
+
+        b.comment("Escalado de combate por nivel de Cazador. Se aplica ENCIMA de los valores base "
+                + "existentes (dano vanilla, tier de Ko/Ten/Ken); no los reemplaza.")
+                .push("progression");
+        progressionNenDamagePerLevel = b.comment(
+                "Bonus de dano de Nen por nivel de Cazador (fraccion: 0.02 = +2% por nivel). "
+                + "Solo afecta a golpes que canalizan Nen (Ko, Ren, arma imbuida).")
+                .defineInRange("nen_damage_per_level", 0.02, 0.0, 10.0);
+        progressionNenDamageMax = b.comment(
+                "Tope del bonus acumulado de dano de Nen por nivel (2.0 = hasta +200% a nivel alto)")
+                .defineInRange("nen_damage_max", 2.0, 0.0, 100.0);
+        progressionMaxAuraPerLevel = b.comment(
+                "Aura maxima extra por nivel de Cazador, sumada a los tramos de maxAuraForLevel")
+                .defineInRange("max_aura_per_level", 1.5, 0.0, 1000.0);
         b.pop();
     }
 }

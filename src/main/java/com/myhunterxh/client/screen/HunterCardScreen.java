@@ -4,8 +4,10 @@ import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.mission.Missions;
 import com.myhunterxh.nen.ElementAffinity;
+import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenTier;
 import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,7 +23,7 @@ import net.minecraft.world.entity.player.Player;
 public class HunterCardScreen extends Screen {
 
     private static final int W = 280;
-    private static final int H = 304;
+    private static final int H = 348;
 
     public HunterCardScreen() {
         super(Component.literal("Tarjeta de Cazador"));
@@ -108,7 +110,18 @@ public class HunterCardScreen extends Screen {
         g.fill(left + 20, y, left + 20 + barW, y + 5, 0xFF1A1A33);
         g.fillGradient(left + 20, y, left + 20 + filled, y + 5, grad[0], grad[1]);
         g.fill(left + 20, y, left + 21, y + 5, NenUI.GOLD_DARK); // end cap
-        y += 10;
+        y += 9;
+
+        // Requisito del siguiente rango de estrellas (progresion clara)
+        int toNextRank = NenProgression.xpToNextRank(cap);
+        if (toNextRank >= 0) {
+            HunterRank next = HunterRank.values()[cap.getHunterRank().ordinal() + 1];
+            g.drawString(font, "Siguiente rango: §6" + next.getDisplayName()
+                    + " §7(faltan §e" + toNextRank + "§7 XP)", left + 12, y, 0xFFAAAAAA);
+        } else {
+            g.drawString(font, "§6Rango máximo alcanzado", left + 12, y, 0xFFAAAAAA);
+        }
+        y += 11;
 
         // Tipo de Nen
         String nenName = net.minecraft.locale.Language.getInstance()
@@ -200,6 +213,18 @@ public class HunterCardScreen extends Screen {
             }
         } else {
             g.drawString(font, "Sin misión activa", left + 12, y, 0xFF888888);
+        }
+        y += 14;
+
+        // === ACCIONES RECOMENDADAS (cómo subir de nivel/rango) ===
+        g.fill(left + 10, y, right - 10, y + 1, NenUI.withAlpha(NenUI.GOLD_DARK & 0xFFFFFF, 0x66));
+        y += 6;
+        g.drawString(font, "── Para progresar ──", left + 12, y, 0xFF888888);
+        y += 11;
+        net.minecraft.locale.Language lang = net.minecraft.locale.Language.getInstance();
+        for (String key : com.myhunterxh.nen.RankRequirements.recommendedActionKeys(cap.getHunterRank())) {
+            g.drawString(font, "§7• §f" + lang.getOrDefault(key, key), left + 16, y, 0xFFCCCCCC);
+            y += 10;
         }
 
         super.render(g, mouseX, mouseY, partial);
