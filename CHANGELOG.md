@@ -3,6 +3,18 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.15.0] — 2026-06-04 — Fase 6 (3/5): Aura cilíndrica de Ten
+
+- **Zona cilíndrica de aura alrededor del jugador con Ten/Ren activo**: `AuraParticleHandler`
+  (extendido, no reescrito) ahora emite las partículas en un **anillo** del radio del
+  cuerpo que asciende formando una columna, en vez de un disperso aleatorio.
+  - **Color** = tipo de Nen (igual que antes).
+  - **Intensidad** según Ren: con Ren activo sube la densidad (10 puntos de anillo + núcleo
+    central) y la altura del cilindro; la intensidad escala además con el nivel de Cazador
+    (`renIntensity`) y se atenúa si el aura está baja.
+  - **Zetsu**: las partículas desaparecen por completo (return temprano ya existente).
+  - Sigue respetando el gate de Gyo para ver el aura de otros (nivel 15+).
+
 ## [0.14.0] — 2026-06-04 — Fase 6 (2/5): Roles de cazador y prestigio
 
 Sistema de **roles (trabajos extra)** que el jugador elige tras el examen. Cada rol tiene
