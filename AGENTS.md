@@ -59,6 +59,14 @@ Fases 1–5 + Fase X partes 1–3 **completas y mergeadas a `main`** (CI verde e
   liga el spawn a reputación: notorio → criminales te buscan (−1 tier), respetado → te
   evitan (+1 tier), aliado de la mafia → mafiosos no spawnean cerca.
 
+**Fase 6 (en curso, una rama/PR por punto)**: (1/5) **Progresión** — escalado de daño de
+Nen por nivel (`NenProgression.nenDamageScale`, aplicado en `CombatNenEvents` encima del
+daño base; no toca el daño vanilla), aura máx creciente por nivel, y Tarjeta de Cazador con
+siguiente rango + acciones recomendadas (`RankRequirements`). Config en sección
+`progression`. Pendientes: (2) Roles de cazador + prestigio/atributos, (3) auras
+cilíndricas de Ten, (4) contratos (Ordenador `HunterComputerItem` + mafia), (5) creación de
+personaje (test, clan, resumen).
+
 **Limitaciones del entorno**: no hay runtime/`runClient` ni acceso a Maven; todo se
 verifica solo con CI (compilación). **Pendiente de validar in-game**: worldgen
 (generación/colocación de estructuras y spawns por bioma), efectos de técnicas y UI.

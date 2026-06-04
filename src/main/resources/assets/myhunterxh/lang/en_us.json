@@ -334,5 +334,15 @@
   "hatsu.myhunterxh.nen_insight": "Nen Insight",
   "hatsu.myhunterxh.nen_insight.desc": "Total insight: activates En and highlights all beings within 40 blocks, counting them.",
   "hatsu.myhunterxh.nen_insight.use": "Wide field vision before a big battle.",
-  "hatsu.myhunterxh.nen_insight.howto": "Activate; affects a large radius around you."
+  "hatsu.myhunterxh.nen_insight.howto": "Activate; affects a large radius around you.",
+  "hunter.myhunterxh.action.pass_exam": "Pass the Hunter Exam",
+  "hunter.myhunterxh.action.kill_mobs_nen": "Kill enemies with your aura active (Ten/Ren)",
+  "hunter.myhunterxh.action.kill_mobs_ren": "Defeat enemies with Ren active (more XP)",
+  "hunter.myhunterxh.action.complete_contract": "Complete board or Computer contracts",
+  "hunter.myhunterxh.action.learn_hatsu": "Learn a Hatsu from a mentor",
+  "hunter.myhunterxh.action.collect_fragments": "Gather Star Fragments (2★ missions)",
+  "hunter.myhunterxh.action.defeat_mentor": "Defeat a mentor in combat",
+  "hunter.myhunterxh.action.defeat_master": "Defeat a Master mentor (Meruem, Silva...)",
+  "hunter.myhunterxh.action.hunt_nen_npcs": "Hunt high-rank Nen NPCs",
+  "hunter.myhunterxh.action.maxed": "You reached the maximum rank. You're a legend!"
 }

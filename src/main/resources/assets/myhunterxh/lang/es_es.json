@@ -335,5 +335,15 @@
   "hatsu.myhunterxh.nen_insight": "Perspicacia de Nen",
   "hatsu.myhunterxh.nen_insight.desc": "Percepción total: activa el En y resalta a todos los seres en 40 bloques, contándolos.",
   "hatsu.myhunterxh.nen_insight.use": "Visión de campo amplia antes de una batalla grande.",
-  "hatsu.myhunterxh.nen_insight.howto": "Actívala; afecta a un gran radio a tu alrededor."
+  "hatsu.myhunterxh.nen_insight.howto": "Actívala; afecta a un gran radio a tu alrededor.",
+  "hunter.myhunterxh.action.pass_exam": "Supera el Examen de Cazador",
+  "hunter.myhunterxh.action.kill_mobs_nen": "Elimina enemigos con el aura activa (Ten/Ren)",
+  "hunter.myhunterxh.action.kill_mobs_ren": "Derrota enemigos con Ren activo (más XP)",
+  "hunter.myhunterxh.action.complete_contract": "Completa contratos del tablón o del Ordenador",
+  "hunter.myhunterxh.action.learn_hatsu": "Aprende Hatsu de un mentor",
+  "hunter.myhunterxh.action.collect_fragments": "Reúne Fragmentos de Estrella (misiones 2★)",
+  "hunter.myhunterxh.action.defeat_mentor": "Derrota a un mentor en combate",
+  "hunter.myhunterxh.action.defeat_master": "Derrota a un mentor Maestro (Meruem, Silva...)",
+  "hunter.myhunterxh.action.hunt_nen_npcs": "Caza NPCs con Nen de alto rango",
+  "hunter.myhunterxh.action.maxed": "Has alcanzado el rango máximo. ¡Eres una leyenda!"
 }
