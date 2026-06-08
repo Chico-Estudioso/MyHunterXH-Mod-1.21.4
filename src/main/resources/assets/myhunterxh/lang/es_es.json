@@ -440,5 +440,15 @@
   "item.myhunterxh.aura_vial": "Vial de Aura",
   "item.myhunterxh.phantom_brooch": "Broche del Genei Ryodan",
   "item.myhunterxh.chain_jail_link": "Eslabón de Cadena",
-  "item.myhunterxh.nen_dice": "Dado de Nen"
+  "item.myhunterxh.nen_dice": "Dado de Nen",
+  "block.myhunterxh.nen_ore": "Mena de Nen",
+  "block.myhunterxh.nen_crystal_block": "Bloque de Cristal de Nen",
+  "block.myhunterxh.hunter_association_lamp": "Lámpara de la Asociación de Cazadores",
+  "block.myhunterxh.exam_arena_tile": "Baldosa de Arena de Examen",
+  "block.myhunterxh.mafia_floor": "Suelo de la Mafia",
+  "block.myhunterxh.training_dummy": "Muñeco de Entrenamiento",
+  "block.myhunterxh.nen_forge": "Forja de Nen",
+  "block.myhunterxh.jenny_vault": "Cámara Acorazada de Jenny",
+  "block.myhunterxh.aura_lantern": "Farol de Aura",
+  "block.myhunterxh.reinforced_mission_board": "Tablón de Misiones Reforzado"
 }

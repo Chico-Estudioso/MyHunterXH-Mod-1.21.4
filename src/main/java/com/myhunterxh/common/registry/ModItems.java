@@ -190,6 +190,17 @@ public final class ModItems {
                         output.accept(CHAIN_JAIL_LINK.get());
                         output.accept(NEN_DICE.get());
                         output.accept(ModBlocks.MISSION_BOARD_ITEM.get());
+                        // Lote de bloques decorativos
+                        output.accept(ModBlocks.NEN_ORE.get());
+                        output.accept(ModBlocks.NEN_CRYSTAL_BLOCK.get());
+                        output.accept(ModBlocks.HUNTER_ASSOCIATION_LAMP.get());
+                        output.accept(ModBlocks.EXAM_ARENA_TILE.get());
+                        output.accept(ModBlocks.MAFIA_FLOOR.get());
+                        output.accept(ModBlocks.TRAINING_DUMMY.get());
+                        output.accept(ModBlocks.NEN_FORGE.get());
+                        output.accept(ModBlocks.JENNY_VAULT.get());
+                        output.accept(ModBlocks.AURA_LANTERN.get());
+                        output.accept(ModBlocks.REINFORCED_MISSION_BOARD.get());
                         output.accept(EXAMINER_SPAWN_EGG.get());
                         output.accept(CANDIDATE_SPAWN_EGG.get());
                         output.accept(NETERO_SPAWN_EGG.get());

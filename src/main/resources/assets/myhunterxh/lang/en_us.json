@@ -439,5 +439,15 @@
   "item.myhunterxh.aura_vial": "Aura Vial",
   "item.myhunterxh.phantom_brooch": "Phantom Troupe Brooch",
   "item.myhunterxh.chain_jail_link": "Chain Jail Link",
-  "item.myhunterxh.nen_dice": "Nen Dice"
+  "item.myhunterxh.nen_dice": "Nen Dice",
+  "block.myhunterxh.nen_ore": "Nen Ore",
+  "block.myhunterxh.nen_crystal_block": "Nen Crystal Block",
+  "block.myhunterxh.hunter_association_lamp": "Hunter Association Lamp",
+  "block.myhunterxh.exam_arena_tile": "Exam Arena Tile",
+  "block.myhunterxh.mafia_floor": "Mafia Floor",
+  "block.myhunterxh.training_dummy": "Training Dummy",
+  "block.myhunterxh.nen_forge": "Nen Forge",
+  "block.myhunterxh.jenny_vault": "Jenny Vault",
+  "block.myhunterxh.aura_lantern": "Aura Lantern",
+  "block.myhunterxh.reinforced_mission_board": "Reinforced Mission Board"
 }
