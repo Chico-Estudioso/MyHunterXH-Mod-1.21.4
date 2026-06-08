@@ -83,6 +83,25 @@ guarda `personalityLeaning`, no asigna Nen → clan `HunterClan` con bonus de at
 `OpenCharacterCreationPacket`+`SubmitCharacterPacket`. Config `clan`. **Fase 6 completa**
 (5 ramas apiladas: progresion→roles→auras→contratos→creacion).
 
+**Lote de assets (cierre del antiguo PR #49)**: partícula de **aura Ki** (flipbook, las
+columnas de Ten/Ren son llamas ascendentes), **9 ítems temáticos** y **10 bloques
+temáticos**, todos completos (textura+modelo+blockstate/loot+lang). Rueda de Hatsu: activa
+al **soltar** la tecla y arreglado el **cursor clavado al centro** (libera el agarre FPS).
+
+## Roadmap de fases futuras
+
+**Fase 7**: (a definir — siguiente feature en curso).
+
+**Fase 8+ (ideas aparcadas, sin orden fijo)**:
+- **Votos y Restricciones de Nen** (条件と制約): condiciones autoimpuestas que potencian el
+  Nen a cambio de límites/penalizaciones. Encaja con el escalado de daño/aura ya existente.
+- **Greed Island / cartas coleccionables**: obtener/almacenar/usar cartas con efectos
+  (ya existe `SILVA_CARD`; "Gallery Fake" quedó diferido). Minijuego de colección.
+- **Worldgen — estructuras nuevas**: Torre Celeste, sede de la Asociación, Isla Ballena, etc.
+  + ajuste de spawns por bioma; aprovecha los 10 bloques temáticos nuevos.
+- **Pulido y balance**: equilibrar números de Fase 6 (progresión/roles/contratos en config),
+  tooltips/feedback y limpieza de deuda técnica.
+
 **Limitaciones del entorno**: no hay runtime/`runClient` ni acceso a Maven; todo se
 verifica solo con CI (compilación). **Pendiente de validar in-game**: worldgen
 (generación/colocación de estructuras y spawns por bioma), efectos de técnicas y UI.
