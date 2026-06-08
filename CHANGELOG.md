@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.19.0] — 2026-06-04 — Lote de bloques temáticos (cierra el lote de assets)
+
+Completa el lote de assets del antiguo PR #49: los **10 bloques decorativos** del mundo HxH,
+ahora con todo lo necesario para funcionar (no solo la textura).
+
+- **`ModBlocks`** (con helper `simple()` que registra bloque + BlockItem): Mena de Nen,
+  Bloque de Cristal de Nen (emite luz), Lámpara de la Asociación (luz 15), Baldosa de Arena
+  de Examen, Suelo de la Mafia, Muñeco de Entrenamiento, Forja de Nen (luz 8), Cámara de
+  Jenny, Farol de Aura (luz 14) y Tablón de Misiones Reforzado.
+- Cada uno con **textura, blockstate, modelo de bloque, modelo de ítem, loot table** (se
+  dropea a sí mismo, patrón de `mission_board`) y **lang es/en**. Añadidos al tab creativo.
+- Propiedades coherentes (dureza, `requiresCorrectToolForDrops` en mena/forja/cámara/etc.,
+  sonidos y `mapColor`).
+
 ## [0.18.1] — 2026-06-04 — Rueda de Hatsu: activar al soltar + arreglo del cursor
 
 - **La rueda de Hatsu se activa al SOLTAR la tecla** (por defecto LALT), estilo menú radial,
