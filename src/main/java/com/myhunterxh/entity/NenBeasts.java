@@ -43,6 +43,12 @@ public final class NenBeasts {
             return;
         }
 
+        // Para conjurar hace falta tener el aura activada (no se puede invocar "en frío").
+        if (!cap.isNenActivated()) {
+            player.displayClientMessage(Component.translatable("nen_beast.myhunterxh.no_aura_active"), true);
+            return;
+        }
+
         float cost = NenConfig.COMMON.beastAuraCost.get().floatValue();
         if (!cap.consumeAura(cost, false)) {
             player.displayClientMessage(Component.translatable("nen_beast.myhunterxh.no_aura"), true);

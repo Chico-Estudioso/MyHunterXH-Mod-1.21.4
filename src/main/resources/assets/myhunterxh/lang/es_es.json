@@ -460,5 +460,6 @@
   "nen_beast.myhunterxh.no_target": "No estás mirando a ningún objetivo.",
   "nen_beast.myhunterxh.commanded": "§bBestia: ¡atacar a %s!",
   "key.myhunterxh.nen_beast": "Bestia de Nen (conjurar / Sneak: ordenar)",
-  "entity.myhunterxh.nen_beast": "Bestia de Nen"
+  "entity.myhunterxh.nen_beast": "Bestia de Nen",
+  "nen_beast.myhunterxh.no_aura_active": "§cActiva tu aura antes de conjurar la bestia."
 }

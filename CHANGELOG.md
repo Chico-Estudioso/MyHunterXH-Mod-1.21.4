@@ -15,7 +15,8 @@ Familiar de Nen conjurable que acompaña y lucha por su dueño.
 - **`NenBeasts`** (servidor): `toggle` conjura/despide (una bestia por jugador, cuesta aura),
   `commandAttack` ordena atacar al objetivo mirado (ray-trace 32 bloques), y `upkeep` drena
   aura por segundo mientras está activa; si el dueño se queda sin aura, se disipa.
-- **Control**: tecla **B** conjura/despide; **Sneak+B** ordena atacar. `NenBeastPacket` (C2S).
+- **Control**: tecla **O** conjura/despide; **Sneak+O** ordena atacar. `NenBeastPacket` (C2S).
+  Conjurar requiere **el aura activada** (despedir funciona siempre).
 - **Config** sección `beast` (vida/daño base y por nivel, coste de invocación, upkeep/seg).
   Textura espectral (cian), atributos y renderer registrados. Lang es/en.
 

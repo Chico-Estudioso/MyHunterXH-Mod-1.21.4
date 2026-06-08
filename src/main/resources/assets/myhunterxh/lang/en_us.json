@@ -459,5 +459,6 @@
   "nen_beast.myhunterxh.no_target": "You are not looking at any target.",
   "nen_beast.myhunterxh.commanded": "§bBeast: attack %s!",
   "key.myhunterxh.nen_beast": "Nen Beast (summon / Sneak: command)",
-  "entity.myhunterxh.nen_beast": "Nen Beast"
+  "entity.myhunterxh.nen_beast": "Nen Beast",
+  "nen_beast.myhunterxh.no_aura_active": "§cActivate your aura before summoning the beast."
 }
