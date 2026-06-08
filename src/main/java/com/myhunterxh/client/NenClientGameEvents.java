@@ -47,6 +47,14 @@ public final class NenClientGameEvents {
             }
         }
 
+        // Bestia de Nen: B conjura/despide; Sneak+B ordena atacar a lo que miras.
+        while (NenKeyMappings.NEN_BEAST.consumeClick()) {
+            PacketDistributor.sendToServer(new com.myhunterxh.network.NenBeastPacket(
+                    mc.player.isShiftKeyDown()
+                            ? com.myhunterxh.network.NenBeastPacket.Action.COMMAND_ATTACK
+                            : com.myhunterxh.network.NenBeastPacket.Action.TOGGLE));
+        }
+
         // Teclas (consumiendo el click para evitar repeticiones).
         while (NenKeyMappings.TOGGLE_AURA.consumeClick()) {
             PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.TOGGLE_AURA));

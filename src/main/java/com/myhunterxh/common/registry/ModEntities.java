@@ -46,6 +46,14 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build(entityKey("netero")));
 
+    /** Bestia/familiar de Nen conjurada por el jugador (compañero que escala con el dueño). */
+    public static final Supplier<EntityType<com.myhunterxh.entity.NenBeastEntity>> NEN_BEAST =
+            ENTITIES.register("nen_beast",
+                    () -> EntityType.Builder.of(com.myhunterxh.entity.NenBeastEntity::new, MobCategory.CREATURE)
+                            .sized(0.6F, 1.95F)
+                            .clientTrackingRange(10)
+                            .build(entityKey("nen_beast")));
+
     private static ResourceKey<EntityType<?>> entityKey(String name) {
         return ResourceKey.create(Registries.ENTITY_TYPE, MyHunterXH.id(name));
     }

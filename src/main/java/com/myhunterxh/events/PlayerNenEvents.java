@@ -78,6 +78,11 @@ public final class PlayerNenEvents {
         // Rol de cazador: efectos pasivos por prestigio (Medico regenera, Buscador ve de noche).
         tickRoleEffects(serverPlayer, cap);
 
+        // Bestia de Nen: mantenimiento de aura por segundo mientras esta activa.
+        if (serverPlayer.tickCount % 20 == 0) {
+            com.myhunterxh.entity.NenBeasts.upkeep(serverPlayer, cap);
+        }
+
         // Limpia el tinte/imbuición de la mano cuando el aura del item ha expirado.
         net.minecraft.world.item.ItemStack held = serverPlayer.getMainHandItem();
         if (held.has(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA)

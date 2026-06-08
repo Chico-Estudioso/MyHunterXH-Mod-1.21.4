@@ -3,6 +3,22 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.20.0] — 2026-06-08 — Fase 7: Bestias de Nen (invocaciones)
+
+Familiar de Nen conjurable que acompaña y lucha por su dueño.
+
+- **`NenBeastEntity`** (extiende `AbstractNenNpc`, render GeckoLib compartido): constructo
+  que sigue al dueño, defiende (ataca a quien le pega al dueño y a lo que el dueño golpea),
+  se disipa al despedirlo o si el dueño se va. **Estadísticas escalan con nivel y tipo de
+  Nen** del dueño (Potenciador más recio, Transmutador más ágil, Emisor más alcance).
+  Nunca ataca a su dueño; no lo despawnea la lejanía (lo gestiona el dueño).
+- **`NenBeasts`** (servidor): `toggle` conjura/despide (una bestia por jugador, cuesta aura),
+  `commandAttack` ordena atacar al objetivo mirado (ray-trace 32 bloques), y `upkeep` drena
+  aura por segundo mientras está activa; si el dueño se queda sin aura, se disipa.
+- **Control**: tecla **B** conjura/despide; **Sneak+B** ordena atacar. `NenBeastPacket` (C2S).
+- **Config** sección `beast` (vida/daño base y por nivel, coste de invocación, upkeep/seg).
+  Textura espectral (cian), atributos y renderer registrados. Lang es/en.
+
 ## [0.19.0] — 2026-06-04 — Lote de bloques temáticos (cierra el lote de assets)
 
 Completa el lote de assets del antiguo PR #49: los **10 bloques decorativos** del mundo HxH,

@@ -449,5 +449,15 @@
   "block.myhunterxh.nen_forge": "Nen Forge",
   "block.myhunterxh.jenny_vault": "Jenny Vault",
   "block.myhunterxh.aura_lantern": "Aura Lantern",
-  "block.myhunterxh.reinforced_mission_board": "Reinforced Mission Board"
+  "block.myhunterxh.reinforced_mission_board": "Reinforced Mission Board",
+  "nen_beast.myhunterxh.locked": "You need Nen unlocked to summon a beast.",
+  "nen_beast.myhunterxh.summoned": "§bYou summoned your Nen beast.",
+  "nen_beast.myhunterxh.dismissed": "§7You dismissed your Nen beast.",
+  "nen_beast.myhunterxh.no_aura": "§cNot enough aura to summon the beast.",
+  "nen_beast.myhunterxh.exhausted": "§cYou ran out of aura: the beast dissipates.",
+  "nen_beast.myhunterxh.no_beast": "You have no active beast.",
+  "nen_beast.myhunterxh.no_target": "You are not looking at any target.",
+  "nen_beast.myhunterxh.commanded": "§bBeast: attack %s!",
+  "key.myhunterxh.nen_beast": "Nen Beast (summon / Sneak: command)",
+  "entity.myhunterxh.nen_beast": "Nen Beast"
 }

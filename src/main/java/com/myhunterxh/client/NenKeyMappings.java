@@ -23,6 +23,10 @@ public final class NenKeyMappings {
     // Las tecnicas base NO van en la rueda.
     public static final KeyMapping HATSU_WHEEL = make("hatsu_wheel", GLFW.GLFW_KEY_LEFT_ALT);
 
+    // Bestia de Nen: conjura/despide al familiar. Con Sneak (Shift) + tecla, le ordena
+    // atacar a lo que el dueno este mirando.
+    public static final KeyMapping NEN_BEAST = make("nen_beast", GLFW.GLFW_KEY_B);
+
     private NenKeyMappings() {}
 
     private static KeyMapping make(String name, int key) {
