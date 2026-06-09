@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " g ",
+    "gCg",
+    " D "
+  ],
+  "key": {
+    "g": "minecraft:gold_nugget",
+    "C": "myhunterxh:refined_nen_crystal",
+    "D": "minecraft:light_blue_dye"
+  },
+  "result": { "id": "myhunterxh:talisman_transmuter", "count": 1 }
+}
