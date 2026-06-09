@@ -113,6 +113,13 @@ public interface INenCapability {
     int getHatsuCooldown(String id);
     void setHatsuCooldown(String id, int ticks);
 
+    /**
+     * Hatsus equipados en la barra de combate (lista ordenada de tamano fijo; "" = ranura
+     * vacia). El indice 0..n-1 corresponde a las teclas 1..n de la barra de combate.
+     */
+    java.util.List<String> getEquippedHatsus();
+    void setEquippedHatsus(java.util.List<String> ids);
+
     /** True si el jugador ha derrotado a Meruem en duelo (desbloquea sus tecnicas). */
     boolean isDefeatedMeruem();
     void setDefeatedMeruem(boolean defeated);

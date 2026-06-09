@@ -111,7 +111,19 @@ reales (arte del autor, convertido de JPG a PNG con recorte de fondo); el bloque
 deriva del cristal refinado. (Se descartaron `nen_blade`/`nen_hilt` como ítems sueltos: las
 armas futuras usarán directamente el cristal refinado.)
 
-**Talismanes de Nen (rama actual)**: 6 talismanes (uno por tipo de Nen) que se **sintonizan**
+**Barra de combate de Hatsu + loadout (rama actual)**: sustituye la antigua rueda radial
+(bloqueaba la cámara y se saturaba). Ahora hay **8 ranuras equipables** (`INenCapability.
+equippedHatsus`, +NBT/sync vía `SyncNenDataPacket` + `SetLoadoutPacket` C2S). **LALT** alterna
+el "modo Nen" de la hotbar (`NenCombatBar`, estado solo-cliente): en modo Nen las **teclas
+1-8 lanzan** el hatsu equipado — se interceptan en `ClientTickEvent.Pre` (consume el clic
+antes de que vanilla cambie de objeto) y reusan `ActivateHatsuPacket`. La barra se pinta sobre
+la hotbar en `NenHudRenderer` (coste/cooldown por ranura); **sin pantalla modal → la cámara
+no se bloquea**, y el clic izquierdo sigue siendo puños. **H** abre `HatsuLoadoutScreen`, con
+**páginas por categoría** (`HatsuCategory` = tipo de Nen + `EXTRA`; `HatsuTechnique.category()`
+por defecto = su tipo) para equipar en calma. **Pendiente Fase 2**: casteo cargado (mantener
+para más aura/daño, p.ej. Jajanken) vía `maxChargeTicks()`/`executeCharged()`.
+
+**Talismanes de Nen (rama anterior)**: 6 talismanes (uno por tipo de Nen) que se **sintonizan**
 con clic derecho (1 ranura, campo `INenCapability.attunedTalisman`; sin dependencias tipo
 Curios). Dan un set de atributos acorde a la identidad del tipo (`TalismanAttributes`, espejo de
 `ClanAttributes`) **escalado por afinidad de hexágono** (`affinity` = 1 − dist/3: mismo 100%,
@@ -214,8 +226,8 @@ animations, sounds.json, patchouli_books/nen_guide).
 | En | N | toggle | percepción de aura cercana (radio escala con nivel) |
 | Gyo | C | activable | revela auras ocultas/tipo, 15s, cooldown 30s |
 
-`TOGGLE_AURA` (V) enciende el aura base sin técnica. **Reservado**: la rueda
-radial de **Hatsu** (Fase 4) se abre manteniendo **LALT**.
+`TOGGLE_AURA` (V) enciende el aura base sin técnica. **Hatsu**: **LALT** alterna la
+**barra de combate** (modo Nen) y **H** abre el **loadout** (ver Fase 8 abajo).
 
 ### Técnicas Mau (触, instinto innato del tipo)
 Mecánica innata de cada tipo de Nen, en `nen/mau/`. Se activa con **Shift + clic derecho
@@ -233,13 +245,11 @@ Tras el examen, `cap.setNenType(NenType.UNKNOWN)` (blanco, "???") — el tipo re
 y revela al usar la Copa con Hoja (`SilverCupLeafItem`, servidor: `NenAssignment.roll` +
 `OpenNenRevealPacket` S2C). El HUD muestra orbe blanco con "???" mientras sea UNKNOWN.
 
-### Arquitectura de habilidades (cara a Fase 4 — Hatsu)
-Las técnicas **base** (Ten/Ren/Zetsu/Ko/Ken/En/Gyo) tienen keybind fijo y NO van
-en la rueda. La rueda radial de Hatsu (futura) tendrá hasta 8 slots asignables
-por el jugador desde un menú (tecla H): mantener LALT abre la rueda, el ratón
-selecciona y soltar LALT activa; muestra nombre, coste de Nen y cooldown por
-slot. El sistema de Hatsu debe ser **genérico y extensible**: cada técnica Hatsu
-nueva solo se registra y queda disponible para asignar, sin tocar la rueda.
+### Arquitectura de habilidades (Hatsu)
+Las técnicas **base** (Ten/Ren/Zetsu/Ko/Ken/En/Gyo) tienen keybind fijo y NO van en la
+barra. Los **Hatsu** se gestionan con el sistema de **barra de combate + loadout** (ver
+Fase 8). El sistema sigue siendo **genérico y extensible**: cada técnica Hatsu nueva solo
+se registra (`HatsuRegistry`) y aparece automáticamente en el loadout y la barra.
 
 ### Tipos de Nen (color · probabilidad de asignación)
 | Tipo | Color | Hex | Prob. |

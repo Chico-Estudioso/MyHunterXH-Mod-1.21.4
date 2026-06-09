@@ -18,10 +18,12 @@ public final class NenKeyMappings {
     public static final KeyMapping KEN = make("ken", GLFW.GLFW_KEY_K);
     public static final KeyMapping EN = make("en", GLFW.GLFW_KEY_N);
     public static final KeyMapping GYO = make("gyo", GLFW.GLFW_KEY_C);
-    // Rueda radial de Hatsu: se abre manteniendo esta tecla (por defecto LALT) y al soltarla
-    // activa la tecnica resaltada (sin clic). Configurable desde Opciones → Controles.
-    // Las tecnicas base NO van en la rueda.
-    public static final KeyMapping HATSU_WHEEL = make("hatsu_wheel", GLFW.GLFW_KEY_LEFT_ALT);
+    // Barra de combate de Hatsu (modo Nen): alterna la hotbar entre objetos y la barra de
+    // Hatsus equipados (por defecto LALT). En modo Nen, las teclas 1-8 lanzan el hatsu de la
+    // ranura. Las tecnicas base (Ten/Ren/...) tienen su propia tecla, no van en la barra.
+    public static final KeyMapping HATSU_BAR = make("hatsu_bar", GLFW.GLFW_KEY_LEFT_ALT);
+    // Abre la pantalla de loadout para equipar Hatsus por paginas/categorias (por defecto H).
+    public static final KeyMapping HATSU_LOADOUT = make("hatsu_loadout", GLFW.GLFW_KEY_H);
 
     // Bestia de Nen: conjura/despide al familiar. Con Sneak (Shift) + tecla, le ordena
     // atacar a lo que el dueno este mirando. Requiere el aura activada para conjurar.

@@ -56,7 +56,8 @@ public record SyncNenDataPacket(
         int missionProgress,
         boolean missionGivesFragment,
         String hunterRole,
-        int activeRolePrestige
+        int activeRolePrestige,
+        List<String> equippedHatsus
 ) implements CustomPacketPayload {
 
     public static final Type<SyncNenDataPacket> TYPE =
@@ -102,7 +103,8 @@ public record SyncNenDataPacket(
                 cap.getMissionProgress(),
                 cap.isMissionGivesFragment(),
                 cap.getHunterRole().getSerialName(),
-                cap.getActiveRolePrestige());
+                cap.getActiveRolePrestige(),
+                new ArrayList<>(cap.getEquippedHatsus()));
     }
 
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
@@ -130,6 +132,7 @@ public record SyncNenDataPacket(
         cap.getLearnedHatsu().addAll(learnedHatsu);
         cap.getHatsuCooldowns().clear();
         cap.getHatsuCooldowns().putAll(hatsuCooldowns);
+        cap.setEquippedHatsus(equippedHatsus);
         cap.setDefeatedMeruem(defeatedMeruem);
         cap.setReputationAssociation(reputationAssociation);
         cap.setReputationMafia(reputationMafia);
@@ -191,6 +194,10 @@ public record SyncNenDataPacket(
         buf.writeBoolean(p.missionGivesFragment);
         buf.writeUtf(p.hunterRole);
         buf.writeVarInt(p.activeRolePrestige);
+        buf.writeVarInt(p.equippedHatsus.size());
+        for (String id : p.equippedHatsus) {
+            buf.writeUtf(id);
+        }
     }
 
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
@@ -230,7 +237,8 @@ public record SyncNenDataPacket(
                 buf.readVarInt(),
                 buf.readBoolean(),
                 buf.readUtf(),
-                buf.readVarInt());
+                buf.readVarInt(),
+                readStringList(buf));
     }
 
     private static List<String> readStringList(RegistryFriendlyByteBuf buf) {
