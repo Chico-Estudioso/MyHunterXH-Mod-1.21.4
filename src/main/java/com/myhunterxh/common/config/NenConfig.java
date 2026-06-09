@@ -216,6 +216,14 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue spawnRespectedThreshold;
     public final ModConfigSpec.IntValue spawnMafiaAllyThreshold;
 
+    // --- Items de Nen (mena/gema y derivados, Fase 8) ---
+    public final ModConfigSpec.IntValue auraCoreCooldownTicks;
+    public final ModConfigSpec.DoubleValue essenceAuraBonus;
+    public final ModConfigSpec.DoubleValue essenceAuraBonusCap;
+
+    // --- Revelado de la mena de Nen con En/Gyo (a traves de bloques) ---
+    public final ModConfigSpec.IntValue oreRevealRadius;
+
     private NenConfig(ModConfigSpec.Builder b) {
         b.comment("MyHunterXH - configuracion del sistema de Nen").push("regen");
         regenBasePassive = b.comment("Regeneracion pasiva base (aura/segundo) con aura activa sin tecnica")
@@ -539,6 +547,24 @@ public final class NenConfig {
                 "Aura drenada por segundo mientras la bestia esta activa (0 = sin mantenimiento). "
                 + "Si el dueno se queda sin aura, la bestia se disipa.")
                 .defineInRange("upkeep_per_second", 2.0, 0.0, 100000.0);
+        b.pop();
+
+        b.comment("Items derivados de la mena de Nen (Gema -> Nucleo de Aura, Esencia)")
+                .push("nen_items");
+        auraCoreCooldownTicks = b.comment(
+                "Cooldown del Nucleo de Aura tras consumirlo (ticks; 2400 = 2 min). "
+                + "Recarga por completo el aura del usuario.")
+                .defineInRange("aura_core_cooldown_ticks", 2400, 0, 720000);
+        essenceAuraBonus = b.comment("Aura maxima permanente que otorga cada Esencia de Nen")
+                .defineInRange("essence_aura_bonus", 10.0, 0.0, 10000.0);
+        essenceAuraBonusCap = b.comment("Tope de aura maxima permanente acumulable con Esencias de Nen")
+                .defineInRange("essence_aura_bonus_cap", 100.0, 0.0, 100000.0);
+        b.pop();
+
+        b.comment("Revelado de la mena de Nen a traves de los bloques con En o Gyo activos")
+                .push("ore_reveal");
+        oreRevealRadius = b.comment("Radio (bloques) en el que se resalta la mena de Nen con En/Gyo")
+                .defineInRange("radius", 20, 1, 64);
         b.pop();
     }
 }

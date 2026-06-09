@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [ "RRR", "RAR", "RRR" ],
+  "key": {
+    "R": "myhunterxh:refined_nen_crystal",
+    "A": "myhunterxh:aura_core"
+  },
+  "result": { "id": "myhunterxh:nen_essence", "count": 1 }
+}

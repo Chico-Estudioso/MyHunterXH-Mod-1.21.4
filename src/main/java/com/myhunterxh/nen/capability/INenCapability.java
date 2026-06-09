@@ -38,6 +38,12 @@ public interface INenCapability {
     float getMaxAura();
     void setMaxAura(float maxAura);
 
+    /** Bonus permanente de aura maxima acumulado con Esencias de Nen (Fase 8). */
+    float getBonusMaxAura();
+    void setBonusMaxAura(float bonus);
+    /** Anade bonus permanente de aura maxima, saturado en {@code cap}. Devuelve el total resultante. */
+    float addBonusMaxAura(float amount, float cap);
+
     int getHunterXP();
     void setHunterXP(int xp);
     void addHunterXP(int amount);

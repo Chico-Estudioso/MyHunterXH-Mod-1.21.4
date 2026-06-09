@@ -1,6 +1,8 @@
 package com.myhunterxh.common.registry;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.worldgen.AssociationHqPiece;
+import com.myhunterxh.worldgen.AssociationHqStructure;
 import com.myhunterxh.worldgen.HunterPostPiece;
 import com.myhunterxh.worldgen.HunterPostStructure;
 import com.myhunterxh.worldgen.MafiaLairPiece;
@@ -9,6 +11,12 @@ import com.myhunterxh.worldgen.MentorPiece;
 import com.myhunterxh.worldgen.MentorStructure;
 import com.myhunterxh.worldgen.MilitaryCampPiece;
 import com.myhunterxh.worldgen.MilitaryCampStructure;
+import com.myhunterxh.worldgen.NenDepositPiece;
+import com.myhunterxh.worldgen.NenDepositStructure;
+import com.myhunterxh.worldgen.ReinforcedMafiaPiece;
+import com.myhunterxh.worldgen.ReinforcedMafiaStructure;
+import com.myhunterxh.worldgen.TrainingGroundPiece;
+import com.myhunterxh.worldgen.TrainingGroundStructure;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -65,6 +73,43 @@ public final class ModStructures {
 
     public static final Supplier<StructurePieceType> MILITARY_CAMP_PIECE =
             STRUCTURE_PIECES.register("military_camp", () -> (StructurePieceType.ContextlessType) MilitaryCampPiece::new);
+
+    // --- Estructuras de Fase 8 ---
+    public static final Supplier<StructureType<NenDepositStructure>> NEN_DEPOSIT =
+            STRUCTURE_TYPES.register("nen_deposit", () -> {
+                StructureType<NenDepositStructure> type = () -> NenDepositStructure.CODEC;
+                return type;
+            });
+
+    public static final Supplier<StructurePieceType> NEN_DEPOSIT_PIECE =
+            STRUCTURE_PIECES.register("nen_deposit", () -> (StructurePieceType.ContextlessType) NenDepositPiece::new);
+
+    public static final Supplier<StructureType<AssociationHqStructure>> ASSOCIATION_HQ =
+            STRUCTURE_TYPES.register("association_hq", () -> {
+                StructureType<AssociationHqStructure> type = () -> AssociationHqStructure.CODEC;
+                return type;
+            });
+
+    public static final Supplier<StructurePieceType> ASSOCIATION_HQ_PIECE =
+            STRUCTURE_PIECES.register("association_hq", () -> (StructurePieceType.ContextlessType) AssociationHqPiece::new);
+
+    public static final Supplier<StructureType<TrainingGroundStructure>> TRAINING_GROUND =
+            STRUCTURE_TYPES.register("training_ground", () -> {
+                StructureType<TrainingGroundStructure> type = () -> TrainingGroundStructure.CODEC;
+                return type;
+            });
+
+    public static final Supplier<StructurePieceType> TRAINING_GROUND_PIECE =
+            STRUCTURE_PIECES.register("training_ground", () -> (StructurePieceType.ContextlessType) TrainingGroundPiece::new);
+
+    public static final Supplier<StructureType<ReinforcedMafiaStructure>> REINFORCED_MAFIA =
+            STRUCTURE_TYPES.register("reinforced_mafia", () -> {
+                StructureType<ReinforcedMafiaStructure> type = () -> ReinforcedMafiaStructure.CODEC;
+                return type;
+            });
+
+    public static final Supplier<StructurePieceType> REINFORCED_MAFIA_PIECE =
+            STRUCTURE_PIECES.register("reinforced_mafia", () -> (StructurePieceType.ContextlessType) ReinforcedMafiaPiece::new);
 
     private ModStructures() {}
 

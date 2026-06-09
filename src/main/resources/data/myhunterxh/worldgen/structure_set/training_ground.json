@@ -1,0 +1,9 @@
+{
+    "structures": [ { "structure": "myhunterxh:training_ground", "weight": 1 } ],
+    "placement": {
+        "type": "minecraft:random_spread",
+        "spacing": 56,
+        "separation": 16,
+        "salt": 481920523
+    }
+}

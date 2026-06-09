@@ -1,0 +1,7 @@
+{
+    "type": "myhunterxh:reinforced_mafia",
+    "biomes": ["minecraft:plains", "minecraft:forest", "minecraft:dark_forest", "minecraft:swamp", "minecraft:taiga"],
+    "step": "surface_structures",
+    "spawn_overrides": {},
+    "terrain_adaptation": "beard_thin"
+}
