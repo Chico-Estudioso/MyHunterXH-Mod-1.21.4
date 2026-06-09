@@ -25,13 +25,19 @@ public final class ModBlocks {
             ModItems.ITEMS.registerSimpleBlockItem("mission_board", MISSION_BOARD);
 
     // --- Lote decorativo del mundo HxH ---
+    // La mena de Nen emite un aura tenue (luz 5): visible a traves de bloques con En/Gyo.
     public static final DeferredBlock<Block> NEN_ORE = simple("nen_ore",
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0F, 3.0F)
-                    .requiresCorrectToolForDrops().sound(SoundType.STONE));
+                    .requiresCorrectToolForDrops().sound(SoundType.STONE).lightLevel(s -> 5));
 
     public static final DeferredBlock<Block> NEN_CRYSTAL_BLOCK = simple("nen_crystal_block",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(2.5F)
                     .sound(SoundType.AMETHYST).lightLevel(s -> 6));
+
+    /** Bloque de almacenamiento de Cristal de Nen refinado (9x). */
+    public static final DeferredBlock<Block> REFINED_NEN_CRYSTAL_BLOCK = simple("refined_nen_crystal_block",
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s -> 10));
 
     public static final DeferredBlock<Block> HUNTER_ASSOCIATION_LAMP = simple("hunter_association_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(1.5F)

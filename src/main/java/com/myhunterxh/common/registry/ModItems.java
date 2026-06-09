@@ -90,6 +90,31 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> NEN_DICE =
             ITEMS.registerItem("nen_dice", Item::new, new Item.Properties().stacksTo(16));
 
+    // --- Sistema de mena de Nen (Fase 8): bruto -> gema -> derivados ---
+    /** Cristal de Nen en bruto: lo que suelta la mena de Nen al picarla. Se funde en Gema. */
+    public static final DeferredHolder<Item, Item> RAW_NEN_CRYSTAL =
+            ITEMS.registerItem("raw_nen_crystal", Item::new, new Item.Properties().stacksTo(64));
+    /** Gema de Nen: producto de fundir el cristal en bruto. Base de todos los derivados. */
+    public static final DeferredHolder<Item, Item> NEN_GEM =
+            ITEMS.registerItem("nen_gem", Item::new, new Item.Properties().stacksTo(64));
+    /** Cristal de Nen refinado: combina Gemas; ingrediente de recetas avanzadas y partes de arma. */
+    public static final DeferredHolder<Item, Item> REFINED_NEN_CRYSTAL =
+            ITEMS.registerItem("refined_nen_crystal", Item::new, new Item.Properties().stacksTo(64));
+    /** Nucleo de Aura: 9 Gemas; recarga el aura por completo con cooldown largo. */
+    public static final DeferredHolder<Item, com.myhunterxh.items.AuraCoreItem> AURA_CORE =
+            ITEMS.registerItem("aura_core", com.myhunterxh.items.AuraCoreItem::new,
+                    new Item.Properties().stacksTo(16));
+    /** Esencia de Nen: sube de forma permanente el aura maxima (con tope). */
+    public static final DeferredHolder<Item, com.myhunterxh.items.NenEssenceItem> NEN_ESSENCE =
+            ITEMS.registerItem("nen_essence", com.myhunterxh.items.NenEssenceItem::new,
+                    new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.EPIC));
+    /** Filo de Nen: pieza de arma futura forjada con cristal refinado. */
+    public static final DeferredHolder<Item, Item> NEN_BLADE =
+            ITEMS.registerItem("nen_blade", Item::new, new Item.Properties().stacksTo(64));
+    /** Empunadura de Nen: pieza de arma futura forjada con cristal refinado. */
+    public static final DeferredHolder<Item, Item> NEN_HILT =
+            ITEMS.registerItem("nen_hilt", Item::new, new Item.Properties().stacksTo(64));
+
     // Los colores de los huevos se definen como tints en los modelos de item
     // (assets/myhunterxh/items/<huevo>.json) — en 1.21.4 ya no van en el constructor.
     public static final DeferredItem<SpawnEggItem> EXAMINER_SPAWN_EGG =
@@ -189,10 +214,19 @@ public final class ModItems {
                         output.accept(PHANTOM_BROOCH.get());
                         output.accept(CHAIN_JAIL_LINK.get());
                         output.accept(NEN_DICE.get());
+                        // Sistema de mena de Nen (Fase 8)
+                        output.accept(RAW_NEN_CRYSTAL.get());
+                        output.accept(NEN_GEM.get());
+                        output.accept(REFINED_NEN_CRYSTAL.get());
+                        output.accept(AURA_CORE.get());
+                        output.accept(NEN_ESSENCE.get());
+                        output.accept(NEN_BLADE.get());
+                        output.accept(NEN_HILT.get());
                         output.accept(ModBlocks.MISSION_BOARD_ITEM.get());
                         // Lote de bloques decorativos
                         output.accept(ModBlocks.NEN_ORE.get());
                         output.accept(ModBlocks.NEN_CRYSTAL_BLOCK.get());
+                        output.accept(ModBlocks.REFINED_NEN_CRYSTAL_BLOCK.get());
                         output.accept(ModBlocks.HUNTER_ASSOCIATION_LAMP.get());
                         output.accept(ModBlocks.EXAM_ARENA_TILE.get());
                         output.accept(ModBlocks.MAFIA_FLOOR.get());

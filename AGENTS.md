@@ -92,13 +92,27 @@ al **soltar** la tecla y arreglado el **cursor clavado al centro** (libera el ag
 
 **Fase 7**: (a definir — siguiente feature en curso).
 
+**Fase 8 — Worldgen + sistema de mena de Nen (rama actual)**: 4 estructuras nuevas
+(`worldgen/`, registradas en `ModStructures`, cada una con `structure`+`structure_set` JSON):
+**Yacimiento de Nen** (`nen_deposit`, blob subterráneo de mena — ÚNICA fuente de mena),
+**Sede de la Asociación** (`association_hq`, examinador + cazadores élite, bóveda de Jenny,
+tablón reforzado), **Campo de entrenamiento** (`training_ground`, maniquíes + forja + mentor),
+**Refugio mafioso reforzado** (`reinforced_mafia`, jefe + guardias + botín). Sistema de mena:
+`nen_ore` (emite luz 5) suelta **Cristal de Nen en bruto** → se funde en **Gema de Nen** →
+base de **Núcleo de Aura** (9 gemas, recarga el aura al 100% con cooldown de 2 min vía
+`auraCoreCooldownTicks`), **Cristal de Nen refinado** (4 gemas; bloque 9x + partes de arma
+`nen_blade`/`nen_hilt` para futuras armas) y **Esencia de Nen** (sube el aura MÁX permanente
+vía nuevo campo `INenCapability.bonusMaxAura`, aplicado en `NenProgression.recalculate`, con
+tope `essenceAuraBonusCap`). **Lore**: la mena se ve a través de los bloques con **En o Gyo**
+activos — `client/render/NenRenderTypes` (líneas sin depth-test) + `NenOreRevealHandler`
+(`RenderLevelStageEvent`, escaneo cacheado cada 1 s, radio `oreRevealRadius`). Config nueva en
+secciones `nen_items` y `ore_reveal`. Texturas placeholder (copiadas) pendientes de arte real.
+
 **Fase 8+ (ideas aparcadas, sin orden fijo)**:
 - **Votos y Restricciones de Nen** (条件と制約): condiciones autoimpuestas que potencian el
   Nen a cambio de límites/penalizaciones. Encaja con el escalado de daño/aura ya existente.
 - **Greed Island / cartas coleccionables**: obtener/almacenar/usar cartas con efectos
   (ya existe `SILVA_CARD`; "Gallery Fake" quedó diferido). Minijuego de colección.
-- **Worldgen — estructuras nuevas**: Torre Celeste, sede de la Asociación, Isla Ballena, etc.
-  + ajuste de spawns por bioma; aprovecha los 10 bloques temáticos nuevos.
 - **Pulido y balance**: equilibrar números de Fase 6 (progresión/roles/contratos en config),
   tooltips/feedback y limpieza de deuda técnica.
 

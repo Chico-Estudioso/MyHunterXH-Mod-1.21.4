@@ -29,6 +29,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private NenTechnique activeTechnique = NenTechnique.NONE;
     private float currentAura = 0.0F;
     private float maxAura = 100.0F;
+    private float bonusMaxAura = 0.0F;
     private int hunterXP = 0;
     private HunterRank hunterRank = HunterRank.NONE;
     private int hunterLevel = 1;
@@ -92,6 +93,13 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public void setMaxAura(float maxAura) {
         this.maxAura = Math.max(0.0F, maxAura);
         if (currentAura > this.maxAura) currentAura = this.maxAura;
+    }
+
+    @Override public float getBonusMaxAura() { return bonusMaxAura; }
+    @Override public void setBonusMaxAura(float bonus) { this.bonusMaxAura = Math.max(0.0F, bonus); }
+    @Override public float addBonusMaxAura(float amount, float cap) {
+        this.bonusMaxAura = Mth.clamp(this.bonusMaxAura + amount, 0.0F, cap);
+        return this.bonusMaxAura;
     }
 
     @Override public int getHunterXP() { return hunterXP; }
@@ -245,6 +253,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.activeTechnique = other.getActiveTechnique();
         this.currentAura = other.getCurrentAura();
         this.maxAura = other.getMaxAura();
+        this.bonusMaxAura = other.getBonusMaxAura();
         this.hunterXP = other.getHunterXP();
         this.hunterRank = other.getHunterRank();
         this.hunterLevel = other.getHunterLevel();
@@ -298,6 +307,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putString("activeTechnique", activeTechnique.getSerialName());
         tag.putFloat("currentAura", currentAura);
         tag.putFloat("maxAura", maxAura);
+        tag.putFloat("bonusMaxAura", bonusMaxAura);
         tag.putInt("hunterXP", hunterXP);
         tag.putString("hunterRank", hunterRank.getSerialName());
         tag.putInt("hunterLevel", hunterLevel);
@@ -357,6 +367,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         activeTechnique = NenTechnique.byName(tag.getString("activeTechnique"));
         maxAura = tag.getFloat("maxAura");
         if (maxAura <= 0) maxAura = 100.0F;
+        bonusMaxAura = Math.max(0.0F, tag.getFloat("bonusMaxAura"));
         currentAura = Mth.clamp(tag.getFloat("currentAura"), 0.0F, maxAura);
         hunterXP = tag.getInt("hunterXP");
         hunterRank = HunterRank.byName(tag.getString("hunterRank"));

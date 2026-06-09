@@ -1,0 +1,44 @@
+package com.myhunterxh.client.render;
+
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.renderer.RenderType;
+
+import java.util.OptionalDouble;
+
+/**
+ * Tipos de render propios del mod.
+ *
+ * <p>{@link #ORE_REVEAL_LINES} dibuja lineas que ATRAVIESAN los bloques (sin test de
+ * profundidad), para resaltar la mena de Nen con En/Gyo a traves del terreno. Es como
+ * {@code RenderType.lines()} pero con {@code NO_DEPTH_TEST}.
+ */
+public final class NenRenderTypes extends RenderType {
+
+    // Constructor heredado obligatorio (RenderType no tiene constructor sin argumentos).
+    // No se instancia nunca: solo existe para poder llamar a create(...) y a las shards
+    // protegidas de RenderStateShard desde esta subclase.
+    private NenRenderTypes(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize,
+                           boolean affectsCrumbling, boolean sortOnUpload,
+                           Runnable setupState, Runnable clearState) {
+        super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setupState, clearState);
+    }
+
+    public static final RenderType ORE_REVEAL_LINES = create(
+            "myhunterxh_ore_reveal_lines",
+            DefaultVertexFormat.POSITION_COLOR_NORMAL,
+            VertexFormat.Mode.LINES,
+            1536,
+            false,
+            false,
+            RenderType.CompositeState.builder()
+                    .setShaderState(RENDERTYPE_LINES_SHADER)
+                    .setLineState(new LineStateShard(OptionalDouble.of(3.0)))
+                    .setLayeringState(VIEW_OFFSET_Z_LAYERING)
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setOutputState(ITEM_ENTITY_TARGET)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .setDepthTestState(NO_DEPTH_TEST)
+                    .setCullState(NO_CULL)
+                    .createCompositeState(false));
+}
