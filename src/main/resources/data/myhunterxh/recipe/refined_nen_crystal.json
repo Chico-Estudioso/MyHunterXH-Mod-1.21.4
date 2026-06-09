@@ -1,6 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [ "GG", "GG" ],
-  "key": { "G": "myhunterxh:nen_gem" },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "myhunterxh:nen_gem",
+    "minecraft:diamond",
+    "minecraft:emerald"
+  ],
   "result": { "id": "myhunterxh:refined_nen_crystal", "count": 1 }
 }

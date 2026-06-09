@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_shaped",
-  "pattern": [ "R", "S" ],
-  "key": {
-    "R": "myhunterxh:refined_nen_crystal",
-    "S": "minecraft:stick"
-  },
-  "result": { "id": "myhunterxh:nen_hilt", "count": 1 }
-}
