@@ -46,6 +46,9 @@ public abstract class HatsuTechnique {
     public String nameKey() { return "hatsu.myhunterxh." + id; }
     public String descKey() { return "hatsu.myhunterxh." + id + ".desc"; }
 
+    /** Categoria del loadout (pagina) en la que aparece la tecnica. Por defecto, su tipo. */
+    public HatsuCategory category() { return HatsuCategory.forType(type); }
+
     /** Coste de aura final para un jugador de tipo {@code playerType} (hexagono). */
     public float costFor(NenType playerType) {
         return baseNenCost * playerType.costMultiplier(type);

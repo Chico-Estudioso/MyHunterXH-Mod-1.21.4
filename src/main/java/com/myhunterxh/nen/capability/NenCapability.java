@@ -47,6 +47,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private int gyoCooldownTicks = 0;
     private final Map<String, Integer> abilityUsage = new HashMap<>();
     private final Set<String> learnedHatsu = new HashSet<>();
+    /** Numero de ranuras de la barra de combate de Hatsu. */
+    public static final int EQUIP_SLOTS = 8;
+    private final java.util.List<String> equippedHatsus =
+            new java.util.ArrayList<>(java.util.Collections.nCopies(EQUIP_SLOTS, ""));
     private final Map<String, Integer> hatsuCooldowns = new HashMap<>();
     private boolean defeatedMeruem = false;
     private int reputationAssociation = 0;
@@ -157,6 +161,14 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public int getAbilityUsage(String abilityId) { return abilityUsage.getOrDefault(abilityId, 0); }
     @Override public void incrementAbilityUsage(String abilityId) {
         abilityUsage.merge(abilityId, 1, Integer::sum);
+    }
+
+    @Override public java.util.List<String> getEquippedHatsus() { return equippedHatsus; }
+    @Override public void setEquippedHatsus(java.util.List<String> ids) {
+        for (int i = 0; i < EQUIP_SLOTS; i++) {
+            String id = (ids != null && i < ids.size() && ids.get(i) != null) ? ids.get(i) : "";
+            equippedHatsus.set(i, id);
+        }
     }
 
     @Override public Set<String> getLearnedHatsu() { return learnedHatsu; }
@@ -279,6 +291,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.abilityUsage.putAll(other.getAbilityUsage());
         this.learnedHatsu.clear();
         this.learnedHatsu.addAll(other.getLearnedHatsu());
+        this.setEquippedHatsus(other.getEquippedHatsus());
         this.hatsuCooldowns.clear();
         this.hatsuCooldowns.putAll(other.getHatsuCooldowns());
         this.defeatedMeruem = other.isDefeatedMeruem();
@@ -340,6 +353,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
             hatsu.add(StringTag.valueOf(id));
         }
         tag.put("learnedHatsu", hatsu);
+
+        ListTag equipped = new ListTag();
+        for (String id : equippedHatsus) {
+            equipped.add(StringTag.valueOf(id));
+        }
+        tag.put("equippedHatsus", equipped);
 
         CompoundTag cooldowns = new CompoundTag();
         hatsuCooldowns.forEach(cooldowns::putInt);
@@ -403,6 +422,11 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         ListTag hatsu = tag.getList("learnedHatsu", Tag.TAG_STRING);
         for (int i = 0; i < hatsu.size(); i++) {
             learnedHatsu.add(hatsu.getString(i));
+        }
+
+        ListTag equipped = tag.getList("equippedHatsus", Tag.TAG_STRING);
+        for (int i = 0; i < EQUIP_SLOTS; i++) {
+            equippedHatsus.set(i, i < equipped.size() ? equipped.getString(i) : "");
         }
 
         hatsuCooldowns.clear();

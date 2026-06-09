@@ -1,8 +1,11 @@
 package com.myhunterxh.client.hud;
 
 import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.client.NenCombatBar;
 import com.myhunterxh.client.NenKeyMappings;
 import com.myhunterxh.client.ui.NenUI;
+import com.myhunterxh.hatsu.HatsuRegistry;
+import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenTechnique;
@@ -99,6 +102,68 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
         // --- Gyo: viñeta del color del tipo ---
         if (GyoHandler.isActive(cap)) {
             edgeVignette(g, NenUI.withAlpha(type.getColor(), 0x55), 38);
+        }
+
+        // --- Barra de combate de Hatsu (modo Nen): sobre la hotbar, sin bloquear cámara ---
+        if (NenCombatBar.isActive()) {
+            drawCombatBar(g, font, cap, type);
+        }
+    }
+
+    /** Barra de 8 ranuras de Hatsu equipados, dibujada encima de la hotbar en modo Nen. */
+    private void drawCombatBar(GuiGraphics g, Font font, INenCapability cap, NenType type) {
+        final int cells = 8;
+        final int cw = 24, chh = 24, gap = 2;
+        int totalW = cells * cw + (cells - 1) * gap;
+        int x0 = (g.guiWidth() - totalW) / 2;
+        int y0 = g.guiHeight() - 22 - chh - 6; // justo encima de la hotbar
+
+        // Etiqueta "MODO NEN"
+        String label = net.minecraft.network.chat.Component
+                .translatable("hud.myhunterxh.nen_mode").getString();
+        g.drawString(font, label, (g.guiWidth() - font.width(label)) / 2, y0 - 10,
+                0xFF000000 | type.getColor(), true);
+
+        float aura = cap.getCurrentAura();
+        for (int i = 0; i < cells; i++) {
+            int x = x0 + i * (cw + gap);
+            String id = i < cap.getEquippedHatsus().size() ? cap.getEquippedHatsus().get(i) : "";
+            HatsuTechnique tech = (id == null || id.isEmpty()) ? null : HatsuRegistry.get(id);
+
+            g.fill(x, y0, x + cw, y0 + chh, 0xCC0B0B12);
+            if (tech == null) {
+                g.fill(x, y0, x + cw, y0 + chh, 0x77000000);
+                g.drawString(font, String.valueOf(i + 1), x + 2, y0 + 2, 0xFF555566, false);
+                NenUI.ring(g, x + cw / 2, y0 + chh / 2, cw / 2, 1, 0xFF333344);
+                continue;
+            }
+            int catColor = 0xFF000000 | (tech.category().getColor() & 0xFFFFFF);
+            int cd = cap.getHatsuCooldown(id);
+            float cost = tech.costFor(type);
+            boolean ready = cd <= 0 && aura >= cost;
+
+            // franja superior del color de la categoría + borde
+            g.fill(x, y0, x + cw, y0 + 2, catColor);
+            NenUI.ring(g, x + cw / 2, y0 + chh / 2, cw / 2, 1, ready ? NenUI.GOLD : 0xFF44444E);
+
+            // abreviatura del nombre (3 letras)
+            String nm = net.minecraft.network.chat.Component.translatable(tech.nameKey()).getString();
+            String abbr = (nm.length() > 3 ? nm.substring(0, 3) : nm).toUpperCase(java.util.Locale.ROOT);
+            g.drawString(font, abbr, x + cw / 2 - font.width(abbr) / 2, y0 + 6,
+                    ready ? 0xFFFFFFFF : 0xFF8A8A98, false);
+
+            // número de ranura
+            g.drawString(font, String.valueOf(i + 1), x + 2, y0 + 2, NenUI.GOLD, false);
+            // coste de aura
+            g.drawString(font, String.valueOf((int) cost), x + cw - font.width(String.valueOf((int) cost)) - 1,
+                    y0 + chh - 9, aura >= cost ? 0xFF9CD2FF : 0xFFFF6060, false);
+
+            // cooldown: oscurece y muestra segundos
+            if (cd > 0) {
+                g.fill(x, y0, x + cw, y0 + chh, 0xAA000000);
+                String secs = ((cd + 19) / 20) + "s";
+                g.drawString(font, secs, x + cw / 2 - font.width(secs) / 2, y0 + chh / 2 - 4, 0xFFFFFFFF, true);
+            }
         }
     }
 

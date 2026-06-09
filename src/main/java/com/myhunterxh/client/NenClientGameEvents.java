@@ -2,14 +2,16 @@ package com.myhunterxh.client;
 
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.hud.AuraParticleHandler;
-import com.myhunterxh.client.screen.HatsuWheelScreen;
+import com.myhunterxh.client.screen.HatsuLoadoutScreen;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.items.NenImbuedItem;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.technique.EnHandler;
 import com.myhunterxh.nen.technique.GyoHandler;
+import com.myhunterxh.network.ActivateHatsuPacket;
 import com.myhunterxh.network.NenTechniquePacket;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.item.ItemStack;
@@ -31,18 +33,62 @@ public final class NenClientGameEvents {
 
     private NenClientGameEvents() {}
 
+    /**
+     * En "modo Nen" intercepta las teclas 1-8 ANTES de que Minecraft procese la hotbar
+     * (ClientTickEvent.Pre): consume el clic (para que NO cambie de objeto) y lanza el hatsu
+     * equipado en esa ranura. Si la ranura está vacía solo bloquea el cambio de objeto.
+     */
+    @SubscribeEvent
+    public static void onClientTickPre(final ClientTickEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || mc.screen != null) return;
+        if (!NenCombatBar.isActive()) return;
+
+        INenCapability cap = mc.player.getData(ModCapabilities.NEN);
+        if (cap == null || !cap.isNenUnlocked()) {
+            NenCombatBar.setActive(false);
+            return;
+        }
+        List<String> equipped = cap.getEquippedHatsus();
+        int slots = Math.min(8, mc.options.keyHotbarSlots.length);
+        for (int i = 0; i < slots; i++) {
+            boolean pressed = false;
+            while (mc.options.keyHotbarSlots[i].consumeClick()) {
+                pressed = true;
+            }
+            if (!pressed) continue;
+            String id = i < equipped.size() ? equipped.get(i) : "";
+            if (id == null || id.isEmpty()) continue;
+            if (cap.getHatsuCooldown(id) <= 0) {
+                PacketDistributor.sendToServer(new ActivateHatsuPacket(id));
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void onClientTick(final ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
 
-        // Rueda Hatsu: pulsar la tecla la abre; se activa la técnica al SOLTAR la tecla
-        // (la propia pantalla detecta la liberación). Mantén pulsado, apunta y suelta.
-        while (NenKeyMappings.HATSU_WHEEL.consumeClick()) {
+        // Barra de combate de Hatsu: alterna el "modo Nen" de la hotbar (las teclas 1-8
+        // pasan a lanzar los hatsus equipados). No abre ninguna pantalla -> no bloquea la cámara.
+        while (NenKeyMappings.HATSU_BAR.consumeClick()) {
             if (mc.screen == null) {
-                INenCapability wheelCap = mc.player.getData(ModCapabilities.NEN);
-                if (wheelCap != null && wheelCap.isNenUnlocked()) {
-                    mc.setScreen(new HatsuWheelScreen());
+                INenCapability barCap = mc.player.getData(ModCapabilities.NEN);
+                if (barCap != null && barCap.isNenUnlocked()) {
+                    NenCombatBar.toggle();
+                } else {
+                    NenCombatBar.setActive(false);
+                }
+            }
+        }
+
+        // Loadout: abre la pantalla de equipar Hatsus por páginas/categorías.
+        while (NenKeyMappings.HATSU_LOADOUT.consumeClick()) {
+            if (mc.screen == null) {
+                INenCapability loadCap = mc.player.getData(ModCapabilities.NEN);
+                if (loadCap != null && loadCap.isNenUnlocked()) {
+                    mc.setScreen(new HatsuLoadoutScreen());
                 }
             }
         }
