@@ -69,6 +69,8 @@ public final class NenProgression {
         }
         // Bonus permanente acumulado con Esencias de Nen (Fase 8).
         maxAura += cap.getBonusMaxAura();
+        // Bonus del talisman de Nen sintonizado (escalado por afinidad de tipo).
+        maxAura += TalismanAttributes.maxAuraBonus(cap);
         // Ren activo amplia temporalmente el pool de aura.
         if (cap.getRenActiveTicks() > 0) {
             maxAura *= NenConfig.COMMON.renBoostMultiplier.get().floatValue();

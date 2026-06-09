@@ -111,6 +111,15 @@ reales (arte del autor, convertido de JPG a PNG con recorte de fondo); el bloque
 deriva del cristal refinado. (Se descartaron `nen_blade`/`nen_hilt` como ítems sueltos: las
 armas futuras usarán directamente el cristal refinado.)
 
+**Talismanes de Nen (rama actual)**: 6 talismanes (uno por tipo de Nen) que se **sintonizan**
+con clic derecho (1 ranura, campo `INenCapability.attunedTalisman`; sin dependencias tipo
+Curios). Dan un set de atributos acorde a la identidad del tipo (`TalismanAttributes`, espejo de
+`ClanAttributes`) **escalado por afinidad de hexágono** (`affinity` = 1 − dist/3: mismo 100%,
+adyacente 67%, dos pasos 33%, opuesto 0%) + aura máx (vía `NenProgression.recalculate`). Se
+reaplican en login/respawn (`PlayerNenEvents`). Se craftean con Cristal de Nen refinado + oro +
+tinte del color del tipo. Config en sección `talisman`. Pensados para NO eclipsar el combate a
+puños (dan atributos/aura, no armas). Texturas placeholder (amuleto tintado por tipo).
+
 **Fase 8+ (ideas aparcadas, sin orden fijo)**:
 - **Votos y Restricciones de Nen** (条件と制約): condiciones autoimpuestas que potencian el
   Nen a cambio de límites/penalizaciones. Encaja con el escalado de daño/aura ya existente.

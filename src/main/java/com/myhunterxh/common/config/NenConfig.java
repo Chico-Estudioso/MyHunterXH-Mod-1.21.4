@@ -224,6 +224,18 @@ public final class NenConfig {
     // --- Revelado de la mena de Nen con En/Gyo (a traves de bloques) ---
     public final ModConfigSpec.IntValue oreRevealRadius;
 
+    // --- Talismanes de Nen (bonus por tipo, escalado por afinidad) ---
+    public final ModConfigSpec.DoubleValue talHealth;
+    public final ModConfigSpec.DoubleValue talDamage;
+    public final ModConfigSpec.DoubleValue talSpeed;
+    public final ModConfigSpec.DoubleValue talAttackSpeed;
+    public final ModConfigSpec.DoubleValue talArmor;
+    public final ModConfigSpec.DoubleValue talKnockback;
+    public final ModConfigSpec.DoubleValue talToughness;
+    public final ModConfigSpec.DoubleValue talLuck;
+    public final ModConfigSpec.DoubleValue talReach;
+    public final ModConfigSpec.DoubleValue talismanMaxAura;
+
     private NenConfig(ModConfigSpec.Builder b) {
         b.comment("MyHunterXH - configuracion del sistema de Nen").push("regen");
         regenBasePassive = b.comment("Regeneracion pasiva base (aura/segundo) con aura activa sin tecnica")
@@ -565,6 +577,31 @@ public final class NenConfig {
                 .push("ore_reveal");
         oreRevealRadius = b.comment("Radio (bloques) en el que se resalta la mena de Nen con En/Gyo")
                 .defineInRange("radius", 20, 1, 64);
+        b.pop();
+
+        b.comment("Talismanes de Nen: bonus base de cada tipo (se escala por afinidad: mismo "
+                + "tipo 100%, adyacente ~67%, dos pasos ~33%, opuesto 0%)")
+                .push("talisman");
+        talHealth = b.comment("Potenciador: vida maxima extra (ADD_VALUE; 2 = 1 corazon)")
+                .defineInRange("enhancer_health", 6.0, 0.0, 1000.0);
+        talDamage = b.comment("Potenciador: dano de ataque extra (ADD_VALUE)")
+                .defineInRange("enhancer_damage", 2.0, 0.0, 1000.0);
+        talSpeed = b.comment("Transmutador: velocidad de movimiento (fraccion ADD_MULTIPLIED_BASE)")
+                .defineInRange("transmuter_speed", 0.12, 0.0, 10.0);
+        talAttackSpeed = b.comment("Transmutador: velocidad de ataque (fraccion ADD_MULTIPLIED_BASE)")
+                .defineInRange("transmuter_attack_speed", 0.20, 0.0, 10.0);
+        talReach = b.comment("Emisor: alcance de interaccion (bloques, ADD_VALUE)")
+                .defineInRange("emitter_reach", 1.5, 0.0, 64.0);
+        talArmor = b.comment("Conjurador: armadura extra (ADD_VALUE)")
+                .defineInRange("conjurer_armor", 6.0, 0.0, 1000.0);
+        talKnockback = b.comment("Conjurador: resistencia al empuje (0-1, ADD_VALUE)")
+                .defineInRange("conjurer_knockback", 0.4, 0.0, 1.0);
+        talToughness = b.comment("Manipulador: dureza de armadura extra (ADD_VALUE)")
+                .defineInRange("manipulator_toughness", 6.0, 0.0, 1000.0);
+        talLuck = b.comment("Manipulador: suerte/botin extra (ADD_VALUE)")
+                .defineInRange("manipulator_luck", 3.0, 0.0, 100.0);
+        talismanMaxAura = b.comment("Aura maxima extra que aporta cualquier talisman (escalada por afinidad)")
+                .defineInRange("max_aura_bonus", 30.0, 0.0, 100000.0);
         b.pop();
     }
 }

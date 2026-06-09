@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " g ",
+    "gCg",
+    " D "
+  ],
+  "key": {
+    "g": "minecraft:gold_nugget",
+    "C": "myhunterxh:refined_nen_crystal",
+    "D": "minecraft:lime_dye"
+  },
+  "result": { "id": "myhunterxh:talisman_conjurer", "count": 1 }
+}

@@ -109,6 +109,27 @@ public final class ModItems {
             ITEMS.registerItem("nen_essence", com.myhunterxh.items.NenEssenceItem::new,
                     new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.EPIC));
 
+    // --- Talismanes de Nen (uno por tipo; se sintonizan y dan bonus por afinidad) ---
+    public static final DeferredHolder<Item, com.myhunterxh.items.TalismanItem> TALISMAN_ENHANCER =
+            talisman("talisman_enhancer", com.myhunterxh.nen.NenType.ENHANCER);
+    public static final DeferredHolder<Item, com.myhunterxh.items.TalismanItem> TALISMAN_TRANSMUTER =
+            talisman("talisman_transmuter", com.myhunterxh.nen.NenType.TRANSMUTER);
+    public static final DeferredHolder<Item, com.myhunterxh.items.TalismanItem> TALISMAN_EMITTER =
+            talisman("talisman_emitter", com.myhunterxh.nen.NenType.EMITTER);
+    public static final DeferredHolder<Item, com.myhunterxh.items.TalismanItem> TALISMAN_CONJURER =
+            talisman("talisman_conjurer", com.myhunterxh.nen.NenType.CONJURER);
+    public static final DeferredHolder<Item, com.myhunterxh.items.TalismanItem> TALISMAN_MANIPULATOR =
+            talisman("talisman_manipulator", com.myhunterxh.nen.NenType.MANIPULATOR);
+    public static final DeferredHolder<Item, com.myhunterxh.items.TalismanItem> TALISMAN_SPECIALIST =
+            talisman("talisman_specialist", com.myhunterxh.nen.NenType.SPECIALIST);
+
+    private static DeferredHolder<Item, com.myhunterxh.items.TalismanItem> talisman(
+            String name, com.myhunterxh.nen.NenType type) {
+        return ITEMS.registerItem(name,
+                props -> new com.myhunterxh.items.TalismanItem(type, props),
+                new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON));
+    }
+
     // Los colores de los huevos se definen como tints en los modelos de item
     // (assets/myhunterxh/items/<huevo>.json) — en 1.21.4 ya no van en el constructor.
     public static final DeferredItem<SpawnEggItem> EXAMINER_SPAWN_EGG =
@@ -214,6 +235,12 @@ public final class ModItems {
                         output.accept(REFINED_NEN_CRYSTAL.get());
                         output.accept(AURA_CORE.get());
                         output.accept(NEN_ESSENCE.get());
+                        output.accept(TALISMAN_ENHANCER.get());
+                        output.accept(TALISMAN_TRANSMUTER.get());
+                        output.accept(TALISMAN_EMITTER.get());
+                        output.accept(TALISMAN_CONJURER.get());
+                        output.accept(TALISMAN_MANIPULATOR.get());
+                        output.accept(TALISMAN_SPECIALIST.get());
                         output.accept(ModBlocks.MISSION_BOARD_ITEM.get());
                         // Lote de bloques decorativos
                         output.accept(ModBlocks.NEN_ORE.get());

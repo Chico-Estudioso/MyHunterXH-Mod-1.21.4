@@ -122,6 +122,7 @@ public final class PlayerNenEvents {
             // Re-aplica los modificadores de atributo del rol y del clan (no persisten entre sesiones).
             com.myhunterxh.nen.system.RoleAttributes.apply(player, cap);
             com.myhunterxh.nen.system.ClanAttributes.apply(player, cap.getHunterClan());
+            com.myhunterxh.nen.system.TalismanAttributes.apply(player, cap);
             NenCapabilityProvider.sync(player);
 
             // Mundo nuevo / personaje sin crear: abre la creación de personaje automáticamente.
@@ -140,6 +141,7 @@ public final class PlayerNenEvents {
             NenProgression.recalculate(cap);
             com.myhunterxh.nen.system.RoleAttributes.apply(player, cap);
             com.myhunterxh.nen.system.ClanAttributes.apply(player, cap.getHunterClan());
+            com.myhunterxh.nen.system.TalismanAttributes.apply(player, cap);
             NenCapabilityProvider.sync(player);
         }
     }

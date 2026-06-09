@@ -44,6 +44,10 @@ public interface INenCapability {
     /** Anade bonus permanente de aura maxima, saturado en {@code cap}. Devuelve el total resultante. */
     float addBonusMaxAura(float amount, float cap);
 
+    /** Talisman sintonizado (serialName del NenType al que pertenece), o "" si ninguno. */
+    String getAttunedTalisman();
+    void setAttunedTalisman(String talismanType);
+
     int getHunterXP();
     void setHunterXP(int xp);
     void addHunterXP(int amount);

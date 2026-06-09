@@ -30,6 +30,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private float currentAura = 0.0F;
     private float maxAura = 100.0F;
     private float bonusMaxAura = 0.0F;
+    private String attunedTalisman = "";
     private int hunterXP = 0;
     private HunterRank hunterRank = HunterRank.NONE;
     private int hunterLevel = 1;
@@ -100,6 +101,11 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public float addBonusMaxAura(float amount, float cap) {
         this.bonusMaxAura = Mth.clamp(this.bonusMaxAura + amount, 0.0F, cap);
         return this.bonusMaxAura;
+    }
+
+    @Override public String getAttunedTalisman() { return attunedTalisman; }
+    @Override public void setAttunedTalisman(String talismanType) {
+        this.attunedTalisman = talismanType == null ? "" : talismanType;
     }
 
     @Override public int getHunterXP() { return hunterXP; }
@@ -254,6 +260,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.currentAura = other.getCurrentAura();
         this.maxAura = other.getMaxAura();
         this.bonusMaxAura = other.getBonusMaxAura();
+        this.attunedTalisman = other.getAttunedTalisman();
         this.hunterXP = other.getHunterXP();
         this.hunterRank = other.getHunterRank();
         this.hunterLevel = other.getHunterLevel();
@@ -308,6 +315,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putFloat("currentAura", currentAura);
         tag.putFloat("maxAura", maxAura);
         tag.putFloat("bonusMaxAura", bonusMaxAura);
+        tag.putString("attunedTalisman", attunedTalisman);
         tag.putInt("hunterXP", hunterXP);
         tag.putString("hunterRank", hunterRank.getSerialName());
         tag.putInt("hunterLevel", hunterLevel);
@@ -368,6 +376,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         maxAura = tag.getFloat("maxAura");
         if (maxAura <= 0) maxAura = 100.0F;
         bonusMaxAura = Math.max(0.0F, tag.getFloat("bonusMaxAura"));
+        attunedTalisman = tag.getString("attunedTalisman");
         currentAura = Mth.clamp(tag.getFloat("currentAura"), 0.0F, maxAura);
         hunterXP = tag.getInt("hunterXP");
         hunterRank = HunterRank.byName(tag.getString("hunterRank"));
