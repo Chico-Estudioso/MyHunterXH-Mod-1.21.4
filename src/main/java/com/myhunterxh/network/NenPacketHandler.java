@@ -114,5 +114,10 @@ public final class NenPacketHandler {
                 SubmitCharacterPacket.TYPE,
                 SubmitCharacterPacket.CODEC,
                 SubmitCharacterPacket::handleServer);
+
+        registrar.playToServer(
+                NenBeastPacket.TYPE,
+                NenBeastPacket.CODEC,
+                NenBeastPacket::handleServer);
     }
 }

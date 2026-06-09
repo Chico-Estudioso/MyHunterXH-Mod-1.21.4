@@ -147,6 +147,14 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue rolePrestigePerContract;
     public final ModConfigSpec.IntValue rolePrestigePerKill;
 
+    // --- Bestia/familiar de Nen ---
+    public final ModConfigSpec.DoubleValue beastBaseHealth;
+    public final ModConfigSpec.DoubleValue beastHealthPerLevel;
+    public final ModConfigSpec.DoubleValue beastBaseDamage;
+    public final ModConfigSpec.DoubleValue beastDamagePerLevel;
+    public final ModConfigSpec.DoubleValue beastAuraCost;
+    public final ModConfigSpec.DoubleValue beastUpkeepPerSecond;
+
     // --- Clanes (bonus de atributo de inicio) ---
     public final ModConfigSpec.DoubleValue clanHealthBonus;
     public final ModConfigSpec.DoubleValue clanSpeedBonus;
@@ -513,6 +521,24 @@ public final class NenConfig {
                 .defineInRange("reach_bonus", 1.0, 0.0, 10.0);
         clanLuckBonus = b.comment("Nostrade/Pariston: suerte/botin (ADD_VALUE)")
                 .defineInRange("luck_bonus", 2.0, 0.0, 100.0);
+        b.pop();
+
+        b.comment("Bestia/familiar de Nen (conjurado por el jugador)")
+                .push("beast");
+        beastBaseHealth = b.comment("Vida base de la bestia a nivel 1 de Cazador")
+                .defineInRange("base_health", 16.0, 1.0, 1000.0);
+        beastHealthPerLevel = b.comment("Vida extra de la bestia por nivel de Cazador del dueno")
+                .defineInRange("health_per_level", 1.2, 0.0, 100.0);
+        beastBaseDamage = b.comment("Dano base de ataque de la bestia a nivel 1")
+                .defineInRange("base_damage", 4.0, 0.0, 1000.0);
+        beastDamagePerLevel = b.comment("Dano extra de la bestia por nivel de Cazador del dueno")
+                .defineInRange("damage_per_level", 0.15, 0.0, 100.0);
+        beastAuraCost = b.comment("Aura que cuesta conjurar la bestia")
+                .defineInRange("aura_cost", 30.0, 0.0, 100000.0);
+        beastUpkeepPerSecond = b.comment(
+                "Aura drenada por segundo mientras la bestia esta activa (0 = sin mantenimiento). "
+                + "Si el dueno se queda sin aura, la bestia se disipa.")
+                .defineInRange("upkeep_per_second", 2.0, 0.0, 100000.0);
         b.pop();
     }
 }

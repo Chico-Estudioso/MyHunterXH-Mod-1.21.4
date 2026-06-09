@@ -24,6 +24,7 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.EXAMINER.get(), NenNpcRenderer::new);
         event.registerEntityRenderer(ModEntities.CANDIDATE.get(), NenNpcRenderer::new);
         event.registerEntityRenderer(ModEntities.NETERO.get(), NenNpcRenderer::new);
+        event.registerEntityRenderer(ModEntities.NEN_BEAST.get(), NenNpcRenderer::new);
         for (Supplier<EntityType<MentorEntity>> mentor : ModEntities.mentorTypes()) {
             event.registerEntityRenderer(mentor.get(), NenNpcRenderer::new);
         }

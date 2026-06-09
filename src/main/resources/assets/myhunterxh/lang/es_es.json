@@ -450,5 +450,16 @@
   "block.myhunterxh.nen_forge": "Forja de Nen",
   "block.myhunterxh.jenny_vault": "Cámara Acorazada de Jenny",
   "block.myhunterxh.aura_lantern": "Farol de Aura",
-  "block.myhunterxh.reinforced_mission_board": "Tablón de Misiones Reforzado"
+  "block.myhunterxh.reinforced_mission_board": "Tablón de Misiones Reforzado",
+  "nen_beast.myhunterxh.locked": "Necesitas el Nen desbloqueado para conjurar una bestia.",
+  "nen_beast.myhunterxh.summoned": "§bHas conjurado tu bestia de Nen.",
+  "nen_beast.myhunterxh.dismissed": "§7Has despedido a tu bestia de Nen.",
+  "nen_beast.myhunterxh.no_aura": "§cAura insuficiente para conjurar la bestia.",
+  "nen_beast.myhunterxh.exhausted": "§cTe quedaste sin aura: la bestia se disipa.",
+  "nen_beast.myhunterxh.no_beast": "No tienes ninguna bestia activa.",
+  "nen_beast.myhunterxh.no_target": "No estás mirando a ningún objetivo.",
+  "nen_beast.myhunterxh.commanded": "§bBestia: ¡atacar a %s!",
+  "key.myhunterxh.nen_beast": "Bestia de Nen (conjurar / Sneak: ordenar)",
+  "entity.myhunterxh.nen_beast": "Bestia de Nen",
+  "nen_beast.myhunterxh.no_aura_active": "§cActiva tu aura antes de conjurar la bestia."
 }
