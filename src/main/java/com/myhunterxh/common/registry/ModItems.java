@@ -108,12 +108,6 @@ public final class ModItems {
     public static final DeferredHolder<Item, com.myhunterxh.items.NenEssenceItem> NEN_ESSENCE =
             ITEMS.registerItem("nen_essence", com.myhunterxh.items.NenEssenceItem::new,
                     new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.EPIC));
-    /** Filo de Nen: pieza de arma futura forjada con cristal refinado. */
-    public static final DeferredHolder<Item, Item> NEN_BLADE =
-            ITEMS.registerItem("nen_blade", Item::new, new Item.Properties().stacksTo(64));
-    /** Empunadura de Nen: pieza de arma futura forjada con cristal refinado. */
-    public static final DeferredHolder<Item, Item> NEN_HILT =
-            ITEMS.registerItem("nen_hilt", Item::new, new Item.Properties().stacksTo(64));
 
     // Los colores de los huevos se definen como tints en los modelos de item
     // (assets/myhunterxh/items/<huevo>.json) — en 1.21.4 ya no van en el constructor.
@@ -220,8 +214,6 @@ public final class ModItems {
                         output.accept(REFINED_NEN_CRYSTAL.get());
                         output.accept(AURA_CORE.get());
                         output.accept(NEN_ESSENCE.get());
-                        output.accept(NEN_BLADE.get());
-                        output.accept(NEN_HILT.get());
                         output.accept(ModBlocks.MISSION_BOARD_ITEM.get());
                         // Lote de bloques decorativos
                         output.accept(ModBlocks.NEN_ORE.get());

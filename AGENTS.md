@@ -100,13 +100,16 @@ tablón reforzado), **Campo de entrenamiento** (`training_ground`, maniquíes + 
 **Refugio mafioso reforzado** (`reinforced_mafia`, jefe + guardias + botín). Sistema de mena:
 `nen_ore` (emite luz 5) suelta **Cristal de Nen en bruto** → se funde en **Gema de Nen** →
 base de **Núcleo de Aura** (9 gemas, recarga el aura al 100% con cooldown de 2 min vía
-`auraCoreCooldownTicks`), **Cristal de Nen refinado** (4 gemas; bloque 9x + partes de arma
-`nen_blade`/`nen_hilt` para futuras armas) y **Esencia de Nen** (sube el aura MÁX permanente
-vía nuevo campo `INenCapability.bonusMaxAura`, aplicado en `NenProgression.recalculate`, con
-tope `essenceAuraBonusCap`). **Lore**: la mena se ve a través de los bloques con **En o Gyo**
-activos — `client/render/NenRenderTypes` (líneas sin depth-test) + `NenOreRevealHandler`
-(`RenderLevelStageEvent`, escaneo cacheado cada 1 s, radio `oreRevealRadius`). Config nueva en
-secciones `nen_items` y `ore_reveal`. Texturas placeholder (copiadas) pendientes de arte real.
+`auraCoreCooldownTicks`), **Cristal de Nen refinado** (1 gema + 1 diamante + 1 esmeralda;
+bloque de almacenamiento 9x; será ingrediente de armas futuras) y **Esencia de Nen** (sube el
+aura MÁX permanente vía nuevo campo `INenCapability.bonusMaxAura`, aplicado en
+`NenProgression.recalculate`, con tope `essenceAuraBonusCap`). **Lore**: la mena se ve a través
+de los bloques con **En o Gyo** activos — `client/render/NenRenderTypes` (líneas sin depth-test)
++ `NenOreRevealHandler` (`RenderLevelStageEvent`, escaneo cacheado cada 1 s, radio
+`oreRevealRadius`). Config nueva en secciones `nen_items` y `ore_reveal`. Texturas de Fase 8
+reales (arte del autor, convertido de JPG a PNG con recorte de fondo); el bloque refinado se
+deriva del cristal refinado. (Se descartaron `nen_blade`/`nen_hilt` como ítems sueltos: las
+armas futuras usarán directamente el cristal refinado.)
 
 **Fase 8+ (ideas aparcadas, sin orden fijo)**:
 - **Votos y Restricciones de Nen** (条件と制約): condiciones autoimpuestas que potencian el
