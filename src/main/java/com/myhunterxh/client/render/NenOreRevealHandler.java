@@ -9,8 +9,8 @@ import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.technique.GyoHandler;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
@@ -77,7 +77,7 @@ public final class NenOreRevealHandler {
         pose.pushPose();
         pose.translate(-camPos.x, -camPos.y, -camPos.z);
         for (BlockPos p : CACHE) {
-            LevelRenderer.renderLineBox(pose, vc,
+            ShapeRenderer.renderLineBox(pose, vc,
                     p.getX() + 0.08, p.getY() + 0.08, p.getZ() + 0.08,
                     p.getX() + 0.92, p.getY() + 0.92, p.getZ() + 0.92,
                     r, g, b, a);
