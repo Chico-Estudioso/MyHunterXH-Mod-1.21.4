@@ -131,6 +131,12 @@ public final class CombatNenEvents {
                     targetCap, event.getSource(), amount);
         }
 
+        // Sparring: el dano nunca es letal para los combatientes (deja siempre >=1 de vida).
+        if ((target instanceof com.myhunterxh.entity.NenMentor sm && sm.isSparring())
+                || (target instanceof Player sp && com.myhunterxh.nen.system.Sparring.isSparring(sp))) {
+            amount = com.myhunterxh.nen.system.Sparring.clampNonLethal(target, amount);
+        }
+
         if (amount != event.getAmount()) {
             event.setAmount(Math.max(0.0f, amount));
         }

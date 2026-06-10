@@ -49,6 +49,14 @@ public abstract class NenMentor extends AbstractNenNpc {
     /** Los atributos por rango (vida/daño) se aplican una vez al entrar en el mundo. */
     private boolean rankStatsApplied = false;
 
+    // Sparring no letal en curso (server-only).
+    private boolean sparring = false;
+    private int sparPlayerId = -1;
+    private java.util.UUID sparPlayerUuid = null;
+    private int sparStartTick = 0;
+
+    private enum SparEnd { WIN, LOSE, DRAW, CANCELLED }
+
     protected NenMentor(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         this.setPersistenceRequired();
@@ -64,6 +72,11 @@ public abstract class NenMentor extends AbstractNenNpc {
 
     public boolean isMentorHostile() {
         return this.entityData.get(HOSTILE);
+    }
+
+    /** True si el mentor esta en un duelo de sparring no letal. */
+    public boolean isSparring() {
+        return sparring;
     }
 
     private void setHostile(boolean hostile) {
@@ -88,6 +101,10 @@ public abstract class NenMentor extends AbstractNenNpc {
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean result = super.hurtServer(level, source, amount);
         if (result && source.getEntity() instanceof Player attacker) {
+            // En sparring el mentor NO se vuelve hostil: mantiene el duelo no letal.
+            if (sparring) {
+                return result;
+            }
             if (!isMentorHostile()) {
                 setHostile(true);
                 attacker.displayClientMessage(
@@ -106,6 +123,10 @@ public abstract class NenMentor extends AbstractNenNpc {
     public void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         if (!rankStatsApplied) applyStats(null);
+        if (sparring) {
+            tickSpar(level);
+            return;
+        }
         if (!isMentorHostile()) return;
 
         if (auraBlastTimer-- > 0) return;
@@ -239,9 +260,104 @@ public abstract class NenMentor extends AbstractNenNpc {
                         Component.literal("Necesitas la Carta de Acceso para entrar."), true);
                 return InteractionResult.SUCCESS;
             }
+            // Shift + interactuar: reta al mentor a un sparring no letal en vez de entrenar.
+            if (serverPlayer.isShiftKeyDown()) {
+                startSpar(serverPlayer);
+                return InteractionResult.SUCCESS;
+            }
             triggerAnim("greet");
             PacketDistributor.sendToPlayer(serverPlayer, new OpenTrainingPacket(this.getId()));
         }
         return InteractionResult.SUCCESS;
+    }
+
+    // ── Sparring (duelo no letal) ───────────────────────────────────────────────
+
+    /** Inicia un sparring no letal: el mentor escala su poder al jugador pero nadie muere. */
+    private void startSpar(ServerPlayer player) {
+        if (sparring || isMentorHostile()) return;
+        if (com.myhunterxh.nen.system.Sparring.isSparring(player)) {
+            player.displayClientMessage(Component.literal("§eYa estás en un sparring."), true);
+            return;
+        }
+        sparring = true;
+        sparPlayerId = player.getId();
+        sparPlayerUuid = player.getUUID();
+        sparStartTick = this.tickCount;
+        applyStats(player); // escala al jugador y cura a tope para un duelo justo
+        setTarget(player);
+        com.myhunterxh.nen.system.Sparring.add(player.getUUID());
+        triggerAnim("greet");
+        player.displayClientMessage(Component.literal("§b" + getDisplayName().getString()
+                + ": ¡Vamos a entrenar! §7(sparring no letal: déjame KO o aguanta)"), false);
+        level().playSound(null, blockPosition(),
+                ModSounds.vanilla("entity.player.levelup"), SoundSource.PLAYERS, 0.6F, 0.8F);
+    }
+
+    /** Avanza el sparring: vigila KO, distancia y tiempo limite, y concluye el duelo. */
+    private void tickSpar(ServerLevel level) {
+        ServerPlayer player = level.getEntity(sparPlayerId) instanceof ServerPlayer p ? p : null;
+        if (player == null || player.isRemoved() || player.isDeadOrDying()) {
+            endSpar(null, SparEnd.CANCELLED);
+            return;
+        }
+        if (getTarget() != player) setTarget(player);
+
+        if (getHealth() <= com.myhunterxh.nen.system.Sparring.koThreshold(this)) {
+            endSpar(player, SparEnd.WIN); // el jugador deja KO al mentor
+            return;
+        }
+        if (player.getHealth() <= com.myhunterxh.nen.system.Sparring.koThreshold(player)) {
+            endSpar(player, SparEnd.LOSE); // el mentor deja KO al jugador
+            return;
+        }
+        if (distanceTo(player) > NenConfig.COMMON.sparMaxRangeBlocks.get()
+                || this.tickCount - sparStartTick >= NenConfig.COMMON.sparMaxDurationTicks.get()) {
+            endSpar(player, SparEnd.DRAW); // se alejo o se acabo el tiempo: tablas
+        }
+    }
+
+    /** Termina el sparring, restaura a ambos y reparte XP (victoria + resistencia). */
+    private void endSpar(ServerPlayer player, SparEnd outcome) {
+        int duration = this.tickCount - sparStartTick;
+        sparring = false;
+        sparPlayerId = -1;
+        setTarget(null);
+        setHealth(getMaxHealth()); // el mentor se recupera del sparring
+        // Siempre liberamos al jugador del registro (aunque ya no este accesible).
+        if (sparPlayerUuid != null) {
+            com.myhunterxh.nen.system.Sparring.remove(sparPlayerUuid);
+            sparPlayerUuid = null;
+        }
+        if (player == null || outcome == SparEnd.CANCELLED) {
+            return;
+        }
+
+        INenCapability cap = NenCapabilityProvider.get(player);
+        int endurance = Math.min(NenConfig.COMMON.sparMaxEnduranceXp.get(),
+                (duration / 20) * NenConfig.COMMON.sparXpPerSecond.get());
+        int xp = endurance;
+        String msg;
+        switch (outcome) {
+            case WIN -> {
+                xp += NenConfig.COMMON.sparWinXp.get() * (1 + getMentorRank().ordinal());
+                msg = "§a¡Sparring ganado! Dejaste KO a " + getDisplayName().getString();
+            }
+            case LOSE -> {
+                // El jugador queda KO pero no muere: se recupera a media vida.
+                player.setHealth(Math.max(player.getHealth(), player.getMaxHealth() * 0.5F));
+                msg = "§e" + getDisplayName().getString() + " te dejó KO. ¡Buen intento!";
+            }
+            default -> msg = "§eSparring terminado en tablas.";
+        }
+        if (xp > 0) {
+            cap.addHunterXP(xp);
+            com.myhunterxh.nen.system.NenProgression.recalculate(cap);
+        }
+        player.displayClientMessage(Component.literal(msg + (xp > 0 ? " §7(+" + xp + " XP)" : "")), false);
+        NenCapabilityProvider.sync(player);
+        level().playSound(null, blockPosition(),
+                ModSounds.vanilla("entity.player.levelup"), SoundSource.PLAYERS, 0.7F,
+                outcome == SparEnd.WIN ? 1.5F : 1.0F);
     }
 }

@@ -98,6 +98,14 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue mentorHatsuIntervalTicks;
     public final ModConfigSpec.DoubleValue mentorHatsuDamageFactor;
     public final ModConfigSpec.IntValue mentorHatsuRadius;
+
+    // --- Sparring (duelo no letal con mentores) ---
+    public final ModConfigSpec.DoubleValue sparKoHealthFraction;
+    public final ModConfigSpec.IntValue sparWinXp;
+    public final ModConfigSpec.IntValue sparXpPerSecond;
+    public final ModConfigSpec.IntValue sparMaxEnduranceXp;
+    public final ModConfigSpec.DoubleValue sparMaxRangeBlocks;
+    public final ModConfigSpec.IntValue sparMaxDurationTicks;
     public final ModConfigSpec.DoubleValue xpMentorMultiplier;
 
     // --- Combate ---
@@ -438,6 +446,22 @@ public final class NenConfig {
                 .defineInRange("hatsu_radius", 6, 1, 64);
         xpMentorMultiplier = b.comment("Multiplicador de XP de cazador al derrotar a un mentor (escala ademas con su rango)")
                 .defineInRange("xp_multiplier", 40.0, 1.0, 100000.0);
+        b.pop();
+
+        b.comment("Sparring: duelo no letal con un mentor (shift+interactuar). Nadie muere; gana quien deje KO al otro")
+                .push("spar");
+        sparKoHealthFraction = b.comment("Fraccion de vida maxima a la que un combatiente queda KO (0-1)")
+                .defineInRange("ko_health_fraction", 0.15, 0.01, 0.9);
+        sparWinXp = b.comment("XP de Cazador base por ganar el sparring (escala con el rango del mentor)")
+                .defineInRange("win_xp", 40, 0, 1000000);
+        sparXpPerSecond = b.comment("XP de Cazador por segundo aguantado en el sparring (resistencia)")
+                .defineInRange("xp_per_second", 1, 0, 100000);
+        sparMaxEnduranceXp = b.comment("Tope de XP de resistencia por sparring")
+                .defineInRange("max_endurance_xp", 60, 0, 1000000);
+        sparMaxRangeBlocks = b.comment("Distancia (bloques) a la que el sparring se cancela si te alejas")
+                .defineInRange("max_range_blocks", 24.0, 4.0, 256.0);
+        sparMaxDurationTicks = b.comment("Duracion maxima del sparring en ticks antes de terminar por tiempo (6000 = 5min)")
+                .defineInRange("max_duration_ticks", 6000, 100, 72000);
         b.pop();
 
         b.push("combat");
