@@ -39,6 +39,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private int examPhase = 0;
     private int collapseLockout = 0;
     private int renActiveTicks = 0;
+    private int renRecordTicks = 0;
     private int renCooldownTicks = 0;
     private boolean koArmed = false;
     private int koCooldownTicks = 0;
@@ -142,6 +143,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
 
     @Override public int getRenActiveTicks() { return renActiveTicks; }
     @Override public void setRenActiveTicks(int ticks) { this.renActiveTicks = Math.max(0, ticks); }
+    @Override public int getRenRecordTicks() { return renRecordTicks; }
+    @Override public void setRenRecordTicks(int ticks) { this.renRecordTicks = Math.max(0, ticks); }
 
     @Override public int getRenCooldownTicks() { return renCooldownTicks; }
     @Override public void setRenCooldownTicks(int ticks) { this.renCooldownTicks = Math.max(0, ticks); }
@@ -299,6 +302,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.examPhase = other.getExamPhase();
         this.collapseLockout = other.getCollapseLockout();
         this.renActiveTicks = other.getRenActiveTicks();
+        this.renRecordTicks = other.getRenRecordTicks();
         this.renCooldownTicks = other.getRenCooldownTicks();
         this.koArmed = other.isKoArmed();
         this.koCooldownTicks = other.getKoCooldownTicks();
@@ -359,6 +363,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putInt("examPhase", examPhase);
         tag.putInt("collapseLockout", collapseLockout);
         tag.putInt("renActiveTicks", renActiveTicks);
+        tag.putInt("renRecordTicks", renRecordTicks);
         tag.putInt("renCooldownTicks", renCooldownTicks);
         tag.putBoolean("koArmed", koArmed);
         tag.putInt("koCooldownTicks", koCooldownTicks);
@@ -431,6 +436,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         examPhase = Mth.clamp(tag.getInt("examPhase"), 0, 3);
         collapseLockout = Math.max(0, tag.getInt("collapseLockout"));
         renActiveTicks = Math.max(0, tag.getInt("renActiveTicks"));
+        renRecordTicks = Math.max(0, tag.getInt("renRecordTicks"));
         renCooldownTicks = Math.max(0, tag.getInt("renCooldownTicks"));
         koArmed = tag.getBoolean("koArmed");
         koCooldownTicks = Math.max(0, tag.getInt("koCooldownTicks"));

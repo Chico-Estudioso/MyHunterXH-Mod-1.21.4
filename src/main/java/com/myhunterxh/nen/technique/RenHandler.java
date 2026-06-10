@@ -75,7 +75,12 @@ public final class RenHandler {
 
     /** Termina el Ren: revierte el pool, opcionalmente arranca cooldown y cambia de tecnica. */
     private static void end(LivingEntity entity, INenCapability cap, boolean startCooldown) {
+        int held = cap.getRenActiveTicks();
         cap.setRenActiveTicks(0);
+        // Prueba de Ren: premia batir tu marca de Ren sostenido (solo jugadores en servidor).
+        if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
+            com.myhunterxh.nen.system.NenRenTest.reward(player, cap, held);
+        }
         NenProgression.recalculate(cap); // revierte el boost del pool (clamp del aura actual)
         if (startCooldown) {
             cap.setRenCooldownTicks(NenConfig.COMMON.renCooldownTicks.get());

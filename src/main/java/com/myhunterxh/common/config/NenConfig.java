@@ -43,6 +43,11 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue meditationAuraPerInterval;
     public final ModConfigSpec.IntValue meditationDailyXpCap;
 
+    // --- Prueba de Ren (batir tu marca de Ren sostenido) ---
+    public final ModConfigSpec.IntValue renTestMilestoneTicks;
+    public final ModConfigSpec.IntValue renTestXpPerMilestone;
+    public final ModConfigSpec.DoubleValue renTestAuraPerMilestone;
+
     // --- Ko (golpe concentrado) ---
     public final ModConfigSpec.DoubleValue koDamageMultiplier;
     public final ModConfigSpec.DoubleValue koAuraCostFraction;
@@ -301,6 +306,17 @@ public final class NenConfig {
                 .defineInRange("cooldown_ticks", 1200, 0, 72000);
         renDrainPerSecond = b.comment("Aura drenada por segundo mientras el Ren esta sostenido")
                 .defineInRange("drain_per_second", 4.0, 0.0, 1000.0);
+        b.pop();
+
+        b.comment("Prueba de Ren: bate tu marca de Ren sostenido para ganar premios por hito superado")
+                .push("ren_test");
+        renTestMilestoneTicks = b.comment("Ticks de Ren sostenido por hito de la Prueba de Ren (100 = 5s)")
+                .defineInRange("milestone_ticks", 100, 20, 72000);
+        renTestXpPerMilestone = b.comment("XP de Cazador por cada nuevo hito de Ren superado")
+                .defineInRange("xp_per_milestone", 15, 0, 1000000);
+        renTestAuraPerMilestone = b.comment(
+                "Aura maxima permanente por cada nuevo hito de Ren (comparte tope con las Esencias)")
+                .defineInRange("aura_per_milestone", 2.0, 0.0, 100000.0);
         b.pop();
 
         b.comment("XP de Cazador por combate con Nen y por mantener tecnicas de aura")

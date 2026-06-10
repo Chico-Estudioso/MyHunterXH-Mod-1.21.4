@@ -79,6 +79,10 @@ public interface INenCapability {
     int getRenCooldownTicks();
     void setRenCooldownTicks(int ticks);
 
+    /** Mejor marca personal de Ren sostenido, en ticks (Prueba de Ren). */
+    int getRenRecordTicks();
+    void setRenRecordTicks(int ticks);
+
     /** True si el proximo golpe esta potenciado por Ko. */
     boolean isKoArmed();
     void setKoArmed(boolean armed);
