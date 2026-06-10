@@ -147,6 +147,29 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue rolePrestigePerContract;
     public final ModConfigSpec.IntValue rolePrestigePerKill;
 
+    // --- Forajido: recompensa por su cabeza (bounty) ---
+    public final ModConfigSpec.IntValue outlawBountyPerHostile;
+    public final ModConfigSpec.IntValue outlawBountyPerVillager;
+    public final ModConfigSpec.IntValue outlawBountyPerPlayer;
+    public final ModConfigSpec.IntValue outlawBountyMax;
+    public final ModConfigSpec.IntValue outlawBountyDecayPer10s;
+    public final ModConfigSpec.DoubleValue outlawBountyDamagePerPoint;
+    public final ModConfigSpec.DoubleValue outlawBountyDamageMax;
+    public final ModConfigSpec.DoubleValue outlawBountySpeedPerPoint;
+    public final ModConfigSpec.DoubleValue outlawBountySpeedMax;
+
+    // --- Clanes: pasivas tematicas ---
+    public final ModConfigSpec.DoubleValue clanFreecsFallReduction;
+    public final ModConfigSpec.DoubleValue clanZoldyckPoisonReduction;
+    public final ModConfigSpec.DoubleValue clanKruegerRageThreshold;
+    public final ModConfigSpec.DoubleValue clanKruegerRageBonus;
+    public final ModConfigSpec.DoubleValue clanLucilferAuraStealFraction;
+    public final ModConfigSpec.IntValue clanHuiGuoRouJennyPerKill;
+    public final ModConfigSpec.DoubleValue clanNeteroAuraRegenBonus;
+    public final ModConfigSpec.DoubleValue clanParistonXpBonus;
+    public final ModConfigSpec.IntValue clanBiscuitHealTicks;
+    public final ModConfigSpec.IntValue clanNostradeForesightRadius;
+
     // --- Bestia/familiar de Nen ---
     public final ModConfigSpec.DoubleValue beastBaseHealth;
     public final ModConfigSpec.DoubleValue beastHealthPerLevel;
@@ -526,6 +549,54 @@ public final class NenConfig {
         rolePrestigePerKill = b.comment(
                 "Prestigio del rol activo ganado por accion de combate afin (p.ej. Outlaw al matar jugador/NPC hostil)")
                 .defineInRange("prestige_per_kill", 1, 0, 1000);
+        b.pop();
+
+        b.comment("Forajido (Outlaw): recompensa por su cabeza (bounty volatil que sube al matar y decae)")
+                .push("outlaw_bounty");
+        outlawBountyPerHostile = b.comment("Recompensa ganada al matar un NPC hostil")
+                .defineInRange("per_hostile", 5, 0, 100000);
+        outlawBountyPerVillager = b.comment("Recompensa ganada al matar un aldeano/NPC pacifico")
+                .defineInRange("per_villager", 25, 0, 100000);
+        outlawBountyPerPlayer = b.comment("Recompensa ganada al matar a otro jugador")
+                .defineInRange("per_player", 100, 0, 100000);
+        outlawBountyMax = b.comment("Tope de recompensa acumulada")
+                .defineInRange("max", 1000, 0, 1000000);
+        outlawBountyDecayPer10s = b.comment("Recompensa que decae (se enfria) cada 10 segundos sin matar")
+                .defineInRange("decay_per_10s", 2, 0, 100000);
+        outlawBountyDamagePerPoint = b.comment(
+                "Dano de ataque extra (ADD_VALUE) por punto de recompensa")
+                .defineInRange("damage_per_point", 0.004, 0.0, 100.0);
+        outlawBountyDamageMax = b.comment("Tope del dano de ataque extra por recompensa")
+                .defineInRange("damage_max", 4.0, 0.0, 1000.0);
+        outlawBountySpeedPerPoint = b.comment(
+                "Velocidad de movimiento extra (fraccion ADD_MULTIPLIED_BASE) por punto de recompensa")
+                .defineInRange("speed_per_point", 0.0003, 0.0, 10.0);
+        outlawBountySpeedMax = b.comment("Tope de la velocidad extra por recompensa")
+                .defineInRange("speed_max", 0.3, 0.0, 10.0);
+        b.pop();
+
+        b.comment("Clanes: parametros de las pasivas tematicas")
+                .push("clan_passive");
+        clanFreecsFallReduction = b.comment("Freecs: fraccion de dano por caida reducida (0-1)")
+                .defineInRange("freecs_fall_reduction", 0.8, 0.0, 1.0);
+        clanZoldyckPoisonReduction = b.comment("Zoldyck: fraccion de dano por veneno/marchitamiento/magia reducida (0-1)")
+                .defineInRange("zoldyck_poison_reduction", 1.0, 0.0, 1.0);
+        clanKruegerRageThreshold = b.comment("Krueger: fraccion de vida por debajo de la cual se activa la furia (0-1)")
+                .defineInRange("krueger_rage_threshold", 0.5, 0.0, 1.0);
+        clanKruegerRageBonus = b.comment("Krueger: multiplicador de dano cuerpo a cuerpo durante la furia (0.3 = +30%)")
+                .defineInRange("krueger_rage_bonus", 0.35, 0.0, 10.0);
+        clanLucilferAuraStealFraction = b.comment("Lucilfer: fraccion del dano de Nen robada como aura del objetivo")
+                .defineInRange("lucilfer_aura_steal", 0.5, 0.0, 10.0);
+        clanHuiGuoRouJennyPerKill = b.comment("Hui Guo Rou: Jenny extra ganado al matar")
+                .defineInRange("hui_guo_rou_jenny_per_kill", 6, 0, 100000);
+        clanNeteroAuraRegenBonus = b.comment("Netero: regeneracion de aura extra (fraccion sumada al ritmo base, 0.5 = +50%)")
+                .defineInRange("netero_aura_regen_bonus", 0.5, 0.0, 10.0);
+        clanParistonXpBonus = b.comment("Pariston: XP de Cazador extra al matar (0.5 = +50%)")
+                .defineInRange("pariston_xp_bonus", 0.5, 0.0, 10.0);
+        clanBiscuitHealTicks = b.comment("Biscuit: intervalo (ticks) entre puntos de curacion pasiva fuera de combate")
+                .defineInRange("biscuit_heal_ticks", 120, 20, 12000);
+        clanNostradeForesightRadius = b.comment("Nostrade: radio (bloques) en el que se resaltan los hostiles cercanos")
+                .defineInRange("nostrade_foresight_radius", 16, 0, 128);
         b.pop();
 
         b.comment("Clanes/apellidos: bonus de atributo base de inicio (creacion de personaje)")

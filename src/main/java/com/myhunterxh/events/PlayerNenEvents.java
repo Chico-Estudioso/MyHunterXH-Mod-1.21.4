@@ -78,6 +78,16 @@ public final class PlayerNenEvents {
         // Rol de cazador: efectos pasivos por prestigio (Medico regenera, Buscador ve de noche).
         tickRoleEffects(serverPlayer, cap);
 
+        // Clan: pasivas tematicas por tick (Zoldyck purga veneno, Biscuit cura, Nostrade percibe).
+        com.myhunterxh.nen.system.ClanPassives.tick(serverPlayer, cap);
+
+        // Forajido: la recompensa por su cabeza se enfria con el tiempo (cada 10 s).
+        if (serverPlayer.tickCount % 200 == 0
+                && com.myhunterxh.nen.system.OutlawBounty.decay(cap)) {
+            com.myhunterxh.nen.system.OutlawBounty.apply(serverPlayer, cap);
+            changed = true;
+        }
+
         // Bestia de Nen: mantenimiento de aura por segundo mientras esta activa.
         if (serverPlayer.tickCount % 20 == 0) {
             com.myhunterxh.entity.NenBeasts.upkeep(serverPlayer, cap);
@@ -122,6 +132,7 @@ public final class PlayerNenEvents {
             // Re-aplica los modificadores de atributo del rol y del clan (no persisten entre sesiones).
             com.myhunterxh.nen.system.RoleAttributes.apply(player, cap);
             com.myhunterxh.nen.system.ClanAttributes.apply(player, cap.getHunterClan());
+            com.myhunterxh.nen.system.OutlawBounty.apply(player, cap);
             com.myhunterxh.nen.system.TalismanAttributes.apply(player, cap);
             NenCapabilityProvider.sync(player);
 
@@ -141,6 +152,7 @@ public final class PlayerNenEvents {
             NenProgression.recalculate(cap);
             com.myhunterxh.nen.system.RoleAttributes.apply(player, cap);
             com.myhunterxh.nen.system.ClanAttributes.apply(player, cap.getHunterClan());
+            com.myhunterxh.nen.system.OutlawBounty.apply(player, cap);
             com.myhunterxh.nen.system.TalismanAttributes.apply(player, cap);
             NenCapabilityProvider.sync(player);
         }
