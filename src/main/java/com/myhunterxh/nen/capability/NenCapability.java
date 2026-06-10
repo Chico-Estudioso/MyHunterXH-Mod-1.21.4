@@ -153,8 +153,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public void setSparCooldownTicks(int ticks) { this.sparCooldownTicks = Math.max(0, ticks); }
     @Override public int getSparWins() { return sparWins; }
     @Override public void addSparWins(int delta) { this.sparWins = Math.max(0, this.sparWins + delta); }
+    @Override public void setSparWins(int value) { this.sparWins = Math.max(0, value); }
     @Override public int getMeditationXpTotal() { return meditationXpTotal; }
     @Override public void addMeditationXpTotal(int delta) { this.meditationXpTotal = Math.max(0, this.meditationXpTotal + delta); }
+    @Override public void setMeditationXpTotal(int value) { this.meditationXpTotal = Math.max(0, value); }
     @Override public Set<String> getCompletedAchievements() { return completedAchievements; }
     @Override public boolean isAchievementCompleted(String id) { return completedAchievements.contains(id); }
     @Override public boolean addCompletedAchievement(String id) {
