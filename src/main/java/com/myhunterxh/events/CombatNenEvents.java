@@ -92,6 +92,16 @@ public final class CombatNenEvents {
                     amount *= com.myhunterxh.nen.system.RoleAttributes.nenDamageBonus(attackerCap);
                 }
             }
+
+            // Clan Krueger (furia escarlata): mas dano cuerpo a cuerpo al estar al limite.
+            if (attackerCap != null && event.getSource().getDirectEntity() == attacker) {
+                amount *= com.myhunterxh.nen.system.ClanPassives.meleeRageMultiplier(attacker, attackerCap);
+            }
+
+            // Clan Lucilfer (ladron de aura): absorbe aura proporcional al dano de Nen.
+            if (nenHit && attackerCap != null) {
+                com.myhunterxh.nen.system.ClanPassives.onNenHit(attackerCap, target, amount);
+            }
         }
 
         // Defensa del objetivo: Ten y Ken/Ren escalan con el tier del portador del aura.
@@ -106,6 +116,12 @@ public final class CombatNenEvents {
                 default       -> 0.0f;
             };
             if (resist > 0.0f) amount *= (1.0f - resist);
+        }
+
+        // Pasiva defensiva del clan de la victima (Zoldyck mitiga veneno, Freecs caidas).
+        if (targetCap != null) {
+            amount = com.myhunterxh.nen.system.ClanPassives.modifyIncomingDamage(
+                    targetCap, event.getSource(), amount);
         }
 
         if (amount != event.getAmount()) {
@@ -133,6 +149,22 @@ public final class CombatNenEvents {
 
         INenCapability cap = NenCapabilityProvider.get(killer);
 
+        // Reclamo de recompensa: si la victima es un Forajido buscado, el matador cobra su
+        // recompensa como Jenny y la del Forajido se reinicia.
+        if (event.getEntity() instanceof ServerPlayer victim && victim != killer) {
+            INenCapability victimCap = NenCapabilityProvider.get(victim);
+            int claimed = com.myhunterxh.nen.system.OutlawBounty.claim(victimCap, cap);
+            if (claimed > 0) {
+                com.myhunterxh.nen.system.OutlawBounty.apply(victim, victimCap);
+                NenCapabilityProvider.sync(victim);
+                killer.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                        "§6Recompensa cobrada: §e" + claimed + " Jenny §6por "
+                                + victim.getName().getString()), false);
+                victim.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                        "§cTu recompensa de §e" + claimed + " Jenny §cha sido cobrada."), false);
+            }
+        }
+
         // Duelo de Meruem: derrotarlo desbloquea el aprendizaje de sus tecnicas.
         if (event.getEntity() instanceof com.myhunterxh.entity.MentorEntity mentor
                 && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
@@ -158,8 +190,13 @@ public final class CombatNenEvents {
                             + slainMentor.getDisplayName().getString()), true);
         }
 
+        // Clan Pariston (mente astuta): aprende mas rapido, XP de Cazador extra al matar.
+        xp = Math.round(xp * com.myhunterxh.nen.system.ClanPassives.killXpMultiplier(cap));
         cap.addHunterXP(xp);
         NenProgression.recalculate(cap);
+
+        // Clan Hui Guo Rou (fortuna real): Jenny extra al matar.
+        com.myhunterxh.nen.system.ClanPassives.onKillJenny(cap);
 
         // Prestigio de rol por combate: el Forajido (Outlaw) gana calaveras al matar
         // jugadores u hostiles; recalcula sus modificadores de atributo.
@@ -169,6 +206,14 @@ public final class CombatNenEvents {
             cap.addRolePrestige(com.myhunterxh.nen.HunterRole.OUTLAW,
                     com.myhunterxh.common.config.NenConfig.COMMON.rolePrestigePerKill.get());
             com.myhunterxh.nen.system.RoleAttributes.apply(killer, cap);
+        }
+
+        // Forajido: la recompensa por su cabeza sube al matar (jugadores valen mas).
+        int bountyGain = com.myhunterxh.nen.system.OutlawBounty.addForKill(cap, event.getEntity());
+        if (bountyGain > 0) {
+            com.myhunterxh.nen.system.OutlawBounty.apply(killer, cap);
+            killer.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "§5☠ Recompensa: §d" + cap.getOutlawBounty()), true);
         }
 
         // Progreso de misiones de caza.

@@ -178,6 +178,15 @@ public interface INenCapability {
     /** Prestigio del rol actualmente activo (0 si NONE). */
     int getActiveRolePrestige();
 
+    /**
+     * Recompensa por la cabeza del Forajido (Outlaw): "calor" volátil que sube al matar
+     * jugadores/NPCs y decae con el tiempo. Escala su daño y velocidad; si otro jugador
+     * lo abate, reclama la recompensa como Jenny. 0 = sin recompensa activa.
+     */
+    int getOutlawBounty();
+    void setOutlawBounty(int value);
+    void addOutlawBounty(int delta);
+
     // --- Creación de personaje (Fase 6) ---
     /** Clan/apellido elegido en la creación de personaje. NONE = sin elegir. */
     com.myhunterxh.nen.HunterClan getHunterClan();
