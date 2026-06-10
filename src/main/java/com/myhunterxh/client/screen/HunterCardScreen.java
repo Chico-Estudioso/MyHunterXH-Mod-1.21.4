@@ -23,7 +23,7 @@ import net.minecraft.world.entity.player.Player;
 public class HunterCardScreen extends Screen {
 
     private static final int W = 280;
-    private static final int H = 348;
+    private static final int H = 384;
 
     public HunterCardScreen() {
         super(Component.literal("Tarjeta de Cazador"));
@@ -243,6 +243,27 @@ public class HunterCardScreen extends Screen {
             g.drawString(font, "Sin misión activa", left + 12, y, 0xFF888888);
         }
         y += 14;
+
+        // === ENTRENAMIENTO DE NEN (Fase 8) ===
+        g.fill(left + 10, y, right - 10, y + 1, NenUI.withAlpha(NenUI.GOLD_DARK & 0xFFFFFF, 0x66));
+        y += 6;
+        g.drawString(font, "── Entrenamiento de Nen ──", left + 12, y, 0xFF888888);
+        y += 11;
+        // Presupuesto de XP por daño de Nen (se gasta al golpear, se rellena solo).
+        int xpCap = com.myhunterxh.nen.system.NenXp.damageBudgetCap();
+        int xpAvail = com.myhunterxh.nen.system.NenXp.availableDamageBudget(cap);
+        g.drawString(font, "XP por daño: §f" + xpAvail + " §7/ " + xpCap, left + 12, y, 0xFFAAAAAA);
+        y += 10;
+        int xpFill = xpCap > 0 ? (int) ((float) xpAvail / xpCap * barW) : barW;
+        xpFill = Math.max(0, Math.min(barW, xpFill));
+        g.fill(left + 20, y, left + 20 + barW, y + 5, 0xFF1A1A33);
+        g.fillGradient(left + 20, y, left + 20 + xpFill, y + 5, grad[0], grad[1]);
+        y += 9;
+        // Estado del XP por mantener técnicas de aura (Ren/Ken/En).
+        boolean sustaining = com.myhunterxh.nen.system.NenXp.isSustaining(cap);
+        g.drawString(font, "Mantener (Ren/Ken/En): "
+                + (sustaining ? "§aganando XP" : "§7inactivo"), left + 12, y, 0xFFAAAAAA);
+        y += 13;
 
         // === ACCIONES RECOMENDADAS (cómo subir de nivel/rango) ===
         g.fill(left + 10, y, right - 10, y + 1, NenUI.withAlpha(NenUI.GOLD_DARK & 0xFFFFFF, 0x66));

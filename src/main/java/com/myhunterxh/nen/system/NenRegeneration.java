@@ -57,6 +57,9 @@ public final class NenRegeneration {
             // Ken: defensa sostenida que drena aura (sin regen pasiva).
             float drain = cfg.regenAuraActiveCost.get().floatValue() + cfg.kenCostPerSecond.get().floatValue();
             delta = -drain / TICKS_PER_SECOND;
+        } else if (tech == NenTechnique.REN) {
+            // Ren: estado sostenido que drena aura mientras se aguanta (sin regen pasiva).
+            delta = -cfg.renDrainPerSecond.get().floatValue() / TICKS_PER_SECOND;
         } else if (!cap.isNenActivated()) {
             delta = 0.0F;
         } else {

@@ -68,6 +68,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private com.myhunterxh.nen.HunterRole hunterRole = com.myhunterxh.nen.HunterRole.NONE;
     private final Map<String, Integer> rolePrestige = new java.util.HashMap<>();
     private int outlawBounty = 0;
+    private int nenXpSpent = 0;
     // --- Creacion de personaje (Fase 6) ---
     private com.myhunterxh.nen.HunterClan hunterClan = com.myhunterxh.nen.HunterClan.NONE;
     private NenType personalityLeaning = NenType.UNKNOWN;
@@ -242,6 +243,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public void setOutlawBounty(int value) { this.outlawBounty = Math.max(0, value); }
     @Override public void addOutlawBounty(int delta) { setOutlawBounty(this.outlawBounty + delta); }
 
+    @Override public int getNenXpSpent() { return nenXpSpent; }
+    @Override public void setNenXpSpent(int value) { this.nenXpSpent = Math.max(0, value); }
+    @Override public void addNenXpSpent(int delta) { setNenXpSpent(this.nenXpSpent + delta); }
+
     @Override public com.myhunterxh.nen.HunterClan getHunterClan() { return hunterClan; }
     @Override public void setHunterClan(com.myhunterxh.nen.HunterClan clan) {
         this.hunterClan = clan == null ? com.myhunterxh.nen.HunterClan.NONE : clan;
@@ -318,6 +323,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
             if (p > 0) this.rolePrestige.put(r.getSerialName(), p);
         }
         this.outlawBounty = other.getOutlawBounty();
+        this.nenXpSpent = other.getNenXpSpent();
         this.hunterClan = other.getHunterClan();
         this.personalityLeaning = other.getPersonalityLeaning();
         this.characterCreated = other.isCharacterCreated();
@@ -386,6 +392,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         rolePrestige.forEach(prestige::putInt);
         tag.put("rolePrestige", prestige);
         tag.putInt("outlawBounty", outlawBounty);
+        tag.putInt("nenXpSpent", nenXpSpent);
         tag.putString("hunterClan", hunterClan.getSerialName());
         tag.putString("personalityLeaning", personalityLeaning.getSerialName());
         tag.putBoolean("characterCreated", characterCreated);
@@ -462,6 +469,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
             rolePrestige.put(key, prestige.getInt(key));
         }
         outlawBounty = Math.max(0, tag.getInt("outlawBounty"));
+        nenXpSpent = Math.max(0, tag.getInt("nenXpSpent"));
         hunterClan = com.myhunterxh.nen.HunterClan.byName(tag.getString("hunterClan"));
         personalityLeaning = NenType.byName(tag.getString("personalityLeaning"));
         characterCreated = tag.getBoolean("characterCreated");

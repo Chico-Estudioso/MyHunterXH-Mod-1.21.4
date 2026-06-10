@@ -24,10 +24,18 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue regenTenCost;
     public final ModConfigSpec.DoubleValue regenAuraActiveCost;
 
-    // --- Ren (buff temporal) ---
+    // --- Ren (estado sostenido) ---
     public final ModConfigSpec.DoubleValue renBoostMultiplier;
     public final ModConfigSpec.IntValue renDurationTicks;
     public final ModConfigSpec.IntValue renCooldownTicks;
+    public final ModConfigSpec.DoubleValue renDrainPerSecond;
+
+    // --- XP por combate y dominio del aura (Fase 8) ---
+    public final ModConfigSpec.DoubleValue xpNenDamagePerPoint;
+    public final ModConfigSpec.IntValue xpNenDamageCap;
+    public final ModConfigSpec.IntValue xpNenDamageRefillPerSecond;
+    public final ModConfigSpec.IntValue xpSustainPerInterval;
+    public final ModConfigSpec.IntValue xpSustainIntervalTicks;
 
     // --- Ko (golpe concentrado) ---
     public final ModConfigSpec.DoubleValue koDamageMultiplier;
@@ -279,10 +287,28 @@ public final class NenConfig {
         b.push("ren");
         renBoostMultiplier = b.comment("Multiplicador del pool de aura maximo mientras Ren esta activo")
                 .defineInRange("boost_multiplier", 1.5, 1.0, 10.0);
-        renDurationTicks = b.comment("Duracion del Ren en ticks (30s = 600)")
-                .defineInRange("duration_ticks", 600, 1, 72000);
-        renCooldownTicks = b.comment("Cooldown del Ren en ticks (60s = 1200)")
+        renDurationTicks = b.comment(
+                "Tope de seguridad de sostenimiento del Ren en ticks (normalmente se agota antes el aura)")
+                .defineInRange("duration_ticks", 1200, 1, 72000);
+        renCooldownTicks = b.comment("Cooldown del Ren en ticks tras soltarlo (60s = 1200)")
                 .defineInRange("cooldown_ticks", 1200, 0, 72000);
+        renDrainPerSecond = b.comment("Aura drenada por segundo mientras el Ren esta sostenido")
+                .defineInRange("drain_per_second", 4.0, 0.0, 1000.0);
+        b.pop();
+
+        b.comment("XP de Cazador por combate con Nen y por mantener tecnicas de aura")
+                .push("xp_combat");
+        xpNenDamagePerPoint = b.comment("XP de Cazador por punto de dano infligido canalizando Nen")
+                .defineInRange("nen_damage_per_point", 0.5, 0.0, 100.0);
+        xpNenDamageCap = b.comment(
+                "Tope del presupuesto de XP por dano de Nen (reserva que se gasta y se rellena)")
+                .defineInRange("nen_damage_cap", 40, 0, 100000);
+        xpNenDamageRefillPerSecond = b.comment("XP de presupuesto por dano que se rellena cada segundo")
+                .defineInRange("nen_damage_refill_per_second", 8, 0, 100000);
+        xpSustainPerInterval = b.comment("XP de Cazador por intervalo manteniendo Ren/Ken/En")
+                .defineInRange("sustain_per_interval", 1, 0, 100000);
+        xpSustainIntervalTicks = b.comment("Intervalo (ticks) entre premios de XP por mantener tecnicas (100 = 5s)")
+                .defineInRange("sustain_interval_ticks", 100, 20, 12000);
         b.pop();
 
         b.push("ko");
