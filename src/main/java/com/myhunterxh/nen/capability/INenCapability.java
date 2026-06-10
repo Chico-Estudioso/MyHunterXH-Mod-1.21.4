@@ -87,6 +87,19 @@ public interface INenCapability {
     int getSparCooldownTicks();
     void setSparCooldownTicks(int ticks);
 
+    // --- Logros de Nen (Capa D) ---
+    /** Victorias de sparring acumuladas (metrica de logros). */
+    int getSparWins();
+    void addSparWins(int delta);
+    /** XP de meditacion acumulada de por vida (metrica de logros). */
+    int getMeditationXpTotal();
+    void addMeditationXpTotal(int delta);
+    /** Ids de los logros de Nen ya completados. */
+    java.util.Set<String> getCompletedAchievements();
+    boolean isAchievementCompleted(String id);
+    /** Marca un logro como completado. Devuelve true si no lo estaba ya. */
+    boolean addCompletedAchievement(String id);
+
     /** True si el proximo golpe esta potenciado por Ko. */
     boolean isKoArmed();
     void setKoArmed(boolean armed);

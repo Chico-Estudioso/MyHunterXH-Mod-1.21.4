@@ -349,6 +349,7 @@ public abstract class NenMentor extends AbstractNenNpc {
         switch (outcome) {
             case WIN -> {
                 xp += NenConfig.COMMON.sparWinXp.get() * (1 + getMentorRank().ordinal());
+                cap.addSparWins(1); // metrica de logros de Nen
                 msg = "§a¡Sparring ganado! Dejaste KO a " + getDisplayName().getString();
             }
             case LOSE -> {

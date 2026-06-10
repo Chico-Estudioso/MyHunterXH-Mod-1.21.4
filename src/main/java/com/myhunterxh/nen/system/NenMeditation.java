@@ -49,6 +49,7 @@ public final class NenMeditation {
             if (grant > 0) {
                 cap.addHunterXP(grant);
                 cap.addMeditationXpToday(grant);
+                cap.addMeditationXpTotal(grant); // metrica de logros de Nen
                 NenProgression.recalculate(cap);
                 changed = true;
             }
