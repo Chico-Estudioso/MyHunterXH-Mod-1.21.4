@@ -113,10 +113,10 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
     /** Barra de 8 ranuras de Hatsu equipados, dibujada encima de la hotbar en modo Nen. */
     private void drawCombatBar(GuiGraphics g, Font font, INenCapability cap, NenType type) {
         final int cells = 8;
-        final int cw = 24, chh = 24, gap = 2;
+        final int cw = 20, chh = 22, gap = 2;
         int totalW = cells * cw + (cells - 1) * gap;
         int x0 = (g.guiWidth() - totalW) / 2;
-        int y0 = g.guiHeight() - 22 - chh - 6; // justo encima de la hotbar
+        int y0 = g.guiHeight() - chh - 1; // en el lugar de la hotbar vanilla (oculta en modo Nen)
 
         // Etiqueta "MODO NEN"
         String label = net.minecraft.network.chat.Component
