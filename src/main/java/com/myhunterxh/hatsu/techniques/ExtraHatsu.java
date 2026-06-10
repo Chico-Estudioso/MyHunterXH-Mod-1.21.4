@@ -133,9 +133,15 @@ public final class ExtraHatsu {
         // Biscuit (ENHANCER) — Cookie-chan: cura y regeneracion propias.
         HatsuRegistry.register(new HatsuTechnique("cookie_heal", NenType.ENHANCER, MentorRank.AVANZADO, 30F, 240, 80F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                p.heal(6.0F);
-                p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1));
-                p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 300, 1));
+                return executeCharged(p, cap, 0F);
+            }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
+                p.heal(6.0F * (1.0F + pct * 1.5F));
+                p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200 + (int) (pct * 200), pct > 0.6F ? 2 : 1));
+                p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 300 + (int) (pct * 300), pct > 0.6F ? 2 : 1));
                 burst(p, p.position(), 0xFF69B4, 30);
                 return true;
             }

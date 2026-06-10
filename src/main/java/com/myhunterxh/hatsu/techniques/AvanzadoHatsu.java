@@ -45,15 +45,29 @@ public final class AvanzadoHatsu {
         // ── ENHANCER (Biscuit) ──
         HatsuRegistry.register(new HatsuTechnique("muscle_reinforce", NenType.ENHANCER, MentorRank.AVANZADO, 25F, 200, 70F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 300, 1));
-                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 300, 0));
+                return executeCharged(p, cap, 0F);
+            }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
+                int dur = 300 + (int) (pct * 300);
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, pct > 0.6F ? 2 : 1));
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, pct > 0.6F ? 1 : 0));
                 burst(p, p.position(), 0xFFD700, 25);
                 return true;
             }
         });
         HatsuRegistry.register(new HatsuTechnique("nen_regen_boost", NenType.ENHANCER, MentorRank.AVANZADO, 0F, 300, 70F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                cap.addAura(cap.getMaxAura() * 0.5F);
+                return executeCharged(p, cap, 0F);
+            }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
+                // Restaura mas aura cuanto mas se carga (50% -> 100% del maximo).
+                cap.addAura(cap.getMaxAura() * (0.5F + pct * 0.5F));
                 burst(p, p.position(), 0xFFD700, 20);
                 return true;
             }

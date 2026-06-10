@@ -99,9 +99,16 @@ public final class PrincipianteHatsu {
         });
         HatsuRegistry.register(new HatsuTechnique("speed_burst", NenType.TRANSMUTER, MentorRank.PRINCIPIANTE, 15F, 200, 40F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 3));
-                p.addEffect(new MobEffectInstance(MobEffects.JUMP, 200, 2));
-                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 1));
+                return executeCharged(p, cap, 0F);
+            }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
+                int dur = 200 + (int) (pct * 200);
+                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dur, 3));
+                p.addEffect(new MobEffectInstance(MobEffects.JUMP, dur, 2));
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100 + (int) (pct * 200), pct > 0.6F ? 2 : 1));
                 burst(p, p.position(), 0x1E90FF, 60);
                 com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), p.position());
                 return true;
@@ -127,9 +134,18 @@ public final class PrincipianteHatsu {
         });
         HatsuRegistry.register(new HatsuTechnique("medical_nen", NenType.EMITTER, MentorRank.PRINCIPIANTE, 25F, 100, 45F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                Player ally = nearestOtherPlayer(p, 8.0);
+                return executeCharged(p, cap, 0F);
+            }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
+                Player ally = nearestOtherPlayer(p, 8.0 + pct * 6.0);
                 LivingEntity target = ally != null ? ally : p;
-                target.heal(8.0F);
+                target.heal(8.0F * (1.0F + pct * 1.5F));
+                if (pct > 0.5F) {
+                    target.addEffect(new MobEffectInstance(MobEffects.REGENERATION, (int) (pct * 140), 1));
+                }
                 burst(p, target.position(), 0xFF2020, 20);
                 return true;
             }
