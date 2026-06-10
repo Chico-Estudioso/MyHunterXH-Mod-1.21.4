@@ -25,6 +25,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -103,6 +105,21 @@ public final class NenClientGameEvents {
             } else {
                 PacketDistributor.sendToServer(new ActivateHatsuPacket(id));
             }
+        }
+    }
+
+    /**
+     * En "modo Nen" oculta la hotbar de objetos vanilla: la barra de Hatsus (que dibuja
+     * {@code NenHudRenderer}) ocupa su lugar (swap estilo Mine Piece). Solo cancela la capa
+     * de la hotbar; vida/hambre/exp siguen visibles.
+     */
+    @SubscribeEvent
+    public static void onRenderGuiLayer(final RenderGuiLayerEvent.Pre event) {
+        if (!NenCombatBar.isActive()) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options.hideGui) return;
+        if (event.getName().equals(VanillaGuiLayers.HOTBAR)) {
+            event.setCanceled(true);
         }
     }
 

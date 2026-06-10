@@ -116,9 +116,11 @@ armas futuras usarán directamente el cristal refinado.)
 equippedHatsus`, +NBT/sync vía `SyncNenDataPacket` + `SetLoadoutPacket` C2S). **LALT** alterna
 el "modo Nen" de la hotbar (`NenCombatBar`, estado solo-cliente): en modo Nen las **teclas
 1-8 lanzan** el hatsu equipado — se interceptan en `ClientTickEvent.Pre` (consume el clic
-antes de que vanilla cambie de objeto) y reusan `ActivateHatsuPacket`. La barra se pinta sobre
-la hotbar en `NenHudRenderer` (coste/cooldown por ranura); **sin pantalla modal → la cámara
-no se bloquea**, y el clic izquierdo sigue siendo puños. **H** abre `HatsuLoadoutScreen`, con
+antes de que vanilla cambie de objeto) y reusan `ActivateHatsuPacket`. Es un **swap real estilo
+Mine Piece**: en modo Nen se **oculta la hotbar vanilla** (`RenderGuiLayerEvent.Pre` cancela
+`VanillaGuiLayers.HOTBAR`) y la barra de Hatsus ocupa su lugar (`NenHudRenderer`, coste/cooldown
+por ranura; vida/hambre/exp siguen visibles); **sin pantalla modal → la cámara no se bloquea**,
+y el clic izquierdo sigue siendo puños. **H** abre `HatsuLoadoutScreen`, con
 **páginas por categoría** (`HatsuCategory` = tipo de Nen + `EXTRA`; `HatsuTechnique.category()`
 por defecto = su tipo) para equipar en calma.
 
