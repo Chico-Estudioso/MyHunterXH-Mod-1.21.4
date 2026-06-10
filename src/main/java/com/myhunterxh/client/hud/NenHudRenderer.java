@@ -92,6 +92,9 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
         // --- insignia de rango + tier ---
         drawRankBadge(g, font, cap, type);
 
+        // --- panel de entrenamiento (récord de Ren, meditación del día, cooldowns) ---
+        drawTrainingInfo(g, font, cap);
+
         // --- barra de impregnación (item en mano) ---
         drawImbueBar(g, font, mc, cx, cy);
 
@@ -282,6 +285,58 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
         NenUI.panel(g, x, y, w, 14, NenUI.PANEL_BG, NenUI.GOLD_DARK);
         g.drawString(font, "✦", x + 4, y + 3, type.getColor(), true);
         g.drawString(font, text, x + 12, y + 3, 0xFFF0E0B0, true);
+    }
+
+    /**
+     * Panel compacto de progreso de entrenamiento bajo la insignia de rango. Solo muestra
+     * las líneas relevantes: estado/récord de Ren (Prueba de Ren), progreso de meditación
+     * del día y los cooldowns activos (Ren, sparring). Se oculta si no hay nada que mostrar.
+     */
+    private void drawTrainingInfo(GuiGraphics g, Font font, INenCapability cap) {
+        java.util.ArrayList<String> lines = new java.util.ArrayList<>();
+        java.util.ArrayList<Integer> cols = new java.util.ArrayList<>();
+
+        // Ren: tiempo aguantado en directo, o cooldown, o mejor marca en reposo.
+        int rec = cap.getRenRecordTicks() / 20;
+        if (cap.getRenActiveTicks() > 0) {
+            lines.add("Ren " + (cap.getRenActiveTicks() / 20) + "s  récord " + rec + "s");
+            cols.add(0xFFFFD23C);
+        } else if (cap.getRenCooldownTicks() > 0) {
+            lines.add("Ren CD " + ((cap.getRenCooldownTicks() + 19) / 20) + "s");
+            cols.add(0xFF9090A0);
+        } else if (rec > 0) {
+            lines.add("Ren récord " + rec + "s");
+            cols.add(0xFFB0B0C0);
+        }
+
+        // Meditación: progreso del día o tope diario alcanzado (su "cooldown").
+        int medCap = NenConfig.COMMON.meditationDailyXpCap.get();
+        int medToday = cap.getMeditationXpToday();
+        if (medCap > 0 && medToday >= medCap) {
+            lines.add("Meditación: tope diario");
+            cols.add(0xFF66CC66);
+        } else if (medToday > 0) {
+            lines.add("Meditación " + medToday + "/" + medCap);
+            cols.add(0xFF8FD0FF);
+        }
+
+        // Sparring: cooldown entre duelos.
+        if (cap.getSparCooldownTicks() > 0) {
+            lines.add("Sparring CD " + ((cap.getSparCooldownTicks() + 19) / 20) + "s");
+            cols.add(0xFF9090A0);
+        }
+
+        if (lines.isEmpty()) return;
+
+        int w = 0;
+        for (String s : lines) w = Math.max(w, font.width(s));
+        int lineH = font.lineHeight + 2;
+        int pad = 4;
+        int x = 10, y = 26;
+        NenUI.panel(g, x, y, w + pad * 2, lines.size() * lineH + 3, NenUI.PANEL_BG, NenUI.GOLD_DARK);
+        for (int i = 0; i < lines.size(); i++) {
+            g.drawString(font, lines.get(i), x + pad, y + 3 + i * lineH, cols.get(i), true);
+        }
     }
 
     private static int starCount(HunterRank rank) {
