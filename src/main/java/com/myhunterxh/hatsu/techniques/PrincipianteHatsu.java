@@ -54,31 +54,41 @@ public final class PrincipianteHatsu {
         });
         HatsuRegistry.register(new HatsuTechnique("aura_burst", NenType.ENHANCER, MentorRank.PRINCIPIANTE, 20F, 100, 50F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                boolean any = false;
-                for (LivingEntity t : nearbyLiving(p, 4.0)) {
-                    pushAway(p, t, 1.6);
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(2.0F));
-                    any = true;
+                return executeCharged(p, cap, 0F);
+            }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
+                for (LivingEntity t : nearbyLiving(p, 4.0 + pct * 3.0)) {
+                    pushAway(p, t, 1.6 + pct * 1.4);
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(2.0F, pct));
                 }
-                burst(p, p.position(), 0xFFD700, 60);
+                burst(p, p.position(), 0xFFD700, 60 + (int) (pct * 60));
                 com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), p.position());
-                return any || true;
+                return true;
             }
         });
 
         // ── TRANSMUTER (Killua) ──
         HatsuRegistry.register(new HatsuTechnique("lightning_palm", NenType.TRANSMUTER, MentorRank.PRINCIPIANTE, 15F, 60, 40F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                return executeCharged(p, cap, 0F);
+            }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 LivingEntity primary = targetInFront(p, 5.0);
                 if (primary == null) return false;
-                primary.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(8.0F));
+                primary.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(8.0F, pct));
                 primary.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 8));
                 primary.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 3));
                 primary.push(0, 0.5, 0);
-                // Cadena de rayo a entidades cercanas al objetivo
+                // Cadena de rayo: mas alcance cuanto mas cargada
                 for (LivingEntity chain : p.serverLevel().getEntitiesOfClass(LivingEntity.class,
-                        primary.getBoundingBox().inflate(3.5), e -> e != p && e != primary && e.isAlive())) {
-                    chain.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(4.0F));
+                        primary.getBoundingBox().inflate(3.5 + pct * 2.5), e -> e != p && e != primary && e.isAlive())) {
+                    chain.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(4.0F, pct));
                     chain.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 4));
                     burst(p, chain.position(), 0xAADDFF, 10);
                 }
@@ -101,11 +111,17 @@ public final class PrincipianteHatsu {
         // ── EMITTER (Leorio) ──
         HatsuRegistry.register(new HatsuTechnique("nen_punch_ranged", NenType.EMITTER, MentorRank.PRINCIPIANTE, 20F, 60, 45F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                LivingEntity t = targetInFront(p, 20.0);
+                return executeCharged(p, cap, 0F);
+            }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
+                LivingEntity t = targetInFront(p, 20.0 + pct * 12.0);
                 if (t == null) return false;
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(8.0F));
-                pushAway(p, t, 0.8);
-                burst(p, t.position(), 0xFF2020, 25);
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(8.0F, pct));
+                pushAway(p, t, 0.8 + pct * 1.2);
+                burst(p, t.position(), 0xFF2020, 25 + (int) (pct * 40));
                 return true;
             }
         });
