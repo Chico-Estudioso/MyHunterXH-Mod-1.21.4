@@ -280,6 +280,13 @@ public abstract class NenMentor extends AbstractNenNpc {
             player.displayClientMessage(Component.literal("§eYa estás en un sparring."), true);
             return;
         }
+        INenCapability pcap = NenCapabilityProvider.get(player);
+        if (pcap.getSparCooldownTicks() > 0) {
+            int secs = (pcap.getSparCooldownTicks() + 19) / 20;
+            player.displayClientMessage(Component.literal(
+                    "§eDescansa antes de otro sparring §7(" + secs + "s)"), true);
+            return;
+        }
         sparring = true;
         sparPlayerId = player.getId();
         sparPlayerUuid = player.getUUID();
@@ -334,6 +341,7 @@ public abstract class NenMentor extends AbstractNenNpc {
         }
 
         INenCapability cap = NenCapabilityProvider.get(player);
+        cap.setSparCooldownTicks(NenConfig.COMMON.sparCooldownTicks.get()); // descanso entre duelos
         int endurance = Math.min(NenConfig.COMMON.sparMaxEnduranceXp.get(),
                 (duration / 20) * NenConfig.COMMON.sparXpPerSecond.get());
         int xp = endurance;

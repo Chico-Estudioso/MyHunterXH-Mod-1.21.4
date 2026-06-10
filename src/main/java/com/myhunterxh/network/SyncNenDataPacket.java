@@ -58,7 +58,10 @@ public record SyncNenDataPacket(
         String hunterRole,
         int activeRolePrestige,
         List<String> equippedHatsus,
-        int nenXpSpent
+        int nenXpSpent,
+        int renRecordTicks,
+        int meditationXpToday,
+        int sparCooldownTicks
 ) implements CustomPacketPayload {
 
     public static final Type<SyncNenDataPacket> TYPE =
@@ -106,7 +109,10 @@ public record SyncNenDataPacket(
                 cap.getHunterRole().getSerialName(),
                 cap.getActiveRolePrestige(),
                 new ArrayList<>(cap.getEquippedHatsus()),
-                cap.getNenXpSpent());
+                cap.getNenXpSpent(),
+                cap.getRenRecordTicks(),
+                cap.getMeditationXpToday(),
+                cap.getSparCooldownTicks());
     }
 
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
@@ -151,6 +157,9 @@ public record SyncNenDataPacket(
         cap.setHunterRole(role);
         cap.setRolePrestige(role, activeRolePrestige);
         cap.setNenXpSpent(nenXpSpent);
+        cap.setRenRecordTicks(renRecordTicks);
+        cap.setMeditationXpToday(meditationXpToday);
+        cap.setSparCooldownTicks(sparCooldownTicks);
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, SyncNenDataPacket p) {
@@ -202,6 +211,9 @@ public record SyncNenDataPacket(
             buf.writeUtf(id);
         }
         buf.writeVarInt(p.nenXpSpent);
+        buf.writeVarInt(p.renRecordTicks);
+        buf.writeVarInt(p.meditationXpToday);
+        buf.writeVarInt(p.sparCooldownTicks);
     }
 
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
@@ -243,6 +255,9 @@ public record SyncNenDataPacket(
                 buf.readUtf(),
                 buf.readVarInt(),
                 readStringList(buf),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readVarInt(),
                 buf.readVarInt());
     }
 

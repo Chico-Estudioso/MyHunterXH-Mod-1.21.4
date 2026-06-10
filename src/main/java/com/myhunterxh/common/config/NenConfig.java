@@ -106,6 +106,7 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue sparMaxEnduranceXp;
     public final ModConfigSpec.DoubleValue sparMaxRangeBlocks;
     public final ModConfigSpec.IntValue sparMaxDurationTicks;
+    public final ModConfigSpec.IntValue sparCooldownTicks;
     public final ModConfigSpec.DoubleValue xpMentorMultiplier;
 
     // --- Combate ---
@@ -462,6 +463,8 @@ public final class NenConfig {
                 .defineInRange("max_range_blocks", 24.0, 4.0, 256.0);
         sparMaxDurationTicks = b.comment("Duracion maxima del sparring en ticks antes de terminar por tiempo (6000 = 5min)")
                 .defineInRange("max_duration_ticks", 6000, 100, 72000);
+        sparCooldownTicks = b.comment("Cooldown entre sparrings en ticks tras terminar uno (600 = 30s)")
+                .defineInRange("cooldown_ticks", 600, 0, 72000);
         b.pop();
 
         b.push("combat");

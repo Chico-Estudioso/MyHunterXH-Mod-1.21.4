@@ -90,6 +90,12 @@ public final class PlayerNenEvents {
         // Meditacion sobre la Piedra de Meditacion (agachado y quieto): regen de aura + XP.
         changed |= com.myhunterxh.nen.system.NenMeditation.tick(serverPlayer, cap);
 
+        // Cooldown de sparring (descanso entre duelos).
+        if (cap.getSparCooldownTicks() > 0) {
+            cap.setSparCooldownTicks(cap.getSparCooldownTicks() - 1);
+            if (cap.getSparCooldownTicks() == 0) changed = true;
+        }
+
         // Forajido: la recompensa por su cabeza se enfria con el tiempo (cada 10 s).
         if (serverPlayer.tickCount % 200 == 0
                 && com.myhunterxh.nen.system.OutlawBounty.decay(cap)) {

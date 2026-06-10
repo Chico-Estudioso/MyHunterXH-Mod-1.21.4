@@ -83,6 +83,10 @@ public interface INenCapability {
     int getRenRecordTicks();
     void setRenRecordTicks(int ticks);
 
+    /** Ticks restantes de cooldown de sparring (>0 = no puede iniciar otro duelo). */
+    int getSparCooldownTicks();
+    void setSparCooldownTicks(int ticks);
+
     /** True si el proximo golpe esta potenciado por Ko. */
     boolean isKoArmed();
     void setKoArmed(boolean armed);
