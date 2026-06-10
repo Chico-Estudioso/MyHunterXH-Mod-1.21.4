@@ -52,8 +52,15 @@ public final class MaestroHatsu {
         });
         HatsuRegistry.register(new HatsuTechnique("skin_fortification", NenType.ENHANCER, MentorRank.MAESTRO, 30F, 300, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 300, 2));
-                p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 300, 2));
+                return executeCharged(p, cap, 0F);
+            }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
+                int dur = 300 + (int) (pct * 400);
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, pct > 0.7F ? 3 : 2));
+                p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, dur, pct > 0.7F ? 3 : 2));
                 burst(p, p.position(), 0xFFD700, 30);
                 return true;
             }
@@ -121,12 +128,21 @@ public final class MaestroHatsu {
         // ── CONJURER (Neferpitou) ──
         HatsuRegistry.register(new HatsuTechnique("doctor_blythe", NenType.CONJURER, MentorRank.MAESTRO, 35F, 240, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                p.heal(6.0F);
-                p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1));
+                return executeCharged(p, cap, 0F);
+            }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
+                float heal = 6.0F * (1.0F + pct * 1.5F);
+                int dur = 200 + (int) (pct * 200);
+                double range = 64.0 + pct * 64.0; // distancia^2; mas carga, mas alcance al equipo
+                p.heal(heal);
+                p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, dur, pct > 0.6F ? 2 : 1));
                 for (Player ally : p.level().players()) {
-                    if (ally != p && ally.distanceToSqr(p) <= 64.0) {
-                        ally.heal(6.0F);
-                        ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1));
+                    if (ally != p && ally.distanceToSqr(p) <= range) {
+                        ally.heal(heal);
+                        ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, dur, pct > 0.6F ? 2 : 1));
                     }
                 }
                 burst(p, p.position(), 0x32CD32, 40);
