@@ -60,11 +60,42 @@ public abstract class HatsuTechnique {
      */
     public abstract boolean execute(ServerPlayer player, INenCapability cap);
 
+    // ── Casteo cargado (Fase 2) ──────────────────────────────────────────────
+    // Por defecto las tecnicas son instantaneas (maxChargeTicks = 0). Una tecnica
+    // cargable sobreescribe maxChargeTicks() (>0) y executeCharged() para escalar su
+    // efecto con la fraccion de carga. Mantener pulsada la tecla carga; al soltar se lanza.
+
+    /** Ticks maximos de carga (0 = no cargable, instantanea). */
+    public int maxChargeTicks() { return 0; }
+
+    /** True si la tecnica admite mantener pulsado para cargar. */
+    public boolean isChargeable() { return maxChargeTicks() > 0; }
+
+    /**
+     * Ejecuta la tecnica con una fraccion de carga (0..1). Por defecto ignora la carga y
+     * delega en {@link #execute}. Las tecnicas cargables la sobreescriben para escalar.
+     */
+    public boolean executeCharged(ServerPlayer player, INenCapability cap, float chargePct) {
+        return execute(player, cap);
+    }
+
+    /** Coste de aura final segun la carga: mas carga, mas aura (config). */
+    public float chargedCostFor(NenType playerType, float chargePct) {
+        float mult = NenConfig.COMMON.hatsuChargeCostMult.get().floatValue();
+        return costFor(playerType) * (1.0F + Math.max(0.0F, chargePct) * mult);
+    }
+
     /**
      * Escala un valor de dano base por el multiplicador global de Hatsu de {@link NenConfig}.
      * Todas las tecnicas pasan su dano por aqui para ser "mas destructivas" sin hardcodear.
      */
     protected static float scaled(float baseDamage) {
         return baseDamage * NenConfig.COMMON.hatsuDamageMultiplier.get().floatValue();
+    }
+
+    /** Como {@link #scaled} pero ademas multiplica por la carga (config charge_damage_mult). */
+    protected static float scaledCharged(float baseDamage, float chargePct) {
+        float mult = NenConfig.COMMON.hatsuChargeDamageMult.get().floatValue();
+        return scaled(baseDamage) * (1.0F + Math.max(0.0F, chargePct) * mult);
     }
 }

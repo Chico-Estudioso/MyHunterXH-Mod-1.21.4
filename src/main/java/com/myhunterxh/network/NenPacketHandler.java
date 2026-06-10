@@ -61,6 +61,11 @@ public final class NenPacketHandler {
                 SetLoadoutPacket::handleServer);
 
         registrar.playToServer(
+                ChargedHatsuPacket.TYPE,
+                ChargedHatsuPacket.CODEC,
+                ChargedHatsuPacket::handleServer);
+
+        registrar.playToServer(
                 ActivateMauPacket.TYPE,
                 ActivateMauPacket.CODEC,
                 ActivateMauPacket::handleServer);

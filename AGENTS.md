@@ -120,8 +120,18 @@ antes de que vanilla cambie de objeto) y reusan `ActivateHatsuPacket`. La barra 
 la hotbar en `NenHudRenderer` (coste/cooldown por ranura); **sin pantalla modal → la cámara
 no se bloquea**, y el clic izquierdo sigue siendo puños. **H** abre `HatsuLoadoutScreen`, con
 **páginas por categoría** (`HatsuCategory` = tipo de Nen + `EXTRA`; `HatsuTechnique.category()`
-por defecto = su tipo) para equipar en calma. **Pendiente Fase 2**: casteo cargado (mantener
-para más aura/daño, p.ej. Jajanken) vía `maxChargeTicks()`/`executeCharged()`.
+por defecto = su tipo) para equipar en calma.
+
+**Casteo cargado de Hatsu (Fase 2, rama actual)**: las técnicas cargables se **mantienen
+pulsadas** para cargar y se lanzan al soltar (más carga → más aura y más daño/destrucción).
+`HatsuTechnique` añade `maxChargeTicks()` (0 = instantánea), `executeCharged(p,cap,pct)`,
+`chargedCostFor()` y `scaledCharged()`; **Jajanken (jajanken_rock)** y **big_bang_impact** son
+cargables (cráter/onda y daño escalan con la carga). Cliente: `NenCombatBar` guarda
+`chargingSlot`/`chargeTicks`; `NenClientGameEvents.onClientTickPre` detecta mantener/soltar por
+estado físico de la tecla (respeta rebinds) y manda `ChargedHatsuPacket` (C2S) al soltar; el
+servidor deriva la fracción, recorta la carga a la aura disponible y ejecuta. El HUD pinta el
+relleno de carga sobre la ranura. Config en sección `hatsu_charge` (`max_ticks`, `cost_mult`,
+`damage_mult`). `HatsuImpact.crater(level,pos,radius)` ahora es público para agrandar el cráter.
 
 **Talismanes de Nen (rama anterior)**: 6 talismanes (uno por tipo de Nen) que se **sintonizan**
 con clic derecho (1 ranura, campo `INenCapability.attunedTalisman`; sin dependencias tipo

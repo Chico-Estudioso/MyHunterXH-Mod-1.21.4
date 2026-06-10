@@ -1,15 +1,19 @@
 package com.myhunterxh.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.hud.AuraParticleHandler;
 import com.myhunterxh.client.screen.HatsuLoadoutScreen;
 import com.myhunterxh.common.registry.ModCapabilities;
+import com.myhunterxh.hatsu.HatsuRegistry;
+import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.items.NenImbuedItem;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.technique.EnHandler;
 import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.network.ActivateHatsuPacket;
+import com.myhunterxh.network.ChargedHatsuPacket;
 import com.myhunterxh.network.NenTechniquePacket;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -33,36 +37,84 @@ public final class NenClientGameEvents {
 
     private NenClientGameEvents() {}
 
+    /** Estado de teclas de hotbar el tick anterior, para detectar flancos (pulsar/soltar). */
+    private static final boolean[] prevSlotDown = new boolean[8];
+
     /**
      * En "modo Nen" intercepta las teclas 1-8 ANTES de que Minecraft procese la hotbar
-     * (ClientTickEvent.Pre): consume el clic (para que NO cambie de objeto) y lanza el hatsu
-     * equipado en esa ranura. Si la ranura está vacía solo bloquea el cambio de objeto.
+     * (ClientTickEvent.Pre): bloquea el cambio de objeto y lanza el hatsu equipado. Las
+     * técnicas CARGABLES se mantienen pulsadas para cargar y se lanzan al soltar; las demás
+     * se lanzan al instante.
      */
     @SubscribeEvent
     public static void onClientTickPre(final ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.screen != null) return;
-        if (!NenCombatBar.isActive()) return;
-
-        INenCapability cap = mc.player.getData(ModCapabilities.NEN);
-        if (cap == null || !cap.isNenUnlocked()) {
-            NenCombatBar.setActive(false);
+        if (mc.player == null || mc.level == null) {
+            NenCombatBar.stopCharge();
             return;
         }
-        List<String> equipped = cap.getEquippedHatsus();
-        int slots = Math.min(8, mc.options.keyHotbarSlots.length);
-        for (int i = 0; i < slots; i++) {
-            boolean pressed = false;
-            while (mc.options.keyHotbarSlots[i].consumeClick()) {
-                pressed = true;
+        INenCapability cap = mc.player.getData(ModCapabilities.NEN);
+        boolean usable = mc.screen == null && NenCombatBar.isActive()
+                && cap != null && cap.isNenUnlocked();
+
+        // Carga en curso: si se soltó la tecla (o ya no se puede usar) -> lanzar/cancelar.
+        if (NenCombatBar.isCharging()) {
+            int slot = NenCombatBar.chargingSlot();
+            String id = (cap != null && slot < cap.getEquippedHatsus().size())
+                    ? cap.getEquippedHatsus().get(slot) : "";
+            boolean keyDown = usable && isSlotKeyDown(mc, slot);
+            if (!keyDown || id == null || id.isEmpty()) {
+                int ticks = NenCombatBar.stopCharge();
+                if (usable && id != null && !id.isEmpty()) {
+                    PacketDistributor.sendToServer(new ChargedHatsuPacket(id, ticks));
+                }
+            } else {
+                NenCombatBar.tickCharge();
             }
-            if (!pressed) continue;
+        }
+
+        if (!usable) {
+            java.util.Arrays.fill(prevSlotDown, false);
+            return;
+        }
+
+        int slots = Math.min(8, mc.options.keyHotbarSlots.length);
+        // Bloquea el cambio de objeto vanilla mientras el modo Nen está activo.
+        for (int i = 0; i < slots; i++) {
+            while (mc.options.keyHotbarSlots[i].consumeClick()) { /* drenar */ }
+        }
+
+        List<String> equipped = cap.getEquippedHatsus();
+        boolean charging = NenCombatBar.isCharging();
+        for (int i = 0; i < slots; i++) {
+            boolean down = isSlotKeyDown(mc, i);
+            boolean prev = prevSlotDown[i];
+            prevSlotDown[i] = down;
+            if (charging || !down || prev) continue; // solo flanco de subida y si no hay carga activa
+
             String id = i < equipped.size() ? equipped.get(i) : "";
             if (id == null || id.isEmpty()) continue;
-            if (cap.getHatsuCooldown(id) <= 0) {
+            HatsuTechnique tech = HatsuRegistry.get(id);
+            if (tech == null || cap.getHatsuCooldown(id) > 0) continue;
+
+            if (tech.isChargeable()) {
+                NenCombatBar.startCharge(i, tech.maxChargeTicks());
+                charging = true;
+            } else {
                 PacketDistributor.sendToServer(new ActivateHatsuPacket(id));
             }
         }
+    }
+
+    /** True si la tecla de hotbar de la ranura {@code i} está físicamente pulsada. */
+    private static boolean isSlotKeyDown(Minecraft mc, int i) {
+        if (i < 0 || i >= mc.options.keyHotbarSlots.length) return false;
+        InputConstants.Key key = mc.options.keyHotbarSlots[i].getKey();
+        if (key.getType() != InputConstants.Type.KEYSYM
+                || key.getValue() == InputConstants.UNKNOWN.getValue()) {
+            return false;
+        }
+        return InputConstants.isKeyDown(mc.getWindow().getWindow(), key.getValue());
     }
 
     @SubscribeEvent
