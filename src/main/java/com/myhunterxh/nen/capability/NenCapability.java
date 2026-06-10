@@ -41,6 +41,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private int renActiveTicks = 0;
     private int renRecordTicks = 0;
     private int sparCooldownTicks = 0;
+    private int sparWins = 0;
+    private int meditationXpTotal = 0;
+    private final Set<String> completedAchievements = new HashSet<>();
     private int renCooldownTicks = 0;
     private boolean koArmed = false;
     private int koCooldownTicks = 0;
@@ -148,6 +151,15 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public void setRenRecordTicks(int ticks) { this.renRecordTicks = Math.max(0, ticks); }
     @Override public int getSparCooldownTicks() { return sparCooldownTicks; }
     @Override public void setSparCooldownTicks(int ticks) { this.sparCooldownTicks = Math.max(0, ticks); }
+    @Override public int getSparWins() { return sparWins; }
+    @Override public void addSparWins(int delta) { this.sparWins = Math.max(0, this.sparWins + delta); }
+    @Override public int getMeditationXpTotal() { return meditationXpTotal; }
+    @Override public void addMeditationXpTotal(int delta) { this.meditationXpTotal = Math.max(0, this.meditationXpTotal + delta); }
+    @Override public Set<String> getCompletedAchievements() { return completedAchievements; }
+    @Override public boolean isAchievementCompleted(String id) { return completedAchievements.contains(id); }
+    @Override public boolean addCompletedAchievement(String id) {
+        return id != null && !id.isEmpty() && completedAchievements.add(id);
+    }
 
     @Override public int getRenCooldownTicks() { return renCooldownTicks; }
     @Override public void setRenCooldownTicks(int ticks) { this.renCooldownTicks = Math.max(0, ticks); }
@@ -307,6 +319,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.renActiveTicks = other.getRenActiveTicks();
         this.renRecordTicks = other.getRenRecordTicks();
         this.sparCooldownTicks = other.getSparCooldownTicks();
+        this.sparWins = other.getSparWins();
+        this.meditationXpTotal = other.getMeditationXpTotal();
+        this.completedAchievements.clear();
+        this.completedAchievements.addAll(other.getCompletedAchievements());
         this.renCooldownTicks = other.getRenCooldownTicks();
         this.koArmed = other.isKoArmed();
         this.koCooldownTicks = other.getKoCooldownTicks();
@@ -369,6 +385,13 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putInt("renActiveTicks", renActiveTicks);
         tag.putInt("renRecordTicks", renRecordTicks);
         tag.putInt("sparCooldownTicks", sparCooldownTicks);
+        tag.putInt("sparWins", sparWins);
+        tag.putInt("meditationXpTotal", meditationXpTotal);
+        ListTag achievements = new ListTag();
+        for (String id : completedAchievements) {
+            achievements.add(StringTag.valueOf(id));
+        }
+        tag.put("completedAchievements", achievements);
         tag.putInt("renCooldownTicks", renCooldownTicks);
         tag.putBoolean("koArmed", koArmed);
         tag.putInt("koCooldownTicks", koCooldownTicks);
@@ -443,6 +466,13 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         renActiveTicks = Math.max(0, tag.getInt("renActiveTicks"));
         renRecordTicks = Math.max(0, tag.getInt("renRecordTicks"));
         sparCooldownTicks = Math.max(0, tag.getInt("sparCooldownTicks"));
+        sparWins = Math.max(0, tag.getInt("sparWins"));
+        meditationXpTotal = Math.max(0, tag.getInt("meditationXpTotal"));
+        completedAchievements.clear();
+        ListTag achievements = tag.getList("completedAchievements", Tag.TAG_STRING);
+        for (int i = 0; i < achievements.size(); i++) {
+            completedAchievements.add(achievements.getString(i));
+        }
         renCooldownTicks = Math.max(0, tag.getInt("renCooldownTicks"));
         koArmed = tag.getBoolean("koArmed");
         koCooldownTicks = Math.max(0, tag.getInt("koCooldownTicks"));

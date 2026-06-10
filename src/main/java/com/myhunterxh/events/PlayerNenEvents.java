@@ -84,6 +84,8 @@ public final class PlayerNenEvents {
         // XP por dominio del aura: rellena el presupuesto de XP-por-dano y premia el mantener tecnicas.
         if (serverPlayer.tickCount % 20 == 0) {
             changed |= com.myhunterxh.nen.system.NenXp.tickRefill(cap);
+            // Logros de Nen: comprobacion de hitos una vez por segundo.
+            changed |= com.myhunterxh.nen.system.NenAchievements.check(serverPlayer, cap);
         }
         changed |= com.myhunterxh.nen.system.NenXp.tickSustain(cap, serverPlayer.tickCount);
 

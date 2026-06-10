@@ -24,6 +24,7 @@ public final class NenCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("nen")
                 .then(Commands.literal("status").executes(ctx -> status(ctx.getSource())))
+                .then(Commands.literal("logros").executes(ctx -> achievements(ctx.getSource())))
                 .then(Commands.literal("unlock")
                         .requires(s -> s.hasPermission(2))
                         .executes(ctx -> unlock(ctx.getSource())))
@@ -96,6 +97,34 @@ public final class NenCommand {
                 cap.getHunterRank().getDisplayName(),
                 cap.getActiveTechnique().getHudLabel(),
                 cap.getHunterXP())), false);
+        return 1;
+    }
+
+    /** Lista los logros de Nen con su progreso y estado (completado / pendiente). */
+    private static int achievements(CommandSourceStack source) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.literal("Solo jugadores."));
+            return 0;
+        }
+        INenCapability cap = NenCapabilityProvider.get(player);
+        if (!cap.isNenUnlocked()) {
+            source.sendSuccess(() -> Component.literal("Aun no tienes Nen. Supera el examen de Cazador."), false);
+            return 1;
+        }
+        int done = cap.getCompletedAchievements().size();
+        int total = com.myhunterxh.nen.system.NenAchievements.values().length;
+        source.sendSuccess(() -> Component.literal(
+                "§6Logros de Nen §7(" + done + "/" + total + ")"), false);
+        for (com.myhunterxh.nen.system.NenAchievements a
+                : com.myhunterxh.nen.system.NenAchievements.values()) {
+            boolean completed = cap.isAchievementCompleted(a.id);
+            String line = completed
+                    ? "§a✔ " + a.title + " §7- " + a.description
+                    : "§7✖ §f" + a.title + " §8(" + a.progress(cap) + "/" + a.threshold
+                            + ") §7- " + a.description + " §8[+" + a.xpReward + " XP]";
+            source.sendSuccess(() -> Component.literal(line), false);
+        }
         return 1;
     }
 
