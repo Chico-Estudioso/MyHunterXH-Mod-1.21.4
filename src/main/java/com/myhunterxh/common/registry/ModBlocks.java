@@ -71,6 +71,11 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(3.0F)
                     .sound(SoundType.WOOD));
 
+    /** Piedra de Meditacion: medita encima (agachado y quieto) para regenerar aura y ganar XP. */
+    public static final DeferredBlock<Block> MEDITATION_STONE = simple("meditation_stone",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2.5F)
+                    .requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s -> 7));
+
     private ModBlocks() {}
 
     /** Registra un bloque simple junto con su BlockItem (en ModItems.ITEMS). */
