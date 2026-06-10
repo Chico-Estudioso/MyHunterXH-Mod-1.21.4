@@ -187,6 +187,14 @@ public interface INenCapability {
     void setOutlawBounty(int value);
     void addOutlawBounty(int delta);
 
+    /**
+     * XP de la reserva "por dano de Nen" ya consumida (anti-farm). 0 = reserva llena.
+     * Disponible = cap_config - este valor; sube al ganar XP por dano y baja al rellenarse.
+     */
+    int getNenXpSpent();
+    void setNenXpSpent(int value);
+    void addNenXpSpent(int delta);
+
     // --- Creación de personaje (Fase 6) ---
     /** Clan/apellido elegido en la creación de personaje. NONE = sin elegir. */
     com.myhunterxh.nen.HunterClan getHunterClan();

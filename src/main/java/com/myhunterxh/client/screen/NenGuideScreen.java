@@ -70,7 +70,7 @@ public class NenGuideScreen extends Screen {
 
         sections.add(new Section("Técnicas fundamentales", List.of(
                 Component.literal("Ten: mantén tu aura cubriendo el cuerpo; otorga resistencia base."),
-                Component.literal("Ren: concentra y carga aura intensamente; requiere quedarse completamente quieto."),
+                Component.literal("Ren: sostén el aura desbordada para pegar y aguantar más, pero drena tu aura mientras lo mantienes; suéltalo o se caerá al agotarse."),
                 Component.literal("Zetsu: suprime toda tu aura; te vuelves invisible al Nen, pero pierdes resistencia."))));
 
         sections.add(new Section("El Examen de Cazador", List.of(

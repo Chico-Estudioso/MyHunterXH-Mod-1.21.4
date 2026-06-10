@@ -81,6 +81,12 @@ public final class PlayerNenEvents {
         // Clan: pasivas tematicas por tick (Zoldyck purga veneno, Biscuit cura, Nostrade percibe).
         com.myhunterxh.nen.system.ClanPassives.tick(serverPlayer, cap);
 
+        // XP por dominio del aura: rellena el presupuesto de XP-por-dano y premia el mantener tecnicas.
+        if (serverPlayer.tickCount % 20 == 0) {
+            changed |= com.myhunterxh.nen.system.NenXp.tickRefill(cap);
+        }
+        changed |= com.myhunterxh.nen.system.NenXp.tickSustain(cap, serverPlayer.tickCount);
+
         // Forajido: la recompensa por su cabeza se enfria con el tiempo (cada 10 s).
         if (serverPlayer.tickCount % 200 == 0
                 && com.myhunterxh.nen.system.OutlawBounty.decay(cap)) {

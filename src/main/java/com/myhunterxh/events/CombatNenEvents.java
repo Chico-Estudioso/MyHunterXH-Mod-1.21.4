@@ -102,6 +102,13 @@ public final class CombatNenEvents {
             if (nenHit && attackerCap != null) {
                 com.myhunterxh.nen.system.ClanPassives.onNenHit(attackerCap, target, amount);
             }
+
+            // XP de Cazador por dano canalizando Nen (presupuesto anti-farm).
+            if (nenHit && attackerCap != null && attacker instanceof ServerPlayer xpPlayer) {
+                if (com.myhunterxh.nen.system.NenXp.grantFromDamage(attackerCap, amount) > 0) {
+                    NenCapabilityProvider.sync(xpPlayer);
+                }
+            }
         }
 
         // Defensa del objetivo: Ten y Ken/Ren escalan con el tier del portador del aura.

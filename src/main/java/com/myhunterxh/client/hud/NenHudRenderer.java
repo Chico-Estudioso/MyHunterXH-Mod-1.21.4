@@ -86,6 +86,9 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
         // --- anillo de técnicas ---
         drawTechniqueRing(g, font, cap, cx, cy, tick, typeColor);
 
+        // --- presupuesto de XP por daño de Nen (barra fina bajo el anillo) + pulso al mantener ---
+        drawXpBudget(g, font, cap, cx, cy, tick);
+
         // --- insignia de rango + tier ---
         drawRankBadge(g, font, cap, type);
 
@@ -175,6 +178,29 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
                     g.drawString(font, "MAX", x + cw / 2 - font.width("MAX") / 2, y0 - 9, NenUI.GOLD, true);
                 }
             }
+        }
+    }
+
+    /**
+     * Barra fina bajo el anillo con el presupuesto de XP por daño de Nen disponible
+     * (se gasta al golpear con Nen, se rellena solo). Un "+" pulsante aparece mientras
+     * mantienes Ren/Ken/En (ganas XP por sostenerlas).
+     */
+    private void drawXpBudget(GuiGraphics g, Font font, INenCapability cap, int cx, int cy, int tick) {
+        int xpCap = NenConfig.COMMON.xpNenDamageCap.get();
+        if (xpCap <= 0) return;
+        int avail = com.myhunterxh.nen.system.NenXp.availableDamageBudget(cap);
+        float frac = Math.max(0f, Math.min(1f, avail / (float) xpCap));
+        int bw = RING_R + ORB_R; // ancho moderado, centrado en el orbe
+        int bx = cx - bw / 2;
+        int by = cy + RING_R + 11;
+        g.fill(bx, by, bx + bw, by + 2, 0xAA12121E);
+        int col = frac > 0.25f ? 0xFFFFE15A : 0xFFFF6644;
+        g.fill(bx, by, bx + (int) (bw * frac), by + 2, col);
+        if (com.myhunterxh.nen.system.NenXp.isSustaining(cap)) {
+            float p = 0.5f + 0.5f * (float) Math.sin(tick * 0.3);
+            g.drawString(font, "+XP", bx + bw + 3, by - 3,
+                    NenUI.withAlpha(0x66FF66, (int) (90 + 130 * p)), true);
         }
     }
 
