@@ -147,6 +147,7 @@ public final class NenConfig {
     // --- Progresion por nivel (escalado encima de los valores base existentes) ---
     public final ModConfigSpec.DoubleValue progressionNenDamagePerLevel;
     public final ModConfigSpec.DoubleValue progressionNenDamageMax;
+    public final ModConfigSpec.DoubleValue progressionMaxAuraBase;
     public final ModConfigSpec.DoubleValue progressionMaxAuraPerLevel;
 
     // --- Roles de cazador (prestigio y bonus) ---
@@ -556,9 +557,13 @@ public final class NenConfig {
         progressionNenDamageMax = b.comment(
                 "Tope del bonus acumulado de dano de Nen por nivel (2.0 = hasta +200% a nivel alto)")
                 .defineInRange("nen_damage_max", 2.0, 0.0, 100.0);
+        progressionMaxAuraBase = b.comment(
+                "Aura maxima base a nivel 1 (curva continua: base + (nivel-1) * por_nivel)")
+                .defineInRange("max_aura_base", 100.0, 1.0, 100000.0);
         progressionMaxAuraPerLevel = b.comment(
-                "Aura maxima extra por nivel de Cazador, sumada a los tramos de maxAuraForLevel")
-                .defineInRange("max_aura_per_level", 1.5, 0.0, 1000.0);
+                "Aura maxima extra por nivel de Cazador (pendiente de la curva continua; "
+                + "4.3 lleva ~100 en nivel 1 a ~525 en nivel 100)")
+                .defineInRange("max_aura_per_level", 4.3, 0.0, 1000.0);
         b.pop();
 
         b.comment("Roles de cazador (trabajos extra): prestigio y sus bonus")

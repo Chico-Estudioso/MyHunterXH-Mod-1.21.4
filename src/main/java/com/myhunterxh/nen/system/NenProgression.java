@@ -23,13 +23,16 @@ public final class NenProgression {
         return Math.max(1, Math.min(100, level));
     }
 
-    /** maxAura segun el tramo de nivel (sin contar bonus de especializacion). */
+    /**
+     * maxAura base segun el nivel (1-100), curva <b>continua</b> sin saltos por tramo:
+     * {@code base + (nivel-1) * por_nivel}. Con los valores por defecto va de ~100 (nivel 1)
+     * a ~525 (nivel 100) de forma lineal. No incluye especializacion, esencias ni talisman.
+     */
     public static float maxAuraForLevel(int level) {
-        if (level <= 10) return 100.0F;
-        if (level <= 25) return 150.0F;
-        if (level <= 50) return 200.0F;
-        if (level <= 75) return 275.0F;
-        return 375.0F;
+        NenConfig cfg = NenConfig.COMMON;
+        int lvl = Math.max(1, Math.min(100, level));
+        return cfg.progressionMaxAuraBase.get().floatValue()
+                + (lvl - 1) * cfg.progressionMaxAuraPerLevel.get().floatValue();
     }
 
     /** Multiplicador de regeneracion base segun el tramo de nivel. */
@@ -61,9 +64,8 @@ public final class NenProgression {
         cap.setHunterLevel(level);
         cap.setHunterRank(HunterRank.fromXp(cap.getHunterXP(), cap.isNenUnlocked()));
 
+        // Curva continua: maxAuraForLevel ya incorpora el crecimiento por nivel (sin saltos).
         float maxAura = maxAuraForLevel(level);
-        // Crecimiento continuo de aura por nivel, ENCIMA de los tramos (la progresion se nota).
-        maxAura += level * NenConfig.COMMON.progressionMaxAuraPerLevel.get().floatValue();
         if (cap.getHunterSpecialization() == 6) {
             maxAura += 50.0F;
         }
