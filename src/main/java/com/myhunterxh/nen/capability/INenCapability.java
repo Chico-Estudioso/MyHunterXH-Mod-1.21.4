@@ -195,6 +195,14 @@ public interface INenCapability {
     void setNenXpSpent(int value);
     void addNenXpSpent(int delta);
 
+    /** Dia de juego (level.getDayTime()/24000) en que se contabilizo la meditacion. */
+    long getMeditationDay();
+    void setMeditationDay(long day);
+    /** XP de meditacion ganada en el dia actual (tope diario anti-AFK). */
+    int getMeditationXpToday();
+    void setMeditationXpToday(int value);
+    void addMeditationXpToday(int delta);
+
     // --- Creación de personaje (Fase 6) ---
     /** Clan/apellido elegido en la creación de personaje. NONE = sin elegir. */
     com.myhunterxh.nen.HunterClan getHunterClan();

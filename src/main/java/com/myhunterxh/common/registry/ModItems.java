@@ -254,6 +254,7 @@ public final class ModItems {
                         output.accept(ModBlocks.JENNY_VAULT.get());
                         output.accept(ModBlocks.AURA_LANTERN.get());
                         output.accept(ModBlocks.REINFORCED_MISSION_BOARD.get());
+                        output.accept(ModBlocks.MEDITATION_STONE.get());
                         output.accept(EXAMINER_SPAWN_EGG.get());
                         output.accept(CANDIDATE_SPAWN_EGG.get());
                         output.accept(NETERO_SPAWN_EGG.get());

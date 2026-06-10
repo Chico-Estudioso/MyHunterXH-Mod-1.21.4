@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "CSC",
+    "SSS"
+  ],
+  "key": {
+    "C": "myhunterxh:nen_gem",
+    "S": "minecraft:stone"
+  },
+  "result": { "id": "myhunterxh:meditation_stone", "count": 1 }
+}

@@ -37,6 +37,12 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue xpSustainPerInterval;
     public final ModConfigSpec.IntValue xpSustainIntervalTicks;
 
+    // --- Meditacion (Piedra de Meditacion) ---
+    public final ModConfigSpec.IntValue meditationIntervalTicks;
+    public final ModConfigSpec.IntValue meditationXpPerInterval;
+    public final ModConfigSpec.DoubleValue meditationAuraPerInterval;
+    public final ModConfigSpec.IntValue meditationDailyXpCap;
+
     // --- Ko (golpe concentrado) ---
     public final ModConfigSpec.DoubleValue koDamageMultiplier;
     public final ModConfigSpec.DoubleValue koAuraCostFraction;
@@ -310,6 +316,18 @@ public final class NenConfig {
                 .defineInRange("sustain_per_interval", 1, 0, 100000);
         xpSustainIntervalTicks = b.comment("Intervalo (ticks) entre premios de XP por mantener tecnicas (100 = 5s)")
                 .defineInRange("sustain_interval_ticks", 100, 20, 12000);
+        b.pop();
+
+        b.comment("Meditacion sobre la Piedra de Meditacion (agachado y quieto): regen de aura y XP")
+                .push("meditation");
+        meditationIntervalTicks = b.comment("Intervalo (ticks) entre tics de meditacion (40 = 2s)")
+                .defineInRange("interval_ticks", 40, 20, 12000);
+        meditationXpPerInterval = b.comment("XP de Cazador por tic de meditacion")
+                .defineInRange("xp_per_interval", 2, 0, 100000);
+        meditationAuraPerInterval = b.comment("Aura regenerada por tic de meditacion")
+                .defineInRange("aura_per_interval", 6.0, 0.0, 100000.0);
+        meditationDailyXpCap = b.comment("Tope de XP de meditacion por dia de juego (anti-AFK)")
+                .defineInRange("daily_xp_cap", 300, 0, 1000000);
         b.pop();
 
         b.push("ko");

@@ -69,6 +69,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final Map<String, Integer> rolePrestige = new java.util.HashMap<>();
     private int outlawBounty = 0;
     private int nenXpSpent = 0;
+    private long meditationDay = -1;
+    private int meditationXpToday = 0;
     // --- Creacion de personaje (Fase 6) ---
     private com.myhunterxh.nen.HunterClan hunterClan = com.myhunterxh.nen.HunterClan.NONE;
     private NenType personalityLeaning = NenType.UNKNOWN;
@@ -247,6 +249,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public void setNenXpSpent(int value) { this.nenXpSpent = Math.max(0, value); }
     @Override public void addNenXpSpent(int delta) { setNenXpSpent(this.nenXpSpent + delta); }
 
+    @Override public long getMeditationDay() { return meditationDay; }
+    @Override public void setMeditationDay(long day) { this.meditationDay = day; }
+    @Override public int getMeditationXpToday() { return meditationXpToday; }
+    @Override public void setMeditationXpToday(int value) { this.meditationXpToday = Math.max(0, value); }
+    @Override public void addMeditationXpToday(int delta) { setMeditationXpToday(this.meditationXpToday + delta); }
+
     @Override public com.myhunterxh.nen.HunterClan getHunterClan() { return hunterClan; }
     @Override public void setHunterClan(com.myhunterxh.nen.HunterClan clan) {
         this.hunterClan = clan == null ? com.myhunterxh.nen.HunterClan.NONE : clan;
@@ -324,6 +332,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         }
         this.outlawBounty = other.getOutlawBounty();
         this.nenXpSpent = other.getNenXpSpent();
+        this.meditationDay = other.getMeditationDay();
+        this.meditationXpToday = other.getMeditationXpToday();
         this.hunterClan = other.getHunterClan();
         this.personalityLeaning = other.getPersonalityLeaning();
         this.characterCreated = other.isCharacterCreated();
@@ -393,6 +403,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.put("rolePrestige", prestige);
         tag.putInt("outlawBounty", outlawBounty);
         tag.putInt("nenXpSpent", nenXpSpent);
+        tag.putLong("meditationDay", meditationDay);
+        tag.putInt("meditationXpToday", meditationXpToday);
         tag.putString("hunterClan", hunterClan.getSerialName());
         tag.putString("personalityLeaning", personalityLeaning.getSerialName());
         tag.putBoolean("characterCreated", characterCreated);
@@ -470,6 +482,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         }
         outlawBounty = Math.max(0, tag.getInt("outlawBounty"));
         nenXpSpent = Math.max(0, tag.getInt("nenXpSpent"));
+        meditationDay = tag.contains("meditationDay") ? tag.getLong("meditationDay") : -1;
+        meditationXpToday = Math.max(0, tag.getInt("meditationXpToday"));
         hunterClan = com.myhunterxh.nen.HunterClan.byName(tag.getString("hunterClan"));
         personalityLeaning = NenType.byName(tag.getString("personalityLeaning"));
         characterCreated = tag.getBoolean("characterCreated");
