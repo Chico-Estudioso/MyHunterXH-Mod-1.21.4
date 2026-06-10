@@ -224,6 +224,11 @@ public final class NenConfig {
     // --- Revelado de la mena de Nen con En/Gyo (a traves de bloques) ---
     public final ModConfigSpec.IntValue oreRevealRadius;
 
+    // --- Casteo cargado de Hatsu (mantener para mas aura/dano) ---
+    public final ModConfigSpec.IntValue hatsuChargeMaxTicks;
+    public final ModConfigSpec.DoubleValue hatsuChargeCostMult;
+    public final ModConfigSpec.DoubleValue hatsuChargeDamageMult;
+
     // --- Talismanes de Nen (bonus por tipo, escalado por afinidad) ---
     public final ModConfigSpec.DoubleValue talHealth;
     public final ModConfigSpec.DoubleValue talDamage;
@@ -577,6 +582,16 @@ public final class NenConfig {
                 .push("ore_reveal");
         oreRevealRadius = b.comment("Radio (bloques) en el que se resalta la mena de Nen con En/Gyo")
                 .defineInRange("radius", 20, 1, 64);
+        b.pop();
+
+        b.comment("Casteo cargado de Hatsu: mantener la tecla carga la tecnica (mas aura y dano)")
+                .push("hatsu_charge");
+        hatsuChargeMaxTicks = b.comment("Ticks para carga maxima de una tecnica cargable (40 = 2s)")
+                .defineInRange("max_ticks", 40, 1, 600);
+        hatsuChargeCostMult = b.comment("A carga maxima el coste de aura se multiplica por (1 + este valor)")
+                .defineInRange("cost_mult", 2.0, 0.0, 100.0);
+        hatsuChargeDamageMult = b.comment("A carga maxima el dano se multiplica por (1 + este valor)")
+                .defineInRange("damage_mult", 2.0, 0.0, 100.0);
         b.pop();
 
         b.comment("Talismanes de Nen: bonus base de cada tipo (se escala por afinidad: mismo "

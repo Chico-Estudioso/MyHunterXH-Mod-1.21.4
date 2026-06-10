@@ -30,13 +30,21 @@ public final class MaestroHatsu {
         // ── ENHANCER (Uvogin) ──
         HatsuRegistry.register(new HatsuTechnique("big_bang_impact", NenType.ENHANCER, MentorRank.MAESTRO, 45F, 240, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                return executeCharged(p, cap, 0F);
+            }
+            // Big Bang Impact — cargable: mantener amplia radio, dano y empuje.
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 // Golpe al suelo devastador — radio extendido, doble onda
-                for (LivingEntity t : nearbyLiving(p, 10.0)) {
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(18.0F));
-                    pushAway(p, t, 2.5);
+                double radius = 10.0 + pct * 4.0;
+                for (LivingEntity t : nearbyLiving(p, radius)) {
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(18.0F, pct));
+                    pushAway(p, t, 2.5 + pct * 1.5);
                     t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 3));
                 }
-                burst(p, p.position(), 0xFFD700, 140);
+                burst(p, p.position(), 0xFFD700, 140 + (int) (pct * 80));
                 com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), p.position());
                 com.myhunterxh.hatsu.HatsuImpact.blast(p.serverLevel(), p.position());
                 return true;

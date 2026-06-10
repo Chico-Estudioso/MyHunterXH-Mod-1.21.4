@@ -1,0 +1,87 @@
+package com.myhunterxh.network;
+
+import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.hatsu.HatsuRegistry;
+import com.myhunterxh.hatsu.HatsuTechnique;
+import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.system.NenCombat;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+/**
+ * Cliente -> servidor: lanza una tecnica Hatsu CARGADA. {@code chargeTicks} es cuanto tiempo
+ * se mantuvo pulsada; el servidor deriva la fraccion de carga (0..1), el coste de aura
+ * (mas carga, mas aura) y el efecto escalado. Si no llega el aura para la carga pedida, se
+ * recorta a lo que el jugador pueda pagar (sin fallar). Validacion completa server-side.
+ */
+public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements CustomPacketPayload {
+
+    public static final Type<ChargedHatsuPacket> TYPE = new Type<>(MyHunterXH.id("charged_hatsu"));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, ChargedHatsuPacket> CODEC =
+            StreamCodec.of(
+                    (buf, p) -> { buf.writeUtf(p.techniqueId); buf.writeVarInt(p.chargeTicks); },
+                    buf -> new ChargedHatsuPacket(buf.readUtf(), buf.readVarInt()));
+
+    public static void handleServer(ChargedHatsuPacket payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer player)) return;
+            INenCapability cap = NenCapabilityProvider.get(player);
+            if (!cap.isNenUnlocked()) return;
+
+            HatsuTechnique tech = HatsuRegistry.get(payload.techniqueId);
+            if (tech == null || !cap.hasLearnedHatsu(payload.techniqueId)) return;
+            if (NenCombat.isLockedOut(cap)) {
+                player.displayClientMessage(Component.literal("Nen bloqueado (colapso)"), true);
+                return;
+            }
+            if (cap.getHatsuCooldown(payload.techniqueId) > 0) return;
+
+            NenType type = cap.getNenType();
+            int maxTicks = tech.maxChargeTicks();
+            float pct = maxTicks > 0
+                    ? Math.max(0.0F, Math.min(1.0F, payload.chargeTicks / (float) maxTicks))
+                    : 0.0F;
+
+            float base = tech.costFor(type);
+            float aura = cap.getCurrentAura();
+            if (aura < base) {
+                player.displayClientMessage(Component.literal("Nen insuficiente"), true);
+                return;
+            }
+            // Recorta la carga a lo que el aura permita pagar.
+            float cost = tech.chargedCostFor(type, pct);
+            if (cost > aura) {
+                float mult = NenConfig.COMMON.hatsuChargeCostMult.get().floatValue();
+                if (mult > 0.0F && base > 0.0F) {
+                    pct = Math.max(0.0F, Math.min(pct, (aura / base - 1.0F) / mult));
+                } else {
+                    pct = 0.0F;
+                }
+                cost = tech.chargedCostFor(type, pct);
+            }
+
+            if (tech.executeCharged(player, cap, pct)) {
+                cap.consumeAura(cost, false);
+                if (tech.cooldownTicks() > 0) {
+                    cap.setHatsuCooldown(payload.techniqueId, tech.cooldownTicks());
+                }
+                cap.incrementAbilityUsage(payload.techniqueId);
+                cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());
+                NenCapabilityProvider.sync(player);
+            }
+        });
+    }
+
+    @Override
+    public Type<ChargedHatsuPacket> type() {
+        return TYPE;
+    }
+}

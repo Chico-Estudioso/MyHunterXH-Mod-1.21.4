@@ -66,7 +66,8 @@ public final class HatsuImpact {
         crater(level, BlockPos.containing(center), NenConfig.COMMON.impactCraterRadius.get());
     }
 
-    private static void crater(ServerLevel level, BlockPos center, int radius) {
+    /** Cratere fisico de radio explicito (usado por el casteo cargado para agrandarlo). */
+    public static void crater(ServerLevel level, BlockPos center, int radius) {
         if (!blockDamageEnabled() || radius <= 0) return;
         double maxHardness = NenConfig.COMMON.impactMaxBlockHardness.get();
         for (int dx = -radius; dx <= radius; dx++) {

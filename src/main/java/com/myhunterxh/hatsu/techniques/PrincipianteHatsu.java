@@ -33,13 +33,22 @@ public final class PrincipianteHatsu {
         // ── ENHANCER (Gon) ──
         HatsuRegistry.register(new HatsuTechnique("jajanken_rock", NenType.ENHANCER, MentorRank.PRINCIPIANTE, 25F, 60, 50F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                LivingEntity t = targetInFront(p, 5.0);
+                return executeCharged(p, cap, 0F);
+            }
+            // Jajanken: Roca — cargable. Mantener acumula aura, dano, empuje y cratere.
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
+                LivingEntity t = targetInFront(p, 5.0 + pct * 2.0);
                 if (t == null) return false;
                 float dmg = 4.0F * (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE);
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(dmg));
-                pushAway(p, t, 1.2);
-                burst(p, t.position(), 0xFFD700, 30);
-                com.myhunterxh.hatsu.HatsuImpact.crater(p.serverLevel(), t.blockPosition());
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(dmg, pct));
+                pushAway(p, t, 1.2 + pct * 1.6);
+                burst(p, t.position(), 0xFFD700, 30 + (int) (pct * 70));
+                int radius = com.myhunterxh.common.config.NenConfig.COMMON.impactCraterRadius.get()
+                        + Math.round(pct * 3);
+                com.myhunterxh.hatsu.HatsuImpact.crater(p.serverLevel(), t.blockPosition(), radius);
                 return true;
             }
         });

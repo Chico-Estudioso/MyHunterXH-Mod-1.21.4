@@ -164,6 +164,17 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
                 String secs = ((cd + 19) / 20) + "s";
                 g.drawString(font, secs, x + cw / 2 - font.width(secs) / 2, y0 + chh / 2 - 4, 0xFFFFFFFF, true);
             }
+
+            // carga en curso: relleno dorado de abajo arriba sobre la ranura que se carga
+            if (NenCombatBar.isCharging() && NenCombatBar.chargingSlot() == i) {
+                float cp = NenCombatBar.chargePct();
+                int fillH = (int) (cp * chh);
+                g.fill(x, y0 + chh - fillH, x + cw, y0 + chh, 0x88FFD23C);
+                NenUI.ring(g, x + cw / 2, y0 + chh / 2, cw / 2, 1, NenUI.GOLD);
+                if (cp >= 1.0F) {
+                    g.drawString(font, "MAX", x + cw / 2 - font.width("MAX") / 2, y0 - 9, NenUI.GOLD, true);
+                }
+            }
         }
     }
 
