@@ -127,8 +127,10 @@ por defecto = su tipo) para equipar en calma.
 **Casteo cargado de Hatsu (Fase 2, rama actual)**: las técnicas cargables se **mantienen
 pulsadas** para cargar y se lanzan al soltar (más carga → más aura y más daño/destrucción).
 `HatsuTechnique` añade `maxChargeTicks()` (0 = instantánea), `executeCharged(p,cap,pct)`,
-`chargedCostFor()` y `scaledCharged()`; **Jajanken (jajanken_rock)** y **big_bang_impact** son
-cargables (cráter/onda y daño escalan con la carga). Cliente: `NenCombatBar` guarda
+`chargedCostFor()` y `scaledCharged()`. **11 técnicas cargables** (ENHANCER: jajanken_rock,
+aura_burst, big_bang_impact; TRANSMUTER: lightning_palm, ripper_cyclotron; EMITTER:
+nen_punch_ranged, nen_ball, nen_wave, nen_volley, rose_bomb, aura_radiation): daño, radios,
+alcance y empuje escalan con la carga. Cliente: `NenCombatBar` guarda
 `chargingSlot`/`chargeTicks`; `NenClientGameEvents.onClientTickPre` detecta mantener/soltar por
 estado físico de la tecla (respeta rebinds) y manda `ChargedHatsuPacket` (C2S) al soltar; el
 servidor deriva la fracción, recorta la carga a la aura disponible y ejecuta. El HUD pinta el

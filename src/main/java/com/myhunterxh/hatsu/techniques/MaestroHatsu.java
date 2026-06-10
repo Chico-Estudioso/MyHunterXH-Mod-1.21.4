@@ -87,10 +87,16 @@ public final class MaestroHatsu {
         // ── EMITTER (Meruem) ──
         HatsuRegistry.register(new HatsuTechnique("aura_radiation", NenType.EMITTER, MentorRank.MAESTRO, 40F, 160, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                for (LivingEntity t : nearbyLiving(p, 5.0)) {
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(8.0F));
+                return executeCharged(p, cap, 0F);
+            }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
+                for (LivingEntity t : nearbyLiving(p, 5.0 + pct * 4.0)) {
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(8.0F, pct));
                 }
-                burst(p, p.position(), 0xFF2020, 60);
+                burst(p, p.position(), 0xFF2020, 60 + (int) (pct * 60));
                 com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), p.position());
                 return true;
             }

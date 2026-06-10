@@ -71,18 +71,22 @@ public final class ExtraHatsu {
         // Leorio (EMITTER) — Onda de Nen: empuje y daño frontal a varios.
         HatsuRegistry.register(new HatsuTechnique("nen_wave", NenType.EMITTER, MentorRank.PRINCIPIANTE, 22F, 90, 50F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                return executeCharged(p, cap, 0F);
+            }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 Vec3 look = p.getLookAngle();
-                boolean any = false;
-                for (LivingEntity t : nearbyLiving(p, 6.0)) {
+                for (LivingEntity t : nearbyLiving(p, 6.0 + pct * 4.0)) {
                     Vec3 to = t.position().subtract(p.position()).normalize();
                     if (to.dot(look) > 0.3) {
-                        t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(5.0F));
-                        pushAway(p, t, 1.4);
-                        any = true;
+                        t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(5.0F, pct));
+                        pushAway(p, t, 1.4 + pct * 1.2);
                     }
                 }
-                burst(p, p.getEyePosition().add(look.scale(2)), 0xFF2020, 30);
-                return any;
+                burst(p, p.getEyePosition().add(look.scale(2)), 0xFF2020, 30 + (int) (pct * 40));
+                return true;
             }
         });
 
@@ -153,17 +157,23 @@ public final class ExtraHatsu {
         // Razor (EMITTER) — Descarga de Nen: daño a varios objetivos en cono.
         HatsuRegistry.register(new HatsuTechnique("nen_volley", NenType.EMITTER, MentorRank.AVANZADO, 35F, 160, 80F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                return executeCharged(p, cap, 0F);
+            }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 Vec3 look = p.getLookAngle();
-                int hits = 0;
+                // a mas carga, cono mas ancho (umbral de dot menor) y mas dano
+                double cone = 0.6 - pct * 0.2;
                 for (LivingEntity t : nearbyLiving(p, 18.0)) {
                     Vec3 to = t.position().subtract(p.position()).normalize();
-                    if (to.dot(look) > 0.6) {
-                        t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(8.0F));
+                    if (to.dot(look) > cone) {
+                        t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(8.0F, pct));
                         burst(p, t.position(), 0xFF2020, 15);
-                        hits++;
                     }
                 }
-                return hits > 0;
+                return true;
             }
         });
 
@@ -229,20 +239,24 @@ public final class ExtraHatsu {
         // Silva (TRANSMUTER) — Ciclotron: orbe que daña objetivo y cercanos.
         HatsuRegistry.register(new HatsuTechnique("ripper_cyclotron", NenType.TRANSMUTER, MentorRank.MAESTRO, 40F, 200, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                return executeCharged(p, cap, 0F);
+            }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 LivingEntity t = targetInFront(p, 24.0);
                 if (t == null) return false;
                 // Daño principal masivo + elevacion
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(22.0F));
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(22.0F, pct));
                 t.push(0, 1.2, 0);
-                // AoE ampliado con push rotacional
-                int chainHit = 0;
+                // AoE ampliado con push rotacional (radio crece con la carga)
                 for (LivingEntity near : t.level().getEntitiesOfClass(LivingEntity.class,
-                        t.getBoundingBox().inflate(6.0), e -> e != p && e != t && e.isAlive())) {
-                    near.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(11.0F));
+                        t.getBoundingBox().inflate(6.0 + pct * 4.0), e -> e != p && e != t && e.isAlive())) {
+                    near.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(11.0F, pct));
                     Vec3 dir = near.position().subtract(t.position()).normalize();
                     near.push(dir.x * 1.8, 0.6, dir.z * 1.8);
                     burst(p, near.position(), 0x00CED1, 20);
-                    chainHit++;
                 }
                 burst(p, t.position(), 0x00CED1, 80);
                 com.myhunterxh.hatsu.HatsuImpact.blast(p.serverLevel(), t.position());
@@ -254,18 +268,22 @@ public final class ExtraHatsu {
         // Meruem (EMITTER) — Bomba Rosa: explosion AoE potente alrededor del objetivo.
         HatsuRegistry.register(new HatsuTechnique("rose_bomb", NenType.EMITTER, MentorRank.MAESTRO, 50F, 300, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                return executeCharged(p, cap, 0F);
+            }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 LivingEntity t = targetInFront(p, 20.0);
                 Vec3 center = t != null ? t.position() : p.getEyePosition().add(p.getLookAngle().scale(8));
-                boolean any = false;
                 for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class,
-                        new AABB(center, center).inflate(5.0), x -> x != p && x.isAlive())) {
-                    e.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(14.0F));
-                    pushAway(p, e, 1.0);
-                    any = true;
+                        new AABB(center, center).inflate(5.0 + pct * 3.0), x -> x != p && x.isAlive())) {
+                    e.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(14.0F, pct));
+                    pushAway(p, e, 1.0 + pct * 1.0);
                 }
-                burst(p, center, 0xFF1493, 90);
+                burst(p, center, 0xFF1493, 90 + (int) (pct * 60));
                 com.myhunterxh.hatsu.HatsuImpact.blast(p.serverLevel(), center);
-                return any;
+                return true;
             }
         });
 
