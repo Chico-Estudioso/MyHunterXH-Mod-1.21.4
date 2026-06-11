@@ -42,19 +42,32 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
                 player.displayClientMessage(Component.literal("En recarga... (" + secs + "s)"), true);
                 return;
             }
-            float cost = tech.costFor(cap.getNenType());
+            int usesBefore = cap.getAbilityUsage(payload.techniqueId);
+            int mastery = com.myhunterxh.hatsu.HatsuMastery.level(usesBefore);
+            float cost = tech.costFor(cap.getNenType())
+                    * com.myhunterxh.hatsu.HatsuMastery.costMult(mastery);
             if (cap.getCurrentAura() < cost) {
                 player.displayClientMessage(Component.literal("Nen insuficiente"), true);
                 return;
             }
 
-            if (tech.execute(player, cap)) {
+            boolean executed;
+            HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery));
+            try {
+                executed = tech.execute(player, cap);
+            } finally {
+                HatsuTechnique.endCast();
+            }
+            if (executed) {
                 cap.consumeAura(cost, false);
                 if (tech.cooldownTicks() > 0) {
-                    cap.setHatsuCooldown(payload.techniqueId, tech.cooldownTicks());
+                    int cd = Math.max(1, Math.round(tech.cooldownTicks()
+                            * com.myhunterxh.hatsu.HatsuMastery.cooldownMult(mastery)));
+                    cap.setHatsuCooldown(payload.techniqueId, cd);
                 }
                 cap.incrementAbilityUsage(payload.techniqueId);
                 cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());
+                com.myhunterxh.hatsu.HatsuMastery.notifyIfLeveledUp(player, tech, usesBefore);
                 NenCapabilityProvider.sync(player);
             }
         });

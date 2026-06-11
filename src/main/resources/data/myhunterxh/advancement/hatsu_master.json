@@ -1,0 +1,31 @@
+{
+  "parent": "myhunterxh:hatsu_repertoire",
+  "display": {
+    "icon": {
+      "id": "myhunterxh:nen_imbued_token"
+    },
+    "title": {
+      "translate": "advancements.myhunterxh.hatsu_master.title"
+    },
+    "description": {
+      "translate": "advancements.myhunterxh.hatsu_master.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "trigger"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

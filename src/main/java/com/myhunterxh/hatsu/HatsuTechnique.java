@@ -88,9 +88,10 @@ public abstract class HatsuTechnique {
     /**
      * Escala un valor de dano base por el multiplicador global de Hatsu de {@link NenConfig}.
      * Todas las tecnicas pasan su dano por aqui para ser "mas destructivas" sin hardcodear.
+     * Aplica ademas el bonus de maestria del cast en curso (ver {@link #beginCast}).
      */
     protected static float scaled(float baseDamage) {
-        return baseDamage * NenConfig.COMMON.hatsuDamageMultiplier.get().floatValue();
+        return baseDamage * NenConfig.COMMON.hatsuDamageMultiplier.get().floatValue() * castDamageMult;
     }
 
     /** Como {@link #scaled} pero ademas multiplica por la carga (config charge_damage_mult). */
@@ -98,4 +99,16 @@ public abstract class HatsuTechnique {
         float mult = NenConfig.COMMON.hatsuChargeDamageMult.get().floatValue();
         return scaled(baseDamage) * (1.0F + Math.max(0.0F, chargePct) * mult);
     }
+
+    // ── Contexto de maestria del cast en curso ───────────────────────────────
+    // El servidor procesa los casts secuencialmente en su hilo principal, asi que un
+    // multiplicador estatico fijado justo antes de execute() y restaurado despues es
+    // seguro (no hay reentrada ni concurrencia entre casts). Lo lee {@link #scaled}.
+    private static float castDamageMult = 1.0F;
+
+    /** Fija el multiplicador de dano por maestria para el cast inmediato. */
+    public static void beginCast(float damageMult) { castDamageMult = damageMult; }
+
+    /** Restaura el multiplicador de dano a 1.0 tras el cast (usar en finally). */
+    public static void endCast() { castDamageMult = 1.0F; }
 }

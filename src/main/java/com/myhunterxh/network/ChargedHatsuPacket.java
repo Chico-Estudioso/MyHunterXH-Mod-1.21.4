@@ -50,14 +50,18 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
                     ? Math.max(0.0F, Math.min(1.0F, payload.chargeTicks / (float) maxTicks))
                     : 0.0F;
 
-            float base = tech.costFor(type);
+            int usesBefore = cap.getAbilityUsage(payload.techniqueId);
+            int mastery = com.myhunterxh.hatsu.HatsuMastery.level(usesBefore);
+            float cm = com.myhunterxh.hatsu.HatsuMastery.costMult(mastery);
+
+            float base = tech.costFor(type) * cm;
             float aura = cap.getCurrentAura();
             if (aura < base) {
                 player.displayClientMessage(Component.literal("Nen insuficiente"), true);
                 return;
             }
             // Recorta la carga a lo que el aura permita pagar.
-            float cost = tech.chargedCostFor(type, pct);
+            float cost = tech.chargedCostFor(type, pct) * cm;
             if (cost > aura) {
                 float mult = NenConfig.COMMON.hatsuChargeCostMult.get().floatValue();
                 if (mult > 0.0F && base > 0.0F) {
@@ -65,16 +69,26 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
                 } else {
                     pct = 0.0F;
                 }
-                cost = tech.chargedCostFor(type, pct);
+                cost = tech.chargedCostFor(type, pct) * cm;
             }
 
-            if (tech.executeCharged(player, cap, pct)) {
+            boolean executed;
+            HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery));
+            try {
+                executed = tech.executeCharged(player, cap, pct);
+            } finally {
+                HatsuTechnique.endCast();
+            }
+            if (executed) {
                 cap.consumeAura(cost, false);
                 if (tech.cooldownTicks() > 0) {
-                    cap.setHatsuCooldown(payload.techniqueId, tech.cooldownTicks());
+                    int cd = Math.max(1, Math.round(tech.cooldownTicks()
+                            * com.myhunterxh.hatsu.HatsuMastery.cooldownMult(mastery)));
+                    cap.setHatsuCooldown(payload.techniqueId, cd);
                 }
                 cap.incrementAbilityUsage(payload.techniqueId);
                 cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());
+                com.myhunterxh.hatsu.HatsuMastery.notifyIfLeveledUp(player, tech, usesBefore);
                 NenCapabilityProvider.sync(player);
             }
         });
