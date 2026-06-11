@@ -329,7 +329,7 @@ public final class Missions {
         String type = cap.getMissionType();
         String target = cap.getMissionTarget();
         if ("entrega".equals(type)) {
-            return itemFromId(target).getDescription();
+            return Component.translatable(itemFromId(target).getDescriptionId());
         }
         if ("exterminio".equals(type)) {
             return Component.translatable("entity.minecraft." + target);
