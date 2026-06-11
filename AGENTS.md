@@ -146,6 +146,23 @@ reaplican en login/respawn (`PlayerNenEvents`). Se craftean con Cristal de Nen r
 tinte del color del tipo. Config en sección `talisman`. Pensados para NO eclipsar el combate a
 puños (dan atributos/aura, no armas). Texturas placeholder (amuleto tintado por tipo).
 
+**Progresión y entrenamiento de Nen — Fase 8, capas A–D (rama actual)**: toda la progresión
+usa **una sola XP, la de Cazador** (`hunterXP`→`hunterLevel`/rango); la "Nen XP"
+(`nenXpSpent`) es solo un **presupuesto anti-farm**, no una segunda moneda. **Capa A**
+(`NenXp`): XP de Cazador por **daño de Nen** (limitada por el presupuesto `nenXpSpent` que se
+gasta y se rellena solo) y por **mantener técnicas** (goteo). **Capa B**: aura máx **continua**
+con el nivel (sin saltos por tier) en `NenProgression.recalculate`. **Capa C** (entrenamiento
+activo): **Piedra de Meditación** (`NenMeditation`, regenera aura + XP por intervalo con tope
+diario anti-AFK), **Prueba de Ren** (`NenRenTest`, premia el Ren sostenido por hitos y guarda
+`renRecordTicks`) y **Sparring no letal** (`NenMentor`/`Sparring`, duelo a KO con shift+
+interactuar; XP por victoria + resistencia; `sparCooldownTicks`). Progreso en HUD sincronizado
+vía `SyncNenDataPacket`. **Capa D** (logros): `NenAchievements` (11 hitos autocomprobados en
+servidor 1×/s desde métricas: nivel, récord de Ren, victorias de sparring, XP de meditación,
+Hatsu, misiones) que dan XP de Cazador una vez; persisten en la capability
+(`completedAchievements`, `sparWins`, `meditationXpTotal`); visibles con `/nen logros` y en la
+`AchievementsScreen` (botón en la Tarjeta de Cazador). Config en secciones `meditation`,
+`spar` y valores `xpNen*`/`renTest*`.
+
 **Fase 8+ (ideas aparcadas, sin orden fijo)**:
 - **Votos y Restricciones de Nen** (条件と制約): condiciones autoimpuestas que potencian el
   Nen a cambio de límites/penalizaciones. Encaja con el escalado de daño/aura ya existente.

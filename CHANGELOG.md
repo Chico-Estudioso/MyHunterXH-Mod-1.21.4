@@ -3,6 +3,51 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.21.0] — 2026-06-11 — Fase 8: Progresión y entrenamiento de Nen (capas A–D)
+
+Progresión basada en el uso del Nen, métodos de entrenamiento activos y logros. Toda la
+progresión usa **una sola XP: la XP de Cazador** (sube nivel/rango); la "Nen XP"
+(`nenXpSpent`) es solo un presupuesto anti-farm, no una segunda moneda de nivel.
+
+### Capa A — XP de Cazador por uso del Nen
+- **`NenXp`** (servidor): gana XP de Cazador **por daño de Nen** (proporcional al daño,
+  limitado por un **presupuesto/reserva** anti-farm `nenXpSpent` que se gasta y se rellena
+  solo cada segundo) y **por mantener técnicas** (goteo mientras se sostiene Ren/Ken/En; su
+  coste de aura ya limita el abuso). Config: `xpNenDamagePerPoint`, `xpNenDamageCap`,
+  `xpNenDamageRefillPerSecond`.
+
+### Capa B — curva de aura máxima continua
+- La **aura máxima** crece de forma **continua** con el nivel (sin saltos por tier) en
+  `NenProgression.recalculate`.
+
+### Capa C — métodos de entrenamiento activos
+- **C.1 Piedra de Meditación** (`NenMeditation`): entrenamiento pasivo; al meditar regenera
+  aura y otorga XP de Cazador por intervalo, con **tope diario anti-AFK**. Config sección
+  `meditation` (`meditationIntervalTicks`, `meditationXpPerInterval`, `meditationAuraPerInterval`,
+  `meditationDailyXpCap`). Textura propia.
+- **C.2 Prueba de Ren** (`NenRenTest`): premia **mantener el Ren** por hitos de tiempo
+  sostenido — cada nuevo hito da XP de Cazador y aura. Registra el **récord de Ren**
+  (`renRecordTicks`). Config: `renTestMilestoneTicks`, `renTestXpPerMilestone`,
+  `renTestAuraPerMilestone`.
+- **C.3 Sparring no letal** (`NenMentor`/`Sparring`): duelo de práctica con un mentor
+  (shift+interactuar). Nadie muere; gana quien deje **KO** al otro (a una fracción de vida
+  `sparKoHealthFraction`). Da XP por victoria (escala con el rango del mentor) y por
+  resistencia (por segundo aguantado, con tope). Config sección `spar` (`sparWinXp`,
+  `sparXpPerSecond`, `sparMaxEnduranceXp`, rango/duración/cooldown).
+- **Cooldowns + progreso en HUD**: cooldown de sparring (`sparCooldownTicks`) y feedback de
+  progreso (récord de Ren, XP de meditación del día) en el HUD; sincronizados al cliente vía
+  `SyncNenDataPacket`.
+
+### Capa D — Logros de Nen
+- **`NenAchievements`** (D.1): 11 hitos que se autocomprueban en servidor una vez por segundo
+  a partir de métricas del jugador (nivel 10/25/50, récord de Ren 30s/60s, 5/25 victorias de
+  sparring, 500/2000 XP de meditación, 3 Hatsu aprendidas, 10 misiones) y dan **XP de
+  Cazador** al cumplirse, una sola vez (con mensaje + sonido). Persisten en la capability
+  (`completedAchievements`, `sparWins`, `meditationXpTotal`). Comando `/nen logros`.
+- **`AchievementsScreen`** (D.2): visor gráfico en la **Tarjeta de Cazador** con barra de
+  progreso por logro (los de Ren mostrados en segundos) y marca dorada al completarse. Datos
+  sincronizados al cliente.
+
 ## [0.20.0] — 2026-06-08 — Fase 7: Bestias de Nen (invocaciones)
 
 Familiar de Nen conjurable que acompaña y lucha por su dueño.

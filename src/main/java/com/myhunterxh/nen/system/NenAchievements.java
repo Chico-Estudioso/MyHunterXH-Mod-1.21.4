@@ -23,9 +23,9 @@ public enum NenAchievements {
     NIVEL_50("nivel_50", "Veterano del Nen", "Alcanza el nivel 50 de Cazador",
             50, 400, INenCapability::getHunterLevel),
     REN_30("ren_30s", "Ren Firme", "Aguanta el Ren 30 segundos seguidos",
-            600, 120, INenCapability::getRenRecordTicks),
+            600, 120, INenCapability::getRenRecordTicks, Unit.SECONDS),
     REN_60("ren_60s", "Ren de Hierro", "Aguanta el Ren 60 segundos seguidos",
-            1200, 300, INenCapability::getRenRecordTicks),
+            1200, 300, INenCapability::getRenRecordTicks, Unit.SECONDS),
     SPAR_5("spar_5", "Alumno Aplicado", "Gana 5 sparrings con mentores",
             5, 100, INenCapability::getSparWins),
     SPAR_25("spar_25", "Maestro del Combate", "Gana 25 sparrings con mentores",
@@ -39,21 +39,36 @@ public enum NenAchievements {
     CONTRATOS_10("contratos_10", "Cazador de Contratos", "Completa 10 misiones del tablón",
             10, 200, INenCapability::getMissionsCompleted);
 
+    /** Como se muestra el progreso de la metrica: como recuento o como segundos (ticks/20). */
+    public enum Unit { COUNT, SECONDS }
+
     public final String id;
     public final String title;
     public final String description;
     public final int threshold;
     public final int xpReward;
     private final ToIntFunction<INenCapability> metric;
+    private final Unit unit;
 
     NenAchievements(String id, String title, String description,
                     int threshold, int xpReward, ToIntFunction<INenCapability> metric) {
+        this(id, title, description, threshold, xpReward, metric, Unit.COUNT);
+    }
+
+    NenAchievements(String id, String title, String description,
+                    int threshold, int xpReward, ToIntFunction<INenCapability> metric, Unit unit) {
         this.id = id;
         this.title = title;
         this.description = description;
         this.threshold = threshold;
         this.xpReward = xpReward;
         this.metric = metric;
+        this.unit = unit;
+    }
+
+    /** Formatea un valor de la metrica para mostrarlo (segundos para los de Ren). */
+    public String format(int value) {
+        return unit == Unit.SECONDS ? (value / 20) + "s" : Integer.toString(value);
     }
 
     /** Valor actual de la metrica del logro para este jugador (limitado al umbral). */
