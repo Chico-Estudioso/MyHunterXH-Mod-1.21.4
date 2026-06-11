@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.24.0] — 2026-06-11 — Correctitud: tags de minado y herramientas
+
+- **Tags de bloque (faltaban por completo)**: añadidos `minecraft:mineable/pickaxe`,
+  `minecraft:mineable/axe` y `minecraft:needs_iron_tool`. Sin ellos, los bloques con
+  `requiresCorrectToolForDrops` (incluida **`nen_ore`**, única fuente de mena) **no soltaban
+  nada con ninguna herramienta** porque ningún pico era "la herramienta correcta".
+- **`nen_ore` requiere pico de hierro+** para minarse y soltar Cristal en bruto; el resto de
+  bloques de piedra/metal se minan con cualquier pico, y los de madera (tablones, maniquí) con
+  hacha, a la velocidad correcta.
+
 ## [0.23.0] — 2026-06-11 — Coliseo: pisos de Nen + mentores letales en hostil
 
 - **Textura del Jenny**: nueva moneda (emblema granada+espada) en `textures/item/jenny.png`,
