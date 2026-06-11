@@ -28,7 +28,7 @@ public final class Missions {
         INenCapability cap = NenCapabilityProvider.get(player);
         if (!cap.isNenUnlocked()) {
             player.displayClientMessage(
-                    Component.literal("Solo los Cazadores examinados aceptan misiones."), false);
+                    Component.translatable("mission.myhunterxh.only_hunters"), false);
             return;
         }
         PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
@@ -64,7 +64,7 @@ public final class Missions {
     }
 
     /** Descripción legible de la misión activa. */
-    public static String describeActive(INenCapability cap) {
+    public static Component describeActive(INenCapability cap) {
         return describe(cap);
     }
 
@@ -96,8 +96,8 @@ public final class Missions {
 
         if ("caza_elite".equals(type)) {
             if (repAssoc < c.missionEliteRepRequirement.get()) {
-                player.displayClientMessage(Component.literal("§7Las misiones de élite requieren Rep. Asociación ≥ "
-                        + c.missionEliteRepRequirement.get() + "."), false);
+                player.displayClientMessage(Component.translatable("mission.myhunterxh.elite_rep_required",
+                        c.missionEliteRepRequirement.get()), false);
                 return;
             }
             assignEliteMission(player, cap, repAssoc);
@@ -134,7 +134,7 @@ public final class Missions {
 
         player.level().playSound(null, player.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("item.book.page_turn"), SoundSource.PLAYERS, 0.8F, 1.1F);
-        player.displayClientMessage(Component.literal("§6Misión aceptada: §f" + describe(cap)), false);
+        player.displayClientMessage(Component.translatable("mission.myhunterxh.accepted", describe(cap)), false);
         PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
 
@@ -160,22 +160,22 @@ public final class Missions {
         NenCapabilityProvider.sync(player);
         player.level().playSound(null, player.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("item.book.page_turn"), SoundSource.PLAYERS, 0.8F, 1.3F);
-        player.displayClientMessage(Component.literal(
-                "§b[ÉLITE] §6Misión de Alto Rango: §fEliminar " + required + "x " + target + " §7(★ fragmento garantizado)"), false);
+        player.displayClientMessage(Component.translatable("mission.myhunterxh.elite_assigned",
+                required, Component.translatable("entity.myhunterxh." + target)), false);
         PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
 
     private static void report(ServerPlayer player, INenCapability cap) {
-        player.displayClientMessage(Component.literal("Misión en curso: " + describe(cap)
-                + " (" + cap.getMissionProgress() + "/" + cap.getMissionRequired() + ")"), false);
+        player.displayClientMessage(Component.translatable("mission.myhunterxh.in_progress",
+                describe(cap), cap.getMissionProgress(), cap.getMissionRequired()), false);
     }
 
     private static void tryDeliver(ServerPlayer player, INenCapability cap) {
         int needed = cap.getMissionRequired();
         int have = player.getInventory().countItem(itemFromId(cap.getMissionTarget()));
         if (have < needed) {
-            player.displayClientMessage(Component.literal(
-                    "Entrega: faltan recursos (" + have + "/" + needed + ")"), false);
+            player.displayClientMessage(Component.translatable(
+                    "mission.myhunterxh.deliver_missing", have, needed), false);
             return;
         }
         int toRemove = needed;
@@ -200,8 +200,8 @@ public final class Missions {
                 double dx = player.getX() - ox;
                 double dz = player.getZ() - oz;
                 if (Math.sqrt(dx * dx + dz * dz) < 200.0) {
-                    player.displayClientMessage(Component.literal(
-                            "§cDebes viajar al menos 200 bloques del puesto de origen."), false);
+                    player.displayClientMessage(Component.translatable(
+                            "mission.myhunterxh.explore_too_close"), false);
                     return;
                 }
             } catch (NumberFormatException ignored) {}
@@ -216,7 +216,7 @@ public final class Missions {
         cap.setMissionProgress(0);
         cap.setMissionGivesFragment(false);
         NenCapabilityProvider.sync(player);
-        player.displayClientMessage(Component.literal("Misión cancelada."), false);
+        player.displayClientMessage(Component.translatable("mission.myhunterxh.cancelled"), false);
         PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
 
@@ -230,8 +230,8 @@ public final class Missions {
                 MafiaMissions.complete(player, cap);
             } else {
                 NenCapabilityProvider.sync(player);
-                player.displayClientMessage(Component.literal("[Mafia] " + cap.getMissionProgress()
-                        + "/" + cap.getMissionRequired()), true);
+                player.displayClientMessage(Component.translatable("mission.myhunterxh.mafia_progress",
+                        cap.getMissionProgress(), cap.getMissionRequired()), true);
             }
             return;
         }
@@ -243,9 +243,10 @@ public final class Missions {
             complete(player, cap);
         } else {
             NenCapabilityProvider.sync(player);
-            String label = "exterminio".equals(mt) ? "Exterminio: " : "Caza: ";
-            player.displayClientMessage(Component.literal(label + cap.getMissionProgress()
-                    + "/" + cap.getMissionRequired()), true);
+            String key = "exterminio".equals(mt) ? "mission.myhunterxh.exterminate_progress"
+                    : "mission.myhunterxh.hunt_progress";
+            player.displayClientMessage(Component.translatable(key,
+                    cap.getMissionProgress(), cap.getMissionRequired()), true);
         }
     }
 
@@ -278,10 +279,10 @@ public final class Missions {
             if (cap.getStarFragments() >= perStar) {
                 cap.setStarFragments(cap.getStarFragments() - perStar);
                 cap.addHunterXP(c.missionStarBonusXp.get());
-                player.displayClientMessage(Component.literal("¡Has reunido una estrella de Cazador!"), false);
+                player.displayClientMessage(Component.translatable("mission.myhunterxh.star_earned"), false);
             } else {
-                player.displayClientMessage(Component.literal("Fragmento de estrella ("
-                        + cap.getStarFragments() + "/" + perStar + ")"), false);
+                player.displayClientMessage(Component.translatable("mission.myhunterxh.fragment",
+                        cap.getStarFragments(), perStar), false);
             }
         }
 
@@ -295,7 +296,7 @@ public final class Missions {
         ReputationStanding.announceIfChanged(player, oldRep, cap.getReputationAssociation());
         player.level().playSound(null, player.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("entity.player.levelup"), SoundSource.PLAYERS, 0.6F, 1.2F);
-        player.displayClientMessage(Component.literal("§a¡Misión completada! §fRecompensa entregada."), false);
+        player.displayClientMessage(Component.translatable("mission.myhunterxh.completed"), false);
         PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
 
@@ -310,15 +311,29 @@ public final class Missions {
                 net.minecraft.resources.ResourceLocation.parse(id));
     }
 
-    private static String describe(INenCapability cap) {
+    private static Component describe(INenCapability cap) {
+        int req = cap.getMissionRequired();
         return switch (cap.getMissionType()) {
-            case "caza"      -> "Eliminar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
-            case "caza_elite"-> "[ÉLITE] Eliminar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
-            case "mafia_caza"-> "[MAFIA] Eliminar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
-            case "exterminio"-> "Exterminar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
-            case "entrega"   -> "Entregar " + cap.getMissionRequired() + "x " + cap.getMissionTarget();
-            case "exploracion" -> "Llegar a otro Puesto (200+ bloques del origen)";
-            default -> "-";
+            case "caza"      -> Component.translatable("mission.myhunterxh.desc.caza", req, targetName(cap));
+            case "caza_elite"-> Component.translatable("mission.myhunterxh.desc.caza_elite", req, targetName(cap));
+            case "mafia_caza"-> Component.translatable("mission.myhunterxh.desc.mafia_caza", req, targetName(cap));
+            case "exterminio"-> Component.translatable("mission.myhunterxh.desc.exterminio", req, targetName(cap));
+            case "entrega"   -> Component.translatable("mission.myhunterxh.desc.entrega", req, targetName(cap));
+            case "exploracion" -> Component.translatable("mission.myhunterxh.desc.exploracion");
+            default -> Component.translatable("mission.myhunterxh.desc.none");
         };
+    }
+
+    /** Nombre traducible del objetivo de la misión (entidad del mod, mob vanilla o item). */
+    private static Component targetName(INenCapability cap) {
+        String type = cap.getMissionType();
+        String target = cap.getMissionTarget();
+        if ("entrega".equals(type)) {
+            return itemFromId(target).getDescription();
+        }
+        if ("exterminio".equals(type)) {
+            return Component.translatable("entity.minecraft." + target);
+        }
+        return Component.translatable("entity.myhunterxh." + target);
     }
 }

@@ -34,13 +34,14 @@ public final class NenDuelCommand {
     private static int challenge(CommandSourceStack source, ServerPlayer target) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer challenger = source.getPlayerOrException();
         if (challenger.getUUID().equals(target.getUUID())) {
-            source.sendFailure(Component.literal("No puedes retarte a ti mismo."));
+            source.sendFailure(Component.translatable("duel.myhunterxh.self"));
             return 0;
         }
         PENDING.put(target.getUUID(), challenger.getUUID());
-        target.sendSystemMessage(Component.literal(
-                challenger.getName().getString() + " te reta a un duelo de Nen. Usa /nenduel accept."));
-        source.sendSuccess(() -> Component.literal("Reto enviado a " + target.getName().getString()), false);
+        target.sendSystemMessage(Component.translatable("duel.myhunterxh.challenge_received",
+                challenger.getDisplayName()));
+        source.sendSuccess(() -> Component.translatable("duel.myhunterxh.challenge_sent",
+                target.getDisplayName()), false);
         return 1;
     }
 
@@ -48,17 +49,17 @@ public final class NenDuelCommand {
         ServerPlayer target = source.getPlayerOrException();
         UUID challengerId = PENDING.remove(target.getUUID());
         if (challengerId == null) {
-            source.sendFailure(Component.literal("No tienes ningun reto pendiente."));
+            source.sendFailure(Component.translatable("duel.myhunterxh.none_pending"));
             return 0;
         }
         ServerPlayer challenger = target.getServer() == null ? null
                 : target.getServer().getPlayerList().getPlayer(challengerId);
         if (challenger == null) {
-            source.sendFailure(Component.literal("El retador ya no esta conectado."));
+            source.sendFailure(Component.translatable("duel.myhunterxh.challenger_offline"));
             return 0;
         }
-        Component msg = Component.literal("Duelo de Nen aceptado: "
-                + challenger.getName().getString() + " vs " + target.getName().getString());
+        Component msg = Component.translatable("duel.myhunterxh.accepted",
+                challenger.getDisplayName(), target.getDisplayName());
         challenger.sendSystemMessage(msg);
         target.sendSystemMessage(msg);
         return 1;

@@ -53,7 +53,7 @@ public final class NenCommand {
     private static int debug(CommandSourceStack source) {
         ServerPlayer player = source.getPlayer();
         if (player == null) {
-            source.sendFailure(Component.literal("Solo jugadores."));
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
             return 0;
         }
         INenCapability cap = NenCapabilityProvider.get(player);
@@ -71,32 +71,33 @@ public final class NenCommand {
         cap.setCurrentAura(cap.getMaxAura());
 
         NenCapabilityProvider.sync(player);
-        source.sendSuccess(() -> Component.literal(String.format(
-                "[debug] Nivel %d, tipo %s, aura %.0f/%.0f. Ten/Ren/Zetsu desbloqueados.",
-                cap.getHunterLevel(), cap.getNenType().getDisplayName(),
-                cap.getCurrentAura(), cap.getMaxAura())), true);
+        source.sendSuccess(() -> Component.translatable("cmd.myhunterxh.nen.debug",
+                cap.getHunterLevel(),
+                Component.translatable(cap.getNenType().getTranslationKey()),
+                String.format("%.0f", cap.getCurrentAura()),
+                String.format("%.0f", cap.getMaxAura())), true);
         return 1;
     }
 
     private static int status(CommandSourceStack source) {
         ServerPlayer player = source.getPlayer();
         if (player == null) {
-            source.sendFailure(Component.literal("Solo jugadores."));
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
             return 0;
         }
         INenCapability cap = NenCapabilityProvider.get(player);
         if (!cap.isNenUnlocked()) {
-            source.sendSuccess(() -> Component.literal("Aun no tienes Nen. Supera el examen de Cazador."), false);
+            source.sendSuccess(() -> Component.translatable("cmd.myhunterxh.nen.no_nen"), false);
             return 1;
         }
-        source.sendSuccess(() -> Component.literal(String.format(
-                "Tipo: %s | Aura: %.1f/%.1f | Nivel: %d | Rango: %s | Tecnica: %s | XP: %d",
-                cap.getNenType().getDisplayName(),
-                cap.getCurrentAura(), cap.getMaxAura(),
+        source.sendSuccess(() -> Component.translatable("cmd.myhunterxh.nen.status",
+                Component.translatable(cap.getNenType().getTranslationKey()),
+                String.format("%.1f", cap.getCurrentAura()),
+                String.format("%.1f", cap.getMaxAura()),
                 cap.getHunterLevel(),
-                cap.getHunterRank().getDisplayName(),
-                cap.getActiveTechnique().getHudLabel(),
-                cap.getHunterXP())), false);
+                Component.translatable(cap.getHunterRank().getTranslationKey()),
+                Component.translatable(cap.getActiveTechnique().getTranslationKey()),
+                cap.getHunterXP()), false);
         return 1;
     }
 
@@ -104,18 +105,18 @@ public final class NenCommand {
     private static int achievements(CommandSourceStack source) {
         ServerPlayer player = source.getPlayer();
         if (player == null) {
-            source.sendFailure(Component.literal("Solo jugadores."));
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
             return 0;
         }
         INenCapability cap = NenCapabilityProvider.get(player);
         if (!cap.isNenUnlocked()) {
-            source.sendSuccess(() -> Component.literal("Aun no tienes Nen. Supera el examen de Cazador."), false);
+            source.sendSuccess(() -> Component.translatable("cmd.myhunterxh.nen.no_nen"), false);
             return 1;
         }
         int done = cap.getCompletedAchievements().size();
         int total = com.myhunterxh.nen.system.NenAchievements.values().length;
-        source.sendSuccess(() -> Component.literal(
-                "§6Logros de Nen §7(" + done + "/" + total + ")"), false);
+        source.sendSuccess(() -> Component.translatable(
+                "cmd.myhunterxh.nen.achievements_header", done, total), false);
         for (com.myhunterxh.nen.system.NenAchievements a
                 : com.myhunterxh.nen.system.NenAchievements.values()) {
             boolean completed = cap.isAchievementCompleted(a.id);
@@ -139,7 +140,8 @@ public final class NenCommand {
         NenProgression.recalculate(cap);
         cap.setCurrentAura(cap.getMaxAura());
         NenCapabilityProvider.sync(player);
-        source.sendSuccess(() -> Component.literal("Nen desbloqueado: " + cap.getNenType().getDisplayName()), true);
+        source.sendSuccess(() -> Component.translatable("cmd.myhunterxh.nen.unlocked",
+                Component.translatable(cap.getNenType().getTranslationKey())), true);
         return 1;
     }
 
@@ -150,7 +152,7 @@ public final class NenCommand {
         cap.addHunterXP(amount);
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(player);
-        source.sendSuccess(() -> Component.literal("XP +" + amount + " (total " + cap.getHunterXP() + ")"), true);
+        source.sendSuccess(() -> Component.translatable("cmd.myhunterxh.nen.addxp", amount, cap.getHunterXP()), true);
         return 1;
     }
 
@@ -161,7 +163,8 @@ public final class NenCommand {
         NenType type = NenType.byName(typeName);
         cap.setNenType(type);
         NenCapabilityProvider.sync(player);
-        source.sendSuccess(() -> Component.literal("Tipo de Nen: " + type.getDisplayName()), true);
+        source.sendSuccess(() -> Component.translatable("cmd.myhunterxh.nen.settype",
+                Component.translatable(type.getTranslationKey())), true);
         return 1;
     }
 
@@ -178,7 +181,7 @@ public final class NenCommand {
         cap.setCurrentAura(0);
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(player);
-        source.sendSuccess(() -> Component.literal("Nen reiniciado."), true);
+        source.sendSuccess(() -> Component.translatable("cmd.myhunterxh.nen.reset"), true);
         return 1;
     }
 }

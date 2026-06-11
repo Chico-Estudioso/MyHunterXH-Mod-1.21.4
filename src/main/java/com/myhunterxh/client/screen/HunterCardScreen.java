@@ -236,7 +236,7 @@ public class HunterCardScreen extends Screen {
             };
             g.drawString(font, "Misión activa:", left + 12, y, 0xFFFFFFFF);
             y += 10;
-            String desc = Missions.describeActive(cap);
+            String desc = Missions.describeActive(cap).getString();
             if (font.width(desc) > W - 30) {
                 desc = font.plainSubstrByWidth(desc, W - 30) + "…";
             }

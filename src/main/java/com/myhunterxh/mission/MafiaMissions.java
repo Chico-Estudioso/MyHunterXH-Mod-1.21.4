@@ -66,8 +66,8 @@ public final class MafiaMissions {
         cap.setMissionGivesFragment(false);
         NenCapabilityProvider.sync(player);
 
-        player.displayClientMessage(Component.literal(
-                "[Mafia] Misión: Eliminar " + required + "x " + target), false);
+        player.displayClientMessage(Component.translatable("mission.myhunterxh.mafia.assigned",
+                required, Component.translatable("entity.myhunterxh." + target)), false);
         // Refresca la pantalla con el trabajo recién aceptado.
         PacketDistributor.sendToPlayer(player, new OpenMafiaMissionPacket());
     }
@@ -79,7 +79,7 @@ public final class MafiaMissions {
         cap.setMissionProgress(0);
         cap.setMissionGivesFragment(false);
         NenCapabilityProvider.sync(player);
-        player.displayClientMessage(Component.literal("[Mafia] Has abandonado el trabajo."), false);
+        player.displayClientMessage(Component.translatable("mission.myhunterxh.mafia.cancelled"), false);
         PacketDistributor.sendToPlayer(player, new OpenMafiaMissionPacket());
     }
 
@@ -100,7 +100,7 @@ public final class MafiaMissions {
             int xp = Math.round((c.missionXpBase.get() + Missions.tier(cap) * c.missionXpPerTier.get())
                     * bountyMult);
             cap.addHunterXP(xp);
-            player.displayClientMessage(Component.literal("§6◎ +§e" + xp + " §6XP de Cazarrecompensas"), true);
+            player.displayClientMessage(Component.translatable("mission.myhunterxh.mafia.bounty_xp", xp), true);
         }
         cap.addMissionsCompleted(1);
         giveItem(player, new ItemStack(com.myhunterxh.common.registry.ModItems.JENNY.get(),
@@ -112,7 +112,7 @@ public final class MafiaMissions {
         cap.setMissionProgress(0);
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(player);
-        player.displayClientMessage(Component.literal("[Mafia] ¡Trabajo completado! El jefe está satisfecho."), false);
+        player.displayClientMessage(Component.translatable("mission.myhunterxh.mafia.completed"), false);
     }
 
     private static void giveItem(ServerPlayer player, ItemStack stack) {

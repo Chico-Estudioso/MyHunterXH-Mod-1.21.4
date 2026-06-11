@@ -58,31 +58,28 @@ public final class HeavensArena {
         NenConfig cfg = NenConfig.COMMON;
         INenCapability cap = NenCapabilityProvider.get(player);
         if (!cap.isNenUnlocked()) {
-            player.displayClientMessage(Component.literal(
-                    "§cNecesitas dominar el Nen para competir en el Coliseo."), true);
+            player.displayClientMessage(Component.translatable("arena.myhunterxh.need_nen"), true);
             return;
         }
         if (Sparring.isSparring(player)) {
-            player.displayClientMessage(Component.literal("§eYa estás en un combate."), true);
+            player.displayClientMessage(Component.translatable("arena.myhunterxh.in_combat"), true);
             return;
         }
         if (cap.getSparCooldownTicks() > 0) {
             int secs = (cap.getSparCooldownTicks() + 19) / 20;
-            player.displayClientMessage(Component.literal(
-                    "§eRecupérate antes del próximo combate §7(" + secs + "s)"), true);
+            player.displayClientMessage(Component.translatable("arena.myhunterxh.cooldown", secs), true);
             return;
         }
         int floor = nextFloor(cap);
         if (floor > cfg.arenaMaxFloor.get()) {
-            player.displayClientMessage(Component.literal(
-                    "§6Ya has conquistado la cima del Coliseo del Cielo."), true);
+            player.displayClientMessage(Component.translatable("arena.myhunterxh.summit"), true);
             return;
         }
         boolean useNen = floor >= cfg.arenaNenFloor.get();
         // Pisos de Nen (200+): solo Cazadores titulados pueden competir.
         if (useNen && cap.getHunterRank().ordinal() < HunterRank.HUNTER.ordinal()) {
-            player.displayClientMessage(Component.literal("§cLos pisos de Nen (" + cfg.arenaNenFloor.get()
-                    + "+) exigen ser Cazador titulado."), true);
+            player.displayClientMessage(Component.translatable("arena.myhunterxh.nen_floors",
+                    cfg.arenaNenFloor.get()), true);
             return;
         }
         if (!(player.level() instanceof ServerLevel level)) return;
@@ -91,7 +88,7 @@ public final class HeavensArena {
         BlockPos pos = player.blockPosition().relative(player.getDirection(), 3);
         MentorEntity opp = sup.get().spawn(level, pos, EntitySpawnReason.EVENT);
         if (opp == null) {
-            player.displayClientMessage(Component.literal("§cNo hay espacio para el combate aquí."), true);
+            player.displayClientMessage(Component.translatable("arena.myhunterxh.no_space"), true);
             return;
         }
         double hpMult = 1.0 + floor * cfg.arenaHpPerFloor.get();
@@ -100,9 +97,10 @@ public final class HeavensArena {
             opp.discard();
             return;
         }
-        player.displayClientMessage(Component.literal("§6Coliseo — Piso " + floor
-                + ": §e¡aparece " + opp.getDisplayName().getString() + "!"
-                + (useNen ? " §d(usuario de Nen)" : "") + " §7Déjalo KO para subir."), false);
+        Component suffix = useNen ? Component.translatable("arena.myhunterxh.nen_user_suffix")
+                : Component.empty();
+        player.displayClientMessage(Component.translatable("arena.myhunterxh.bout_start",
+                floor, opp.getDisplayName(), suffix), false);
         level.playSound(null, player.blockPosition(),
                 ModSounds.vanilla("ui.toast.challenge_complete"), SoundSource.PLAYERS, 0.5F, 0.8F);
     }
@@ -112,7 +110,7 @@ public final class HeavensArena {
         NenConfig cfg = NenConfig.COMMON;
         INenCapability cap = NenCapabilityProvider.get(player);
         cap.setSparCooldownTicks(cfg.arenaCooldownTicks.get());
-        String foe = opp.getDisplayName().getString();
+        Component foe = opp.getDisplayName();
 
         if (win) {
             cap.addArenaFloor(1);
@@ -122,13 +120,13 @@ public final class HeavensArena {
             cap.addJenny(jenny);
             cap.addHunterXP(xp);
             NenProgression.recalculate(cap);
-            player.displayClientMessage(Component.literal("§a¡Venciste a " + foe + "! Subes al §6piso "
-                    + floor + "§a. §6+" + jenny + " Jenny §7+" + xp + " XP"), false);
+            player.displayClientMessage(Component.translatable("arena.myhunterxh.win",
+                    foe, floor, jenny, xp), false);
             player.level().playSound(null, player.blockPosition(),
                     ModSounds.vanilla("ui.toast.challenge_complete"), SoundSource.PLAYERS, 0.8F, 1.2F);
         } else {
-            player.displayClientMessage(Component.literal("§e" + foe + " te superó en el piso "
-                    + nextFloor(cap) + ". ¡Vuelve a intentarlo!"), false);
+            player.displayClientMessage(Component.translatable("arena.myhunterxh.lose",
+                    foe, nextFloor(cap)), false);
         }
         NenCapabilityProvider.sync(player);
     }
@@ -140,13 +138,12 @@ public final class HeavensArena {
         int floor = cap.getArenaFloor();
         int next = floor + 1;
         if (next > cfg.arenaMaxFloor.get()) {
-            player.displayClientMessage(Component.literal(
-                    "§6Coliseo del Cielo: §ehas alcanzado la cima (piso " + floor + ")."), false);
+            player.displayClientMessage(Component.translatable("arena.myhunterxh.status_summit", floor), false);
             return;
         }
         int jenny = cfg.arenaJennyBase.get() + next * cfg.arenaJennyPerFloor.get();
         int xp = cfg.arenaXpBase.get() + next * cfg.arenaXpPerFloor.get();
-        player.displayClientMessage(Component.literal("§6Coliseo del Cielo §7— piso superado: §f" + floor
-                + " §7| próximo: §fpiso " + next + " §7(§6" + jenny + " Jenny§7, §f" + xp + " XP§7)"), false);
+        player.displayClientMessage(Component.translatable("arena.myhunterxh.status",
+                floor, next, jenny, xp), false);
     }
 }

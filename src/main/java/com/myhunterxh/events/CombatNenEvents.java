@@ -59,7 +59,7 @@ public final class CombatNenEvents {
                 attackerCap.setKoArmed(false);
                 nenHit = true;
                 if (attacker instanceof ServerPlayer sp) {
-                    sp.displayClientMessage(Component.literal("§6¡Ko!"), true);
+                    sp.displayClientMessage(Component.translatable("combat.myhunterxh.ko"), true);
                     NenCapabilityProvider.sync(sp);
                 }
             }
@@ -170,11 +170,10 @@ public final class CombatNenEvents {
             if (claimed > 0) {
                 com.myhunterxh.nen.system.OutlawBounty.apply(victim, victimCap);
                 NenCapabilityProvider.sync(victim);
-                killer.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                        "§6Recompensa cobrada: §e" + claimed + " Jenny §6por "
-                                + victim.getName().getString()), false);
-                victim.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                        "§cTu recompensa de §e" + claimed + " Jenny §cha sido cobrada."), false);
+                killer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                        "combat.myhunterxh.bounty_claimed", claimed, victim.getDisplayName()), false);
+                victim.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                        "combat.myhunterxh.bounty_lost", claimed), false);
             }
         }
 
@@ -183,8 +182,8 @@ public final class CombatNenEvents {
                 && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
                         .getKey(mentor.getType()).getPath().equals("meruem")) {
             cap.setDefeatedMeruem(true);
-            killer.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                    "Has derrotado a Meruem. Ahora puede ensenarte."), false);
+            killer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "combat.myhunterxh.meruem_defeated"), false);
         }
 
         if (!cap.isNenUnlocked()) return;
@@ -198,9 +197,8 @@ public final class CombatNenEvents {
             double mult = com.myhunterxh.common.config.NenConfig.COMMON.xpMentorMultiplier.get()
                     * (1 + slainMentor.getMentorRank().ordinal());
             xp = (int) Math.round(xp * mult);
-            killer.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                    "§6+§e" + xp + " §6XP de Cazador por derrotar a "
-                            + slainMentor.getDisplayName().getString()), true);
+            killer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "combat.myhunterxh.mentor_xp", xp, slainMentor.getDisplayName()), true);
         }
 
         // Clan Pariston (mente astuta): aprende mas rapido, XP de Cazador extra al matar.
@@ -225,8 +223,8 @@ public final class CombatNenEvents {
         int bountyGain = com.myhunterxh.nen.system.OutlawBounty.addForKill(cap, event.getEntity());
         if (bountyGain > 0) {
             com.myhunterxh.nen.system.OutlawBounty.apply(killer, cap);
-            killer.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                    "§5☠ Recompensa: §d" + cap.getOutlawBounty()), true);
+            killer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "combat.myhunterxh.bounty", cap.getOutlawBounty()), true);
         }
 
         // Progreso de misiones de caza.
