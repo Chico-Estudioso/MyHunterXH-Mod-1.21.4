@@ -96,6 +96,12 @@ public interface INenCapability {
     int getMeditationXpTotal();
     void addMeditationXpTotal(int delta);
     void setMeditationXpTotal(int value);
+    // --- Coliseo del Cielo (Capa F) ---
+    /** Piso mas alto superado en el Coliseo del Cielo (0 = aun no ha competido). */
+    int getArenaFloor();
+    void setArenaFloor(int floor);
+    void addArenaFloor(int delta);
+
     /** Ids de los logros de Nen ya completados. */
     java.util.Set<String> getCompletedAchievements();
     boolean isAchievementCompleted(String id);

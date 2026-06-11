@@ -43,6 +43,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private int sparCooldownTicks = 0;
     private int sparWins = 0;
     private int meditationXpTotal = 0;
+    private int arenaFloor = 0;
     private final Set<String> completedAchievements = new HashSet<>();
     private int renCooldownTicks = 0;
     private boolean koArmed = false;
@@ -157,6 +158,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public int getMeditationXpTotal() { return meditationXpTotal; }
     @Override public void addMeditationXpTotal(int delta) { this.meditationXpTotal = Math.max(0, this.meditationXpTotal + delta); }
     @Override public void setMeditationXpTotal(int value) { this.meditationXpTotal = Math.max(0, value); }
+    @Override public int getArenaFloor() { return arenaFloor; }
+    @Override public void setArenaFloor(int floor) { this.arenaFloor = Math.max(0, floor); }
+    @Override public void addArenaFloor(int delta) { this.arenaFloor = Math.max(0, this.arenaFloor + delta); }
     @Override public Set<String> getCompletedAchievements() { return completedAchievements; }
     @Override public boolean isAchievementCompleted(String id) { return completedAchievements.contains(id); }
     @Override public boolean addCompletedAchievement(String id) {
@@ -323,6 +327,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.sparCooldownTicks = other.getSparCooldownTicks();
         this.sparWins = other.getSparWins();
         this.meditationXpTotal = other.getMeditationXpTotal();
+        this.arenaFloor = other.getArenaFloor();
         this.completedAchievements.clear();
         this.completedAchievements.addAll(other.getCompletedAchievements());
         this.renCooldownTicks = other.getRenCooldownTicks();
@@ -389,6 +394,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putInt("sparCooldownTicks", sparCooldownTicks);
         tag.putInt("sparWins", sparWins);
         tag.putInt("meditationXpTotal", meditationXpTotal);
+        tag.putInt("arenaFloor", arenaFloor);
         ListTag achievements = new ListTag();
         for (String id : completedAchievements) {
             achievements.add(StringTag.valueOf(id));
@@ -470,6 +476,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         sparCooldownTicks = Math.max(0, tag.getInt("sparCooldownTicks"));
         sparWins = Math.max(0, tag.getInt("sparWins"));
         meditationXpTotal = Math.max(0, tag.getInt("meditationXpTotal"));
+        arenaFloor = Math.max(0, tag.getInt("arenaFloor"));
         completedAchievements.clear();
         ListTag achievements = tag.getList("completedAchievements", Tag.TAG_STRING);
         for (int i = 0; i < achievements.size(); i++) {

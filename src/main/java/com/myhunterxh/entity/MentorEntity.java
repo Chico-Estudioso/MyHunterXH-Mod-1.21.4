@@ -98,4 +98,9 @@ public class MentorEntity extends NenMentor {
     public boolean requiresAccessCard() {
         return ModEntities.mentorRequiresCard(mentorName());
     }
+
+    @Override
+    protected ModEntities.CombatProfile getCombatProfile() {
+        return ModEntities.combatProfile(mentorName());
+    }
 }

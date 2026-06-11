@@ -3,6 +3,38 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.23.0] — 2026-06-11 — Coliseo: pisos de Nen + mentores letales en hostil
+
+- **Textura del Jenny**: nueva moneda (emblema granada+espada) en `textures/item/jenny.png`,
+  reescalada a 16×16 con transparencia circular a partir del arte aportado.
+
+- **Pisos de Nen (200+)**: el Coliseo llega hasta el piso **251** (canon). A partir del piso
+  `arena.nen_floor` (200) los retadores son **Maestros que usan Hatsu** durante el combate
+  (no letal) y se exige **ser Cazador titulado** para competir. Tramos de retador por piso:
+  Principiante → Avanzado → Maestro(Nen).
+- **Perfiles de combate canon**: cuando un mentor entra en **modo hostil** (le golpeas fuera de
+  un duelo) despliega un perfil propio del personaje — vida/daño/velocidad/resistencia a empuje
+  y cadencia de Hatsu — para ser tan letal y destructivo como en la serie (Neferpitou/Killua
+  ultrarrápidos, Uvogin/Meruem/Ging demoledores, etc.). Definidos en `ModEntities.CombatProfile`
+  por mentor; **solo** afectan al combate real (no a sparring ni a los combates de arena, que se
+  escalan aparte). `applyStats` separa modo hostil del amistoso.
+
+## [0.22.0] — 2026-06-11 — Fase 8: Coliseo del Cielo (Heavens Arena) — núcleo (F.1)
+
+Combates por pisos contra retadores generados, reutilizando el duelo no letal del sparring.
+
+- **`HeavensArena`** (servidor): `/arena fight` genera un retador del roster (rango según el
+  piso: Principiante → Avanzado → Maestro) escalado en vida/daño por piso y arranca un duelo
+  no letal. Al ganar (KO) sube de piso y paga **Jenny + XP de Cazador** crecientes; al
+  perder/empatar, cooldown y reintento. `/arena status` muestra el piso y la recompensa próxima.
+- **Reutiliza el sparring**: `NenMentor` gana un modo "arena bout" (retador desechable que se
+  descarta al acabar); `endSpar` delega las recompensas en `HeavensArena` cuando es de arena.
+- **Capability**: nuevo campo `arenaFloor` (persistido + sincronizado vía `SyncNenDataPacket`).
+- **Config** sección `arena` (piso máximo, tramos de rango, escalado hp/daño por piso,
+  Jenny/XP base y por piso, cooldown).
+
+Sin recepcionista/estructura aún (F.2). Sin runtime: validado por compilación (CI).
+
 ## [0.21.0] — 2026-06-11 — Fase 8: Progresión y entrenamiento de Nen (capas A–D)
 
 Progresión basada en el uso del Nen, métodos de entrenamiento activos y logros. Toda la

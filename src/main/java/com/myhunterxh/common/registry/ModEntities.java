@@ -151,6 +151,54 @@ public final class ModEntities {
         return HOSTILE_BELOW.get(name);
     }
 
+    // --- Perfil de combate hostil (canon) ---
+
+    /**
+     * Multiplicadores de combate que se aplican SOLO cuando el mentor entra en modo hostil
+     * (le golpean fuera de un duelo). Reflejan lo letal/destructivo que seria el personaje en
+     * la serie. No afectan al sparring ni a los combates del Coliseo (que se escalan aparte).
+     *
+     * @param hpMult            multiplicador de vida maxima
+     * @param dmgMult           multiplicador de dano (melee y Hatsu)
+     * @param speedMult         multiplicador de velocidad de movimiento
+     * @param knockbackResist   resistencia a empuje (0-1)
+     * @param hatsuIntervalMult factor del intervalo entre Hatsus (&lt;1 = lanza mas a menudo)
+     */
+    public record CombatProfile(double hpMult, double dmgMult, double speedMult,
+                                double knockbackResist, double hatsuIntervalMult) {
+        public static final CombatProfile DEFAULT = new CombatProfile(1.0, 1.0, 1.0, 0.0, 1.0);
+    }
+
+    private static final Map<String, CombatProfile> COMBAT_PROFILES = new HashMap<>();
+    static {
+        // PRINCIPIANTE
+        COMBAT_PROFILES.put("gon",        new CombatProfile(1.4, 1.9, 1.15, 0.3, 0.90)); // fuerza bruta
+        COMBAT_PROFILES.put("killua",     new CombatProfile(1.2, 1.8, 1.90, 0.2, 0.55)); // velocidad/rayo
+        COMBAT_PROFILES.put("leorio",     new CombatProfile(1.15, 1.2, 1.00, 0.1, 1.10));
+        COMBAT_PROFILES.put("kurapika",   new CombatProfile(1.35, 1.7, 1.30, 0.25, 0.90));
+        COMBAT_PROFILES.put("illumi",     new CombatProfile(1.2, 1.5, 1.35, 0.2, 0.80)); // agujas precisas
+        COMBAT_PROFILES.put("pairo",      new CombatProfile(1.0, 1.0, 1.00, 0.0, 1.10));
+        // AVANZADO
+        COMBAT_PROFILES.put("biscuit",    new CombatProfile(1.9, 2.3, 1.30, 0.6, 0.90)); // fuerza oculta
+        COMBAT_PROFILES.put("hisoka",     new CombatProfile(1.5, 2.1, 1.50, 0.3, 0.80)); // letal y agil
+        COMBAT_PROFILES.put("razor",      new CombatProfile(1.6, 1.9, 1.00, 0.3, 0.65)); // bombardeo
+        COMBAT_PROFILES.put("shizuku",    new CombatProfile(1.3, 1.4, 1.10, 0.2, 1.00));
+        COMBAT_PROFILES.put("kortopi",    new CombatProfile(1.1, 1.1, 1.00, 0.1, 1.10));
+        COMBAT_PROFILES.put("pouf",       new CombatProfile(1.4, 1.6, 1.50, 0.2, 0.75)); // movilidad
+        // MAESTRO
+        COMBAT_PROFILES.put("uvogin",     new CombatProfile(2.7, 3.2, 1.25, 0.95, 1.00)); // tanque devastador
+        COMBAT_PROFILES.put("silva",      new CombatProfile(2.0, 2.5, 1.70, 0.5, 0.80));  // asesino veloz
+        COMBAT_PROFILES.put("meruem",     new CombatProfile(3.0, 3.2, 1.80, 0.8, 0.55));  // apice absoluto
+        COMBAT_PROFILES.put("neferpitou", new CombatProfile(2.3, 2.7, 2.30, 0.4, 0.55));  // ultra rapida
+        COMBAT_PROFILES.put("morel",      new CombatProfile(2.2, 2.1, 1.10, 0.6, 0.70));
+        COMBAT_PROFILES.put("ging",       new CombatProfile(2.4, 2.7, 1.85, 0.6, 0.70));  // todoterreno top
+    }
+
+    /** Perfil de combate hostil de un mentor (o {@link CombatProfile#DEFAULT} si no tiene). */
+    public static CombatProfile combatProfile(String name) {
+        return COMBAT_PROFILES.getOrDefault(name, CombatProfile.DEFAULT);
+    }
+
     public static List<Supplier<EntityType<MentorEntity>>> mentorTypes() {
         return MENTOR_TYPES;
     }

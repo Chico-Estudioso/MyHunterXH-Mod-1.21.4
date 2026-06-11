@@ -64,6 +64,7 @@ public record SyncNenDataPacket(
         int sparCooldownTicks,
         int sparWins,
         int meditationXpTotal,
+        int arenaFloor,
         List<String> completedAchievements
 ) implements CustomPacketPayload {
 
@@ -118,6 +119,7 @@ public record SyncNenDataPacket(
                 cap.getSparCooldownTicks(),
                 cap.getSparWins(),
                 cap.getMeditationXpTotal(),
+                cap.getArenaFloor(),
                 new ArrayList<>(cap.getCompletedAchievements()));
     }
 
@@ -168,6 +170,7 @@ public record SyncNenDataPacket(
         cap.setSparCooldownTicks(sparCooldownTicks);
         cap.setSparWins(sparWins);
         cap.setMeditationXpTotal(meditationXpTotal);
+        cap.setArenaFloor(arenaFloor);
         cap.getCompletedAchievements().clear();
         cap.getCompletedAchievements().addAll(completedAchievements);
     }
@@ -226,6 +229,7 @@ public record SyncNenDataPacket(
         buf.writeVarInt(p.sparCooldownTicks);
         buf.writeVarInt(p.sparWins);
         buf.writeVarInt(p.meditationXpTotal);
+        buf.writeVarInt(p.arenaFloor);
         buf.writeVarInt(p.completedAchievements.size());
         for (String id : p.completedAchievements) {
             buf.writeUtf(id);
@@ -271,6 +275,7 @@ public record SyncNenDataPacket(
                 buf.readUtf(),
                 buf.readVarInt(),
                 readStringList(buf),
+                buf.readVarInt(),
                 buf.readVarInt(),
                 buf.readVarInt(),
                 buf.readVarInt(),
