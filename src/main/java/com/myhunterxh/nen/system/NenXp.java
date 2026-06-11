@@ -52,10 +52,11 @@ public final class NenXp {
         return true;
     }
 
-    /** True si el jugador esta sosteniendo una tecnica de aura (Ren/Ken/En). */
+    /** True si el jugador esta sosteniendo una tecnica de aura (Ren/Ken/Ryu/En). */
     public static boolean isSustaining(INenCapability cap) {
         NenTechnique t = cap.getActiveTechnique();
-        return t == NenTechnique.REN || t == NenTechnique.KEN || cap.isEnActive();
+        return t == NenTechnique.REN || t == NenTechnique.KEN
+                || t == NenTechnique.RYU || cap.isEnActive();
     }
 
     /**

@@ -15,7 +15,9 @@ public enum NenTechnique {
     /** Zetsu: suprime por completo el aura propia. */
     ZETSU("zetsu"),
     /** Ken: cubre el cuerpo con aura como defensa total sostenida. */
-    KEN("ken");
+    KEN("ken"),
+    /** Ryu: redistribucion en tiempo real del aura (ataque y defensa equilibrados). */
+    RYU("ryu");
 
     private final String serialName;
 

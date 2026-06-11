@@ -129,6 +129,7 @@ public final class NenFeedback {
             case REN -> "Ren — Concentración";
             case ZETSU -> "Zetsu — Aura Suprimida";
             case KEN -> "Ken — Defensa Total";
+            case RYU -> "Ryu — Flujo de Aura";
             default -> t.name();
         };
     }
@@ -137,6 +138,7 @@ public final class NenFeedback {
         return switch (t) {
             case KEN -> 0xFF44AAFF;
             case ZETSU -> 0xFFE8E8E8;
+            case RYU -> 0xFFFFC04D;
             default -> 0xFF000000 | typeColor;
         };
     }

@@ -60,6 +60,9 @@ public final class NenRegeneration {
         } else if (tech == NenTechnique.REN) {
             // Ren: estado sostenido que drena aura mientras se aguanta (sin regen pasiva).
             delta = -cfg.renDrainPerSecond.get().floatValue() / TICKS_PER_SECOND;
+        } else if (tech == NenTechnique.RYU) {
+            // Ryu: redistribucion sostenida (ataque + defensa) que drena aura sin regen pasiva.
+            delta = -cfg.ryuDrainPerSecond.get().floatValue() / TICKS_PER_SECOND;
         } else if (!cap.isNenActivated()) {
             delta = 0.0F;
         } else {

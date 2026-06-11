@@ -25,6 +25,13 @@ public final class EnHandler {
         if (NenCombat.isLockedOut(cap)) return false;
         if (cap.getCurrentAura() <= 0.0F) return false;
 
+        // Solo un overlay de percepcion a la vez: activar En cancela Gyo (En XOR Gyo).
+        GyoHandler.deactivate(entity, cap);
+        // No se puede percibir aura estando en supresion total: En levanta el Zetsu.
+        if (cap.getActiveTechnique() == com.myhunterxh.nen.NenTechnique.ZETSU) {
+            ZetsuHandler.deactivate(entity, cap);
+        }
+
         cap.setNenActivated(true);
         cap.setEnActive(true);
 

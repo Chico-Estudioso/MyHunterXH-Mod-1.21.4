@@ -18,6 +18,7 @@ public enum SkillTree {
     KO("ko", 40),
     SHU("shu", 50),
     EN("en", 60),
+    RYU("ryu", 70),
     HATSU("hatsu", 75),
     HATSU_ADVANCED("hatsu_advanced", 100);
 

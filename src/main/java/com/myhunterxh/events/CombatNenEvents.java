@@ -70,6 +70,12 @@ public final class CombatNenEvents {
                 nenHit = true;
             }
 
+            // Ryu: el flujo de aura potencia los golpes (menos que Ren) sin sacrificar defensa.
+            if (attackerCap != null && attackerCap.getActiveTechnique() == NenTechnique.RYU) {
+                amount *= NenConfig.COMMON.ryuOffenseMultiplier.get().floatValue();
+                nenHit = true;
+            }
+
             // Imbue: bonus de tipo en el siguiente golpe (consumible, dura 10s).
             // Imbuir transforma un arma vanilla en conductora parcial de Nen.
             if (NenImbuedItem.isImbued(weapon, gameTime)) {
@@ -118,7 +124,7 @@ public final class CombatNenEvents {
         if (targetCap != null && targetCap.isNenActivated()) {
             NenTier targetTier = NenTier.fromLevel(targetCap.getHunterLevel());
             float resist = switch (targetCap.getActiveTechnique()) {
-                case TEN      -> targetTier.tenResistance();
+                case TEN, RYU -> targetTier.tenResistance();
                 case KEN, REN -> targetTier.kenResistance();
                 default       -> 0.0f;
             };

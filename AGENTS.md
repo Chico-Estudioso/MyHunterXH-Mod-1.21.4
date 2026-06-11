@@ -269,6 +269,12 @@ animations, sounds.json, patchouli_books/nen_guide).
 | Ken | K | toggle | −40% daño recibido, drena aura/seg |
 | En | N | toggle | percepción de aura cercana (radio escala con nivel) |
 | Gyo | C | activable | revela auras ocultas/tipo, 15s, cooldown 30s |
+| Ryu | Y | toggle | flujo: golpes ×1.3 (cuenta como golpe de Nen) + defensa de Ten; drena aura/seg; nivel 70 |
+
+**Exclusividad del aura** (modelo postura + overlay): solo una **postura** activa a la vez
+(Ten/Ren/Zetsu/Ken/Ryu, vía el único campo `activeTechnique`) **más** un único **overlay**
+de percepción (En **XOR** Gyo; activar uno cancela el otro). Zetsu apaga ambos overlays;
+activar En o Gyo levanta el Zetsu. Postura y overlay sí coexisten (p.ej. Ren+Gyo).
 
 `TOGGLE_AURA` (V) enciende el aura base sin técnica. **Hatsu**: **LALT** alterna la
 **barra de combate** (modo Nen) y **H** abre el **loadout** (ver Fase 8 abajo).
