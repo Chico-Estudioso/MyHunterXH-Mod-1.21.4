@@ -54,6 +54,8 @@ public abstract class NenMentor extends AbstractNenNpc {
     private int sparPlayerId = -1;
     private java.util.UUID sparPlayerUuid = null;
     private int sparStartTick = 0;
+    /** True si el duelo actual es un combate del Coliseo (este NPC es un retador desechable). */
+    private boolean arenaBout = false;
 
     private enum SparEnd { WIN, LOSE, DRAW, CANCELLED }
 
@@ -262,7 +264,7 @@ public abstract class NenMentor extends AbstractNenNpc {
             }
             // Shift + interactuar: reta al mentor a un sparring no letal en vez de entrenar.
             if (serverPlayer.isShiftKeyDown()) {
-                startSpar(serverPlayer);
+                startSpar(serverPlayer, false);
                 return InteractionResult.SUCCESS;
             }
             triggerAnim("greet");
@@ -273,19 +275,23 @@ public abstract class NenMentor extends AbstractNenNpc {
 
     // ── Sparring (duelo no letal) ───────────────────────────────────────────────
 
-    /** Inicia un sparring no letal: el mentor escala su poder al jugador pero nadie muere. */
-    private void startSpar(ServerPlayer player) {
-        if (sparring || isMentorHostile()) return;
+    /**
+     * Inicia un duelo no letal: el NPC escala su poder al jugador pero nadie muere.
+     * Devuelve true si el duelo arranco. Si {@code arena} es true, omite el mensaje de
+     * entrenamiento (el Coliseo pone su propio mensaje).
+     */
+    private boolean startSpar(ServerPlayer player, boolean arena) {
+        if (sparring || isMentorHostile()) return false;
         if (com.myhunterxh.nen.system.Sparring.isSparring(player)) {
-            player.displayClientMessage(Component.literal("§eYa estás en un sparring."), true);
-            return;
+            player.displayClientMessage(Component.literal("§eYa estás en un duelo."), true);
+            return false;
         }
         INenCapability pcap = NenCapabilityProvider.get(player);
         if (pcap.getSparCooldownTicks() > 0) {
             int secs = (pcap.getSparCooldownTicks() + 19) / 20;
             player.displayClientMessage(Component.literal(
-                    "§eDescansa antes de otro sparring §7(" + secs + "s)"), true);
-            return;
+                    "§eDescansa antes de otro duelo §7(" + secs + "s)"), true);
+            return false;
         }
         sparring = true;
         sparPlayerId = player.getId();
@@ -295,10 +301,28 @@ public abstract class NenMentor extends AbstractNenNpc {
         setTarget(player);
         com.myhunterxh.nen.system.Sparring.add(player.getUUID());
         triggerAnim("greet");
-        player.displayClientMessage(Component.literal("§b" + getDisplayName().getString()
-                + ": ¡Vamos a entrenar! §7(sparring no letal: déjame KO o aguanta)"), false);
+        if (!arena) {
+            player.displayClientMessage(Component.literal("§b" + getDisplayName().getString()
+                    + ": ¡Vamos a entrenar! §7(sparring no letal: déjame KO o aguanta)"), false);
+        }
         level().playSound(null, blockPosition(),
                 ModSounds.vanilla("entity.player.levelup"), SoundSource.PLAYERS, 0.6F, 0.8F);
+        return true;
+    }
+
+    /**
+     * Inicia un combate del Coliseo del Cielo contra este retador, escalando vida y dano
+     * por el piso. Server-only. Devuelve true si el combate arranco.
+     */
+    public boolean startArenaBout(ServerPlayer player, double hpMult, double dmgMult) {
+        if (!startSpar(player, true)) return false;
+        arenaBout = true;
+        var hpAttr = getAttribute(Attributes.MAX_HEALTH);
+        if (hpAttr != null) hpAttr.setBaseValue(hpAttr.getBaseValue() * hpMult);
+        var atkAttr = getAttribute(Attributes.ATTACK_DAMAGE);
+        if (atkAttr != null) atkAttr.setBaseValue(atkAttr.getBaseValue() * dmgMult);
+        setHealth(getMaxHealth());
+        return true;
     }
 
     /** Avanza el sparring: vigila KO, distancia y tiempo limite, y concluye el duelo. */
@@ -327,6 +351,8 @@ public abstract class NenMentor extends AbstractNenNpc {
     /** Termina el sparring, restaura a ambos y reparte XP (victoria + resistencia). */
     private void endSpar(ServerPlayer player, SparEnd outcome) {
         int duration = this.tickCount - sparStartTick;
+        boolean wasArena = arenaBout;
+        arenaBout = false;
         sparring = false;
         sparPlayerId = -1;
         setTarget(null);
@@ -337,6 +363,14 @@ public abstract class NenMentor extends AbstractNenNpc {
             sparPlayerUuid = null;
         }
         if (player == null || outcome == SparEnd.CANCELLED) {
+            if (wasArena) this.discard(); // el retador del Coliseo es desechable
+            return;
+        }
+
+        // Combate del Coliseo: recompensas y progreso de piso los gestiona HeavensArena.
+        if (wasArena) {
+            com.myhunterxh.nen.system.HeavensArena.onBoutEnd(player, this, outcome == SparEnd.WIN, duration);
+            this.discard();
             return;
         }
 

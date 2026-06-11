@@ -163,6 +163,15 @@ Hatsu, misiones) que dan XP de Cazador una vez; persisten en la capability
 `AchievementsScreen` (botón en la Tarjeta de Cazador). Config en secciones `meditation`,
 `spar` y valores `xpNen*`/`renTest*`.
 
+**Coliseo del Cielo — Fase 8, capa F (rama actual)**: combates por pisos al estilo Heavens
+Arena. `HeavensArena` (servidor) reutiliza el duelo no letal de `NenMentor` (modo "arena bout":
+retador desechable que se `discard()` al acabar; `endSpar` delega en `HeavensArena.onBoutEnd`).
+`/arena fight` genera un retador del roster de mentores (rango por piso: Principiante/Avanzado/
+Maestro) escalado en vida/daño; ganar (KO) sube `INenCapability.arenaFloor` (persistido+sync) y
+paga Jenny + XP de Cazador crecientes. `/arena status` informa. Config en sección `arena`.
+Pendiente (F.2): recepcionista NPC + pantalla + estructura de worldgen; (F.3): puerta de Nen en
+piso 200, tramos de premio, logros de arena, HUD.
+
 **Fase 8+ (ideas aparcadas, sin orden fijo)**:
 - **Votos y Restricciones de Nen** (条件と制約): condiciones autoimpuestas que potencian el
   Nen a cambio de límites/penalizaciones. Encaja con el escalado de daño/aura ya existente.

@@ -109,6 +109,18 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue sparCooldownTicks;
     public final ModConfigSpec.DoubleValue xpMentorMultiplier;
 
+    // --- Coliseo del Cielo (Heavens Arena) ---
+    public final ModConfigSpec.IntValue arenaMaxFloor;
+    public final ModConfigSpec.IntValue arenaTier2Floor;
+    public final ModConfigSpec.IntValue arenaTier3Floor;
+    public final ModConfigSpec.DoubleValue arenaHpPerFloor;
+    public final ModConfigSpec.DoubleValue arenaDmgPerFloor;
+    public final ModConfigSpec.IntValue arenaJennyBase;
+    public final ModConfigSpec.IntValue arenaJennyPerFloor;
+    public final ModConfigSpec.IntValue arenaXpBase;
+    public final ModConfigSpec.IntValue arenaXpPerFloor;
+    public final ModConfigSpec.IntValue arenaCooldownTicks;
+
     // --- Combate ---
     public final ModConfigSpec.DoubleValue combatDamageNoNen;
     public final ModConfigSpec.DoubleValue combatDamageTen;
@@ -465,6 +477,30 @@ public final class NenConfig {
                 .defineInRange("max_duration_ticks", 6000, 100, 72000);
         sparCooldownTicks = b.comment("Cooldown entre sparrings en ticks tras terminar uno (600 = 30s)")
                 .defineInRange("cooldown_ticks", 600, 0, 72000);
+        b.pop();
+
+        b.comment("Coliseo del Cielo: combates por pisos contra retadores. Ganar sube de piso y paga Jenny")
+                .push("arena");
+        arenaMaxFloor = b.comment("Piso maximo del Coliseo")
+                .defineInRange("max_floor", 100, 1, 1000);
+        arenaTier2Floor = b.comment("Piso a partir del cual aparecen retadores de rango Avanzado")
+                .defineInRange("tier2_floor", 10, 1, 1000);
+        arenaTier3Floor = b.comment("Piso a partir del cual aparecen retadores de rango Maestro")
+                .defineInRange("tier3_floor", 20, 1, 1000);
+        arenaHpPerFloor = b.comment("Multiplicador extra de vida del retador por piso (0.04 = +4%/piso)")
+                .defineInRange("hp_per_floor", 0.04, 0.0, 1.0);
+        arenaDmgPerFloor = b.comment("Multiplicador extra de dano del retador por piso (0.03 = +3%/piso)")
+                .defineInRange("dmg_per_floor", 0.03, 0.0, 1.0);
+        arenaJennyBase = b.comment("Jenny base por ganar un combate de arena")
+                .defineInRange("jenny_base", 50, 0, 1000000);
+        arenaJennyPerFloor = b.comment("Jenny adicional por piso alcanzado")
+                .defineInRange("jenny_per_floor", 25, 0, 1000000);
+        arenaXpBase = b.comment("XP de Cazador base por ganar un combate de arena")
+                .defineInRange("xp_base", 30, 0, 1000000);
+        arenaXpPerFloor = b.comment("XP de Cazador adicional por piso alcanzado")
+                .defineInRange("xp_per_floor", 10, 0, 1000000);
+        arenaCooldownTicks = b.comment("Cooldown entre combates de arena en ticks (200 = 10s)")
+                .defineInRange("cooldown_ticks", 200, 0, 72000);
         b.pop();
 
         b.push("combat");

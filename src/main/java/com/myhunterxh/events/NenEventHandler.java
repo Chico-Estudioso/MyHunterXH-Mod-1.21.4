@@ -1,6 +1,7 @@
 package com.myhunterxh.events;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.commands.ArenaCommand;
 import com.myhunterxh.commands.GuildCommand;
 import com.myhunterxh.commands.NenCommand;
 import com.myhunterxh.commands.NenDuelCommand;
@@ -23,5 +24,6 @@ public final class NenEventHandler {
         NenCommand.register(event.getDispatcher());
         GuildCommand.register(event.getDispatcher());
         NenDuelCommand.register(event.getDispatcher());
+        ArenaCommand.register(event.getDispatcher());
     }
 }

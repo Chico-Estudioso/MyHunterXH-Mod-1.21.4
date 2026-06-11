@@ -3,6 +3,22 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.22.0] — 2026-06-11 — Fase 8: Coliseo del Cielo (Heavens Arena) — núcleo (F.1)
+
+Combates por pisos contra retadores generados, reutilizando el duelo no letal del sparring.
+
+- **`HeavensArena`** (servidor): `/arena fight` genera un retador del roster (rango según el
+  piso: Principiante → Avanzado → Maestro) escalado en vida/daño por piso y arranca un duelo
+  no letal. Al ganar (KO) sube de piso y paga **Jenny + XP de Cazador** crecientes; al
+  perder/empatar, cooldown y reintento. `/arena status` muestra el piso y la recompensa próxima.
+- **Reutiliza el sparring**: `NenMentor` gana un modo "arena bout" (retador desechable que se
+  descarta al acabar); `endSpar` delega las recompensas en `HeavensArena` cuando es de arena.
+- **Capability**: nuevo campo `arenaFloor` (persistido + sincronizado vía `SyncNenDataPacket`).
+- **Config** sección `arena` (piso máximo, tramos de rango, escalado hp/daño por piso,
+  Jenny/XP base y por piso, cooldown).
+
+Sin recepcionista/estructura aún (F.2). Sin runtime: validado por compilación (CI).
+
 ## [0.21.0] — 2026-06-11 — Fase 8: Progresión y entrenamiento de Nen (capas A–D)
 
 Progresión basada en el uso del Nen, métodos de entrenamiento activos y logros. Toda la
