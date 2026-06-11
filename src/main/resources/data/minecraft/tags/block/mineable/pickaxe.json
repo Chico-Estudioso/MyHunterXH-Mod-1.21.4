@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "myhunterxh:nen_ore",
+    "myhunterxh:nen_crystal_block",
+    "myhunterxh:refined_nen_crystal_block",
+    "myhunterxh:hunter_association_lamp",
+    "myhunterxh:exam_arena_tile",
+    "myhunterxh:mafia_floor",
+    "myhunterxh:nen_forge",
+    "myhunterxh:jenny_vault",
+    "myhunterxh:aura_lantern",
+    "myhunterxh:meditation_stone"
+  ]
+}
