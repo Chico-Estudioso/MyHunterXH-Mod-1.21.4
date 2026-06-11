@@ -91,9 +91,11 @@ public interface INenCapability {
     /** Victorias de sparring acumuladas (metrica de logros). */
     int getSparWins();
     void addSparWins(int delta);
+    void setSparWins(int value);
     /** XP de meditacion acumulada de por vida (metrica de logros). */
     int getMeditationXpTotal();
     void addMeditationXpTotal(int delta);
+    void setMeditationXpTotal(int value);
     /** Ids de los logros de Nen ya completados. */
     java.util.Set<String> getCompletedAchievements();
     boolean isAchievementCompleted(String id);

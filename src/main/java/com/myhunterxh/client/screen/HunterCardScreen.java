@@ -45,6 +45,13 @@ public class HunterCardScreen extends Screen {
                         b -> com.myhunterxh.client.ClientScreenOpener.openRoleSelect())
                         .bounds(cx - 70, bottom - 44, 140, 18).build());
             }
+            // Acceso a la pantalla de Logros de Nen.
+            if (cap != null && cap.isNenUnlocked()) {
+                addRenderableWidget(Button.builder(
+                        Component.literal("Logros de Nen"),
+                        b -> com.myhunterxh.client.ClientScreenOpener.openAchievements())
+                        .bounds(cx - 70, bottom - 66, 140, 18).build());
+            }
         }
 
         addRenderableWidget(Button.builder(Component.literal("Cerrar"), b -> onClose())

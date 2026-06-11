@@ -59,6 +59,11 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new HunterCardScreen());
     }
 
+    /** Abre la pantalla de Logros de Nen. */
+    public static void openAchievements() {
+        Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.AchievementsScreen());
+    }
+
     /** Abre la pantalla de eleccion de rol (trabajo extra). */
     public static void openRoleSelect() {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.RoleSelectScreen());

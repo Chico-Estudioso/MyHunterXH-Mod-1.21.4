@@ -61,7 +61,10 @@ public record SyncNenDataPacket(
         int nenXpSpent,
         int renRecordTicks,
         int meditationXpToday,
-        int sparCooldownTicks
+        int sparCooldownTicks,
+        int sparWins,
+        int meditationXpTotal,
+        List<String> completedAchievements
 ) implements CustomPacketPayload {
 
     public static final Type<SyncNenDataPacket> TYPE =
@@ -112,7 +115,10 @@ public record SyncNenDataPacket(
                 cap.getNenXpSpent(),
                 cap.getRenRecordTicks(),
                 cap.getMeditationXpToday(),
-                cap.getSparCooldownTicks());
+                cap.getSparCooldownTicks(),
+                cap.getSparWins(),
+                cap.getMeditationXpTotal(),
+                new ArrayList<>(cap.getCompletedAchievements()));
     }
 
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
@@ -160,6 +166,10 @@ public record SyncNenDataPacket(
         cap.setRenRecordTicks(renRecordTicks);
         cap.setMeditationXpToday(meditationXpToday);
         cap.setSparCooldownTicks(sparCooldownTicks);
+        cap.setSparWins(sparWins);
+        cap.setMeditationXpTotal(meditationXpTotal);
+        cap.getCompletedAchievements().clear();
+        cap.getCompletedAchievements().addAll(completedAchievements);
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, SyncNenDataPacket p) {
@@ -214,6 +224,12 @@ public record SyncNenDataPacket(
         buf.writeVarInt(p.renRecordTicks);
         buf.writeVarInt(p.meditationXpToday);
         buf.writeVarInt(p.sparCooldownTicks);
+        buf.writeVarInt(p.sparWins);
+        buf.writeVarInt(p.meditationXpTotal);
+        buf.writeVarInt(p.completedAchievements.size());
+        for (String id : p.completedAchievements) {
+            buf.writeUtf(id);
+        }
     }
 
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
@@ -258,7 +274,10 @@ public record SyncNenDataPacket(
                 buf.readVarInt(),
                 buf.readVarInt(),
                 buf.readVarInt(),
-                buf.readVarInt());
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                readStringList(buf));
     }
 
     private static List<String> readStringList(RegistryFriendlyByteBuf buf) {
