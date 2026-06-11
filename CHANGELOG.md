@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.26.0] — 2026-06-11 — Obtenibilidad: drops de NPC
+
+`NpcDropEvents` (servidor) reparte botín al morir los NPCs del mod:
+- **Jenny** va directo a la cartera del matador (integrado con la economía de la capability):
+  cazadores 1–8 según rango, mafia/criminales 1–6, jefe mafioso 10–20.
+- **Coleccionables temáticos** caen al suelo: cazador élite → aura_gem/star_fragment y raro
+  hunter_license_gold; jefe mafioso → phantom_brooch (raro); renegado → chain_jail_link;
+  mentores → 1–2 nen_gem + temático (Kurapika→chain_jail_link, conjuradores→conjure_blueprint,
+  resto→aura_gem). Con esto, los coleccionables sin receta ya son obtenibles.
+
 ## [0.25.0] — 2026-06-11 — Obtenibilidad: 19 recetas nuevas
 
 Antes había 52 items y solo 16 recetas; muchos quedaban inaccesibles en supervivencia.
