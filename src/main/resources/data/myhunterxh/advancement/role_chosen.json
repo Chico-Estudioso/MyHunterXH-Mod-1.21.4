@@ -1,0 +1,28 @@
+{
+  "parent": "myhunterxh:root",
+  "display": {
+    "icon": {
+      "id": "myhunterxh:nen_dice"
+    },
+    "title": {
+      "translate": "advancements.myhunterxh.role_chosen.title"
+    },
+    "description": {
+      "translate": "advancements.myhunterxh.role_chosen.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "trigger"
+    ]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "myhunterxh:exam",
+  "display": {
+    "icon": {
+      "id": "myhunterxh:nen_imbued_token"
+    },
+    "title": {
+      "translate": "advancements.myhunterxh.rank_star.title"
+    },
+    "description": {
+      "translate": "advancements.myhunterxh.rank_star.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "trigger"
+    ]
+  ]
+}

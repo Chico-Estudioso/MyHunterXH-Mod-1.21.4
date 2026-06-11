@@ -1,0 +1,28 @@
+{
+  "parent": "myhunterxh:exam",
+  "display": {
+    "icon": {
+      "id": "myhunterxh:nen_book"
+    },
+    "title": {
+      "translate": "advancements.myhunterxh.first_hatsu.title"
+    },
+    "description": {
+      "translate": "advancements.myhunterxh.first_hatsu.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "trigger"
+    ]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "myhunterxh:rank_elite",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancements.myhunterxh.defeat_meruem.title"
+    },
+    "description": {
+      "translate": "advancements.myhunterxh.defeat_meruem.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "trigger"
+    ]
+  ]
+}

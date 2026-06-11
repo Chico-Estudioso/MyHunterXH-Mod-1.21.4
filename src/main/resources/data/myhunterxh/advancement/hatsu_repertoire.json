@@ -1,0 +1,28 @@
+{
+  "parent": "myhunterxh:first_hatsu",
+  "display": {
+    "icon": {
+      "id": "myhunterxh:nen_gem"
+    },
+    "title": {
+      "translate": "advancements.myhunterxh.hatsu_repertoire.title"
+    },
+    "description": {
+      "translate": "advancements.myhunterxh.hatsu_repertoire.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "trigger"
+    ]
+  ]
+}
