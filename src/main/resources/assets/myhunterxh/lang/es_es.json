@@ -600,5 +600,18 @@
   "advancements.myhunterxh.defeat_meruem.title": "El Rey",
   "advancements.myhunterxh.defeat_meruem.description": "Derrota a Meruem en combate",
   "advancements.myhunterxh.role_chosen.title": "Tu Vocación",
-  "advancements.myhunterxh.role_chosen.description": "Elige tu rol de Cazador"
+  "advancements.myhunterxh.role_chosen.description": "Elige tu rol de Cazador",
+  "advancements.myhunterxh.reveal_type.title": "Nen Despertado",
+  "advancements.myhunterxh.reveal_type.description": "Revela tu tipo de Nen con la Copa con Hoja",
+  "jei.myhunterxh.aura_gem.info": "Una gema condensada de aura pura. La sueltan usuarios de Nen de élite. Material de crafteo valioso.",
+  "jei.myhunterxh.star_fragment.info": "Un fragmento de una estrella de Cazador. Se consigue en misiones de 2★ y de enemigos de élite; reúne fragmentos para forjar una estrella.",
+  "jei.myhunterxh.conjure_blueprint.info": "Plano de un objeto conjurado. Lo sueltan los mentores Conjuradores.",
+  "jei.myhunterxh.phantom_brooch.info": "Un broche de la Brigada Fantasma. Botín raro de jefes.",
+  "jei.myhunterxh.hunter_license_gold.info": "Una Licencia de Cazador dorada. Botín de élite extremadamente raro: orgullo de coleccionista.",
+  "jei.myhunterxh.nen_gem.info": "Un cristal de aura refinado. Fúndelo a partir de cristal de Nen en bruto, o consíguelo de los mentores.",
+  "jei.myhunterxh.nen_dice.info": "Dados cargados de aura. Una curiosidad del azar que sueltan los usuarios de Nen.",
+  "jei.myhunterxh.aura_vial.info": "Un vial de aura embotellada.",
+  "jei.myhunterxh.nen_bandages.info": "Vendas impregnadas de aura que sueltan los enemigos.",
+  "jei.myhunterxh.chain_jail_link.info": "Un eslabón de la Cadena Prisión de Kurapika. Lo sueltan los renegados y el propio Kurapika.",
+  "jei.myhunterxh.nen_imbued_token.info": "Una ficha cargada de Nen. Se pide en contratos de Cazador y se usa en crafteo."
 }

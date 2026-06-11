@@ -599,5 +599,18 @@
   "advancements.myhunterxh.defeat_meruem.title": "The King",
   "advancements.myhunterxh.defeat_meruem.description": "Defeat Meruem in combat",
   "advancements.myhunterxh.role_chosen.title": "Your Calling",
-  "advancements.myhunterxh.role_chosen.description": "Choose your Hunter role"
+  "advancements.myhunterxh.role_chosen.description": "Choose your Hunter role",
+  "advancements.myhunterxh.reveal_type.title": "Awakened Nen",
+  "advancements.myhunterxh.reveal_type.description": "Reveal your Nen type with the Cup with Leaf",
+  "jei.myhunterxh.aura_gem.info": "A condensed gem of pure aura. Dropped by elite Nen users. A prized crafting material.",
+  "jei.myhunterxh.star_fragment.info": "A shard of a Hunter star. Earned from 2★ missions and elite foes; gather fragments to forge a star.",
+  "jei.myhunterxh.conjure_blueprint.info": "Blueprint of a conjured object. Dropped by Conjurer mentors.",
+  "jei.myhunterxh.phantom_brooch.info": "A brooch of the Phantom Troupe. A rare drop from bosses.",
+  "jei.myhunterxh.hunter_license_gold.info": "A gold Hunter License. An extremely rare elite drop — a collector's pride.",
+  "jei.myhunterxh.nen_gem.info": "A refined aura crystal. Smelt raw Nen crystal, or earn it from mentors.",
+  "jei.myhunterxh.nen_dice.info": "Aura-charged dice. A curio of chance dropped by Nen users.",
+  "jei.myhunterxh.aura_vial.info": "A vial of bottled aura.",
+  "jei.myhunterxh.nen_bandages.info": "Aura-infused bandages dropped by foes.",
+  "jei.myhunterxh.chain_jail_link.info": "A link of Kurapika's Chain Jail. Dropped by renegades and by Kurapika.",
+  "jei.myhunterxh.nen_imbued_token.info": "A token charged with Nen. Requested in Hunter contracts and used in crafting."
 }
