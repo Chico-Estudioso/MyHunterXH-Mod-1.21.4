@@ -35,7 +35,7 @@ public final class HunterContracts {
         INenCapability cap = NenCapabilityProvider.get(player);
         if (!cap.isNenUnlocked()) {
             player.displayClientMessage(
-                    Component.literal("Necesitas tu Tarjeta de Cazador para usar el Ordenador."), true);
+                    Component.translatable("mission.myhunterxh.computer_need_card"), true);
             return;
         }
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new OpenHunterComputerPacket());
@@ -46,7 +46,7 @@ public final class HunterContracts {
         INenCapability cap = NenCapabilityProvider.get(player);
         if (!cap.isNenUnlocked()) return;
         if (cap.hasMission()) {
-            player.displayClientMessage(Component.literal("§cYa tienes un contrato activo."), true);
+            player.displayClientMessage(Component.translatable("mission.myhunterxh.contract_active"), true);
             return;
         }
         int t = Missions.tier(cap);
@@ -75,8 +75,8 @@ public final class HunterContracts {
         player.level().playSound(null, player.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("block.note_block.pling"),
                 SoundSource.PLAYERS, 0.7F, 1.4F);
-        player.displayClientMessage(Component.literal("§6Contrato aceptado: §f"
-                + Missions.describeActive(cap)), false);
+        player.displayClientMessage(Component.translatable("mission.myhunterxh.contract_accepted",
+                Missions.describeActive(cap)), false);
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new OpenHunterComputerPacket());
     }
 

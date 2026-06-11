@@ -32,10 +32,10 @@ public final class GuildCommand {
     private static int create(CommandSourceStack source, String name) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         if (GuildManager.get().create(player, name)) {
-            source.sendSuccess(() -> Component.literal("Gremio creado: " + name), true);
+            source.sendSuccess(() -> Component.translatable("guild.myhunterxh.created", name), true);
             return 1;
         }
-        source.sendFailure(Component.literal("No se pudo crear el gremio (nombre en uso o ya perteneces a uno)."));
+        source.sendFailure(Component.translatable("guild.myhunterxh.create_failed"));
         return 0;
     }
 
@@ -43,32 +43,33 @@ public final class GuildCommand {
         ServerPlayer player = source.getPlayerOrException();
         GuildManager.Guild guild = GuildManager.get().guildOf(player);
         if (guild == null) {
-            source.sendFailure(Component.literal("No perteneces a ningun gremio."));
+            source.sendFailure(Component.translatable("guild.myhunterxh.not_member"));
             return 0;
         }
         GuildManager.get().invite(target, guild.name);
-        target.sendSystemMessage(Component.literal("Invitacion al gremio '" + guild.name + "'. Usa /guild accept."));
-        source.sendSuccess(() -> Component.literal("Invitacion enviada a " + target.getName().getString()), true);
+        target.sendSystemMessage(Component.translatable("guild.myhunterxh.invited", guild.name));
+        source.sendSuccess(() -> Component.translatable("guild.myhunterxh.invite_sent",
+                target.getDisplayName()), true);
         return 1;
     }
 
     private static int accept(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         if (GuildManager.get().accept(player)) {
-            source.sendSuccess(() -> Component.literal("Te has unido al gremio."), true);
+            source.sendSuccess(() -> Component.translatable("guild.myhunterxh.joined"), true);
             return 1;
         }
-        source.sendFailure(Component.literal("No hay invitacion valida o el gremio esta lleno."));
+        source.sendFailure(Component.translatable("guild.myhunterxh.accept_failed"));
         return 0;
     }
 
     private static int leave(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         if (GuildManager.get().leave(player)) {
-            source.sendSuccess(() -> Component.literal("Has abandonado tu gremio."), true);
+            source.sendSuccess(() -> Component.translatable("guild.myhunterxh.left"), true);
             return 1;
         }
-        source.sendFailure(Component.literal("No perteneces a ningun gremio."));
+        source.sendFailure(Component.translatable("guild.myhunterxh.not_member"));
         return 0;
     }
 }

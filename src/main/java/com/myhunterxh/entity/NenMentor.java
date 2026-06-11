@@ -115,7 +115,7 @@ public abstract class NenMentor extends AbstractNenNpc {
             if (!isMentorHostile()) {
                 setHostile(true);
                 attacker.displayClientMessage(
-                        Component.literal("§c" + getDisplayName().getString() + ": ¡Te arrepentirás de esto!"), true);
+                        Component.translatable("mentor.myhunterxh.regret", getDisplayName()), true);
                 level.playSound(null, blockPosition(),
                         ModSounds.vanilla("entity.lightning_bolt.thunder"), SoundSource.HOSTILE, 0.5F, 1.4F);
                 // Al entrar en combate escala su poder con la fuerza del jugador que lo reta y
@@ -271,20 +271,20 @@ public abstract class NenMentor extends AbstractNenNpc {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (isMentorHostile()) {
             player.displayClientMessage(
-                    Component.literal("§c" + getDisplayName().getString() + " no quiere hablar contigo ahora."), true);
+                    Component.translatable("mentor.myhunterxh.busy", getDisplayName()), true);
             return InteractionResult.SUCCESS;
         }
         if (!level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
             INenCapability cap = NenCapabilityProvider.get(serverPlayer);
             if (!cap.isNenUnlocked() || cap.getHunterRank().ordinal() < getMinInteractRank().ordinal()) {
                 serverPlayer.displayClientMessage(
-                        Component.literal("Este mentor no te considera digno todavía."), true);
+                        Component.translatable("mentor.myhunterxh.not_worthy"), true);
                 return InteractionResult.SUCCESS;
             }
             if (requiresAccessCard() && !serverPlayer.getInventory()
                     .contains(com.myhunterxh.common.registry.ModItems.SILVA_CARD.get().getDefaultInstance())) {
                 serverPlayer.displayClientMessage(
-                        Component.literal("Necesitas la Carta de Acceso para entrar."), true);
+                        Component.translatable("mentor.myhunterxh.need_card"), true);
                 return InteractionResult.SUCCESS;
             }
             // Shift + interactuar: reta al mentor a un sparring no letal en vez de entrenar.
@@ -308,14 +308,13 @@ public abstract class NenMentor extends AbstractNenNpc {
     private boolean startSpar(ServerPlayer player, boolean arena) {
         if (sparring || isMentorHostile()) return false;
         if (com.myhunterxh.nen.system.Sparring.isSparring(player)) {
-            player.displayClientMessage(Component.literal("§eYa estás en un duelo."), true);
+            player.displayClientMessage(Component.translatable("mentor.myhunterxh.already_dueling"), true);
             return false;
         }
         INenCapability pcap = NenCapabilityProvider.get(player);
         if (pcap.getSparCooldownTicks() > 0) {
             int secs = (pcap.getSparCooldownTicks() + 19) / 20;
-            player.displayClientMessage(Component.literal(
-                    "§eDescansa antes de otro duelo §7(" + secs + "s)"), true);
+            player.displayClientMessage(Component.translatable("mentor.myhunterxh.rest", secs), true);
             return false;
         }
         sparring = true;
@@ -327,8 +326,8 @@ public abstract class NenMentor extends AbstractNenNpc {
         com.myhunterxh.nen.system.Sparring.add(player.getUUID());
         triggerAnim("greet");
         if (!arena) {
-            player.displayClientMessage(Component.literal("§b" + getDisplayName().getString()
-                    + ": ¡Vamos a entrenar! §7(sparring no letal: déjame KO o aguanta)"), false);
+            player.displayClientMessage(Component.translatable("mentor.myhunterxh.spar_start",
+                    getDisplayName()), false);
         }
         level().playSound(null, blockPosition(),
                 ModSounds.vanilla("entity.player.levelup"), SoundSource.PLAYERS, 0.6F, 0.8F);
@@ -406,25 +405,27 @@ public abstract class NenMentor extends AbstractNenNpc {
         int endurance = Math.min(NenConfig.COMMON.sparMaxEnduranceXp.get(),
                 (duration / 20) * NenConfig.COMMON.sparXpPerSecond.get());
         int xp = endurance;
-        String msg;
+        Component msg;
         switch (outcome) {
             case WIN -> {
                 xp += NenConfig.COMMON.sparWinXp.get() * (1 + getMentorRank().ordinal());
                 cap.addSparWins(1); // metrica de logros de Nen
-                msg = "§a¡Sparring ganado! Dejaste KO a " + getDisplayName().getString();
+                msg = Component.translatable("mentor.myhunterxh.spar_win", getDisplayName());
             }
             case LOSE -> {
                 // El jugador queda KO pero no muere: se recupera a media vida.
                 player.setHealth(Math.max(player.getHealth(), player.getMaxHealth() * 0.5F));
-                msg = "§e" + getDisplayName().getString() + " te dejó KO. ¡Buen intento!";
+                msg = Component.translatable("mentor.myhunterxh.spar_lose", getDisplayName());
             }
-            default -> msg = "§eSparring terminado en tablas.";
+            default -> msg = Component.translatable("mentor.myhunterxh.spar_draw");
         }
         if (xp > 0) {
             cap.addHunterXP(xp);
             com.myhunterxh.nen.system.NenProgression.recalculate(cap);
         }
-        player.displayClientMessage(Component.literal(msg + (xp > 0 ? " §7(+" + xp + " XP)" : "")), false);
+        net.minecraft.network.chat.MutableComponent out = Component.empty().append(msg);
+        if (xp > 0) out.append(Component.translatable("mentor.myhunterxh.spar_xp_suffix", xp));
+        player.displayClientMessage(out, false);
         NenCapabilityProvider.sync(player);
         level().playSound(null, blockPosition(),
                 ModSounds.vanilla("entity.player.levelup"), SoundSource.PLAYERS, 0.7F,

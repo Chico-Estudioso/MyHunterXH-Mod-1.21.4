@@ -24,7 +24,7 @@ public final class ArenaCommand {
     private static int fight(CommandSourceStack source) {
         ServerPlayer player = source.getPlayer();
         if (player == null) {
-            source.sendFailure(Component.literal("Solo jugadores."));
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
             return 0;
         }
         HeavensArena.requestBout(player);
@@ -34,7 +34,7 @@ public final class ArenaCommand {
     private static int status(CommandSourceStack source) {
         ServerPlayer player = source.getPlayer();
         if (player == null) {
-            source.sendFailure(Component.literal("Solo jugadores."));
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
             return 0;
         }
         HeavensArena.sendStatus(player);
