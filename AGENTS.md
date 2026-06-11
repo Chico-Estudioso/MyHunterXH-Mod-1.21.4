@@ -169,8 +169,12 @@ retador desechable que se `discard()` al acabar; `endSpar` delega en `HeavensAre
 `/arena fight` genera un retador del roster de mentores (rango por piso: Principiante/Avanzado/
 Maestro) escalado en vida/daño; ganar (KO) sube `INenCapability.arenaFloor` (persistido+sync) y
 paga Jenny + XP de Cazador crecientes. `/arena status` informa. Config en sección `arena`.
-Pendiente (F.2): recepcionista NPC + pantalla + estructura de worldgen; (F.3): puerta de Nen en
-piso 200, tramos de premio, logros de arena, HUD.
+Pisos de Nen: hasta el piso 251; desde `arena.nen_floor` (200) los retadores son Maestros que
+usan Hatsu en el duelo y se exige rango Cazador. Mentores en **modo hostil** aplican un
+`ModEntities.CombatProfile` por personaje (vida/daño/velocidad/resistencia/cadencia de Hatsu,
+canon y letal); `NenMentor.applyStats(player, hostile)` separa hostil de amistoso (sparring/arena
+no usan el perfil letal). Pendiente (F.2): recepcionista NPC + pantalla + estructura de worldgen;
+(F.3): tramos de premio, logros de arena, HUD.
 
 **Fase 8+ (ideas aparcadas, sin orden fijo)**:
 - **Votos y Restricciones de Nen** (条件と制約): condiciones autoimpuestas que potencian el

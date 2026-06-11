@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.23.0] — 2026-06-11 — Coliseo: pisos de Nen + mentores letales en hostil
+
+- **Pisos de Nen (200+)**: el Coliseo llega hasta el piso **251** (canon). A partir del piso
+  `arena.nen_floor` (200) los retadores son **Maestros que usan Hatsu** durante el combate
+  (no letal) y se exige **ser Cazador titulado** para competir. Tramos de retador por piso:
+  Principiante → Avanzado → Maestro(Nen).
+- **Perfiles de combate canon**: cuando un mentor entra en **modo hostil** (le golpeas fuera de
+  un duelo) despliega un perfil propio del personaje — vida/daño/velocidad/resistencia a empuje
+  y cadencia de Hatsu — para ser tan letal y destructivo como en la serie (Neferpitou/Killua
+  ultrarrápidos, Uvogin/Meruem/Ging demoledores, etc.). Definidos en `ModEntities.CombatProfile`
+  por mentor; **solo** afectan al combate real (no a sparring ni a los combates de arena, que se
+  escalan aparte). `applyStats` separa modo hostil del amistoso.
+
 ## [0.22.0] — 2026-06-11 — Fase 8: Coliseo del Cielo (Heavens Arena) — núcleo (F.1)
 
 Combates por pisos contra retadores generados, reutilizando el duelo no letal del sparring.

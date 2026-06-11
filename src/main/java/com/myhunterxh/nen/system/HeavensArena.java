@@ -5,6 +5,7 @@ import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.entity.MentorEntity;
 import com.myhunterxh.entity.NenMentor;
+import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.core.BlockPos;
@@ -42,7 +43,7 @@ public final class HeavensArena {
     private static Supplier<EntityType<MentorEntity>> pickOpponent(int floor, RandomSource rng) {
         NenConfig cfg = NenConfig.COMMON;
         List<Supplier<EntityType<MentorEntity>>> tier =
-                floor >= cfg.arenaTier3Floor.get() ? TIER3
+                floor >= cfg.arenaNenFloor.get() ? TIER3
                         : floor >= cfg.arenaTier2Floor.get() ? TIER2 : TIER1;
         return tier.get(rng.nextInt(tier.size()));
     }
@@ -77,6 +78,13 @@ public final class HeavensArena {
                     "§6Ya has conquistado la cima del Coliseo del Cielo."), true);
             return;
         }
+        boolean useNen = floor >= cfg.arenaNenFloor.get();
+        // Pisos de Nen (200+): solo Cazadores titulados pueden competir.
+        if (useNen && cap.getHunterRank().ordinal() < HunterRank.HUNTER.ordinal()) {
+            player.displayClientMessage(Component.literal("§cLos pisos de Nen (" + cfg.arenaNenFloor.get()
+                    + "+) exigen ser Cazador titulado."), true);
+            return;
+        }
         if (!(player.level() instanceof ServerLevel level)) return;
 
         Supplier<EntityType<MentorEntity>> sup = pickOpponent(floor, player.getRandom());
@@ -88,12 +96,13 @@ public final class HeavensArena {
         }
         double hpMult = 1.0 + floor * cfg.arenaHpPerFloor.get();
         double dmgMult = 1.0 + floor * cfg.arenaDmgPerFloor.get();
-        if (!opp.startArenaBout(player, hpMult, dmgMult)) {
+        if (!opp.startArenaBout(player, hpMult, dmgMult, useNen)) {
             opp.discard();
             return;
         }
         player.displayClientMessage(Component.literal("§6Coliseo — Piso " + floor
-                + ": §e¡aparece " + opp.getDisplayName().getString() + "! §7Déjalo KO para subir."), false);
+                + ": §e¡aparece " + opp.getDisplayName().getString() + "!"
+                + (useNen ? " §d(usuario de Nen)" : "") + " §7Déjalo KO para subir."), false);
         level.playSound(null, player.blockPosition(),
                 ModSounds.vanilla("ui.toast.challenge_complete"), SoundSource.PLAYERS, 0.5F, 0.8F);
     }

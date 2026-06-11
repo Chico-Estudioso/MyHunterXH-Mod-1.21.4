@@ -112,7 +112,7 @@ public final class NenConfig {
     // --- Coliseo del Cielo (Heavens Arena) ---
     public final ModConfigSpec.IntValue arenaMaxFloor;
     public final ModConfigSpec.IntValue arenaTier2Floor;
-    public final ModConfigSpec.IntValue arenaTier3Floor;
+    public final ModConfigSpec.IntValue arenaNenFloor;
     public final ModConfigSpec.DoubleValue arenaHpPerFloor;
     public final ModConfigSpec.DoubleValue arenaDmgPerFloor;
     public final ModConfigSpec.IntValue arenaJennyBase;
@@ -481,12 +481,13 @@ public final class NenConfig {
 
         b.comment("Coliseo del Cielo: combates por pisos contra retadores. Ganar sube de piso y paga Jenny")
                 .push("arena");
-        arenaMaxFloor = b.comment("Piso maximo del Coliseo")
-                .defineInRange("max_floor", 100, 1, 1000);
+        arenaMaxFloor = b.comment("Piso maximo del Coliseo (canon: 251)")
+                .defineInRange("max_floor", 251, 1, 1000);
         arenaTier2Floor = b.comment("Piso a partir del cual aparecen retadores de rango Avanzado")
                 .defineInRange("tier2_floor", 10, 1, 1000);
-        arenaTier3Floor = b.comment("Piso a partir del cual aparecen retadores de rango Maestro")
-                .defineInRange("tier3_floor", 20, 1, 1000);
+        arenaNenFloor = b.comment("Piso de Nen: a partir de aqui los retadores son Maestros que usan "
+                + "Hatsu y se exige ser Cazador para competir (canon: 200)")
+                .defineInRange("nen_floor", 200, 1, 1000);
         arenaHpPerFloor = b.comment("Multiplicador extra de vida del retador por piso (0.04 = +4%/piso)")
                 .defineInRange("hp_per_floor", 0.04, 0.0, 1.0);
         arenaDmgPerFloor = b.comment("Multiplicador extra de dano del retador por piso (0.03 = +3%/piso)")

@@ -1,6 +1,7 @@
 package com.myhunterxh.entity;
 
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.hatsu.HatsuImpact;
 import com.myhunterxh.hatsu.MentorRank;
@@ -56,6 +57,10 @@ public abstract class NenMentor extends AbstractNenNpc {
     private int sparStartTick = 0;
     /** True si el duelo actual es un combate del Coliseo (este NPC es un retador desechable). */
     private boolean arenaBout = false;
+    /** True si este retador del Coliseo usa Nen (Hatsu) durante el combate (pisos 200+). */
+    private boolean arenaUsesNen = false;
+    /** Factor del intervalo entre Hatsus aplicado por el perfil de combate hostil (1 = normal). */
+    private double hatsuIntervalMult = 1.0;
 
     private enum SparEnd { WIN, LOSE, DRAW, CANCELLED }
 
@@ -113,8 +118,9 @@ public abstract class NenMentor extends AbstractNenNpc {
                         Component.literal("§c" + getDisplayName().getString() + ": ¡Te arrepentirás de esto!"), true);
                 level.playSound(null, blockPosition(),
                         ModSounds.vanilla("entity.lightning_bolt.thunder"), SoundSource.HOSTILE, 0.5F, 1.4F);
-                // Al entrar en combate escala su poder con la fuerza del jugador que lo reta.
-                if (attacker instanceof ServerPlayer sp) applyStats(sp);
+                // Al entrar en combate escala su poder con la fuerza del jugador que lo reta y
+                // despliega su perfil canon (letal y destructivo, propio del personaje).
+                if (attacker instanceof ServerPlayer sp) applyStats(sp, true);
             }
             this.setTarget(attacker);
         }
@@ -124,45 +130,62 @@ public abstract class NenMentor extends AbstractNenNpc {
     @Override
     public void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
-        if (!rankStatsApplied) applyStats(null);
+        if (!rankStatsApplied) applyStats(null, false);
         if (sparring) {
             tickSpar(level);
+            // Los retadores de Nen (Coliseo 200+) lanzan Hatsu durante el duelo (no letal).
+            if (sparring && arenaUsesNen) castPeriodicHatsu(level);
             return;
         }
         if (!isMentorHostile()) return;
+        castPeriodicHatsu(level);
+    }
 
+    /** Desata una Hatsu periodica contra el objetivo respetando la cadencia del perfil. */
+    private void castPeriodicHatsu(ServerLevel level) {
         if (auraBlastTimer-- > 0) return;
-
         LivingEntity target = getTarget();
         if (target == null) return;
         // Margen extra sobre el radio para que los Emisores ataquen también a media distancia.
         if (distanceTo(target) > NenConfig.COMMON.mentorHatsuRadius.get() + 6) return;
 
-        auraBlastTimer = NenConfig.COMMON.mentorHatsuIntervalTicks.get();
+        auraBlastTimer = Math.max(1, (int) (NenConfig.COMMON.mentorHatsuIntervalTicks.get() * hatsuIntervalMult));
         castHatsu(level, target);
+    }
+
+    /** Perfil de combate canon de este NPC; identidad por defecto (lo refina {@code MentorEntity}). */
+    protected ModEntities.CombatProfile getCombatProfile() {
+        return ModEntities.CombatProfile.DEFAULT;
     }
 
     /**
      * Ajusta vida, daño y velocidad del mentor. Escala con su rango y, si se le pasa el
      * jugador que lo enfrenta, también con su nivel de Cazador (cuanto más fuerte el
      * jugador, más fuerte el mentor). Valores de {@link NenConfig}. Cura a vida máxima.
+     *
+     * <p>Si {@code hostile} es true (combate real, no sparring/arena) aplica además el perfil
+     * de combate canon del personaje: vida/daño/velocidad/resistencia y cadencia de Hatsu, para
+     * que sea tan letal y destructivo como en la serie.
      */
-    private void applyStats(ServerPlayer scaleWith) {
+    private void applyStats(ServerPlayer scaleWith, boolean hostile) {
         rankStatsApplied = true;
         int rankBonus = getMentorRank().ordinal();
         int playerLevel = scaleWith == null ? 0
                 : NenCapabilityProvider.get(scaleWith).getHunterLevel();
         NenConfig cfg = NenConfig.COMMON;
 
-        double hp = cfg.mentorBaseMaxHealth.get()
+        ModEntities.CombatProfile prof = hostile ? getCombatProfile() : ModEntities.CombatProfile.DEFAULT;
+        hatsuIntervalMult = prof.hatsuIntervalMult();
+
+        double hp = (cfg.mentorBaseMaxHealth.get()
                 + rankBonus * cfg.mentorMaxHealthPerRank.get()
-                + playerLevel * cfg.mentorHealthPerPlayerLevel.get();
-        double atk = cfg.mentorBaseAttackDamage.get()
+                + playerLevel * cfg.mentorHealthPerPlayerLevel.get()) * prof.hpMult();
+        double atk = (cfg.mentorBaseAttackDamage.get()
                 + rankBonus * cfg.mentorAttackPerRank.get()
-                + playerLevel * cfg.mentorAttackPerPlayerLevel.get();
-        double speed = cfg.mentorBaseMovementSpeed.get()
+                + playerLevel * cfg.mentorAttackPerPlayerLevel.get()) * prof.dmgMult();
+        double speed = (cfg.mentorBaseMovementSpeed.get()
                 + rankBonus * cfg.mentorSpeedPerRank.get()
-                + playerLevel * cfg.mentorSpeedPerPlayerLevel.get();
+                + playerLevel * cfg.mentorSpeedPerPlayerLevel.get()) * prof.speedMult();
 
         var hpAttr = getAttribute(Attributes.MAX_HEALTH);
         if (hpAttr != null) hpAttr.setBaseValue(hp);
@@ -170,6 +193,8 @@ public abstract class NenMentor extends AbstractNenNpc {
         if (atkAttr != null) atkAttr.setBaseValue(atk);
         var spdAttr = getAttribute(Attributes.MOVEMENT_SPEED);
         if (spdAttr != null) spdAttr.setBaseValue(speed);
+        var kbAttr = getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        if (kbAttr != null) kbAttr.setBaseValue(prof.knockbackResist());
         setHealth((float) hp);
     }
 
@@ -297,7 +322,7 @@ public abstract class NenMentor extends AbstractNenNpc {
         sparPlayerId = player.getId();
         sparPlayerUuid = player.getUUID();
         sparStartTick = this.tickCount;
-        applyStats(player); // escala al jugador y cura a tope para un duelo justo
+        applyStats(player, false); // escala al jugador y cura a tope para un duelo justo (sin perfil letal)
         setTarget(player);
         com.myhunterxh.nen.system.Sparring.add(player.getUUID());
         triggerAnim("greet");
@@ -314,9 +339,10 @@ public abstract class NenMentor extends AbstractNenNpc {
      * Inicia un combate del Coliseo del Cielo contra este retador, escalando vida y dano
      * por el piso. Server-only. Devuelve true si el combate arranco.
      */
-    public boolean startArenaBout(ServerPlayer player, double hpMult, double dmgMult) {
+    public boolean startArenaBout(ServerPlayer player, double hpMult, double dmgMult, boolean useNen) {
         if (!startSpar(player, true)) return false;
         arenaBout = true;
+        arenaUsesNen = useNen;
         var hpAttr = getAttribute(Attributes.MAX_HEALTH);
         if (hpAttr != null) hpAttr.setBaseValue(hpAttr.getBaseValue() * hpMult);
         var atkAttr = getAttribute(Attributes.ATTACK_DAMAGE);
@@ -353,6 +379,7 @@ public abstract class NenMentor extends AbstractNenNpc {
         int duration = this.tickCount - sparStartTick;
         boolean wasArena = arenaBout;
         arenaBout = false;
+        arenaUsesNen = false;
         sparring = false;
         sparPlayerId = -1;
         setTarget(null);
