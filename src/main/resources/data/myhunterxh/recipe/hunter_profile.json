@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [ "minecraft:paper", "myhunterxh:nen_gem" ],
+  "result": { "id": "myhunterxh:hunter_profile", "count": 1 }
+}

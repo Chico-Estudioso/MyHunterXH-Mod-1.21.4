@@ -3,6 +3,23 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.25.0] — 2026-06-11 — Obtenibilidad: 19 recetas nuevas
+
+Antes había 52 items y solo 16 recetas; muchos quedaban inaccesibles en supervivencia.
+Añadidas 19 recetas (plan aprobado), centradas en la economía de `nen_gem`:
+
+- **Funcionales**: `nen_book`, `hunter_profile`, `hunter_computer`, `silver_cup_leaf`,
+  `nen_imbued_token`.
+- **Bloques**: `nen_crystal_block` (9 gemas, con receta inversa), `hunter_association_lamp`,
+  `aura_lantern`, `nen_forge`, `training_dummy`, `jenny_vault`, `reinforced_mission_board`,
+  y `exam_arena_tile`/`mafia_floor` por cortador de piedra.
+- **Coleccionables**: `aura_vial`, `nen_dice`, `nen_bandages`, `chain_jail_link`.
+
+No crafteables a propósito: `jenny` (economía), `hunter_card` (premio del examen),
+`nen_pistol` (conjurada por Mau), `raw_nen_crystal` (drop de mena), huevos (creativo). Los
+coleccionables restantes (aura_gem, star_fragment, conjure_blueprint, phantom_brooch,
+hunter_license_gold) se obtendrán como drop de NPC (siguiente PR).
+
 ## [0.24.0] — 2026-06-11 — Correctitud: tags de minado y herramientas
 
 - **Tags de bloque (faltaban por completo)**: añadidos `minecraft:mineable/pickaxe`,
