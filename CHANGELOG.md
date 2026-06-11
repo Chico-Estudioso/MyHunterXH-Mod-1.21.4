@@ -5,6 +5,9 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 ## [0.23.0] — 2026-06-11 — Coliseo: pisos de Nen + mentores letales en hostil
 
+- **Textura del Jenny**: nueva moneda (emblema granada+espada) en `textures/item/jenny.png`,
+  reescalada a 16×16 con transparencia circular a partir del arte aportado.
+
 - **Pisos de Nen (200+)**: el Coliseo llega hasta el piso **251** (canon). A partir del piso
   `arena.nen_floor` (200) los retadores son **Maestros que usan Hatsu** durante el combate
   (no letal) y se exige **ser Cazador titulado** para competir. Tramos de retador por piso:
