@@ -3,6 +3,7 @@ package com.myhunterxh.advancement;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.HunterRole;
+import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
@@ -28,6 +29,7 @@ public final class ModAdvancements {
         if (cap.isCharacterCreated()) grant(player, "root");
         if (cap.getHunterRole() != HunterRole.NONE) grant(player, "role_chosen");
         if (cap.isExamCompleted() || cap.isNenUnlocked()) grant(player, "exam");
+        if (cap.isNenUnlocked() && cap.getNenType() != NenType.UNKNOWN) grant(player, "reveal_type");
 
         int hatsu = cap.getLearnedHatsu().size();
         if (hatsu >= 1) grant(player, "first_hatsu");

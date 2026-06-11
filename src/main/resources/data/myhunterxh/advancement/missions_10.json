@@ -24,5 +24,8 @@
     [
       "trigger"
     ]
-  ]
+  ],
+  "rewards": {
+    "experience": 30
+  }
 }
