@@ -17,8 +17,8 @@ public final class HatsuMastery {
 
     public static final int MAX_LEVEL = 5;
 
-    /** Usos acumulados necesarios para alcanzar los niveles 1..5. */
-    private static final int[] THRESHOLDS = {10, 30, 75, 150, 300};
+    /** Usos acumulados necesarios para alcanzar los niveles 1..5 (curva exigente). */
+    private static final int[] THRESHOLDS = {100, 300, 700, 1500, 3000};
 
     /** Nivel de maestria (0..MAX_LEVEL) a partir de los usos totales de una tecnica. */
     public static int level(int uses) {
