@@ -613,5 +613,8 @@
   "jei.myhunterxh.aura_vial.info": "Un vial de aura embotellada.",
   "jei.myhunterxh.nen_bandages.info": "Vendas impregnadas de aura que sueltan los enemigos.",
   "jei.myhunterxh.chain_jail_link.info": "Un eslabón de la Cadena Prisión de Kurapika. Lo sueltan los renegados y el propio Kurapika.",
-  "jei.myhunterxh.nen_imbued_token.info": "Una ficha cargada de Nen. Se pide en contratos de Cazador y se usa en crafteo."
+  "jei.myhunterxh.nen_imbued_token.info": "Una ficha cargada de Nen. Se pide en contratos de Cazador y se usa en crafteo.",
+  "mastery.myhunterxh.level_up": "§d¡Maestría de %s subió al nivel %s!",
+  "advancements.myhunterxh.hatsu_master.title": "Maestría Absoluta",
+  "advancements.myhunterxh.hatsu_master.description": "Lleva una técnica Hatsu a su nivel máximo de maestría"
 }

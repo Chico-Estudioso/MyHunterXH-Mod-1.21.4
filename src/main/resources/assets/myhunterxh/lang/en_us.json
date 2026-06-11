@@ -612,5 +612,8 @@
   "jei.myhunterxh.aura_vial.info": "A vial of bottled aura.",
   "jei.myhunterxh.nen_bandages.info": "Aura-infused bandages dropped by foes.",
   "jei.myhunterxh.chain_jail_link.info": "A link of Kurapika's Chain Jail. Dropped by renegades and by Kurapika.",
-  "jei.myhunterxh.nen_imbued_token.info": "A token charged with Nen. Requested in Hunter contracts and used in crafting."
+  "jei.myhunterxh.nen_imbued_token.info": "A token charged with Nen. Requested in Hunter contracts and used in crafting.",
+  "mastery.myhunterxh.level_up": "§d%s mastery raised to level %s!",
+  "advancements.myhunterxh.hatsu_master.title": "True Mastery",
+  "advancements.myhunterxh.hatsu_master.description": "Master a Hatsu technique to its highest level"
 }

@@ -35,6 +35,12 @@ public final class ModAdvancements {
         if (hatsu >= 1) grant(player, "first_hatsu");
         if (hatsu >= 3) grant(player, "hatsu_repertoire");
 
+        int bestMastery = 0;
+        for (int uses : cap.getAbilityUsage().values()) {
+            bestMastery = Math.max(bestMastery, com.myhunterxh.hatsu.HatsuMastery.level(uses));
+        }
+        if (bestMastery >= com.myhunterxh.hatsu.HatsuMastery.MAX_LEVEL) grant(player, "hatsu_master");
+
         HunterRank rank = cap.getHunterRank();
         if (rank.ordinal() >= HunterRank.STAR_1.ordinal()) grant(player, "rank_star");
         if (rank.ordinal() >= HunterRank.STAR_5.ordinal()) grant(player, "rank_elite");
