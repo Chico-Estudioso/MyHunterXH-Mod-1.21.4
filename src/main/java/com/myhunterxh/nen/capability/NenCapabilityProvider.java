@@ -39,6 +39,7 @@ public final class NenCapabilityProvider {
     public static void sync(ServerPlayer player) {
         INenCapability cap = get(player);
         PacketDistributor.sendToPlayer(player, SyncNenDataPacket.of(player.getId(), cap));
+        com.myhunterxh.advancement.ModAdvancements.evaluate(player, cap);
     }
 
     /** Sincroniza el estado de una entidad a todos los clientes que la siguen. */

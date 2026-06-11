@@ -1,0 +1,28 @@
+{
+  "parent": "myhunterxh:rank_star",
+  "display": {
+    "icon": {
+      "id": "myhunterxh:hunter_license_gold"
+    },
+    "title": {
+      "translate": "advancements.myhunterxh.rank_elite.title"
+    },
+    "description": {
+      "translate": "advancements.myhunterxh.rank_elite.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "trigger"
+    ]
+  ]
+}

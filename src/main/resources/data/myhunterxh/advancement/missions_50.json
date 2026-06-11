@@ -1,0 +1,28 @@
+{
+  "parent": "myhunterxh:missions_10",
+  "display": {
+    "icon": {
+      "id": "myhunterxh:phantom_brooch"
+    },
+    "title": {
+      "translate": "advancements.myhunterxh.missions_50.title"
+    },
+    "description": {
+      "translate": "advancements.myhunterxh.missions_50.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "trigger"
+    ]
+  ]
+}
