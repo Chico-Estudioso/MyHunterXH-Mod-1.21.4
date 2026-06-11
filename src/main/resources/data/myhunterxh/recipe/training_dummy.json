@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [ " W ", "SHS", " H " ],
+  "key": {
+    "W": "minecraft:white_wool",
+    "S": "minecraft:stick",
+    "H": "minecraft:hay_block"
+  },
+  "result": { "id": "myhunterxh:training_dummy", "count": 1 }
+}

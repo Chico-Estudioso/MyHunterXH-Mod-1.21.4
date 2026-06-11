@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:stone",
+  "result": { "id": "myhunterxh:exam_arena_tile", "count": 1 }
+}

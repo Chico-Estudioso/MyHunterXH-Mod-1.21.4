@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [ "minecraft:quartz", "myhunterxh:nen_gem" ],
+  "result": { "id": "myhunterxh:nen_dice", "count": 1 }
+}

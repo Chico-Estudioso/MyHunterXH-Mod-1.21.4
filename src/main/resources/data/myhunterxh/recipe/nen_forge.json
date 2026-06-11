@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [ "SSS", "SNS", "SSS" ],
+  "key": {
+    "S": "minecraft:stone",
+    "N": "myhunterxh:nen_gem"
+  },
+  "result": { "id": "myhunterxh:nen_forge", "count": 1 }
+}

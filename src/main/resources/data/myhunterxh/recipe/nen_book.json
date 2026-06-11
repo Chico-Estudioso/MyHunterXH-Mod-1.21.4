@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [ "minecraft:book", "myhunterxh:nen_gem" ],
+  "result": { "id": "myhunterxh:nen_book", "count": 1 }
+}

@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [ "myhunterxh:nen_crystal_block" ],
+  "result": { "id": "myhunterxh:nen_gem", "count": 9 }
+}
