@@ -76,7 +76,7 @@ public class AchievementsScreen extends Screen {
             } else if (cap != null) {
                 int p = a.progress(cap);
                 float frac = a.threshold > 0 ? Math.min(1f, p / (float) a.threshold) : 0f;
-                String pr = p + "/" + a.threshold;
+                String pr = a.format(p) + "/" + a.format(a.threshold);
                 int prW = this.font.width(pr);
                 int barX = rowX + 12;
                 int barY = y + 20;

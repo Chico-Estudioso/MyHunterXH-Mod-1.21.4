@@ -121,7 +121,7 @@ public final class NenCommand {
             boolean completed = cap.isAchievementCompleted(a.id);
             String line = completed
                     ? "§a✔ " + a.title + " §7- " + a.description
-                    : "§7✖ §f" + a.title + " §8(" + a.progress(cap) + "/" + a.threshold
+                    : "§7✖ §f" + a.title + " §8(" + a.format(a.progress(cap)) + "/" + a.format(a.threshold)
                             + ") §7- " + a.description + " §8[+" + a.xpReward + " XP]";
             source.sendSuccess(() -> Component.literal(line), false);
         }
