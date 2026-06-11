@@ -10,6 +10,9 @@ import net.minecraft.sounds.SoundSource;
  * de usos por tecnica que ya guarda la capability ({@code abilityUsage}), asi que no hace
  * falta estado nuevo persistido. A mayor nivel: menos coste de aura, menos cooldown y mas
  * dano. Todo el calculo es puro y centralizado aqui.
+ *
+ * <p>La maestria se gana viviendo: una muerte real reinicia los usos (ver
+ * {@code PlayerNenEvents.onRespawn}), de modo que cada vida hay que volver a forjarla.</p>
  */
 public final class HatsuMastery {
 
