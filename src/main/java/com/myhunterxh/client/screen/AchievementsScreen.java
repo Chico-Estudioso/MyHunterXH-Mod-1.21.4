@@ -44,7 +44,7 @@ public class AchievementsScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        NenUI.screenBackdrop(g, this.width, this.height);
+        this.renderBackground(g, mouseX, mouseY, partial);
 
         Player player = Minecraft.getInstance().player;
         if (player == null) {
@@ -58,12 +58,11 @@ public class AchievementsScreen extends Screen {
         int top = this.height / 2 - ph / 2;
         int left = cx - W / 2;
 
-        NenUI.screenPanel(g, left, top, W, ph, NenUI.GOLD_DARK);
-        NenUI.headerBanner(g, left + 1, top + 1, W - 2, 20);
+        NenUI.cardPanel(g, left, top, W, ph);
 
         int done = cap == null ? 0 : cap.getCompletedAchievements().size();
         g.drawCenteredString(this.font, "✦ Logros de Nen  " + done + "/" + NenAchievements.values().length + " ✦",
-                cx, top + 7, NenUI.GOLD);
+                cx, top + 6, NenUI.GOLD);
 
         int colW = (W - 30) / 2;
         int perCol = rowsPerColumn();
