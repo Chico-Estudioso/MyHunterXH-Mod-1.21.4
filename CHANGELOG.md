@@ -3,6 +3,22 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.30.0] — 2026-06-12 — Hatsu: el mentor abre el tier + UI del árbol rehecha
+
+Hace que mentores y árbol sean **mutuamente necesarios** y da al árbol una interfaz mucho
+más cuidada.
+
+- **Interdependencia mentor ↔ árbol**: cada tier (tipo+rango) nace bloqueado en el árbol y solo
+  se auto-entrena cuando ya conoces ≥1 técnica de ese tipo+rango. Como el árbol nace cerrado,
+  esa primera técnica **solo puede venir de un mentor** → el mentor abre el tier y el árbol
+  entrena el resto (`HatsuTree.tierOpenedByMentor`, deriva de lo aprendido, sin guardado nuevo).
+  Sustituye el antiguo prerrequisito de tier en cadena. Los mentores siguen siendo la única vía
+  para tipos cruzados y técnicas EXTRA.
+- **UI del árbol rehecha** (`HatsuTreeScreen`): cartas de nodo por estado (aprendida / disponible
+  / necesita mentor / rango), tema por color de tipo, cabeceras de tier con flechas de
+  progresión y espina de columna, y **coste con iconos de material** además del aura. Estados
+  claros: "🔒 Mentor" cuando falta que un maestro abra el tier.
+
 ## [0.29.0] — 2026-06-12 — Árboles de Hatsu por tipo (auto-entrenamiento)
 
 Nueva forma de progresar las técnicas Hatsu sin depender de encontrar mentores: un árbol por

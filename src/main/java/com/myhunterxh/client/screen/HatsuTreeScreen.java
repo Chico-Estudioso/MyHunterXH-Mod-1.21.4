@@ -20,29 +20,36 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Árbol de Hatsu por tipo: pestañas por tipo accesible (propio + adyacentes) y tres columnas de
- * tier (Principiante → Avanzado → Maestro). Cada nodo muestra su estado (aprendido / disponible /
- * bloqueado) y su coste; al hacer clic en un nodo disponible se envía la petición de aprender.
+ * Árbol de Hatsu por tipo. Pestañas por tipo accesible (propio + adyacentes) y tres columnas de
+ * tier (Principiante → Avanzado → Maestro) con líneas de progresión. Cada nodo es una "carta" con
+ * estado: aprendida, disponible, necesita mentor (el tier aún no lo abrió un maestro) o rango
+ * insuficiente. El coste se muestra con aura + iconos de material. Clic en un nodo disponible para
+ * auto-entrenarlo (el servidor valida y consume).
  */
 public class HatsuTreeScreen extends Screen {
 
-    private static final int W = 320;
-    private static final int H = 220;
-    private static final int NODE_H = 30;
+    private static final int W = 340;
+    private static final int H = 234;
+    private static final int NODE_H = 28;
+    private static final int ROW_STRIDE = 32;
 
-    private static final int PANEL_BG = 0xF20E0B14;
+    private static final int PANEL_BG = 0xF20C0A12;
     private static final int PANEL_BORDER = 0xFFB8860B;
-    private static final int CELL_BG = 0xFF1A1622;
-    private static final int CELL_SEL = 0xFF3A2E12;
+    private static final int HEADER_BG = 0xFF181020;
+    private static final int CELL_BG = 0xFF181423;
+    private static final int CELL_SEL = 0xFF332811;
     private static final int GOLD = 0xFFFFD23C;
-    private static final int TEXT = 0xFFCCCCDD;
-    private static final int DIM = 0xFF7A7A8A;
-    private static final int GREEN = 0xFF9CE6A0;
-    private static final int RED = 0xFFE08A8A;
+    private static final int TEXT = 0xFFCED0DE;
+    private static final int DIM = 0xFF6E6E80;
+    private static final int GREEN = 0xFF8FE6A0;
+    private static final int RED = 0xFFE38A8A;
+    private static final int MENTOR_BLUE = 0xFF8AB4F8;
 
     private static final MentorRank[] TIERS = {
             MentorRank.PRINCIPIANTE, MentorRank.AVANZADO, MentorRank.MAESTRO
     };
+
+    private enum State { LEARNED, AVAILABLE, NEED_MENTOR, RANK_LOCKED }
 
     private final List<NenType> tabs = new ArrayList<>();
     private int tab = 0;
@@ -62,8 +69,10 @@ public class HatsuTreeScreen extends Screen {
 
     private int left() { return (this.width - W) / 2; }
     private int top() { return (this.height - H) / 2; }
+    private int colW() { return (W - 20) / 3; }
+    private int colX(int c) { return left() + 10 + c * colW(); }
+    private int nodesTop() { return top() + 58; }
 
-    /** Técnicas registradas de un tipo y rango, en el orden estable del registro. */
     private List<HatsuTechnique> techsOf(NenType type, MentorRank rank) {
         List<HatsuTechnique> list = new ArrayList<>();
         for (HatsuTechnique tech : HatsuRegistry.all()) {
@@ -74,24 +83,29 @@ public class HatsuTreeScreen extends Screen {
 
     private record Node(HatsuTechnique tech, int x, int y, int w, int h) {}
 
-    /** Construye las cajas de nodos de la pestaña actual (compartido por render y clic). */
     private List<Node> layout() {
         List<Node> nodes = new ArrayList<>();
         if (tabs.isEmpty()) return nodes;
-        int l = left(), t = top();
         NenType type = tabs.get(tab);
-        int colW = (W - 16) / 3;
-        int nodesTop = t + 60;
+        int colW = colW();
         for (int c = 0; c < TIERS.length; c++) {
-            int colX = l + 8 + c * colW;
+            int x = colX(c) + 2;
             List<HatsuTechnique> list = techsOf(type, TIERS[c]);
             for (int r = 0; r < list.size(); r++) {
-                int y = nodesTop + r * (NODE_H + 2);
-                if (y + NODE_H > t + H - 30) break;
-                nodes.add(new Node(list.get(r), colX, y, colW - 6, NODE_H));
+                int y = nodesTop() + r * ROW_STRIDE;
+                if (y + NODE_H > top() + H - 24) break;
+                nodes.add(new Node(list.get(r), x, y, colW - 8, NODE_H));
             }
         }
         return nodes;
+    }
+
+    private State stateOf(INenCapability cap, HatsuTechnique tech) {
+        if (cap == null) return State.RANK_LOCKED;
+        if (cap.hasLearnedHatsu(tech.id())) return State.LEARNED;
+        if (!HatsuTree.rankGateMet(cap, tech)) return State.RANK_LOCKED;
+        if (!HatsuTree.tierOpenedByMentor(cap, tech)) return State.NEED_MENTOR;
+        return State.AVAILABLE;
     }
 
     private int countItem(net.minecraft.world.item.Item item) {
@@ -112,29 +126,24 @@ public class HatsuTreeScreen extends Screen {
     public boolean mouseClicked(double mx, double my, int button) {
         int l = left(), t = top();
 
-        // Pestañas de tipo.
         if (!tabs.isEmpty()) {
             int tabW = W / tabs.size();
-            int ty = t + 20;
+            int ty = t + 22;
             if (my >= ty && my < ty + 16) {
                 int idx = (int) ((mx - l) / tabW);
                 if (idx >= 0 && idx < tabs.size()) { tab = idx; return true; }
             }
         }
 
-        // Volver al loadout.
-        if (mx >= l + W - 60 && mx < l + W - 6 && my >= t + 4 && my < t + 16) {
+        if (mx >= l + W - 60 && mx < l + W - 6 && my >= t + 5 && my < t + 16) {
             Minecraft.getInstance().setScreen(new HatsuLoadoutScreen());
             return true;
         }
 
-        // Nodos.
         INenCapability cap = ClientNenData.localPlayer();
         for (Node n : layout()) {
             if (mx >= n.x() && mx < n.x() + n.w() && my >= n.y() && my < n.y() + n.h()) {
-                boolean learned = cap != null && cap.hasLearnedHatsu(n.tech().id());
-                boolean unlocked = cap != null && HatsuTree.unlocked(cap, n.tech());
-                if (!learned && unlocked && canAfford(cap, n.tech())) {
+                if (stateOf(cap, n.tech()) == State.AVAILABLE && canAfford(cap, n.tech())) {
                     PacketDistributor.sendToServer(new LearnHatsuTreePacket(n.tech().id()));
                 }
                 return true;
@@ -148,15 +157,19 @@ public class HatsuTreeScreen extends Screen {
         this.renderBackground(g, mouseX, mouseY, partialTick);
         int l = left(), t = top();
 
-        g.fill(l - 1, t - 1, l + W + 1, t + H + 1, PANEL_BORDER);
-        g.fill(l, t, l + W, t + H, PANEL_BG);
-
-        g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.hatsu_tree"),
-                l + W / 2, t + 7, GOLD);
-        g.drawString(this.font, "« Loadout", l + W - 58, t + 5, DIM, false);
-
         INenCapability cap = ClientNenData.localPlayer();
         NenType playerType = cap != null ? cap.getNenType() : NenType.UNKNOWN;
+        NenType viewType = tabs.isEmpty() ? playerType : tabs.get(tab);
+        int themeCol = 0xFF000000 | (viewType.getColor() & 0xFFFFFF);
+
+        // Panel + cabecera.
+        g.fill(l - 1, t - 1, l + W + 1, t + H + 1, PANEL_BORDER);
+        g.fill(l, t, l + W, t + H, PANEL_BG);
+        g.fill(l, t, l + W, t + 19, HEADER_BG);
+        g.fill(l, t + 19, l + W, t + 20, themeCol);
+        g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.hatsu_tree"),
+                l + W / 2, t + 6, GOLD);
+        g.drawString(this.font, "« Loadout", l + W - 58, t + 6, DIM, false);
 
         if (tabs.isEmpty()) {
             g.drawCenteredString(this.font,
@@ -167,70 +180,97 @@ public class HatsuTreeScreen extends Screen {
 
         // Pestañas de tipo.
         int tabW = W / tabs.size();
-        int ty = t + 20;
+        int ty = t + 22;
         for (int i = 0; i < tabs.size(); i++) {
             NenType type = tabs.get(i);
             int tx = l + i * tabW;
             boolean cur = i == tab;
-            g.fill(tx, ty, tx + tabW - 1, ty + 16, cur ? CELL_SEL : CELL_BG);
             int col = 0xFF000000 | (type.getColor() & 0xFFFFFF);
+            g.fill(tx, ty, tx + tabW - 1, ty + 16, cur ? CELL_SEL : CELL_BG);
             if (cur) g.fill(tx, ty + 15, tx + tabW - 1, ty + 16, col);
             String label = type.getDisplayName() + (type == playerType ? " ★" : "");
             g.drawCenteredString(this.font, trim(label, tabW - 4), tx + tabW / 2, ty + 4, cur ? col : DIM);
         }
 
         // Cabeceras de tier + flechas de progresión.
-        int colW = (W - 16) / 3;
+        int colW = colW();
         for (int c = 0; c < TIERS.length; c++) {
-            int colX = l + 8 + c * colW;
+            int cx = colX(c);
+            g.fill(cx, t + 44, cx + colW - 4, t + 56, HEADER_BG);
             String tierName = Component.translatable(TIERS[c].getTranslationKey()).getString();
-            g.drawCenteredString(this.font, trim(tierName, colW - 4), colX + colW / 2 - 3, t + 46, GOLD);
+            g.drawCenteredString(this.font, trim(tierName, colW - 8), cx + (colW - 4) / 2, t + 46, GOLD);
             if (c < TIERS.length - 1) {
-                g.drawString(this.font, "→", colX + colW - 6, t + 46, DIM, false);
+                g.drawString(this.font, "➜", cx + colW - 6, t + 46, themeCol, false);
             }
+            // Espina vertical de la columna (sensación de árbol).
+            g.fill(cx + 1, t + 57, cx + 2, t + H - 26, 0x22FFFFFF);
         }
 
         // Nodos.
         for (Node n : layout()) {
-            HatsuTechnique tech = n.tech();
-            boolean learned = cap != null && cap.hasLearnedHatsu(tech.id());
-            boolean unlocked = cap != null && HatsuTree.unlocked(cap, tech);
-            boolean afford = canAfford(cap, tech);
-            boolean hover = mouseX >= n.x() && mouseX < n.x() + n.w() && mouseY >= n.y() && mouseY < n.y() + n.h();
-
-            int bg = learned ? 0xFF16331C : (hover && unlocked ? CELL_SEL : CELL_BG);
-            g.fill(n.x(), n.y(), n.x() + n.w(), n.y() + n.h(), bg);
-            int borderCol = learned ? GREEN : (unlocked ? (afford ? GOLD : RED) : DIM);
-            g.fill(n.x(), n.y(), n.x() + n.w(), n.y() + 1, borderCol);
-
-            String name = Component.translatable(tech.nameKey()).getString();
-            int nameCol = learned ? GREEN : (unlocked ? TEXT : DIM);
-            g.drawString(this.font, trim((learned ? "✔ " : "") + name, n.w() - 6),
-                    n.x() + 4, n.y() + 5, nameCol, false);
-
-            String sub;
-            int subCol;
-            if (learned) {
-                sub = Component.translatable("hatsu_tree.myhunterxh.learned_tag").getString();
-                subCol = GREEN;
-            } else if (!unlocked) {
-                sub = "🔒";
-                subCol = DIM;
-            } else {
-                int aura = HatsuTree.auraCost(cap, tech);
-                boolean mats = !HatsuTree.itemCost(tech.rank()).isEmpty();
-                sub = aura + "✦" + (mats ? " +mat" : "");
-                subCol = afford ? GOLD : RED;
-            }
-            g.drawString(this.font, trim(sub, n.w() - 6), n.x() + 4, n.y() + 17, subCol, false);
+            renderNode(g, cap, n, mouseX, mouseY, themeCol);
         }
 
-        // Aura actual.
+        // Pie: aura + leyenda.
         if (cap != null) {
-            g.drawString(this.font, "Aura: §b" + (int) cap.getCurrentAura(), l + 8, t + H - 12, TEXT, false);
+            g.drawString(this.font, "Aura §b" + (int) cap.getCurrentAura(), l + 8, t + H - 11, TEXT, false);
         }
         g.drawString(this.font, Component.translatable("hatsu_tree.myhunterxh.hint").getString(),
-                l + W / 2 - 40, t + H - 12, DIM, false);
+                l + 70, t + H - 11, DIM, false);
+    }
+
+    private void renderNode(GuiGraphics g, INenCapability cap, Node n, int mouseX, int mouseY, int themeCol) {
+        HatsuTechnique tech = n.tech();
+        State st = stateOf(cap, tech);
+        boolean afford = st == State.AVAILABLE && canAfford(cap, tech);
+        boolean hover = mouseX >= n.x() && mouseX < n.x() + n.w() && mouseY >= n.y() && mouseY < n.y() + n.h();
+
+        int bg, border, nameCol;
+        switch (st) {
+            case LEARNED -> { bg = 0xFF14331C; border = GREEN; nameCol = GREEN; }
+            case AVAILABLE -> {
+                bg = hover ? CELL_SEL : CELL_BG;
+                border = afford ? GOLD : 0xFFB06A2E;
+                nameCol = TEXT;
+            }
+            case NEED_MENTOR -> { bg = 0xFF141320; border = 0xFF2E3550; nameCol = DIM; }
+            default -> { bg = 0xFF131017; border = 0xFF3A2A30; nameCol = DIM; }
+        }
+
+        g.fill(n.x(), n.y(), n.x() + n.w(), n.y() + n.h(), bg);
+        g.fill(n.x(), n.y(), n.x() + 2, n.y() + n.h(), border);       // acento izquierdo
+        g.fill(n.x(), n.y(), n.x() + n.w(), n.y() + 1, border);        // borde superior
+
+        String name = Component.translatable(tech.nameKey()).getString();
+        g.drawString(this.font, trim((st == State.LEARNED ? "✔ " : "") + name, n.w() - 8),
+                n.x() + 6, n.y() + 4, nameCol, false);
+
+        // Línea inferior: estado / coste.
+        switch (st) {
+            case LEARNED -> g.drawString(this.font,
+                    Component.translatable("hatsu_tree.myhunterxh.learned_tag").getString(),
+                    n.x() + 6, n.y() + 16, GREEN, false);
+            case NEED_MENTOR -> g.drawString(this.font, "🔒 " +
+                    Component.translatable("hatsu_tree.myhunterxh.tag_mentor").getString(),
+                    n.x() + 6, n.y() + 16, MENTOR_BLUE, false);
+            case RANK_LOCKED -> g.drawString(this.font, "⭐ " +
+                    Component.translatable("hatsu_tree.myhunterxh.tag_rank").getString(),
+                    n.x() + 6, n.y() + 16, DIM, false);
+            case AVAILABLE -> {
+                int aura = HatsuTree.auraCost(cap, tech);
+                g.drawString(this.font, aura + "✦", n.x() + 6, n.y() + 16, afford ? GOLD : RED, false);
+                // Iconos de material a la derecha.
+                List<ItemStack> mats = HatsuTree.itemCost(tech.rank());
+                int ix = n.x() + n.w() - 2;
+                for (int k = mats.size() - 1; k >= 0; k--) {
+                    ItemStack req = mats.get(k);
+                    ix -= 18;
+                    int iy = n.y() + (n.h() - 16) / 2;
+                    g.renderItem(req, ix, iy);
+                    g.renderItemDecorations(this.font, req, ix, iy);
+                }
+            }
+        }
     }
 
     private String trim(String s, int maxW) {
