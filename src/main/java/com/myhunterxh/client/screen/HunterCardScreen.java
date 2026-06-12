@@ -28,7 +28,7 @@ import java.util.List;
 public class HunterCardScreen extends Screen {
 
     private static final int W = 360;
-    private static final int H = 224;
+    private static final int H = 244;
 
     private static final int PANEL_BG = 0xF20C0A12;
     private static final int PANEL_BORDER = 0xFFB8860B;
@@ -186,7 +186,16 @@ public class HunterCardScreen extends Screen {
                         lx + font.width("Afinidad: "), y, eaColor); y += 12;
             }
         }
-        if (cap.isDefeatedMeruem()) s(g, "§4✦ §cMeruem Vencido", lx, y, 0xFFFF4444);
+        if (cap.isDefeatedMeruem()) { s(g, "§4✦ §cMeruem Vencido", lx, y, 0xFFFF4444); y += 12; }
+
+        // Cómo ganar XP de Cazador (resumen; detalle completo en el Libro de Nen).
+        y += 4;
+        s(g, "── Cómo subir XP ──", lx, y, GOLD); y += 11;
+        s(g, "• Vencer con el aura activa (Ten/Ren)", lx, y, TEXT); y += 10;
+        s(g, "• Misiones, contratos y mafia", lx, y, TEXT); y += 10;
+        s(g, "• Sparring con mentores", lx, y, TEXT); y += 10;
+        s(g, "• Meditar y aguantar el Ren", lx, y, TEXT); y += 10;
+        s(g, "• Usar Hatsu · Logros · Arena", lx, y, TEXT);
 
         // ===== Columna derecha: estadísticas =====
         int ry = t + 26;
