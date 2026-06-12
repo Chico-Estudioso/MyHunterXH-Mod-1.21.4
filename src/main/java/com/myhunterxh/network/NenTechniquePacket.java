@@ -11,6 +11,7 @@ import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.nen.technique.KenHandler;
 import com.myhunterxh.nen.technique.KoHandler;
 import com.myhunterxh.nen.technique.RenHandler;
+import com.myhunterxh.nen.technique.RyuHandler;
 import com.myhunterxh.nen.technique.TenHandler;
 import com.myhunterxh.nen.technique.ZetsuHandler;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -36,6 +37,7 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
         KEN,
         EN,
         GYO,
+        RYU,
         OFF
     }
 
@@ -71,6 +73,7 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
                 case KEN -> KenHandler.toggle(player, cap);
                 case EN -> EnHandler.toggle(player, cap);
                 case GYO -> GyoHandler.toggle(player, cap);
+                case RYU -> RyuHandler.toggle(player, cap);
                 case OFF -> {
                     cap.setActiveTechnique(com.myhunterxh.nen.NenTechnique.NONE);
                     yield true;
@@ -99,6 +102,7 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
             case KO -> SkillTree.KO;
             case EN -> SkillTree.EN;
             case GYO -> SkillTree.GYO;
+            case RYU -> SkillTree.RYU;
             default -> null;
         };
         if (skill != null && !skill.isUnlocked(cap)) {

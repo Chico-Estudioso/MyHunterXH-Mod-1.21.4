@@ -62,6 +62,10 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue kenDamageReduction;
     public final ModConfigSpec.DoubleValue kenCostPerSecond;
 
+    // --- Ryu (redistribucion de aura: ataque + defensa equilibrados) ---
+    public final ModConfigSpec.DoubleValue ryuOffenseMultiplier;
+    public final ModConfigSpec.DoubleValue ryuDrainPerSecond;
+
     // --- En (percepcion de aura) ---
     public final ModConfigSpec.DoubleValue enCostPerSecond;
     public final ModConfigSpec.IntValue enRadiusBase;
@@ -389,6 +393,15 @@ public final class NenConfig {
                 .defineInRange("damage_reduction", 0.4, 0.0, 1.0);
         kenCostPerSecond = b.comment("Coste de mantener Ken (aura/segundo)")
                 .defineInRange("cost_per_second", 0.3, 0.0, 100.0);
+        b.pop();
+
+        b.comment("Ryu: redistribucion del aura en tiempo real (bonus ofensivo + defensa de Ten)")
+                .push("ryu");
+        ryuOffenseMultiplier = b.comment(
+                "Multiplicador de dano de los golpes mientras Ryu esta activo (menor que Ren)")
+                .defineInRange("offense_multiplier", 1.3, 1.0, 10.0);
+        ryuDrainPerSecond = b.comment("Aura drenada por segundo mientras Ryu esta activo")
+                .defineInRange("drain_per_second", 1.5, 0.0, 1000.0);
         b.pop();
 
         b.push("en");

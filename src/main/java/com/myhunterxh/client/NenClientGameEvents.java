@@ -195,6 +195,9 @@ public final class NenClientGameEvents {
         while (NenKeyMappings.GYO.consumeClick()) {
             PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.GYO));
         }
+        while (NenKeyMappings.RYU.consumeClick()) {
+            PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.RYU));
+        }
 
         // Partículas de imbue en el item principal (efecto Haki visual).
         if (mc.level != null) {

@@ -3,6 +3,26 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.27.0] — 2026-06-11 — Aura: exclusividad postura+overlay y técnica Ryu
+
+Refinada la gestión del aura para que activar técnicas sea una decisión real, y
+añadida **Ryu** como técnica avanzada y simple (una sola tecla).
+
+- **Exclusividad postura + overlay**: las **posturas** (Ten/Ren/Zetsu/Ken/Ryu) ya eran
+  mutuamente excluyentes (campo único `activeTechnique`); ahora los **overlays de
+  percepción** En y Gyo son **mutuamente excluyentes** entre sí (En **XOR** Gyo): activar
+  uno cancela el otro (`EnHandler`/`GyoHandler`). Postura y overlay siguen pudiendo coexistir
+  (p.ej. Ren+Gyo, canon). **Zetsu** apaga ambos overlays; activar En o Gyo **levanta** el Zetsu
+  (no se puede percibir aura en supresión total).
+- **Ryu (tecla Y, nivel 70)**: postura sostenida que redistribuye el aura en tiempo real.
+  Los golpes pegan ×1.3 (`ryu.offense_multiplier`, menos que Ren) y **cuentan como golpe de
+  Nen** (penetran a objetivos sin aura), conservando la **resistencia base de Ten**. Drena
+  `ryu.drain_per_second` (1.5/s) sin regen pasiva, como Ren/Ken. Otorga XP por sostener técnica.
+  `RyuHandler` + `SkillTree.RYU` + config `ryu` + keybind/HUD/lang.
+
+Recordatorio de diseño: el aura *encendida* a secas no añade daño; el bonus ofensivo solo
+llega al canalizar **Ren**, **Ko**, **Ryu** o un arma **impregnada** (Imbue).
+
 ## [0.26.0] — 2026-06-11 — Obtenibilidad: drops de NPC
 
 `NpcDropEvents` (servidor) reparte botín al morir los NPCs del mod:

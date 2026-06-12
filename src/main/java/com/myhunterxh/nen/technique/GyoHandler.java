@@ -23,6 +23,13 @@ public final class GyoHandler {
         if (NenCombat.isLockedOut(cap)) return false;
         if (cap.getGyoActiveTicks() > 0 || cap.getGyoCooldownTicks() > 0) return false;
 
+        // Solo un overlay de percepcion a la vez: activar Gyo cancela En (En XOR Gyo).
+        EnHandler.deactivate(entity, cap);
+        // Concentrar aura en los ojos es incompatible con la supresion total: Gyo levanta el Zetsu.
+        if (cap.getActiveTechnique() == com.myhunterxh.nen.NenTechnique.ZETSU) {
+            ZetsuHandler.deactivate(entity, cap);
+        }
+
         cap.setGyoActiveTicks(NenConfig.COMMON.gyoDurationTicks.get());
 
         entity.level().playSound(null, entity.blockPosition(),

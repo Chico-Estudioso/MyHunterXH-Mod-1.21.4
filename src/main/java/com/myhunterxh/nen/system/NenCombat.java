@@ -38,6 +38,7 @@ public final class NenCombat {
         return switch (tech) {
             case TEN -> cfg.combatDamageTen.get().floatValue();
             case REN, KEN -> cfg.combatDamageRen.get().floatValue(); // maxima cobertura defensiva
+            case RYU -> cfg.combatDamageTen.get().floatValue(); // defensa equilibrada (nivel Ten)
             case ZETSU -> cfg.combatDamageNoNen.get().floatValue(); // sin aura = vulnerable
             case NONE -> cfg.combatDamageAuraOnly.get().floatValue();
         };
