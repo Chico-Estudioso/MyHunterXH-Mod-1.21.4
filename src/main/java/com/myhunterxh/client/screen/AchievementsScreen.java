@@ -25,8 +25,9 @@ public class AchievementsScreen extends Screen {
         super(Component.literal("Logros de Nen"));
     }
 
+    /** Texto exactamente igual que en BankScreen (drawString de 5 argumentos). */
     private void s(GuiGraphics g, String text, int x, int y, int color) {
-        g.drawString(this.font, text, x, y, color, false);
+        g.drawString(this.font, text, x, y, color);
     }
 
     private int rowsPerColumn() {
@@ -60,11 +61,12 @@ public class AchievementsScreen extends Screen {
         int top = this.height / 2 - ph / 2;
         int left = cx - W / 2;
 
-        NenUI.cardPanel(g, left, top, W, ph);
+        NenUI.panel(g, left, top, W, ph, NenUI.PANEL_BG, NenUI.GOLD_DARK);
+        NenUI.headerBanner(g, left + 1, top + 1, W - 2, 20);
 
         int done = cap == null ? 0 : cap.getCompletedAchievements().size();
         String title = "✦ Logros de Nen  " + done + "/" + NenAchievements.values().length + " ✦";
-        s(g, title, cx - font.width(title) / 2, top + 6, NenUI.GOLD);
+        g.drawCenteredString(font, title, cx, top + 7, NenUI.GOLD);
 
         int colW = (W - 30) / 2;
         int perCol = rowsPerColumn();

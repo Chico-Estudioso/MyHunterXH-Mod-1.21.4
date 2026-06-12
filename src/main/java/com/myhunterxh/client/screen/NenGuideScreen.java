@@ -192,7 +192,8 @@ public class NenGuideScreen extends Screen {
         int top  = cy - PAGE_H / 2;
         int right = left + PAGE_W;
 
-        NenUI.cardPanel(g, left, top, PAGE_W, PAGE_H);
+        NenUI.panel(g, left, top, PAGE_W, PAGE_H, NenUI.PANEL_BG, NenUI.GOLD_DARK);
+        NenUI.headerBanner(g, left + 1, top + 1, PAGE_W - 2, 20);
 
         float pulse = 0.5f + 0.5f * (float) Math.sin(ticks * 0.15);
         NenUI.disc(g, right - 14, top + 10, 7, NenUI.withAlpha(type.getColor(), (int) (0x88 + 0x44 * pulse)));
@@ -201,17 +202,17 @@ public class NenGuideScreen extends Screen {
         Page page = pages.get(index);
         // Título recortado al ancho disponible para no salirse de la cabecera.
         String title = this.font.plainSubstrByWidth(page.title(), PAGE_W - 40);
-        g.drawString(this.font, title, (cx - 8) - this.font.width(title) / 2, top + 7, NenUI.GOLD, false);
+        g.drawCenteredString(this.font, title, cx - 8, top + 7, NenUI.GOLD);
 
         int x = left + 12;
         int y = top + BODY_TOP;
         for (FormattedCharSequence line : page.lines()) {
-            g.drawString(this.font, line, x, y, 0xFFDDDDEE, false);
+            g.drawString(this.font, line, x, y, 0xFFDDDDEE);
             y += this.font.lineHeight + 2;
         }
 
         String pageNum = (index + 1) + " / " + pages.size();
-        g.drawString(this.font, pageNum, cx - this.font.width(pageNum) / 2, top + PAGE_H - 14, 0xFF666688, false);
+        g.drawCenteredString(this.font, Component.literal(pageNum), cx, top + PAGE_H - 14, 0xFF666688);
         int barW = PAGE_W - 40;
         float progress = pages.size() > 1 ? (float) index / (pages.size() - 1) : 1f;
         g.fill(left + 20, top + PAGE_H - 6, right - 20, top + PAGE_H - 4, 0xFF1A1A2E);
