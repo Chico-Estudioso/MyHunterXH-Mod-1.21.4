@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.8] — 2026-06-13 — Tarjeta/Logros/Guía rehechas DESDE el Árbol de Hatsu
+
+- A petición del usuario, las tres pantallas se reconstruyen partiendo de `HatsuTreeScreen` (la
+  que se ve nítida) y adaptando su contenido. Clon exacto de su técnica de dibujo:
+  `renderBackground` + panel con `g.fill` + texto sin sombra + **clics por zona con
+  `mouseClicked`, SIN widgets `Button`** (el "blit" de la textura de botón era lo que
+  ensuciaba el render del texto). Sin `NenUI`, sin `fillGradient`, sin scissor/scroll.
+  - Tarjeta: estadísticas en dos columnas + celdas de acción (Logros / Rol / Cerrar).
+  - Logros: dos columnas + celda Cerrar.
+  - Guía: paginado con flechas ◀ ▶ y Cerrar dibujados.
+
 ## [0.31.7] — 2026-06-13 — Causa REAL del borroso: fillGradient
 
 - Comparación lado a lado (mismo mundo): el Árbol de Hatsu nítido, Tarjeta/Logros/Guía borrosas.
