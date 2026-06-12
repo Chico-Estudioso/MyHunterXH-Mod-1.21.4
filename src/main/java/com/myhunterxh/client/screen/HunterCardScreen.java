@@ -74,7 +74,7 @@ public class HunterCardScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        NenUI.screenBackdrop(g, this.width, this.height);
+        this.renderBackground(g, mouseX, mouseY, partial);
 
         Player player = Minecraft.getInstance().player;
         if (player == null) { super.render(g, mouseX, mouseY, partial); return; }
@@ -84,9 +84,8 @@ public class HunterCardScreen extends Screen {
         int top  = this.height / 2 - H / 2;
         int right = left + W;
 
-        NenUI.screenPanel(g, left, top, W, H, NenUI.GOLD_DARK);
-        NenUI.headerBanner(g, left + 1, top + 1, W - 2, 20);
-        g.drawCenteredString(font, "✦ TARJETA DE CAZADOR ✦", cx, top + 7, NenUI.GOLD);
+        NenUI.cardPanel(g, left, top, W, H);
+        g.drawCenteredString(font, "✦ TARJETA DE CAZADOR ✦", cx, top + 6, NenUI.GOLD);
 
         INenCapability cap = player.getData(ModCapabilities.NEN);
         if (!cap.isNenUnlocked()) {

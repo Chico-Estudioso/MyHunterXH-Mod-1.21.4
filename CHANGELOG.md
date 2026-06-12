@@ -3,6 +3,15 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.5] — 2026-06-12 — Tarjeta/Logros/Guía: receta EXACTA del Árbol de Hatsu
+
+- Causa por fin aislada: nunca se había probado la combinación completa del Árbol de Hatsu
+  (la pantalla densa que se ve nítida). Los intentos anteriores mezclaban piezas: #95 puso
+  panel opaco pero **mantuvo scissor+scroll**; #96 quitó el scissor pero **volvió al panel con
+  `fillGradient`**. Ahora las tres usan la receta íntegra del Árbol: `this.renderBackground(...)`
+  + `NenUI.cardPanel` (panel **100% opaco con `fill`**) + **sin scissor ni scroll** + layout de
+  dos columnas. Re-añadido `cardPanel`.
+
 ## [0.31.4] — 2026-06-12 — Rehechas Tarjeta/Logros/Guía con el patrón nítido (RoleSelect)
 
 - Los intentos previos (scroll + *scissor* en 0.31.2, panel opaco en 0.31.3) **no** arreglaron el

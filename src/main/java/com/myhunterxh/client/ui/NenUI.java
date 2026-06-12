@@ -173,4 +173,19 @@ public final class NenUI {
     public static void screenBackdrop(GuiGraphics g, int width, int height) {
         g.fillGradient(0, 0, width, height, 0xD8070709, 0xEC050507);
     }
+
+    /**
+     * Panel "carta" dibujado EXACTAMENTE como el Árbol de Hatsu (la pantalla densa que se ve
+     * nítida): borde dorado + fondo 100% opaco + cabecera, todo con {@link GuiGraphics#fill}
+     * (color sólido, sin gradiente ni transparencia). Debe usarse junto con
+     * {@code this.renderBackground(...)} y SIN scissor/scroll. El llamante pinta el título
+     * dentro de la cabecera (primeros ~20px).
+     */
+    public static void cardPanel(GuiGraphics g, int x, int y, int w, int h) {
+        int x2 = x + w, y2 = y + h;
+        g.fill(x - 1, y - 1, x2 + 1, y2 + 1, 0xFFB8860B); // borde dorado
+        g.fill(x, y, x2, y2, 0xFF0C0A12);                 // fondo opaco
+        g.fill(x, y, x2, y + 19, 0xFF181020);             // cabecera
+        g.fill(x, y + 19, x2, y + 20, 0xFFFFD23C);        // subrayado dorado
+    }
 }
