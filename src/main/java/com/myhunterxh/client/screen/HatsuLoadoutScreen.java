@@ -108,6 +108,12 @@ public class HatsuLoadoutScreen extends Screen {
     public boolean mouseClicked(double mx, double my, int button) {
         int l = left(), t = top();
 
+        // Acceso al Árbol de Hatsu (auto-entrenamiento por tipo).
+        if (mx >= l + W - 52 && mx < l + W - 6 && my >= t + 4 && my < t + 16) {
+            net.minecraft.client.Minecraft.getInstance().setScreen(new HatsuTreeScreen());
+            return true;
+        }
+
         // Tabs de categoría
         if (!pages.isEmpty()) {
             int tabW = W / pages.size();
@@ -186,6 +192,7 @@ public class HatsuLoadoutScreen extends Screen {
 
         g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.hatsu_loadout"),
                 l + W / 2, t + 7, GOLD);
+        g.drawString(this.font, "Árbol »", l + W - 48, t + 5, DIM, false);
 
         INenCapability cap = ClientNenData.localPlayer();
         NenType playerType = cap != null ? cap.getNenType() : NenType.ENHANCER;

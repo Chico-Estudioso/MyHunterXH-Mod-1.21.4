@@ -3,6 +3,23 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.29.0] — 2026-06-12 — Árboles de Hatsu por tipo (auto-entrenamiento)
+
+Nueva forma de progresar las técnicas Hatsu sin depender de encontrar mentores: un árbol por
+tipo de Nen donde te auto-entrenas tu propio tipo (y los adyacentes en el hexágono).
+
+- **Pantalla del Árbol** (`HatsuTreeScreen`, se abre desde el botón «Árbol» del loadout de
+  Hatsu, tecla H): pestañas por tipo accesible (propio + adyacentes) y tres columnas por tier
+  **Principiante → Avanzado → Maestro**. Cada nodo muestra su estado (aprendida / disponible /
+  bloqueada) y su coste.
+- **Gating** (`HatsuTree`, común): se abre **a la vez que los mentores**, por **rango de
+  Cazador** (Principiante = Cazador, Avanzado = ⭐⭐, Maestro = ⭐⭐⭐). Para abrir un tier hay que
+  haber aprendido una técnica del **tier anterior** de ese tipo (prerrequisito en cadena = el
+  "árbol"). Solo tipos propio + adyacentes; los mentores siguen para tipos cruzados y EXTRA.
+- **Coste**: aura (escalada por el hexágono) siempre, y **materiales** en tiers altos
+  (Avanzado: 2× gema de Nen; Maestro: 3× gema de Nen + 1× fragmento de estrella) — conecta con
+  la economía/tienda. `LearnHatsuTreePacket` (C2S) valida y consume en servidor.
+
 ## [0.28.0] — 2026-06-12 — Economía: Banco de Jenny y Tienda ampliada
 
 Cierra el bucle económico del Jenny dándole uso al `jenny_vault` y al item moneda.

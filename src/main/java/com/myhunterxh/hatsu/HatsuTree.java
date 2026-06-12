@@ -4,7 +4,6 @@ import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
-import com.myhunterxh.nen.skills.SkillTree;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -55,11 +54,13 @@ public final class HatsuTree {
         return false;
     }
 
-    /** Gate de nivel global: Hatsu (75) para todo; Hatsu Avanzado (100) para el tier Maestro. */
-    public static boolean levelGateMet(INenCapability cap, HatsuTechnique tech) {
-        if (!SkillTree.HATSU.isUnlocked(cap)) return false;
-        if (tech.rank() == MentorRank.MAESTRO && !SkillTree.HATSU_ADVANCED.isUnlocked(cap)) return false;
-        return true;
+    /**
+     * Gate de rango: el árbol abre a la vez que los mentores. El tier Principiante está
+     * disponible en cuanto puedes usar Hatsu (rango Cazador) y escala con los tiers
+     * (Avanzado = ⭐⭐, Maestro = ⭐⭐⭐), exactamente igual que {@code LearnHatsuPacket}.
+     */
+    public static boolean rankGateMet(INenCapability cap, HatsuTechnique tech) {
+        return tech.rank().canTrain(cap.getHunterRank());
     }
 
     /** Prerrequisito por tier: cada tier exige una técnica aprendida del tier anterior del tipo. */
@@ -74,7 +75,7 @@ public final class HatsuTree {
     /** True si todos los gates (sin contar recursos) permiten aprender la técnica. */
     public static boolean unlocked(INenCapability cap, HatsuTechnique tech) {
         return typeAccessible(cap.getNenType(), tech.type())
-                && levelGateMet(cap, tech)
+                && rankGateMet(cap, tech)
                 && prereqMet(cap, tech);
     }
 
@@ -111,8 +112,8 @@ public final class HatsuTree {
             player.displayClientMessage(Component.translatable("hatsu_tree.myhunterxh.wrong_type"), true);
             return;
         }
-        if (!levelGateMet(cap, tech)) {
-            player.displayClientMessage(Component.translatable("hatsu_tree.myhunterxh.level"), true);
+        if (!rankGateMet(cap, tech)) {
+            player.displayClientMessage(Component.translatable("hatsu_tree.myhunterxh.rank"), true);
             return;
         }
         if (!prereqMet(cap, tech)) {
