@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.4] — 2026-06-12 — Rehechas Tarjeta/Logros/Guía con el patrón nítido (RoleSelect)
+
+- Los intentos previos (scroll + *scissor* en 0.31.2, panel opaco en 0.31.3) **no** arreglaron el
+  texto borroso. La única pantalla densa que se ve perfecta es la de **elección de rol**
+  (`RoleSelectScreen`): panel fijo, **sin scroll ni recorte**, contenido que cabe entero. Se
+  rehacen las tres copiando ese patrón exacto:
+  - **`HunterCardScreen`**: reorganizada en **dos columnas** (identidad / estadísticas) en un panel
+    fijo; cabe todo sin scroll.
+  - **`AchievementsScreen`**: los 11 logros en **dos columnas**, sin scroll.
+  - **`NenGuideScreen`**: vuelve a `screenBackdrop` + `screenPanel` (se revierte el `renderBackground`
+    de 0.31.3), manteniendo la paginación por botones.
+- Eliminado el helper `NenUI.cardPanel` (enfoque descartado).
+
 ## [0.31.3] — 2026-06-12 — Fix UI: Tarjeta/Logros/Guía se veían oscuras y borrosas
 
 - Las cartas (`HunterCardScreen`, `AchievementsScreen`, `NenGuideScreen`) usaban paneles con
