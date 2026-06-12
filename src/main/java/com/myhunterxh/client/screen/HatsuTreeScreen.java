@@ -217,6 +217,67 @@ public class HatsuTreeScreen extends Screen {
         }
         g.drawString(this.font, Component.translatable("hatsu_tree.myhunterxh.hint").getString(),
                 l + 70, t + H - 11, DIM, false);
+
+        // Tooltip del nodo bajo el ratón.
+        for (Node n : layout()) {
+            if (mouseX >= n.x() && mouseX < n.x() + n.w() && mouseY >= n.y() && mouseY < n.y() + n.h()) {
+                g.renderComponentTooltip(this.font, buildTooltip(cap, n.tech()), mouseX, mouseY);
+                break;
+            }
+        }
+    }
+
+    /** Construye el tooltip de un nodo: nombre, tier/tipo, descripción, estado y coste detallado. */
+    private List<Component> buildTooltip(INenCapability cap, HatsuTechnique tech) {
+        List<Component> t = new ArrayList<>();
+        State st = stateOf(cap, tech);
+
+        t.add(Component.translatable(tech.nameKey()).withColor(tech.type().getColor() & 0xFFFFFF));
+        String tier = Component.translatable(tech.rank().getTranslationKey()).getString();
+        t.add(Component.literal("§7" + tier + " · " + tech.type().getDisplayName()));
+
+        for (String line : wrap(Component.translatable(tech.descKey()).getString(), 170)) {
+            t.add(Component.literal("§7" + line));
+        }
+        t.add(Component.literal(""));
+
+        switch (st) {
+            case LEARNED -> t.add(Component.literal("§a✔ ")
+                    .append(Component.translatable("hatsu_tree.myhunterxh.learned_tag")));
+            case RANK_LOCKED -> t.add(Component.literal("§8⭐ ")
+                    .append(Component.translatable("hatsu_tree.myhunterxh.rank")));
+            case NEED_MENTOR -> t.add(Component.literal("§9🔒 ")
+                    .append(Component.translatable("hatsu_tree.myhunterxh.need_mentor")));
+            case AVAILABLE -> {
+                int aura = HatsuTree.auraCost(cap, tech);
+                boolean auraOk = cap != null && cap.getCurrentAura() >= aura;
+                t.add(Component.literal((auraOk ? "§e" : "§c") + "Aura: " + aura + "✦"));
+                for (ItemStack req : HatsuTree.itemCost(tech.rank())) {
+                    int have = countItem(req.getItem());
+                    boolean ok = have >= req.getCount();
+                    t.add(Component.literal((ok ? "§a" : "§c") + "• " + req.getCount() + "× "
+                            + req.getHoverName().getString() + " §7(" + have + ")"));
+                }
+            }
+        }
+        return t;
+    }
+
+    /** Parte un texto en líneas que no superen {@code maxW} px (corte por palabras). */
+    private List<String> wrap(String text, int maxW) {
+        List<String> out = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : text.split(" ")) {
+            String candidate = line.isEmpty() ? word : line + " " + word;
+            if (this.font.width(candidate) > maxW && !line.isEmpty()) {
+                out.add(line.toString());
+                line = new StringBuilder(word);
+            } else {
+                line = new StringBuilder(candidate);
+            }
+        }
+        if (!line.isEmpty()) out.add(line.toString());
+        return out;
     }
 
     private void renderNode(GuiGraphics g, INenCapability cap, Node n, int mouseX, int mouseY, int themeCol) {
