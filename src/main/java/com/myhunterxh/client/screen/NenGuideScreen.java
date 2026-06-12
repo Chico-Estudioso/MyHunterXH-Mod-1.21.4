@@ -184,7 +184,7 @@ public class NenGuideScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        NenUI.screenBackdrop(g, this.width, this.height);
+        this.renderBackground(g, mouseX, mouseY, partialTick);
 
         int cx = this.width / 2;
         int cy = this.height / 2;
@@ -192,8 +192,11 @@ public class NenGuideScreen extends Screen {
         int top  = cy - PAGE_H / 2;
         int right = left + PAGE_W;
 
-        NenUI.panel(g, left, top, PAGE_W, PAGE_H, NenUI.PANEL_BG, NenUI.GOLD_DARK);
-        NenUI.headerBanner(g, left + 1, top + 1, PAGE_W - 2, 20);
+        // Panel dibujado EXACTAMENTE como el Árbol de Hatsu (g.fill sólido).
+        g.fill(left - 1, top - 1, right + 1, top + PAGE_H + 1, 0xFFB8860B);
+        g.fill(left, top, right, top + PAGE_H, 0xF20C0A12);
+        g.fill(left, top, right, top + 19, 0xFF181020);
+        g.fill(left, top + 19, right, top + 20, 0xFFFFD23C);
 
         float pulse = 0.5f + 0.5f * (float) Math.sin(ticks * 0.15);
         NenUI.disc(g, right - 14, top + 10, 7, NenUI.withAlpha(type.getColor(), (int) (0x88 + 0x44 * pulse)));
@@ -202,12 +205,12 @@ public class NenGuideScreen extends Screen {
         Page page = pages.get(index);
         // Título recortado al ancho disponible para no salirse de la cabecera.
         String title = this.font.plainSubstrByWidth(page.title(), PAGE_W - 40);
-        g.drawCenteredString(this.font, title, cx - 8, top + 7, NenUI.GOLD);
+        g.drawCenteredString(this.font, title, cx - 8, top + 6, 0xFFFFD23C);
 
         int x = left + 12;
         int y = top + BODY_TOP;
         for (FormattedCharSequence line : page.lines()) {
-            g.drawString(this.font, line, x, y, 0xFFDDDDEE);
+            g.drawString(this.font, line, x, y, 0xFFDDDDEE, false);
             y += this.font.lineHeight + 2;
         }
 

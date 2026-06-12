@@ -25,9 +25,9 @@ public class AchievementsScreen extends Screen {
         super(Component.literal("Logros de Nen"));
     }
 
-    /** Texto exactamente igual que en BankScreen (drawString de 5 argumentos). */
+    /** Texto SIN sombra, exactamente igual que el Árbol de Hatsu (drawString ..., false). */
     private void s(GuiGraphics g, String text, int x, int y, int color) {
-        g.drawString(this.font, text, x, y, color);
+        g.drawString(this.font, text, x, y, color, false);
     }
 
     private int rowsPerColumn() {
@@ -47,7 +47,7 @@ public class AchievementsScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        NenUI.screenBackdrop(g, this.width, this.height);
+        this.renderBackground(g, mouseX, mouseY, partial);
 
         Player player = Minecraft.getInstance().player;
         if (player == null) {
@@ -60,13 +60,17 @@ public class AchievementsScreen extends Screen {
         int ph = panelH();
         int top = this.height / 2 - ph / 2;
         int left = cx - W / 2;
+        int right = left + W;
 
-        NenUI.panel(g, left, top, W, ph, NenUI.PANEL_BG, NenUI.GOLD_DARK);
-        NenUI.headerBanner(g, left + 1, top + 1, W - 2, 20);
+        // Panel dibujado EXACTAMENTE como el Árbol de Hatsu (g.fill sólido).
+        g.fill(left - 1, top - 1, right + 1, top + ph + 1, 0xFFB8860B);
+        g.fill(left, top, right, top + ph, 0xF20C0A12);
+        g.fill(left, top, right, top + 19, 0xFF181020);
+        g.fill(left, top + 19, right, top + 20, 0xFFFFD23C);
 
         int done = cap == null ? 0 : cap.getCompletedAchievements().size();
         String title = "✦ Logros de Nen  " + done + "/" + NenAchievements.values().length + " ✦";
-        g.drawCenteredString(font, title, cx, top + 7, NenUI.GOLD);
+        g.drawCenteredString(font, title, cx, top + 6, 0xFFFFD23C);
 
         int colW = (W - 30) / 2;
         int perCol = rowsPerColumn();
