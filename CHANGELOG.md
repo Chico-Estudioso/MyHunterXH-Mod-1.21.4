@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.9] — 2026-06-13 — Libro de Nen: afinidad correcta + info completa del mod
+
+- **Fix**: el Libro de Nen mostraba la afinidad del item (por defecto Potenciador) en vez de tu
+  tipo real. Ahora usa el tipo de Nen real del jugador.
+- **Info para el jugador** en ambas GUI: el Libro añade secciones de *Técnicas y teclas*,
+  *Cómo subir de nivel y rango* (todas las fuentes de XP: combate con aura, daño de Nen/Hatsu,
+  mantener Ren/Ken/En, Prueba de Ren, meditación, sparring, misiones/contratos, mafia, Heaven's
+  Arena, logros), *Meditación*, *Prueba de Ren*, *Economía y crafteo* y *Mentores y el Árbol*.
+  La Tarjeta de Cazador añade un resumen "Cómo subir XP".
+
 ## [0.31.8] — 2026-06-13 — Tarjeta/Logros/Guía rehechas DESDE el Árbol de Hatsu
 
 - A petición del usuario, las tres pantallas se reconstruyen partiendo de `HatsuTreeScreen` (la

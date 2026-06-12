@@ -49,7 +49,14 @@ public class NenGuideScreen extends Screen {
 
     public NenGuideScreen(NenType type) {
         super(Component.literal("Guía del Nen"));
-        this.type = type;
+        // Usa el tipo REAL del jugador (el del item puede no coincidir con tu afinidad).
+        NenType actual = type;
+        Player p = Minecraft.getInstance().player;
+        if (p != null && p.hasData(ModCapabilities.NEN)) {
+            INenCapability c = p.getData(ModCapabilities.NEN);
+            if (c != null && c.isNenUnlocked()) actual = c.getNenType();
+        }
+        this.type = actual;
         buildSections();
     }
 
@@ -75,6 +82,45 @@ public class NenGuideScreen extends Screen {
         sections.add(new Section("El Examen de Cazador", List.of(
                 Component.literal("Habla con el Examinador en las Ruinas de la Asociación para iniciar el examen: test de conocimiento, arena de resistencia e ingenio."),
                 Component.literal("Al superarlo, Isaac Netero te entrega la Tarjeta de Cazador y despierta tu Nen. Usa la Copa con Hoja para revelar tu tipo."))));
+
+        sections.add(new Section("Técnicas y teclas", List.of(
+                Component.literal("Aura (on/off): V   ·   Ten: X   ·   Ren: R   ·   Zetsu: Z"),
+                Component.literal("Ko: G   ·   Ken: K   ·   En: N   ·   Gyo: C   ·   Ryu: Y"),
+                Component.literal("Bestia de Nen: O (con Sneak le ordenas atacar a lo que miras)."),
+                Component.literal("Loadout de Hatsu: H. Barra de combate: ALT izquierdo (en modo Nen las teclas 1-8 lanzan tus Hatsu equipados)."))));
+
+        sections.add(new Section("Cómo subir de nivel y rango", List.of(
+                Component.literal("Tu rango de Cazador sube acumulando XP. Maneras de ganarla:"),
+                Component.literal("• Derrotar enemigos con el aura activa (Ten/Ren)."),
+                Component.literal("• Dañar con técnicas de Nen y lanzar Hatsu."),
+                Component.literal("• Mantener Ren/Ken/En: sostener el aura otorga XP poco a poco."),
+                Component.literal("• Aguantar el Ren y batir tu récord (Prueba de Ren)."),
+                Component.literal("• Meditar junto a una Piedra de Meditación."),
+                Component.literal("• Sparring con mentores."),
+                Component.literal("• Misiones del tablón y contratos del Ordenador de Cazador."),
+                Component.literal("• Trabajos de la Mafia y combates de Heaven's Arena."),
+                Component.literal("• Completar Logros de Nen (los ves en la Tarjeta de Cazador)."))));
+
+        sections.add(new Section("Meditación", List.of(
+                Component.literal("Agáchate (Sneak) junto a una Piedra de Meditación para meditar."),
+                Component.literal("Regeneras aura y ganas XP de Cazador en intervalos."),
+                Component.literal("La XP por meditar tiene un tope diario para evitar el farmeo excesivo."))));
+
+        sections.add(new Section("Prueba de Ren", List.of(
+                Component.literal("Mantén el Ren (R) tanto como puedas. Al soltarlo se evalúa cuánto aguantaste."),
+                Component.literal("Si superas tu marca anterior registras un nuevo récord."),
+                Component.literal("Ganas XP por cada hito de tiempo alcanzado; tu récord cuenta para los Logros."))));
+
+        sections.add(new Section("Economía y crafteo", List.of(
+                Component.literal("Jenny es la moneda. Guarda las monedas físicas en el Banco de Jenny."),
+                Component.literal("Compra y vende en la Tienda. Fabrica materiales de Nen en la Forja de Nen."),
+                Component.literal("En el Árbol de Hatsu aprendes técnicas gastando aura y materiales."))));
+
+        sections.add(new Section("Mentores y el Árbol", List.of(
+                Component.literal("Cada tipo de Nen tiene su Árbol de Hatsu con tres tiers."),
+                Component.literal("Un mentor debe ABRIR cada tier; además necesitas el rango de Cazador suficiente."),
+                Component.literal("Una vez abierto, haz clic en un nodo disponible para aprenderlo."))));
+
         buildLearnedSections();
     }
 
