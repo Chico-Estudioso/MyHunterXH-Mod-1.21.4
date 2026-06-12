@@ -279,8 +279,10 @@ activar En o Gyo levanta el Zetsu. Postura y overlay sí coexisten (p.ej. Ren+Gy
 `TOGGLE_AURA` (V) enciende el aura base sin técnica. **Hatsu**: **LALT** alterna la
 **barra de combate** (modo Nen) y **H** abre el **loadout** (ver Fase 8 abajo). Desde el
 loadout, el botón «Árbol» abre el **Árbol de Hatsu** (`HatsuTreeScreen`): auto-entrena las
-técnicas de tu tipo (+ adyacentes) por tiers, gated por rango (igual que mentores) y con
-prerrequisito de tier; cuesta aura + materiales (lógica común en `HatsuTree`).
+técnicas de tu tipo (+ adyacentes) por tiers, gated por rango (igual que mentores). **Cada
+tier lo abre un mentor**: un tier (tipo+rango) solo se auto-entrena si ya conoces ≥1 técnica de
+ese tipo+rango, y la primera solo puede venir de un mentor (`HatsuTree.tierOpenedByMentor`).
+Cuesta aura + materiales (lógica común en `HatsuTree`); mentores siguen para tipos cruzados/EXTRA.
 
 ### Técnicas Mau (触, instinto innato del tipo)
 Mecánica innata de cada tipo de Nen, en `nen/mau/`. Se activa con **Shift + clic derecho

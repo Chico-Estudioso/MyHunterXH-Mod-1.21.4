@@ -63,20 +63,21 @@ public final class HatsuTree {
         return tech.rank().canTrain(cap.getHunterRank());
     }
 
-    /** Prerrequisito por tier: cada tier exige una técnica aprendida del tier anterior del tipo. */
-    public static boolean prereqMet(INenCapability cap, HatsuTechnique tech) {
-        return switch (tech.rank()) {
-            case PRINCIPIANTE -> true;
-            case AVANZADO -> hasLearnedRank(cap, tech.type(), MentorRank.PRINCIPIANTE);
-            case MAESTRO -> hasLearnedRank(cap, tech.type(), MentorRank.AVANZADO);
-        };
+    /**
+     * Interdependencia con los mentores: un tier (tipo+rango) queda "abierto" en tu árbol
+     * cuando ya conoces al menos una técnica de ese tipo y rango. Como el árbol nace bloqueado,
+     * esa primera técnica solo puede venir de un mentor → el mentor abre el tier y el árbol
+     * entrena el resto. Así ambos sistemas son necesarios.
+     */
+    public static boolean tierOpenedByMentor(INenCapability cap, HatsuTechnique tech) {
+        return hasLearnedRank(cap, tech.type(), tech.rank());
     }
 
     /** True si todos los gates (sin contar recursos) permiten aprender la técnica. */
     public static boolean unlocked(INenCapability cap, HatsuTechnique tech) {
         return typeAccessible(cap.getNenType(), tech.type())
                 && rankGateMet(cap, tech)
-                && prereqMet(cap, tech);
+                && tierOpenedByMentor(cap, tech);
     }
 
     /** Coste de aura para aprender (training cost escalado por el hexágono del jugador). */
@@ -116,8 +117,8 @@ public final class HatsuTree {
             player.displayClientMessage(Component.translatable("hatsu_tree.myhunterxh.rank"), true);
             return;
         }
-        if (!prereqMet(cap, tech)) {
-            player.displayClientMessage(Component.translatable("hatsu_tree.myhunterxh.prereq"), true);
+        if (!tierOpenedByMentor(cap, tech)) {
+            player.displayClientMessage(Component.translatable("hatsu_tree.myhunterxh.need_mentor"), true);
             return;
         }
 
