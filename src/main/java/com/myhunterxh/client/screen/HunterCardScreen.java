@@ -33,14 +33,9 @@ public class HunterCardScreen extends Screen {
         super(Component.literal("Tarjeta de Cazador"));
     }
 
-    /** drawString SIEMPRE sin sombra (texto nítido sobre panel oscuro). */
+    /** Texto del cuerpo, exactamente igual que en BankScreen (drawString de 5 argumentos). */
     private void s(GuiGraphics g, String text, int x, int y, int color) {
-        g.drawString(this.font, text, x, y, color, false);
-    }
-
-    /** Igual pero centrado en {@code cxPos}. */
-    private void sc(GuiGraphics g, String text, int cxPos, int y, int color) {
-        g.drawString(this.font, text, cxPos - this.font.width(text) / 2, y, color, false);
+        g.drawString(this.font, text, x, y, color);
     }
 
     @Override
@@ -91,12 +86,13 @@ public class HunterCardScreen extends Screen {
         int top  = this.height / 2 - H / 2;
         int right = left + W;
 
-        NenUI.cardPanel(g, left, top, W, H);
-        sc(g, "✦ TARJETA DE CAZADOR ✦", cx, top + 6, NenUI.GOLD);
+        NenUI.panel(g, left, top, W, H, NenUI.PANEL_BG, NenUI.GOLD_DARK);
+        NenUI.headerBanner(g, left + 1, top + 1, W - 2, 20);
+        g.drawCenteredString(font, "✦ TARJETA DE CAZADOR ✦", cx, top + 7, NenUI.GOLD);
 
         INenCapability cap = player.getData(ModCapabilities.NEN);
         if (!cap.isNenUnlocked()) {
-            sc(g, "Sin licencia de Cazador", cx, top + H / 2 - 6, 0xFFFF5555);
+            g.drawCenteredString(font, "Sin licencia de Cazador", cx, top + H / 2 - 6, 0xFFFF5555);
             super.render(g, mouseX, mouseY, partial);
             return;
         }
