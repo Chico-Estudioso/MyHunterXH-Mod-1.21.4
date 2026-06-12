@@ -166,12 +166,12 @@ public final class NenUI {
     }
 
     /**
-     * Fondo de pantalla NÍTIDO: degradado oscuro plano que sustituye al
-     * {@code renderBackground} de vanilla (que desenfoca el mundo y hace que la UI
-     * parezca borrosa). Las pantallas del mod lo usan para verse limpias y crujientes.
+     * Fondo de pantalla NÍTIDO y TOTALMENTE OPACO (sin desenfoque ni transparencia): un relleno
+     * plano oscuro que sustituye al {@code renderBackground} de vanilla (que desenfoca el mundo).
+     * Al ser 100% opaco no se cuela nada del mundo por detrás, así que el texto se ve crujiente.
      */
     public static void screenBackdrop(GuiGraphics g, int width, int height) {
-        g.fillGradient(0, 0, width, height, 0xD8070709, 0xEC050507);
+        g.fill(0, 0, width, height, 0xFF0A0A0C);
     }
 
     /**

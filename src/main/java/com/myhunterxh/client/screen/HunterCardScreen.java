@@ -74,7 +74,7 @@ public class HunterCardScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        this.renderBackground(g, mouseX, mouseY, partial);
+        NenUI.screenBackdrop(g, this.width, this.height);
 
         Player player = Minecraft.getInstance().player;
         if (player == null) { super.render(g, mouseX, mouseY, partial); return; }
