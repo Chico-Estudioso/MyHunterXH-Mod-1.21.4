@@ -26,6 +26,8 @@ public final class ShopCatalog {
         new ShopEntry(new ItemStack(ModItems.AURA_VIAL.get(), 1),    120, Integer.MIN_VALUE),
         new ShopEntry(new ItemStack(Items.GOLDEN_APPLE),             300, Integer.MIN_VALUE),
         new ShopEntry(new ItemStack(Items.IRON_SWORD),               250, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.NEN_GEM.get(), 1),      120, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.STAR_FRAGMENT.get(), 1), 220, 50),
         new ShopEntry(new ItemStack(Items.DIAMOND_SWORD),            900, 100),
         new ShopEntry(new ItemStack(ModItems.AURA_CORE.get(), 1),   1600, 100),
         new ShopEntry(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE),  2200, 150),

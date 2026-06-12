@@ -3,6 +3,21 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.0] — 2026-06-12 — Economía del árbol: Jenny ↔ materiales + crafteo
+
+Cierra el bucle entre la economía (Banco/Tienda) y el coste de materiales del Árbol de Hatsu.
+
+- **Jenny → materiales (Tienda)**: el Comerciante Ambulante ahora vende **gema de Nen** (120
+  Jenny) y **fragmento de estrella** (220 Jenny, reputación 50). Así puedes ganar Jenny, gestionarlo
+  en el Banco, comprar los materiales y gastarlos aprendiendo nodos del árbol (avanzado: gemas;
+  maestro: gemas + fragmento). Precios de compra > de venta: sin arbitraje. El panel de la tienda
+  se agranda para el catálogo ampliado.
+- **Crafteo**: nuevas recetas que dan vía de fabricación a los materiales del árbol:
+  - **Fragmento de estrella** = 1 cristal de Nen refinado + 4 gemas de aura (antes solo caía de
+    élites/misiones).
+  - **Gema de Nen** alternativa = 3 gemas de aura (vía para quien farmea drops de combate en vez
+    de minar mena de Nen).
+
 ## [0.30.0] — 2026-06-12 — Hatsu: el mentor abre el tier + UI del árbol rehecha
 
 Hace que mentores y árbol sean **mutuamente necesarios** y da al árbol una interfaz mucho
