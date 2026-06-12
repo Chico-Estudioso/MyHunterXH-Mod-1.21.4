@@ -201,17 +201,17 @@ public class NenGuideScreen extends Screen {
         Page page = pages.get(index);
         // Título recortado al ancho disponible para no salirse de la cabecera.
         String title = this.font.plainSubstrByWidth(page.title(), PAGE_W - 40);
-        g.drawCenteredString(this.font, title, cx - 8, top + 7, NenUI.GOLD);
+        g.drawString(this.font, title, (cx - 8) - this.font.width(title) / 2, top + 7, NenUI.GOLD, false);
 
         int x = left + 12;
         int y = top + BODY_TOP;
         for (FormattedCharSequence line : page.lines()) {
-            g.drawString(this.font, line, x, y, 0xFFDDDDEE);
+            g.drawString(this.font, line, x, y, 0xFFDDDDEE, false);
             y += this.font.lineHeight + 2;
         }
 
         String pageNum = (index + 1) + " / " + pages.size();
-        g.drawCenteredString(this.font, Component.literal(pageNum), cx, top + PAGE_H - 14, 0xFF666688);
+        g.drawString(this.font, pageNum, cx - this.font.width(pageNum) / 2, top + PAGE_H - 14, 0xFF666688, false);
         int barW = PAGE_W - 40;
         float progress = pages.size() > 1 ? (float) index / (pages.size() - 1) : 1f;
         g.fill(left + 20, top + PAGE_H - 6, right - 20, top + PAGE_H - 4, 0xFF1A1A2E);

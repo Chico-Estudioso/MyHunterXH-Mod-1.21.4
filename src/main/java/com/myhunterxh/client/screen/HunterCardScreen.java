@@ -17,11 +17,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Tarjeta de Cazador: información completa del estado del jugador.
- * Se abre al hacer clic derecho con la Tarjeta de Cazador en mano.
- *
- * <p>Mismo patrón que la pantalla de elección de rol (que se ve nítida): panel fijo opaco,
- * sin scroll ni recorte; el contenido se reparte en DOS COLUMNAS para que quepa entero.</p>
+ * Tarjeta de Cazador: información completa del estado del jugador. Mismo estilo que el Árbol
+ * de Hatsu: fondo opaco, panel sólido, dos columnas que caben sin scroll y TEXTO SIN SOMBRA
+ * (la sombra a 1px sobre fondo oscuro es lo que daba el aspecto "borroso/doblado").
  */
 public class HunterCardScreen extends Screen {
 
@@ -33,6 +31,16 @@ public class HunterCardScreen extends Screen {
 
     public HunterCardScreen() {
         super(Component.literal("Tarjeta de Cazador"));
+    }
+
+    /** drawString SIEMPRE sin sombra (texto nítido sobre panel oscuro). */
+    private void s(GuiGraphics g, String text, int x, int y, int color) {
+        g.drawString(this.font, text, x, y, color, false);
+    }
+
+    /** Igual pero centrado en {@code cxPos}. */
+    private void sc(GuiGraphics g, String text, int cxPos, int y, int color) {
+        g.drawString(this.font, text, cxPos - this.font.width(text) / 2, y, color, false);
     }
 
     @Override
@@ -51,7 +59,6 @@ public class HunterCardScreen extends Screen {
             }
         }
 
-        // Fila de botones de acción (si procede) y botón cerrar, anclados al pie del panel.
         if (showLogros || showRol) {
             int rowY = top + H - 46;
             if (showLogros && showRol) {
@@ -85,11 +92,11 @@ public class HunterCardScreen extends Screen {
         int right = left + W;
 
         NenUI.cardPanel(g, left, top, W, H);
-        g.drawCenteredString(font, "✦ TARJETA DE CAZADOR ✦", cx, top + 6, NenUI.GOLD);
+        sc(g, "✦ TARJETA DE CAZADOR ✦", cx, top + 6, NenUI.GOLD);
 
         INenCapability cap = player.getData(ModCapabilities.NEN);
         if (!cap.isNenUnlocked()) {
-            g.drawCenteredString(font, "Sin licencia de Cazador", cx, top + H / 2 - 6, 0xFFFF5555);
+            sc(g, "Sin licencia de Cazador", cx, top + H / 2 - 6, 0xFFFF5555);
             super.render(g, mouseX, mouseY, partial);
             return;
         }
@@ -97,36 +104,32 @@ public class HunterCardScreen extends Screen {
         int nenColor = 0xFF000000 | cap.getNenType().getColor();
         int[] grad = NenUI.auraGradient(cap.getNenType());
 
-        // Mini-orbe de tipo (decoración de cabecera).
+        // Mini-orbe de tipo (cabecera).
         NenUI.disc(g, right - 22, top + 12, 8, NenUI.withAlpha(cap.getNenType().getColor(), 0xCC));
         NenUI.ring(g, right - 22, top + 12, 9, 1, NenUI.GOLD_DARK);
 
         int colW = W / 2 - 24;
-        int lx = left + 14;          // columna izquierda
-        int rx = left + W / 2 + 6;   // columna derecha
+        int lx = left + 14;
+        int rx = left + W / 2 + 6;
         int divX = left + W / 2;
         g.fill(divX, top + 26, divX + 1, top + H - 50, NenUI.withAlpha(NenUI.GOLD_DARK & 0xFFFFFF, 0x55));
 
-        // ===================== COLUMNA IZQUIERDA: identidad =====================
+        // ===== COLUMNA IZQUIERDA: identidad =====
         int y = top + 28;
-        g.drawString(font, "Nombre: §e" + player.getGameProfile().getName(), lx, y, 0xFFFFFFFF, true);
-        y += 12;
+        s(g, "Nombre: §e" + player.getGameProfile().getName(), lx, y, 0xFFFFFFFF); y += 12;
 
         String rankName = cap.getHunterRank().getDisplayName();
         int stars = Math.max(0, cap.getHunterRank().ordinal() - 2);
         String starStr = "★".repeat(stars) + "☆".repeat(Math.max(0, 3 - stars));
-        g.drawString(font, "Rango: §6" + rankName + " §e" + starStr, lx, y, 0xFFFFFFFF, true);
-        y += 12;
+        s(g, "Rango: §6" + rankName + " §e" + starStr, lx, y, 0xFFFFFFFF); y += 12;
 
         com.myhunterxh.nen.HunterRole role = cap.getHunterRole();
         if (role != com.myhunterxh.nen.HunterRole.NONE) {
             int roleColor = 0xFF000000 | role.getColor();
             String roleName = net.minecraft.locale.Language.getInstance()
                     .getOrDefault(role.getTranslationKey(), role.getDisplayName());
-            int prestige = cap.getActiveRolePrestige();
-            g.drawString(font, "Rol: ", lx, y, 0xFFFFFFFF, true);
-            g.drawString(font, roleName + " §7(" + prestige + ")",
-                    lx + font.width("Rol: "), y, roleColor, true);
+            s(g, "Rol: ", lx, y, 0xFFFFFFFF);
+            s(g, roleName + " §7(" + cap.getActiveRolePrestige() + ")", lx + font.width("Rol: "), y, roleColor);
             y += 12;
         }
 
@@ -137,9 +140,7 @@ public class HunterCardScreen extends Screen {
             case EXPERTO      -> "Experto";
             case ELITE        -> "§6Élite";
         };
-        g.drawString(font, "Nivel: §b" + cap.getHunterLevel() + "§7/100 §f[" + tierLabel + "§f]",
-                lx, y, 0xFFFFFFFF, true);
-        y += 11;
+        s(g, "Nivel: §b" + cap.getHunterLevel() + "§7/100 §f[" + tierLabel + "§f]", lx, y, 0xFFFFFFFF); y += 11;
 
         int xp = cap.getHunterXP();
         int lvl = cap.getHunterLevel();
@@ -149,28 +150,24 @@ public class HunterCardScreen extends Screen {
         int xpNeeded     = xpForNext - xpForCurrent;
         int filled = xpNeeded > 0 ? (int) ((float) xpInLevel / xpNeeded * colW) : colW;
         filled = Math.max(0, Math.min(colW, filled));
-        g.drawString(font, "XP: §f" + xpInLevel + "§7/" + xpNeeded, lx, y, 0xFFAAAAAA);
-        y += 10;
+        s(g, "XP: §f" + xpInLevel + "§7/" + xpNeeded, lx, y, 0xFFAAAAAA); y += 10;
         g.fill(lx, y, lx + colW, y + 5, 0xFF1A1A33);
-        g.fillGradient(lx, y, lx + filled, y + 5, grad[0], grad[1]);
-        y += 9;
+        g.fillGradient(lx, y, lx + filled, y + 5, grad[0], grad[1]); y += 9;
 
         int toNextRank = NenProgression.xpToNextRank(cap);
         if (toNextRank >= 0) {
             HunterRank next = HunterRank.values()[cap.getHunterRank().ordinal() + 1];
-            g.drawString(font, "Sig. rango: §6" + next.getDisplayName() + " §7(+" + toNextRank + ")",
-                    lx, y, 0xFFAAAAAA);
+            s(g, "Sig. rango: §6" + next.getDisplayName() + " §7(+" + toNextRank + ")", lx, y, 0xFFAAAAAA);
         } else {
-            g.drawString(font, "§6Rango máximo", lx, y, 0xFFAAAAAA);
+            s(g, "§6Rango máximo", lx, y, 0xFFAAAAAA);
         }
         y += 12;
 
         String nenName = net.minecraft.locale.Language.getInstance()
                 .getOrDefault("nen.myhunterxh.type." + cap.getNenType().name().toLowerCase(),
                         cap.getNenType().getDisplayName());
-        g.drawString(font, "Tipo: ", lx, y, 0xFFFFFFFF, true);
-        g.drawString(font, nenName, lx + font.width("Tipo: "), y, nenColor, true);
-        y += 12;
+        s(g, "Tipo: ", lx, y, 0xFFFFFFFF);
+        s(g, nenName, lx + font.width("Tipo: "), y, nenColor); y += 12;
 
         if (cap.getNenType() == NenType.TRANSMUTER) {
             ElementAffinity ea = cap.getElementAffinity();
@@ -178,44 +175,32 @@ public class HunterCardScreen extends Screen {
                 int eaColor = 0xFF000000 | ea.getColor();
                 String eaLabel = net.minecraft.locale.Language.getInstance()
                         .getOrDefault(ea.getTranslationKey(), ea.getDisplayName());
-                g.drawString(font, "Afinidad: ", lx, y, 0xFFFFFFFF, true);
-                g.drawString(font, "⚡ " + eaLabel, lx + font.width("Afinidad: "), y, eaColor, true);
-                y += 12;
+                s(g, "Afinidad: ", lx, y, 0xFFFFFFFF);
+                s(g, "⚡ " + eaLabel, lx + font.width("Afinidad: "), y, eaColor); y += 12;
             }
         }
-        if (cap.isDefeatedMeruem()) {
-            g.drawString(font, "§4✦ §cMeruem Vencido", lx, y, 0xFFFF4444);
-        }
+        if (cap.isDefeatedMeruem()) s(g, "§4✦ §cMeruem Vencido", lx, y, 0xFFFF4444);
 
-        // ===================== COLUMNA DERECHA: estadísticas =====================
+        // ===== COLUMNA DERECHA: estadísticas =====
         int ry = top + 28;
-        g.drawString(font, "Misiones: §f" + cap.getMissionsCompleted(), rx, ry, 0xFFAAAAAA);
-        ry += 12;
-        g.drawString(font, "Hatsu: §f" + cap.getLearnedHatsu().size(), rx, ry, 0xFFAAAAAA);
-        ry += 12;
+        s(g, "Misiones: §f" + cap.getMissionsCompleted(), rx, ry, 0xFFAAAAAA); ry += 12;
+        s(g, "Hatsu: §f" + cap.getLearnedHatsu().size(), rx, ry, 0xFFAAAAAA); ry += 12;
 
         float auraPct = cap.getMaxAura() > 0 ? cap.getCurrentAura() / cap.getMaxAura() : 0f;
-        g.drawString(font, "Aura máx: §b" + (int) cap.getMaxAura(), rx, ry, 0xFFFFFFFF);
+        s(g, "Aura máx: §b" + (int) cap.getMaxAura(), rx, ry, 0xFFFFFFFF);
         NenUI.orbGauge(g, rx + colW - 6, ry + 3, 5, auraPct, grad, 0xCC0C0C10);
-        NenUI.ring(g, rx + colW - 6, ry + 3, 6, 1, NenUI.GOLD_DARK);
-        ry += 13;
+        NenUI.ring(g, rx + colW - 6, ry + 3, 6, 1, NenUI.GOLD_DARK); ry += 13;
 
-        g.drawString(font, "Jenny: §e" + formatJenny(cap.getJenny()), rx, ry, 0xFFFFFFFF);
-        ry += 14;
+        s(g, "Jenny: §e" + formatJenny(cap.getJenny()), rx, ry, 0xFFFFFFFF); ry += 14;
 
-        g.drawString(font, "§7── Reputación ──", rx, ry, 0xFF888888);
-        ry += 12;
-        drawRepBar(g, rx, ry, colW, "Asociación", cap.getReputationAssociation(), 200, 0xFF00AAFF);
-        ry += 14;
-        drawRepBar(g, rx, ry, colW, "Mafia", cap.getReputationMafia(), 200, 0xFFFF2222);
-        ry += 14;
-        drawRepBar(g, rx, ry, colW, "Hormigas", cap.getReputationAnts(), 200, 0xFF44FF44);
-        ry += 16;
+        s(g, "§7── Reputación ──", rx, ry, 0xFF888888); ry += 12;
+        drawRepBar(g, rx, ry, colW, "Asociación", cap.getReputationAssociation(), 200, 0xFF00AAFF); ry += 14;
+        drawRepBar(g, rx, ry, colW, "Mafia", cap.getReputationMafia(), 200, 0xFFFF2222); ry += 14;
+        drawRepBar(g, rx, ry, colW, "Hormigas", cap.getReputationAnts(), 200, 0xFF44FF44); ry += 16;
 
         int frags = cap.getStarFragments();
         String fragStr = "★".repeat(frags) + "☆".repeat(Math.max(0, 5 - frags));
-        g.drawString(font, "Fragmentos: §e" + fragStr + " §7(" + frags + "/5)", rx, ry, 0xFFFFFFFF);
-        ry += 14;
+        s(g, "Fragmentos: §e" + fragStr + " §7(" + frags + "/5)", rx, ry, 0xFFFFFFFF); ry += 14;
 
         if (cap.hasMission()) {
             int mColor = switch (cap.getMissionType()) {
@@ -225,11 +210,10 @@ public class HunterCardScreen extends Screen {
             };
             String desc = Missions.describeActive(cap).getString();
             if (font.width(desc) > colW) desc = font.plainSubstrByWidth(desc, colW - 6) + "…";
-            g.drawString(font, "Misión:", rx, ry, 0xFFFFFFFF);
-            ry += 10;
-            g.drawString(font, desc, rx, ry, mColor);
+            s(g, "Misión:", rx, ry, 0xFFFFFFFF); ry += 10;
+            s(g, desc, rx, ry, mColor);
         } else {
-            g.drawString(font, "§8Sin misión activa", rx, ry, 0xFF888888);
+            s(g, "§8Sin misión activa", rx, ry, 0xFF888888);
         }
 
         super.render(g, mouseX, mouseY, partial);
@@ -242,7 +226,7 @@ public class HunterCardScreen extends Screen {
     }
 
     private void drawRepBar(GuiGraphics g, int x, int y, int barW, String label, int value, int max, int color) {
-        g.drawString(font, label + ": §f" + value, x, y, 0xFFAAAAAA);
+        s(g, label + ": §f" + value, x, y, 0xFFAAAAAA);
         int labelW = font.width(label + ": " + value);
         int bx = x + labelW + 6;
         int bw = barW - labelW - 6;
