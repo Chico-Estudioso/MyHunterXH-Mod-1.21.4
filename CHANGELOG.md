@@ -3,6 +3,22 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.28.0] — 2026-06-12 — Economía: Banco de Jenny y Tienda ampliada
+
+Cierra el bucle económico del Jenny dándole uso al `jenny_vault` y al item moneda.
+
+- **Banco de Jenny (cajero)**: el bloque `jenny_vault` (que ya se genera en la Sede de la
+  Asociación y en estructuras de la Mafia) ahora es interactivo. Abre una GUI que convierte el
+  **monedero** (el Jenny de la capability que gastan las tiendas) en **monedas físicas**
+  (item `jenny`) y al revés. Cada moneda vale `bank.coin_value` (por defecto 100). Da por fin
+  un propósito al item de Jenny: efectivo transportable/intercambiable entre jugadores.
+  `JennyVaultBlock` + `Bank` (servidor) + `OpenBankPacket`/`BankActionPacket` + `BankScreen`.
+- **Tienda ampliada + venta**: la tienda del Comerciante Ambulante añade artículos del propio
+  mod (vendas de Nen, vial de aura, gema de Nen, **Núcleo de Aura**, **Esencia de Nen** por
+  reputación) y una pestaña **VENDER** para cambiar coleccionables/drops del mundo HxH
+  (cristales, fragmentos de estrella, broche fantasma, etc.) por Jenny. `ShopCatalog` con
+  catálogo de venta + `handleSell`, `SellItemPacket`, y `ShopScreen` con pestañas Comprar/Vender.
+
 ## [0.27.0] — 2026-06-11 — Aura: exclusividad postura+overlay y técnica Ryu
 
 Refinada la gestión del aura para que activar técnicas sea una decisión real, y

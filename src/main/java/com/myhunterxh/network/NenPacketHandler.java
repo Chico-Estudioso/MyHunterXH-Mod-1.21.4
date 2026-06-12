@@ -129,5 +129,20 @@ public final class NenPacketHandler {
                 NenBeastPacket.TYPE,
                 NenBeastPacket.CODEC,
                 NenBeastPacket::handleServer);
+
+        registrar.playToClient(
+                OpenBankPacket.TYPE,
+                OpenBankPacket.CODEC,
+                OpenBankPacket::handleClient);
+
+        registrar.playToServer(
+                BankActionPacket.TYPE,
+                BankActionPacket.CODEC,
+                BankActionPacket::handleServer);
+
+        registrar.playToServer(
+                SellItemPacket.TYPE,
+                SellItemPacket.CODEC,
+                SellItemPacket::handleServer);
     }
 }

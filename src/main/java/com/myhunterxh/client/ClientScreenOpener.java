@@ -84,6 +84,11 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new ShopScreen(vendorId));
     }
 
+    /** Abre la GUI del Banco de Jenny (cajero). */
+    public static void openBank() {
+        Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.BankScreen());
+    }
+
     /** Abre el test resolviendo los indices del banco a sus preguntas. */
     public static void openQuiz(List<Integer> questionIds) {
         List<QuestionBank.Question> questions = new ArrayList<>(questionIds.size());

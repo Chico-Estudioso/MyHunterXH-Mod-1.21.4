@@ -66,6 +66,9 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue ryuOffenseMultiplier;
     public final ModConfigSpec.DoubleValue ryuDrainPerSecond;
 
+    // --- Banco de Jenny (cajero: monedero <-> monedas fisicas) ---
+    public final ModConfigSpec.IntValue bankCoinValue;
+
     // --- En (percepcion de aura) ---
     public final ModConfigSpec.DoubleValue enCostPerSecond;
     public final ModConfigSpec.IntValue enRadiusBase;
@@ -402,6 +405,12 @@ public final class NenConfig {
                 .defineInRange("offense_multiplier", 1.3, 1.0, 10.0);
         ryuDrainPerSecond = b.comment("Aura drenada por segundo mientras Ryu esta activo")
                 .defineInRange("drain_per_second", 1.5, 0.0, 1000.0);
+        b.pop();
+
+        b.comment("Banco de Jenny: cajero que convierte el monedero en monedas fisicas y al reves")
+                .push("bank");
+        bankCoinValue = b.comment("Valor en Jenny de cada moneda fisica (item jenny)")
+                .defineInRange("coin_value", 100, 1, 1000000);
         b.pop();
 
         b.push("en");
