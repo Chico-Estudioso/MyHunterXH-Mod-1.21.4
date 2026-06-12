@@ -12,11 +12,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Pantalla de Logros de Nen: lista cada logro con su estado y, si está pendiente, una barra
- * de progreso hacia el umbral. Lee la capability del cliente (sincronizada).
- *
- * <p>Mismo patrón que la pantalla de elección de rol (nítida): panel fijo opaco, sin scroll
- * ni recorte; los logros se reparten en DOS COLUMNAS para que quepan todos a la vez.</p>
+ * Logros de Nen: lista cada logro con su estado y, si está pendiente, una barra de progreso.
+ * Mismo estilo que el Árbol de Hatsu: fondo opaco, panel sólido, dos columnas sin scroll y
+ * TEXTO SIN SOMBRA (la sombra sobre fondo oscuro daba el aspecto borroso).
  */
 public class AchievementsScreen extends Screen {
 
@@ -25,6 +23,10 @@ public class AchievementsScreen extends Screen {
 
     public AchievementsScreen() {
         super(Component.literal("Logros de Nen"));
+    }
+
+    private void s(GuiGraphics g, String text, int x, int y, int color) {
+        g.drawString(this.font, text, x, y, color, false);
     }
 
     private int rowsPerColumn() {
@@ -61,8 +63,8 @@ public class AchievementsScreen extends Screen {
         NenUI.cardPanel(g, left, top, W, ph);
 
         int done = cap == null ? 0 : cap.getCompletedAchievements().size();
-        g.drawCenteredString(this.font, "✦ Logros de Nen  " + done + "/" + NenAchievements.values().length + " ✦",
-                cx, top + 6, NenUI.GOLD);
+        String title = "✦ Logros de Nen  " + done + "/" + NenAchievements.values().length + " ✦";
+        s(g, title, cx - font.width(title) / 2, top + 6, NenUI.GOLD);
 
         int colW = (W - 30) / 2;
         int perCol = rowsPerColumn();
@@ -81,18 +83,16 @@ public class AchievementsScreen extends Screen {
     private void drawAchievement(GuiGraphics g, NenAchievements a, INenCapability cap, int x, int y, int colW) {
         boolean completed = cap != null && cap.isAchievementCompleted(a.id);
 
-        if (completed) {
-            g.drawString(this.font, "✦", x, y, NenUI.GOLD, true);
-        }
-        g.drawString(this.font, a.title, x + 12, y, completed ? NenUI.GOLD : 0xFFE8E8F0, true);
+        if (completed) s(g, "✦", x, y, NenUI.GOLD);
+        s(g, a.title, x + 12, y, completed ? NenUI.GOLD : 0xFFE8E8F0);
         String xp = "+" + a.xpReward + " XP";
-        g.drawString(this.font, xp, x + colW - this.font.width(xp), y, 0xFF9AA0FF, true);
+        s(g, xp, x + colW - this.font.width(xp), y, 0xFF9AA0FF);
 
-        g.drawString(this.font, a.description, x + 12, y + 10, 0xFF9090A0, true);
+        s(g, a.description, x + 12, y + 10, 0xFF9090A0);
 
         if (completed) {
             String c = "Completado";
-            g.drawString(this.font, c, x + colW - this.font.width(c), y + 10, 0xFF66CC66, true);
+            s(g, c, x + colW - this.font.width(c), y + 10, 0xFF66CC66);
         } else if (cap != null) {
             int p = a.progress(cap);
             float frac = a.threshold > 0 ? Math.min(1f, p / (float) a.threshold) : 0f;
@@ -103,7 +103,7 @@ public class AchievementsScreen extends Screen {
             int barW = colW - 12 - prW - 6;
             g.fill(barX, barY, barX + barW, barY + 2, 0xFF2A2A33);
             g.fill(barX, barY, barX + (int) (barW * frac), barY + 2, NenUI.GOLD);
-            g.drawString(this.font, pr, barX + barW + 6, y + 17, 0xFF9090A0, true);
+            s(g, pr, barX + barW + 6, y + 17, 0xFF9090A0);
         }
     }
 

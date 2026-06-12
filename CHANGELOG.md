@@ -3,6 +3,14 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.6] — 2026-06-12 — Texto SIN SOMBRA en las cartas (causa del "borroso")
+
+- Pista definitiva: con el fondo ya negro sólido (sin desenfoque), parte del texto seguía
+  borroso y parte nítido **en el mismo frame**; lo nítido se dibujaba sin sombra y lo borroso
+  con `shadow=true`. En 1.21.4 la sombra de fuente a 1px sobre panel oscuro se ve como un
+  "doblado" borroso. Ahora `HunterCardScreen`, `AchievementsScreen` y `NenGuideScreen` dibujan
+  **todo el texto sin sombra** (helpers `s()`/`sc()`), con fondo y panel opacos estilo Árbol.
+
 ## [0.31.5] — 2026-06-12 — Tarjeta/Logros/Guía: receta EXACTA del Árbol de Hatsu
 
 - Causa por fin aislada: nunca se había probado la combinación completa del Árbol de Hatsu
