@@ -25,7 +25,7 @@ import java.util.List;
 public class ShopScreen extends Screen {
 
     private static final int PANEL_W = 300;
-    private static final int PANEL_H = 312;
+    private static final int PANEL_H = 360;
     private static final int ROW_H   = 20;
     private static final int ROWS_TOP_OFFSET = 60;
 

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [ " A ", "ARA", " A " ],
+  "key": {
+    "A": "myhunterxh:aura_gem",
+    "R": "myhunterxh:refined_nen_crystal"
+  },
+  "result": { "id": "myhunterxh:star_fragment", "count": 1 }
+}
