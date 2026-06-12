@@ -3,6 +3,15 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.7] — 2026-06-13 — Causa REAL del borroso: fillGradient
+
+- Comparación lado a lado (mismo mundo): el Árbol de Hatsu nítido, Tarjeta/Logros/Guía borrosas.
+  El Árbol **no usa `fillGradient` en ningún sitio**; las cartas sí (en `headerBanner`,
+  `screenPanel` y la barra de XP). En el render diferido de 1.21.4, `fillGradient` introduce un
+  shader que **emborrona todo el texto del frame**. Solución: las tres pantallas clonan el Árbol
+  al 100% — `renderBackground` + panel con `g.fill` sólido + **cero `fillGradient`** + texto sin
+  sombra (`drawString(..., false)`). 
+
 ## [0.31.6] — 2026-06-12 — Texto SIN SOMBRA en las cartas (causa del "borroso")
 
 - Pista definitiva: con el fondo ya negro sólido (sin desenfoque), parte del texto seguía

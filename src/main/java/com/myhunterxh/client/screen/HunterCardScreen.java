@@ -33,9 +33,9 @@ public class HunterCardScreen extends Screen {
         super(Component.literal("Tarjeta de Cazador"));
     }
 
-    /** Texto del cuerpo, exactamente igual que en BankScreen (drawString de 5 argumentos). */
+    /** Texto del cuerpo SIN sombra, exactamente igual que el Árbol de Hatsu (drawString ..., false). */
     private void s(GuiGraphics g, String text, int x, int y, int color) {
-        g.drawString(this.font, text, x, y, color);
+        g.drawString(this.font, text, x, y, color, false);
     }
 
     @Override
@@ -76,7 +76,7 @@ public class HunterCardScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        NenUI.screenBackdrop(g, this.width, this.height);
+        this.renderBackground(g, mouseX, mouseY, partial);
 
         Player player = Minecraft.getInstance().player;
         if (player == null) { super.render(g, mouseX, mouseY, partial); return; }
@@ -86,9 +86,12 @@ public class HunterCardScreen extends Screen {
         int top  = this.height / 2 - H / 2;
         int right = left + W;
 
-        NenUI.panel(g, left, top, W, H, NenUI.PANEL_BG, NenUI.GOLD_DARK);
-        NenUI.headerBanner(g, left + 1, top + 1, W - 2, 20);
-        g.drawCenteredString(font, "✦ TARJETA DE CAZADOR ✦", cx, top + 7, NenUI.GOLD);
+        // Panel dibujado EXACTAMENTE como el Árbol de Hatsu (g.fill sólido).
+        g.fill(left - 1, top - 1, right + 1, top + H + 1, 0xFFB8860B);
+        g.fill(left, top, right, top + H, 0xF20C0A12);
+        g.fill(left, top, right, top + 19, 0xFF181020);
+        g.fill(left, top + 19, right, top + 20, 0xFFFFD23C);
+        g.drawCenteredString(font, "✦ TARJETA DE CAZADOR ✦", cx, top + 6, 0xFFFFD23C);
 
         INenCapability cap = player.getData(ModCapabilities.NEN);
         if (!cap.isNenUnlocked()) {
@@ -148,7 +151,7 @@ public class HunterCardScreen extends Screen {
         filled = Math.max(0, Math.min(colW, filled));
         s(g, "XP: §f" + xpInLevel + "§7/" + xpNeeded, lx, y, 0xFFAAAAAA); y += 10;
         g.fill(lx, y, lx + colW, y + 5, 0xFF1A1A33);
-        g.fillGradient(lx, y, lx + filled, y + 5, grad[0], grad[1]); y += 9;
+        g.fill(lx, y, lx + filled, y + 5, grad[1]); y += 9;
 
         int toNextRank = NenProgression.xpToNextRank(cap);
         if (toNextRank >= 0) {
