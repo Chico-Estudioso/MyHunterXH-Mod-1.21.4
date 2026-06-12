@@ -144,5 +144,10 @@ public final class NenPacketHandler {
                 SellItemPacket.TYPE,
                 SellItemPacket.CODEC,
                 SellItemPacket::handleServer);
+
+        registrar.playToServer(
+                LearnHatsuTreePacket.TYPE,
+                LearnHatsuTreePacket.CODEC,
+                LearnHatsuTreePacket::handleServer);
     }
 }
