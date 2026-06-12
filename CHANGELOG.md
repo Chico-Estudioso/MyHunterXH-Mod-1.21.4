@@ -3,6 +3,15 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.3] — 2026-06-12 — Fix UI: Tarjeta/Logros/Guía se veían oscuras y borrosas
+
+- Las cartas (`HunterCardScreen`, `AchievementsScreen`, `NenGuideScreen`) usaban paneles con
+  `fillGradient` **semitransparente** sobre el mundo: de noche el fondo se colaba por detrás y
+  el texto se veía oscuro/apagado, como "detrás" del panel. Ahora usan el **mismo pipeline nítido
+  que el Árbol de Hatsu**: `renderBackground` + nuevo helper `NenUI.cardPanel` (panel **100% opaco**
+  con `fill`, borde dorado y cabecera). El texto queda nítido y con contraste a cualquier hora/escala.
+- Se conserva todo el contenido y el scroll añadido en 0.31.2.
+
 ## [0.31.2] — 2026-06-12 — Fix UI: Tarjeta de Cazador y Logros se salían de pantalla
 
 - **`HunterCardScreen`** y **`AchievementsScreen`** desbordaban en vertical (panel de 384 px /

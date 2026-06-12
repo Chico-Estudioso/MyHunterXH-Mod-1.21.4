@@ -173,4 +173,19 @@ public final class NenUI {
     public static void screenBackdrop(GuiGraphics g, int width, int height) {
         g.fillGradient(0, 0, width, height, 0xD8070709, 0xEC050507);
     }
+
+    /**
+     * Panel "carta" TOTALMENTE OPACO con borde dorado y cabecera, dibujado con
+     * {@link GuiGraphics#fill} (color sólido, sin gradiente ni transparencia) igual que el
+     * Árbol de Hatsu. Al ser 100% opaco, el texto que se pinte encima se ve nítido y no se
+     * cuela el mundo por detrás (que era lo que oscurecía/emborronaba las cartas antiguas).
+     * El llamante dibuja el título dentro de la cabecera (los primeros ~20px).
+     */
+    public static void cardPanel(GuiGraphics g, int x, int y, int w, int h) {
+        int x2 = x + w, y2 = y + h;
+        g.fill(x - 1, y - 1, x2 + 1, y2 + 1, 0xFFB8860B); // borde dorado
+        g.fill(x, y, x2, y2, 0xFF0C0A12);                 // fondo opaco
+        g.fill(x, y, x2, y + 20, 0xFF181020);             // cabecera
+        g.fill(x, y + 20, x2, y + 21, 0xFFFFD23C);        // subrayado dorado
+    }
 }

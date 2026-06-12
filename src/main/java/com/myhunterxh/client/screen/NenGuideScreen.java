@@ -184,7 +184,7 @@ public class NenGuideScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        NenUI.screenBackdrop(g, this.width, this.height);
+        this.renderBackground(g, mouseX, mouseY, partialTick);
 
         int cx = this.width / 2;
         int cy = this.height / 2;
@@ -192,8 +192,7 @@ public class NenGuideScreen extends Screen {
         int top  = cy - PAGE_H / 2;
         int right = left + PAGE_W;
 
-        NenUI.panel(g, left, top, PAGE_W, PAGE_H, NenUI.PANEL_BG, NenUI.GOLD_DARK);
-        NenUI.headerBanner(g, left + 1, top + 1, PAGE_W - 2, 20);
+        NenUI.cardPanel(g, left, top, PAGE_W, PAGE_H);
 
         float pulse = 0.5f + 0.5f * (float) Math.sin(ticks * 0.15);
         NenUI.disc(g, right - 14, top + 10, 7, NenUI.withAlpha(type.getColor(), (int) (0x88 + 0x44 * pulse)));

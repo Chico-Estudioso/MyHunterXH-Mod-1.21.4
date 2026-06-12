@@ -86,7 +86,7 @@ public class HunterCardScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        NenUI.screenBackdrop(g, this.width, this.height);
+        this.renderBackground(g, mouseX, mouseY, partial);
 
         Player player = Minecraft.getInstance().player;
         if (player == null) { super.render(g, mouseX, mouseY, partial); return; }
@@ -97,11 +97,8 @@ public class HunterCardScreen extends Screen {
         int left  = cx - W / 2;
         int right = left + W;
 
-        // Panel principal (opaco: evita que el desenfoque del mundo se cuele y emborrone la UI)
-        NenUI.screenPanel(g, left, top, W, ph, NenUI.GOLD_DARK);
-
-        // Cabecera dorada
-        NenUI.headerBanner(g, left + 1, top + 1, W - 2, 20);
+        // Panel "carta" opaco con borde y cabecera (mismo pipeline nítido que el Árbol de Hatsu)
+        NenUI.cardPanel(g, left, top, W, ph);
         g.drawCenteredString(font, "✦ TARJETA DE CAZADOR ✦", cx, top + 7, NenUI.GOLD);
 
         INenCapability cap = player.getData(ModCapabilities.NEN);
