@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.2] — 2026-06-12 — Fix UI: Tarjeta de Cazador y Logros se salían de pantalla
+
+- **`HunterCardScreen`** y **`AchievementsScreen`** desbordaban en vertical (panel de 384 px /
+  lista de 11 filas) en escalas de GUI normales: el contenido se salía y los botones caían
+  **encima** del texto, dándole aspecto amontonado/borroso. Ahora el panel se **ajusta a la
+  altura de la ventana** y el contenido hace **scroll con la rueda** (con barra de scroll y
+  recorte por *scissor*), con cabecera y botones en posiciones fijas. El texto ya no se solapa
+  ni se corta a ninguna escala de GUI.
+- Marca también la versión del build como **0.9.0 (beta)** en `gradle.properties`.
+
 ## [0.31.1] — 2026-06-12 — Pulido del Árbol de Hatsu: tooltips por nodo
 
 - **Tooltips al pasar el ratón** por cada nodo del árbol (`HatsuTreeScreen`): nombre con el color
