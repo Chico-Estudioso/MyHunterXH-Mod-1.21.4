@@ -1,6 +1,7 @@
 package com.myhunterxh.common.registry;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.block.JennyVaultBlock;
 import com.myhunterxh.block.MissionBoardBlock;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
@@ -59,9 +60,14 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.5F)
                     .requiresCorrectToolForDrops().sound(SoundType.STONE).lightLevel(s -> 8));
 
-    public static final DeferredBlock<Block> JENNY_VAULT = simple("jenny_vault",
+    /** Cámara Acorazada de Jenny: cajero del Banco (monedero <-> monedas físicas). */
+    public static final DeferredBlock<JennyVaultBlock> JENNY_VAULT = BLOCKS.registerBlock("jenny_vault",
+            JennyVaultBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.0F, 6.0F)
                     .requiresCorrectToolForDrops().sound(SoundType.METAL));
+
+    public static final DeferredItem<BlockItem> JENNY_VAULT_ITEM =
+            ModItems.ITEMS.registerSimpleBlockItem("jenny_vault", JENNY_VAULT);
 
     public static final DeferredBlock<Block> AURA_LANTERN = simple("aura_lantern",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(1.5F)

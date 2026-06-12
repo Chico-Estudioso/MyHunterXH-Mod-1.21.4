@@ -1,5 +1,6 @@
 package com.myhunterxh.shop;
 
+import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -9,29 +10,49 @@ import net.minecraft.world.item.Items;
 import java.util.List;
 
 /**
- * Catálogos de las tiendas del mod. Los items de mayor calidad exigen
- * reputación con la Asociación de Cazadores. Mayor reputación → mayor descuento.
+ * Catálogos de las tiendas del mod. La compra exige reputación con la Asociación de Cazadores
+ * para los artículos de mayor calidad (más reputación → mayor descuento). La venta permite
+ * convertir coleccionables/drops del mundo HxH en Jenny, cerrando el bucle económico.
  */
 public final class ShopCatalog {
 
     private ShopCatalog() {}
 
-    /** Catálogo del Comerciante Ambulante. */
+    /** Catálogo de COMPRA del Comerciante Ambulante. */
     public static final List<ShopEntry> COMERCIANTE = List.of(
         new ShopEntry(new ItemStack(Items.BREAD, 8),                  50, Integer.MIN_VALUE),
         new ShopEntry(new ItemStack(Items.COOKED_BEEF, 4),           120, Integer.MIN_VALUE),
-        new ShopEntry(new ItemStack(Items.GOLDEN_APPLE),              300, Integer.MIN_VALUE),
-        new ShopEntry(new ItemStack(Items.IRON_SWORD),                250, Integer.MIN_VALUE),
-        new ShopEntry(new ItemStack(Items.IRON_CHESTPLATE),           400, Integer.MIN_VALUE),
-        new ShopEntry(new ItemStack(Items.EXPERIENCE_BOTTLE, 5),     450, 50),
-        new ShopEntry(new ItemStack(Items.DIAMOND_SWORD),             900, 100),
-        new ShopEntry(new ItemStack(Items.DIAMOND_CHESTPLATE),       1100, 100),
-        new ShopEntry(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE),   2200, 150),
-        new ShopEntry(new ItemStack(Items.NETHERITE_INGOT),          2800, 200)
+        new ShopEntry(new ItemStack(ModItems.NEN_BANDAGES.get(), 1), 150, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.AURA_VIAL.get(), 1),    120, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(Items.GOLDEN_APPLE),             300, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(Items.IRON_SWORD),               250, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(Items.DIAMOND_SWORD),            900, 100),
+        new ShopEntry(new ItemStack(ModItems.AURA_CORE.get(), 1),   1600, 100),
+        new ShopEntry(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE),  2200, 150),
+        new ShopEntry(new ItemStack(Items.NETHERITE_INGOT),         2800, 200),
+        new ShopEntry(new ItemStack(ModItems.NEN_ESSENCE.get(), 1), 4000, 200)
+    );
+
+    /** Catálogo de VENTA: coleccionables y drops del mundo HxH a cambio de Jenny (por unidad). */
+    public static final List<ShopEntry> VENTA = List.of(
+        new ShopEntry(new ItemStack(ModItems.RAW_NEN_CRYSTAL.get(), 1),     15, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.CHAIN_JAIL_LINK.get(), 1),     20, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.NEN_DICE.get(), 1),            25, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.NEN_GEM.get(), 1),             40, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.AURA_GEM.get(), 1),            60, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.CONJURE_BLUEPRINT.get(), 1),   70, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.STAR_FRAGMENT.get(), 1),       90, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.REFINED_NEN_CRYSTAL.get(), 1), 120, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.HUNTER_LICENSE_GOLD.get(), 1), 250, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.PHANTOM_BROOCH.get(), 1),      400, Integer.MIN_VALUE)
     );
 
     public static List<ShopEntry> forVendor(String vendorId) {
         return "comerciante".equals(vendorId) ? COMERCIANTE : List.of();
+    }
+
+    public static List<ShopEntry> sellListFor(String vendorId) {
+        return "comerciante".equals(vendorId) ? VENTA : List.of();
     }
 
     /** Ejecutado en el servidor cuando el cliente pulsa «Comprar». */
@@ -64,5 +85,42 @@ public final class ShopCatalog {
         NenCapabilityProvider.sync(player);
         player.displayClientMessage(
             Component.literal("§aComprado por " + price + " Jenny."), true);
+    }
+
+    /** Ejecutado en el servidor cuando el cliente pulsa «Vender». Vende una unidad del artículo. */
+    public static void handleSell(ServerPlayer player, String vendorId, int slot) {
+        List<ShopEntry> sellList = sellListFor(vendorId);
+        if (slot < 0 || slot >= sellList.size()) return;
+
+        ShopEntry entry = sellList.get(slot);
+        int needed = entry.stack().getCount();
+        int have = player.getInventory().countItem(entry.stack().getItem());
+        if (have < needed) {
+            player.displayClientMessage(
+                Component.literal("§cNo tienes "
+                    + entry.stack().getHoverName().getString() + " que vender."), true);
+            return;
+        }
+
+        removeItems(player, entry.stack().getItem(), needed);
+        var cap = NenCapabilityProvider.get(player);
+        int payout = entry.basePriceJenny();
+        cap.addJenny(payout);
+        NenCapabilityProvider.sync(player);
+        player.displayClientMessage(
+            Component.literal("§aVendido por " + payout + " Jenny."), true);
+    }
+
+    private static void removeItems(ServerPlayer player, net.minecraft.world.item.Item item, int count) {
+        var inv = player.getInventory();
+        int remaining = count;
+        for (int i = 0; i < inv.getContainerSize() && remaining > 0; i++) {
+            ItemStack s = inv.getItem(i);
+            if (s.is(item)) {
+                int take = Math.min(remaining, s.getCount());
+                s.shrink(take);
+                remaining -= take;
+            }
+        }
     }
 }
