@@ -15,20 +15,43 @@ import net.minecraft.world.entity.player.Player;
  * Pantalla de Logros de Nen (Capa D): lista cada logro con su estado y, si esta pendiente,
  * una barra de progreso hacia el umbral. Lee la capability del cliente (sincronizada).
  * Se abre desde la Tarjeta de Cazador.
+ *
+ * <p>El panel se ajusta a la altura de la ventana y el listado hace scroll con la rueda,
+ * de modo que el texto nunca se sale ni se solapa con el boton de cerrar, sea cual sea la
+ * escala de GUI.</p>
  */
 public class AchievementsScreen extends Screen {
 
     private static final int W = 300;
     private static final int ROW_H = 26;
 
+    private int scroll;
+    private int maxScroll;
+
     public AchievementsScreen() {
         super(Component.literal("Logros de Nen"));
     }
 
+    private int rows() {
+        return NenAchievements.values().length;
+    }
+
+    /** Alto del panel: el ideal (cabecera + filas + pie) recortado a lo que cabe en pantalla. */
+    private int panelH() {
+        int full = 30 + rows() * ROW_H + 8 + 24;
+        return Math.min(this.height - 16, full);
+    }
+
+    private int panelTop() {
+        return (this.height - panelH()) / 2;
+    }
+
     @Override
     protected void init() {
+        int top = panelTop();
+        int ph = panelH();
         addRenderableWidget(Button.builder(Component.literal("Cerrar"), b -> onClose())
-                .bounds(this.width / 2 - 35, this.height - 26, 70, 18).build());
+                .bounds(this.width / 2 - 35, top + ph - 20, 70, 18).build());
     }
 
     @Override
@@ -42,20 +65,29 @@ public class AchievementsScreen extends Screen {
         }
         INenCapability cap = player.getData(ModCapabilities.NEN);
 
-        int rows = NenAchievements.values().length;
-        int h = 30 + rows * ROW_H + 8;
         int cx = this.width / 2;
+        int ph = panelH();
+        int top = panelTop();
         int left = cx - W / 2;
-        int top = Math.max(8, this.height / 2 - h / 2);
+        int right = left + W;
 
-        NenUI.screenPanel(g, left, top, W, h, NenUI.GOLD_DARK);
+        NenUI.screenPanel(g, left, top, W, ph, NenUI.GOLD_DARK);
         NenUI.headerBanner(g, left, top, W, 22);
 
         int done = cap == null ? 0 : cap.getCompletedAchievements().size();
-        String title = "Logros de Nen   " + done + "/" + rows;
+        String title = "Logros de Nen   " + done + "/" + rows();
         g.drawString(this.font, title, cx - this.font.width(title) / 2, top + 7, NenUI.GOLD, true);
 
-        int y = top + 30;
+        // Viewport con scroll (entre la cabecera y el boton de cerrar).
+        int viewTop = top + 28;
+        int viewBottom = top + ph - 26;
+        if (viewBottom < viewTop + 12) viewBottom = viewTop + 12;
+
+        maxScroll = Math.max(0, rows() * ROW_H - (viewBottom - viewTop));
+        scroll = Math.max(0, Math.min(maxScroll, scroll));
+
+        g.enableScissor(left + 1, viewTop, right - 1, viewBottom);
+        int y = viewTop - scroll;
         for (NenAchievements a : NenAchievements.values()) {
             boolean completed = cap != null && cap.isAchievementCompleted(a.id);
             int rowX = left + 10;
@@ -87,8 +119,25 @@ public class AchievementsScreen extends Screen {
             }
             y += ROW_H;
         }
+        g.disableScissor();
+
+        // Barra de scroll (solo si hay desbordamiento).
+        if (maxScroll > 0) {
+            int trackX = right - 5;
+            int trackH = viewBottom - viewTop;
+            g.fill(trackX, viewTop, trackX + 2, viewTop + trackH, 0x40FFFFFF);
+            int thumbH = Math.max(12, trackH * trackH / (trackH + maxScroll));
+            int thumbY = viewTop + (trackH - thumbH) * scroll / maxScroll;
+            g.fill(trackX, thumbY, trackX + 2, thumbY + thumbH, NenUI.GOLD);
+        }
 
         super.render(g, mouseX, mouseY, partial);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        scroll = Math.max(0, Math.min(maxScroll, scroll - (int) (dy * ROW_H)));
+        return true;
     }
 
     @Override

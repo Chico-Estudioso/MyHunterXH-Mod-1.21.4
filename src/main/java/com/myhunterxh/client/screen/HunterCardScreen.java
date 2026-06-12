@@ -23,7 +23,26 @@ import net.minecraft.world.entity.player.Player;
 public class HunterCardScreen extends Screen {
 
     private static final int W = 280;
-    private static final int H = 384;
+    private static final int H = 384; // alto ideal del contenido; si no cabe en pantalla, hay scroll
+
+    private int scroll;
+    private int maxScroll;
+    private boolean showRol;
+    private boolean showLogros;
+
+    /** Alto del panel ajustado a la ventana (deja un pequeño margen). */
+    private int panelH() {
+        return Math.min(this.height - 12, H);
+    }
+
+    private int panelTop() {
+        return (this.height - panelH()) / 2;
+    }
+
+    /** Espacio reservado en el pie del panel para los botones que se muestren. */
+    private int footerReserve() {
+        return 26 + (showRol ? 22 : 0) + (showLogros ? 22 : 0);
+    }
 
     public HunterCardScreen() {
         super(Component.literal("Tarjeta de Cazador"));
@@ -32,30 +51,37 @@ public class HunterCardScreen extends Screen {
     @Override
     protected void init() {
         int cx = this.width / 2;
-        int bottom = this.height / 2 + H / 2;
+        showRol = false;
+        showLogros = false;
 
-        // Boton para elegir rol si el jugador tiene Nen pero aun no ha elegido uno.
         Player player = Minecraft.getInstance().player;
         if (player != null) {
             INenCapability cap = player.getData(ModCapabilities.NEN);
-            if (cap != null && cap.isNenUnlocked()
-                    && cap.getHunterRole() == com.myhunterxh.nen.HunterRole.NONE) {
-                addRenderableWidget(Button.builder(
-                        Component.translatable("role.myhunterxh.choose_button"),
-                        b -> com.myhunterxh.client.ClientScreenOpener.openRoleSelect())
-                        .bounds(cx - 70, bottom - 44, 140, 18).build());
-            }
-            // Acceso a la pantalla de Logros de Nen.
             if (cap != null && cap.isNenUnlocked()) {
-                addRenderableWidget(Button.builder(
-                        Component.literal("Logros de Nen"),
-                        b -> com.myhunterxh.client.ClientScreenOpener.openAchievements())
-                        .bounds(cx - 70, bottom - 66, 140, 18).build());
+                showLogros = true;
+                showRol = cap.getHunterRole() == com.myhunterxh.nen.HunterRole.NONE;
             }
         }
 
+        // Botones anclados al PIE del panel (no al borde de la pantalla), apilados hacia arriba.
+        int by = panelTop() + panelH() - 22;
         addRenderableWidget(Button.builder(Component.literal("Cerrar"), b -> onClose())
-                .bounds(cx - 30, bottom - 22, 60, 18).build());
+                .bounds(cx - 30, by, 60, 18).build());
+
+        if (showRol) {
+            by -= 22;
+            addRenderableWidget(Button.builder(
+                    Component.translatable("role.myhunterxh.choose_button"),
+                    b -> com.myhunterxh.client.ClientScreenOpener.openRoleSelect())
+                    .bounds(cx - 70, by, 140, 18).build());
+        }
+        if (showLogros) {
+            by -= 22;
+            addRenderableWidget(Button.builder(
+                    Component.literal("Logros de Nen"),
+                    b -> com.myhunterxh.client.ClientScreenOpener.openAchievements())
+                    .bounds(cx - 70, by, 140, 18).build());
+        }
     }
 
     @Override
@@ -66,13 +92,13 @@ public class HunterCardScreen extends Screen {
         if (player == null) { super.render(g, mouseX, mouseY, partial); return; }
 
         int cx = this.width / 2;
-        int cy = this.height / 2;
-        int left   = cx - W / 2;
-        int top    = cy - H / 2;
-        int right  = left + W;
+        int ph = panelH();
+        int top = panelTop();
+        int left  = cx - W / 2;
+        int right = left + W;
 
         // Panel principal (opaco: evita que el desenfoque del mundo se cuele y emborrone la UI)
-        NenUI.screenPanel(g, left, top, W, H, NenUI.GOLD_DARK);
+        NenUI.screenPanel(g, left, top, W, ph, NenUI.GOLD_DARK);
 
         // Cabecera dorada
         NenUI.headerBanner(g, left + 1, top + 1, W - 2, 20);
@@ -80,22 +106,27 @@ public class HunterCardScreen extends Screen {
 
         INenCapability cap = player.getData(ModCapabilities.NEN);
         if (!cap.isNenUnlocked()) {
-            g.drawCenteredString(font, "Sin licencia de Cazador", cx, cy - 6, 0xFFFF5555);
+            g.drawCenteredString(font, "Sin licencia de Cazador", cx, top + ph / 2 - 6, 0xFFFF5555);
             super.render(g, mouseX, mouseY, partial);
             return;
         }
 
-        int barW = W - 40;
-        int y = top + 28;
-
-        // === IDENTIDAD ===
         int nenColor = 0xFF000000 | cap.getNenType().getColor();
         int[] grad = NenUI.auraGradient(cap.getNenType());
 
-        // Mini-orbe de tipo a la derecha del nombre
+        // Mini-orbe de tipo (decoración de cabecera; fuera del área con scroll)
         NenUI.disc(g, right - 22, top + 12, 9, nenColor & 0x99FFFFFF | 0x55000000);
         NenUI.disc(g, right - 22, top + 12, 8, NenUI.withAlpha(cap.getNenType().getColor(), 0xCC));
         NenUI.ring(g, right - 22, top + 12, 9, 1, NenUI.GOLD_DARK);
+
+        // === CUERPO CON SCROLL (todo lo que sigue se recorta al viewport) ===
+        int viewTop = top + 22;
+        int viewBottom = top + ph - footerReserve();
+        if (viewBottom < viewTop + 12) viewBottom = viewTop + 12;
+        g.enableScissor(left + 1, viewTop, right - 1, viewBottom);
+        int contentStart = viewTop + 4;
+        int barW = W - 40;
+        int y = contentStart - scroll;
 
         g.drawString(font, "Nombre: §e" + player.getGameProfile().getName(), left + 12, y, 0xFFFFFFFF, true);
         y += 12;
@@ -283,7 +314,31 @@ public class HunterCardScreen extends Screen {
             y += 10;
         }
 
+        g.disableScissor();
+
+        // Recalcula el alcance del scroll a partir de lo realmente dibujado este frame.
+        int contentH = (y + scroll) - contentStart;
+        maxScroll = Math.max(0, contentH - (viewBottom - contentStart));
+        if (scroll > maxScroll) scroll = maxScroll;
+        if (scroll < 0) scroll = 0;
+
+        // Barra de scroll (solo si el contenido desborda el viewport).
+        if (maxScroll > 0) {
+            int trackX = right - 4;
+            int trackH = viewBottom - viewTop;
+            g.fill(trackX, viewTop, trackX + 2, viewTop + trackH, 0x40FFFFFF);
+            int thumbH = Math.max(12, trackH * trackH / (trackH + maxScroll));
+            int thumbY = viewTop + (trackH - thumbH) * scroll / maxScroll;
+            g.fill(trackX, thumbY, trackX + 2, thumbY + thumbH, NenUI.GOLD);
+        }
+
         super.render(g, mouseX, mouseY, partial);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        scroll = Math.max(0, Math.min(maxScroll, scroll - (int) (dy * 16)));
+        return true;
     }
 
     private static String formatJenny(int jenny) {
