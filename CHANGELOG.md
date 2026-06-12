@@ -3,6 +3,14 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.1] — 2026-06-12 — Pulido del Árbol de Hatsu: tooltips por nodo
+
+- **Tooltips al pasar el ratón** por cada nodo del árbol (`HatsuTreeScreen`): nombre con el color
+  del tipo, tier + tipo, descripción de la técnica (con ajuste de línea), y según el estado:
+  estado "Aprendida", motivo de bloqueo ("🔒 un mentor debe abrir el tier" / "⭐ rango
+  insuficiente") o **coste detallado** (aura + cada material con la cantidad requerida y la que
+  ya tienes, en verde/rojo). Hace el árbol autoexplicativo sin saturar las cartas de nodo.
+
 ## [0.31.0] — 2026-06-12 — Economía del árbol: Jenny ↔ materiales + crafteo
 
 Cierra el bucle entre la economía (Banco/Tienda) y el coste de materiales del Árbol de Hatsu.
