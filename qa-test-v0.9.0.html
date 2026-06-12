@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyHunterXH · Guía de pruebas (QA) v0.9.0</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --panel2:#1c2230; --border:#2b3340;
+    --txt:#e6edf3; --dim:#9aa7b4; --accent:#7c5cff; --accent2:#00d2b8;
+    --ok:#3fb950; --fail:#f85149; --na:#8b949e; --warn:#d29922;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+  header{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,#11151c,#0e1116);
+         border-bottom:1px solid var(--border);padding:14px 20px;display:flex;
+         align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0}
+  header .tag{font-size:12px;color:var(--dim)}
+  .spacer{flex:1}
+  .wrap{max-width:980px;margin:0 auto;padding:20px}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;
+        background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:20px}
+  .meta label{display:block;font-size:12px;color:var(--dim);margin-bottom:4px}
+  .meta input{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:6px;
+              color:var(--txt);padding:7px 9px;font-size:13px}
+  details.section{background:var(--panel);border:1px solid var(--border);border-radius:10px;
+                  margin-bottom:14px;overflow:hidden}
+  details.section>summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:15px;
+          list-style:none;display:flex;align-items:center;gap:10px;background:var(--panel2)}
+  details.section>summary::-webkit-details-marker{display:none}
+  details.section>summary .chev{transition:transform .15s;color:var(--accent)}
+  details[open]>summary .chev{transform:rotate(90deg)}
+  .sec-count{margin-left:auto;font-size:12px;color:var(--dim);font-weight:400}
+  .sec-body{padding:6px 14px 14px}
+  .test{border-top:1px solid var(--border);padding:12px 4px}
+  .test:first-child{border-top:none}
+  .test .q{font-size:14px;margin-bottom:3px}
+  .test .hint{font-size:12px;color:var(--dim);margin-bottom:8px}
+  .test .hint code{background:#000;padding:1px 6px;border-radius:4px;color:var(--accent2);font-size:11px}
+  .states{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .states label{cursor:pointer;font-size:12px;padding:5px 11px;border-radius:20px;border:1px solid var(--border);
+                background:var(--panel2);color:var(--dim);user-select:none;transition:.12s}
+  .states input{display:none}
+  .states label:hover{border-color:var(--dim)}
+  .states input:checked+span{font-weight:600}
+  label.s-ok input:checked~*,label.s-ok:has(input:checked){}
+  .states label:has(input:checked){color:#fff}
+  .states label.s-ok:has(input:checked){background:var(--ok);border-color:var(--ok)}
+  .states label.s-fail:has(input:checked){background:var(--fail);border-color:var(--fail)}
+  .states label.s-na:has(input:checked){background:var(--na);border-color:var(--na)}
+  .test textarea{width:100%;min-height:34px;background:var(--panel2);border:1px solid var(--border);
+                 border-radius:6px;color:var(--txt);padding:7px 9px;font-size:13px;resize:vertical;font-family:inherit}
+  .test textarea::placeholder{color:#5c6773}
+  .footer-actions{position:sticky;bottom:0;background:linear-gradient(0deg,#0e1116,rgba(14,17,22,.85));
+                  border-top:1px solid var(--border);padding:14px 20px;display:flex;gap:12px;
+                  align-items:center;flex-wrap:wrap;z-index:10}
+  button{font-family:inherit;font-size:14px;font-weight:600;border:none;border-radius:8px;
+         padding:11px 18px;cursor:pointer;transition:.12s}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:#6a4cf0}
+  .btn-ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--border)}
+  .btn-ghost:hover{border-color:var(--dim)}
+  .progress{font-size:13px;color:var(--dim)}
+  .progress b{color:var(--txt)}
+  .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%) translateY(20px);
+         background:var(--ok);color:#04210c;font-weight:600;padding:11px 18px;border-radius:8px;
+         opacity:0;pointer-events:none;transition:.25s;z-index:50}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  textarea#output{width:100%;min-height:240px;margin-top:14px;background:#000;border:1px solid var(--border);
+                  border-radius:8px;color:#cfe;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;
+                  font-size:12px;display:none}
+  .legend{font-size:12px;color:var(--dim);margin:0 0 16px}
+  .legend b{color:var(--txt)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 MyHunterXH — Guía de pruebas</h1>
+  <span class="tag">v0.9.0 · NeoForge 1.21.4</span>
+  <div class="spacer"></div>
+  <span class="progress" id="progress">0 / 0 probados</span>
+</header>
+
+<div class="wrap">
+  <p class="legend">Marca cada prueba como <b style="color:var(--ok)">✅ OK</b>,
+    <b style="color:var(--fail)">❌ Falla</b> o <b style="color:var(--na)">➖ No probado</b>,
+    y añade comentarios donde quieras. Al terminar pulsa <b>Copiar todo</b> abajo y me pegas el resultado.
+    Lo que no toques no se incluye en el informe.</p>
+
+  <div class="meta">
+    <div><label>Tu nombre / sesión</label><input id="m_tester" placeholder="opcional"></div>
+    <div><label>Versión Minecraft / NeoForge</label><input id="m_mc" placeholder="1.21.4 / 21.4.147"></div>
+    <div><label>Otros mods cargados</label><input id="m_mods" placeholder="JEI, GeckoLib…"></div>
+    <div><label>Fecha de la prueba</label><input id="m_date" placeholder="2026-06-12"></div>
+  </div>
+
+  <div id="sections"></div>
+
+  <h3 style="margin:24px 0 6px">📝 Impresión general / bugs sueltos</h3>
+  <textarea id="g_general" style="width:100%;min-height:90px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--txt);padding:10px;font-family:inherit;font-size:13px" placeholder="Sensación de balance, crashes, ideas, lo que sea…"></textarea>
+
+  <textarea id="output" readonly></textarea>
+</div>
+
+<div class="footer-actions">
+  <button class="btn-primary" onclick="copyAll()">📋 Copiar todo</button>
+  <button class="btn-ghost" onclick="togglePreview()">👁 Ver/ocultar informe</button>
+  <button class="btn-ghost" onclick="downloadReport()">💾 Descargar .md</button>
+  <button class="btn-ghost" onclick="if(confirm('¿Borrar todo lo introducido?')){localStorage.removeItem(LS);location.reload()}">🗑 Reiniciar</button>
+  <span class="spacer"></span>
+  <span class="progress"><b id="okc">0</b>✅ · <b id="failc">0</b>❌ · <b id="nac">0</b>➖</span>
+</div>
+
+<div class="toast" id="toast">Copiado al portapapeles ✓</div>
+
+<script>
+const LS = "myhunterxh_qa_v090";
+
+// ---- Definición de las pruebas (refleja las features reales del mod) ----
+const DATA = [
+ ["⚙️ Instalación y arranque", [
+   ["El juego arranca con el mod sin crash y sin errores en el log","Mira el log si ves WARN/ERROR de myhunterxh"],
+   ["Aparece la pestaña creativa de MyHunterXH con todos los items","Item: <code>nen_tab</code>"],
+   ["Las texturas/modelos de items y bloques cargan (sin cubos morados)",""],
+ ]],
+ ["🌀 Despertar del Nen", [
+   ["Se puede despertar el Nen (ritual/agua de adivinación) y abre la pantalla de revelación","Pantalla NenRevealScreen"],
+   ["Se asigna un tipo de Nen y se ve reflejado","Enhancer / Transmuter / Emitter / Conjurer / Manipulator / Specialist"],
+   ["El test de adivinación del agua se comporta acorde al tipo",""],
+ ]],
+ ["✋ Técnicas base (teclas)", [
+   ["Toggle Aura activa/desactiva el aura","Tecla <code>V</code>"],
+   ["Ten funciona (mantener el aura, defensa pasiva)","Tecla <code>X</code>"],
+   ["Ren aumenta el aura/poder y consume con el tiempo","Tecla <code>R</code>"],
+   ["Zetsu apaga el aura por completo (sigilo, regen)","Tecla <code>Z</code>"],
+   ["Ko concentra el aura en un punto para un golpe fuerte","Tecla <code>G</code>"],
+   ["Ken (defensa total envolvente) funciona","Tecla <code>K</code>"],
+   ["En revela entidades/aura en un radio","Tecla <code>N</code>"],
+   ["Gyo enfoca la vista (ver In / detalles ocultos)","Tecla <code>C</code>"],
+   ["Ryu reparte el aura dinámicamente (ataque/defensa)","Tecla <code>Y</code>"],
+   ["Las teclas no chocan con acciones vanilla y son rebindeables","Categoría 'MyHunterXH' en Controles"],
+ ]],
+ ["📊 HUD y feedback", [
+   ["La barra de aura se muestra y se vacía/llena correctamente","NenHudRenderer"],
+   ["El estado actual (Ten/Ren/Zetsu/…) se indica en el HUD",""],
+   ["Mensajes de feedback (acción bloqueada, sin aura, etc.) aparecen y son claros",""],
+   ["El HUD no estorba ni se solapa con la hotbar/efectos vanilla",""],
+ ]],
+ ["🌳 Árbol de Hatsu (NUEVO: tooltips)", [
+   ["Se abre el árbol desde el loadout y se navega por tipo","NenType del jugador"],
+   ["NUEVO: al pasar el ratón por un nodo sale tooltip con nombre, tier y tipo","Color del nombre = color del tipo"],
+   ["NUEVO: el tooltip muestra la descripción de la técnica con buen ajuste de línea",""],
+   ["NUEVO: nodo disponible muestra coste de aura + materiales (cantidad y la que tienes), en verde/rojo",""],
+   ["NUEVO: nodo bloqueado explica el motivo (🔒 mentor / ⭐ rango)",""],
+   ["Los estados de color de los nodos coinciden con la realidad (aprendida/disponible/bloqueada)",""],
+ ]],
+ ["🧑‍🏫 Mentores y rangos", [
+   ["Un mentor Principiante abre el tier Principiante de su tipo","Requiere HunterRank HUNTER"],
+   ["Mentor Avanzado abre el tier Avanzado","Requiere 2★"],
+   ["Mentor Maestro abre el tier Maestro","Requiere 3★"],
+   ["No se puede aprender un tier que el mentor no ha abierto todavía",""],
+   ["El rango de cazador insuficiente bloquea correctamente (⭐)",""],
+ ]],
+ ["💰 Economía: Jenny, banco, tienda, crafteo", [
+   ["Se obtiene Jenny y el contador es correcto","Item <code>jenny</code>"],
+   ["El Jenny Vault (banco) deposita/retira sin perder dinero","Bloque <code>jenny_vault</code>"],
+   ["La tienda vende/compra a los precios del catálogo","ShopCatalog"],
+   ["Se pueden comprar materiales del árbol con Jenny y viceversa",""],
+   ["La Forja de Nen craftea las recetas esperadas","Bloque <code>nen_forge</code>"],
+   ["Cadena de crafteo de cristales: raw → refined → aura_core/gem","raw_nen_crystal, refined_nen_crystal, aura_gem, aura_core"],
+   ["Aprender una técnica consume aura y materiales realmente del inventario",""],
+ ]],
+ ["🐾 Bestia de Nen", [
+   ["Se conjura/despide la bestia con el aura activa","Tecla <code>O</code>"],
+   ["Sneak + tecla ordena atacar a lo que miras","Shift+O"],
+   ["La bestia despawnea/persiste según diseño y no duplica",""],
+ ]],
+ ["🎯 Hatsu en combate (loadout)", [
+   ["La pantalla de loadout equipa Hatsus por páginas/categorías","Tecla <code>H</code>"],
+   ["La barra de combate alterna hotbar ↔ Hatsus equipados","Tecla <code>LALT</code>"],
+   ["Las teclas 1-8 en modo Nen lanzan el Hatsu de la ranura",""],
+   ["Cada Hatsu equipado se lanza, hace su efecto y consume aura",""],
+   ["Probar varios Hatsu de cada tipo (Jajanken, Bungee Gum, Lightning Palm, cadenas, etc.)","54 técnicas en total"],
+ ]],
+ ["🎓 Examen de Cazador", [
+   ["El examen arranca y avanza por sus fases","HunterExam / ExamPhase"],
+   ["El test de personalidad/preguntas funciona","PersonalityTest, QuestionBank"],
+   ["La arena del examen y los examinadores se comportan bien","ExamArena, examiner, candidate"],
+   ["Aprobar el examen otorga la licencia/rango","hunter_card / hunter_license_gold"],
+ ]],
+ ["👥 NPCs y personajes", [
+   ["Los NPC mentores spawnean y son interactuables","Gon, Killua, Biscuit, Kurapika, Leorio…"],
+   ["Los huevos de spawn crean la entidad correcta","*_spawn_egg"],
+   ["Netero / jefes se comportan como esperado",""],
+   ["Las animaciones (GeckoLib) de NPC y bestia se ven bien",""],
+ ]],
+ ["📜 Misiones y facciones", [
+   ["El tablón de misiones ofrece y completa misiones","Bloques mission_board / reinforced_mission_board"],
+   ["Misiones de mafia / contratos funcionan","MafiaMissions, HunterContracts"],
+   ["Recompensas (Jenny/items/xp) se entregan correctamente",""],
+ ]],
+ ["⚔️ Gremios, arena y duelos", [
+   ["Crear/invitar/aceptar/salir de gremio funciona","<code>/guild</code>"],
+   ["La arena (pelea/estado) funciona","<code>/arena fight|status</code>"],
+   ["Los duelos de Nen se retan y resuelven","<code>/nenduel</code>"],
+ ]],
+ ["🛠️ Comandos de admin/debug", [
+   ["/nen status muestra datos correctos del jugador",""],
+   ["/nen logros lista logros","NenAchievements"],
+   ["/nen unlock / addxp / settype / reset funcionan",""],
+   ["/hxh debug funciona",""],
+ ]],
+ ["⛏️ Mundo y generación", [
+   ["El mineral de Nen genera en el mundo y se mina","Bloque <code>nen_ore</code>"],
+   ["Los depósitos/estructuras de Nen aparecen","NenDepositStructure"],
+   ["Gyo/En revelan vetas de Nen ocultas (si aplica)","NenOreRevealHandler"],
+   ["Piedra de meditación / lámparas funcionan","meditation_stone, aura_lantern"],
+ ]],
+ ["⚖️ Balance y sensaciones", [
+   ["Los costes de aura se sienten justos (ni gratis ni imposibles)",""],
+   ["El daño de las técnicas está equilibrado entre tipos",""],
+   ["La progresión (xp/rango/mentores) tiene buen ritmo",""],
+   ["La regeneración de aura es razonable","NenRegeneration"],
+ ]],
+];
+
+// ---- Render ----
+const root = document.getElementById('sections');
+DATA.forEach((sec,si)=>{
+  const [title, tests] = sec;
+  const d = document.createElement('details');
+  d.className='section'; if(si<3) d.open=true;
+  let inner = `<summary><span class="chev">▶</span>${title}<span class="sec-count" data-sec="${si}"></span></summary><div class="sec-body">`;
+  tests.forEach((tst,ti)=>{
+    const [q,hint]=tst; const id=`s${si}_t${ti}`;
+    inner += `<div class="test">
+      <div class="q">${q}</div>
+      ${hint?`<div class="hint">${hint}</div>`:''}
+      <div class="states">
+        <label class="s-ok"><input type="radio" name="${id}" value="ok"><span>✅ OK</span></label>
+        <label class="s-fail"><input type="radio" name="${id}" value="fail"><span>❌ Falla</span></label>
+        <label class="s-na"><input type="radio" name="${id}" value="na"><span>➖ No probado</span></label>
+      </div>
+      <textarea id="c_${id}" placeholder="Comentario (opcional)…"></textarea>
+    </div>`;
+  });
+  inner+='</div>';
+  d.innerHTML=inner; root.appendChild(d);
+});
+
+// ---- Persistencia ----
+function save(){
+  const st={meta:{},radios:{},comments:{},general:document.getElementById('g_general').value};
+  ['m_tester','m_mc','m_mods','m_date'].forEach(k=>st.meta[k]=document.getElementById(k).value);
+  document.querySelectorAll('input[type=radio]:checked').forEach(r=>st.radios[r.name]=r.value);
+  document.querySelectorAll('textarea[id^=c_]').forEach(t=>{if(t.value)st.comments[t.id]=t.value;});
+  localStorage.setItem(LS,JSON.stringify(st));
+  updateCounts();
+}
+function load(){
+  const raw=localStorage.getItem(LS); if(!raw)return; try{
+    const st=JSON.parse(raw);
+    Object.entries(st.meta||{}).forEach(([k,v])=>{const e=document.getElementById(k);if(e)e.value=v;});
+    Object.entries(st.radios||{}).forEach(([n,v])=>{const e=document.querySelector(`input[name="${n}"][value="${v}"]`);if(e)e.checked=true;});
+    Object.entries(st.comments||{}).forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.value=v;});
+    document.getElementById('g_general').value=st.general||'';
+  }catch(e){}
+}
+document.addEventListener('input',save);
+document.addEventListener('change',save);
+
+function updateCounts(){
+  let ok=0,fail=0,na=0,total=0;
+  DATA.forEach((sec,si)=>{
+    let so=0,total_s=sec[1].length;
+    sec[1].forEach((_,ti)=>{
+      total++;
+      const v=(document.querySelector(`input[name="s${si}_t${ti}"]:checked`)||{}).value;
+      if(v)so++;
+      if(v==='ok')ok++; else if(v==='fail')fail++; else if(v==='na')na++;
+    });
+    const c=document.querySelector(`[data-sec="${si}"]`); if(c)c.textContent=`${so}/${total_s}`;
+  });
+  document.getElementById('progress').textContent=`${ok+fail+na} / ${total} probados`;
+  document.getElementById('okc').textContent=ok;
+  document.getElementById('failc').textContent=fail;
+  document.getElementById('nac').textContent=na;
+}
+
+// ---- Generar informe ----
+function buildReport(){
+  const sym={ok:'✅',fail:'❌',na:'➖'};
+  let out=`# Informe de pruebas — MyHunterXH v0.9.0\n\n`;
+  const m=id=>document.getElementById(id).value.trim();
+  if(m('m_tester'))out+=`- **Tester:** ${m('m_tester')}\n`;
+  if(m('m_mc'))out+=`- **MC/NeoForge:** ${m('m_mc')}\n`;
+  if(m('m_mods'))out+=`- **Otros mods:** ${m('m_mods')}\n`;
+  if(m('m_date'))out+=`- **Fecha:** ${m('m_date')}\n`;
+  let ok=0,fail=0,na=0;
+  let body='';
+  DATA.forEach((sec,si)=>{
+    let secLines='';
+    sec[1].forEach((tst,ti)=>{
+      const v=(document.querySelector(`input[name="s${si}_t${ti}"]:checked`)||{}).value;
+      const c=(document.getElementById(`c_s${si}_t${ti}`)||{}).value||'';
+      if(!v && !c.trim())return; // omitir lo no tocado
+      if(v==='ok')ok++; else if(v==='fail')fail++; else if(v==='na')na++;
+      secLines+=`- ${sym[v]||'·'} ${tst[0]}`;
+      if(c.trim())secLines+=`\n    > ${c.trim().replace(/\n/g,'\n    > ')}`;
+      secLines+='\n';
+    });
+    if(secLines)body+=`\n## ${sec[0]}\n${secLines}`;
+  });
+  out+=`\n**Resumen:** ${ok} ✅ · ${fail} ❌ · ${na} ➖ no probado\n`;
+  out+=body;
+  const g=document.getElementById('g_general').value.trim();
+  if(g)out+=`\n## 📝 Impresión general / bugs\n${g}\n`;
+  if(!body && !g)out+=`\n_(No se ha marcado ninguna prueba todavía.)_\n`;
+  return out;
+}
+
+function copyAll(){
+  const txt=buildReport();
+  document.getElementById('output').value=txt;
+  navigator.clipboard.writeText(txt).then(showToast).catch(()=>{
+    document.getElementById('output').style.display='block';
+    document.getElementById('output').select();
+    document.execCommand('copy'); showToast();
+  });
+}
+function togglePreview(){
+  const o=document.getElementById('output');
+  o.value=buildReport();
+  o.style.display=o.style.display==='block'?'none':'block';
+}
+function downloadReport(){
+  const blob=new Blob([buildReport()],{type:'text/markdown'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='myhunterxh-qa-v0.9.0.md'; a.click();
+}
+function showToast(){
+  const t=document.getElementById('toast'); t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+load(); updateCounts();
+</script>
+</body>
+</html>
