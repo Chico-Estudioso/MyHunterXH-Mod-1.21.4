@@ -184,7 +184,7 @@ public class NenGuideScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(g, mouseX, mouseY, partialTick);
+        NenUI.screenBackdrop(g, this.width, this.height);
 
         int cx = this.width / 2;
         int cy = this.height / 2;
