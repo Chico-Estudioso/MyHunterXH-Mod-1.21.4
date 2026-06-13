@@ -81,6 +81,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private com.myhunterxh.nen.HunterClan hunterClan = com.myhunterxh.nen.HunterClan.NONE;
     private NenType personalityLeaning = NenType.UNKNOWN;
     private boolean characterCreated = false;
+    private int storyStage = 0;
 
     @Override public NenType getNenType() { return nenType; }
     @Override public void setNenType(NenType type) { this.nenType = type == null ? NenType.ENHANCER : type; }
@@ -289,6 +290,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     }
     @Override public boolean isCharacterCreated() { return characterCreated; }
     @Override public void setCharacterCreated(boolean created) { this.characterCreated = created; }
+    @Override public int getStoryStage() { return storyStage; }
+    @Override public void setStoryStage(int stage) { this.storyStage = Math.max(0, stage); }
 
     @Override
     public float addAura(float amount) {
@@ -368,6 +371,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.hunterClan = other.getHunterClan();
         this.personalityLeaning = other.getPersonalityLeaning();
         this.characterCreated = other.isCharacterCreated();
+        this.storyStage = other.getStoryStage();
     }
 
     @Override
@@ -449,6 +453,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putString("hunterClan", hunterClan.getSerialName());
         tag.putString("personalityLeaning", personalityLeaning.getSerialName());
         tag.putBoolean("characterCreated", characterCreated);
+        tag.putInt("storyStage", storyStage);
         return tag;
     }
 
@@ -538,5 +543,6 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         hunterClan = com.myhunterxh.nen.HunterClan.byName(tag.getString("hunterClan"));
         personalityLeaning = NenType.byName(tag.getString("personalityLeaning"));
         characterCreated = tag.getBoolean("characterCreated");
+        storyStage = tag.getInt("storyStage");
     }
 }

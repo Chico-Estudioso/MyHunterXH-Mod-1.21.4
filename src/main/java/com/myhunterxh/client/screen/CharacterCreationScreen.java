@@ -3,6 +3,7 @@ package com.myhunterxh.client.screen;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.exam.PersonalityTest;
 import com.myhunterxh.nen.HunterClan;
+import com.myhunterxh.network.StoryChoicePacket;
 import com.myhunterxh.network.SubmitCharacterPacket;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -29,7 +30,7 @@ public class CharacterCreationScreen extends Screen {
     private static final int PANEL_W = 320;
     private static final int PANEL_H = 240;
 
-    private enum Phase { TEST, CLAN, SUMMARY }
+    private enum Phase { TEST, CLAN, SUMMARY, STORY }
     private Phase phase = Phase.TEST;
 
     private final int[] answers = new int[PersonalityTest.size()];
@@ -58,6 +59,7 @@ public class CharacterCreationScreen extends Screen {
             case TEST -> buildTest(left, top, bottom);
             case CLAN -> buildClan(left, top, bottom);
             case SUMMARY -> buildSummary(cx, bottom);
+            case STORY -> buildStory(cx, top);
         }
     }
 
@@ -108,11 +110,23 @@ public class CharacterCreationScreen extends Screen {
             List<Integer> list = new ArrayList<>(answers.length);
             for (int a : answers) list.add(a);
             PacketDistributor.sendToServer(new SubmitCharacterPacket(list, chosenClan.getSerialName()));
-            onClose();
+            phase = Phase.STORY; // tras confirmar, ofrece seguir o no la historia
+            rebuild();
         }).bounds(cx - 70, bottom - 28, 140, 20).build());
         addRenderableWidget(Button.builder(Component.literal("« Cambiar clan"),
                 b -> { phase = Phase.CLAN; rebuild(); })
                 .bounds(cx - 70, bottom - 52, 140, 18).build());
+    }
+
+    private void buildStory(int cx, int top) {
+        addRenderableWidget(Button.builder(Component.literal("Seguir la historia"), b -> {
+            PacketDistributor.sendToServer(new StoryChoicePacket(true));
+            onClose();
+        }).bounds(cx - 95, top + 90, 190, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("Avanzar por mi cuenta"), b -> {
+            PacketDistributor.sendToServer(new StoryChoicePacket(false));
+            onClose();
+        }).bounds(cx - 95, top + 120, 190, 22).build());
     }
 
     @Override
@@ -167,6 +181,19 @@ public class CharacterCreationScreen extends Screen {
                     y += 11;
                 }
             }
+            case STORY -> {
+                g.drawCenteredString(font, "✦ TU CAMINO ✦", cx, top + 7, NenUI.GOLD);
+                int y = top + 32;
+                for (net.minecraft.util.FormattedCharSequence line : font.split(Component.literal(
+                        "Gon e Isaac Netero te observan. ¿Quieres seguir su historia o forjar tu propio camino?"),
+                        PANEL_W - 48)) {
+                    g.drawString(font, line, left + 24, y, 0xFFFFFFFF, false);
+                    y += 11;
+                }
+                g.drawCenteredString(font, "§7\"Seguir la historia\": intro + diálogos guiados.", cx, top + 64, 0xFFAAAAAA);
+                g.drawCenteredString(font, "§7\"Avanzar por mi cuenta\": mundo libre, sin intro.", cx, top + 152, 0xFFAAAAAA);
+                g.drawCenteredString(font, "§8La historia es opcional: misma experiencia de juego.", cx, top + PANEL_H - 18, 0xFF777788);
+            }
         }
 
         super.render(g, mouseX, mouseY, partial);
@@ -177,5 +204,5 @@ public class CharacterCreationScreen extends Screen {
 
     /** No se cierra con ESC accidentalmente durante la creación inicial. */
     @Override
-    public boolean shouldCloseOnEsc() { return phase == Phase.SUMMARY; }
+    public boolean shouldCloseOnEsc() { return phase == Phase.SUMMARY || phase == Phase.STORY; }
 }

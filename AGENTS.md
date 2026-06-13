@@ -177,6 +177,12 @@ no usan el perfil letal). Pendiente (F.2): recepcionista NPC + pantalla + estruc
 (F.3): tramos de premio, logros de arena, HUD.
 
 **Fase 10 — Lore, Historia Principal y Teléfono de Cazador (en curso, una rama/PR por punto)**:
+(1/5) **Cinemática de introducción** — al final de la creación de personaje, pantalla con
+"Seguir la historia"/"Avanzar por mi cuenta" (`StoryChoicePacket`). Si la sigue, `story/
+IntroSequence` construye una sala sellada (guarda/restaura bloques), spawnea Gon+Netero estáticos
+y reproduce diálogos con pausas (`StoryEvents` en `ServerTickEvent.Post`; cancela rotura de
+bloques dentro). Al acabar señala el `exam_post` (tag de estructura). Capability nueva:
+`storyStage` (NBT). La historia es opcional.
 (2/5) **Puesto del Examinador** — estructura `exam_post` (`ExamPostStructure`/`ExamPostPiece`,
 registrada en `ModStructures`, JSON `structure`/`structure_set`): caseta de piedra con un
 Examinador FIJO (persistente + `setNoAi` → no se mueve ni despawnea) que inicia el Examen.

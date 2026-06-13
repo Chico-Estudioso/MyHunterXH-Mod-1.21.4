@@ -3,6 +3,21 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.15] — 2026-06-13 — Fase 10.1: Cinemática de introducción (Netero y Gon)
+
+- Tras el resumen de creación de personaje aparece una pantalla final con dos opciones:
+  **"Seguir la historia"** o **"Avanzar por mi cuenta"** (la historia es 100% opcional).
+- Si la sigue: `IntroSequence` (servidor) construye una **sala sellada** a su alrededor
+  (guardando y restaurando los bloques originales → no atrapa al jugador), spawnea a **Gon** y
+  **Netero** estáticos (sin IA, invulnerables, persistentes), y reproduce la **secuencia de
+  diálogos** con pausas de ~3s y un sonido por línea. Al terminar, restaura la sala, descarta a
+  los NPC, sube `storyStage` y **señala la dirección** al Puesto del Examinador (`findNearest`
+  + tag `worldgen/structure/exam_post`).
+- `StoryEvents` (`@EventBusSubscriber`): avanza los diálogos en `ServerTickEvent.Post` y
+  **cancela la rotura de bloques** dentro de la sala. Nuevo `StoryChoicePacket` (C2S). Nuevo
+  campo de capability `storyStage` (NBT + copyFrom; lo usará la progresión de Gon, Fase 10.5).
+  Paquete nuevo `com.myhunterxh.story`.
+
 ## [0.31.14] — 2026-06-13 — Fase 10.2: Puesto del Examinador (hxh:exam_post)
 
 - Nueva estructura `exam_post` (worldgen): caseta pequeña de piedra con atril y un **Examinador
