@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.11] — 2026-06-13 — Afinidad elemental del Transmutador (bug + visibilidad)
+
+- **Bug**: la afinidad elemental solo se asignaba al revelar el tipo con la Copa con Hoja; quien
+  se volvía Transmutador por comandos (`/hxh debug`, `/nen settype`, `/nen unlock`) o por saves
+  antiguos se quedaba sin elemento (NONE) y su Mau caía al efecto genérico. Nuevo
+  `NenAssignment.ensureAffinity(...)`: un Transmutador sin afinidad despierta una aleatoria; el
+  resto de tipos quedan sin afinidad. Se aplica en esos comandos y como red de seguridad al
+  iniciar sesión. (El Mau del Transmutador ya despachaba por elemento: fuego/agua/hielo/rayo/
+  tierra/viento/veneno.)
+- **Visibilidad**: el Libro de Nen muestra ahora "Tu elemento: …" para Transmutadores y explica
+  que su Mau lo desata; se añade el Mau a la sección de Técnicas y teclas. La Tarjeta de Cazador
+  muestra la afinidad (ahora siempre poblada).
+
 ## [0.31.10] — 2026-06-13 — Pantallas de misiones nítidas (Ordenador/Tablón/Mafia)
 
 - `HunterComputerScreen`, `MissionBoardScreen` y `MafiaMissionScreen` se rehacen con el patrón

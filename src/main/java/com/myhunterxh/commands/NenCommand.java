@@ -65,6 +65,8 @@ public final class NenCommand {
             cap.setNenType(NenAssignment.roll(player.getRandom()));
         }
 
+        NenAssignment.ensureAffinity(cap, player.getRandom());
+
         // XP que da nivel 30 con la curva n^2*4 (nivel = floor(sqrt(xp/4)) + 1).
         cap.setHunterXP((30 - 1) * (30 - 1) * 4);
         NenProgression.recalculate(cap);
@@ -136,6 +138,7 @@ public final class NenCommand {
         cap.setNenUnlocked(true);
         cap.setExamCompleted(true);
         cap.setNenType(NenAssignment.roll(player.getRandom()));
+        NenAssignment.ensureAffinity(cap, player.getRandom());
         cap.setCurrentAura(cap.getMaxAura());
         NenProgression.recalculate(cap);
         cap.setCurrentAura(cap.getMaxAura());
@@ -162,6 +165,7 @@ public final class NenCommand {
         INenCapability cap = NenCapabilityProvider.get(player);
         NenType type = NenType.byName(typeName);
         cap.setNenType(type);
+        NenAssignment.ensureAffinity(cap, player.getRandom());
         NenCapabilityProvider.sync(player);
         source.sendSuccess(() -> Component.translatable("cmd.myhunterxh.nen.settype",
                 Component.translatable(type.getTranslationKey())), true);

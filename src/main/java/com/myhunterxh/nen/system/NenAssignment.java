@@ -1,6 +1,8 @@
 package com.myhunterxh.nen.system;
 
+import com.myhunterxh.nen.ElementAffinity;
 import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.util.RandomSource;
 
 /**
@@ -39,6 +41,26 @@ public final class NenAssignment {
             if (roll < cursor) return w.type();
         }
         return NenType.ENHANCER;
+    }
+
+    /**
+     * Garantiza la coherencia de la afinidad elemental con el tipo: un Transmutador sin afinidad
+     * despierta una aleatoria; cualquier otro tipo no tiene afinidad ({@link ElementAffinity#NONE}).
+     * Devuelve true si cambió algo (para sincronizar). Es la red de seguridad para personajes que
+     * obtuvieron el tipo por vías que no la asignaban (comandos de depuración, saves antiguos…).
+     */
+    public static boolean ensureAffinity(INenCapability cap, RandomSource random) {
+        if (cap == null) return false;
+        if (cap.getNenType() == NenType.TRANSMUTER) {
+            if (cap.getElementAffinity() == null || cap.getElementAffinity() == ElementAffinity.NONE) {
+                cap.setElementAffinity(ElementAffinity.rollReal(random));
+                return true;
+            }
+        } else if (cap.getElementAffinity() != ElementAffinity.NONE) {
+            cap.setElementAffinity(ElementAffinity.NONE);
+            return true;
+        }
+        return false;
     }
 
     /** Probabilidad (0-1) de obtener un tipo concreto, util para tooltips/wiki. */

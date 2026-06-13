@@ -146,6 +146,8 @@ public final class PlayerNenEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             INenCapability cap = NenCapabilityProvider.get(player);
             NenProgression.recalculate(cap);
+            // Red de seguridad: un Transmutador sin afinidad (saves antiguos, comandos) despierta una.
+            com.myhunterxh.nen.system.NenAssignment.ensureAffinity(cap, player.getRandom());
             // Re-aplica los modificadores de atributo del rol y del clan (no persisten entre sesiones).
             com.myhunterxh.nen.system.RoleAttributes.apply(player, cap);
             com.myhunterxh.nen.system.ClanAttributes.apply(player, cap.getHunterClan());
