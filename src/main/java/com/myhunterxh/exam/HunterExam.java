@@ -62,8 +62,8 @@ public final class HunterExam {
             Items.LADDER, Items.CHEST, Items.SHIELD, Items.BOW, Items.BREAD, Items.STONE_SWORD
     };
 
-    /** Numero de oleadas de la Arena de Resistencia. */
-    private static final int TOTAL_WAVES = 5;
+    /** Numero de oleadas de la Arena de Resistencia (configurable en {@code exam.arena.waves}). */
+    private static int totalWaves() { return NenConfig.COMMON.examArenaWaves.get(); }
     /** Pausa (ticks) entre una oleada despejada y la siguiente. */
     private static final int WAVE_GRACE_TICKS = 60;
     /** Tiempo maximo (ticks) por oleada antes de forzar el avance (anti-atasco). */
@@ -182,7 +182,7 @@ public final class HunterExam {
         }
         setPhase(player, ExamPhase.ENDURANCE);
         player.sendSystemMessage(Component.literal(
-                "§cArena de Resistencia: derrota " + TOTAL_WAVES + " oleadas. ¡Cada una es mas dura!"));
+                "§cArena de Resistencia: derrota " + totalWaves() + " oleadas. ¡Cada una es mas dura!"));
     }
 
     /**
@@ -213,7 +213,7 @@ public final class HunterExam {
         }
 
         // Oleada despejada: ¿quedan mas?
-        if (session.wavesSpawned >= TOTAL_WAVES) {
+        if (session.wavesSpawned >= totalWaves()) {
             player.sendSystemMessage(Component.literal(
                     "§a¡Has superado la Arena de Resistencia! Pasas a la prueba de Ingenio."));
             startIngenuity(player, session);
@@ -237,13 +237,13 @@ public final class HunterExam {
         session.waveTimeoutTicks = WAVE_TIMEOUT_TICKS;
         spawnWave(level, session, player);
         player.sendSystemMessage(Component.literal(
-                "§c§lOleada " + session.wavesSpawned + " de " + TOTAL_WAVES + "."));
+                "§c§lOleada " + session.wavesSpawned + " de " + totalWaves() + "."));
     }
 
     private void spawnWave(ServerLevel level, Session session, ServerPlayer player) {
         BlockPos c = session.arenaCenter;
         int wave = session.wavesSpawned; // 1-based
-        int count = 2 + wave; // oleada 1 -> 3 enemigos, escalando hasta 7
+        int count = NenConfig.COMMON.examArenaBaseMobsPerWave.get() + wave; // base + nº de oleada
         for (int i = 0; i < count; i++) {
             double angle = (Math.PI * 2 / count) * i + wave;
             int dx = (int) (Math.cos(angle) * 10);
