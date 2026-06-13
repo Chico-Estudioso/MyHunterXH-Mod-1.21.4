@@ -35,4 +35,24 @@ public final class ClientNenData {
         if (mc.player == null) return null;
         return mc.player.getData(ModCapabilities.NEN);
     }
+
+    // --- GPS del Teléfono de Cazador (Fase 10.4): objetivo activo de la brújula del HUD ---
+    @Nullable
+    private static net.minecraft.core.BlockPos gpsTarget;
+    private static String gpsLabel = "";
+
+    public static void setGpsTarget(net.minecraft.core.BlockPos pos, String label) {
+        gpsTarget = pos;
+        gpsLabel = label == null ? "" : label;
+    }
+
+    public static void clearGpsTarget() {
+        gpsTarget = null;
+        gpsLabel = "";
+    }
+
+    @Nullable
+    public static net.minecraft.core.BlockPos gpsTarget() { return gpsTarget; }
+
+    public static String gpsLabel() { return gpsLabel; }
 }

@@ -154,5 +154,21 @@ public final class NenPacketHandler {
                 LearnHatsuTreePacket.TYPE,
                 LearnHatsuTreePacket.CODEC,
                 LearnHatsuTreePacket::handleServer);
+
+        // --- Teléfono de Cazador (Fase 10.4) ---
+        registrar.playToClient(
+                OpenHunterPhonePacket.TYPE,
+                OpenHunterPhonePacket.CODEC,
+                OpenHunterPhonePacket::handleClient);
+
+        registrar.playToServer(
+                PhoneActionPacket.TYPE,
+                PhoneActionPacket.CODEC,
+                PhoneActionPacket::handleServer);
+
+        registrar.playToClient(
+                GpsTargetPacket.TYPE,
+                GpsTargetPacket.CODEC,
+                GpsTargetPacket::handleClient);
     }
 }

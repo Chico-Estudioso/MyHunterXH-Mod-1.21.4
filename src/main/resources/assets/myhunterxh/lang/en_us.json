@@ -394,6 +394,7 @@
   "role.myhunterxh.select_title": "Choose your role",
   "role.myhunterxh.choose_button": "Choose hunter role",
   "role.myhunterxh.chosen": "You chose the role: %s",
+  "item.myhunterxh.hunter_phone": "Hunter Phone",
   "item.myhunterxh.hunter_computer": "Hunter Computer",
   "item.myhunterxh.hunter_computer.desc": "Access the Hunter Association contracts.",
   "gui.myhunterxh.hunter_computer.title": "Hunter Computer",
