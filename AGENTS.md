@@ -177,6 +177,9 @@ no usan el perfil letal). Pendiente (F.2): recepcionista NPC + pantalla + estruc
 (F.3): tramos de premio, logros de arena, HUD.
 
 **Fase 10 — Lore, Historia Principal y Teléfono de Cazador (en curso, una rama/PR por punto)**:
+(2/5) **Puesto del Examinador** — estructura `exam_post` (`ExamPostStructure`/`ExamPostPiece`,
+registrada en `ModStructures`, JSON `structure`/`structure_set`): caseta de piedra con un
+Examinador FIJO (persistente + `setNoAi` → no se mueve ni despawnea) que inicia el Examen.
 (3/5) **Balance del Examen** — Arena de Resistencia a dificultad media (superable con hierro/
 diamante): oleadas 5→4 y stats de aspirante por oleada bajados; todo configurable en
 `NenConfig` sección `exam.arena` (`waves`, `base_mobs_per_wave`, `mob_base_health`,

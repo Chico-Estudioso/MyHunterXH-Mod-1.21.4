@@ -3,6 +3,14 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.14] — 2026-06-13 — Fase 10.2: Puesto del Examinador (hxh:exam_post)
+
+- Nueva estructura `exam_post` (worldgen): caseta pequeña de piedra con atril y un **Examinador
+  fijo** (persistente + sin IA → no se mueve ni despawnea) que inicia el Examen Hunter al
+  interactuar. `ExamPostStructure`/`ExamPostPiece`, registrada en `ModStructures`
+  (EXAM_POST + EXAM_POST_PIECE) con sus JSON `structure`/`structure_set` (spacing 40). Es el
+  destino que Gon señalará en la cinemática de introducción.
+
 ## [0.31.13] — 2026-06-13 — Fase 10.3: Balance del Examen Hunter
 
 - Arena de Resistencia reequilibrada a un punto medio (antes imposible con Netherite).
