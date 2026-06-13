@@ -245,6 +245,14 @@ public interface INenCapability {
     boolean isCharacterCreated();
     void setCharacterCreated(boolean created);
 
+    /**
+     * Etapa de la historia principal (Fase 10). 0 = aún no iniciada; sube con el progreso
+     * (Gon la comprueba al ser llamado desde el Teléfono). Independiente de si el jugador
+     * siguió o no la cinemática de introducción.
+     */
+    int getStoryStage();
+    void setStoryStage(int stage);
+
     // --- Utilidades de aura ---
 
     /** Anade aura saturando entre 0 y maxAura. Devuelve el aura resultante. */

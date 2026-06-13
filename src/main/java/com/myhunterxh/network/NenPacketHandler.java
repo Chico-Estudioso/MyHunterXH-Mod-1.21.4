@@ -80,6 +80,11 @@ public final class NenPacketHandler {
                 MissionActionPacket.CODEC,
                 MissionActionPacket::handleServer);
 
+        registrar.playToServer(
+                StoryChoicePacket.TYPE,
+                StoryChoicePacket.CODEC,
+                StoryChoicePacket::handleServer);
+
         registrar.playToClient(
                 OpenShopPacket.TYPE,
                 OpenShopPacket.CODEC,
