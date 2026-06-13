@@ -89,10 +89,10 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.BankScreen());
     }
 
-    /** Abre el Teléfono de Cazador con los contactos desbloqueados (CSV). */
-    public static void openPhone(String unlockedContacts) {
+    /** Abre el Teléfono de Cazador con los contactos desbloqueados (CSV) y de jugador (nombres). */
+    public static void openPhone(String unlockedContacts, String playerContacts) {
         Minecraft.getInstance().setScreen(
-                new com.myhunterxh.client.screen.HunterPhoneScreen(unlockedContacts));
+                new com.myhunterxh.client.screen.HunterPhoneScreen(unlockedContacts, playerContacts));
     }
 
     /** Abre el test resolviendo los indices del banco a sus preguntas. */
