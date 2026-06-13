@@ -3,6 +3,13 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.12] — 2026-06-13 — Tarjeta: Roles de Cazador (manteniendo la reputación)
+
+- La Tarjeta de Cazador añade un pie a todo el ancho con los **6 Roles de Cazador** (Cazador,
+  Forajido, Tesoros, Cazarrecompensas, Médico, Buscador), con el tuyo resaltado en su color, sin
+  quitar las barras de reputación (Asociación/Mafia/Hormigas). El resumen de "Cómo subir XP" pasa
+  a una línea compacta (el detalle completo sigue en el Libro de Nen).
+
 ## [0.31.11] — 2026-06-13 — Afinidad elemental del Transmutador (bug + visibilidad)
 
 - **Bug**: la afinidad elemental solo se asignaba al revelar el tipo con la Copa con Hoja; quien
