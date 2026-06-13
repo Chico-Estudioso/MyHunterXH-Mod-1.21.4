@@ -25,6 +25,8 @@ public class ExamQuizScreen extends Screen {
     private final List<Integer> questionIds;
     private final List<QuestionBank.Question> questions;
     private final int[] answers;
+    /** Orden barajado de las opciones por pregunta (posición mostrada → índice original A/B/C/D). */
+    private final int[][] optionOrder;
     private int current;
     private int secondsLeft;
     private int tickAccumulator;
@@ -37,6 +39,16 @@ public class ExamQuizScreen extends Screen {
         this.answers = new int[questions.size()];
         java.util.Arrays.fill(this.answers, -1);
         this.secondsLeft = 60;
+        // Baraja las opciones de cada pregunta una vez (que la correcta no sea siempre la "A").
+        this.optionOrder = new int[questions.size()][];
+        java.util.Random rng = new java.util.Random();
+        for (int q = 0; q < questions.size(); q++) {
+            java.util.List<Integer> idx = new ArrayList<>(List.of(0, 1, 2, 3));
+            java.util.Collections.shuffle(idx, rng);
+            int[] arr = new int[4];
+            for (int i = 0; i < 4; i++) arr[i] = idx.get(i);
+            this.optionOrder[q] = arr;
+        }
     }
 
     @Override
@@ -52,10 +64,11 @@ public class ExamQuizScreen extends Screen {
         int bx = this.width / 2 - bw / 2;
         int panelTop = this.height / 2 - PANEL_H / 2;
         int by = panelTop + 80;
+        int[] order = optionOrder[current];
         for (int i = 0; i < 4; i++) {
-            final int choice = i;
+            final int original = order[i]; // índice real A/B/C/D que se valida en el servidor
             String prefix = switch (i) { case 0 -> "A) "; case 1 -> "B) "; case 2 -> "C) "; default -> "D) "; };
-            addRenderableWidget(Button.builder(Component.literal(prefix + q.option(i)), b -> answer(choice))
+            addRenderableWidget(Button.builder(Component.literal(prefix + q.option(original)), b -> answer(original))
                     .bounds(bx, by + i * 24, bw, 20)
                     .build());
         }

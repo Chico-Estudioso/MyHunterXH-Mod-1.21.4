@@ -180,13 +180,33 @@ public final class IntroSequence {
         if (cap.getStoryStage() < 1) cap.setStoryStage(1);
         NenCapabilityProvider.sync(player);
 
-        String dir = directionToExamPost(s.level, s.origin);
+        BlockPos target = examPostPos(s.level, s.origin);
+        String dir = target == null ? null : direction(s.origin, target);
         if (dir != null) {
             player.sendSystemMessage(Component.literal(
-                    "§6Gon te ha indicado la dirección. El Examen Hunter te espera al §e" + dir + "§6."));
+                    "§6Gon te ha indicado la dirección. El Examen Hunter te espera al §e" + dir
+                            + "§6. Sigue la brújula."));
+            // Activa la brújula del GPS hacia el Puesto del Examinador.
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                    new com.myhunterxh.network.GpsTargetPacket(target, false, "Examinador"));
         } else {
             player.sendSystemMessage(Component.literal(
                     "§6Gon te ha indicado que busques a un Examinador. Explora para hallar su puesto."));
+        }
+    }
+
+    private static String direction(BlockPos from, BlockPos target) {
+        int dx = target.getX() - from.getX();
+        int dz = target.getZ() - from.getZ();
+        if (Math.abs(dx) >= Math.abs(dz)) return dx >= 0 ? "Este" : "Oeste";
+        return dz >= 0 ? "Sur" : "Norte";
+    }
+
+    private static BlockPos examPostPos(ServerLevel level, BlockPos from) {
+        try {
+            return level.findNearestMapStructure(EXAM_POST_TAG, from, 100, false);
+        } catch (Exception e) {
+            return null;
         }
     }
 
@@ -203,18 +223,5 @@ public final class IntroSequence {
         if (id == null) return;
         Entity e = level.getEntity(id);
         if (e != null) e.discard();
-    }
-
-    private static String directionToExamPost(ServerLevel level, BlockPos from) {
-        try {
-            BlockPos target = level.findNearestMapStructure(EXAM_POST_TAG, from, 100, false);
-            if (target == null) return null;
-            int dx = target.getX() - from.getX();
-            int dz = target.getZ() - from.getZ();
-            if (Math.abs(dx) >= Math.abs(dz)) return dx >= 0 ? "Este" : "Oeste";
-            return dz >= 0 ? "Sur" : "Norte";
-        } catch (Exception ex) {
-            return null;
-        }
     }
 }

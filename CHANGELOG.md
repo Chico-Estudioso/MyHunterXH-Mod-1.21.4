@@ -3,6 +3,15 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.17] — 2026-06-13 — Onboarding: shuffle del examen, clan aleatorio, brújula a la intro
+
+- **Examen**: las opciones del test ahora se **barajan** por pregunta (antes la correcta era
+  siempre la "A"). Solo cliente: se muestra en orden aleatorio y se envía el índice original, así
+  que el servidor valida igual.
+- **Creación de personaje**: botón **🎲 Clan aleatorio** además de elegir uno a mano.
+- **Cinemática de intro**: al terminar con Gon, además del mensaje de dirección se activa la
+  **brújula del GPS** apuntando al Puesto del Examinador.
+
 ## [0.31.16] — 2026-06-13 — Fase 10.4b + 10.5: contactos de jugadores y progresión de Gon
 
 - **Contactos de jugadores (multijugador)**: Shift + clic derecho sobre otro jugador con el
