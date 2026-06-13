@@ -3,6 +3,8 @@ package com.myhunterxh.common.registry;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.worldgen.AssociationHqPiece;
 import com.myhunterxh.worldgen.AssociationHqStructure;
+import com.myhunterxh.worldgen.ExamPostPiece;
+import com.myhunterxh.worldgen.ExamPostStructure;
 import com.myhunterxh.worldgen.HunterPostPiece;
 import com.myhunterxh.worldgen.HunterPostStructure;
 import com.myhunterxh.worldgen.MafiaLairPiece;
@@ -64,6 +66,15 @@ public final class ModStructures {
 
     public static final Supplier<StructurePieceType> HUNTER_POST_PIECE =
             STRUCTURE_PIECES.register("hunter_post", () -> (StructurePieceType.ContextlessType) HunterPostPiece::new);
+
+    public static final Supplier<StructureType<ExamPostStructure>> EXAM_POST =
+            STRUCTURE_TYPES.register("exam_post", () -> {
+                StructureType<ExamPostStructure> type = () -> ExamPostStructure.CODEC;
+                return type;
+            });
+
+    public static final Supplier<StructurePieceType> EXAM_POST_PIECE =
+            STRUCTURE_PIECES.register("exam_post", () -> (StructurePieceType.ContextlessType) ExamPostPiece::new);
 
     public static final Supplier<StructureType<MilitaryCampStructure>> MILITARY_CAMP =
             STRUCTURE_TYPES.register("military_camp", () -> {
