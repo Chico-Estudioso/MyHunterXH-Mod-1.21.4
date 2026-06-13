@@ -28,7 +28,7 @@ import java.util.List;
 public class HunterCardScreen extends Screen {
 
     private static final int W = 360;
-    private static final int H = 244;
+    private static final int H = 256;
 
     private static final int PANEL_BG = 0xF20C0A12;
     private static final int PANEL_BORDER = 0xFFB8860B;
@@ -124,7 +124,7 @@ public class HunterCardScreen extends Screen {
         int colW = (W - 30) / 2;
         int lx = l + 12;
         int rx = l + W / 2 + 6;
-        g.fill(l + W / 2, t + 26, l + W / 2 + 1, t + H - 28, 0x22FFFFFF); // separador central
+        g.fill(l + W / 2, t + 26, l + W / 2 + 1, t + H - 60, 0x22FFFFFF); // separador central (hasta el pie)
 
         // ===== Columna izquierda: identidad =====
         int y = t + 26;
@@ -186,16 +186,7 @@ public class HunterCardScreen extends Screen {
                         lx + font.width("Afinidad: "), y, eaColor); y += 12;
             }
         }
-        if (cap.isDefeatedMeruem()) { s(g, "§4✦ §cMeruem Vencido", lx, y, 0xFFFF4444); y += 12; }
-
-        // Cómo ganar XP de Cazador (resumen; detalle completo en el Libro de Nen).
-        y += 4;
-        s(g, "── Cómo subir XP ──", lx, y, GOLD); y += 11;
-        s(g, "• Vencer con el aura activa (Ten/Ren)", lx, y, TEXT); y += 10;
-        s(g, "• Misiones, contratos y mafia", lx, y, TEXT); y += 10;
-        s(g, "• Sparring con mentores", lx, y, TEXT); y += 10;
-        s(g, "• Meditar y aguantar el Ren", lx, y, TEXT); y += 10;
-        s(g, "• Usar Hatsu · Logros · Arena", lx, y, TEXT);
+        if (cap.isDefeatedMeruem()) s(g, "§4✦ §cMeruem Vencido", lx, y, 0xFFFF4444);
 
         // ===== Columna derecha: estadísticas =====
         int ry = t + 26;
@@ -227,7 +218,34 @@ public class HunterCardScreen extends Screen {
             s(g, "§8Sin misión activa", rx, ry, DIM);
         }
 
+        // ===== Pie a todo el ancho: Roles de Cazador + resumen de XP =====
+        int fy = t + H - 56;
+        g.fill(l + 8, fy - 5, r - 8, fy - 4, 0x22FFFFFF);
+        s(g, "── Roles de Cazador (el tuyo en color) ──", lx, fy, GOLD);
+        int chipX = lx, chipY = fy + 11;
+        HunterRole my = cap.getHunterRole();
+        for (HunterRole rr : HunterRole.selectable()) {
+            String chip = rr.getPrestigeIcon() + " " + roleShort(rr);
+            boolean mine = rr == my;
+            s(g, chip, chipX, chipY, mine ? (0xFF000000 | rr.getColor()) : DIM);
+            chipX += font.width(chip) + 6;
+        }
+        s(g, "§7Subir XP: §faura · misiones · sparring · meditar · Ren · Hatsu · logros",
+                lx, fy + 22, DIM);
+
         drawActions(g, mouseX, mouseY);
+    }
+
+    private static String roleShort(HunterRole r) {
+        return switch (r) {
+            case HUNTER -> "Cazador";
+            case OUTLAW -> "Forajido";
+            case TREASURE -> "Tesoros";
+            case BOUNTY -> "Recomp.";
+            case MEDIC -> "Médico";
+            case SEEKER -> "Buscador";
+            default -> r.getDisplayName();
+        };
     }
 
     private void drawActions(GuiGraphics g, int mouseX, int mouseY) {
