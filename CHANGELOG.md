@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.16] — 2026-06-13 — Fase 10.4b + 10.5: contactos de jugadores y progresión de Gon
+
+- **Contactos de jugadores (multijugador)**: Shift + clic derecho sobre otro jugador con el
+  teléfono en mano le envía una solicitud (`PhonePlayerContacts`); acepta con el botón [Aceptar]
+  del chat (`/hxhcontact accept <uuid>`, `ContactCommand`). Ambos quedan añadidos. La pestaña
+  Jugadores lista los contactos (resueltos a nombre en servidor) y al pulsarlos abre `/msg`.
+  Persistidos en la capability (`phoneContacts`, NBT + copia al morir).
+- **Progresión narrativa con Gon (punto 5)**: ya integrada vía `GonStory` (4a): Gon responde según
+  el estado (sin Nen / sin Hatsus / sin misiones / nivel avanzado / listo para Netero) y avanza el
+  `storyStage`, que desbloquea a Netero. **Fase 10 completa** (puntos 1–5).
+
 ## [0.31.15] — 2026-06-13 — Fase 10.1: Cinemática de introducción (Netero y Gon)
 
 - Tras el resumen de creación de personaje aparece una pantalla final con dos opciones:

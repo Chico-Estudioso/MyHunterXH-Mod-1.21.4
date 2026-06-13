@@ -188,8 +188,10 @@ bloques dentro). Al acabar señala el `exam_post` (tag de estructura). Capabilit
 bindeado por UUID (dado al aprobar el examen), `HunterPhoneScreen` (5 pestañas estilo Árbol),
 GPS con cooldowns + brújula HUD (`PhoneCompassOverlay`), duelos de contacto que despawnean
 (`PhoneDuels`), y `GonStory` (llamada de Gon por progreso → avanza `storyStage`). Packets
-`OpenHunterPhonePacket`/`PhoneActionPacket`/`GpsTargetPacket`; config sección `phone`. Pendiente
-4b: contactos de jugadores (multijugador) + persistencia.
+`OpenHunterPhonePacket`/`PhoneActionPacket`/`GpsTargetPacket`; config sección `phone`. (4b/5) **Contactos de jugadores**: Shift+clic derecho con el teléfono envía solicitud
+(`PhonePlayerContacts` + `ContactCommand` `/hxhcontact accept`); aceptadas se guardan en
+`phoneContacts` (capability, NBT) y la pestaña Jugadores abre `/msg`. (5/5) **Gon** integrado en
+`GonStory`. **Fase 10 completa (1–5).**
 (2/5) **Puesto del Examinador** — estructura `exam_post` (`ExamPostStructure`/`ExamPostPiece`,
 registrada en `ModStructures`, JSON `structure`/`structure_set`): caseta de piedra con un
 Examinador FIJO (persistente + `setNoAi` → no se mueve ni despawnea) que inicia el Examen.

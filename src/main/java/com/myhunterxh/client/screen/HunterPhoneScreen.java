@@ -40,12 +40,16 @@ public class HunterPhoneScreen extends Screen {
     private static final String[] TAB_NAMES = {"Contactos", "GPS", "Contratos", "Tarjeta", "Jugadores"};
 
     private final Set<String> unlocked = new HashSet<>();
+    private final List<String> playerContacts = new ArrayList<>();
     private int tab = 0;
 
-    public HunterPhoneScreen(String unlockedCsv) {
+    public HunterPhoneScreen(String unlockedCsv, String playerCsv) {
         super(Component.literal("Teléfono de Cazador"));
         if (unlockedCsv != null && !unlockedCsv.isEmpty()) {
             for (String s : unlockedCsv.split(",")) if (!s.isBlank()) unlocked.add(s.trim());
+        }
+        if (playerCsv != null && !playerCsv.isEmpty()) {
+            for (String s : playerCsv.split(",")) if (!s.isBlank()) playerContacts.add(s.trim());
         }
     }
 
@@ -86,7 +90,14 @@ public class HunterPhoneScreen extends Screen {
                 }
                 out.add(new Hit("gpscancel", bx, t + H - 40, 120, 16, ClientNenData.gpsTarget() != null));
             }
-            default -> { /* Contratos / Tarjeta / Jugadores: solo lectura */ }
+            case 4 -> { // Jugadores
+                int py = by + 14;
+                for (String name : playerContacts) {
+                    out.add(new Hit("msg:" + name, bx, py, W - 24, 14, true));
+                    py += 16;
+                }
+            }
+            default -> { /* Contratos / Tarjeta: solo lectura */ }
         }
         out.add(new Hit("close", l + W / 2 - 30, t + H - 20, 60, 16, true));
         return out;
@@ -112,6 +123,10 @@ public class HunterPhoneScreen extends Screen {
                     tab = Integer.parseInt(a.substring(4));
                 } else if (a.startsWith("send:")) {
                     PacketDistributor.sendToServer(new PhoneActionPacket(a.substring(5)));
+                    onClose();
+                } else if (a.startsWith("msg:")) {
+                    var conn = net.minecraft.client.Minecraft.getInstance().getConnection();
+                    if (conn != null) conn.sendCommand("msg " + a.substring(4));
                     onClose();
                 } else if (a.equals("gpscancel")) {
                     ClientNenData.clearGpsTarget();
@@ -153,7 +168,7 @@ public class HunterPhoneScreen extends Screen {
             case 1 -> renderGps(g, l, bx, by, mouseX, mouseY);
             case 2 -> renderContracts(g, bx, by, cap);
             case 3 -> renderCard(g, bx, by, cap);
-            default -> renderPlayers(g, bx, by);
+            default -> renderPlayers(g, bx, by, mouseX, mouseY);
         }
 
         // Botón cerrar
@@ -230,11 +245,21 @@ public class HunterPhoneScreen extends Screen {
         s(g, "§7Copia digital: si pierdes la tarjeta física, sigues teniéndola aquí.", bx, by + 4, DIM);
     }
 
-    private void renderPlayers(GuiGraphics g, int bx, int by) {
-        s(g, "§eContactos de jugadores", bx, by, GOLD); by += 14;
-        s(g, "§7Shift + clic derecho sobre otro jugador para", bx, by, DIM); by += 11;
-        s(g, "§7enviarle una solicitud de contacto.", bx, by, DIM); by += 16;
-        s(g, "§8(Multijugador — disponible en la próxima actualización.)", bx, by, DIM);
+    private void renderPlayers(GuiGraphics g, int bx, int by, int mouseX, int mouseY) {
+        s(g, "§eContactos de jugadores", bx, by, GOLD);
+        int py = by + 14;
+        if (playerContacts.isEmpty()) {
+            s(g, "§7Sin contactos todavía.", bx, py, DIM);
+        } else {
+            int w = W - 24;
+            for (String name : playerContacts) {
+                boolean hov = mouseX >= bx && mouseX < bx + w && mouseY >= py && mouseY < py + 14;
+                g.fill(bx, py, bx + w, py + 14, hov ? CELL_SEL : CELL_BG);
+                s(g, "✉ " + name + "  §7(abrir chat)", bx + 4, py + 3, hov ? CYAN : TEXT);
+                py += 16;
+            }
+        }
+        s(g, "§7Shift + clic derecho sobre un jugador para añadirlo.", bx, top() + H - 30, DIM);
     }
 
     @Override

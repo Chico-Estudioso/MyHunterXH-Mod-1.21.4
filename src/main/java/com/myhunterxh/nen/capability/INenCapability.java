@@ -137,6 +137,10 @@ public interface INenCapability {
     boolean hasLearnedHatsu(String id);
     void learnHatsu(String id);
 
+    /** Contactos de jugadores del Teléfono (UUIDs en texto). Mutable. */
+    Set<String> getPhoneContacts();
+    void addPhoneContact(String uuid);
+
     /** Cooldowns por tecnica Hatsu (id -> ticks restantes). Mapa mutable. */
     Map<String, Integer> getHatsuCooldowns();
     int getHatsuCooldown(String id);
