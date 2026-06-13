@@ -26,6 +26,9 @@ public final class NenClientModEvents {
         // El feedback (toasts y destellos) se dibuja por encima del HUD.
         event.registerAbove(MyHunterXH.id("nen_hud"),
                 MyHunterXH.id("nen_feedback"), new NenFeedbackOverlay());
+        // Brújula del GPS del Teléfono.
+        event.registerAbove(MyHunterXH.id("nen_feedback"),
+                MyHunterXH.id("phone_compass"), new com.myhunterxh.client.hud.PhoneCompassOverlay());
     }
 
     @SubscribeEvent

@@ -373,6 +373,8 @@ public final class HunterExam {
 
         player.getInventory().add(new ItemStack(ModItems.HUNTER_CARD.get()));
         player.getInventory().add(new ItemStack(ModItems.SILVER_CUP_LEAF.get()));
+        // Teléfono de Cazador, vinculado a este jugador (Fase 10.4).
+        player.getInventory().add(com.myhunterxh.phone.HunterPhone.createFor(player));
 
         NenCapabilityProvider.sync(player);
         player.sendSystemMessage(Component.literal(

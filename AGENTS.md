@@ -183,6 +183,13 @@ IntroSequence` construye una sala sellada (guarda/restaura bloques), spawnea Gon
 y reproduce diálogos con pausas (`StoryEvents` en `ServerTickEvent.Post`; cancela rotura de
 bloques dentro). Al acabar señala el `exam_post` (tag de estructura). Capability nueva:
 `storyStage` (NBT). La historia es opcional.
+(1/5) **Cinemática de intro** — `story/` (IntroSequence, StoryEvents), `StoryChoicePacket`,
+`storyStage` en capability. (4a/5) **Teléfono de Cazador** — paquete `phone/`: ítem `hunter_phone`
+bindeado por UUID (dado al aprobar el examen), `HunterPhoneScreen` (5 pestañas estilo Árbol),
+GPS con cooldowns + brújula HUD (`PhoneCompassOverlay`), duelos de contacto que despawnean
+(`PhoneDuels`), y `GonStory` (llamada de Gon por progreso → avanza `storyStage`). Packets
+`OpenHunterPhonePacket`/`PhoneActionPacket`/`GpsTargetPacket`; config sección `phone`. Pendiente
+4b: contactos de jugadores (multijugador) + persistencia.
 (2/5) **Puesto del Examinador** — estructura `exam_post` (`ExamPostStructure`/`ExamPostPiece`,
 registrada en `ModStructures`, JSON `structure`/`structure_set`): caseta de piedra con un
 Examinador FIJO (persistente + `setNoAi` → no se mueve ni despawnea) que inicia el Examen.

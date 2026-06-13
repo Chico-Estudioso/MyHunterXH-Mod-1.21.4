@@ -64,6 +64,12 @@ public final class ModItems {
                     com.myhunterxh.items.HunterComputerItem::new,
                     new Item.Properties().stacksTo(1));
 
+    /** Teléfono de Cazador (Fase 10.4): contactos, GPS, contratos y tarjeta digital. */
+    public static final DeferredHolder<Item, com.myhunterxh.items.HunterPhoneItem> HUNTER_PHONE =
+            ITEMS.registerItem("hunter_phone",
+                    com.myhunterxh.items.HunterPhoneItem::new,
+                    new Item.Properties().stacksTo(1));
+
     /** Perfil de Cazador: abre la creacion de personaje (test, clan, resumen). */
     public static final DeferredHolder<Item, com.myhunterxh.items.HunterProfileItem> HUNTER_PROFILE =
             ITEMS.registerItem("hunter_profile",
@@ -218,6 +224,7 @@ public final class ModItems {
                         output.accept(SILVA_CARD.get());
                         output.accept(JENNY.get());
                         output.accept(HUNTER_COMPUTER.get());
+                        output.accept(HUNTER_PHONE.get());
                         output.accept(HUNTER_PROFILE.get());
                         // Lote de items tematicos
                         output.accept(STAR_FRAGMENT.get());

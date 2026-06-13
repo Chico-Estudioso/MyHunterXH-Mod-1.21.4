@@ -18,6 +18,21 @@ implementación definido en el mega-prompt del Sistema de Nen.
   campo de capability `storyStage` (NBT + copyFrom; lo usará la progresión de Gon, Fase 10.5).
   Paquete nuevo `com.myhunterxh.story`.
 
+## [0.31.15] — 2026-06-13 — Fase 10.4a: Teléfono de Cazador (núcleo)
+
+- Nuevo ítem **Teléfono de Cazador** (`hunter_phone`), entregado **bindeado por UUID** al aprobar
+  el Examen (junto a la Tarjeta). Si pertenece a otro jugador, no se puede usar. Paquete `phone/`.
+- **`HunterPhoneScreen`** (estilo nítido del Árbol, sin Button/fillGradient) con pestañas:
+  **Contactos** (Gon=llamar guía de historia; Hisoka/Kurapika=convocar duelo; Netero; desbloqueo
+  derivado del progreso), **GPS** (localizar aldea/casa/puesto/mafia/especial con cooldown +
+  **brújula en el HUD** `PhoneCompassOverlay`), **Contratos** (progreso activo sin libro),
+  **Tarjeta digital** (rango/nivel/XP/tipo/clan/rol) y **Jugadores** (multijugador → 4b).
+- **Duelos de contacto**: el NPC se convoca escalado al nivel, pelea y **desaparece** al morir o
+  pasado el tiempo (`PhoneDuels`/`PhoneEvents`). **Gon** (`GonStory`) responde según el progreso y
+  avanza el `storyStage` (desbloquea a Netero) — base del punto 5.
+- Config nueva en `NenConfig` sección `phone` (desbloqueos, cooldowns del GPS, despawn de duelo).
+  Packets `OpenHunterPhonePacket`/`PhoneActionPacket`/`GpsTargetPacket`.
+
 ## [0.31.14] — 2026-06-13 — Fase 10.2: Puesto del Examinador (hxh:exam_post)
 
 - Nueva estructura `exam_post` (worldgen): caseta pequeña de piedra con atril y un **Examinador

@@ -395,6 +395,7 @@
   "role.myhunterxh.select_title": "Elige tu rol",
   "role.myhunterxh.choose_button": "Elegir rol de cazador",
   "role.myhunterxh.chosen": "Has elegido el rol: %s",
+  "item.myhunterxh.hunter_phone": "Teléfono de Cazador",
   "item.myhunterxh.hunter_computer": "Ordenador de Cazador",
   "item.myhunterxh.hunter_computer.desc": "Accede a los contratos de la Asociación de Cazadores.",
   "gui.myhunterxh.hunter_computer.title": "Ordenador de Cazador",

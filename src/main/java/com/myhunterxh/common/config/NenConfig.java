@@ -181,6 +181,18 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue examMobBaseAttack;
     public final ModConfigSpec.DoubleValue examMobAttackPerWave;
 
+    // --- Teléfono de Cazador (Fase 10.4) ---
+    public final ModConfigSpec.IntValue phoneHisokaUnlockLevel;
+    public final ModConfigSpec.IntValue phoneKurapikaBountyMissions;
+    public final ModConfigSpec.IntValue phoneNeteroStoryStage;
+    public final ModConfigSpec.IntValue phoneDuelDespawnSeconds;
+    public final ModConfigSpec.IntValue gpsVillageCooldownSeconds;
+    public final ModConfigSpec.IntValue gpsHomeCooldownSeconds;
+    public final ModConfigSpec.IntValue gpsPostCooldownSeconds;
+    public final ModConfigSpec.IntValue gpsMafiaCooldownSeconds;
+    public final ModConfigSpec.IntValue gpsSpecialCooldownSeconds;
+    public final ModConfigSpec.IntValue gpsSearchRadiusChunks;
+
     // --- XP de cazador ---
     public final ModConfigSpec.IntValue xpKillNoNen;
     public final ModConfigSpec.IntValue xpKillNen;
@@ -857,6 +869,21 @@ public final class NenConfig {
                 .defineInRange("manipulator_luck", 3.0, 0.0, 100.0);
         talismanMaxAura = b.comment("Aura maxima extra que aporta cualquier talisman (escalada por afinidad)")
                 .defineInRange("max_aura_bonus", 30.0, 0.0, 100000.0);
+        b.pop();
+
+        b.comment("Teléfono de Cazador: desbloqueo de contactos, duelos y cooldowns del GPS.")
+                .push("phone");
+        phoneHisokaUnlockLevel = b.defineInRange("hisoka_unlock_level", 5, 1, 100);
+        phoneKurapikaBountyMissions = b.defineInRange("kurapika_bounty_missions", 3, 0, 1000);
+        phoneNeteroStoryStage = b.defineInRange("netero_story_stage", 4, 0, 100);
+        phoneDuelDespawnSeconds = b.comment("Tras un duelo convocado, el NPC desaparece pasados estos segundos.")
+                .defineInRange("duel_despawn_seconds", 90, 10, 3600);
+        gpsVillageCooldownSeconds = b.defineInRange("gps_village_cooldown_seconds", 390, 0, 100000);
+        gpsHomeCooldownSeconds = b.defineInRange("gps_home_cooldown_seconds", 600, 0, 100000);
+        gpsPostCooldownSeconds = b.defineInRange("gps_post_cooldown_seconds", 900, 0, 100000);
+        gpsMafiaCooldownSeconds = b.defineInRange("gps_mafia_cooldown_seconds", 1200, 0, 100000);
+        gpsSpecialCooldownSeconds = b.defineInRange("gps_special_cooldown_seconds", 1800, 0, 100000);
+        gpsSearchRadiusChunks = b.defineInRange("gps_search_radius_chunks", 100, 1, 1000);
         b.pop();
     }
 }
