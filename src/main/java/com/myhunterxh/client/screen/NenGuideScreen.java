@@ -3,6 +3,7 @@ package com.myhunterxh.client.screen;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
+import com.myhunterxh.nen.ElementAffinity;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.client.Minecraft;
@@ -63,11 +64,29 @@ public class NenGuideScreen extends Screen {
     private int left() { return (this.width - PAGE_W) / 2; }
     private int top() { return (this.height - PAGE_H) / 2; }
 
+    /** Afinidad elemental real del jugador (solo relevante para Transmutadores). */
+    private ElementAffinity playerAffinity() {
+        Player p = Minecraft.getInstance().player;
+        if (p != null && p.hasData(ModCapabilities.NEN)) {
+            INenCapability c = p.getData(ModCapabilities.NEN);
+            if (c != null) return c.getElementAffinity();
+        }
+        return ElementAffinity.NONE;
+    }
+
     private void buildSections() {
-        sections.add(new Section("Guía del Nen — " + type.getDisplayName(), List.of(
-                Component.literal("Bienvenido, aspirante a Cazador. Esta guía recoge lo esencial sobre el Nen."),
-                Component.literal("Tu afinidad: " + type.getDisplayName().toUpperCase()),
-                Component.literal(type.getFlavor()))));
+        List<Component> intro = new ArrayList<>();
+        intro.add(Component.literal("Bienvenido, aspirante a Cazador. Esta guía recoge lo esencial sobre el Nen."));
+        intro.add(Component.literal("Tu tipo de Nen: §e" + type.getDisplayName().toUpperCase()));
+        intro.add(Component.literal(type.getFlavor()));
+        if (type == NenType.TRANSMUTER) {
+            ElementAffinity ea = playerAffinity();
+            if (ea != null && ea != ElementAffinity.NONE) {
+                intro.add(Component.literal("§bTu elemento: " + ea.getDisplayName().toUpperCase()
+                        + ". §rTu técnica Mau (Sneak + clic derecho con la mano vacía) lo desata."));
+            }
+        }
+        sections.add(new Section("Guía del Nen — " + type.getDisplayName(), intro));
         sections.add(new Section("¿Qué es el Nen?", List.of(
                 Component.literal("El Nen es la capacidad de controlar el aura, la energía vital que emana de todo ser vivo. Quien lo domina puede reforzar su cuerpo, proyectar su voluntad y desatar habilidades únicas."),
                 Component.literal("Tu aura se regenera con el tiempo mientras el Nen está activo y se consume al usar técnicas. Si llega a cero en combate, sufrirás un Colapso de Aura."))));
@@ -87,7 +106,8 @@ public class NenGuideScreen extends Screen {
                 Component.literal("Aura (on/off): V   ·   Ten: X   ·   Ren: R   ·   Zetsu: Z"),
                 Component.literal("Ko: G   ·   Ken: K   ·   En: N   ·   Gyo: C   ·   Ryu: Y"),
                 Component.literal("Bestia de Nen: O (con Sneak le ordenas atacar a lo que miras)."),
-                Component.literal("Loadout de Hatsu: H. Barra de combate: ALT izquierdo (en modo Nen las teclas 1-8 lanzan tus Hatsu equipados)."))));
+                Component.literal("Loadout de Hatsu: H. Barra de combate: ALT izquierdo (en modo Nen las teclas 1-8 lanzan tus Hatsu equipados)."),
+                Component.literal("Mau (instinto innato): Sneak + clic derecho con la mano vacía. Coste de aura bajo; su efecto depende de tu tipo (y para el Transmutador, de su elemento)."))));
 
         sections.add(new Section("Cómo subir de nivel y rango", List.of(
                 Component.literal("Tu rango de Cazador sube acumulando XP. Maneras de ganarla:"),
