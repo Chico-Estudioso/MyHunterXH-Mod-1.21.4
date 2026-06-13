@@ -1,120 +1,116 @@
 package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
-import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.MafiaActionPacket;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * Pantalla de trabajos del Jefe Mafioso. Réplica del tablón de cazadores con tema
- * rojo: muestra el trabajo disponible según tu reputación con la mafia, el trabajo
- * activo con su progreso, y los botones Aceptar / Abandonar.
+ * Trabajos del Jefe Mafioso. Mismo estilo nítido que el Árbol de Hatsu ({@code renderBackground}
+ * + panel {@code g.fill} + texto sin sombra + clics por zona, SIN widgets {@code Button} ni
+ * {@code fillGradient}).
  */
 public class MafiaMissionScreen extends Screen {
 
-    private static final int PANEL_W = 280;
-    private static final int PANEL_H = 200;
+    private static final int W = 280;
+    private static final int H = 200;
+    private static final int PANEL_BG = 0xF20C0A12;
+    private static final int PANEL_BORDER = 0xFFB8860B;
+    private static final int HEADER_BG = 0xFF181020;
+    private static final int CELL_BG = 0xFF181423;
+    private static final int CELL_SEL = 0xFF3A1414;
+    private static final int TEXT = 0xFFCED0DE;
+    private static final int DIM = 0xFF6E6E80;
     private static final int MAFIA_RED = 0xFFFF4444;
 
     public MafiaMissionScreen() {
         super(Component.literal("Trabajos de la Mafia"));
     }
 
+    private int left() { return (this.width - W) / 2; }
+    private int top() { return (this.height - H) / 2; }
+    private void s(GuiGraphics g, String text, int x, int y, int color) { g.drawString(this.font, text, x, y, color, false); }
+
     private static boolean hasMafiaMission(INenCapability cap) {
         return cap != null && "mafia_caza".equals(cap.getMissionType());
     }
-
     private static boolean hasOtherMission(INenCapability cap) {
         return cap != null && cap.hasMission() && !"mafia_caza".equals(cap.getMissionType());
     }
 
-    @Override
-    protected void init() {
-        int cx = this.width / 2;
-        int cy = this.height / 2;
-        int bottom = cy + PANEL_H / 2;
+    private record Btn(String label, String action, int x, int y, int w, int h) {}
 
+    private List<Btn> actions() {
+        List<Btn> out = new ArrayList<>();
+        int cx = left() + W / 2, b = top() + H;
         INenCapability cap = ClientNenData.localPlayer();
-
         if (hasMafiaMission(cap)) {
-            addRenderableWidget(Button.builder(Component.literal("Abandonar trabajo"), b -> {
-                PacketDistributor.sendToServer(new MafiaActionPacket("cancel"));
-                onClose();
-            }).bounds(cx - 75, bottom - 52, 150, 20).build());
+            out.add(new Btn("Abandonar trabajo", "cancel", cx - 75, b - 52, 150, 20));
         } else if (!hasOtherMission(cap)) {
-            addRenderableWidget(Button.builder(Component.literal("Aceptar trabajo"), b -> {
-                PacketDistributor.sendToServer(new MafiaActionPacket("accept"));
-                onClose();
-            }).bounds(cx - 75, bottom - 52, 150, 20).build());
+            out.add(new Btn("Aceptar trabajo", "accept", cx - 75, b - 52, 150, 20));
         }
+        out.add(new Btn("Cerrar", "close", cx - 30, b - 24, 60, 20));
+        return out;
+    }
 
-        addRenderableWidget(Button.builder(Component.literal("Cerrar"), b -> onClose())
-                .bounds(cx - 30, bottom - 24, 60, 20).build());
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        for (Btn b : actions()) {
+            if (mx >= b.x() && mx < b.x() + b.w() && my >= b.y() && my < b.y() + b.h()) {
+                if ("close".equals(b.action())) { onClose(); }
+                else { PacketDistributor.sendToServer(new MafiaActionPacket(b.action())); onClose(); }
+                return true;
+            }
+        }
+        return super.mouseClicked(mx, my, button);
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        NenUI.screenBackdrop(g, this.width, this.height);
+        this.renderBackground(g, mouseX, mouseY, partial);
+        int l = left(), t = top(), r = l + W, cx = l + W / 2;
 
-        int cx = this.width / 2;
-        int cy = this.height / 2;
-        int left = cx - PANEL_W / 2;
-        int top = cy - PANEL_H / 2;
-
-        NenUI.panel(g, left, top, PANEL_W, PANEL_H, NenUI.PANEL_BG, NenUI.GOLD_DARK);
-        g.fill(left + 1, top + 1, left + PANEL_W - 1, top + 21, NenUI.withAlpha(MAFIA_RED & 0xFFFFFF, 0x55));
-        g.drawCenteredString(this.font, "☠ Trabajos de la Mafia ☠", cx, top + 7, MAFIA_RED);
+        g.fill(l - 1, t - 1, r + 1, t + H + 1, PANEL_BORDER);
+        g.fill(l, t, r, t + H, PANEL_BG);
+        g.fill(l, t, r, t + 19, HEADER_BG);
+        g.fill(l, t + 19, r, t + 20, MAFIA_RED);
+        g.drawCenteredString(font, "☠ Trabajos de la Mafia ☠", cx, t + 6, MAFIA_RED);
 
         INenCapability cap = ClientNenData.localPlayer();
-        if (cap == null) {
-            super.render(g, mouseX, mouseY, partial);
-            return;
-        }
+        if (cap == null) { drawActions(g, mouseX, mouseY); return; }
 
-        int y = top + 28;
+        int y = t + 28;
         int repMafia = cap.getReputationMafia();
-        g.drawString(this.font, "Reputación Mafia: " + repMafia, left + 10, y, 0xFFFFAAAA);
-        y += 16;
+        s(g, "Reputación Mafia: " + repMafia, l + 10, y, 0xFFFFAAAA); y += 16;
 
         if (hasOtherMission(cap)) {
-            g.drawString(this.font, "Termina tu misión actual antes de", left + 10, y, 0xFFCCCCCC);
-            y += 12;
-            g.drawString(this.font, "aceptar un trabajo de la mafia.", left + 10, y, 0xFFCCCCCC);
+            s(g, "Termina tu misión actual antes de", l + 10, y, 0xFFCCCCCC); y += 12;
+            s(g, "aceptar un trabajo de la mafia.", l + 10, y, 0xFFCCCCCC);
         } else if (hasMafiaMission(cap)) {
-            int progress = cap.getMissionProgress();
-            int required = cap.getMissionRequired();
-
-            g.drawString(this.font, "Trabajo activo:", left + 10, y, 0xFFFFFFFF);
-            y += 14;
-            g.fill(left + 6, y, left + 8, y + 10, MAFIA_RED);
-            g.drawString(this.font, "Eliminar " + required + "x " + cap.getMissionTarget(), left + 12, y, MAFIA_RED);
-            y += 18;
-
-            g.drawString(this.font, "Progreso: " + progress + " / " + required, left + 10, y, 0xFFFFFFFF);
-            y += 12;
-            int barW = PANEL_W - 40;
-            int filledPx = required > 0 ? (int) ((float) progress / required * barW) : 0;
-            g.fill(left + 20, y, left + 20 + barW, y + 8, 0xFF1A1A1A);
-            g.fillGradient(left + 20, y, left + 20 + filledPx, y + 8,
-                    NenUI.withAlpha(MAFIA_RED & 0xFFFFFF, 0xCC), MAFIA_RED);
+            int progress = cap.getMissionProgress(), required = cap.getMissionRequired();
+            s(g, "Trabajo activo:", l + 10, y, 0xFFFFFFFF); y += 14;
+            g.fill(l + 6, y, l + 8, y + 10, MAFIA_RED);
+            s(g, "Eliminar " + required + "x " + cap.getMissionTarget(), l + 12, y, MAFIA_RED); y += 18;
+            s(g, "Progreso: " + progress + " / " + required, l + 10, y, 0xFFFFFFFF); y += 12;
+            int barW = W - 40, filled = required > 0 ? (int) ((float) progress / required * barW) : 0;
+            g.fill(l + 20, y, l + 20 + barW, y + 8, 0xFF1A1A1A);
+            g.fill(l + 20, y, l + 20 + filled, y + 8, MAFIA_RED);
         } else {
-            g.drawString(this.font, "Trabajos disponibles:", left + 10, y, 0xFFCCCCCC);
-            y += 14;
-            g.fill(left + 6, y, left + 8, y + 10, MAFIA_RED);
-            g.drawString(this.font, "§7Objetivo: §r" + targetPreview(repMafia), left + 12, y, 0xFFCCCCCC);
-            y += 18;
-            g.drawString(this.font, "Paga: oro + jenny, sin XP de Cazador.", left + 10, y, 0xFF888899);
-            y += 12;
-            g.drawString(this.font, "Más reputación con la mafia = mejor paga.", left + 10, y, 0xFF777788);
+            s(g, "Trabajos disponibles:", l + 10, y, 0xFFCCCCCC); y += 14;
+            g.fill(l + 6, y, l + 8, y + 10, MAFIA_RED);
+            s(g, "§7Objetivo: §r" + targetPreview(repMafia), l + 12, y, 0xFFCCCCCC); y += 18;
+            s(g, "Paga: oro + jenny, sin XP de Cazador.", l + 10, y, 0xFF888899); y += 12;
+            s(g, "Más reputación con la mafia = mejor paga.", l + 10, y, 0xFF777788);
         }
 
-        super.render(g, mouseX, mouseY, partial);
+        drawActions(g, mouseX, mouseY);
     }
 
     private static String targetPreview(int repMafia) {
@@ -124,8 +120,15 @@ public class MafiaMissionScreen extends Screen {
         return "cazador_novel / delincuente_nen x4";
     }
 
-    @Override
-    public boolean isPauseScreen() {
-        return false;
+    private void drawActions(GuiGraphics g, int mouseX, int mouseY) {
+        for (Btn b : actions()) {
+            boolean hover = mouseX >= b.x() && mouseX < b.x() + b.w() && mouseY >= b.y() && mouseY < b.y() + b.h();
+            g.fill(b.x(), b.y(), b.x() + b.w(), b.y() + b.h(), hover ? CELL_SEL : CELL_BG);
+            g.fill(b.x(), b.y(), b.x() + b.w(), b.y() + 1, hover ? MAFIA_RED : PANEL_BORDER);
+            g.drawCenteredString(font, b.label(), b.x() + b.w() / 2, b.y() + (b.h() - 8) / 2, hover ? MAFIA_RED : TEXT);
+        }
     }
+
+    @Override
+    public boolean isPauseScreen() { return false; }
 }

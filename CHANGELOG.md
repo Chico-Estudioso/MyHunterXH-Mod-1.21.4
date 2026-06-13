@@ -3,6 +3,13 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.10] — 2026-06-13 — Pantallas de misiones nítidas (Ordenador/Tablón/Mafia)
+
+- `HunterComputerScreen`, `MissionBoardScreen` y `MafiaMissionScreen` se rehacen con el patrón
+  nítido del Árbol de Hatsu: `renderBackground` + panel `g.fill` + texto sin sombra + clics por
+  zona con `mouseClicked` (SIN widgets `Button` ni `fillGradient`, que eran lo que emborronaba
+  el texto). Misma funcionalidad: aceptar/entregar/cancelar contratos y trabajos.
+
 ## [0.31.9] — 2026-06-13 — Libro de Nen: afinidad correcta + info completa del mod
 
 - **Fix**: el Libro de Nen mostraba la afinidad del item (por defecto Potenciador) en vez de tu
