@@ -1,205 +1,180 @@
 package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
-import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.mission.Missions;
 import com.myhunterxh.nen.ReputationStanding;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.MissionActionPacket;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * Pantalla del tablón de misiones. Muestra las misiones disponibles por rango,
- * la misión activa con su progreso y los botones Aceptar / Entregar / Cancelar.
+ * Tablón de misiones. Mismo estilo nítido que el Árbol de Hatsu ({@code renderBackground} +
+ * panel {@code g.fill} + texto sin sombra + clics por zona, SIN widgets {@code Button} ni
+ * {@code fillGradient}).
  */
 public class MissionBoardScreen extends Screen {
 
-    private static final int PANEL_W = 280;
-    private static final int PANEL_H = 220;
+    private static final int W = 280;
+    private static final int H = 220;
+    private static final int PANEL_BG = 0xF20C0A12;
+    private static final int PANEL_BORDER = 0xFFB8860B;
+    private static final int HEADER_BG = 0xFF181020;
+    private static final int CELL_BG = 0xFF181423;
+    private static final int CELL_SEL = 0xFF332811;
+    private static final int GOLD = 0xFFFFD23C;
+    private static final int TEXT = 0xFFCED0DE;
+    private static final int DIM = 0xFF6E6E80;
 
     public MissionBoardScreen() {
         super(Component.literal("Tablón de Misiones"));
     }
 
-    @Override
-    protected void init() {
-        int cx = this.width / 2;
-        int cy = this.height / 2;
-        int left = cx - PANEL_W / 2;
-        int bottom = cy + PANEL_H / 2;
+    private int left() { return (this.width - W) / 2; }
+    private int top() { return (this.height - H) / 2; }
+    private void s(GuiGraphics g, String text, int x, int y, int color) { g.drawString(this.font, text, x, y, color, false); }
+    private void s(GuiGraphics g, Component text, int x, int y, int color) { g.drawString(this.font, text, x, y, color, false); }
 
+    private record Btn(String label, String action, int x, int y, int w, int h, boolean enabled) {}
+
+    private List<Btn> actions() {
+        List<Btn> out = new ArrayList<>();
+        int l = left(), b = top() + H;
         INenCapability cap = ClientNenData.localPlayer();
         boolean hasMission = cap != null && cap.hasMission();
-
         if (!hasMission) {
-            // El jugador elige el tipo de misión (en vez de una aleatoria).
-            addTypeButton("Caza", "caza", left + 8, bottom - 80, 84);
-            addTypeButton("Entrega", "entrega", left + 98, bottom - 80, 84);
-            addTypeButton("Exploración", "exploracion", left + 188, bottom - 80, 84);
-
+            out.add(new Btn("Caza", "accept:caza", l + 8, b - 80, 84, 20, true));
+            out.add(new Btn("Entrega", "accept:entrega", l + 98, b - 80, 84, 20, true));
+            out.add(new Btn("Exploración", "accept:exploracion", l + 188, b - 80, 84, 20, true));
             int rep = cap != null ? cap.getReputationAssociation() : 0;
             if (rep >= NenConfig.COMMON.missionEliteRepRequirement.get()) {
-                addTypeButton("★ Élite", "caza_elite", left + 98, bottom - 56, 84);
+                out.add(new Btn("★ Élite", "accept:caza_elite", l + 98, b - 56, 84, 20, true));
             }
         } else {
             String type = cap.getMissionType();
-
-            addRenderableWidget(Button.builder(
-                    Component.literal("Entregar"),
-                    b -> {
-                        PacketDistributor.sendToServer(new MissionActionPacket("submit"));
-                        onClose();
-                    }).bounds(left + 20, bottom - 52, 80, 20).build());
-
-            if ("caza".equals(type) || "caza_elite".equals(type)) {
-                this.children().stream()
-                        .filter(w -> w instanceof Button b && b.getMessage().getString().equals("Entregar"))
-                        .forEach(w -> ((Button) w).active = false);
-            }
-
-            addRenderableWidget(Button.builder(
-                    Component.literal("Cancelar misión"),
-                    b -> {
-                        PacketDistributor.sendToServer(new MissionActionPacket("cancel"));
-                        onClose();
-                    }).bounds(left + 110, bottom - 52, 100, 20).build());
+            boolean killType = "caza".equals(type) || "caza_elite".equals(type);
+            out.add(new Btn("Entregar", "submit", l + 20, b - 52, 80, 20, !killType));
+            out.add(new Btn("Cancelar misión", "cancel", l + 110, b - 52, 100, 20, true));
         }
-
-        addRenderableWidget(Button.builder(
-                Component.literal("Cerrar"),
-                b -> onClose()).bounds(cx - 30, bottom - 24, 60, 20).build());
+        out.add(new Btn("Cerrar", "close", left() + W / 2 - 30, b - 24, 60, 20, true));
+        return out;
     }
 
-    private void addTypeButton(String label, String type, int x, int y, int w) {
-        addRenderableWidget(Button.builder(Component.literal(label), b -> {
-            PacketDistributor.sendToServer(new MissionActionPacket("accept:" + type));
-            onClose();
-        }).bounds(x, y, w, 20).build());
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        for (Btn b : actions()) {
+            if (b.enabled() && mx >= b.x() && mx < b.x() + b.w() && my >= b.y() && my < b.y() + b.h()) {
+                if ("close".equals(b.action())) { onClose(); }
+                else { PacketDistributor.sendToServer(new MissionActionPacket(b.action())); onClose(); }
+                return true;
+            }
+        }
+        return super.mouseClicked(mx, my, button);
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        NenUI.screenBackdrop(g, this.width, this.height);
+        this.renderBackground(g, mouseX, mouseY, partial);
+        int l = left(), t = top(), r = l + W, cx = l + W / 2;
 
-        int cx = this.width / 2;
-        int cy = this.height / 2;
-        int left = cx - PANEL_W / 2;
-        int top  = cy - PANEL_H / 2;
-        int right = left + PANEL_W;
-
-        NenUI.panel(g, left, top, PANEL_W, PANEL_H, NenUI.PANEL_BG, NenUI.GOLD_DARK);
-        NenUI.headerBanner(g, left + 1, top + 1, PANEL_W - 2, 20);
-        g.drawCenteredString(this.font, "✦ Tablón de Misiones ✦", cx, top + 7, NenUI.GOLD);
+        g.fill(l - 1, t - 1, r + 1, t + H + 1, PANEL_BORDER);
+        g.fill(l, t, r, t + H, PANEL_BG);
+        g.fill(l, t, r, t + 19, HEADER_BG);
+        g.fill(l, t + 19, r, t + 20, GOLD);
+        g.drawCenteredString(font, "✦ Tablón de Misiones ✦", cx, t + 6, GOLD);
 
         INenCapability cap = ClientNenData.localPlayer();
-        if (cap == null) {
-            super.render(g, mouseX, mouseY, partial);
-            return;
-        }
+        if (cap == null) { drawActions(g, mouseX, mouseY); return; }
 
-        int t = Missions.tier(cap);
-        int y = top + 26;
+        int tier = Missions.tier(cap);
+        int y = t + 26;
 
-        // Rango social con la Asociación de Cazadores.
         ReputationStanding.Standing standing = ReputationStanding.of(cap.getReputationAssociation());
-        g.drawString(this.font, "Asociación: ", left + 10, y, 0xFFAAAAAA);
-        g.drawString(this.font,
-                ReputationStanding.label(standing) + " (" + cap.getReputationAssociation() + ")",
-                left + 10 + this.font.width("Asociación: "), y, ReputationStanding.color(standing));
+        s(g, "Asociación: ", l + 10, y, 0xFFAAAAAA);
+        s(g, ReputationStanding.label(standing) + " (" + cap.getReputationAssociation() + ")",
+                l + 10 + font.width("Asociación: "), y, ReputationStanding.color(standing));
         y += 14;
 
         if (!cap.hasMission()) {
-            g.drawString(this.font, "Misiones disponibles para tu rango:", left + 10, y, 0xFFCCCCCC);
-            y += 14;
-
-            // Filas de misiones con acento de tipo
-            missionRow(g, left, y, PANEL_W, "Caza", missionPreview("caza", t), 0xFFFFAA00);
-            y += 14;
-            missionRow(g, left, y, PANEL_W, "Entrega", missionPreview("entrega", t), 0xFF55FFFF);
-            y += 14;
-            missionRow(g, left, y, PANEL_W, "Exploración", missionPreview("exploracion", t), 0xFF55FF55);
-            y += 14;
-
+            s(g, "Misiones disponibles para tu rango:", l + 10, y, 0xFFCCCCCC); y += 14;
+            row(g, l, y, "Caza", missionPreview("caza", tier), 0xFFFFAA00); y += 14;
+            row(g, l, y, "Entrega", missionPreview("entrega", tier), 0xFF55FFFF); y += 14;
+            row(g, l, y, "Exploración", missionPreview("exploracion", tier), 0xFF55FF55); y += 14;
             int eliteReq = NenConfig.COMMON.missionEliteRepRequirement.get();
             if (cap.getReputationAssociation() >= eliteReq) {
-                missionRow(g, left, y, PANEL_W, "ÉLITE", missionPreview("caza_elite", t), 0xFFCC88FF);
+                row(g, l, y, "ÉLITE", missionPreview("caza_elite", tier), 0xFFCC88FF);
             } else {
-                g.fill(left + 6, y, left + 8, y + 10, 0xFF444444);
-                g.drawString(this.font, "§7[ÉLITE] Requiere Rep. Asociación ≥ " + eliteReq, left + 12, y, 0xFF555566);
+                g.fill(l + 6, y, l + 8, y + 10, 0xFF444444);
+                s(g, "§7[ÉLITE] Requiere Rep. Asociación ≥ " + eliteReq, l + 12, y, 0xFF555566);
             }
             y += 18;
-            g.drawString(this.font, "Elige el tipo de misión en los botones de abajo.",
-                    left + 10, y, 0xFF777788);
+            s(g, "Elige el tipo de misión en los botones de abajo.", l + 10, y, 0xFF777788);
         } else {
             String type = cap.getMissionType();
-            int progress = cap.getMissionProgress();
-            int required = cap.getMissionRequired();
-
-            g.drawString(this.font, "Misión activa:", left + 10, y, 0xFFFFFFFF);
-            y += 14;
-
+            int progress = cap.getMissionProgress(), required = cap.getMissionRequired();
+            s(g, "Misión activa:", l + 10, y, 0xFFFFFFFF); y += 14;
             int mColor = switch (type) {
-                case "caza"       -> 0xFFFFAA00;
+                case "caza" -> 0xFFFFAA00;
                 case "caza_elite" -> 0xFFCC88FF;
                 case "mafia_caza" -> 0xFFFF4444;
-                case "entrega"    -> 0xFF55FFFF;
-                default           -> 0xFF55FF55;
+                case "entrega" -> 0xFF55FFFF;
+                default -> 0xFF55FF55;
             };
-            // Acento de color de misión
-            g.fill(left + 6, y, left + 8, y + 10, mColor);
-            g.drawString(this.font, Missions.describeActive(cap), left + 12, y, mColor);
-            y += 20;
+            g.fill(l + 6, y, l + 8, y + 10, mColor);
+            s(g, Missions.describeActive(cap), l + 12, y, mColor); y += 20;
 
             if ("caza".equals(type) || "caza_elite".equals(type) || "mafia_caza".equals(type)) {
-                g.drawString(this.font, "Progreso: " + progress + " / " + required, left + 10, y, 0xFFFFFFFF);
-                y += 12;
-                int barW = PANEL_W - 40;
-                int filledPx = required > 0 ? (int) ((float) progress / required * barW) : 0;
-                g.fill(left + 20, y, left + 20 + barW, y + 8, 0xFF1A1A1A);
-                g.fillGradient(left + 20, y, left + 20 + filledPx, y + 8,
-                        NenUI.withAlpha(mColor & 0xFFFFFF, 0xCC), mColor);
-                NenUI.ring(g, left + 20 + barW / 2, y + 4, barW / 2 + 1, 1,
-                        NenUI.withAlpha(NenUI.GOLD_DARK & 0xFFFFFF, 0x33));
-                y += 14;
+                s(g, "Progreso: " + progress + " / " + required, l + 10, y, 0xFFFFFFFF); y += 12;
+                int barW = W - 40, filled = required > 0 ? (int) ((float) progress / required * barW) : 0;
+                g.fill(l + 20, y, l + 20 + barW, y + 8, 0xFF1A1A1A);
+                g.fill(l + 20, y, l + 20 + filled, y + 8, mColor); y += 14;
             } else if ("entrega".equals(type)) {
-                g.drawString(this.font, "Lleva los materiales a este Puesto y pulsa Entregar.",
-                        left + 10, y, 0xFF888899);
+                s(g, "Lleva los materiales a este Puesto y pulsa Entregar.", l + 10, y, 0xFF888899);
             } else {
-                g.drawString(this.font, "Llega a otro Puesto de Cazadores y pulsa Entregar.",
-                        left + 10, y, 0xFF888899);
+                s(g, "Llega a otro Puesto de Cazadores y pulsa Entregar.", l + 10, y, 0xFF888899);
             }
 
             if (cap.isMissionGivesFragment()) {
                 y += 14;
-                g.drawString(this.font, "★ Esta misión otorga un fragmento de estrella ("
-                        + cap.getStarFragments() + "/5)", left + 10, y, NenUI.GOLD);
+                s(g, "★ Esta misión otorga un fragmento de estrella (" + cap.getStarFragments() + "/5)",
+                        l + 10, y, GOLD);
             }
         }
 
-        super.render(g, mouseX, mouseY, partial);
+        drawActions(g, mouseX, mouseY);
     }
 
-    private void missionRow(GuiGraphics g, int left, int y, int w, String tag, String desc, int color) {
-        g.fill(left + 6, y, left + 8, y + 10, color);
-        g.drawString(this.font, "§7[" + tag + "] §r" + desc, left + 12, y, 0xFFCCCCCC);
+    private void row(GuiGraphics g, int l, int y, String tag, String desc, int color) {
+        g.fill(l + 6, y, l + 8, y + 10, color);
+        s(g, "§7[" + tag + "] §r" + desc, l + 12, y, 0xFFCCCCCC);
     }
 
     private static String missionPreview(String type, int t) {
         return switch (type) {
-            case "caza" -> {
-                String enemy = t >= 2 ? "cazador_renegado x3 ★" : t == 1 ? "delincuente_nen x4" : "maton_callejero x5";
-                yield "Eliminar " + enemy;
-            }
+            case "caza" -> "Eliminar " + (t >= 2 ? "cazador_renegado x3 ★" : t == 1 ? "delincuente_nen x4" : "maton_callejero x5");
             case "caza_elite" -> "mercenario_elite x3 (o guardia_real x2 si rep≥"
                     + NenConfig.COMMON.missionEliteRepRequirementHigh.get() + ")";
-            case "entrega"    -> (8 + t * 4) + "x lingote de hierro";
-            default           -> "Llegar a otro Puesto";
+            case "entrega" -> (8 + t * 4) + "x lingote de hierro";
+            default -> "Llegar a otro Puesto";
         };
+    }
+
+    private void drawActions(GuiGraphics g, int mouseX, int mouseY) {
+        for (Btn b : actions()) {
+            boolean hover = b.enabled() && mouseX >= b.x() && mouseX < b.x() + b.w()
+                    && mouseY >= b.y() && mouseY < b.y() + b.h();
+            int bg = !b.enabled() ? 0xFF14121A : (hover ? CELL_SEL : CELL_BG);
+            g.fill(b.x(), b.y(), b.x() + b.w(), b.y() + b.h(), bg);
+            g.fill(b.x(), b.y(), b.x() + b.w(), b.y() + 1, hover ? GOLD : PANEL_BORDER);
+            g.drawCenteredString(font, b.label(), b.x() + b.w() / 2, b.y() + (b.h() - 8) / 2,
+                    !b.enabled() ? DIM : (hover ? GOLD : TEXT));
+        }
     }
 
     @Override
