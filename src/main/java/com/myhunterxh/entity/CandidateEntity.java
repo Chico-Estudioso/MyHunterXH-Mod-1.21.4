@@ -1,6 +1,7 @@
 package com.myhunterxh.entity;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.common.config.NenConfig;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
@@ -47,8 +48,11 @@ public class CandidateEntity extends AbstractNenNpc {
      * sea progresivamente mas exigente.
      */
     public void applyWaveScaling(int wave) {
-        double health = 16.0 + (wave - 1) * 6.0;
-        double attack = 3.0 + (wave - 1) * 1.5;
+        // Valores en config (exam.arena.*): dificultad media, superable con hierro/diamante.
+        double health = NenConfig.COMMON.examMobBaseHealth.get()
+                + (wave - 1) * NenConfig.COMMON.examMobHealthPerWave.get();
+        double attack = NenConfig.COMMON.examMobBaseAttack.get()
+                + (wave - 1) * NenConfig.COMMON.examMobAttackPerWave.get();
         double speed = Math.min(0.33 + (wave - 1) * 0.02, 0.45);
 
         var maxHealth = getAttribute(Attributes.MAX_HEALTH);

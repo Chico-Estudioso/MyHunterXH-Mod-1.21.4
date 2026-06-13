@@ -3,6 +3,14 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.13] — 2026-06-13 — Fase 10.3: Balance del Examen Hunter
+
+- Arena de Resistencia reequilibrada a un punto medio (antes imposible con Netherite).
+  Oleadas **5 → 4**; stats de los aspirantes por oleada bajados: vida `16+6·(w-1)` → `14+4·(w-1)`
+  (40 → 26 en la última), daño `3+1.5·(w-1)` → `2.5+1·(w-1)` (9 → 5.5). Sin tocar la estructura
+  del examen. Todo en `NenConfig` sección `exam.arena` (`waves`, `base_mobs_per_wave`,
+  `mob_base_health/health_per_wave`, `mob_base_attack/attack_per_wave`).
+
 ## [0.31.12] — 2026-06-13 — Tarjeta: Roles de Cazador (manteniendo la reputación)
 
 - La Tarjeta de Cazador añade un pie a todo el ancho con los **6 Roles de Cazador** (Cazador,

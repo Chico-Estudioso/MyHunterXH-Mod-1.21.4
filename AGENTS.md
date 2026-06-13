@@ -176,6 +176,15 @@ canon y letal); `NenMentor.applyStats(player, hostile)` separa hostil de amistos
 no usan el perfil letal). Pendiente (F.2): recepcionista NPC + pantalla + estructura de worldgen;
 (F.3): tramos de premio, logros de arena, HUD.
 
+**Fase 10 — Lore, Historia Principal y Teléfono de Cazador (en curso, una rama/PR por punto)**:
+(3/5) **Balance del Examen** — Arena de Resistencia a dificultad media (superable con hierro/
+diamante): oleadas 5→4 y stats de aspirante por oleada bajados; todo configurable en
+`NenConfig` sección `exam.arena` (`waves`, `base_mobs_per_wave`, `mob_base_health`,
+`mob_health_per_wave`, `mob_base_attack`, `mob_attack_per_wave`). `HunterExam.totalWaves()` y
+`CandidateEntity.applyWaveScaling` leen de config. Pendientes: (1) cinemática de intro
+(sala Netero+Gon), (2) estructura Puesto del Examinador, (4) Teléfono de Cazador, (5)
+progresión narrativa con Gon (StoryFlags).
+
 **Fase 8+ (ideas aparcadas, sin orden fijo)**:
 - **Votos y Restricciones de Nen** (条件と制約): condiciones autoimpuestas que potencian el
   Nen a cambio de límites/penalizaciones. Encaja con el escalado de daño/aura ya existente.

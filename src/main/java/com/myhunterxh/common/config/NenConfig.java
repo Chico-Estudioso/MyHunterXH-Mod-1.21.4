@@ -173,6 +173,13 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue examArenaSurviveSeconds;
     public final ModConfigSpec.IntValue examCraftingSeconds;
     public final ModConfigSpec.IntValue examFinalDuelSeconds;
+    // Balance de la Arena de Resistencia (oleadas + stats de los aspirantes por oleada).
+    public final ModConfigSpec.IntValue examArenaWaves;
+    public final ModConfigSpec.IntValue examArenaBaseMobsPerWave;
+    public final ModConfigSpec.DoubleValue examMobBaseHealth;
+    public final ModConfigSpec.DoubleValue examMobHealthPerWave;
+    public final ModConfigSpec.DoubleValue examMobBaseAttack;
+    public final ModConfigSpec.DoubleValue examMobAttackPerWave;
 
     // --- XP de cazador ---
     public final ModConfigSpec.IntValue xpKillNoNen;
@@ -598,6 +605,17 @@ public final class NenConfig {
         examCraftingSeconds = b.defineInRange("crafting_seconds", 300, 10, 3600);
         examFinalDuelSeconds = b.comment("Duracion maxima del duelo final contra Netero (resistir = aprobar)")
                 .defineInRange("final_duel_seconds", 90, 10, 3600);
+        b.comment("Arena de Resistencia: nº de oleadas y stats de los aspirantes (escala por oleada).",
+                        "Dificultad media: superable con equipo hierro/diamante y esfuerzo, no imposible.")
+                .push("arena");
+        examArenaWaves = b.defineInRange("waves", 4, 1, 10);
+        examArenaBaseMobsPerWave = b.comment("Enemigos por oleada = base + nº de oleada (oleada 1 = base+1).")
+                .defineInRange("base_mobs_per_wave", 2, 0, 20);
+        examMobBaseHealth = b.defineInRange("mob_base_health", 14.0, 1.0, 200.0);
+        examMobHealthPerWave = b.defineInRange("mob_health_per_wave", 4.0, 0.0, 100.0);
+        examMobBaseAttack = b.defineInRange("mob_base_attack", 2.5, 0.0, 100.0);
+        examMobAttackPerWave = b.defineInRange("mob_attack_per_wave", 1.0, 0.0, 50.0);
+        b.pop();
         b.pop();
 
         b.push("xp");
