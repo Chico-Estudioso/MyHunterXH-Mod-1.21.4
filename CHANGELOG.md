@@ -3,6 +3,13 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.21] — 2026-06-14 — Documento de revisión MECÁNICA de los Hatsu
+
+- Nuevo `docs/HATSU_MECHANICS.md`: qué mejorar de cada Hatsu a nivel de *gameplay* (balance,
+  redundancias de "slow AoE", exploits de duplicación en copy_object/gallery_fake, hitscan→
+  proyectil, pago de combate del Especialista, profundidad del Transmutador por elemento), con
+  tabla por tipo y orden de ataque sugerido. Complementa a `HATSU_DESIGN.md` (visual).
+
 ## [0.31.20] — 2026-06-14 — Documento de diseño de Hatsus (hoja de ruta del rework)
 
 - Nuevo `docs/HATSU_DESIGN.md`: ficha de las 54 técnicas (propósito, efecto actual, estado,
