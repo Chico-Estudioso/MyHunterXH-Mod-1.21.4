@@ -112,7 +112,13 @@ public final class Maus {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 ServerLevel level = p.serverLevel();
                 Vec3 impact = blockRayEnd(p, 24.0);
-                line(level, ParticleTypes.CRIT, p.getEyePosition(), impact, 0.5);
+                com.myhunterxh.nen.ElementAffinity ea = cap.getElementAffinity();
+                // Estela del proyectil tematizada por el elemento + aviso del elemento (que se note).
+                line(level, trailParticle(ea), p.getEyePosition(), impact, 0.5);
+                if (ea != null && ea != com.myhunterxh.nen.ElementAffinity.NONE) {
+                    p.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                            "§b✦ Mau elemental: §f" + ea.getDisplayName()), true);
+                }
                 BlockPos at = BlockPos.containing(impact);
                 List<LivingEntity> near = livingAround(p, impact, 4.0);
                 switch (cap.getElementAffinity()) {
@@ -131,6 +137,21 @@ public final class Maus {
                 return true;
             }
         });
+    }
+
+    /** Partícula de estela del Mau según el elemento del Transmutador. */
+    private static net.minecraft.core.particles.ParticleOptions trailParticle(com.myhunterxh.nen.ElementAffinity ea) {
+        if (ea == null) return ParticleTypes.CRIT;
+        return switch (ea) {
+            case FUEGO -> ParticleTypes.FLAME;
+            case AGUA -> ParticleTypes.SPLASH;
+            case HIELO -> ParticleTypes.SNOWFLAKE;
+            case RAYO -> ParticleTypes.ELECTRIC_SPARK;
+            case TIERRA -> ParticleTypes.CRIT;
+            case VIENTO -> ParticleTypes.CLOUD;
+            case VENENO -> ParticleTypes.SNEEZE;
+            default -> ParticleTypes.CRIT;
+        };
     }
 
     private static void elementFire(ServerPlayer p, ServerLevel level, BlockPos at,
@@ -247,11 +268,19 @@ public final class Maus {
     }
 
     private static void elementPoison(ServerPlayer p, ServerLevel level, Vec3 impact) {
-        // Nube de gas venenoso durante 3 segundos (AreaEffectCloud autoticka).
+        // Charco de veneno: nube a ras de suelo (~5s) + alfombra verde de partículas que se nota.
         AreaEffectCloud cloud = new AreaEffectCloud(level, impact.x, impact.y, impact.z);
-        cloud.setRadius(3.0F);
-        cloud.setDuration(60);
+        cloud.setRadius(3.5F);
+        cloud.setDuration(100);
         cloud.setParticle(ParticleTypes.SNEEZE);
+        // Alfombra de partículas verdes en el suelo (lectura de "charco").
+        for (double a = 0; a < Math.PI * 2; a += Math.PI / 8) {
+            for (double r = 0.6; r <= 3.4; r += 1.0) {
+                level.sendParticles(ParticleTypes.ITEM_SLIME,
+                        impact.x + Math.cos(a) * r, impact.y + 0.1, impact.z + Math.sin(a) * r,
+                        2, 0.1, 0.02, 0.1, 0.0);
+            }
+        }
         cloud.setPotionContents(new net.minecraft.world.item.alchemy.PotionContents(
                 java.util.Optional.empty(), java.util.Optional.empty(),
                 List.of(new MobEffectInstance(MobEffects.POISON, 80, 0),

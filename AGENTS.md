@@ -319,7 +319,8 @@ cooldown corto (`mau.cooldown_ticks`, reusa el mapa `hatsuCooldowns` con la clav
 Los efectos con duración (rayo del Emisor, zona del Especialista, levitación del
 Manipulador) se ticking en `MauEffects` (`ServerTickEvent.Post`). El **Transmutador** tiene
 una `ElementAffinity` aleatoria (capability + sync, asignada al revelar el tipo en la Copa)
-que determina su proyectil elemental. El **Conjurador** invoca `ConjuredNenPistolItem`
+que determina su proyectil elemental. La afinidad se muestra en HUD (anillo+nombre en el orbe),
+Tarjeta y Libro; el Mau usa estela/partículas del elemento + aviso en action bar (veneno deja charco). El **Conjurador** invoca `ConjuredNenPistolItem`
 (`nen_pistol`, 5 balas hitscan). **Las Mau no tocan los valores de daño del Nen existentes.**
 
 ### Tipo de Nen oculto hasta la Copa
