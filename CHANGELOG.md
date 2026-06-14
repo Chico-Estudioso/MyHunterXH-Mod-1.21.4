@@ -3,6 +3,13 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.20] — 2026-06-14 — Documento de diseño de Hatsus (hoja de ruta del rework)
+
+- Nuevo `docs/HATSU_DESIGN.md`: ficha de las 54 técnicas (propósito, efecto actual, estado,
+  identidad visual a añadir) agrupadas por tipo de Nen, + plan de rework por tandas. Conclusión
+  de la revisión: las 54 funcionan mecánicamente; el trabajo pendiente es **visual** (animaciones,
+  proyectiles y sonidos únicos), no mecánico.
+
 ## [0.31.19] — 2026-06-14 — Hatsus a medias: Gallery Fake y Nen Copy con su propósito real
 
 - **Gallery Fake** (Kortopi/Conjurador) ya no era solo una partícula: ahora **crea una copia
