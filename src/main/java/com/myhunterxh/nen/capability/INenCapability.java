@@ -145,6 +145,10 @@ public interface INenCapability {
     String getLastHatsu();
     void setLastHatsu(String id);
 
+    /** Contactos de mentores del Teléfono (ids de mentor, p. ej. "gon"). Mutable. */
+    Set<String> getMentorContacts();
+    void addMentorContact(String mentorId);
+
     /** Cooldowns por tecnica Hatsu (id -> ticks restantes). Mapa mutable. */
     Map<String, Integer> getHatsuCooldowns();
     int getHatsuCooldown(String id);

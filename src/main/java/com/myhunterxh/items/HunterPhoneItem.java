@@ -40,7 +40,8 @@ public class HunterPhoneItem extends Item {
             }
             INenCapability cap = NenCapabilityProvider.get(sp);
             String contacts = com.myhunterxh.phone.PhonePlayerContacts.namesCsv(sp.getServer(), cap);
-            PacketDistributor.sendToPlayer(sp, new OpenHunterPhonePacket(PhoneContacts.unlockedCsv(cap), contacts));
+            String mentors = String.join(",", cap.getMentorContacts());
+            PacketDistributor.sendToPlayer(sp, new OpenHunterPhonePacket(PhoneContacts.unlockedCsv(cap), contacts, mentors));
         }
         return InteractionResult.SUCCESS;
     }
