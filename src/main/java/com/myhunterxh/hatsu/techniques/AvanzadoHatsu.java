@@ -154,11 +154,21 @@ public final class AvanzadoHatsu {
         // ── CONJURER (Kortopi) ──
         HatsuRegistry.register(new HatsuTechnique("gallery_fake", NenType.CONJURER, MentorRank.AVANZADO, 20F, 200, 70F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Ilusion: efecto visual de copias (placeholder; las copias persistentes
-                // de bloques llegaran con manipulacion de mundo en una fase posterior).
-                burst(p, p.position(), 0x32CD32, 60);
-                p.displayClientMessage(Component.literal("Gallery Fake: ilusion creada"), true);
-                return true;
+                // Gallery Fake (Kortopi): crea una copia perfecta del bloque que miras.
+                net.minecraft.world.phys.HitResult hr = p.pick(6.0, 1.0F, false);
+                if (hr instanceof net.minecraft.world.phys.BlockHitResult bhr) {
+                    net.minecraft.world.level.block.state.BlockState st = p.level().getBlockState(bhr.getBlockPos());
+                    net.minecraft.world.item.Item item = st.getBlock().asItem();
+                    if (item != net.minecraft.world.item.Items.AIR) {
+                        p.getInventory().add(new ItemStack(item, 1));
+                        burst(p, p.position(), 0x32CD32, 60);
+                        p.displayClientMessage(Component.literal("§aGallery Fake: copia perfecta de §f"
+                                + st.getBlock().getName().getString()), true);
+                        return true;
+                    }
+                }
+                p.displayClientMessage(Component.literal("§7Gallery Fake: mira a un bloque para copiarlo."), true);
+                return false;
             }
         });
         HatsuRegistry.register(new HatsuTechnique("copy_object", NenType.CONJURER, MentorRank.AVANZADO, 30F, 200, 70F) {

@@ -186,10 +186,21 @@ public final class MaestroHatsu {
         // ── SPECIALIST (Ging) ──
         HatsuRegistry.register(new HatsuTechnique("nen_copy", NenType.SPECIALIST, MentorRank.MAESTRO, 30F, 300, 150F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Copia de la ultima tecnica usada contra ti: requiere registrar el historial
-                // de Hatsu recibidos (placeholder hasta esa fase).
-                p.displayClientMessage(Component.literal("Nen Copy preparado"), true);
-                return true;
+                // Nen Copy: mimetiza y relanza GRATIS tu última técnica Hatsu.
+                String last = cap.getLastHatsu();
+                if (last == null || last.isEmpty() || "nen_copy".equals(last)) {
+                    p.displayClientMessage(Component.literal("§dNen Copy: aún no hay técnica que copiar."), true);
+                    return false;
+                }
+                com.myhunterxh.hatsu.HatsuTechnique copied = com.myhunterxh.hatsu.HatsuRegistry.get(last);
+                if (copied == null) {
+                    p.displayClientMessage(Component.literal("§dNen Copy: técnica desconocida."), true);
+                    return false;
+                }
+                p.displayClientMessage(Component.literal("§d✦ Nen Copy: §f"
+                        + Component.translatable("hatsu.myhunterxh." + last).getString()), true);
+                burst(p, p.position(), 0xFF69B4, 40);
+                return copied.execute(p, cap);
             }
         });
         HatsuRegistry.register(new HatsuTechnique("aura_reading", NenType.SPECIALIST, MentorRank.MAESTRO, 10F, 100, 150F) {

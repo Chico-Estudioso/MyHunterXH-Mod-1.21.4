@@ -141,6 +141,10 @@ public interface INenCapability {
     Set<String> getPhoneContacts();
     void addPhoneContact(String uuid);
 
+    /** Última técnica Hatsu lanzada por el jugador (para Nen Copy). Estado de sesión. */
+    String getLastHatsu();
+    void setLastHatsu(String id);
+
     /** Cooldowns por tecnica Hatsu (id -> ticks restantes). Mapa mutable. */
     Map<String, Integer> getHatsuCooldowns();
     int getHatsuCooldown(String id);

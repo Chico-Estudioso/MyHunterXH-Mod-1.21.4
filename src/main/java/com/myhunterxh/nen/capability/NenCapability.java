@@ -208,6 +208,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public Set<String> getPhoneContacts() { return phoneContacts; }
     @Override public void addPhoneContact(String uuid) { if (uuid != null && !uuid.isEmpty()) phoneContacts.add(uuid); }
 
+    private String lastHatsu = "";
+    @Override public String getLastHatsu() { return lastHatsu; }
+    @Override public void setLastHatsu(String id) { this.lastHatsu = id == null ? "" : id; }
+
     @Override public Map<String, Integer> getHatsuCooldowns() { return hatsuCooldowns; }
     @Override public int getHatsuCooldown(String id) { return hatsuCooldowns.getOrDefault(id, 0); }
     @Override public void setHatsuCooldown(String id, int ticks) {

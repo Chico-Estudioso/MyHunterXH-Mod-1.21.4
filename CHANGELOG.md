@@ -3,6 +3,14 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.19] — 2026-06-14 — Hatsus a medias: Gallery Fake y Nen Copy con su propósito real
+
+- **Gallery Fake** (Kortopi/Conjurador) ya no era solo una partícula: ahora **crea una copia
+  perfecta del bloque que miras** y te la da (copias de objetos, su fantasía real).
+- **Nen Copy** (Ging/Especialista) ya no era solo un mensaje: ahora **mimetiza y relanza GRATIS tu
+  última técnica Hatsu**. Se registra la última técnica usada en la capability (`lastHatsu`,
+  estado de sesión) desde `ActivateHatsuPacket`/`ChargedHatsuPacket`.
+
 ## [0.31.18] — 2026-06-14 — Transmutador: afinidad y Mau mucho más visibles
 
 - **HUD**: cuando eres Transmutador con afinidad, el orbe de aura lleva un **anillo del color del
