@@ -203,6 +203,12 @@ diamante): oleadas 5→4 y stats de aspirante por oleada bajados; todo configura
 (sala Netero+Gon), (2) estructura Puesto del Examinador, (4) Teléfono de Cazador, (5)
 progresión narrativa con Gon (StoryFlags).
 
+**Diseño de Hatsus (`docs/HATSU_DESIGN.md`)**: inventario de las 54 técnicas. Hallazgo: todas
+funcionan mecánicamente; lo que falta es **identidad visual** (partícula/proyectil/animación/sonido
+propios; hoy comparten `burst()`). Incluye plan de rework por tandas (7 icónicas primero, proyectil
+de Emisor reutilizable, señuelos reales, teñir Transmutador por elemento). Base para una futura
+Fase de rework de Hatsus.
+
 **Fase 8+ (ideas aparcadas, sin orden fijo)**:
 - **Votos y Restricciones de Nen** (条件と制約): condiciones autoimpuestas que potencian el
   Nen a cambio de límites/penalizaciones. Encaja con el escalado de daño/aura ya existente.
