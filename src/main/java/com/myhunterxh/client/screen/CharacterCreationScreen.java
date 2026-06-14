@@ -103,6 +103,15 @@ public class CharacterCreationScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("« Volver"),
                 b -> { phase = Phase.TEST; currentQuestion = 0; rebuild(); })
                 .bounds(left + 20, bottom - 26, 70, 18).build());
+        // Clan aleatorio: alternativa a elegirlo a mano.
+        addRenderableWidget(Button.builder(Component.literal("🎲 Clan aleatorio"),
+                b -> {
+                    HunterClan[] sel = HunterClan.selectable();
+                    chosenClan = sel[new java.util.Random().nextInt(sel.length)];
+                    phase = Phase.SUMMARY;
+                    rebuild();
+                })
+                .bounds(left + PANEL_W - 150, bottom - 26, 130, 18).build());
     }
 
     private void buildSummary(int cx, int bottom) {
