@@ -135,6 +135,8 @@ public final class Missions {
         player.level().playSound(null, player.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("item.book.page_turn"), SoundSource.PLAYERS, 0.8F, 1.1F);
         player.displayClientMessage(Component.translatable("mission.myhunterxh.accepted", describe(cap)), false);
+        com.myhunterxh.story.Tutorial.once(player, "first_mission",
+                "§a[Gon] §fCompletar misiones te da XP y reputación. Entrégala en el Puesto al terminar.");
         PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
 

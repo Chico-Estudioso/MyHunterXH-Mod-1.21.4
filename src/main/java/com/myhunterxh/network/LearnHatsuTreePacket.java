@@ -22,6 +22,8 @@ public record LearnHatsuTreePacket(String techniqueId) implements CustomPacketPa
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer sp) {
                 HatsuTree.learn(sp, payload.techniqueId());
+                com.myhunterxh.story.Tutorial.once(sp, "first_hatsu",
+                        "§a[Gon] §f¡Tu primer Hatsu! Equípalo (H) y lánzalo en combate: dañar con Nen da XP.");
             }
         });
     }

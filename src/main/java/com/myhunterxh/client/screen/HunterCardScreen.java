@@ -127,19 +127,24 @@ public class HunterCardScreen extends Screen {
         g.fill(l + W / 2, t + 26, l + W / 2 + 1, t + H - 60, 0x22FFFFFF); // separador central (hasta el pie)
 
         // ===== Columna izquierda: identidad =====
+        HunterRole role = cap.getHunterRole();
+        int prest = cap.getActiveRolePrestige();
+        // Emblema del rol junto al nombre (sustituye al icono genérico cuando tienes rol).
+        String emblem = role != HunterRole.NONE ? "  " + role.getPrestigeIcon() : "";
         int y = t + 26;
-        s(g, "Nombre: §e" + Minecraft.getInstance().player.getGameProfile().getName(), lx, y, TEXT); y += 12;
+        s(g, "Nombre: §e" + Minecraft.getInstance().player.getGameProfile().getName() + emblem, lx, y, TEXT); y += 12;
 
         int stars = Math.max(0, cap.getHunterRank().ordinal() - 2);
         String starStr = "★".repeat(stars) + "☆".repeat(Math.max(0, 3 - stars));
         s(g, "Rango: §6" + cap.getHunterRank().getDisplayName() + " §e" + starStr, lx, y, TEXT); y += 12;
 
-        HunterRole role = cap.getHunterRole();
         if (role != HunterRole.NONE) {
             int roleColor = 0xFF000000 | role.getColor();
             String roleName = lang.getOrDefault(role.getTranslationKey(), role.getDisplayName());
+            // Marcador de prestigio del rol = su propia insignia repetida (no estrellas).
+            String badge = role.getPrestigeIcon().repeat(Math.min(Math.max(prest, 0), 5));
             s(g, "Rol: ", lx, y, TEXT);
-            s(g, roleName + " §7(" + cap.getActiveRolePrestige() + ")", lx + font.width("Rol: "), y, roleColor);
+            s(g, roleName + " " + badge + " §7(" + prest + ")", lx + font.width("Rol: "), y, roleColor);
             y += 12;
         }
 

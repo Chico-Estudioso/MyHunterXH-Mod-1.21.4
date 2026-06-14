@@ -23,26 +23,40 @@ public final class GonStory {
 
     public static void call(ServerPlayer sp) {
         INenCapability cap = NenCapabilityProvider.get(sp);
-        int stage = cap.getStoryStage();
-        String msg;
 
         if (!cap.isNenUnlocked() || cap.getNenType() == NenType.UNKNOWN) {
-            msg = "Primero necesitas descubrir tu tipo de Nen. Usa la Copa con Hoja.";
-        } else if (cap.getLearnedHatsu().isEmpty()) {
-            msg = "Encuentra a un mentor. Los he visto cerca de los Puestos de Cazadores.";
-            advance(sp, cap, 1, null);
-        } else if (cap.getMissionsCompleted() == 0) {
-            msg = "Gana experiencia. Los contratos del tablón son un buen comienzo.";
-            advance(sp, cap, 2, null);
-        } else if (cap.getHunterLevel() < neteroReadyLevel()) {
-            msg = "Hay alguien que quiere ponerte a prueba. Te paso el contacto de Hisoka.";
-            advance(sp, cap, 3, "Hisoka");
-        } else {
-            msg = "Ya estás listo para hablar con Netero. Te he enviado su contacto.";
-            advance(sp, cap, NenConfig.COMMON.phoneNeteroStoryStage.get(), "Netero");
+            say(sp, "Primero necesitas despertar tu Nen. Usa la Copa con Hoja para revelar tu tipo.");
+            return;
         }
 
-        sp.sendSystemMessage(Component.literal("§a[Gon] §f" + msg));
+        if (cap.getLearnedHatsu().isEmpty()) {
+            // Guía del early game: cómo subir de Cazador y recargar aura cuando aún no tienes Hatsus.
+            say(sp, "Ya tienes Nen. Mientras consigues tu primer Hatsu, así subes de Cazador:");
+            say(sp, "§7• Activa el aura (V) y derrota enemigos: con aura das §fx3 XP§7, y aguantando Ren (R) §fx5§7.");
+            say(sp, "§7• Mantener Ren/Ken/Ryu/En y batir tu récord en la Prueba de Ren dan XP.");
+            say(sp, "§7• Medita agachado junto a una Piedra de Meditación: da XP y recarga aura rápido.");
+            say(sp, "§7• Ojo: el aura SOLO se recarga con el aura activa (V); apagada no regenera.");
+            say(sp, "Cuando puedas, busca un mentor cerca de un Puesto de Cazadores para tu primer Hatsu.");
+            advance(sp, cap, 1, null);
+            return;
+        }
+        if (cap.getMissionsCompleted() == 0) {
+            say(sp, "¡Ya usas Hatsus! Dañar con Nen y lanzarlos también da XP.");
+            say(sp, "§7Coge misiones del tablón y contratos del Ordenador de Cazador para avanzar más rápido.");
+            advance(sp, cap, 2, null);
+            return;
+        }
+        if (cap.getHunterLevel() < neteroReadyLevel()) {
+            say(sp, "Vas fuerte. Hay alguien que quiere ponerte a prueba: te paso el contacto de Hisoka.");
+            advance(sp, cap, 3, "Hisoka");
+            return;
+        }
+        say(sp, "Ya estás listo para hablar con Netero. Te he enviado su contacto.");
+        advance(sp, cap, NenConfig.COMMON.phoneNeteroStoryStage.get(), "Netero");
+    }
+
+    private static void say(ServerPlayer sp, String s) {
+        sp.sendSystemMessage(Component.literal("§a[Gon] §f" + s));
     }
 
     private static void advance(ServerPlayer sp, INenCapability cap, int stage, String newContact) {
