@@ -207,7 +207,8 @@ progresión narrativa con Gon (StoryFlags).
 funcionan mecánicamente; lo que falta es **identidad visual** (partícula/proyectil/animación/sonido
 propios; hoy comparten `burst()`). Incluye plan de rework por tandas (7 icónicas primero, proyectil
 de Emisor reutilizable, señuelos reales, teñir Transmutador por elemento). Base para una futura
-Fase de rework de Hatsus.
+Fase de rework de Hatsus. Revisión **mecánica** aparte en `docs/HATSU_MECHANICS.md`
+(balance/redundancias/exploits/profundidad).
 
 **Fase 8+ (ideas aparcadas, sin orden fijo)**:
 - **Votos y Restricciones de Nen** (条件と制約): condiciones autoimpuestas que potencian el
