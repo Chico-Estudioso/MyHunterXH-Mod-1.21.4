@@ -67,6 +67,7 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
                 }
                 cap.incrementAbilityUsage(payload.techniqueId);
                 cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());
+                if (!"nen_copy".equals(payload.techniqueId)) cap.setLastHatsu(payload.techniqueId);
                 com.myhunterxh.hatsu.HatsuMastery.notifyIfLeveledUp(player, tech, usesBefore);
                 NenCapabilityProvider.sync(player);
             }
