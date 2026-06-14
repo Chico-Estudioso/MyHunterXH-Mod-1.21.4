@@ -54,6 +54,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final Map<String, Integer> abilityUsage = new HashMap<>();
     private final Set<String> learnedHatsu = new HashSet<>();
     private final Set<String> phoneContacts = new HashSet<>();
+    private final Set<String> mentorContacts = new HashSet<>();
     /** Numero de ranuras de la barra de combate de Hatsu. */
     public static final int EQUIP_SLOTS = 8;
     private final java.util.List<String> equippedHatsus =
@@ -208,6 +209,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public Set<String> getPhoneContacts() { return phoneContacts; }
     @Override public void addPhoneContact(String uuid) { if (uuid != null && !uuid.isEmpty()) phoneContacts.add(uuid); }
 
+    @Override public Set<String> getMentorContacts() { return mentorContacts; }
+    @Override public void addMentorContact(String mentorId) { if (mentorId != null && !mentorId.isEmpty()) mentorContacts.add(mentorId); }
+
     private String lastHatsu = "";
     @Override public String getLastHatsu() { return lastHatsu; }
     @Override public void setLastHatsu(String id) { this.lastHatsu = id == null ? "" : id; }
@@ -353,6 +357,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.learnedHatsu.addAll(other.getLearnedHatsu());
         this.phoneContacts.clear();
         this.phoneContacts.addAll(other.getPhoneContacts());
+        this.mentorContacts.clear();
+        this.mentorContacts.addAll(other.getMentorContacts());
         this.setEquippedHatsus(other.getEquippedHatsus());
         this.hatsuCooldowns.clear();
         this.hatsuCooldowns.putAll(other.getHatsuCooldowns());
@@ -436,6 +442,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
             contacts.add(StringTag.valueOf(id));
         }
         tag.put("phoneContacts", contacts);
+
+        ListTag mentors = new ListTag();
+        for (String id : mentorContacts) {
+            mentors.add(StringTag.valueOf(id));
+        }
+        tag.put("mentorContacts", mentors);
 
         ListTag equipped = new ListTag();
         for (String id : equippedHatsus) {
@@ -526,6 +538,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         ListTag contacts = tag.getList("phoneContacts", Tag.TAG_STRING);
         for (int i = 0; i < contacts.size(); i++) {
             phoneContacts.add(contacts.getString(i));
+        }
+
+        mentorContacts.clear();
+        ListTag mentors = tag.getList("mentorContacts", Tag.TAG_STRING);
+        for (int i = 0; i < mentors.size(); i++) {
+            mentorContacts.add(mentors.getString(i));
         }
 
         ListTag equipped = tag.getList("equippedHatsus", Tag.TAG_STRING);

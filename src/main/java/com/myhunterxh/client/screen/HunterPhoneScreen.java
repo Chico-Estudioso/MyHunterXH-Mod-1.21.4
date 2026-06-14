@@ -43,7 +43,9 @@ public class HunterPhoneScreen extends Screen {
     private final List<String> playerContacts = new ArrayList<>();
     private int tab = 0;
 
-    public HunterPhoneScreen(String unlockedCsv, String playerCsv) {
+    private final List<String> mentorContacts = new ArrayList<>();
+
+    public HunterPhoneScreen(String unlockedCsv, String playerCsv, String mentorCsv) {
         super(Component.literal("Teléfono de Cazador"));
         if (unlockedCsv != null && !unlockedCsv.isEmpty()) {
             for (String s : unlockedCsv.split(",")) if (!s.isBlank()) unlocked.add(s.trim());
@@ -51,6 +53,13 @@ public class HunterPhoneScreen extends Screen {
         if (playerCsv != null && !playerCsv.isEmpty()) {
             for (String s : playerCsv.split(",")) if (!s.isBlank()) playerContacts.add(s.trim());
         }
+        if (mentorCsv != null && !mentorCsv.isEmpty()) {
+            for (String s : mentorCsv.split(",")) if (!s.isBlank()) mentorContacts.add(s.trim());
+        }
+    }
+
+    private static String cap1(String s) {
+        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 
     private int left() { return (this.width - W) / 2; }
@@ -80,6 +89,10 @@ public class HunterPhoneScreen extends Screen {
                         out.add(new Hit("send:call:" + c.id, l + W - 90, rowY, 78, 16, on));
                     }
                     by += 26;
+                }
+                for (String mid : mentorContacts) {
+                    out.add(new Hit("send:mentor_call:" + mid, l + W - 90, by, 78, 16, true));
+                    by += 22;
                 }
             }
             case 1 -> { // GPS
@@ -198,6 +211,13 @@ public class HunterPhoneScreen extends Screen {
                 cellButton(g, label, x, by, 78, true, hov, c.duel ? 0xFFFF6688 : 0xFF66FF99);
             }
             by += 26;
+        }
+        for (String mid : mentorContacts) {
+            s(g, "§dMentor: §f" + cap1(mid), l + 12, by + 3, TEXT);
+            int x = l + W - 90;
+            boolean hov = mouseX >= x && mouseX < x + 78 && mouseY >= by && mouseY < by + 16;
+            cellButton(g, "Llamar", x, by, 78, true, hov, 0xFF66CCFF);
+            by += 22;
         }
     }
 

@@ -41,12 +41,37 @@ public final class PhoneLogic {
     public static void handle(ServerPlayer sp, String action) {
         if (action == null) return;
         if (action.startsWith("call:")) {
-            if ("gon".equals(action.substring(5))) GonStory.call(sp);
+            String who = action.substring(5);
+            if ("gon".equals(who)) GonStory.call(sp);
+            else if ("netero".equals(who)) NeteroStory.call(sp);
         } else if (action.startsWith("duel:")) {
             summonDuel(sp, action.substring(5));
         } else if (action.startsWith("gps:")) {
             locate(sp, action.substring(4));
+        } else if (action.startsWith("mentor_call:")) {
+            summonMentor(sp, action.substring(12));
         }
+    }
+
+    // ── Mentores (invocación temporal desde el Teléfono) ─────────────────────────────
+
+    private static void summonMentor(ServerPlayer sp, String mentorId) {
+        INenCapability cap = NenCapabilityProvider.get(sp);
+        MentorRoster.Entry e = MentorRoster.byId(mentorId);
+        if (e == null || !cap.getMentorContacts().contains(mentorId)) {
+            sp.sendSystemMessage(Component.literal("§cEse contacto de mentor no está disponible."));
+            return;
+        }
+        ServerLevel level = sp.serverLevel();
+        BlockPos pos = sp.blockPosition().relative(sp.getDirection(), 3);
+        Mob mentor = e.entity().get().spawn(level, pos, EntitySpawnReason.EVENT);
+        if (mentor == null) return;
+        mentor.setPersistenceRequired();
+        long deadline = level.getGameTime() + NenConfig.COMMON.phoneDuelDespawnSeconds.get() * 20L;
+        mentor.getPersistentData().putBoolean("PhoneSummon", true);
+        PhoneDuels.track(mentor.getUUID(), level.dimension().location().toString(), deadline);
+        sp.sendSystemMessage(Component.literal("§b[Teléfono] §f" + e.display()
+                + " ha venido a entrenarte. Interactúa con él (clic derecho) para comprar Hatsus. Se irá pronto."));
     }
 
     // ── GPS ──────────────────────────────────────────────────────────────────────

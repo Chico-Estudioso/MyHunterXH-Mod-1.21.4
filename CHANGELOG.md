@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.23] — 2026-06-14 — Rework de mentores 1/4: contacto y llamada vía Teléfono
+
+- Primer paso del rework de mentores por el Teléfono. **Netero** (al llamarle, ya desbloqueado por
+  `storyStage`) te **presenta a un mentor principiante de tu tipo** y te da su contacto
+  (`mentorContacts` en la capability, NBT+copia). En la pestaña **Contactos** del Teléfono aparece
+  el mentor con **"Llamar"**, que lo **invoca delante de ti** (temporal, desaparece pasado el
+  tiempo igual que los duelos); interactúas con él (clic derecho) para **comprarle Hatsus** (flujo
+  ya existente). `MentorRoster` (principiante por tipo), `NeteroStory`, `PhoneLogic.summonMentor`.
+- Pendiente (sub-PRs): **lealtad** + pruebas, **presentaciones** de tipos adyacentes, y subir de
+  **tier** (Avanzado/Maestro) al reunir 3 mentores.
+
 ## [0.31.22] — 2026-06-14 — Gon guía del early game + avisos contextuales + emblema de rol
 
 - **Gon (Teléfono) explica cómo subir de Cazador** al principio: matar con aura (×3) o Ren (×5),
