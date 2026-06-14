@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.22] — 2026-06-14 — Gon guía del early game + avisos contextuales + emblema de rol
+
+- **Gon (Teléfono) explica cómo subir de Cazador** al principio: matar con aura (×3) o Ren (×5),
+  mantener Ren/Ken/Ryu/En, Prueba de Ren, meditar; aclara que **el aura solo recarga con el aura
+  activa**. Guía el orden (Copa → mentor/Hatsu → misiones → pruebas → Netero).
+- **Avisos de Gon "una sola vez"** (`story/Tutorial`): al sostener **Ren** por primera vez
+  ("también da XP"), al aprender tu **primer Hatsu**, y al aceptar tu **primera misión**.
+- **Tarjeta**: el **emblema del rol** aparece junto al nombre y su prestigio se marca con la
+  **insignia del propio rol** (◎/☠/♛/✚/⚲/★), no con estrellas genéricas.
+
 ## [0.31.21] — 2026-06-14 — Documento de revisión MECÁNICA de los Hatsu
 
 - Nuevo `docs/HATSU_MECHANICS.md`: qué mejorar de cada Hatsu a nivel de *gameplay* (balance,

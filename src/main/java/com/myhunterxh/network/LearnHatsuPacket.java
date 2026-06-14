@@ -72,6 +72,8 @@ public record LearnHatsuPacket(int mentorId, String techniqueId) implements Cust
             cap.consumeAura(tech.trainingCost(), false);
             cap.learnHatsu(payload.techniqueId);
             NenCapabilityProvider.sync(player);
+            com.myhunterxh.story.Tutorial.once(player, "first_hatsu",
+                    "§a[Gon] §f¡Tu primer Hatsu! Equípalo (H) y lánzalo en combate: dañar con Nen da XP.");
 
             player.level().playSound(null, player.blockPosition(),
                     com.myhunterxh.common.registry.ModSounds.vanilla("item.totem.use"), SoundSource.PLAYERS, 0.8F, 1.2F);

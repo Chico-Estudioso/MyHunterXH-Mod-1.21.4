@@ -190,8 +190,8 @@ GPS con cooldowns + brújula HUD (`PhoneCompassOverlay`), duelos de contacto que
 (`PhoneDuels`), y `GonStory` (llamada de Gon por progreso → avanza `storyStage`). Packets
 `OpenHunterPhonePacket`/`PhoneActionPacket`/`GpsTargetPacket`; config sección `phone`. (4b/5) **Contactos de jugadores**: Shift+clic derecho con el teléfono envía solicitud
 (`PhonePlayerContacts` + `ContactCommand` `/hxhcontact accept`); aceptadas se guardan en
-`phoneContacts` (capability, NBT) y la pestaña Jugadores abre `/msg`. (5/5) **Gon** integrado en
-`GonStory`. **Fase 10 completa (1–5).**
+`phoneContacts` (capability, NBT) y la pestaña Jugadores abre `/msg`. (5/5) **Gon** integrado en `GonStory` (guía del early game: cómo subir XP/aura + orden de
+desbloqueos) + avisos one-shot (`story/Tutorial`) al usar Ren/aprender Hatsu/aceptar misión. **Fase 10 completa (1–5).**
 (2/5) **Puesto del Examinador** — estructura `exam_post` (`ExamPostStructure`/`ExamPostPiece`,
 registrada en `ModStructures`, JSON `structure`/`structure_set`): caseta de piedra con un
 Examinador FIJO (persistente + `setNoAi` → no se mueve ni despawnea) que inicia el Examen.

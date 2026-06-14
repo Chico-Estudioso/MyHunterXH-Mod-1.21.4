@@ -88,6 +88,11 @@ public final class PlayerNenEvents {
             changed |= com.myhunterxh.nen.system.NenAchievements.check(serverPlayer, cap);
         }
         changed |= com.myhunterxh.nen.system.NenXp.tickSustain(cap, serverPlayer.tickCount);
+        // Gon avisa la primera vez que sostienes Ren: también da XP.
+        if (cap.getActiveTechnique() == com.myhunterxh.nen.NenTechnique.REN) {
+            com.myhunterxh.story.Tutorial.once(serverPlayer, "ren_xp",
+                    "§a[Gon] §fMantener el Ren (R) también te da XP de Cazador con el tiempo.");
+        }
 
         // Meditacion sobre la Piedra de Meditacion (agachado y quieto): regen de aura + XP.
         changed |= com.myhunterxh.nen.system.NenMeditation.tick(serverPlayer, cap);
