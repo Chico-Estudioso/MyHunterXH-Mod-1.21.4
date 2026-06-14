@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyHunterXH · Revisión de Hatsus</title>
+<style>
+  :root{--bg:#0e1116;--panel:#161b22;--panel2:#1c2230;--border:#2b3340;--txt:#e6edf3;--dim:#9aa7b4;
+        --gold:#e8c24a;--ok:#3fb950;--mid:#d29922;--high:#f85149;--redo:#a371f7;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;line-height:1.45}
+  header{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,#11151c,#0e1116);
+         border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header h1{font-size:17px;margin:0}
+  header .tag{font-size:12px;color:var(--dim)}
+  .spacer{flex:1}
+  .wrap{max-width:1000px;margin:0 auto;padding:18px}
+  .legend{font-size:12px;color:var(--dim);margin:0 0 16px}
+  .legend b{color:var(--txt)}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;background:var(--panel);
+        border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:18px}
+  .meta label{display:block;font-size:12px;color:var(--dim);margin-bottom:4px}
+  .meta input{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:6px;color:var(--txt);padding:7px 9px;font-size:13px}
+  details.type{background:var(--panel);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;overflow:hidden}
+  details.type>summary{cursor:pointer;padding:12px 16px;font-weight:700;font-size:15px;list-style:none;display:flex;align-items:center;gap:10px;background:var(--panel2)}
+  details.type>summary::-webkit-details-marker{display:none}
+  details.type>summary .chev{transition:transform .15s;color:var(--gold)}
+  details[open]>summary .chev{transform:rotate(90deg)}
+  .count{margin-left:auto;font-size:12px;color:var(--dim);font-weight:400}
+  .body{padding:4px 14px 12px}
+  .h{border-top:1px solid var(--border);padding:12px 2px}
+  .h:first-child{border-top:none}
+  .h .name{font-size:14px;font-weight:600}
+  .h .sub{font-size:11px;color:var(--dim);margin-left:6px;font-weight:400}
+  .h .line{font-size:12px;color:var(--dim);margin:4px 0}
+  .h .line b{color:#bcd3ea}
+  .h .prop{color:#cdebd2}
+  .states{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 6px}
+  .states label{cursor:pointer;font-size:12px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);background:var(--panel2);color:var(--dim);user-select:none}
+  .states input{display:none}
+  .states label:has(input:checked){color:#fff}
+  .states label.ok:has(input:checked){background:var(--ok);border-color:var(--ok)}
+  .states label.mid:has(input:checked){background:var(--mid);border-color:var(--mid)}
+  .states label.high:has(input:checked){background:var(--high);border-color:var(--high)}
+  .states label.redo:has(input:checked){background:var(--redo);border-color:var(--redo)}
+  textarea{width:100%;min-height:34px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;color:var(--txt);padding:7px 9px;font-size:13px;resize:vertical;font-family:inherit}
+  textarea::placeholder{color:#5c6773}
+  .footer{position:sticky;bottom:0;background:linear-gradient(0deg,#0e1116,rgba(14,17,22,.85));border-top:1px solid var(--border);padding:12px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:10}
+  button{font-family:inherit;font-size:14px;font-weight:600;border:none;border-radius:8px;padding:11px 18px;cursor:pointer}
+  .primary{background:var(--gold);color:#1a1407}
+  .ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--border)}
+  .progress{font-size:13px;color:var(--dim)}
+  .toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(20px);background:var(--ok);color:#04210c;font-weight:600;padding:11px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  textarea#output{min-height:240px;background:#000;color:#cfe;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;display:none;margin-top:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚔️ MyHunterXH — Revisión de Hatsus</h1>
+  <span class="tag">54 técnicas · marca y comenta qué cambiar</span>
+  <div class="spacer"></div>
+  <span class="progress" id="progress">0 comentadas</span>
+</header>
+<div class="wrap">
+  <p class="legend">Por cada Hatsu, marca <b style="color:var(--ok)">OK</b> /
+    <b style="color:var(--mid)">Mejorar</b> / <b style="color:var(--high)">Prioritaria</b> /
+    <b style="color:var(--redo)">Rediseñar</b> y escribe lo que quieras cambiar. Al terminar pulsa
+    <b>Copiar todo</b> y me lo pegas. Se guarda solo en tu navegador.</p>
+  <div class="meta">
+    <div><label>Tu nota general / fecha</label><input id="m_note" placeholder="opcional"></div>
+    <div><label>Enfoque de esta ronda</label><input id="m_focus" placeholder="p. ej. balance, control, proyectiles…"></div>
+  </div>
+  <div id="types"></div>
+  <h3 style="margin:22px 0 6px">📝 Comentarios generales</h3>
+  <textarea id="g_general" style="min-height:90px" placeholder="Ideas globales, redundancias, exploits, lo que sea…"></textarea>
+  <textarea id="output" readonly></textarea>
+</div>
+<div class="footer">
+  <button class="primary" onclick="copyAll()">📋 Copiar todo</button>
+  <button class="ghost" onclick="togglePreview()">👁 Ver informe</button>
+  <button class="ghost" onclick="downloadMd()">💾 Descargar .md</button>
+  <button class="ghost" onclick="if(confirm('¿Borrar todo?')){localStorage.removeItem(LS);location.reload()}">🗑 Reiniciar</button>
+  <span class="spacer"></span>
+  <span class="progress"><b id="okc">0</b>OK · <b id="midc">0</b>Mej · <b id="highc">0</b>Pri · <b id="redoc">0</b>Red</span>
+</div>
+<div class="toast" id="toast">Copiado ✓</div>
+<script>
+const LS="myhunterxh_hatsu_review";
+// [tipo, [ [nombre, id, rango, actual, propuesta] ... ] ]
+const DATA=[
+["ENHANCER · Reforzador",[
+["Jajanken: Roca","jajanken_rock","P","melee ×4 ATK + empuje + cráter (cargable)","juggle/elevación a plena carga; bonus si aturdido"],
+["Jajanken: Tijera","jajanken_scissors","P","corte a 1 objetivo","ignora armadura + sangrado (DoT)"],
+["Estallido de Aura","aura_burst","P","empuje AoE + 2 daño","subir daño + stun breve central"],
+["Refuerzo Muscular","muscle_reinforce","A","Resist+Fuerza (cargable)","resist a empuje; recibir daño recarga aura"],
+["Recarga de Aura","nen_regen_boost","A","restaura 50–100% aura (coste 0)","+ cura pequeña; limpia 1 debuff"],
+["Galleta Curativa","cookie_heal","A","regen + absorción (cargable)","limpiar veneno/wither"],
+["Big Bang Impact","big_bang_impact","M","AoE r10–14 + onda+blast","elevar enemigos; romper terreno frágil"],
+["Fortificación de Piel","skin_fortification","M","Resist III + Absorción","reflejar parte del daño melee"],
+["Rugido de Nen","nen_roar","M","AoE daño + slow","cambiar slow por MIEDO + empuje"],
+]],
+["TRANSMUTER · Transmutador",[
+["Palma de Rayo","lightning_palm","P","golpe + cadena a cercanos","paraliza al primario a plena carga"],
+["Explosión de Velocidad","speed_burst","P","buff velocidad/salto/fuerza","frames de esquiva al activar"],
+["Embestida Eléctrica","electric_dash","P","dash + daño al pasar","rastro electrificado que daña 2s"],
+["Bungee Gum","bungee_gum","A","te impulsas hacia el objetivo","marca elástica: atrae de vuelta"],
+["Tirón Bungee","bungee_pull","A","atrae al objetivo hacia ti","encadenar con un golpe / aturdir al llegar"],
+["Sorpresa de Textura","texture_surprise","A","invisibilidad + apaga En","dejar señuelo en tu sitio"],
+["Orbe Doble","double_orb","M","golpea 2 + suelo elemental","nº de orbes/efecto escala con elemento/carga"],
+["Eco Rítmico","rhythm_echo","M","de-aggro + ciega + velocidad","añadir confusión (redirige ataque)"],
+["Ripper Cyclotron","ripper_cyclotron","M","daño alto a 1 (hitscan)","disco-proyectil que atraviesa y vuelve"],
+]],
+["EMITTER · Emisor",[
+["Puño a Distancia","nen_punch_ranged","P","golpe lejano (hitscan)","proyectil esquivable; traspasa a plena carga"],
+["Nen Médico","medical_nen","P","cura aliado/propio (cargable)","limpiar debilitaciones"],
+["Onda de Nen","nen_wave","P","cono frontal daño","empuje escalado con carga"],
+["Bola de Nen","nen_ball","A","bola daño+blast (hitscan)","proyectil con área de impacto real"],
+["Galería del Diablo","devils_gallery","A","destruye proyectiles + resist","reflejar proyectiles al atacante"],
+["Ráfaga de Nen","nen_volley","A","múltiples impactos","proyectiles dispersos (pueden fallar)"],
+["Radiación de Aura","aura_radiation","M","AoE daño","DoT (wither) acumulativo"],
+["Absorción de Nen","nen_absorption","M","drena aura del objetivo","curarte fracción del aura drenada"],
+["Bomba Rosa","rose_bomb","M","AoE daño alto (cargable)","detonación retardada (1–2s)"],
+]],
+["CONJURER · Conjurador",[
+["Cadena de Nen","nen_chain","P","slow+weakness a 1","raíz (inmoviliza del todo)"],
+["Cadena Buscadora","dowsing_chain","P","detecta seres (glow)","apuntar a estructura/mena más cercana"],
+["Cadena del Juicio","judgment_chain","P","weakness+glow+slow","condición: +daño si el objetivo usa Nen/ataca"],
+["Deme-chan","deme_chan","A","aspira ítems","mayor radio; atrae XP"],
+["Escudo de Nen","nen_shield","A","Resist II (redundante)","bloqueo direccional que refleja de frente"],
+["Gallery Fake","gallery_fake","A","copia el bloque que miras ⚠️dupe","copia temporal/falsa o con coste"],
+["Copiar Objeto","copy_object","A","duplica ítem en mano ⚠️dupe","copia falsa que desaparece / prohibir valiosos"],
+["Barrera de Nen","nen_barrier","A","Resist + fire res","burbuja que frena proyectiles"],
+["Doble Falso","fake_double","A","ciega cercanos","señuelo real (entidad) que atrae aggro"],
+["Terpsícora","terpsichora","M","buff velocidad/fuerza/dig","ok; ¿subir coste/cd?"],
+["Doctora Blythe","doctor_blythe","M","cura propio + aliados","revive parcial de aliado a punto de morir"],
+["Danza del Titiritero","puppeteer_dance","M","slow+ciega+weakness AoE","control real: forzar a 1 mob a luchar por ti"],
+]],
+["MANIPULATOR · Manipulador",[
+["Aguja Maldita","needle_curse","P","redirige el target del mob","que luche a tu favor (aliado temporal)"],
+["Aguja Fijadora","pin_needle","P","slow + sin salto","raíz total corta"],
+["Aguja Hipnótica","hypnotic_needle","A","quita target + slow","encanta: ataca a sus aliados"],
+["Polvo de Escamas","scale_powder","A","slow AoE (redundante)","levitación o sueño (firma propia)"],
+["Mensaje Espiritual","spiritual_message","A","detecta mayor Nen","marcar objetivo con glow para el equipo"],
+["Nube de Esporas","spore_cloud","A","veneno+slow AoE","nube persistente que tickea"],
+["Deep Purple","deep_purple","M","AoE daño+slow (humo)","versión cargable; humo persistente"],
+["Cárcel de Humo","smoky_jail","M","slow IX","muro de humo sólido temporal (atrapar de verdad)"],
+["Clon de Humo","smoke_clone","M","efectos en cercanos","clon real (entidad) que copia tu aspecto"],
+]],
+["SPECIALIST · Especialista",[
+["Visión de Nen","nen_vision","P","activa En (redundante)","ver auras a través de bloques"],
+["Susurro de Nen","nen_whisper","P","mensaje a jugador lejano","ok (utilidad/RP)"],
+["Sentido del Aura","aura_sense","P","glow a cercanos (redundante)","revelar tipo y nivel de Nen"],
+["Nen Copy","nen_copy","M","relanza tu última técnica gratis","opción de copiar la del objetivo"],
+["Lectura de Aura","aura_reading","M","lee stats del objetivo","tras leer: +daño tuyo contra él un rato"],
+["Perspicacia de Nen","nen_insight","M","percepción amplia","marca puntos débiles → +crítico"],
+]],
+];
+const root=document.getElementById('types');
+DATA.forEach((sec,si)=>{
+  const d=document.createElement('details');d.className='type';if(si<1)d.open=true;
+  let html=`<summary><span class="chev">▶</span>${sec[0]}<span class="count" data-sec="${si}"></span></summary><div class="body">`;
+  sec[1].forEach((h,hi)=>{
+    const id=`s${si}_h${hi}`;
+    html+=`<div class="h">
+      <div class="name">${h[0]}<span class="sub">${h[1]} · ${h[2]}</span></div>
+      <div class="line"><b>Actual:</b> ${h[3]}</div>
+      <div class="line prop"><b>Propuesta:</b> ${h[4]}</div>
+      <div class="states">
+        <label class="ok"><input type="radio" name="${id}" value="OK"><span>✅ OK</span></label>
+        <label class="mid"><input type="radio" name="${id}" value="Mejorar"><span>🛠 Mejorar</span></label>
+        <label class="high"><input type="radio" name="${id}" value="Prioritaria"><span>🔥 Prioritaria</span></label>
+        <label class="redo"><input type="radio" name="${id}" value="Rediseñar"><span>♻ Rediseñar</span></label>
+      </div>
+      <textarea id="c_${id}" data-name="${h[0]}" data-id="${h[1]}" placeholder="Qué cambiar / tu idea…"></textarea>
+    </div>`;
+  });
+  html+='</div>';d.innerHTML=html;root.appendChild(d);
+});
+function save(){
+  const st={meta:{},radios:{},comments:{},general:document.getElementById('g_general').value};
+  ['m_note','m_focus'].forEach(k=>st.meta[k]=document.getElementById(k).value);
+  document.querySelectorAll('input[type=radio]:checked').forEach(r=>st.radios[r.name]=r.value);
+  document.querySelectorAll('textarea[id^=c_]').forEach(t=>{if(t.value)st.comments[t.id]=t.value;});
+  localStorage.setItem(LS,JSON.stringify(st));counts();
+}
+function load(){const raw=localStorage.getItem(LS);if(!raw)return;try{const st=JSON.parse(raw);
+  Object.entries(st.meta||{}).forEach(([k,v])=>{const e=document.getElementById(k);if(e)e.value=v;});
+  Object.entries(st.radios||{}).forEach(([n,v])=>{const e=document.querySelector(`input[name="${n}"][value="${v}"]`);if(e)e.checked=true;});
+  Object.entries(st.comments||{}).forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.value=v;});
+  document.getElementById('g_general').value=st.general||'';}catch(e){}}
+document.addEventListener('input',save);document.addEventListener('change',save);
+function counts(){let ok=0,mid=0,high=0,redo=0,commented=0,total=0;
+  DATA.forEach((sec,si)=>{let so=0;sec[1].forEach((h,hi)=>{total++;const id=`s${si}_h${hi}`;
+    const v=(document.querySelector(`input[name="${id}"]:checked`)||{}).value;
+    const c=(document.getElementById('c_'+id)||{}).value||'';
+    if(v||c.trim()){so++;commented++;}
+    if(v==='OK')ok++;else if(v==='Mejorar')mid++;else if(v==='Prioritaria')high++;else if(v==='Rediseñar')redo++;});
+    const el=document.querySelector(`[data-sec="${si}"]`);if(el)el.textContent=so+'/'+sec[1].length;});
+  document.getElementById('progress').textContent=commented+' / '+total+' comentadas';
+  document.getElementById('okc').textContent=ok;document.getElementById('midc').textContent=mid;
+  document.getElementById('highc').textContent=high;document.getElementById('redoc').textContent=redo;}
+function buildReport(){
+  let out="# Revisión de Hatsus — MyHunterXH\n";
+  const note=document.getElementById('m_note').value.trim();
+  const focus=document.getElementById('m_focus').value.trim();
+  if(note)out+="- Nota: "+note+"\n";if(focus)out+="- Enfoque: "+focus+"\n";
+  let body='';
+  DATA.forEach((sec,si)=>{let lines='';sec[1].forEach((h,hi)=>{const id=`s${si}_h${hi}`;
+    const v=(document.querySelector(`input[name="${id}"]:checked`)||{}).value;
+    const c=(document.getElementById('c_'+id)||{}).value||'';
+    if(!v&&!c.trim())return;
+    lines+=`- [${v||'—'}] **${h[0]}** (${h[1]})`;
+    if(c.trim())lines+=`\n    > ${c.trim().replace(/\n/g,'\n    > ')}`;
+    lines+='\n';});
+    if(lines)body+=`\n## ${sec[0]}\n${lines}`;});
+  out+=body;
+  const g=document.getElementById('g_general').value.trim();
+  if(g)out+="\n## Comentarios generales\n"+g+"\n";
+  if(!body&&!g)out+="\n_(Sin comentarios todavía.)_\n";
+  return out;}
+function copyAll(){const txt=buildReport();const o=document.getElementById('output');o.value=txt;
+  navigator.clipboard.writeText(txt).then(toast).catch(()=>{o.style.display='block';o.select();document.execCommand('copy');toast();});}
+function togglePreview(){const o=document.getElementById('output');o.value=buildReport();o.style.display=o.style.display==='block'?'none':'block';}
+function downloadMd(){const b=new Blob([buildReport()],{type:'text/markdown'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hatsu-review.md';a.click();}
+function toast(){const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700);}
+load();counts();
+</script>
+</body>
+</html>
