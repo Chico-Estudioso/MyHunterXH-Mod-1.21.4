@@ -72,6 +72,17 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
         // borde del orbe
         NenUI.ring(g, cx, cy, ORB_R + 1, 1, active ? NenUI.GOLD : 0xFF555555);
 
+        // --- Transmutador: anillo + etiqueta del elemento (afinidad), para que SE NOTE ---
+        if (!hidden && type == NenType.TRANSMUTER) {
+            com.myhunterxh.nen.ElementAffinity ea = cap.getElementAffinity();
+            if (ea != null && ea != com.myhunterxh.nen.ElementAffinity.NONE) {
+                int eaColor = 0xFF000000 | ea.getColor();
+                NenUI.ring(g, cx, cy, ORB_R + 3, 1, eaColor);
+                String el = "✦ " + ea.getDisplayName();
+                g.drawString(font, el, cx - font.width(el) / 2, cy + ORB_R + 6, eaColor, true);
+            }
+        }
+
         // --- número de aura centrado en el orbe (o "???" si el tipo está oculto) ---
         if (hidden) {
             String q = "???";

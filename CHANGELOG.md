@@ -3,6 +3,18 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.18] — 2026-06-14 — Transmutador: afinidad y Mau mucho más visibles
+
+- **HUD**: cuando eres Transmutador con afinidad, el orbe de aura lleva un **anillo del color del
+  elemento** y su **nombre** debajo (✦ Fuego/Agua/Hielo/Rayo/Tierra/Viento/Veneno).
+- **Mau**: la estela del proyectil ahora es **del color/partícula del elemento** y al lanzarlo
+  aparece en la action bar "✦ Mau elemental: <elemento>", para que se note tu afinidad en cada uso.
+- **Veneno**: el Mau deja un **charco** a ras de suelo (nube ~5s + alfombra verde de partículas)
+  en vez de solo gas. (El resto de elementos ya tenían efecto propio: fuego prende, agua apaga y
+  empuja, hielo congela, rayo encadena, tierra levanta columna, viento onda de presión.)
+- La afinidad ya se mostraba en la Tarjeta y el Libro de Nen (0.31.9/0.31.11); ahora también en
+  combate y HUD.
+
 ## [0.31.17] — 2026-06-13 — Onboarding: shuffle del examen, clan aleatorio, brújula a la intro
 
 - **Examen**: las opciones del test ahora se **barajan** por pregunta (antes la correcta era
