@@ -90,12 +90,11 @@ public final class ExtraHatsu {
         // Kurapika (CONJURER) — Cadena del Juicio: marca a un objetivo (debilidad larga).
         HatsuRegistry.register(new HatsuTechnique("judgment_chain", NenType.CONJURER, MentorRank.PRINCIPIANTE, 22F, 160, 50F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                LivingEntity t = targetInFront(p, 8.0);
-                if (t == null) return false;
-                t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 300, 2));
-                t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 300, 0));
-                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
-                burst(p, t.position(), 0x32CD32, 25);
+                // Cadena conjurada teledirigida: su impacto encadena (lentitud + debilidad) por la
+                // firma de tipo CONJURER de NenImpact.
+                com.myhunterxh.entity.NenProjectile pr =
+                        com.myhunterxh.entity.NenProjectile.shoot(p, type(), scaled(7.0F), 1.4F, false);
+                pr.setHoming(true);
                 return true;
             }
         });
