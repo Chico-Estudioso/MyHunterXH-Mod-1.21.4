@@ -242,8 +242,13 @@ en capability `castingHatsu`+`castProgress`, ticked en `PlayerNenEvents`): CHANN
 aplica efecto por tick; CAST_TIME corre barra de conjuro y dispara `execute` al completarse. Red:
 `StartCastPacket`/`StopCastPacket`. Cliente: `NenCombatBar` (estado de casteo) + `NenClientGameEvents`
 (despacho por `castMode()`) + `NenHudRenderer` (barra de casteo). Config `hatsu_cast`. Demos:
-`medical_nen`→CHANNELED, `aura_burst`→CAST_TIME. **Pendiente 2/4 proyectiles con estela de aura,
-3/4 efectos de impacto por tipo, 4/4 animaciones GeckoLib.**
+`medical_nen`→CHANNELED, `aura_burst`→CAST_TIME.
+**Punto 2/4: proyectiles con estela de aura** — `entity/NenProjectile` (extiende `Projectile`,
+`MobCategory.MISC`, sin atributos; registrado en `ModEntities.NEN_PROJECTILE`, render `NoopRenderer`):
+bola sin gravedad con estela de aura (`DustParticleOptions`+`AuraParticleOptions`) del color del tipo,
+impacto con daño + `HatsuImpact.shockwave`/`blast`; color sincronizado, daño/dueño server-side, NBT.
+Helper `NenProjectile.shoot(shooter,color,dmg,speed,crater)`. Demo: `nen_ball` ahora dispara el
+proyectil (carga = daño+velocidad). **Pendiente 3/4 efectos de impacto por tipo, 4/4 animaciones GeckoLib.**
 
 **Diseño de Hatsus (`docs/HATSU_DESIGN.md`)**: inventario de las 54 técnicas. Hallazgo: todas
 funcionan mecánicamente; lo que falta es **identidad visual** (partícula/proyectil/animación/sonido
