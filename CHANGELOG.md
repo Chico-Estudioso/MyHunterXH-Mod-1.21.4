@@ -3,6 +3,18 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.39] — 2026-06-15 — VFX/efectos (lote 5): zonas persistentes (fuego/veneno/gravedad)
+
+Quinto lote: **áreas persistentes** que quedan en el suelo y tickean (adaptadas de los arquetipos de
+"área que permanece" de Iron's; reimplementadas en el Nen, atribución MIT en README).
+
+- Nuevo `hatsu/NenZone` (reutiliza el bucle `MauEffects.Active`): zona temporizada con partículas del
+  color del tipo que aplica un efecto cada intervalo. Tipos: `FIRE` (quema), `FROST` (ralentiza+
+  congela), `POISON` (envenena), `VOID` (atrae + daña, tipo agujero negro).
+- Técnicas nuevas: **Campo de Llamas** (`flame_field`, Emisor, zona de fuego) y **Pozo de Gravedad**
+  (`gravity_well`, Especialista, agujero negro). Conversión: **Nube de Esporas** (`spore_cloud`,
+  Manipulador) ahora despliega una zona de veneno donde apuntas. Con textos es/en.
+
 ## [0.31.38] — 2026-06-15 — VFX/efectos (lote 4): nuevos arquetipos (blink, robo de vida, escarcha, escudo)
 
 Cuarto lote: cuatro **mecánicas nuevas** adaptadas de arquetipos de Iron's Spells (reimplementadas en

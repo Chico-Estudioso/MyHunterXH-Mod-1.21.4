@@ -82,6 +82,26 @@ public final class ExtraHatsu {
             }
         });
 
+        // Campo de Llamas (EMITTER) — zona de fuego persistente donde apuntas.
+        HatsuRegistry.register(new HatsuTechnique("flame_field", NenType.EMITTER, MentorRank.AVANZADO, 32F, 220, 85F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                Vec3 at = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 16.0);
+                com.myhunterxh.hatsu.NenZone.spawn(p.serverLevel(), at, 3.5, 100, 10, type(), p,
+                        com.myhunterxh.hatsu.NenZone.Kind.FIRE, scaled(3.0F));
+                return true;
+            }
+        });
+
+        // Pozo de Gravedad (SPECIALIST) — agujero negro que atrae y daña en zona.
+        HatsuRegistry.register(new HatsuTechnique("gravity_well", NenType.SPECIALIST, MentorRank.MAESTRO, 45F, 260, 120F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                Vec3 at = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 20.0);
+                com.myhunterxh.hatsu.NenZone.spawn(p.serverLevel(), at, 5.0, 120, 5, type(), p,
+                        com.myhunterxh.hatsu.NenZone.Kind.VOID, scaled(2.0F));
+                return true;
+            }
+        });
+
         // ════════════════ PRINCIPIANTE ════════════════
 
         // Gon (ENHANCER) — Jajanken: Tijera. Corte rapido, daño medio, cooldown bajo.
@@ -267,14 +287,11 @@ public final class ExtraHatsu {
         // Pouf (MANIPULATOR) — Nube de Esporas: veneno y lentitud en area.
         HatsuRegistry.register(new HatsuTechnique("spore_cloud", NenType.MANIPULATOR, MentorRank.AVANZADO, 30F, 180, 80F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                boolean any = false;
-                for (LivingEntity t : nearbyLiving(p, 6.0)) {
-                    t.addEffect(new MobEffectInstance(MobEffects.POISON, 120, 1));
-                    t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 1));
-                    any = true;
-                }
-                burst(p, p.position(), 0x9932CC, 60);
-                return any || true;
+                // Nube de esporas persistente donde apuntas: envenena a quien la pise.
+                Vec3 at = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 14.0);
+                com.myhunterxh.hatsu.NenZone.spawn(p.serverLevel(), at, 4.0, 120, 20, type(), p,
+                        com.myhunterxh.hatsu.NenZone.Kind.POISON, scaled(2.0F));
+                return true;
             }
         });
 
