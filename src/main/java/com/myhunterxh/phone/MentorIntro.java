@@ -1,6 +1,7 @@
 package com.myhunterxh.phone;
 
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.hatsu.MentorRank;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -31,10 +32,11 @@ public final class MentorIntro {
             return;
         }
         NenType base = MentorRoster.typeOf(mentorId);
-        if (base != null) {
+        MentorRank rank = MentorRoster.rankOf(mentorId);
+        if (base != null && rank != null) {
             for (NenType t : NenType.values()) {
                 if (t == NenType.UNKNOWN || !base.isAdjacentTo(t)) continue;
-                MentorRoster.Entry adj = MentorRoster.beginner(t);
+                MentorRoster.Entry adj = MentorRoster.mentor(t, rank);
                 if (adj != null && !cap.getMentorContacts().contains(adj.id())) {
                     cap.addMentorContact(adj.id());
                     NenCapabilityProvider.sync(sp);

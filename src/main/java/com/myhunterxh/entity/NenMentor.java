@@ -287,6 +287,23 @@ public abstract class NenMentor extends AbstractNenNpc {
                         Component.translatable("mentor.myhunterxh.need_card"), true);
                 return InteractionResult.SUCCESS;
             }
+            // Regalo: clic derecho con un objeto valioso sobre un mentor invocado sube su lealtad
+            // (los mentores son muy fuertes, así que la lealtad no depende solo de vencerlos).
+            if (hand == InteractionHand.MAIN_HAND
+                    && this.getPersistentData().getBoolean("PhoneSummon")) {
+                net.minecraft.world.item.ItemStack held = serverPlayer.getMainHandItem();
+                if (isGift(held)) {
+                    held.shrink(1);
+                    String mid = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                            .getKey(getType()).getPath();
+                    cap.addMentorLoyalty(mid, NenConfig.COMMON.mentorLoyaltyPerGift.get());
+                    NenCapabilityProvider.sync(serverPlayer);
+                    serverPlayer.sendSystemMessage(Component.literal("§d♥ Lealtad con "
+                            + getDisplayName().getString() + ": " + cap.getMentorLoyalty(mid)));
+                    triggerAnim("greet");
+                    return InteractionResult.SUCCESS;
+                }
+            }
             // Shift + interactuar: reta al mentor a un sparring no letal en vez de entrenar.
             if (serverPlayer.isShiftKeyDown()) {
                 startSpar(serverPlayer, false);
@@ -296,6 +313,19 @@ public abstract class NenMentor extends AbstractNenNpc {
             PacketDistributor.sendToPlayer(serverPlayer, new OpenTrainingPacket(this.getId()));
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** Objetos válidos como regalo para subir lealtad (materiales valiosos). */
+    private static boolean isGift(net.minecraft.world.item.ItemStack s) {
+        if (s.isEmpty()) return false;
+        var i = s.getItem();
+        return i == net.minecraft.world.item.Items.GOLD_INGOT
+                || i == net.minecraft.world.item.Items.GOLD_BLOCK
+                || i == net.minecraft.world.item.Items.EMERALD
+                || i == net.minecraft.world.item.Items.EMERALD_BLOCK
+                || i == net.minecraft.world.item.Items.DIAMOND
+                || i == net.minecraft.world.item.Items.DIAMOND_BLOCK
+                || i == net.minecraft.world.item.Items.NETHERITE_INGOT;
     }
 
     // ── Sparring (duelo no letal) ───────────────────────────────────────────────
@@ -415,7 +445,9 @@ public abstract class NenMentor extends AbstractNenNpc {
                 if (this.getPersistentData().getBoolean("PhoneSummon")) {
                     String mid = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
                             .getKey(getType()).getPath();
-                    cap.addMentorLoyalty(mid, NenConfig.COMMON.mentorLoyaltyPerSpar.get());
+                    // Los mentores son muy fuertes: vencer a uno de rango alto da más lealtad.
+                    int gain = NenConfig.COMMON.mentorLoyaltyPerSpar.get() * (1 + getMentorRank().ordinal());
+                    cap.addMentorLoyalty(mid, gain);
                     player.sendSystemMessage(Component.literal("§d♥ Lealtad con "
                             + getDisplayName().getString() + ": " + cap.getMentorLoyalty(mid)));
                 }

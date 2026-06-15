@@ -193,6 +193,8 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue gpsSpecialCooldownSeconds;
     public final ModConfigSpec.IntValue gpsSearchRadiusChunks;
     public final ModConfigSpec.IntValue mentorLoyaltyPerSpar;
+    public final ModConfigSpec.IntValue mentorLoyaltyPerTraining;
+    public final ModConfigSpec.IntValue mentorLoyaltyPerGift;
     public final ModConfigSpec.IntValue mentorLoyaltyForIntro;
 
     // --- XP de cazador ---
@@ -886,8 +888,12 @@ public final class NenConfig {
         gpsMafiaCooldownSeconds = b.defineInRange("gps_mafia_cooldown_seconds", 1200, 0, 100000);
         gpsSpecialCooldownSeconds = b.defineInRange("gps_special_cooldown_seconds", 1800, 0, 100000);
         gpsSearchRadiusChunks = b.defineInRange("gps_search_radius_chunks", 100, 1, 1000);
-        mentorLoyaltyPerSpar = b.comment("Lealtad ganada al superar a un mentor invocado en un sparring.")
+        mentorLoyaltyPerSpar = b.comment("Lealtad base ganada al superar a un mentor invocado en un sparring (se multiplica por su rango).")
                 .defineInRange("mentor_loyalty_per_spar", 1, 0, 1000);
+        mentorLoyaltyPerTraining = b.comment("Lealtad ganada al aprender un Hatsu de un mentor invocado (entrenar refuerza el vínculo).")
+                .defineInRange("mentor_loyalty_per_training", 1, 0, 1000);
+        mentorLoyaltyPerGift = b.comment("Lealtad ganada al regalar un objeto valioso a un mentor invocado (clic derecho con oro/esmeralda/diamante).")
+                .defineInRange("mentor_loyalty_per_gift", 1, 0, 1000);
         mentorLoyaltyForIntro = b.comment("Lealtad necesaria para que un mentor te presente a uno de tipo adyacente.")
                 .defineInRange("mentor_loyalty_for_intro", 3, 1, 1000);
         b.pop();

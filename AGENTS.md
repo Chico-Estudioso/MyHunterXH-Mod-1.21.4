@@ -203,12 +203,19 @@ diamante): oleadas 5→4 y stats de aspirante por oleada bajados; todo configura
 (sala Netero+Gon), (2) estructura Puesto del Examinador, (4) Teléfono de Cazador, (5)
 progresión narrativa con Gon (StoryFlags).
 
-**Rework de mentores vía Teléfono (en curso, sub-PRs)**: Netero te presenta a un mentor
+**Rework de mentores vía Teléfono (completo)**: Netero te presenta a un mentor
 principiante de tu tipo (`NeteroStory`, `MentorRoster`); su contacto queda en `mentorContacts`
 (capability) y desde el Teléfono lo **invocas** temporalmente (`PhoneLogic.summonMentor`, reusa
-`PhoneDuels` para despawn) para comprarle Hatsus. Lealtad por mentor (`mentorLoyalty`) que sube al superarlo en sparring (se ve en el móvil).
-Con lealtad suficiente (`mentor_loyalty_for_intro`) el mentor te presenta a uno de tipo adyacente
-(`MentorIntro`, acción `mentor_intro`, botón Presentar). Pendiente: 4/4 progresión de tier (3 mentores -> Netero abre Avanzado/Maestro). Los mentores fijos del mundo se mantienen.
+`PhoneDuels` para despawn) para comprarle Hatsus. Lealtad por mentor (`mentorLoyalty`, se ve en el
+móvil) que sube de **tres formas** (los mentores son muy fuertes, no solo combate): **vencerlo en
+sparring** (×rango), **aprenderle un Hatsu** (`mentor_loyalty_per_training`) y **regalarle objetos
+valiosos** (clic derecho con oro/esmeralda/diamante/netherita, `mentor_loyalty_per_gift`). Con
+lealtad suficiente (`mentor_loyalty_for_intro`) el mentor te presenta a uno de tipo adyacente del
+**mismo rango** (`MentorIntro`, acción `mentor_intro`, botón Presentar). Al reunir el **círculo de
+un tier** (tu tipo + 2 adyacentes), **Netero abre el tier siguiente** de tu tipo (Principiante →
+Avanzado → Maestro; respeta rango de Cazador y el hueco del Especialista Avanzado → salta a Ging).
+`MentorRoster` mapea cada tipo×rango (`mentor`/`rankOf`/`tierCircle`). Los mentores fijos del mundo
+se mantienen.
 
 **Diseño de Hatsus (`docs/HATSU_DESIGN.md`)**: inventario de las 54 técnicas. Hallazgo: todas
 funcionan mecánicamente; lo que falta es **identidad visual** (partícula/proyectil/animación/sonido
