@@ -15,13 +15,18 @@ public final class NenCombatBar {
     private static int chargingSlot = -1;
     private static int chargeTicks = 0;
     private static int chargeMax = 0;
+    // Estado de casteo (canalizada / tiempo de conjuro) para pintar la barra de casteo.
+    private static int castingSlot = -1;
+    private static int castTicks = 0;
+    private static int castMax = 0;
+    private static boolean castChanneled = false;
 
     private NenCombatBar() {}
 
     public static boolean isActive() { return active; }
     public static void setActive(boolean value) {
         active = value;
-        if (!active) stopCharge();
+        if (!active) { stopCharge(); stopCast(); }
     }
     public static void toggle() { setActive(!active); }
 
@@ -53,5 +58,42 @@ public final class NenCombatBar {
         chargeTicks = 0;
         chargeMax = 0;
         return t;
+    }
+
+    // ── Casteo (canalizada / tiempo de conjuro) ──────────────────────────────
+    // Reflejo en cliente del estado de casteo solo para el HUD; el servidor es autoritativo.
+
+    public static boolean isCasting() { return castingSlot >= 0; }
+    public static int castingSlot() { return castingSlot; }
+    public static boolean isCastChanneled() { return castChanneled; }
+
+    /** Fraccion de casteo 0..1 (para la barra). En canalizadas sin tope se queda al 100%. */
+    public static float castPct() {
+        if (castingSlot < 0 || castMax <= 0) return 0.0F;
+        return Math.min(1.0F, castTicks / (float) castMax);
+    }
+
+    /** Arranca el reflejo del casteo. {@code channeled}=true para CHANNELED, false para CAST_TIME. */
+    public static void startCast(int slot, int max, boolean channeled) {
+        castingSlot = slot;
+        castMax = Math.max(1, max);
+        castTicks = 0;
+        castChanneled = channeled;
+    }
+
+    public static void tickCast() {
+        if (castingSlot >= 0 && castTicks < castMax) castTicks++;
+    }
+
+    /** True si una tecnica CAST_TIME ya alcanzo su tiempo de conjuro (el servidor la dispara sola). */
+    public static boolean castReachedFull() {
+        return castingSlot >= 0 && !castChanneled && castTicks >= castMax;
+    }
+
+    public static void stopCast() {
+        castingSlot = -1;
+        castTicks = 0;
+        castMax = 0;
+        castChanneled = false;
     }
 }

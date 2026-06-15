@@ -164,6 +164,17 @@ public interface INenCapability {
     void setHatsuCooldown(String id, int ticks);
 
     /**
+     * Estado de casteo en curso (canalizacion / tiempo de conjuro). Es transitorio (no se
+     * serializa a NBT ni se sincroniza): el servidor es autoritativo y lo procesa cada tick; el
+     * cliente pinta su propia barra. "" = no se esta casteando ninguna tecnica.
+     */
+    String getCastingHatsu();
+    void setCastingHatsu(String id);
+    /** Ticks transcurridos del casteo en curso. */
+    int getCastProgress();
+    void setCastProgress(int ticks);
+
+    /**
      * Hatsus equipados en la barra de combate (lista ordenada de tamano fijo; "" = ranura
      * vacia). El indice 0..n-1 corresponde a las teclas 1..n de la barra de combate.
      */

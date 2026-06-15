@@ -1,5 +1,6 @@
 package com.myhunterxh.hatsu.techniques;
 
+import com.myhunterxh.hatsu.HatsuCastMode;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.MentorRank;
@@ -52,19 +53,21 @@ public final class PrincipianteHatsu {
                 return true;
             }
         });
+        // Aura Burst: CAST_TIME — se concentra el aura durante el conjuro y estalla al completarse.
         HatsuRegistry.register(new HatsuTechnique("aura_burst", NenType.ENHANCER, MentorRank.PRINCIPIANTE, 20F, 100, 50F) {
+            @Override public HatsuCastMode castMode() { return HatsuCastMode.CAST_TIME; }
+            @Override public int castTimeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuCastTimeTicks.get();
+            }
+            @Override public void onCastTick(ServerPlayer p, INenCapability cap, int elapsed) {
+                if (elapsed % 3 == 0) burst(p, p.position(), 0xFFD700, 8); // wind-up: aura concentrandose
+            }
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                return executeCharged(p, cap, 0F);
-            }
-            @Override public int maxChargeTicks() {
-                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
-            }
-            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
-                for (LivingEntity t : nearbyLiving(p, 4.0 + pct * 3.0)) {
-                    pushAway(p, t, 1.6 + pct * 1.4);
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(2.0F, pct));
+                for (LivingEntity t : nearbyLiving(p, 5.5)) {
+                    pushAway(p, t, 2.4);
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(5.0F));
                 }
-                burst(p, p.position(), 0xFFD700, 60 + (int) (pct * 60));
+                burst(p, p.position(), 0xFFD700, 120);
                 com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), p.position());
                 return true;
             }
@@ -132,22 +135,25 @@ public final class PrincipianteHatsu {
                 return true;
             }
         });
+        // Nen Medico: CHANNELED — cura de forma sostenida al aliado cercano (o a ti) mientras se
+        // mantenga pulsada, drenando aura por tick. Termina al soltar o al quedarse sin aura.
         HatsuRegistry.register(new HatsuTechnique("medical_nen", NenType.EMITTER, MentorRank.PRINCIPIANTE, 25F, 100, 45F) {
+            @Override public HatsuCastMode castMode() { return HatsuCastMode.CHANNELED; }
+            @Override public int maxChannelTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChannelMaxTicks.get();
+            }
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                return executeCharged(p, cap, 0F);
+                return healPulse(p, 0); // pulso unico (fallback)
             }
-            @Override public int maxChargeTicks() {
-                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            @Override public boolean onChannelTick(ServerPlayer p, INenCapability cap, int elapsed) {
+                return healPulse(p, elapsed);
             }
-            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
-                Player ally = nearestOtherPlayer(p, 8.0 + pct * 6.0);
+            private boolean healPulse(ServerPlayer p, int elapsed) {
+                Player ally = nearestOtherPlayer(p, 8.0);
                 LivingEntity target = ally != null ? ally : p;
-                target.heal(8.0F * (1.0F + pct * 1.5F));
-                if (pct > 0.5F) {
-                    target.addEffect(new MobEffectInstance(MobEffects.REGENERATION, (int) (pct * 140), 1));
-                }
-                burst(p, target.position(), 0xFF2020, 20);
-                return true;
+                if (target.getHealth() < target.getMaxHealth()) target.heal(0.5F);
+                if (elapsed % 4 == 0) burst(p, target.position(), 0xFF2020, 6);
+                return true; // sigue canalizando mientras haya aura/tecla
             }
         });
 

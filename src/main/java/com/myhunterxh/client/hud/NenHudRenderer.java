@@ -192,6 +192,18 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
                     g.drawString(font, "MAX", x + cw / 2 - font.width("MAX") / 2, y0 - 9, NenUI.GOLD, true);
                 }
             }
+
+            // casteo en curso: barra de conjuro/canalizacion (azul = canalizada, cian = conjuro)
+            if (NenCombatBar.isCasting() && NenCombatBar.castingSlot() == i) {
+                float cp = NenCombatBar.castPct();
+                boolean ch = NenCombatBar.isCastChanneled();
+                int fillH = (int) (cp * chh);
+                g.fill(x, y0 + chh - fillH, x + cw, y0 + chh, ch ? 0x885AC8FF : 0x8855FFE0);
+                NenUI.ring(g, x + cw / 2, y0 + chh / 2, cw / 2, 1, ch ? 0xFF5AC8FF : 0xFF55FFE0);
+                String tag = ch ? "CH" : (cp >= 1.0F ? "GO" : "...");
+                g.drawString(font, tag, x + cw / 2 - font.width(tag) / 2, y0 - 9,
+                        ch ? 0xFF5AC8FF : 0xFF55FFE0, true);
+            }
         }
     }
 

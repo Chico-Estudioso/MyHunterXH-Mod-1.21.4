@@ -235,6 +235,14 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         else hatsuCooldowns.put(id, ticks);
     }
 
+    // Estado de casteo en curso (transitorio: ni NBT ni sync; el servidor lo procesa cada tick).
+    private String castingHatsu = "";
+    private int castProgress = 0;
+    @Override public String getCastingHatsu() { return castingHatsu; }
+    @Override public void setCastingHatsu(String id) { this.castingHatsu = id == null ? "" : id; }
+    @Override public int getCastProgress() { return castProgress; }
+    @Override public void setCastProgress(int ticks) { this.castProgress = Math.max(0, ticks); }
+
     @Override public boolean isDefeatedMeruem() { return defeatedMeruem; }
     @Override public void setDefeatedMeruem(boolean defeated) { this.defeatedMeruem = defeated; }
 
