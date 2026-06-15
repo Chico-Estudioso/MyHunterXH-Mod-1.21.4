@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.36] — 2026-06-15 — VFX/efectos (lote 2): control de masas + más proyectiles por tipo
+
+Segundo lote de efectos (reimplementados de forma nativa; sin copiar código ni recursos; atribución
+MIT en README).
+
+- Nuevo `hatsu/NenControl`: **telequinesis** (`pull`, atrae seres hacia un punto) y **atrapamiento/
+  raíz** (`ensnare`, ralentización fuerte + debilidad), con partículas del color del tipo.
+- Conversiones a las primitivas de VFX:
+  - **Ciclotron** (`ripper_cyclotron`, Transmutador) → disco-proyectil **perforante** (pierce 3–5)
+    con impacto elemental por su `ElementAffinity`.
+  - **Bomba Rosa** (`rose_bomb`, Emisor) → proyectil con **gravedad** (cae en arco) y cráter al estallar.
+  - **Deep Purple** (`deep_purple`, Manipulador) → **telequinesis** (arrastra) + confusión.
+  - **Cárcel de Humo** (`smoky_jail`, Manipulador) → **atrapamiento/raíz** en área.
+
 ## [0.31.35] — 2026-06-15 — VFX/efectos (lote 1): proyectil teledirigido/perforante + cono canalizado
 
 Ampliación de efectos al estilo de Iron's Spells (reimplementados de forma nativa; clases/nombres
