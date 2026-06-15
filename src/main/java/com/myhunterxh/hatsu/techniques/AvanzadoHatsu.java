@@ -96,6 +96,7 @@ public final class AvanzadoHatsu {
         });
 
         // ── EMITTER (Razor) ──
+        // Nen Ball: lanza un PROYECTIL de aura con estela (no hitscan). Mas carga = mas dano y velocidad.
         HatsuRegistry.register(new HatsuTechnique("nen_ball", NenType.EMITTER, MentorRank.AVANZADO, 30F, 100, 75F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 return executeCharged(p, cap, 0F);
@@ -104,12 +105,11 @@ public final class AvanzadoHatsu {
                 return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
             }
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
-                LivingEntity t = targetInFront(p, 30.0);
-                if (t == null) return false;
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(14.0F, pct));
-                pushAway(p, t, 1.0 + pct * 1.2);
-                burst(p, t.position(), 0xFF2020, 40 + (int) (pct * 50));
-                if (pct > 0.5F) com.myhunterxh.hatsu.HatsuImpact.blast(p.serverLevel(), t.position());
+                int color = cap.getNenType().getColor();
+                float dmg = scaledCharged(14.0F, pct);
+                float speed = 1.4F + pct * 0.9F;
+                com.myhunterxh.entity.NenProjectile.shoot(p, color, dmg, speed, pct > 0.5F);
+                burst(p, p.getEyePosition().add(p.getLookAngle().scale(0.8)), color, 16);
                 return true;
             }
         });

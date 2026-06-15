@@ -54,6 +54,16 @@ public final class ModEntities {
                             .clientTrackingRange(10)
                             .build(entityKey("nen_beast")));
 
+    /** Proyectil de aura de Nen (bola con estela del color del tipo). Entidad no-viva (sin atributos). */
+    public static final Supplier<EntityType<com.myhunterxh.entity.NenProjectile>> NEN_PROJECTILE =
+            ENTITIES.register("nen_projectile",
+                    () -> EntityType.Builder.<com.myhunterxh.entity.NenProjectile>of(
+                                    com.myhunterxh.entity.NenProjectile::new, MobCategory.MISC)
+                            .sized(0.4F, 0.4F)
+                            .clientTrackingRange(8)
+                            .updateInterval(2)
+                            .build(entityKey("nen_projectile")));
+
     private static ResourceKey<EntityType<?>> entityKey(String name) {
         return ResourceKey.create(Registries.ENTITY_TYPE, MyHunterXH.id(name));
     }

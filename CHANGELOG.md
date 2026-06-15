@@ -3,6 +3,22 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.32] — 2026-06-15 — Adaptación de Iron's Spells 2/4: proyectiles con estela de aura
+
+Segundo punto: un **proyectil de aura** genérico (adapta el "AbstractMagicProjectile" de Iron's;
+clase/nombre propios, sin copiar código ni recursos).
+
+- Nueva entidad `entity/NenProjectile` (extiende `Projectile`, `MobCategory.MISC`, sin atributos):
+  bola que vuela en línea recta sin gravedad dejando una **estela de aura** (`DustParticleOptions`
+  + `AuraParticleOptions`) del **color del tipo de Nen** del lanzador, visible para todos; impacta al
+  primer ser/bloque, aplica daño (fuente del dueño) y un efecto de impacto (`HatsuImpact.shockwave`,
+  o `blast` con cráter si se lanzó muy cargada). Se disipa a los 60 ticks. Color sincronizado;
+  daño/dueño autoritativos en servidor; estado en NBT.
+- Registro `ModEntities.NEN_PROJECTILE`; render con `NoopRenderer` (toda la presencia visual es la
+  estela de partículas → sin modelos/texturas placeholder). Helper `NenProjectile.shoot(...)`.
+- Demostración: **Nen Ball** (`nen_ball`) deja de ser hitscan y lanza el proyectil; más carga = más
+  daño y velocidad, y cráter por encima del 50% de carga.
+
 ## [0.31.31] — 2026-06-15 — Casteo de Hatsu 1/4: modos de casteo (adaptación de Iron's Spells)
 
 Primer punto de la adaptación de **Iron's Spells 'n Spellbooks** (MIT, atribución en README) al

@@ -25,6 +25,10 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.CANDIDATE.get(), NenNpcRenderer::new);
         event.registerEntityRenderer(ModEntities.NETERO.get(), NenNpcRenderer::new);
         event.registerEntityRenderer(ModEntities.NEN_BEAST.get(), NenNpcRenderer::new);
+        // El proyectil de aura no dibuja geometria: su presencia visual es la estela de particulas
+        // que emite el servidor (visible para todos). NoopRenderer evita modelos/texturas placeholder.
+        event.registerEntityRenderer(ModEntities.NEN_PROJECTILE.get(),
+                net.minecraft.client.renderer.entity.NoopRenderer::new);
         for (Supplier<EntityType<MentorEntity>> mentor : ModEntities.mentorTypes()) {
             event.registerEntityRenderer(mentor.get(), NenNpcRenderer::new);
         }
