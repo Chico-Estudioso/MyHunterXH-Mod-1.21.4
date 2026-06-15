@@ -3,6 +3,15 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.37] — 2026-06-15 — VFX/efectos (lote 3): rayo canalizado + orbes y cadena teledirigidos
+
+Tercer lote (reimplementado de forma nativa; atribución MIT en README).
+
+- **Palma de Rayo** (`lightning_palm`, Transmutador) → **CHANNELED**: chorro/rayo estrecho continuo.
+- **Cadena del Juicio** (`judgment_chain`, Conjurador) → **proyectil conjurado teledirigido** que
+  encadena (lentitud + debilidad) por la firma de impacto CONJURER.
+- **Doble Orbe** (`double_orb`, Transmutador) → **dos orbes teledirigidos** con impacto elemental.
+
 ## [0.31.36] — 2026-06-15 — VFX/efectos (lote 2): control de masas + más proyectiles por tipo
 
 Segundo lote de efectos (reimplementados de forma nativa; sin copiar código ni recursos; atribución

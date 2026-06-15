@@ -267,6 +267,8 @@ perforante. Base reutilizable para seguir añadiendo efectos por tandas.
 **VFX/efectos lote 2**: `hatsu/NenControl` (`pull` telequinesis, `ensnare` raíz/atrapamiento).
 Conversiones: `ripper_cyclotron`→proyectil perforante, `rose_bomb`→proyectil con gravedad,
 `deep_purple`→telequinesis+confusión, `smoky_jail`→atrapamiento en área.
+**VFX/efectos lote 3**: `lightning_palm`→CHANNELED (rayo estrecho), `judgment_chain`→proyectil conjurado
+teledirigido (encadena), `double_orb`→dos orbes teledirigidos.
 
 **Diseño de Hatsus (`docs/HATSU_DESIGN.md`)**: inventario de las 54 técnicas. Hallazgo: todas
 funcionan mecánicamente; lo que falta es **identidad visual** (partícula/proyectil/animación/sonido

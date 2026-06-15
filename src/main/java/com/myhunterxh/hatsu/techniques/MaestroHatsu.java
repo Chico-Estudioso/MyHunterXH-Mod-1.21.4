@@ -69,14 +69,17 @@ public final class MaestroHatsu {
         // ── TRANSMUTER (Silva) ──
         HatsuRegistry.register(new HatsuTechnique("double_orb", NenType.TRANSMUTER, MentorRank.MAESTRO, 40F, 200, 110F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                int hit = 0;
-                for (LivingEntity t : nearbyLiving(p, 16.0)) {
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(10.0F));
-                    burst(p, t.position(), 0x1E90FF, 20);
-                    com.myhunterxh.hatsu.HatsuImpact.elementalGround(p.serverLevel(), t.position(), cap.getElementAffinity());
-                    if (++hit >= 2) break;
+                // Dos orbes teledirigidos que buscan enemigos; impacto elemental por su afinidad.
+                for (int i = 0; i < 2; i++) {
+                    com.myhunterxh.entity.NenProjectile pr =
+                            com.myhunterxh.entity.NenProjectile.shoot(p, type(), scaled(12.0F), 1.5F, false);
+                    pr.setHoming(true);
+                    pr.setDeltaMovement(p.getLookAngle().add(
+                            (p.getRandom().nextDouble() - 0.5) * 0.35,
+                            (p.getRandom().nextDouble() - 0.5) * 0.2,
+                            (p.getRandom().nextDouble() - 0.5) * 0.35).normalize().scale(1.5));
                 }
-                return hit > 0;
+                return true;
             }
         });
         HatsuRegistry.register(new HatsuTechnique("rhythm_echo", NenType.TRANSMUTER, MentorRank.MAESTRO, 25F, 200, 110F) {

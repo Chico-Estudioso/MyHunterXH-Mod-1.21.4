@@ -72,28 +72,19 @@ public final class PrincipianteHatsu {
 
         // ── TRANSMUTER (Killua) ──
         HatsuRegistry.register(new HatsuTechnique("lightning_palm", NenType.TRANSMUTER, MentorRank.PRINCIPIANTE, 15F, 60, 40F) {
+            @Override public com.myhunterxh.hatsu.HatsuCastMode castMode() {
+                return com.myhunterxh.hatsu.HatsuCastMode.CHANNELED;
+            }
+            @Override public int maxChannelTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChannelMaxTicks.get();
+            }
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                return executeCharged(p, cap, 0F);
+                // Descarga continua estrecha (chorro de rayo) mientras se canaliza.
+                com.myhunterxh.hatsu.NenBeam.cone(p.serverLevel(), p, type(), 7.0, 16.0, scaled(2.5F));
+                return true;
             }
-            @Override public int maxChargeTicks() {
-                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
-            }
-            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
-                LivingEntity primary = targetInFront(p, 5.0);
-                if (primary == null) return false;
-                primary.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(8.0F, pct));
-                primary.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 8));
-                primary.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 3));
-                primary.push(0, 0.5, 0);
-                // Cadena de rayo: mas alcance cuanto mas cargada
-                for (LivingEntity chain : p.serverLevel().getEntitiesOfClass(LivingEntity.class,
-                        primary.getBoundingBox().inflate(3.5 + pct * 2.5), e -> e != p && e != primary && e.isAlive())) {
-                    chain.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(4.0F, pct));
-                    chain.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 4));
-                    burst(p, chain.position(), 0xAADDFF, 10);
-                }
-                burst(p, primary.position(), 0x1E90FF, 50);
-                com.myhunterxh.hatsu.HatsuImpact.blast(p.serverLevel(), primary.position());
+            @Override public boolean onChannelTick(ServerPlayer p, INenCapability cap, int elapsed) {
+                com.myhunterxh.hatsu.NenBeam.cone(p.serverLevel(), p, type(), 7.0, 16.0, scaled(2.5F));
                 return true;
             }
         });
