@@ -149,6 +149,10 @@ public interface INenCapability {
     Set<String> getMentorContacts();
     void addMentorContact(String mentorId);
 
+    /** Lealtad con cada mentor (id -> puntos). */
+    int getMentorLoyalty(String mentorId);
+    void addMentorLoyalty(String mentorId, int amount);
+
     /** Cooldowns por tecnica Hatsu (id -> ticks restantes). Mapa mutable. */
     Map<String, Integer> getHatsuCooldowns();
     int getHatsuCooldown(String id);

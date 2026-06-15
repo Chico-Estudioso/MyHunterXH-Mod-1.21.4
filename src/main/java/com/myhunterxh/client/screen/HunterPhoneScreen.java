@@ -61,6 +61,12 @@ public class HunterPhoneScreen extends Screen {
     private static String cap1(String s) {
         return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
+    private static String mentorId(String entry) { int i = entry.indexOf(':'); return i < 0 ? entry : entry.substring(0, i); }
+    private static int mentorLoy(String entry) {
+        int i = entry.indexOf(':');
+        if (i < 0) return 0;
+        try { return Integer.parseInt(entry.substring(i + 1)); } catch (NumberFormatException e) { return 0; }
+    }
 
     private int left() { return (this.width - W) / 2; }
     private int top() { return (this.height - H) / 2; }
@@ -91,7 +97,7 @@ public class HunterPhoneScreen extends Screen {
                     by += 26;
                 }
                 for (String mid : mentorContacts) {
-                    out.add(new Hit("send:mentor_call:" + mid, l + W - 90, by, 78, 16, true));
+                    out.add(new Hit("send:mentor_call:" + mentorId(mid), l + W - 90, by, 78, 16, true));
                     by += 22;
                 }
             }
@@ -213,7 +219,7 @@ public class HunterPhoneScreen extends Screen {
             by += 26;
         }
         for (String mid : mentorContacts) {
-            s(g, "§dMentor: §f" + cap1(mid), l + 12, by + 3, TEXT);
+            s(g, "§dMentor: §f" + cap1(mentorId(mid)) + " §7(♥" + mentorLoy(mid) + ")", l + 12, by + 3, TEXT);
             int x = l + W - 90;
             boolean hov = mouseX >= x && mouseX < x + 78 && mouseY >= by && mouseY < by + 16;
             cellButton(g, "Llamar", x, by, 78, true, hov, 0xFF66CCFF);

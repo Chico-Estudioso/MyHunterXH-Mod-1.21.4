@@ -206,8 +206,8 @@ progresión narrativa con Gon (StoryFlags).
 **Rework de mentores vía Teléfono (en curso, sub-PRs)**: Netero te presenta a un mentor
 principiante de tu tipo (`NeteroStory`, `MentorRoster`); su contacto queda en `mentorContacts`
 (capability) y desde el Teléfono lo **invocas** temporalmente (`PhoneLogic.summonMentor`, reusa
-`PhoneDuels` para despawn) para comprarle Hatsus. Pendiente: lealtad+pruebas, presentaciones de
-tipos adyacentes y progresión de tier hasta Maestro. Los mentores fijos del mundo se mantienen.
+`PhoneDuels` para despawn) para comprarle Hatsus. Lealtad por mentor (`mentorLoyalty`) que sube al superarlo en sparring (se ve en el móvil).
+Pendiente: presentaciones de tipos adyacentes (umbral `mentor_loyalty_for_intro`) y progresión de tier. Los mentores fijos del mundo se mantienen.
 
 **Diseño de Hatsus (`docs/HATSU_DESIGN.md`)**: inventario de las 54 técnicas. Hallazgo: todas
 funcionan mecánicamente; lo que falta es **identidad visual** (partícula/proyectil/animación/sonido

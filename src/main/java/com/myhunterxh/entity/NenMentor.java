@@ -411,6 +411,14 @@ public abstract class NenMentor extends AbstractNenNpc {
                 xp += NenConfig.COMMON.sparWinXp.get() * (1 + getMentorRank().ordinal());
                 cap.addSparWins(1); // metrica de logros de Nen
                 msg = Component.translatable("mentor.myhunterxh.spar_win", getDisplayName());
+                // Lealtad: superar a un mentor invocado por el Teléfono refuerza el vínculo.
+                if (this.getPersistentData().getBoolean("PhoneSummon")) {
+                    String mid = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                            .getKey(getType()).getPath();
+                    cap.addMentorLoyalty(mid, NenConfig.COMMON.mentorLoyaltyPerSpar.get());
+                    player.sendSystemMessage(Component.literal("§d♥ Lealtad con "
+                            + getDisplayName().getString() + ": " + cap.getMentorLoyalty(mid)));
+                }
             }
             case LOSE -> {
                 // El jugador queda KO pero no muere: se recupera a media vida.
