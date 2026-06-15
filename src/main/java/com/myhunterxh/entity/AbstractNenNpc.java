@@ -1,8 +1,5 @@
 package com.myhunterxh.entity;
 
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
@@ -35,10 +32,11 @@ public abstract class AbstractNenNpc extends PathfinderMob implements GeoEntity 
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
-
-    // Animacion puntual sincronizada (vacia = sin gesto). El cliente la reproduce una vez.
-    private static final EntityDataAccessor<String> TRIGGERED_ANIM =
-            SynchedEntityData.defineId(AbstractNenNpc.class, EntityDataSerializers.STRING);
+    // Animaciones puntuales (one-shot) disparables desde el servidor con el sistema nativo de
+    // "triggerable animations" de GeckoLib: se reproducen una vez y vuelven solas al estado neutro.
+    private static final RawAnimation GREET = RawAnimation.begin().thenPlay("greet");
+    private static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("attack");
+    private static final RawAnimation CAST = RawAnimation.begin().thenPlay("cast");
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -55,12 +53,6 @@ public abstract class AbstractNenNpc extends PathfinderMob implements GeoEntity 
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(TRIGGERED_ANIM, "");
-    }
-
-    @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.6));
@@ -71,21 +63,25 @@ public abstract class AbstractNenNpc extends PathfinderMob implements GeoEntity 
     /** Textura del NPC, resuelta por el modelo GeckoLib compartido. */
     public abstract ResourceLocation getTextureLocation();
 
-    /** Dispara una animacion puntual (se reproduce una vez en el cliente). */
+    /**
+     * Dispara una animacion puntual de "accion" (gesto o activacion de tecnica) que se reproduce
+     * una vez. Usa el sistema nativo de animaciones disparables de GeckoLib sobre el controlador
+     * "action": vuelve sola al estado neutro y puede re-dispararse. Nombres validos: "greet",
+     * "attack", "cast".
+     */
     public void triggerAnim(String animName) {
-        if (!level().isClientSide()) {
-            this.entityData.set(TRIGGERED_ANIM, animName == null ? "" : animName);
+        if (animName != null && !animName.isEmpty()) {
+            triggerAnim("action", animName);
         }
-    }
-
-    public String getTriggeredAnim() {
-        return this.entityData.get(TRIGGERED_ANIM);
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "move", 4, this::moveController));
-        controllers.add(new AnimationController<>(this, "action", 0, this::actionController));
+        controllers.add(new AnimationController<>(this, "action", 0, state -> PlayState.STOP)
+                .triggerableAnim("greet", GREET)
+                .triggerableAnim("attack", ATTACK)
+                .triggerableAnim("cast", CAST));
     }
 
     private PlayState moveController(AnimationState<AbstractNenNpc> state) {
@@ -93,14 +89,6 @@ public abstract class AbstractNenNpc extends PathfinderMob implements GeoEntity 
             return state.setAndContinue(WALK);
         }
         return state.setAndContinue(IDLE);
-    }
-
-    private PlayState actionController(AnimationState<AbstractNenNpc> state) {
-        String anim = getTriggeredAnim();
-        if (anim.isEmpty()) {
-            return PlayState.STOP;
-        }
-        return state.setAndContinue(RawAnimation.begin().thenPlay(anim));
     }
 
     @Override

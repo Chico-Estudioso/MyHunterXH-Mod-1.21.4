@@ -253,7 +253,13 @@ firma de tipo). Demo: `nen_ball` dispara el proyectil (carga = daño+velocidad).
 de impacto por tipo (Potenciador=empuje+cráter; Emisor=blast+fuego; Transmutador=elemental por
 `ElementAffinity`; Conjurador=cadenas; Manipulador=confusión; Especialista=wither+glow). Integrado en
 `NenProjectile.impact` y demostrado en melee (`jajanken_rock`) y a distancia (`nen_ball`).
-**Pendiente 4/4 animaciones de activación GeckoLib.**
+**Punto 4/4: animaciones de activación (GeckoLib)** — `AbstractNenNpc` usa el sistema nativo de
+animaciones disparables (`AnimationController.triggerableAnim` en el controlador `action` +
+`GeoEntity.triggerAnim(controller,anim)`; la API `triggerAnim(String)` se mantiene). Animaciones nuevas
+en `nen_npc.animation.json`: `attack` y `cast`; `NenMentor.castHatsu` reproduce `cast` al lanzar Hatsu.
+Las one-shot vuelven solas al estado neutro y re-disparan. (Nota: los proyectiles que extienden
+`Projectile` NO llaman a `super.defineSynchedData` — `Entity` la declara abstracta.)
+**Adaptación de Iron's Spells completa (1–4/4).**
 
 **Diseño de Hatsus (`docs/HATSU_DESIGN.md`)**: inventario de las 54 técnicas. Hallazgo: todas
 funcionan mecánicamente; lo que falta es **identidad visual** (partícula/proyectil/animación/sonido
