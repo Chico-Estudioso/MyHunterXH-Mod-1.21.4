@@ -71,6 +71,11 @@ visión del Buscador en `PlayerNenEvents`. Config `role`.
 (3/5) **Aura cilíndrica** — `AuraParticleHandler.emitFor` extendido: las partículas de
 Ten/Ren forman un anillo del radio del cuerpo que asciende (columna); densidad/altura suben
 con Ren (`renIntensity`) y bajan con aura baja; Zetsu las elimina.
+**Contorno de aura (rework visual 1/3)** — `nen/system/NenAuraGlow` (servidor, en `PlayerNenEvents`):
+mientras el aura está activa (no Zetsu) aplica el "glowing tag" al jugador y lo mete en un equipo de
+scoreboard coloreado por su tipo de Nen (`nen_aura_<tipo>`, fuego amigo activado) → contorno del color
+del tipo visible para todos. Se limpia al apagar aura/Zetsu/logout (`NenAuraGlow.clear`). Pendiente:
+2/3 carga estilo Ki en Ren, 3/3 intensidades por técnica (En/Ryu/Gyo) y concentración en mano para Ko.
 (4/5) **Contratos** — `HunterComputerItem` + `HunterComputerScreen` (4 categorías:
 Cazarrecompensas/Recolección/Exploración/Eliminación masiva) sobre el sistema `Missions`
 (reutiliza el slot de misión; nuevo tipo `exterminio`). `HunterContracts` asigna;

@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.28] — 2026-06-15 — Efectos de aura 1/3: contorno (glow) del color de tu tipo de Nen
+
+- **Contorno de aura visible para todos**: mientras tienes el aura activa (Ten o técnicas superiores,
+  no Zetsu) tu personaje brilla con un **contorno del color de tu tipo de Nen** (`NenAuraGlow`). Usa
+  el "glowing tag" + un equipo de scoreboard coloreado por tipo (Potenciador=oro, Transmutador=aqua,
+  Emisor=rojo, Conjurador=verde, Manipulador=morado, Especialista=rosa) con fuego amigo activado para
+  no alterar el PvP. Se apaga al desactivar el aura, entrar en Zetsu o desconectar.
+- Primer paso del rework visual de aura. **Pendiente**: 2/3 carga estilo Ki (Dragon Ball) en Ren, y
+  3/3 intensidades por técnica (En/Ryu/Gyo) y concentración en la mano para el Ko.
+
 ## [0.31.27] — 2026-06-15 — Teléfono: rediseño tech + sección Intel (Bestiario)
 
 - **Nueva pestaña Intel (Bestiario)** en el Teléfono: catálogo de entidades notables del mod
