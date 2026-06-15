@@ -79,8 +79,11 @@ del tipo visible para todos. Se limpia al apagar aura/Zetsu/logout (`NenAuraGlow
 visible para todos): mientras el Ren está activo emite carga estilo Dragon Ball (columna de llamas,
 escombros en espiral desde los pies, pulso de choque en el suelo, chispas eléctricas con intensidad
 alta); estallido inicial en `RenHandler.activate` (`NenAuraVfx.burst`). El cliente
-(`AuraParticleHandler`) ya no emite el Ren (solo el shroud de Ten propio/Gyo). Pendiente: 3/3
-intensidades por técnica (En/Ryu/Gyo) y concentración en mano para Ko.
+(`AuraParticleHandler`) ya no emite el Ren (solo el shroud de Ten propio/Gyo).
+**Intensidades por técnica (rework visual 3/3)** — `NenAuraVfx.tick` (llamado en `PlayerNenEvents`)
+despacha por técnica: Ren (completa), Ken (columna moderada + pulso de suelo), Ryu (columna ligera
+parpadeante), En (leve aura + anillo de percepción expansivo al radio del En), Ko (mínimo en el cuerpo
++ concentración densa de aura en la mano). Rework visual de aura completo (1/3 contorno, 2/3 Ki, 3/3 resto).
 (4/5) **Contratos** — `HunterComputerItem` + `HunterComputerScreen` (4 categorías:
 Cazarrecompensas/Recolección/Exploración/Eliminación masiva) sobre el sistema `Missions`
 (reutiliza el slot de misión; nuevo tipo `exterminio`). `HunterContracts` asigna;

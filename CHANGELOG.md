@@ -3,6 +3,15 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.30] — 2026-06-15 — Efectos de aura 3/3: intensidades por técnica + concentración en la mano (Ko)
+
+- El efecto de aura del servidor (`NenAuraVfx.tick`) ahora cubre **todas las técnicas** con
+  intensidades distintas, visible para todos: **Ren** carga completa; **Ken** aura sostenida (columna
+  moderada + pulso de suelo, sin chispas); **Ryu** aura parpadeante (columna ligera en ticks alternos);
+  **En** leve aura + **anillo de percepción** que se expande hacia el radio del En; **Ko** muy poco en
+  el cuerpo con una **concentración densa de aura en la mano** (cúmulo al frente que converge). Con
+  esto se completa el rework visual de aura (1/3 contorno, 2/3 Ki en Ren, 3/3 resto de técnicas).
+
 ## [0.31.29] — 2026-06-15 — Efectos de aura 2/3: carga de Ki (Dragon Ball) en el Ren
 
 - **Carga de Ki en Ren visible para todos**: mientras mantienes el **Ren**, el servidor emite
