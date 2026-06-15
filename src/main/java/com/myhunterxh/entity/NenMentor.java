@@ -227,7 +227,8 @@ public abstract class NenMentor extends AbstractNenNpc {
 
         level.playSound(null, blockPosition(),
                 ModSounds.vanilla("entity.ender_dragon.flap"), SoundSource.HOSTILE, 0.7F, 1.4F);
-        triggerAnim("attack");
+        // Animacion de activacion de Hatsu (GeckoLib): gesto de concentracion y empuje de aura.
+        triggerAnim("cast");
     }
 
     /** Efecto de estado característico del tipo de Nen del mentor. */

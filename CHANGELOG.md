@@ -3,6 +3,22 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.34] — 2026-06-15 — Adaptación de Iron's Spells 4/4: animaciones de activación (GeckoLib)
+
+Cuarto y último punto: **animaciones de activación de técnicas con GeckoLib** en los NPC con Nen.
+
+- `AbstractNenNpc` pasa al sistema **nativo de animaciones disparables** de GeckoLib
+  (`AnimationController.triggerableAnim` en el controlador `action` + `GeoEntity.triggerAnim(controller,
+  anim)`), en vez del mecanismo casero por `EntityDataAccessor`. Ventajas: las animaciones puntuales
+  **vuelven solas al estado neutro** (antes se quedaban congeladas en el último frame peleando con el
+  controlador de movimiento) y **se pueden re-disparar** en cada activación. La API pública
+  `triggerAnim(String)` se mantiene (compatibilidad con todos los llamadores: `greet`, etc.).
+- Nuevas animaciones en `nen_npc.animation.json`: **`attack`** (golpe melee — antes se invocaba pero
+  no existía) y **`cast`** (activación de Hatsu: concentra el aura con ambos brazos y empuja).
+- `NenMentor.castHatsu` reproduce **`cast`** al desatar su Hatsu (antes `attack`).
+- Fix de correctitud: `NenProjectile.defineSynchedData` ahora llama a `super` (faltaba; habría
+  crasheado al spawnear — el CI solo compila, no ejecuta). Con esto se completa la adaptación 1–4/4.
+
 ## [0.31.33] — 2026-06-15 — Adaptación de Iron's Spells 3/4: efectos de impacto por tipo de Nen
 
 Tercer punto: cada tipo de Nen deja una **firma de impacto** propia (adapta los "impact effects por

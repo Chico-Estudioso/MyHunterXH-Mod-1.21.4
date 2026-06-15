@@ -70,6 +70,7 @@ public class NenProjectile extends Projectile {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         builder.define(DATA_COLOR, 0xFFFFFF);
     }
 
