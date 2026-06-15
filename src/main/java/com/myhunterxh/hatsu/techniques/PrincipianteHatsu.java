@@ -124,11 +124,11 @@ public final class PrincipianteHatsu {
                 return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
             }
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
-                LivingEntity t = targetInFront(p, 20.0 + pct * 12.0);
-                if (t == null) return false;
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(8.0F, pct));
-                pushAway(p, t, 0.8 + pct * 1.2);
-                burst(p, t.position(), 0xFF2020, 25 + (int) (pct * 40));
+                // Puno a distancia: PROYECTIL recto de aura; a plena carga traspasa un objetivo.
+                float dmg = scaledCharged(8.0F, pct);
+                com.myhunterxh.entity.NenProjectile pr =
+                        com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, 1.8F + pct * 0.6F, false);
+                if (pct > 0.5F) pr.setPierce(1);
                 return true;
             }
         });

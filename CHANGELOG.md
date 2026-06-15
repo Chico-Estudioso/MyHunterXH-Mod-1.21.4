@@ -3,6 +3,21 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.35] — 2026-06-15 — VFX/efectos (lote 1): proyectil teledirigido/perforante + cono canalizado
+
+Ampliación de efectos al estilo de Iron's Spells (reimplementados de forma nativa; clases/nombres
+propios, sin copiar código ni recursos; atribución MIT en README).
+
+- `NenProjectile` se vuelve un "caballo de batalla" configurable: **teledirigido** (homing, busca al
+  enemigo más cercano por delante y corrige el rumbo), **perforante** (`pierce`, atraviesa varios
+  objetivos sin re-golpear al mismo), **con gravedad** opcional, y **estela de aura más rica**
+  (dust + aura + chispa). Setters fluidos `setHoming/setGravity/setPierce`; estado en NBT.
+- Nuevo `hatsu/NenBeam.cone(...)`: efecto **continuo de cono/aliento de aura** para técnicas
+  canalizadas (daño por tick en cono frontal + chorro de partículas que se ensancha con la distancia).
+- Técnicas pasadas a los nuevos efectos: **Onda de Nen** (`nen_wave`) → CHANNELED (cono sostenido);
+  **Ráfaga de Nen** (`nen_volley`) → salva de proyectiles **teledirigidos** (3–6 según carga);
+  **Puño a Distancia** (`nen_punch_ranged`) → proyectil recto que **traspasa** a plena carga.
+
 ## [0.31.34] — 2026-06-15 — Adaptación de Iron's Spells 4/4: animaciones de activación (GeckoLib)
 
 Cuarto y último punto: **animaciones de activación de técnicas con GeckoLib** en los NPC con Nen.
