@@ -70,7 +70,8 @@ public class NenProjectile extends Projectile {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
+        // Projectile no sobreescribe defineSynchedData (Entity la declara abstracta): no se llama a
+        // super; la subclase define todos sus datos sincronizados (patron de los proyectiles vanilla).
         builder.define(DATA_COLOR, 0xFFFFFF);
     }
 

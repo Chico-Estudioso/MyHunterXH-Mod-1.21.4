@@ -15,9 +15,8 @@ Cuarto y último punto: **animaciones de activación de técnicas con GeckoLib**
   `triggerAnim(String)` se mantiene (compatibilidad con todos los llamadores: `greet`, etc.).
 - Nuevas animaciones en `nen_npc.animation.json`: **`attack`** (golpe melee — antes se invocaba pero
   no existía) y **`cast`** (activación de Hatsu: concentra el aura con ambos brazos y empuja).
-- `NenMentor.castHatsu` reproduce **`cast`** al desatar su Hatsu (antes `attack`).
-- Fix de correctitud: `NenProjectile.defineSynchedData` ahora llama a `super` (faltaba; habría
-  crasheado al spawnear — el CI solo compila, no ejecuta). Con esto se completa la adaptación 1–4/4.
+- `NenMentor.castHatsu` reproduce **`cast`** al desatar su Hatsu (antes `attack`). Con esto se
+  completa la adaptación de Iron's Spells (1–4/4).
 
 ## [0.31.33] — 2026-06-15 — Adaptación de Iron's Spells 3/4: efectos de impacto por tipo de Nen
 
