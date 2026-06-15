@@ -60,6 +60,7 @@ public final class NeteroStory {
             }
 
             cap.addMentorContact(own.id());
+            Bestiary.discoverId(sp, own.id());
             NenCapabilityProvider.sync(sp);
             say(sp, "Te presento a " + own.display() + ", un mentor " + tier.getSerialName() + " "
                     + type.getDisplayName() + ". Tienes su contacto: llámalo desde el Teléfono.");

@@ -6,10 +6,13 @@ import com.myhunterxh.nen.HunterRole;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.PhoneActionPacket;
+import com.myhunterxh.phone.Bestiary;
 import com.myhunterxh.phone.PhoneContacts;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -18,43 +21,56 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Teléfono de Cazador (Fase 10.4). Pestañas: Contactos (llamar/duelo), GPS (localizar con
- * cooldown + brújula), Contratos (progreso activo), Tarjeta digital y Contactos de jugadores.
- * Mismo estilo nítido del Árbol de Hatsu (renderBackground + g.fill + texto sin sombra + clics
- * por zona, sin widgets Button ni fillGradient).
+ * Teléfono de Cazador. Pestañas: Contactos (llamar/duelo/mentores), GPS (localizar con cooldown +
+ * brújula), Contratos, Tarjeta digital, Jugadores e Intel (bestiario descubierto). Estilo nítido
+ * del Árbol de Hatsu (renderBackground + g.fill + texto sin sombra + clics por zona, sin widgets
+ * Button ni fillGradient) con acentos "tech" (barra de estado, rejilla, esquinas).
  */
 public class HunterPhoneScreen extends Screen {
 
     private static final int W = 320;
     private static final int H = 240;
-    private static final int PANEL_BG = 0xF20C0A12;
+    private static final int PANEL_BG = 0xF2070A12;
     private static final int PANEL_BORDER = 0xFFB8860B;
-    private static final int HEADER_BG = 0xFF101824;
-    private static final int CELL_BG = 0xFF161B26;
-    private static final int CELL_SEL = 0xFF26303F;
+    private static final int HEADER_BG = 0xFF0B1422;
+    private static final int CELL_BG = 0xFF111824;
+    private static final int CELL_SEL = 0xFF1F2C3C;
+    private static final int GRID = 0x14_55CCFF;
     private static final int CYAN = 0xFF55CCFF;
     private static final int GOLD = 0xFFFFD23C;
+    private static final int GREEN = 0xFF66FF99;
+    private static final int RED = 0xFFFF6688;
     private static final int TEXT = 0xFFCED0DE;
     private static final int DIM = 0xFF6E6E80;
 
-    private static final String[] TAB_NAMES = {"Contactos", "GPS", "Contratos", "Tarjeta", "Jugadores"};
+    private static final String[] TAB_NAMES = {"Contactos", "GPS", "Contratos", "Tarjeta", "Jugadores", "Intel"};
 
     private final Set<String> unlocked = new HashSet<>();
     private final List<String> playerContacts = new ArrayList<>();
+    private final List<String> mentorContacts = new ArrayList<>();
+    private final Set<String> bestiary = new HashSet<>();
     private int tab = 0;
 
-    private final List<String> mentorContacts = new ArrayList<>();
+    // Estado de la pestaña Intel.
+    private int intelScroll = 0;
+    private int intelSel = 0;
 
-    public HunterPhoneScreen(String unlockedCsv, String playerCsv, String mentorCsv) {
+    public HunterPhoneScreen(String unlockedCsv, String playerCsv, String mentorCsv, String bestiaryCsv) {
         super(Component.literal("Teléfono de Cazador"));
-        if (unlockedCsv != null && !unlockedCsv.isEmpty()) {
-            for (String s : unlockedCsv.split(",")) if (!s.isBlank()) unlocked.add(s.trim());
+        addAll(unlockedCsv, unlocked);
+        addAllList(playerCsv, playerContacts);
+        addAllList(mentorCsv, mentorContacts);
+        addAll(bestiaryCsv, bestiary);
+    }
+
+    private static void addAll(String csv, Set<String> into) {
+        if (csv != null && !csv.isEmpty()) {
+            for (String s : csv.split(",")) if (!s.isBlank()) into.add(s.trim());
         }
-        if (playerCsv != null && !playerCsv.isEmpty()) {
-            for (String s : playerCsv.split(",")) if (!s.isBlank()) playerContacts.add(s.trim());
-        }
-        if (mentorCsv != null && !mentorCsv.isEmpty()) {
-            for (String s : mentorCsv.split(",")) if (!s.isBlank()) mentorContacts.add(s.trim());
+    }
+    private static void addAllList(String csv, List<String> into) {
+        if (csv != null && !csv.isEmpty()) {
+            for (String s : csv.split(",")) if (!s.isBlank()) into.add(s.trim());
         }
     }
 
@@ -74,11 +90,29 @@ public class HunterPhoneScreen extends Screen {
 
     private record Hit(String action, int x, int y, int w, int h, boolean enabled) {}
 
+    private int intelVisibleRows() { return (H - 46 - 26) / 13; }
+
+    private static int catColor(Bestiary.Category c) {
+        return switch (c) {
+            case MENTOR -> CYAN;
+            case RIVAL -> GOLD;
+            case AMENAZA -> RED;
+            case ALIADO -> GREEN;
+        };
+    }
+    private static String catLabel(Bestiary.Category c) {
+        return switch (c) {
+            case MENTOR -> "Mentor";
+            case RIVAL -> "Rival";
+            case AMENAZA -> "Amenaza";
+            case ALIADO -> "Aliado";
+        };
+    }
+
     /** Construye las zonas clicables del frame actual (pestañas + acciones de la pestaña). */
     private List<Hit> hits() {
         List<Hit> out = new ArrayList<>();
         int l = left(), t = top();
-        // Pestañas
         int tabW = (W - 4) / TAB_NAMES.length;
         for (int i = 0; i < TAB_NAMES.length; i++) {
             out.add(new Hit("tab:" + i, l + 2 + i * tabW, t + 22, tabW - 2, 16, true));
@@ -88,12 +122,7 @@ public class HunterPhoneScreen extends Screen {
             case 0 -> { // Contactos
                 for (PhoneContacts.Contact c : PhoneContacts.Contact.values()) {
                     boolean on = unlocked.contains(c.id);
-                    int rowY = by;
-                    if (c.duel) {
-                        out.add(new Hit("send:duel:" + c.id, l + W - 90, rowY, 78, 16, on));
-                    } else {
-                        out.add(new Hit("send:call:" + c.id, l + W - 90, rowY, 78, 16, on));
-                    }
+                    out.add(new Hit("send:" + (c.duel ? "duel:" : "call:") + c.id, l + W - 90, by, 78, 16, on));
                     by += 26;
                 }
                 for (String mid : mentorContacts) {
@@ -104,8 +133,7 @@ public class HunterPhoneScreen extends Screen {
                 }
             }
             case 1 -> { // GPS
-                String[][] g = gpsRows();
-                for (String[] row : g) {
+                for (String[] row : gpsRows()) {
                     out.add(new Hit("send:gps:" + row[0], l + W - 86, by, 74, 16, true));
                     by += 22;
                 }
@@ -116,6 +144,15 @@ public class HunterPhoneScreen extends Screen {
                 for (String name : playerContacts) {
                     out.add(new Hit("msg:" + name, bx, py, W - 24, 14, true));
                     py += 16;
+                }
+            }
+            case 5 -> { // Intel
+                int visible = intelVisibleRows();
+                List<Bestiary.Entry> all = Bestiary.all();
+                int rowY = by;
+                for (int i = 0; i < visible && (i + intelScroll) < all.size(); i++) {
+                    out.add(new Hit("intel:" + (i + intelScroll), l + 8, rowY, 134, 13, true));
+                    rowY += 13;
                 }
             }
             default -> { /* Contratos / Tarjeta: solo lectura */ }
@@ -135,6 +172,16 @@ public class HunterPhoneScreen extends Screen {
     }
 
     @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (tab == 5) {
+            int max = Math.max(0, Bestiary.all().size() - intelVisibleRows());
+            intelScroll = Mth.clamp(intelScroll - (int) Math.signum(dy), 0, max);
+            return true;
+        }
+        return super.mouseScrolled(mx, my, dx, dy);
+    }
+
+    @Override
     public boolean mouseClicked(double mx, double my, int button) {
         for (Hit h : hits()) {
             if (!h.enabled()) continue;
@@ -142,6 +189,8 @@ public class HunterPhoneScreen extends Screen {
                 String a = h.action();
                 if (a.startsWith("tab:")) {
                     tab = Integer.parseInt(a.substring(4));
+                } else if (a.startsWith("intel:")) {
+                    intelSel = Integer.parseInt(a.substring(6));
                 } else if (a.startsWith("send:")) {
                     PacketDistributor.sendToServer(new PhoneActionPacket(a.substring(5)));
                     onClose();
@@ -163,13 +212,25 @@ public class HunterPhoneScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
         this.renderBackground(g, mouseX, mouseY, pt);
-        int l = left(), t = top(), r = l + W, cx = l + W / 2;
+        int l = left(), t = top(), r = l + W, b = t + H, cx = l + W / 2;
 
-        g.fill(l - 1, t - 1, r + 1, t + H + 1, PANEL_BORDER);
-        g.fill(l, t, r, t + H, PANEL_BG);
+        g.fill(l - 1, t - 1, r + 1, b + 1, PANEL_BORDER);
+        g.fill(l, t, r, b, PANEL_BG);
+
+        // Rejilla "tech" tenue de fondo.
+        for (int gx = l + 8; gx < r; gx += 16) g.fill(gx, t + 40, gx + 1, b - 22, GRID);
+        for (int gy = t + 40; gy < b - 22; gy += 16) g.fill(l + 1, gy, r - 1, gy + 1, GRID);
+
+        // Cabecera con barra de estado.
         g.fill(l, t, r, t + 19, HEADER_BG);
         g.fill(l, t + 19, r, t + 20, CYAN);
-        g.drawCenteredString(font, "✆ TELÉFONO DE CAZADOR ✆", cx, t + 6, CYAN);
+        g.drawCenteredString(font, "✆ TELÉFONO DE CAZADOR", cx, t + 6, CYAN);
+        s(g, "▮▮▮ 4G", l + 6, t + 6, GREEN);
+        String batt = "⚡100%";
+        s(g, batt, r - 6 - font.width(batt), t + 6, GREEN);
+
+        // Esquinas de marco.
+        drawCorners(g, l, t, r, b);
 
         // Pestañas
         int tabW = (W - 4) / TAB_NAMES.length;
@@ -189,14 +250,22 @@ public class HunterPhoneScreen extends Screen {
             case 1 -> renderGps(g, l, bx, by, mouseX, mouseY);
             case 2 -> renderContracts(g, bx, by, cap);
             case 3 -> renderCard(g, bx, by, cap);
-            default -> renderPlayers(g, bx, by, mouseX, mouseY);
+            case 4 -> renderPlayers(g, bx, by, mouseX, mouseY);
+            default -> renderIntel(g, l, by, mouseX, mouseY);
         }
 
-        // Botón cerrar
-        boolean hovClose = mouseX >= cx - 30 && mouseX < cx + 30 && mouseY >= t + H - 20 && mouseY < t + H - 4;
-        g.fill(cx - 30, t + H - 20, cx + 30, t + H - 4, hovClose ? CELL_SEL : CELL_BG);
-        g.fill(cx - 30, t + H - 20, cx + 30, t + H - 19, hovClose ? CYAN : PANEL_BORDER);
-        g.drawCenteredString(font, "Cerrar", cx, t + H - 16, hovClose ? CYAN : TEXT);
+        boolean hovClose = mouseX >= cx - 30 && mouseX < cx + 30 && mouseY >= b - 20 && mouseY < b - 4;
+        g.fill(cx - 30, b - 20, cx + 30, b - 4, hovClose ? CELL_SEL : CELL_BG);
+        g.fill(cx - 30, b - 20, cx + 30, b - 19, hovClose ? CYAN : PANEL_BORDER);
+        g.drawCenteredString(font, "Cerrar", cx, b - 16, hovClose ? CYAN : TEXT);
+    }
+
+    private void drawCorners(GuiGraphics g, int l, int t, int r, int b) {
+        int n = 6;
+        g.fill(l, t, l + n, t + 1, CYAN); g.fill(l, t, l + 1, t + n, CYAN);
+        g.fill(r - n, t, r, t + 1, CYAN); g.fill(r - 1, t, r, t + n, CYAN);
+        g.fill(l, b - 1, l + n, b, CYAN); g.fill(l, b - n, l + 1, b, CYAN);
+        g.fill(r - n, b - 1, r, b, CYAN); g.fill(r - 1, b - n, r, b, CYAN);
     }
 
     private void cellButton(GuiGraphics g, String label, int x, int y, int w, boolean enabled, boolean hov, int accent) {
@@ -213,10 +282,9 @@ public class HunterPhoneScreen extends Screen {
             if (!on) {
                 s(g, "Bloqueado", l + 24, by + 12, DIM);
             } else {
-                String label = c.duel ? "Convocar duelo" : "Llamar";
                 int x = l + W - 90;
                 boolean hov = mouseX >= x && mouseX < x + 78 && mouseY >= by && mouseY < by + 16;
-                cellButton(g, label, x, by, 78, true, hov, c.duel ? 0xFFFF6688 : 0xFF66FF99);
+                cellButton(g, c.duel ? "Convocar duelo" : "Llamar", x, by, 78, true, hov, c.duel ? RED : GREEN);
             }
             by += 26;
         }
@@ -241,7 +309,7 @@ public class HunterPhoneScreen extends Screen {
         }
         if (ClientNenData.gpsTarget() != null) {
             boolean hov = mouseX >= bx && mouseX < bx + 120 && mouseY >= top() + H - 40 && mouseY < top() + H - 24;
-            cellButton(g, "Cancelar brújula", bx, top() + H - 40, 120, true, hov, 0xFFFF6688);
+            cellButton(g, "Cancelar brújula", bx, top() + H - 40, 120, true, hov, RED);
         } else {
             s(g, "§7Brújula inactiva.", bx, top() + H - 36, DIM);
         }
@@ -290,6 +358,54 @@ public class HunterPhoneScreen extends Screen {
             }
         }
         s(g, "§7Shift + clic derecho sobre un jugador para añadirlo.", bx, top() + H - 30, DIM);
+    }
+
+    private void renderIntel(GuiGraphics g, int l, int by, int mouseX, int mouseY) {
+        List<Bestiary.Entry> all = Bestiary.all();
+        int listX = l + 8, listW = 134;
+        int visible = intelVisibleRows();
+        // Cabecera de progreso.
+        s(g, "§eBestiario §7" + bestiary.size() + "/" + all.size(), listX, top() + 30, GOLD);
+
+        int rowY = by;
+        for (int i = 0; i < visible && (i + intelScroll) < all.size(); i++) {
+            int idx = i + intelScroll;
+            Bestiary.Entry e = all.get(idx);
+            boolean known = bestiary.contains(e.id());
+            boolean sel = idx == intelSel;
+            boolean hov = mouseX >= listX && mouseX < listX + listW && mouseY >= rowY && mouseY < rowY + 13;
+            if (sel || hov) g.fill(listX, rowY, listX + listW, rowY + 13, sel ? CELL_SEL : CELL_BG);
+            String name = known ? e.display() : "??? §8(sin datos)";
+            s(g, name, listX + 3, rowY + 3, known ? catColor(e.cat()) : DIM);
+            rowY += 13;
+        }
+        // Indicador de scroll.
+        if (all.size() > visible) {
+            s(g, "§7▲▼", listX + listW - 14, top() + 30, DIM);
+        }
+
+        // Panel de detalle.
+        int dx = l + 150, dxr = l + W - 8;
+        g.fill(dx, by, dxr, top() + H - 24, CELL_BG);
+        g.fill(dx, by, dxr, by + 1, PANEL_BORDER);
+        int tx = dx + 6, ty = by + 6;
+        if (intelSel < 0 || intelSel >= all.size()) return;
+        Bestiary.Entry e = all.get(intelSel);
+        boolean known = bestiary.contains(e.id());
+        if (!known) {
+            s(g, "§7Ficha sin descubrir.", tx, ty, DIM); ty += 14;
+            for (FormattedCharSequence line : font.split(Component.literal(
+                    "Combate o crúzate con esta entidad para revelar su intel."), dxr - tx - 4)) {
+                g.drawString(font, line, tx, ty, DIM, false); ty += 11;
+            }
+            return;
+        }
+        s(g, e.display(), tx, ty, catColor(e.cat())); ty += 12;
+        s(g, "§7" + catLabel(e.cat()) + (e.type() != null ? " · " + e.type().getDisplayName() : ""), tx, ty, DIM);
+        ty += 14;
+        for (FormattedCharSequence line : font.split(Component.literal(e.intel()), dxr - tx - 4)) {
+            g.drawString(font, line, tx, ty, TEXT, false); ty += 11;
+        }
     }
 
     @Override

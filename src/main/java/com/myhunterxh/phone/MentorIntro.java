@@ -39,6 +39,7 @@ public final class MentorIntro {
                 MentorRoster.Entry adj = MentorRoster.mentor(t, rank);
                 if (adj != null && !cap.getMentorContacts().contains(adj.id())) {
                     cap.addMentorContact(adj.id());
+                    Bestiary.discoverId(sp, adj.id());
                     NenCapabilityProvider.sync(sp);
                     say(sp, from, "Te presento a " + adj.display() + ", un mentor " + t.getDisplayName()
                             + ". Ya tienes su contacto en el Teléfono.");

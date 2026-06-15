@@ -185,10 +185,14 @@ bloques dentro). Al acabar señala el `exam_post` (tag de estructura). Capabilit
 `storyStage` (NBT). La historia es opcional.
 (1/5) **Cinemática de intro** — `story/` (IntroSequence, StoryEvents), `StoryChoicePacket`,
 `storyStage` en capability. (4a/5) **Teléfono de Cazador** — paquete `phone/`: ítem `hunter_phone`
-bindeado por UUID (dado al aprobar el examen), `HunterPhoneScreen` (5 pestañas estilo Árbol),
+bindeado por UUID (dado al aprobar el examen), `HunterPhoneScreen` (6 pestañas estilo Árbol con
+acentos "tech": Contactos, GPS, Contratos, Tarjeta, Jugadores, **Intel/Bestiario**),
 GPS con cooldowns + brújula HUD (`PhoneCompassOverlay`), duelos de contacto que despawnean
 (`PhoneDuels`), y `GonStory` (llamada de Gon por progreso → avanza `storyStage`). Packets
-`OpenHunterPhonePacket`/`PhoneActionPacket`/`GpsTargetPacket`; config sección `phone`. (4b/5) **Contactos de jugadores**: Shift+clic derecho con el teléfono envía solicitud
+`OpenHunterPhonePacket`/`PhoneActionPacket`/`GpsTargetPacket`; config sección `phone`. **Intel/Bestiario**:
+catálogo `phone/Bestiary` (mentores/rivales/amenazas/aliados con tipo de Nen e intel); se descubre al
+combatir/cruzarte con la entidad (`Bestiary.discover` desde `CombatNenEvents`) o al recibir contacto de
+mentor; persistido en `bestiaryDiscovered` (capability, NBT) y enviado en `OpenHunterPhonePacket`. (4b/5) **Contactos de jugadores**: Shift+clic derecho con el teléfono envía solicitud
 (`PhonePlayerContacts` + `ContactCommand` `/hxhcontact accept`); aceptadas se guardan en
 `phoneContacts` (capability, NBT) y la pestaña Jugadores abre `/msg`. (5/5) **Gon** integrado en `GonStory` (guía del early game: cómo subir XP/aura + orden de
 desbloqueos) + avisos one-shot (`story/Tutorial`) al usar Ren/aprender Hatsu/aceptar misión. **Fase 10 completa (1–5).**

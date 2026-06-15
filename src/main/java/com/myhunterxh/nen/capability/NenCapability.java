@@ -56,6 +56,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final Set<String> phoneContacts = new HashSet<>();
     private final Set<String> mentorContacts = new HashSet<>();
     private final Map<String, Integer> mentorLoyalty = new HashMap<>();
+    private final Set<String> bestiaryDiscovered = new HashSet<>();
     /** Numero de ranuras de la barra de combate de Hatsu. */
     public static final int EQUIP_SLOTS = 8;
     private final java.util.List<String> equippedHatsus =
@@ -213,6 +214,11 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public Set<String> getMentorContacts() { return mentorContacts; }
     @Override public void addMentorContact(String mentorId) { if (mentorId != null && !mentorId.isEmpty()) mentorContacts.add(mentorId); }
 
+    @Override public Set<String> getBestiaryDiscovered() { return bestiaryDiscovered; }
+    @Override public boolean discoverBestiary(String id) {
+        return id != null && !id.isEmpty() && bestiaryDiscovered.add(id);
+    }
+
     @Override public int getMentorLoyalty(String mentorId) { return mentorLoyalty.getOrDefault(mentorId, 0); }
     @Override public void addMentorLoyalty(String mentorId, int amount) {
         if (mentorId != null && !mentorId.isEmpty()) mentorLoyalty.merge(mentorId, amount, Integer::sum);
@@ -365,6 +371,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.phoneContacts.addAll(other.getPhoneContacts());
         this.mentorContacts.clear();
         this.mentorContacts.addAll(other.getMentorContacts());
+        this.bestiaryDiscovered.clear();
+        this.bestiaryDiscovered.addAll(other.getBestiaryDiscovered());
         this.mentorLoyalty.clear();
         for (String mid : other.getMentorContacts()) {
             int l = other.getMentorLoyalty(mid);
@@ -459,6 +467,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
             mentors.add(StringTag.valueOf(id));
         }
         tag.put("mentorContacts", mentors);
+
+        ListTag bestiary = new ListTag();
+        for (String id : bestiaryDiscovered) {
+            bestiary.add(StringTag.valueOf(id));
+        }
+        tag.put("bestiaryDiscovered", bestiary);
 
         ListTag equipped = new ListTag();
         for (String id : equippedHatsus) {
@@ -558,6 +572,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         ListTag mentors = tag.getList("mentorContacts", Tag.TAG_STRING);
         for (int i = 0; i < mentors.size(); i++) {
             mentorContacts.add(mentors.getString(i));
+        }
+
+        bestiaryDiscovered.clear();
+        ListTag bestiary = tag.getList("bestiaryDiscovered", Tag.TAG_STRING);
+        for (int i = 0; i < bestiary.size(); i++) {
+            bestiaryDiscovered.add(bestiary.getString(i));
         }
 
         ListTag equipped = tag.getList("equippedHatsus", Tag.TAG_STRING);

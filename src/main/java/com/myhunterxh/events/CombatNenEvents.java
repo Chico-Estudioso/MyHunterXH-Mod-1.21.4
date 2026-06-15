@@ -39,6 +39,11 @@ public final class CombatNenEvents {
         LivingEntity target = event.getEntity();
         if (target.level().isClientSide()) return;
 
+        // Intel: cruzarse en combate con una entidad del mod revela su ficha de bestiario.
+        if (event.getSource().getEntity() instanceof ServerPlayer disc) {
+            com.myhunterxh.phone.Bestiary.discover(disc, target);
+        }
+
         float amount = event.getAmount();
         boolean nenHit = false;
 
@@ -167,6 +172,9 @@ public final class CombatNenEvents {
         if (!(event.getSource().getEntity() instanceof ServerPlayer killer)) return;
 
         INenCapability cap = NenCapabilityProvider.get(killer);
+
+        // Intel: abatir una entidad del mod revela (o confirma) su ficha de bestiario.
+        com.myhunterxh.phone.Bestiary.discover(killer, event.getEntity());
 
         // Reclamo de recompensa: si la victima es un Forajido buscado, el matador cobra su
         // recompensa como Jenny y la del Forajido se reinicia.

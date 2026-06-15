@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.27] — 2026-06-15 — Teléfono: rediseño tech + sección Intel (Bestiario)
+
+- **Nueva pestaña Intel (Bestiario)** en el Teléfono: catálogo de entidades notables del mod
+  (mentores, rivales, amenazas, aliados) con su tipo de Nen e intel. Cada ficha se **descubre** al
+  combatir o cruzarte con la entidad (`Bestiary.discover` en `LivingIncomingDamageEvent`/
+  `LivingDeathEvent`) o al recibir el contacto de un mentor; las no descubiertas salen como "???".
+  Lista con scroll + panel de detalle. Persistente en la capability (`bestiaryDiscovered`, NBT+copia)
+  y sincronizado al abrir el móvil (`OpenHunterPhonePacket` lleva ahora el CSV de bestiario).
+- **Rediseño "tech"** de la interfaz del Teléfono: barra de estado (4G/batería), rejilla tenue de
+  fondo y esquinas de marco, manteniendo el render nítido (sin Button ni fillGradient).
+
 ## [0.31.26] — 2026-06-15 — Rework de mentores 4/4: progresión de tier + nuevas vías de lealtad
 
 - **Netero abre el siguiente tier** de mentores de **tu tipo** cuando reúnes el **círculo del tier
