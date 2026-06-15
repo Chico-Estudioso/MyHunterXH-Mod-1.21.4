@@ -272,6 +272,9 @@ teledirigido (encadena), `double_orb`→dos orbes teledirigidos.
 **VFX/efectos lote 4**: `hatsu/NenDash.blink` (teletransporte), `NenProjectile.setLifesteal` (robo de
 vida). Técnicas nuevas: `blink_step` (TRANSMUTER blink), `blood_lance` (EMITTER lifesteal),
 `frost_nova` (TRANSMUTER AoE congela), `aura_ward` (ENHANCER absorción+resistencia). Con lang es/en.
+**VFX/efectos lote 5**: `hatsu/NenZone` (zonas persistentes reutilizando `MauEffects.Active`; tipos
+FIRE/FROST/POISON/VOID). Técnicas: `flame_field` (EMITTER fuego), `gravity_well` (SPECIALIST agujero
+negro); `spore_cloud` ahora despliega zona de veneno. Con lang es/en.
 
 **Diseño de Hatsus (`docs/HATSU_DESIGN.md`)**: inventario de las 54 técnicas. Hallazgo: todas
 funcionan mecánicamente; lo que falta es **identidad visual** (partícula/proyectil/animación/sonido
