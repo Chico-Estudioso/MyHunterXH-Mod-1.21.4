@@ -3,6 +3,18 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.29] — 2026-06-15 — Efectos de aura 2/3: carga de Ki (Dragon Ball) en el Ren
+
+- **Carga de Ki en Ren visible para todos**: mientras mantienes el **Ren**, el servidor emite
+  (`NenAuraVfx`, `ServerLevel.sendParticles`) un efecto de carga al estilo Dragon Ball del color de tu
+  tipo de Nen: **columna de llamas** envolvente, **escombros en espiral** subiendo desde los pies,
+  **pulso de choque** en el suelo y **chispas eléctricas** cuando la carga es intensa. La densidad/
+  altura/chispas escalan con la intensidad del Ren (`renIntensity`). Al **activar** el Ren hay un
+  **estallido** inicial (`NenAuraVfx.burst`).
+- El emisor de cliente (`AuraParticleHandler`) deja de emitir el Ren (ahora lo hace el servidor para
+  todos); sigue mostrando el shroud de **Ten** (propio/Gyo). Pendiente 3/3: intensidades por técnica
+  (En/Ryu/Gyo) y concentración en la mano para el Ko.
+
 ## [0.31.28] — 2026-06-15 — Efectos de aura 1/3: contorno (glow) del color de tu tipo de Nen
 
 - **Contorno de aura visible para todos**: mientras tienes el aura activa (Ten o técnicas superiores,

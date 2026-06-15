@@ -74,8 +74,13 @@ con Ren (`renIntensity`) y bajan con aura baja; Zetsu las elimina.
 **Contorno de aura (rework visual 1/3)** — `nen/system/NenAuraGlow` (servidor, en `PlayerNenEvents`):
 mientras el aura está activa (no Zetsu) aplica el "glowing tag" al jugador y lo mete en un equipo de
 scoreboard coloreado por su tipo de Nen (`nen_aura_<tipo>`, fuego amigo activado) → contorno del color
-del tipo visible para todos. Se limpia al apagar aura/Zetsu/logout (`NenAuraGlow.clear`). Pendiente:
-2/3 carga estilo Ki en Ren, 3/3 intensidades por técnica (En/Ryu/Gyo) y concentración en mano para Ko.
+del tipo visible para todos. Se limpia al apagar aura/Zetsu/logout (`NenAuraGlow.clear`).
+**Carga de Ki en Ren (rework visual 2/3)** — `nen/system/NenAuraVfx` (servidor, `ServerLevel.sendParticles`,
+visible para todos): mientras el Ren está activo emite carga estilo Dragon Ball (columna de llamas,
+escombros en espiral desde los pies, pulso de choque en el suelo, chispas eléctricas con intensidad
+alta); estallido inicial en `RenHandler.activate` (`NenAuraVfx.burst`). El cliente
+(`AuraParticleHandler`) ya no emite el Ren (solo el shroud de Ten propio/Gyo). Pendiente: 3/3
+intensidades por técnica (En/Ryu/Gyo) y concentración en mano para Ko.
 (4/5) **Contratos** — `HunterComputerItem` + `HunterComputerScreen` (4 categorías:
 Cazarrecompensas/Recolección/Exploración/Eliminación masiva) sobre el sistema `Missions`
 (reutiliza el slot de misión; nuevo tipo `exterminio`). `HunterContracts` asigna;

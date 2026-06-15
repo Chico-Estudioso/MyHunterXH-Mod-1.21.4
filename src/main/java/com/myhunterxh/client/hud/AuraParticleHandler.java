@@ -40,7 +40,8 @@ public final class AuraParticleHandler {
 
         NenTechnique tech = cap.getActiveTechnique();
         if (tech == NenTechnique.ZETSU || !cap.isNenActivated()) return;
-        if (tech != NenTechnique.TEN && tech != NenTechnique.REN) return;
+        // El Ren lo emite el servidor (carga de Ki visible para todos, ver NenAuraVfx); aquí solo Ten.
+        if (tech != NenTechnique.TEN) return;
 
         NenType type = cap.getNenType();
         float ratio = cap.getMaxAura() > 0 ? cap.getCurrentAura() / cap.getMaxAura() : 0.0F;
