@@ -71,6 +71,15 @@ public record LearnHatsuPacket(int mentorId, String techniqueId) implements Cust
 
             cap.consumeAura(tech.trainingCost(), false);
             cap.learnHatsu(payload.techniqueId);
+
+            // Entrenar con un mentor invocado por el Teléfono refuerza el vínculo (lealtad sin combatir).
+            if (mentor.getPersistentData().getBoolean("PhoneSummon")) {
+                cap.addMentorLoyalty(mentorName,
+                        com.myhunterxh.common.config.NenConfig.COMMON.mentorLoyaltyPerTraining.get());
+                player.sendSystemMessage(Component.literal("§d♥ Lealtad con "
+                        + mentor.getDisplayName().getString() + ": " + cap.getMentorLoyalty(mentorName)));
+            }
+
             NenCapabilityProvider.sync(player);
             com.myhunterxh.story.Tutorial.once(player, "first_hatsu",
                     "§a[Gon] §f¡Tu primer Hatsu! Equípalo (H) y lánzalo en combate: dañar con Nen da XP.");

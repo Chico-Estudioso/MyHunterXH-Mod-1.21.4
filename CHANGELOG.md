@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.26] — 2026-06-15 — Rework de mentores 4/4: progresión de tier + nuevas vías de lealtad
+
+- **Netero abre el siguiente tier** de mentores de **tu tipo** cuando reúnes el **círculo del tier
+  anterior** (el mentor de tu tipo + los de tus **dos tipos adyacentes**, conseguidos vía
+  presentaciones por lealtad): Principiante → Avanzado → Maestro. Respeta el **rango de Cazador**
+  mínimo del tier y el hueco del canon (el **Especialista no tiene Avanzado**: salta a Maestro/Ging).
+  `MentorRoster` ahora mapea cada tipo×rango y expone `mentor`, `rankOf`, `tierCircle`;
+  `NeteroStory` implementa la progresión y `MentorIntro` presenta adyacentes del **mismo rango**.
+- **La lealtad ya no depende solo de vencer al mentor** (son extremadamente fuertes, sobre todo en
+  combate): ahora también se gana **aprendiendo un Hatsu** de un mentor invocado
+  (`mentor_loyalty_per_training`) y **regalándole objetos valiosos** (oro/esmeralda/diamante/netherita
+  con clic derecho, `mentor_loyalty_per_gift`). Vencer en sparring escala la lealtad por **rango del
+  mentor** (×1 Principiante, ×2 Avanzado, ×3 Maestro). Con esto el rework de mentores queda completo.
+
 ## [0.31.25] — 2026-06-15 — Rework de mentores 3/4: presentaciones de tipos adyacentes
 
 - Con suficiente **lealtad** (`mentor_loyalty_for_intro`), un mentor te **presenta a un mentor de un
