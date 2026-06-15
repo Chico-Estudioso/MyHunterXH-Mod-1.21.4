@@ -67,10 +67,8 @@ public final class PlayerNenEvents {
         // Contorno de aura: glowing del color de tu tipo de Nen mientras el aura esté activa.
         com.myhunterxh.nen.system.NenAuraGlow.tick(serverPlayer, cap);
 
-        // Carga de Ki (estilo Dragon Ball) mientras el Ren está activo: visible para todos.
-        if (cap.getActiveTechnique() == com.myhunterxh.nen.NenTechnique.REN) {
-            com.myhunterxh.nen.system.NenAuraVfx.tickRen(serverPlayer, cap);
-        }
+        // Efectos visuales de aura por técnica (Ren/Ken/Ryu/En/Ko), visibles para todos.
+        com.myhunterxh.nen.system.NenAuraVfx.tick(serverPlayer, cap);
 
         // En: aplica Glowing a entidades cercanas cada segundo para que el jugador las vea
         // a través de paredes/oscuridad. También visible para otros con Gyo activo.
