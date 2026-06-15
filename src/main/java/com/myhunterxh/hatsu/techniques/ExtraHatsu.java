@@ -30,6 +30,58 @@ public final class ExtraHatsu {
     private ExtraHatsu() {}
 
     public static void register() {
+        // ═══ Adaptaciones de arquetipos de Iron's Spells (reimplementadas en el Nen) ═══
+
+        // Paso Relámpago (TRANSMUTER) — blink/parpadeo: teletransporte corto en la mirada.
+        HatsuRegistry.register(new HatsuTechnique("blink_step", NenType.TRANSMUTER, MentorRank.PRINCIPIANTE, 12F, 80, 45F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                return com.myhunterxh.hatsu.NenDash.blink(p, 8.0, type().getColor());
+            }
+        });
+
+        // Lanza de Sangre (EMITTER) — proyectil que roba vida al impactar (lifesteal 50%).
+        HatsuRegistry.register(new HatsuTechnique("blood_lance", NenType.EMITTER, MentorRank.AVANZADO, 30F, 140, 80F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                return executeCharged(p, cap, 0F);
+            }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
+                com.myhunterxh.entity.NenProjectile pr = com.myhunterxh.entity.NenProjectile.shoot(
+                        p, type(), scaledCharged(9.0F, pct), 1.7F + pct * 0.6F, false);
+                pr.setLifesteal(0.5F);
+                return true;
+            }
+        });
+
+        // Nova de Escarcha (TRANSMUTER) — AoE alrededor: daño + congela y ralentiza a los cercanos.
+        HatsuRegistry.register(new HatsuTechnique("frost_nova", NenType.TRANSMUTER, MentorRank.AVANZADO, 28F, 200, 80F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                boolean any = false;
+                for (LivingEntity t : nearbyLiving(p, 6.0)) {
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(4.0F));
+                    t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 4));
+                    t.setTicksFrozen(t.getTicksFrozen() + 160);
+                    any = true;
+                }
+                p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE,
+                        p.getX(), p.getY() + 1.0, p.getZ(), 60, 2.0, 0.6, 2.0, 0.05);
+                burst(p, p.position(), type().getColor(), 40);
+                return any || true;
+            }
+        });
+
+        // Égida de Aura (ENHANCER) — escudo: absorción + resistencia temporal sobre ti.
+        HatsuRegistry.register(new HatsuTechnique("aura_ward", NenType.ENHANCER, MentorRank.AVANZADO, 25F, 240, 80F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 2));
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 1));
+                burst(p, p.position(), type().getColor(), 50);
+                return true;
+            }
+        });
+
         // ════════════════ PRINCIPIANTE ════════════════
 
         // Gon (ENHANCER) — Jajanken: Tijera. Corte rapido, daño medio, cooldown bajo.

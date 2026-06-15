@@ -54,6 +54,7 @@ public class NenProjectile extends Projectile {
     private double homingStrength = 0.25; // 0..1 (cuanto corrige el rumbo por tick)
     private boolean gravity = false;
     private int pierce = 0; // golpes extra antes de disiparse
+    private float lifesteal = 0.0F; // fraccion del dano que cura al dueno (0..1)
     private final Set<UUID> hitEntities = new HashSet<>();
 
     public NenProjectile(EntityType<? extends NenProjectile> type, Level level) {
@@ -82,6 +83,7 @@ public class NenProjectile extends Projectile {
     public NenProjectile setHoming(boolean value) { this.homing = value; return this; }
     public NenProjectile setGravity(boolean value) { this.gravity = value; return this; }
     public NenProjectile setPierce(int hits) { this.pierce = Math.max(0, hits); return this; }
+    public NenProjectile setLifesteal(float frac) { this.lifesteal = Math.max(0.0F, Math.min(1.0F, frac)); return this; }
 
     public void setColor(int color) { this.entityData.set(DATA_COLOR, color); }
     public int getColor() { return this.entityData.get(DATA_COLOR); }
@@ -159,6 +161,9 @@ public class NenProjectile extends Projectile {
         hitEntities.add(target.getUUID());
         if (target instanceof LivingEntity living) {
             living.hurtServer((ServerLevel) level(), damageSource(), damage);
+            if (lifesteal > 0.0F && getOwner() instanceof LivingEntity owner) {
+                owner.heal(damage * lifesteal);
+            }
         }
         impact(target.position());
         if (pierce > 0) {
@@ -200,6 +205,7 @@ public class NenProjectile extends Projectile {
         tag.putBoolean("Homing", homing);
         tag.putBoolean("Gravity", gravity);
         tag.putInt("Pierce", pierce);
+        tag.putFloat("Lifesteal", lifesteal);
     }
 
     @Override
@@ -216,5 +222,6 @@ public class NenProjectile extends Projectile {
         homing = tag.getBoolean("Homing");
         gravity = tag.getBoolean("Gravity");
         pierce = tag.getInt("Pierce");
+        lifesteal = tag.getFloat("Lifesteal");
     }
 }
