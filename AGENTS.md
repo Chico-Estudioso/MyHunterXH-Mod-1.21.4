@@ -264,6 +264,9 @@ Las one-shot vuelven solas al estado neutro y re-disparan. (Nota: los proyectile
 gravedad `setGravity`, estela más rica) + `hatsu/NenBeam.cone` (cono/aliento continuo para CHANNELED).
 Conversiones: `nen_wave`→CHANNELED cono, `nen_volley`→salva teledirigida, `nen_punch_ranged`→proyectil
 perforante. Base reutilizable para seguir añadiendo efectos por tandas.
+**VFX/efectos lote 2**: `hatsu/NenControl` (`pull` telequinesis, `ensnare` raíz/atrapamiento).
+Conversiones: `ripper_cyclotron`→proyectil perforante, `rose_bomb`→proyectil con gravedad,
+`deep_purple`→telequinesis+confusión, `smoky_jail`→atrapamiento en área.
 
 **Diseño de Hatsus (`docs/HATSU_DESIGN.md`)**: inventario de las 54 técnicas. Hallazgo: todas
 funcionan mecánicamente; lo que falta es **identidad visual** (partícula/proyectil/animación/sonido

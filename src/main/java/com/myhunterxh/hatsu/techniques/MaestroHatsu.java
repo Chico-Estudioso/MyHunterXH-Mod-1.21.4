@@ -162,24 +162,23 @@ public final class MaestroHatsu {
         // ── MANIPULATOR (Morel) ──
         HatsuRegistry.register(new HatsuTechnique("deep_purple", NenType.MANIPULATOR, MentorRank.MAESTRO, 40F, 240, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                // Telequinesis: arrastra a los seres hacia un punto delante y los confunde.
+                com.myhunterxh.hatsu.NenControl.pull(p.serverLevel(),
+                        p.getEyePosition().add(p.getLookAngle().scale(5)), 6.0, 1.0, p, type().getColor());
                 for (LivingEntity t : nearbyLiving(p, 8.0)) {
                     t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(6.0F));
-                    t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 1));
+                    t.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0));
                 }
-                burst(p, p.position(), 0x9B30FF, 60);
+                burst(p, p.position(), type().getColor(), 60);
                 return true;
             }
         });
         HatsuRegistry.register(new HatsuTechnique("smoky_jail", NenType.MANIPULATOR, MentorRank.MAESTRO, 30F, 240, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                int jailed = 0;
-                for (Mob m : p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(4.0))) {
-                    m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 400, 9));
-                    m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 400, 2));
-                    jailed++;
-                }
-                burst(p, p.position(), 0x9B30FF, 40);
-                return jailed > 0;
+                // Cárcel de humo: enraíza/atrapa a los seres cercanos durante un buen rato.
+                com.myhunterxh.hatsu.NenControl.ensnare(p.serverLevel(), p.position(), 5.0, 400, p, type().getColor());
+                burst(p, p.position(), type().getColor(), 40);
+                return true;
             }
         });
 

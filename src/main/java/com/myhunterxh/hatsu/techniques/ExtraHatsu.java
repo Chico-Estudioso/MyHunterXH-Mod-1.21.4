@@ -254,22 +254,12 @@ public final class ExtraHatsu {
                 return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
             }
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
-                LivingEntity t = targetInFront(p, 24.0);
-                if (t == null) return false;
-                // Daño principal masivo + elevacion
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(22.0F, pct));
-                t.push(0, 1.2, 0);
-                // AoE ampliado con push rotacional (radio crece con la carga)
-                for (LivingEntity near : t.level().getEntitiesOfClass(LivingEntity.class,
-                        t.getBoundingBox().inflate(6.0 + pct * 4.0), e -> e != p && e != t && e.isAlive())) {
-                    near.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(11.0F, pct));
-                    Vec3 dir = near.position().subtract(t.position()).normalize();
-                    near.push(dir.x * 1.8, 0.6, dir.z * 1.8);
-                    burst(p, near.position(), 0x00CED1, 20);
-                }
-                burst(p, t.position(), 0x00CED1, 80);
-                com.myhunterxh.hatsu.HatsuImpact.blast(p.serverLevel(), t.position());
-                com.myhunterxh.hatsu.HatsuImpact.elementalGround(p.serverLevel(), t.position(), cap.getElementAffinity());
+                // Ciclotron: disco-proyectil que TRASPASA varios objetivos (pierce) y revienta el
+                // terreno con el elemento del Transmutador (firma de impacto TRANSMUTER en NenImpact).
+                float dmg = scaledCharged(18.0F, pct);
+                com.myhunterxh.entity.NenProjectile pr =
+                        com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, 1.6F + pct * 0.6F, true);
+                pr.setPierce(3 + Math.round(pct * 2));
                 return true;
             }
         });
@@ -283,15 +273,11 @@ public final class ExtraHatsu {
                 return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
             }
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
-                LivingEntity t = targetInFront(p, 20.0);
-                Vec3 center = t != null ? t.position() : p.getEyePosition().add(p.getLookAngle().scale(8));
-                for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class,
-                        new AABB(center, center).inflate(5.0 + pct * 3.0), x -> x != p && x.isAlive())) {
-                    e.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(14.0F, pct));
-                    pushAway(p, e, 1.0 + pct * 1.0);
-                }
-                burst(p, center, 0xFF1493, 90 + (int) (pct * 60));
-                com.myhunterxh.hatsu.HatsuImpact.blast(p.serverLevel(), center);
+                // Bomba Rosa: proyectil que cae en arco (gravedad) y estalla con cráter al impactar.
+                float dmg = scaledCharged(14.0F, pct);
+                com.myhunterxh.entity.NenProjectile pr =
+                        com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, 1.3F + pct * 0.5F, true);
+                pr.setGravity(true);
                 return true;
             }
         });
