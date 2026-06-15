@@ -64,6 +64,9 @@ public final class PlayerNenEvents {
             changed = true;
         }
 
+        // Contorno de aura: glowing del color de tu tipo de Nen mientras el aura esté activa.
+        com.myhunterxh.nen.system.NenAuraGlow.tick(serverPlayer, cap);
+
         // En: aplica Glowing a entidades cercanas cada segundo para que el jugador las vea
         // a través de paredes/oscuridad. También visible para otros con Gyo activo.
         if (serverPlayer.tickCount % 20 == 0 && cap.isEnActive()) {
@@ -184,6 +187,13 @@ public final class PlayerNenEvents {
             com.myhunterxh.nen.system.OutlawBounty.apply(player, cap);
             com.myhunterxh.nen.system.TalismanAttributes.apply(player, cap);
             NenCapabilityProvider.sync(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(final PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            com.myhunterxh.nen.system.NenAuraGlow.clear(player);
         }
     }
 
