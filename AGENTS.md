@@ -234,6 +234,17 @@ Avanzado → Maestro; respeta rango de Cazador y el hueco del Especialista Avanz
 `MentorRoster` mapea cada tipo×rango (`mentor`/`rankOf`/`tierCircle`). Los mentores fijos del mundo
 se mantienen.
 
+**Adaptación de Iron's Spells 'n Spellbooks (MIT, atribución en README) — punto 1/4: casteo**:
+modos de casteo de Hatsu en `hatsu/HatsuCastMode` (`INSTANT/CHARGE/CHANNELED/CAST_TIME`; adapta el
+`CastType` de Iron's). `HatsuTechnique.castMode()` + hooks (`onChannelTick/onChannelEnd`,
+`onCastTick`/`castTimeTicks`). Máquina de estados server-side `hatsu/HatsuCasting` (estado transitorio
+en capability `castingHatsu`+`castProgress`, ticked en `PlayerNenEvents`): CHANNELED drena aura/tick y
+aplica efecto por tick; CAST_TIME corre barra de conjuro y dispara `execute` al completarse. Red:
+`StartCastPacket`/`StopCastPacket`. Cliente: `NenCombatBar` (estado de casteo) + `NenClientGameEvents`
+(despacho por `castMode()`) + `NenHudRenderer` (barra de casteo). Config `hatsu_cast`. Demos:
+`medical_nen`→CHANNELED, `aura_burst`→CAST_TIME. **Pendiente 2/4 proyectiles con estela de aura,
+3/4 efectos de impacto por tipo, 4/4 animaciones GeckoLib.**
+
 **Diseño de Hatsus (`docs/HATSU_DESIGN.md`)**: inventario de las 54 técnicas. Hallazgo: todas
 funcionan mecánicamente; lo que falta es **identidad visual** (partícula/proyectil/animación/sonido
 propios; hoy comparten `burst()`). Incluye plan de rework por tandas (7 icónicas primero, proyectil

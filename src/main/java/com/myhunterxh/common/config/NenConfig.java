@@ -322,6 +322,9 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue hatsuChargeMaxTicks;
     public final ModConfigSpec.DoubleValue hatsuChargeCostMult;
     public final ModConfigSpec.DoubleValue hatsuChargeDamageMult;
+    public final ModConfigSpec.DoubleValue hatsuChannelCostMult;
+    public final ModConfigSpec.IntValue hatsuChannelMaxTicks;
+    public final ModConfigSpec.IntValue hatsuCastTimeTicks;
 
     // --- Talismanes de Nen (bonus por tipo, escalado por afinidad) ---
     public final ModConfigSpec.DoubleValue talHealth;
@@ -848,6 +851,16 @@ public final class NenConfig {
                 .defineInRange("cost_mult", 2.0, 0.0, 100.0);
         hatsuChargeDamageMult = b.comment("A carga maxima el dano se multiplica por (1 + este valor)")
                 .defineInRange("damage_mult", 2.0, 0.0, 100.0);
+        b.pop();
+
+        b.comment("Casteo de Hatsu canalizado/con tiempo de conjuro (modos CHANNELED y CAST_TIME)")
+                .push("hatsu_cast");
+        hatsuChannelCostMult = b.comment("Aura por tick al canalizar = coste de la tecnica x este valor")
+                .defineInRange("channel_cost_mult", 0.15, 0.0, 100.0);
+        hatsuChannelMaxTicks = b.comment("Tope de seguridad de ticks de canalizacion (200 = 10s)")
+                .defineInRange("channel_max_ticks", 200, 1, 6000);
+        hatsuCastTimeTicks = b.comment("Ticks por defecto del tiempo de conjuro de una tecnica CAST_TIME (30 = 1.5s)")
+                .defineInRange("cast_time_ticks", 30, 1, 600);
         b.pop();
 
         b.comment("Talismanes de Nen: bonus base de cada tipo (se escala por afinidad: mismo "

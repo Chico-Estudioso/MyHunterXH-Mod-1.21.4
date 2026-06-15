@@ -85,6 +85,49 @@ public abstract class HatsuTechnique {
         return costFor(playerType) * (1.0F + Math.max(0.0F, chargePct) * mult);
     }
 
+    // ── Modo de casteo (adaptacion de Iron's Spells, ver HatsuCastMode) ───────
+    // Por defecto el modo se deriva de la carga: cargable -> CHARGE, si no INSTANT. Las tecnicas
+    // canalizadas o con tiempo de conjuro sobreescriben castMode() y los hooks correspondientes.
+
+    /** Modo de casteo de la tecnica. Por defecto CHARGE si es cargable, si no INSTANT. */
+    public HatsuCastMode castMode() {
+        return isChargeable() ? HatsuCastMode.CHARGE : HatsuCastMode.INSTANT;
+    }
+
+    // ── CHANNELED (canalizada) ───────────────────────────────────────────────
+
+    /**
+     * Tope de seguridad de ticks que puede durar la canalizacion (0 = sin tope, dura mientras se
+     * mantenga pulsada y haya aura). Solo se usa cuando {@link #castMode()} es CHANNELED.
+     */
+    public int maxChannelTicks() { return 0; }
+
+    /** Aura consumida por tick mientras se canaliza. Por defecto una fraccion del coste (config). */
+    public float channelCostPerTick(NenType playerType) {
+        float frac = NenConfig.COMMON.hatsuChannelCostMult.get().floatValue();
+        return costFor(playerType) * frac;
+    }
+
+    /**
+     * Aplica el efecto de la canalizacion en un tick. {@code elapsed} son los ticks ya canalizados.
+     * Devolver false detiene la canalizacion (p.ej. ya no hay objetivo). Por defecto delega en
+     * {@link #execute} cada tick.
+     */
+    public boolean onChannelTick(ServerPlayer player, INenCapability cap, int elapsed) {
+        return execute(player, cap);
+    }
+
+    /** Se llama al terminar la canalizacion (soltar, sin aura o tope). {@code total} ticks canalizados. */
+    public void onChannelEnd(ServerPlayer player, INenCapability cap, int total) { }
+
+    // ── CAST_TIME (tiempo de conjuro) ─────────────────────────────────────────
+
+    /** Ticks que tarda en completarse el conjuro. Solo se usa cuando {@link #castMode()} es CAST_TIME. */
+    public int castTimeTicks() { return 0; }
+
+    /** Se llama cada tick durante el tiempo de conjuro (para efectos de "preparacion"/wind-up). */
+    public void onCastTick(ServerPlayer player, INenCapability cap, int elapsed) { }
+
     /**
      * Escala un valor de dano base por el multiplicador global de Hatsu de {@link NenConfig}.
      * Todas las tecnicas pasan su dano por aqui para ser "mas destructivas" sin hardcodear.

@@ -5,6 +5,7 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.hud.AuraParticleHandler;
 import com.myhunterxh.client.screen.HatsuLoadoutScreen;
 import com.myhunterxh.common.registry.ModCapabilities;
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.items.NenImbuedItem;
@@ -15,6 +16,8 @@ import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.network.ActivateHatsuPacket;
 import com.myhunterxh.network.ChargedHatsuPacket;
 import com.myhunterxh.network.NenTechniquePacket;
+import com.myhunterxh.network.StartCastPacket;
+import com.myhunterxh.network.StopCastPacket;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -75,6 +78,24 @@ public final class NenClientGameEvents {
             }
         }
 
+        // Casteo en curso (canalizada / tiempo de conjuro).
+        if (NenCombatBar.isCasting()) {
+            int slot = NenCombatBar.castingSlot();
+            String id = (cap != null && slot < cap.getEquippedHatsus().size())
+                    ? cap.getEquippedHatsus().get(slot) : "";
+            boolean keyDown = usable && isSlotKeyDown(mc, slot);
+            if (NenCombatBar.castReachedFull()) {
+                // CAST_TIME completada: el servidor la dispara sola; dejamos de reflejarla.
+                NenCombatBar.stopCast();
+            } else if (!keyDown || id == null || id.isEmpty()) {
+                // Soltar: termina la canalizacion o cancela el conjuro.
+                NenCombatBar.stopCast();
+                PacketDistributor.sendToServer(new StopCastPacket());
+            } else {
+                NenCombatBar.tickCast();
+            }
+        }
+
         if (!usable) {
             java.util.Arrays.fill(prevSlotDown, false);
             return;
@@ -88,22 +109,38 @@ public final class NenClientGameEvents {
 
         List<String> equipped = cap.getEquippedHatsus();
         boolean charging = NenCombatBar.isCharging();
+        boolean casting = NenCombatBar.isCasting();
         for (int i = 0; i < slots; i++) {
             boolean down = isSlotKeyDown(mc, i);
             boolean prev = prevSlotDown[i];
             prevSlotDown[i] = down;
-            if (charging || !down || prev) continue; // solo flanco de subida y si no hay carga activa
+            if (charging || casting || !down || prev) continue; // solo flanco de subida y sin cast activo
 
             String id = i < equipped.size() ? equipped.get(i) : "";
             if (id == null || id.isEmpty()) continue;
             HatsuTechnique tech = HatsuRegistry.get(id);
             if (tech == null || cap.getHatsuCooldown(id) > 0) continue;
 
-            if (tech.isChargeable()) {
-                NenCombatBar.startCharge(i, tech.maxChargeTicks());
-                charging = true;
-            } else {
-                PacketDistributor.sendToServer(new ActivateHatsuPacket(id));
+            switch (tech.castMode()) {
+                case CHARGE -> {
+                    NenCombatBar.startCharge(i, tech.maxChargeTicks());
+                    charging = true;
+                }
+                case CHANNELED -> {
+                    int max = tech.maxChannelTicks() > 0
+                            ? tech.maxChannelTicks() : NenConfig.COMMON.hatsuChannelMaxTicks.get();
+                    NenCombatBar.startCast(i, max, true);
+                    casting = true;
+                    PacketDistributor.sendToServer(new StartCastPacket(id));
+                }
+                case CAST_TIME -> {
+                    int max = tech.castTimeTicks() > 0
+                            ? tech.castTimeTicks() : NenConfig.COMMON.hatsuCastTimeTicks.get();
+                    NenCombatBar.startCast(i, max, false);
+                    casting = true;
+                    PacketDistributor.sendToServer(new StartCastPacket(id));
+                }
+                default -> PacketDistributor.sendToServer(new ActivateHatsuPacket(id));
             }
         }
     }

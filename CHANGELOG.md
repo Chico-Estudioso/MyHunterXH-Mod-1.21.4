@@ -3,6 +3,29 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.31] — 2026-06-15 — Casteo de Hatsu 1/4: modos de casteo (adaptación de Iron's Spells)
+
+Primer punto de la adaptación de **Iron's Spells 'n Spellbooks** (MIT, atribución en README) al
+sistema de Nen: el **sistema de casteo/activación de técnicas**.
+
+- Nuevo `HatsuCastMode { INSTANT, CHARGE, CHANNELED, CAST_TIME }` (adapta el `CastType` de Iron's:
+  CONTINUOUS→**CHANNELED**, LONG→**CAST_TIME**; INSTANT y CHARGE ya existían). `HatsuTechnique`
+  expone `castMode()` (por defecto CHARGE si es cargable, si no INSTANT) y hooks por modo:
+  `maxChannelTicks/channelCostPerTick/onChannelTick/onChannelEnd` (canalizada) y
+  `castTimeTicks/onCastTick` (tiempo de conjuro; el efecto se dispara en `execute` al completarse).
+- **Máquina de estados de casteo en servidor** `hatsu/HatsuCasting` (autoritativa): estado en la
+  capability (`castingHatsu`+`castProgress`, transitorio, ni NBT ni sync), procesada cada tick en
+  `PlayerNenEvents`. Las CHANNELED drenan aura/tick y aplican efecto por tick; las CAST_TIME corren
+  una barra de conjuro y disparan al completarse. Cooldown/XP/maestría reutilizan `HatsuMastery`.
+- Red: `StartCastPacket` (inicia CHANNELED/CAST_TIME, validación server-side) y `StopCastPacket`
+  (soltar = fin de canalización o cancelación del conjuro).
+- Cliente: `NenCombatBar` refleja el casteo (`startCast/tickCast/castPct/castReachedFull`),
+  `NenClientGameEvents` despacha por `castMode()` en el flanco de pulsación y suelta al liberar la
+  tecla; `NenHudRenderer` pinta la barra de casteo (azul = canalizada, cian = conjuro).
+- Config nueva sección `hatsu_cast` (`channel_cost_mult`, `channel_max_ticks`, `cast_time_ticks`).
+- Demostración (sin tocar el resto): **Nen Médico** (`medical_nen`) pasa a **CHANNELED** (curación
+  sostenida) y **Aura Burst** (`aura_burst`) a **CAST_TIME** (concentración + estallido al completar).
+
 ## [0.31.30] — 2026-06-15 — Efectos de aura 3/3: intensidades por técnica + concentración en la mano (Ko)
 
 - El efecto de aura del servidor (`NenAuraVfx.tick`) ahora cubre **todas las técnicas** con

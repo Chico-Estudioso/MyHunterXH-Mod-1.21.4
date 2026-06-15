@@ -55,6 +55,9 @@ public final class PlayerNenEvents {
             cap.getHatsuCooldowns().values().removeIf(t -> t <= 0);
         }
 
+        // Casteo en curso (canalizadas / tiempo de conjuro): el servidor procesa el efecto y el aura.
+        com.myhunterxh.hatsu.HatsuCasting.serverTick(serverPlayer, cap);
+
         // Regeneracion/consumo de aura.
         changed |= NenRegeneration.tick(serverPlayer, cap);
 
