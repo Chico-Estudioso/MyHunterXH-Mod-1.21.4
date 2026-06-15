@@ -3,6 +3,7 @@ package com.myhunterxh.hatsu;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.particle.AuraParticleOptions;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,6 +26,15 @@ public final class NenBeam {
      */
     public static void cone(ServerLevel level, ServerPlayer source, NenType type,
                             double range, double halfAngleDeg, float damage) {
+        cone(level, source, type, range, halfAngleDeg, damage, null);
+    }
+
+    /**
+     * Igual que {@link #cone(ServerLevel, ServerPlayer, NenType, double, double, float)} pero rocía
+     * además una partícula de <b>acento</b> temática a lo largo del chorro (p.ej. chispas de rayo).
+     */
+    public static void cone(ServerLevel level, ServerPlayer source, NenType type,
+                            double range, double halfAngleDeg, float damage, ParticleOptions accent) {
         int color = type.getColor();
         Vec3 eye = source.getEyePosition();
         Vec3 look = source.getLookAngle();
@@ -50,6 +60,9 @@ public final class NenBeam {
             level.sendParticles(new DustParticleOptions(color, 1.4F),
                     p.x, p.y, p.z, 2, spread * 0.5, spread * 0.5, spread * 0.5, 0.01);
             level.sendParticles(new AuraParticleOptions(color), p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+            if (accent != null) {
+                level.sendParticles(accent, p.x, p.y, p.z, 1, spread * 0.3, spread * 0.3, spread * 0.3, 0.01);
+            }
         }
     }
 }

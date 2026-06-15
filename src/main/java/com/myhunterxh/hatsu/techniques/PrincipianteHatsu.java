@@ -79,12 +79,16 @@ public final class PrincipianteHatsu {
                 return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChannelMaxTicks.get();
             }
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Descarga continua estrecha (chorro de rayo) mientras se canaliza.
-                com.myhunterxh.hatsu.NenBeam.cone(p.serverLevel(), p, type(), 7.0, 16.0, scaled(2.5F));
+                // Chispas que brotan de la palma + chorro de rayo estrecho con chispas mientras canaliza.
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, 5);
+                com.myhunterxh.hatsu.NenBeam.cone(p.serverLevel(), p, type(), 7.0, 16.0, scaled(2.5F),
+                        net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK);
                 return true;
             }
             @Override public boolean onChannelTick(ServerPlayer p, INenCapability cap, int elapsed) {
-                com.myhunterxh.hatsu.NenBeam.cone(p.serverLevel(), p, type(), 7.0, 16.0, scaled(2.5F));
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, 3);
+                com.myhunterxh.hatsu.NenBeam.cone(p.serverLevel(), p, type(), 7.0, 16.0, scaled(2.5F),
+                        net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK);
                 return true;
             }
         });

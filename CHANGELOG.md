@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.41] — 2026-06-15 — VFX/efectos (lote 7): pasada de coherencia (sabor por elemento)
+
+Capa de "sabor temático" para que el **casteo y el efecto lanzado tengan sentido entre sí**: la técnica
+emite su partícula de acento desde la **mano/palma** al lanzar, y el mismo acento aparece en el chorro/
+estela.
+
+- Nuevo `hatsu/NenFlavor.handBurst(...)`: brota partículas de acento desde la mano del lanzador.
+- `NenBeam.cone(...)` admite una partícula de **acento** opcional a lo largo del chorro.
+- `NenProjectile.setTrailAccent(...)`: acento temático en la estela del proyectil.
+- **Palma de Rayo** ahora chispea de verdad: chispas eléctricas desde la palma + en el chorro.
+- Acento aplicado además a: Lanza de Sangre (rojo), Campo de Llamas (llama), Nova de Escarcha (copos),
+  Pozo de Gravedad (portal), Cadena de Rayo (chispas), Lluvia de Estrellas (destello), Nube de Esporas.
+
 ## [0.31.40] — 2026-06-15 — VFX/efectos (lote 6): cadena de rayo + lluvia de estrellas
 
 Sexto lote (arquetipos de Iron's reimplementados; atribución MIT en README).

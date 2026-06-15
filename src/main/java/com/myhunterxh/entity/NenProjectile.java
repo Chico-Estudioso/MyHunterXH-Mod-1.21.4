@@ -55,6 +55,7 @@ public class NenProjectile extends Projectile {
     private boolean gravity = false;
     private int pierce = 0; // golpes extra antes de disiparse
     private float lifesteal = 0.0F; // fraccion del dano que cura al dueno (0..1)
+    private net.minecraft.core.particles.ParticleOptions trailAccent = null; // acento tematico de la estela
     private final Set<UUID> hitEntities = new HashSet<>();
 
     public NenProjectile(EntityType<? extends NenProjectile> type, Level level) {
@@ -99,6 +100,7 @@ public class NenProjectile extends Projectile {
     public NenProjectile setGravity(boolean value) { this.gravity = value; return this; }
     public NenProjectile setPierce(int hits) { this.pierce = Math.max(0, hits); return this; }
     public NenProjectile setLifesteal(float frac) { this.lifesteal = Math.max(0.0F, Math.min(1.0F, frac)); return this; }
+    public NenProjectile setTrailAccent(net.minecraft.core.particles.ParticleOptions accent) { this.trailAccent = accent; return this; }
 
     public void setColor(int color) { this.entityData.set(DATA_COLOR, color); }
     public int getColor() { return this.entityData.get(DATA_COLOR); }
@@ -165,6 +167,9 @@ public class NenProjectile extends Projectile {
         level.sendParticles(new AuraParticleOptions(color), getX(), getY(), getZ(), 1, 0.0, 0.0, 0.0, 0.0);
         if (this.tickCount % 2 == 0) {
             level.sendParticles(ParticleTypes.ENCHANTED_HIT, getX(), getY(), getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+        }
+        if (trailAccent != null) {
+            level.sendParticles(trailAccent, getX(), getY(), getZ(), 2, 0.05, 0.05, 0.05, 0.0);
         }
     }
 
