@@ -69,23 +69,20 @@ public final class ExtraHatsu {
         });
 
         // Leorio (EMITTER) — Onda de Nen: empuje y daño frontal a varios.
+        // Onda de Nen: CHANNELED — chorro/cono de aura sostenido mientras se mantiene pulsada.
         HatsuRegistry.register(new HatsuTechnique("nen_wave", NenType.EMITTER, MentorRank.PRINCIPIANTE, 22F, 90, 50F) {
+            @Override public com.myhunterxh.hatsu.HatsuCastMode castMode() {
+                return com.myhunterxh.hatsu.HatsuCastMode.CHANNELED;
+            }
+            @Override public int maxChannelTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChannelMaxTicks.get();
+            }
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                return executeCharged(p, cap, 0F);
+                com.myhunterxh.hatsu.NenBeam.cone(p.serverLevel(), p, type(), 8.0, 28.0, scaled(2.0F));
+                return true;
             }
-            @Override public int maxChargeTicks() {
-                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
-            }
-            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
-                Vec3 look = p.getLookAngle();
-                for (LivingEntity t : nearbyLiving(p, 6.0 + pct * 4.0)) {
-                    Vec3 to = t.position().subtract(p.position()).normalize();
-                    if (to.dot(look) > 0.3) {
-                        t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(5.0F, pct));
-                        pushAway(p, t, 1.4 + pct * 1.2);
-                    }
-                }
-                burst(p, p.getEyePosition().add(look.scale(2)), 0xFF2020, 30 + (int) (pct * 40));
+            @Override public boolean onChannelTick(ServerPlayer p, INenCapability cap, int elapsed) {
+                com.myhunterxh.hatsu.NenBeam.cone(p.serverLevel(), p, type(), 8.0, 28.0, scaled(2.0F));
                 return true;
             }
         });
@@ -161,6 +158,8 @@ public final class ExtraHatsu {
         });
 
         // Razor (EMITTER) — Descarga de Nen: daño a varios objetivos en cono.
+        // Rafaga de Nen: dispara una salva de proyectiles de aura TELEDIRIGIDOS (homing). Mas carga
+        // = mas proyectiles y mas dano; cada uno busca al enemigo mas cercano.
         HatsuRegistry.register(new HatsuTechnique("nen_volley", NenType.EMITTER, MentorRank.AVANZADO, 35F, 160, 80F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 return executeCharged(p, cap, 0F);
@@ -169,16 +168,20 @@ public final class ExtraHatsu {
                 return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
             }
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
+                int count = 3 + Math.round(pct * 3); // 3..6
                 Vec3 look = p.getLookAngle();
-                // a mas carga, cono mas ancho (umbral de dot menor) y mas dano
-                double cone = 0.6 - pct * 0.2;
-                for (LivingEntity t : nearbyLiving(p, 18.0)) {
-                    Vec3 to = t.position().subtract(p.position()).normalize();
-                    if (to.dot(look) > cone) {
-                        t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(8.0F, pct));
-                        burst(p, t.position(), 0xFF2020, 15);
-                    }
+                float dmg = scaledCharged(6.0F, pct);
+                for (int i = 0; i < count; i++) {
+                    com.myhunterxh.entity.NenProjectile pr =
+                            com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, 1.2F, false);
+                    Vec3 spread = look.add(
+                            (p.getRandom().nextDouble() - 0.5) * 0.5,
+                            (p.getRandom().nextDouble() - 0.5) * 0.5,
+                            (p.getRandom().nextDouble() - 0.5) * 0.5).normalize().scale(1.2);
+                    pr.setDeltaMovement(spread);
+                    pr.setHoming(true);
                 }
+                burst(p, p.getEyePosition().add(look.scale(1.2)), type().getColor(), 24);
                 return true;
             }
         });

@@ -1,0 +1,55 @@
+package com.myhunterxh.hatsu;
+
+import com.myhunterxh.nen.NenType;
+import com.myhunterxh.particle.AuraParticleOptions;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Efecto continuo de <b>cono/aliento de aura</b> para tecnicas canalizadas (CHANNELED): cada tick
+ * daña a los seres dentro de un cono frontal y dibuja un chorro de particulas del color del tipo de
+ * Nen, visible para todos. Sirve de base para "alientos"/"chorros" temáticos por tipo (fuego del
+ * Emisor, descarga del Transmutador, etc.). Adaptacion del arquetipo de hechizo continuo de Iron's
+ * Spells &amp; Spellbooks (clase y semantica propias).
+ */
+public final class NenBeam {
+
+    private NenBeam() {}
+
+    /**
+     * Aplica un tick de cono frontal. {@code range} alcance, {@code halfAngleDeg} medio angulo del
+     * cono, {@code damage} dano por tick a cada ser alcanzado.
+     */
+    public static void cone(ServerLevel level, ServerPlayer source, NenType type,
+                            double range, double halfAngleDeg, float damage) {
+        int color = type.getColor();
+        Vec3 eye = source.getEyePosition();
+        Vec3 look = source.getLookAngle();
+        double cosHalf = Math.cos(Math.toRadians(halfAngleDeg));
+
+        for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class,
+                source.getBoundingBox().inflate(range), e -> e.isAlive() && e != source)) {
+            Vec3 to = t.getBoundingBox().getCenter().subtract(eye);
+            double dist = to.length();
+            if (dist > range || dist < 1.0E-3) continue;
+            if (to.scale(1.0 / dist).dot(look) >= cosHalf) {
+                t.hurtServer(level, source.damageSources().playerAttack(source), damage);
+            }
+        }
+
+        // Chorro de particulas: se ensancha con la distancia (forma de cono).
+        int steps = 8;
+        double spreadMax = Math.tan(Math.toRadians(halfAngleDeg)) * range;
+        for (int i = 1; i <= steps; i++) {
+            double d = range * i / steps;
+            Vec3 p = eye.add(look.scale(d));
+            double spread = spreadMax * i / steps;
+            level.sendParticles(new DustParticleOptions(color, 1.4F),
+                    p.x, p.y, p.z, 2, spread * 0.5, spread * 0.5, spread * 0.5, 0.01);
+            level.sendParticles(new AuraParticleOptions(color), p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+        }
+    }
+}

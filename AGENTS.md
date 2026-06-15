@@ -260,6 +260,10 @@ en `nen_npc.animation.json`: `attack` y `cast`; `NenMentor.castHatsu` reproduce 
 Las one-shot vuelven solas al estado neutro y re-disparan. (Nota: los proyectiles que extienden
 `Projectile` NO llaman a `super.defineSynchedData` — `Entity` la declara abstracta.)
 **Adaptación de Iron's Spells completa (1–4/4).**
+**VFX/efectos lote 1**: `NenProjectile` configurable (homing `setHoming`, perforación `setPierce`,
+gravedad `setGravity`, estela más rica) + `hatsu/NenBeam.cone` (cono/aliento continuo para CHANNELED).
+Conversiones: `nen_wave`→CHANNELED cono, `nen_volley`→salva teledirigida, `nen_punch_ranged`→proyectil
+perforante. Base reutilizable para seguir añadiendo efectos por tandas.
 
 **Diseño de Hatsus (`docs/HATSU_DESIGN.md`)**: inventario de las 54 técnicas. Hallazgo: todas
 funcionan mecánicamente; lo que falta es **identidad visual** (partícula/proyectil/animación/sonido
