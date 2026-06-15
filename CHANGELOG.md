@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.38] — 2026-06-15 — VFX/efectos (lote 4): nuevos arquetipos (blink, robo de vida, escarcha, escudo)
+
+Cuarto lote: cuatro **mecánicas nuevas** adaptadas de arquetipos de Iron's Spells (reimplementadas en
+el Nen; atribución MIT en README; sin copiar código ni recursos).
+
+- Nuevo `hatsu/NenDash.blink(...)`: **parpadeo/teletransporte** corto en la dirección de la mirada,
+  deteniéndose ante muros, con destello de aura en origen y destino.
+- `NenProjectile` gana **robo de vida** (`setLifesteal`): cura al dueño una fracción del daño.
+- **4 técnicas nuevas** (aparecen en loadout/árbol por su tipo, con textos es/en):
+  - **Paso Relámpago** (`blink_step`, Transmutador) — blink.
+  - **Lanza de Sangre** (`blood_lance`, Emisor) — proyectil con robo de vida (50%).
+  - **Nova de Escarcha** (`frost_nova`, Transmutador) — AoE que daña, ralentiza y **congela**.
+  - **Égida de Aura** (`aura_ward`, Potenciador) — escudo: absorción + resistencia.
+
 ## [0.31.37] — 2026-06-15 — VFX/efectos (lote 3): rayo canalizado + orbes y cadena teledirigidos
 
 Tercer lote (reimplementado de forma nativa; atribución MIT en README).

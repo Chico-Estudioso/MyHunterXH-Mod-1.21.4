@@ -269,6 +269,9 @@ Conversiones: `ripper_cyclotron`→proyectil perforante, `rose_bomb`→proyectil
 `deep_purple`→telequinesis+confusión, `smoky_jail`→atrapamiento en área.
 **VFX/efectos lote 3**: `lightning_palm`→CHANNELED (rayo estrecho), `judgment_chain`→proyectil conjurado
 teledirigido (encadena), `double_orb`→dos orbes teledirigidos.
+**VFX/efectos lote 4**: `hatsu/NenDash.blink` (teletransporte), `NenProjectile.setLifesteal` (robo de
+vida). Técnicas nuevas: `blink_step` (TRANSMUTER blink), `blood_lance` (EMITTER lifesteal),
+`frost_nova` (TRANSMUTER AoE congela), `aura_ward` (ENHANCER absorción+resistencia). Con lang es/en.
 
 **Diseño de Hatsus (`docs/HATSU_DESIGN.md`)**: inventario de las 54 técnicas. Hallazgo: todas
 funcionan mecánicamente; lo que falta es **identidad visual** (partícula/proyectil/animación/sonido
