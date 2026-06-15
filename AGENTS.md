@@ -247,8 +247,13 @@ aplica efecto por tick; CAST_TIME corre barra de conjuro y dispara `execute` al 
 `MobCategory.MISC`, sin atributos; registrado en `ModEntities.NEN_PROJECTILE`, render `NoopRenderer`):
 bola sin gravedad con estela de aura (`DustParticleOptions`+`AuraParticleOptions`) del color del tipo,
 impacto con daño + `HatsuImpact.shockwave`/`blast`; color sincronizado, daño/dueño server-side, NBT.
-Helper `NenProjectile.shoot(shooter,color,dmg,speed,crater)`. Demo: `nen_ball` ahora dispara el
-proyectil (carga = daño+velocidad). **Pendiente 3/4 efectos de impacto por tipo, 4/4 animaciones GeckoLib.**
+Helper `NenProjectile.shoot(shooter,nenType,dmg,speed,crater)` (lleva el `NenType`; el impacto usa su
+firma de tipo). Demo: `nen_ball` dispara el proyectil (carga = daño+velocidad).
+**Punto 3/4: efectos de impacto por tipo** — `hatsu/NenImpact.apply(level,pos,type,source,power)`: firma
+de impacto por tipo (Potenciador=empuje+cráter; Emisor=blast+fuego; Transmutador=elemental por
+`ElementAffinity`; Conjurador=cadenas; Manipulador=confusión; Especialista=wither+glow). Integrado en
+`NenProjectile.impact` y demostrado en melee (`jajanken_rock`) y a distancia (`nen_ball`).
+**Pendiente 4/4 animaciones de activación GeckoLib.**
 
 **Diseño de Hatsus (`docs/HATSU_DESIGN.md`)**: inventario de las 54 técnicas. Hallazgo: todas
 funcionan mecánicamente; lo que falta es **identidad visual** (partícula/proyectil/animación/sonido

@@ -2,6 +2,8 @@ package com.myhunterxh.entity;
 
 import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.hatsu.HatsuImpact;
+import com.myhunterxh.hatsu.NenImpact;
+import com.myhunterxh.nen.NenType;
 import com.myhunterxh.particle.AuraParticleOptions;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
@@ -38,18 +40,21 @@ public class NenProjectile extends Projectile {
 
     private float damage = 6.0F;
     private boolean impactCrater = false;
+    /** Tipo de Nen del proyectil: decide la firma de impacto (ver {@link NenImpact}). */
+    private NenType nenType = NenType.UNKNOWN;
 
     public NenProjectile(EntityType<? extends NenProjectile> type, Level level) {
         super(type, level);
         this.noPhysics = false;
     }
 
-    /** Crea y lanza un proyectil desde el ojo del lanzador hacia su mirada. */
-    public static NenProjectile shoot(ServerPlayer shooter, int color, float damage,
+    /** Crea y lanza un proyectil del tipo de Nen dado desde el ojo del lanzador hacia su mirada. */
+    public static NenProjectile shoot(ServerPlayer shooter, NenType type, float damage,
                                       float speed, boolean impactCrater) {
         NenProjectile proj = new NenProjectile(ModEntities.NEN_PROJECTILE.get(), shooter.level());
         proj.setOwner(shooter);
-        proj.setColor(color);
+        proj.nenType = type;
+        proj.setColor(type.getColor());
         proj.damage = damage;
         proj.impactCrater = impactCrater;
         Vec3 look = shooter.getLookAngle();
@@ -128,10 +133,11 @@ public class NenProjectile extends Projectile {
 
     private void impact(Vec3 pos) {
         if (level() instanceof ServerLevel sl) {
-            sl.sendParticles(new DustParticleOptions(getColor(), 1.6F),
-                    pos.x, pos.y, pos.z, 30, 0.4, 0.4, 0.4, 0.02);
+            ServerPlayer owner = getOwner() instanceof ServerPlayer sp ? sp : null;
+            // Firma de impacto según el tipo de Nen del proyectil.
+            NenImpact.apply(sl, pos, nenType, owner, damage);
+            // Carga alta: cráter extra encima de la firma del tipo.
             if (impactCrater) HatsuImpact.blast(sl, pos);
-            else HatsuImpact.shockwave(sl, pos);
         }
     }
 
@@ -141,6 +147,7 @@ public class NenProjectile extends Projectile {
         tag.putInt("Color", getColor());
         tag.putFloat("Damage", damage);
         tag.putBoolean("ImpactCrater", impactCrater);
+        tag.putInt("NenType", nenType.ordinal());
     }
 
     @Override
@@ -149,5 +156,10 @@ public class NenProjectile extends Projectile {
         if (tag.contains("Color")) setColor(tag.getInt("Color"));
         if (tag.contains("Damage")) damage = tag.getFloat("Damage");
         impactCrater = tag.getBoolean("ImpactCrater");
+        if (tag.contains("NenType")) {
+            int ord = tag.getInt("NenType");
+            NenType[] values = NenType.values();
+            if (ord >= 0 && ord < values.length) nenType = values[ord];
+        }
     }
 }
