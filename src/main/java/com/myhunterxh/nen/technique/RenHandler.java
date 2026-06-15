@@ -47,6 +47,10 @@ public final class RenHandler {
         entity.level().playSound(null, entity.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("entity.lightning_bolt.thunder"),
                 SoundSource.PLAYERS, 0.5F, 0.4F);
+        // Estallido inicial de carga de Ki (visible para todos).
+        if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
+            com.myhunterxh.nen.system.NenAuraVfx.burst(player, cap);
+        }
         return true;
     }
 
