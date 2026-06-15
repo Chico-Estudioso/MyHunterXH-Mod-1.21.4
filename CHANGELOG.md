@@ -3,6 +3,14 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.24] — 2026-06-15 — Rework de mentores 2/4: lealtad
+
+- Cada mentor invocado tiene **lealtad** (`mentorLoyalty` en la capability, NBT+copia). Se gana
+  **superándolo en un sparring** (Sneak + interactuar con el mentor invocado → al ganar, +lealtad).
+  El Teléfono muestra la lealtad junto a cada contacto de mentor (♥ N). Config
+  `phone.mentor_loyalty_per_spar` y `phone.mentor_loyalty_for_intro` (umbral para presentaciones).
+- Pendiente: 3/4 presentaciones de tipos adyacentes al alcanzar el umbral; 4/4 progresión de tier.
+
 ## [0.31.23] — 2026-06-14 — Rework de mentores 1/4: contacto y llamada vía Teléfono
 
 - Primer paso del rework de mentores por el Teléfono. **Netero** (al llamarle, ya desbloqueado por

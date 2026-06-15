@@ -55,6 +55,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final Set<String> learnedHatsu = new HashSet<>();
     private final Set<String> phoneContacts = new HashSet<>();
     private final Set<String> mentorContacts = new HashSet<>();
+    private final Map<String, Integer> mentorLoyalty = new HashMap<>();
     /** Numero de ranuras de la barra de combate de Hatsu. */
     public static final int EQUIP_SLOTS = 8;
     private final java.util.List<String> equippedHatsus =
@@ -212,6 +213,11 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public Set<String> getMentorContacts() { return mentorContacts; }
     @Override public void addMentorContact(String mentorId) { if (mentorId != null && !mentorId.isEmpty()) mentorContacts.add(mentorId); }
 
+    @Override public int getMentorLoyalty(String mentorId) { return mentorLoyalty.getOrDefault(mentorId, 0); }
+    @Override public void addMentorLoyalty(String mentorId, int amount) {
+        if (mentorId != null && !mentorId.isEmpty()) mentorLoyalty.merge(mentorId, amount, Integer::sum);
+    }
+
     private String lastHatsu = "";
     @Override public String getLastHatsu() { return lastHatsu; }
     @Override public void setLastHatsu(String id) { this.lastHatsu = id == null ? "" : id; }
@@ -359,6 +365,11 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.phoneContacts.addAll(other.getPhoneContacts());
         this.mentorContacts.clear();
         this.mentorContacts.addAll(other.getMentorContacts());
+        this.mentorLoyalty.clear();
+        for (String mid : other.getMentorContacts()) {
+            int l = other.getMentorLoyalty(mid);
+            if (l != 0) this.mentorLoyalty.put(mid, l);
+        }
         this.setEquippedHatsus(other.getEquippedHatsus());
         this.hatsuCooldowns.clear();
         this.hatsuCooldowns.putAll(other.getHatsuCooldowns());
@@ -458,6 +469,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         CompoundTag cooldowns = new CompoundTag();
         hatsuCooldowns.forEach(cooldowns::putInt);
         tag.put("hatsuCooldowns", cooldowns);
+        CompoundTag loyalty = new CompoundTag();
+        mentorLoyalty.forEach(loyalty::putInt);
+        tag.put("mentorLoyalty", loyalty);
         tag.putBoolean("defeatedMeruem", defeatedMeruem);
         tag.putInt("reputationAssociation", reputationAssociation);
         tag.putInt("reputationMafia", reputationMafia);
@@ -555,6 +569,11 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         CompoundTag cooldowns = tag.getCompound("hatsuCooldowns");
         for (String key : cooldowns.getAllKeys()) {
             hatsuCooldowns.put(key, cooldowns.getInt(key));
+        }
+        mentorLoyalty.clear();
+        CompoundTag loyalty = tag.getCompound("mentorLoyalty");
+        for (String key : loyalty.getAllKeys()) {
+            mentorLoyalty.put(key, loyalty.getInt(key));
         }
         defeatedMeruem = tag.getBoolean("defeatedMeruem");
         if (tag.contains("reputationAssociation")) {
