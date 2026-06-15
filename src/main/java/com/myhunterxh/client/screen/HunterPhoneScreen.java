@@ -97,7 +97,9 @@ public class HunterPhoneScreen extends Screen {
                     by += 26;
                 }
                 for (String mid : mentorContacts) {
-                    out.add(new Hit("send:mentor_call:" + mentorId(mid), l + W - 90, by, 78, 16, true));
+                    String id = mentorId(mid);
+                    out.add(new Hit("send:mentor_call:" + id, l + W - 150, by, 70, 16, true));
+                    out.add(new Hit("send:mentor_intro:" + id, l + W - 76, by, 70, 16, true));
                     by += 22;
                 }
             }
@@ -219,10 +221,12 @@ public class HunterPhoneScreen extends Screen {
             by += 26;
         }
         for (String mid : mentorContacts) {
-            s(g, "§dMentor: §f" + cap1(mentorId(mid)) + " §7(♥" + mentorLoy(mid) + ")", l + 12, by + 3, TEXT);
-            int x = l + W - 90;
-            boolean hov = mouseX >= x && mouseX < x + 78 && mouseY >= by && mouseY < by + 16;
-            cellButton(g, "Llamar", x, by, 78, true, hov, 0xFF66CCFF);
+            s(g, "§dMentor: §f" + cap1(mentorId(mid)) + " §7(♥" + mentorLoy(mid) + ")", l + 12, by + 4, TEXT);
+            int x1 = l + W - 150, x2 = l + W - 76;
+            boolean h1 = mouseX >= x1 && mouseX < x1 + 70 && mouseY >= by && mouseY < by + 16;
+            boolean h2 = mouseX >= x2 && mouseX < x2 + 70 && mouseY >= by && mouseY < by + 16;
+            cellButton(g, "Llamar", x1, by, 70, true, h1, 0xFF66CCFF);
+            cellButton(g, "Presentar", x2, by, 70, true, h2, GOLD);
             by += 22;
         }
     }

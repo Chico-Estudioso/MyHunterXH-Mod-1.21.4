@@ -3,6 +3,14 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.25] — 2026-06-15 — Rework de mentores 3/4: presentaciones de tipos adyacentes
+
+- Con suficiente **lealtad** (`mentor_loyalty_for_intro`), un mentor te **presenta a un mentor de un
+  tipo de Nen adyacente** y te da su contacto. En el Teléfono cada mentor tiene ahora dos acciones:
+  **Llamar** (invocar) y **Presentar** (pedir que te presente a un adyacente). `MentorIntro`,
+  `MentorRoster.typeOf`, acción `mentor_intro`. Así amplías tu red hacia tus tipos compatibles.
+- Pendiente: 4/4 — al reunir 3 mentores (tuyo + 2 adyacentes), Netero abre el siguiente tier.
+
 ## [0.31.24] — 2026-06-15 — Rework de mentores 2/4: lealtad
 
 - Cada mentor invocado tiene **lealtad** (`mentorLoyalty` en la capability, NBT+copia). Se gana

@@ -41,4 +41,14 @@ public final class MentorRoster {
         }
         return null;
     }
+
+    /** Tipo de Nen al que pertenece un mentor principiante (o null). */
+    public static NenType typeOf(String id) {
+        if (id == null) return null;
+        for (NenType t : NenType.values()) {
+            Entry e = beginner(t);
+            if (e != null && e.id().equals(id)) return t;
+        }
+        return null;
+    }
 }
