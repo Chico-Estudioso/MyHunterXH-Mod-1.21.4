@@ -79,6 +79,21 @@ public class NenProjectile extends Projectile {
         return proj;
     }
 
+    /** Crea un proyectil en una posicion dada con velocidad inicial (p.ej. lluvia que cae). */
+    public static NenProjectile spawnAt(ServerPlayer shooter, NenType type, float damage,
+                                        Vec3 pos, Vec3 velocity, boolean impactCrater) {
+        NenProjectile proj = new NenProjectile(ModEntities.NEN_PROJECTILE.get(), shooter.level());
+        proj.setOwner(shooter);
+        proj.nenType = type;
+        proj.setColor(type.getColor());
+        proj.damage = damage;
+        proj.impactCrater = impactCrater;
+        proj.setPos(pos.x, pos.y, pos.z);
+        proj.setDeltaMovement(velocity);
+        shooter.level().addFreshEntity(proj);
+        return proj;
+    }
+
     // Configuracion fluida (servidor, justo tras crear el proyectil).
     public NenProjectile setHoming(boolean value) { this.homing = value; return this; }
     public NenProjectile setGravity(boolean value) { this.gravity = value; return this; }

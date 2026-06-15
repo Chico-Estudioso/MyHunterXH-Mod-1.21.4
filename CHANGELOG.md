@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.40] — 2026-06-15 — VFX/efectos (lote 6): cadena de rayo + lluvia de estrellas
+
+Sexto lote (arquetipos de Iron's reimplementados; atribución MIT en README).
+
+- Nuevo `hatsu/NenChain.lightning(...)`: el rayo salta del objetivo a los seres cercanos sin golpear,
+  con arco de partículas y caída de daño por salto.
+- `NenProjectile.spawnAt(...)`: genera un proyectil en una posición/velocidad arbitraria (lluvia).
+- Técnicas nuevas: **Cadena de Rayo** (`chain_lightning`, Transmutador) y **Lluvia de Estrellas**
+  (`star_rain`, Emisor, proyectiles que caen del cielo sobre la zona). Con textos es/en.
+
 ## [0.31.39] — 2026-06-15 — VFX/efectos (lote 5): zonas persistentes (fuego/veneno/gravedad)
 
 Quinto lote: **áreas persistentes** que quedan en el suelo y tickean (adaptadas de los arquetipos de
