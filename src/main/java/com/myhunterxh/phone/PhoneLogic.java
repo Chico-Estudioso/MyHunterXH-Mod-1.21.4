@@ -50,6 +50,8 @@ public final class PhoneLogic {
             locate(sp, action.substring(4));
         } else if (action.startsWith("mentor_call:")) {
             summonMentor(sp, action.substring(12));
+        } else if (action.startsWith("mentor_intro:")) {
+            MentorIntro.introduce(sp, action.substring(13));
         }
     }
 
