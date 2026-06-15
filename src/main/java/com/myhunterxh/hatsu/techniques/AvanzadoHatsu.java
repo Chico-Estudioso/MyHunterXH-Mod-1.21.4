@@ -105,11 +105,11 @@ public final class AvanzadoHatsu {
                 return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
             }
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
-                int color = cap.getNenType().getColor();
                 float dmg = scaledCharged(14.0F, pct);
                 float speed = 1.4F + pct * 0.9F;
-                com.myhunterxh.entity.NenProjectile.shoot(p, color, dmg, speed, pct > 0.5F);
-                burst(p, p.getEyePosition().add(p.getLookAngle().scale(0.8)), color, 16);
+                // El proyectil lleva el tipo de la técnica (EMITTER): su impacto es la firma de ese tipo.
+                com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, speed, pct > 0.5F);
+                burst(p, p.getEyePosition().add(p.getLookAngle().scale(0.8)), type().getColor(), 16);
                 return true;
             }
         });

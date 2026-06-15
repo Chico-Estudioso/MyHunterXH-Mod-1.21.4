@@ -43,13 +43,10 @@ public final class PrincipianteHatsu {
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 LivingEntity t = targetInFront(p, 5.0 + pct * 2.0);
                 if (t == null) return false;
-                float dmg = 4.0F * (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE);
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(dmg, pct));
-                pushAway(p, t, 1.2 + pct * 1.6);
-                burst(p, t.position(), 0xFFD700, 30 + (int) (pct * 70));
-                int radius = com.myhunterxh.common.config.NenConfig.COMMON.impactCraterRadius.get()
-                        + Math.round(pct * 3);
-                com.myhunterxh.hatsu.HatsuImpact.crater(p.serverLevel(), t.blockPosition(), radius);
+                float dmg = scaledCharged(4.0F * (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE), pct);
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), dmg);
+                // Firma de impacto del Potenciador (empuje + cráter + chispa), por NenImpact.
+                com.myhunterxh.hatsu.NenImpact.apply(p.serverLevel(), t.position(), type(), p, dmg);
                 return true;
             }
         });

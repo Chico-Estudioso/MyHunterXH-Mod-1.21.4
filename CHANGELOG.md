@@ -3,6 +3,24 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.33] — 2026-06-15 — Adaptación de Iron's Spells 3/4: efectos de impacto por tipo de Nen
+
+Tercer punto: cada tipo de Nen deja una **firma de impacto** propia (adapta los "impact effects por
+escuela" de Iron's; clase/semántica propias).
+
+- Nuevo `hatsu/NenImpact.apply(level, pos, type, source, power)`: partículas del color del tipo +
+  efecto de área temático + alteración del entorno, por tipo:
+  - **Potenciador**: empuje + cráter + chispa de explosión.
+  - **Emisor**: estallido (`blast`) + fuego, prende a los cercanos.
+  - **Transmutador**: elemental según su `ElementAffinity` (`elementalGround`) + ralentiza.
+  - **Conjurador**: cadenas (inmoviliza + debilita).
+  - **Manipulador**: confusión + desorientación.
+  - **Especialista**: marchitamiento (wither) + revelado (glowing).
+  El radio/intensidad escalan con `power` (con tope) y respetan al lanzador (no se autogolpea).
+- Integrado en `NenProjectile` (ahora lleva su `NenType`; el impacto usa la firma del tipo) y
+  demostrado en melee con **Jajanken Roca** (`jajanken_rock` → firma de Potenciador) y a distancia
+  con **Nen Ball** (`nen_ball` → firma de Emisor). `NenProjectile.shoot` pasa a recibir el `NenType`.
+
 ## [0.31.32] — 2026-06-15 — Adaptación de Iron's Spells 2/4: proyectiles con estela de aura
 
 Segundo punto: un **proyectil de aura** genérico (adapta el "AbstractMagicProjectile" de Iron's;
