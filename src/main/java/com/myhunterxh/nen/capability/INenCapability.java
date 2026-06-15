@@ -153,6 +153,11 @@ public interface INenCapability {
     int getMentorLoyalty(String mentorId);
     void addMentorLoyalty(String mentorId, int amount);
 
+    /** Ids de entidades del bestiario que el jugador ha descubierto (intel revelado). */
+    Set<String> getBestiaryDiscovered();
+    /** Marca una entidad como descubierta. Devuelve true si era nueva. */
+    boolean discoverBestiary(String id);
+
     /** Cooldowns por tecnica Hatsu (id -> ticks restantes). Mapa mutable. */
     Map<String, Integer> getHatsuCooldowns();
     int getHatsuCooldown(String id);
