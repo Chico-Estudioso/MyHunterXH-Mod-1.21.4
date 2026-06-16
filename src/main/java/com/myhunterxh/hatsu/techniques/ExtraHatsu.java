@@ -51,6 +51,8 @@ public final class ExtraHatsu {
                 com.myhunterxh.entity.NenProjectile pr = com.myhunterxh.entity.NenProjectile.shoot(
                         p, type(), scaledCharged(9.0F, pct), 1.7F + pct * 0.6F, false);
                 pr.setLifesteal(0.5F);
+                pr.setTrailAccent(new net.minecraft.core.particles.DustParticleOptions(0x8B0000, 1.3F));
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p, new net.minecraft.core.particles.DustParticleOptions(0x8B0000, 1.3F), 6);
                 return true;
             }
         });
@@ -58,6 +60,7 @@ public final class ExtraHatsu {
         // Nova de Escarcha (TRANSMUTER) — AoE alrededor: daño + congela y ralentiza a los cercanos.
         HatsuRegistry.register(new HatsuTechnique("frost_nova", NenType.TRANSMUTER, MentorRank.AVANZADO, 28F, 200, 80F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, 6);
                 boolean any = false;
                 for (LivingEntity t : nearbyLiving(p, 6.0)) {
                     t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(4.0F));
@@ -85,6 +88,7 @@ public final class ExtraHatsu {
         // Campo de Llamas (EMITTER) — zona de fuego persistente donde apuntas.
         HatsuRegistry.register(new HatsuTechnique("flame_field", NenType.EMITTER, MentorRank.AVANZADO, 32F, 220, 85F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.FLAME, 6);
                 Vec3 at = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 16.0);
                 com.myhunterxh.hatsu.NenZone.spawn(p.serverLevel(), at, 3.5, 100, 10, type(), p,
                         com.myhunterxh.hatsu.NenZone.Kind.FIRE, scaled(3.0F));
@@ -95,6 +99,7 @@ public final class ExtraHatsu {
         // Pozo de Gravedad (SPECIALIST) — agujero negro que atrae y daña en zona.
         HatsuRegistry.register(new HatsuTechnique("gravity_well", NenType.SPECIALIST, MentorRank.MAESTRO, 45F, 260, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.PORTAL, 8);
                 Vec3 at = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 20.0);
                 com.myhunterxh.hatsu.NenZone.spawn(p.serverLevel(), at, 5.0, 120, 5, type(), p,
                         com.myhunterxh.hatsu.NenZone.Kind.VOID, scaled(2.0F));
@@ -107,6 +112,7 @@ public final class ExtraHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 LivingEntity t = targetInFront(p, 18.0);
                 if (t == null) return false;
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, 6);
                 com.myhunterxh.hatsu.NenChain.lightning(p.serverLevel(), p, t, type().getColor(), scaled(7.0F), 5, 5.0);
                 return true;
             }
@@ -115,6 +121,7 @@ public final class ExtraHatsu {
         // Lluvia de Estrellas (EMITTER) — proyectiles que caen del cielo sobre la zona apuntada.
         HatsuRegistry.register(new HatsuTechnique("star_rain", NenType.EMITTER, MentorRank.MAESTRO, 45F, 240, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.END_ROD, 6);
                 Vec3 at = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 24.0);
                 for (int i = 0; i < 6; i++) {
                     Vec3 pos = at.add((p.getRandom().nextDouble() - 0.5) * 5.0,
@@ -313,6 +320,7 @@ public final class ExtraHatsu {
         HatsuRegistry.register(new HatsuTechnique("spore_cloud", NenType.MANIPULATOR, MentorRank.AVANZADO, 30F, 180, 80F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 // Nube de esporas persistente donde apuntas: envenena a quien la pise.
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.WITCH, 6);
                 Vec3 at = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 14.0);
                 com.myhunterxh.hatsu.NenZone.spawn(p.serverLevel(), at, 4.0, 120, 20, type(), p,
                         com.myhunterxh.hatsu.NenZone.Kind.POISON, scaled(2.0F));
