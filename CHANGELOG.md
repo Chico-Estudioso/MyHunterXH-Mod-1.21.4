@@ -3,6 +3,26 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.42] — 2026-06-16 — VFX/efectos (lote 8): pasada de coherencia a técnicas de PRINCIPIANTE
+
+Aplica el precedente de coherencia (casteo↔efecto) a **todas las técnicas de principiante**, con la
+versión propia recoloreable del mod (capas de partículas vanilla + nuestra `AuraParticle` teñida).
+
+- `NenFlavor.tether(...)` / `tetherToEntity(...)`: "atadura" de partículas entre la mano y el objetivo
+  (cadenas conjuradas, agujas teledirigidas).
+- `NenFlavor.ring(...)`: anillo horizontal de partículas para pulsos/ondas en expansión.
+- Sabor por técnica de principiante:
+  - **Jajanken Roca**: aura dorada concentrándose en el puño según la carga.
+  - **Aura Burst**: anillo de aura en expansión al detonar.
+  - **Speed Burst**: chispas eléctricas en palma + anillo azul al acelerar.
+  - **Puño a Distancia**: aura del Emisor en palma + estela teñida en el proyectil.
+  - **Nen Médico**: recolor a **verde curativo** + corazones/destellos sobre el aliado (antes rojo).
+  - **Cadena de Nen**: atadura verde de la mano al objetivo inmovilizado.
+  - **Cadena de Radiestesia**: pulso de péndulo (anillos `END_ROD` que barren la zona).
+  - **Maldición de Aguja**: chispa morada en palma + estela fina que clava al objetivo.
+  - **Visión de Nen**: anillo de aura a la altura de los ojos al activar la percepción.
+  - **Susurro de Nen**: hilo de aura (almas) que se eleva al enviar.
+
 ## [0.31.41] — 2026-06-15 — VFX/efectos (lote 7): pasada de coherencia (sabor por elemento)
 
 Capa de "sabor temático" para que el **casteo y el efecto lanzado tengan sentido entre sí**: la técnica

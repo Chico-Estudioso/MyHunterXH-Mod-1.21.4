@@ -34,4 +34,34 @@ public final class NenFlavor {
             level.sendParticles(accent, hand.x + jx, hand.y + jy, hand.z + jz, 1, 0.0, 0.0, 0.0, 0.0);
         }
     }
+
+    /**
+     * Traza una "atadura": una línea de partículas entre dos puntos (de la mano del lanzador al
+     * objetivo). Sirve para cadenas conjuradas, agujas teledirigidas y similares.
+     */
+    public static void tether(ServerLevel level, Vec3 from, Vec3 to, ParticleOptions particle, double step) {
+        Vec3 delta = to.subtract(from);
+        double dist = delta.length();
+        if (dist < 1.0E-4) return;
+        Vec3 dir = delta.scale(1.0 / dist);
+        for (double d = 0.0; d <= dist; d += step) {
+            Vec3 pos = from.add(dir.scale(d));
+            level.sendParticles(particle, pos.x, pos.y, pos.z, 1, 0.0, 0.0, 0.0, 0.0);
+        }
+    }
+
+    /** Atadura desde la mano del lanzador hasta el centro de un objetivo. */
+    public static void tetherToEntity(ServerPlayer p, net.minecraft.world.entity.LivingEntity target, ParticleOptions particle) {
+        tether(p.serverLevel(), handPos(p), target.getBoundingBox().getCenter(), particle, 0.4);
+    }
+
+    /** Anillo horizontal de partículas alrededor de un centro (pulso/onda visual). */
+    public static void ring(ServerLevel level, Vec3 center, double radius, ParticleOptions particle, int points) {
+        for (int i = 0; i < points; i++) {
+            double a = (Math.PI * 2.0 * i) / points;
+            double x = center.x + Math.cos(a) * radius;
+            double z = center.z + Math.sin(a) * radius;
+            level.sendParticles(particle, x, center.y, z, 1, 0.0, 0.0, 0.0, 0.0);
+        }
+    }
 }

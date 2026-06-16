@@ -43,6 +43,9 @@ public final class PrincipianteHatsu {
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 LivingEntity t = targetInFront(p, 5.0 + pct * 2.0);
                 if (t == null) return false;
+                // Aura del Potenciador concentrándose en el puño antes del golpe.
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p,
+                        new com.myhunterxh.particle.AuraParticleOptions(type().getColor()), 6 + (int) (pct * 6));
                 float dmg = scaledCharged(4.0F * (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE), pct);
                 t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), dmg);
                 // Firma de impacto del Potenciador (empuje + cráter + chispa), por NenImpact.
@@ -65,6 +68,9 @@ public final class PrincipianteHatsu {
                     t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(5.0F));
                 }
                 burst(p, p.position(), 0xFFD700, 120);
+                // Anillo de aura en expansión: la onda de choque se "ve" saliendo del Potenciador.
+                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 2.0,
+                        new com.myhunterxh.particle.AuraParticleOptions(0xFFD700), 24);
                 com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), p.position());
                 return true;
             }
@@ -104,7 +110,11 @@ public final class PrincipianteHatsu {
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dur, 3));
                 p.addEffect(new MobEffectInstance(MobEffects.JUMP, dur, 2));
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100 + (int) (pct * 200), pct > 0.6F ? 2 : 1));
+                // Descarga eléctrica del Transmutador: chispas en la palma + estela azul al acelerar.
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, 8);
                 burst(p, p.position(), 0x1E90FF, 60);
+                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 0.1, 0), 1.5,
+                        net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, 16);
                 com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), p.position());
                 return true;
             }
@@ -121,8 +131,12 @@ public final class PrincipianteHatsu {
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 // Puno a distancia: PROYECTIL recto de aura; a plena carga traspasa un objetivo.
                 float dmg = scaledCharged(8.0F, pct);
+                // Aura del Emisor saliendo de la palma + estela de "puño de aura" en el proyectil.
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p,
+                        new com.myhunterxh.particle.AuraParticleOptions(type().getColor()), 6);
                 com.myhunterxh.entity.NenProjectile pr =
                         com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, 1.8F + pct * 0.6F, false);
+                pr.setTrailAccent(new net.minecraft.core.particles.DustParticleOptions(type().getColor(), 1.5F));
                 if (pct > 0.5F) pr.setPierce(1);
                 return true;
             }
@@ -144,7 +158,16 @@ public final class PrincipianteHatsu {
                 Player ally = nearestOtherPlayer(p, 8.0);
                 LivingEntity target = ally != null ? ally : p;
                 if (target.getHealth() < target.getMaxHealth()) target.heal(0.5F);
-                if (elapsed % 4 == 0) burst(p, target.position(), 0xFF2020, 6);
+                // Sabor curativo: aura verde sale de la mano y corazones/destellos suben por el aliado.
+                if (elapsed % 4 == 0) {
+                    com.myhunterxh.hatsu.NenFlavor.handBurst(p,
+                            new com.myhunterxh.particle.AuraParticleOptions(0x55FF99), 3);
+                    burst(p, target.position(), 0x55FF99, 6);
+                    p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.HEART,
+                            target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 1, 0.3, 0.4, 0.3, 0.0);
+                    p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
+                            target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 4, 0.3, 0.5, 0.3, 0.0);
+                }
                 return true; // sigue canalizando mientras haya aura/tecla
             }
         });
@@ -156,6 +179,11 @@ public final class PrincipianteHatsu {
                 if (t == null) return false;
                 t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 9));
                 t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 3));
+                // Cadena conjurada: atadura de partículas de la mano al objetivo, que queda inmovilizado.
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p,
+                        new com.myhunterxh.particle.AuraParticleOptions(0x32CD32), 5);
+                com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, t,
+                        new net.minecraft.core.particles.DustParticleOptions(0x32CD32, 1.4F));
                 burst(p, t.position(), 0x32CD32, 25);
                 return true;
             }
@@ -166,6 +194,12 @@ public final class PrincipianteHatsu {
                 for (LivingEntity t : nearbyLiving(p, 32.0)) {
                     t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
                     count++;
+                }
+                // Pulso de péndulo: anillos concéntricos de luz que barren la zona al rastrear.
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.END_ROD, 4);
+                for (int r = 1; r <= 3; r++) {
+                    com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), r * 1.5,
+                            net.minecraft.core.particles.ParticleTypes.END_ROD, 12 + r * 6);
                 }
                 p.displayClientMessage(Component.literal("Dowsing: " + count + " seres cercanos"), true);
                 return true;
@@ -181,6 +215,11 @@ public final class PrincipianteHatsu {
                 if (other != null) mob.setTarget(other);
                 mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 160, 1));
                 mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 160, 0));
+                // Aguja del Manipulador: chispa morada en la palma + estela fina que clava al objetivo.
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p,
+                        new com.myhunterxh.particle.AuraParticleOptions(0x9B30FF), 4);
+                com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, mob,
+                        new net.minecraft.core.particles.DustParticleOptions(0x9B30FF, 0.9F));
                 burst(p, mob.position(), 0x9B30FF, 20);
                 return true;
             }
@@ -190,6 +229,11 @@ public final class PrincipianteHatsu {
         HatsuRegistry.register(new HatsuTechnique("nen_vision", NenType.SPECIALIST, MentorRank.PRINCIPIANTE, 5F, 100, 40F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 cap.setEnActive(true);
+                // Destello del Especialista al abrir la percepción: anillo de aura a la altura de los ojos.
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p,
+                        new com.myhunterxh.particle.AuraParticleOptions(type().getColor()), 5);
+                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.getEyePosition(), 0.8,
+                        new com.myhunterxh.particle.AuraParticleOptions(type().getColor()), 18);
                 p.displayClientMessage(Component.literal("Vision de Nen activada"), true);
                 return true;
             }
@@ -200,6 +244,8 @@ public final class PrincipianteHatsu {
                 if (other instanceof ServerPlayer sp) {
                     sp.displayClientMessage(Component.literal("[Susurro de Nen] " + p.getGameProfile().getName()), true);
                     p.displayClientMessage(Component.literal("Susurro enviado"), true);
+                    // Hilo de aura del Especialista que se eleva al enviar el susurro.
+                    com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.SOUL, 4);
                     return true;
                 }
                 p.displayClientMessage(Component.literal("Nadie cerca a quien susurrar"), true);
