@@ -102,6 +102,31 @@ public final class ExtraHatsu {
             }
         });
 
+        // Cadena de Rayo (TRANSMUTER) — el rayo salta entre enemigos cercanos.
+        HatsuRegistry.register(new HatsuTechnique("chain_lightning", NenType.TRANSMUTER, MentorRank.AVANZADO, 28F, 160, 80F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                LivingEntity t = targetInFront(p, 18.0);
+                if (t == null) return false;
+                com.myhunterxh.hatsu.NenChain.lightning(p.serverLevel(), p, t, type().getColor(), scaled(7.0F), 5, 5.0);
+                return true;
+            }
+        });
+
+        // Lluvia de Estrellas (EMITTER) — proyectiles que caen del cielo sobre la zona apuntada.
+        HatsuRegistry.register(new HatsuTechnique("star_rain", NenType.EMITTER, MentorRank.MAESTRO, 45F, 240, 120F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                Vec3 at = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 24.0);
+                for (int i = 0; i < 6; i++) {
+                    Vec3 pos = at.add((p.getRandom().nextDouble() - 0.5) * 5.0,
+                            9.0 + p.getRandom().nextDouble() * 3.0, (p.getRandom().nextDouble() - 0.5) * 5.0);
+                    Vec3 vel = new Vec3((p.getRandom().nextDouble() - 0.5) * 0.2, -1.2,
+                            (p.getRandom().nextDouble() - 0.5) * 0.2);
+                    com.myhunterxh.entity.NenProjectile.spawnAt(p, type(), scaled(5.0F), pos, vel, true).setGravity(true);
+                }
+                return true;
+            }
+        });
+
         // ════════════════ PRINCIPIANTE ════════════════
 
         // Gon (ENHANCER) — Jajanken: Tijera. Corte rapido, daño medio, cooldown bajo.

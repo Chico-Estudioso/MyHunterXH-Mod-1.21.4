@@ -275,6 +275,9 @@ vida). Técnicas nuevas: `blink_step` (TRANSMUTER blink), `blood_lance` (EMITTER
 **VFX/efectos lote 5**: `hatsu/NenZone` (zonas persistentes reutilizando `MauEffects.Active`; tipos
 FIRE/FROST/POISON/VOID). Técnicas: `flame_field` (EMITTER fuego), `gravity_well` (SPECIALIST agujero
 negro); `spore_cloud` ahora despliega zona de veneno. Con lang es/en.
+**VFX/efectos lote 6**: `hatsu/NenChain.lightning` (rayo en cadena entre objetivos),
+`NenProjectile.spawnAt` (proyectil en posición/velocidad dada). Técnicas: `chain_lightning`
+(TRANSMUTER), `star_rain` (EMITTER, proyectiles que caen). Con lang es/en.
 
 **Diseño de Hatsus (`docs/HATSU_DESIGN.md`)**: inventario de las 54 técnicas. Hallazgo: todas
 funcionan mecánicamente; lo que falta es **identidad visual** (partícula/proyectil/animación/sonido
