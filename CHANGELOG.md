@@ -3,6 +3,21 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.43] — 2026-06-16 — VFX/efectos (lote 9): coherencia a técnicas de AVANZADO y MAESTRO
+
+Extiende el precedente de coherencia (casteo↔efecto) a las **25 técnicas restantes** (13 de Avanzado +
+12 de Maestro). Cada una emite ahora su acento desde la palma al lanzar, coherente con su efecto.
+
+- Helpers locales `cast(...)` y `aura(...)` en `AvanzadoHatsu`/`MaestroHatsu` para reutilizar `NenFlavor`.
+- **Avanzado**: aguja hipnótica (hilo morado), refuerzo/regeneración (aura dorada + anillo), bungee gum
+  (hilo elástico azul), textura sorpresa (parpadeo azul), nen ball (aura + estela en el proyectil),
+  galería del diablo / escudo / deme-chan (cúpulas y anillos verdes/aura), gallery fake & copy object
+  (conjuro desde la palma), escamas de Pouf (polvo morado), mensaje espiritual (pulso tenue).
+- **Maestro**: big bang & fortificación (aura dorada + anillo de choque), double orb (estela en orbes),
+  eco rítmico (onda de notas azul), radiación de aura (pulso rojo), absorción (haz rojo al objetivo),
+  doctor blythe (aura curativa + corazones), terpsícora (anillo verde), deep purple (aura del tipo),
+  cárcel de humo (humo + anillo), nen copy (destello rosa), lectura de aura (anillo en los ojos).
+
 ## [0.31.42] — 2026-06-16 — VFX/efectos (lote 8): pasada de coherencia a técnicas de PRINCIPIANTE
 
 Aplica el precedente de coherencia (casteo↔efecto) a **todas las técnicas de principiante**, con la

@@ -38,6 +38,10 @@ public final class MaestroHatsu {
             }
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 // Golpe al suelo devastador — radio extendido, doble onda
+                // Aura del Potenciador acumulándose en el puño + anillo de choque en expansión.
+                cast(p, aura(0xFFD700), 10 + (int) (pct * 10));
+                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 0.2, 0),
+                        3.0 + pct * 2.0, aura(0xFFD700), 30);
                 double radius = 10.0 + pct * 4.0;
                 for (LivingEntity t : nearbyLiving(p, radius)) {
                     t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(18.0F, pct));
@@ -61,6 +65,9 @@ public final class MaestroHatsu {
                 int dur = 300 + (int) (pct * 400);
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, pct > 0.7F ? 3 : 2));
                 p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, dur, pct > 0.7F ? 3 : 2));
+                // Coraza de aura endureciéndose sobre la piel.
+                cast(p, aura(0xFFD700), 6 + (int) (pct * 6));
+                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 1.6, aura(0xFFD700), 20);
                 burst(p, p.position(), 0xFFD700, 30);
                 return true;
             }
@@ -70,10 +77,12 @@ public final class MaestroHatsu {
         HatsuRegistry.register(new HatsuTechnique("double_orb", NenType.TRANSMUTER, MentorRank.MAESTRO, 40F, 200, 110F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 // Dos orbes teledirigidos que buscan enemigos; impacto elemental por su afinidad.
+                cast(p, aura(type().getColor()), 8);
                 for (int i = 0; i < 2; i++) {
                     com.myhunterxh.entity.NenProjectile pr =
                             com.myhunterxh.entity.NenProjectile.shoot(p, type(), scaled(12.0F), 1.5F, false);
                     pr.setHoming(true);
+                    pr.setTrailAccent(new DustParticleOptions(type().getColor(), 1.5F));
                     pr.setDeltaMovement(p.getLookAngle().add(
                             (p.getRandom().nextDouble() - 0.5) * 0.35,
                             (p.getRandom().nextDouble() - 0.5) * 0.2,
@@ -84,6 +93,10 @@ public final class MaestroHatsu {
         });
         HatsuRegistry.register(new HatsuTechnique("rhythm_echo", NenType.TRANSMUTER, MentorRank.MAESTRO, 25F, 200, 110F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                // Eco rítmico: onda sonora azul que se expande y desorienta a los enemigos.
+                cast(p, aura(0x1E90FF), 6);
+                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 3.0,
+                        net.minecraft.core.particles.ParticleTypes.NOTE, 20);
                 for (Mob m : p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(10.0))) {
                     if (m.getTarget() == p) m.setTarget(null);
                     m.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0));
@@ -103,6 +116,10 @@ public final class MaestroHatsu {
                 return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
             }
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
+                // Radiación de aura: pulso rojo que irradia desde la palma hacia fuera.
+                cast(p, aura(0xFF2020), 8 + (int) (pct * 6));
+                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0),
+                        3.0 + pct * 2.0, aura(0xFF2020), 30);
                 for (LivingEntity t : nearbyLiving(p, 5.0 + pct * 4.0)) {
                     t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(8.0F, pct));
                 }
@@ -115,6 +132,9 @@ public final class MaestroHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 LivingEntity t = targetInFront(p, 12.0);
                 if (t == null) return false;
+                // Absorción: haz rojo que conecta al objetivo con la mano y le drena el aura.
+                cast(p, aura(0xFF2020), 6);
+                com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, t, new DustParticleOptions(0xFF2020, 1.2F));
                 INenCapability tc = t.getData(ModCapabilities.NEN);
                 if (tc != null && tc.isNenUnlocked()) {
                     float drained = tc.getCurrentAura() * 0.3F;
@@ -148,12 +168,19 @@ public final class MaestroHatsu {
                         ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, dur, pct > 0.6F ? 2 : 1));
                     }
                 }
+                // Doctor Blythe: enfermera conjurada; aura curativa verde + corazones sobre el jugador.
+                cast(p, aura(0x55FF99), 6);
+                p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.HEART,
+                        p.getX(), p.getY() + p.getBbHeight() * 0.7, p.getZ(), 5, 0.4, 0.5, 0.4, 0.0);
                 burst(p, p.position(), 0x32CD32, 40);
                 return true;
             }
         });
         HatsuRegistry.register(new HatsuTechnique("terpsichora", NenType.CONJURER, MentorRank.MAESTRO, 50F, 300, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                // Terpsícora: marioneta conjurada que acelera los movimientos del jugador.
+                cast(p, aura(0x32CD32), 6);
+                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 1.6, aura(0x32CD32), 18);
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 160, 2));
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 160, 1));
                 p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 160, 1));
@@ -166,6 +193,7 @@ public final class MaestroHatsu {
         HatsuRegistry.register(new HatsuTechnique("deep_purple", NenType.MANIPULATOR, MentorRank.MAESTRO, 40F, 240, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 // Telequinesis: arrastra a los seres hacia un punto delante y los confunde.
+                cast(p, aura(type().getColor()), 8);
                 com.myhunterxh.hatsu.NenControl.pull(p.serverLevel(),
                         p.getEyePosition().add(p.getLookAngle().scale(5)), 6.0, 1.0, p, type().getColor());
                 for (LivingEntity t : nearbyLiving(p, 8.0)) {
@@ -179,7 +207,10 @@ public final class MaestroHatsu {
         HatsuRegistry.register(new HatsuTechnique("smoky_jail", NenType.MANIPULATOR, MentorRank.MAESTRO, 30F, 240, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 // Cárcel de humo: enraíza/atrapa a los seres cercanos durante un buen rato.
+                cast(p, net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, 6);
                 com.myhunterxh.hatsu.NenControl.ensnare(p.serverLevel(), p.position(), 5.0, 400, p, type().getColor());
+                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 0.5, 0), 4.0,
+                        net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, 24);
                 burst(p, p.position(), type().getColor(), 40);
                 return true;
             }
@@ -201,12 +232,17 @@ public final class MaestroHatsu {
                 }
                 p.displayClientMessage(Component.literal("§d✦ Nen Copy: §f"
                         + Component.translatable("hatsu.myhunterxh." + last).getString()), true);
+                // Mimetismo del Especialista: destello rosa en la palma antes de relanzar la técnica.
+                cast(p, aura(0xFF69B4), 8);
                 burst(p, p.position(), 0xFF69B4, 40);
                 return copied.execute(p, cap);
             }
         });
         HatsuRegistry.register(new HatsuTechnique("aura_reading", NenType.SPECIALIST, MentorRank.MAESTRO, 10F, 100, 150F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                // Lectura de aura: anillo tenue a la altura de los ojos del Especialista al "leer".
+                cast(p, aura(type().getColor()), 4);
+                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.getEyePosition(), 0.7, aura(type().getColor()), 14);
                 LivingEntity t = targetInFront(p, 32.0);
                 if (t == null) return false;
                 INenCapability tc = t.getData(ModCapabilities.NEN);
@@ -259,5 +295,15 @@ public final class MaestroHatsu {
         ServerLevel level = p.serverLevel();
         DustParticleOptions dust = new DustParticleOptions(rgb, 1.2F);
         level.sendParticles(dust, pos.x, pos.y + 1.0, pos.z, count, 0.5, 0.7, 0.5, 0.02);
+    }
+
+    /** Sabor de casteo: emite el acento desde la palma al lanzar (coherencia casteo↔efecto). */
+    private static void cast(ServerPlayer p, net.minecraft.core.particles.ParticleOptions accent, int count) {
+        com.myhunterxh.hatsu.NenFlavor.handBurst(p, accent, count);
+    }
+
+    /** Partícula de aura del mod teñida a un color (recoloreable). */
+    private static com.myhunterxh.particle.AuraParticleOptions aura(int rgb) {
+        return new com.myhunterxh.particle.AuraParticleOptions(rgb);
     }
 }

@@ -37,6 +37,9 @@ public final class AvanzadoHatsu {
                 if (!(t instanceof Mob mob)) return false;
                 mob.setTarget(null);
                 mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 300, 1));
+                // Aguja hipnótica: chispa morada en la palma + hilo fino que clava al objetivo.
+                cast(p, aura(0x9B30FF), 5);
+                com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, mob, new DustParticleOptions(0x9B30FF, 0.9F));
                 burst(p, mob.position(), 0x9B30FF, 20);
                 return true;
             }
@@ -54,6 +57,8 @@ public final class AvanzadoHatsu {
                 int dur = 300 + (int) (pct * 300);
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, pct > 0.6F ? 2 : 1));
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, pct > 0.6F ? 1 : 0));
+                // Aura del Potenciador reforzando los músculos.
+                cast(p, aura(0xFFD700), 6 + (int) (pct * 6));
                 burst(p, p.position(), 0xFFD700, 25);
                 return true;
             }
@@ -68,6 +73,9 @@ public final class AvanzadoHatsu {
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 // Restaura mas aura cuanto mas se carga (50% -> 100% del maximo).
                 cap.addAura(cap.getMaxAura() * (0.5F + pct * 0.5F));
+                // Aura reabsorbiéndose: brote en la palma + anillo que se cierra hacia el jugador.
+                cast(p, aura(0xFFD700), 6);
+                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 1.5, aura(0xFFD700), 18);
                 burst(p, p.position(), 0xFFD700, 20);
                 return true;
             }
@@ -78,6 +86,9 @@ public final class AvanzadoHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 LivingEntity t = targetInFront(p, 24.0);
                 if (t == null) return false;
+                // Goma elástica: hilo azul de la mano al objetivo que tira del jugador hacia él.
+                cast(p, aura(0x1E90FF), 6);
+                com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, t, new DustParticleOptions(0x1E90FF, 1.2F));
                 Vec3 dir = t.position().subtract(p.position()).normalize().scale(1.6);
                 p.setDeltaMovement(dir.x, 0.4, dir.z);
                 p.hurtMarked = true;
@@ -88,6 +99,8 @@ public final class AvanzadoHatsu {
         });
         HatsuRegistry.register(new HatsuTechnique("texture_surprise", NenType.TRANSMUTER, MentorRank.AVANZADO, 20F, 200, 70F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                // Textura sorpresa: parpadeo de aura al fundirse con el entorno (invisibilidad).
+                cast(p, aura(0x1E90FF), 6);
                 p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 200, 0));
                 cap.setEnActive(false);
                 burst(p, p.position(), 0x1E90FF, 15);
@@ -108,7 +121,10 @@ public final class AvanzadoHatsu {
                 float dmg = scaledCharged(14.0F, pct);
                 float speed = 1.4F + pct * 0.9F;
                 // El proyectil lleva el tipo de la técnica (EMITTER): su impacto es la firma de ese tipo.
-                com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, speed, pct > 0.5F);
+                cast(p, aura(type().getColor()), 8);
+                com.myhunterxh.entity.NenProjectile pr =
+                        com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, speed, pct > 0.5F);
+                pr.setTrailAccent(new DustParticleOptions(type().getColor(), 1.6F));
                 burst(p, p.getEyePosition().add(p.getLookAngle().scale(0.8)), type().getColor(), 16);
                 return true;
             }
@@ -121,6 +137,9 @@ public final class AvanzadoHatsu {
                     blocked++;
                 }
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 1));
+                // Galería del diablo: barrera de aura que se despliega en cúpula alrededor.
+                cast(p, aura(type().getColor()), 6);
+                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 2.5, aura(type().getColor()), 28);
                 burst(p, p.position(), 0xFF2020, 30);
                 p.displayClientMessage(Component.literal("Barrera de Nen: " + blocked + " proyectiles"), true);
                 return true;
@@ -138,6 +157,9 @@ public final class AvanzadoHatsu {
                         sucked++;
                     }
                 }
+                // Deme-chan: aspiradora conjurada; anillo verde que succiona hacia el jugador.
+                cast(p, aura(0x32CD32), 6);
+                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 2.0, aura(0x32CD32), 20);
                 burst(p, p.position(), 0x32CD32, 20);
                 p.displayClientMessage(Component.literal("Deme-chan aspira " + sucked + " objetos"), true);
                 return true;
@@ -145,6 +167,9 @@ public final class AvanzadoHatsu {
         });
         HatsuRegistry.register(new HatsuTechnique("nen_shield", NenType.CONJURER, MentorRank.AVANZADO, 25F, 300, 70F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                // Escudo de Nen conjurado: cúpula verde alrededor del jugador.
+                cast(p, aura(0x32CD32), 6);
+                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 1.8, aura(0x32CD32), 22);
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 300, 2));
                 burst(p, p.position(), 0x32CD32, 25);
                 return true;
@@ -161,6 +186,8 @@ public final class AvanzadoHatsu {
                     net.minecraft.world.item.Item item = st.getBlock().asItem();
                     if (item != net.minecraft.world.item.Items.AIR) {
                         p.getInventory().add(new ItemStack(item, 1));
+                        // Gallery Fake: la copia se "conjura" desde la mano.
+                        cast(p, aura(0x32CD32), 8);
                         burst(p, p.position(), 0x32CD32, 60);
                         p.displayClientMessage(Component.literal("§aGallery Fake: copia perfecta de §f"
                                 + st.getBlock().getName().getString()), true);
@@ -178,6 +205,8 @@ public final class AvanzadoHatsu {
                 ItemStack copy = held.copy();
                 copy.setCount(1);
                 p.getInventory().add(copy);
+                // El objeto copiado se conjura desde la palma.
+                cast(p, aura(0x32CD32), 6);
                 burst(p, p.position(), 0x32CD32, 20);
                 return true;
             }
@@ -186,6 +215,10 @@ public final class AvanzadoHatsu {
         // ── MANIPULATOR (Pouf) ──
         HatsuRegistry.register(new HatsuTechnique("scale_powder", NenType.MANIPULATOR, MentorRank.AVANZADO, 25F, 160, 80F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                // Escamas de Pouf: polvo morado que se esparce desde la mano y cae alrededor.
+                cast(p, net.minecraft.core.particles.ParticleTypes.WITCH, 8);
+                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.2, 0), 3.0,
+                        net.minecraft.core.particles.ParticleTypes.WITCH, 24);
                 int affected = 0;
                 for (LivingEntity t : p.level().getEntitiesOfClass(LivingEntity.class,
                         p.getBoundingBox().inflate(6.0), e -> e != p && e.isAlive())) {
@@ -198,6 +231,8 @@ public final class AvanzadoHatsu {
         });
         HatsuRegistry.register(new HatsuTechnique("spiritual_message", NenType.MANIPULATOR, MentorRank.AVANZADO, 10F, 120, 80F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                // Mensaje espiritual: pulso tenue de aura del Manipulador al sondear.
+                cast(p, aura(0x9B30FF), 4);
                 LivingEntity best = null;
                 float bestAura = -1F;
                 for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(64.0))) {
@@ -260,5 +295,15 @@ public final class AvanzadoHatsu {
         ServerLevel level = p.serverLevel();
         DustParticleOptions dust = new DustParticleOptions(rgb, 1.2F);
         level.sendParticles(dust, pos.x, pos.y + 1.0, pos.z, count, 0.4, 0.6, 0.4, 0.01);
+    }
+
+    /** Sabor de casteo: emite el acento desde la palma al lanzar (coherencia casteo↔efecto). */
+    private static void cast(ServerPlayer p, net.minecraft.core.particles.ParticleOptions accent, int count) {
+        com.myhunterxh.hatsu.NenFlavor.handBurst(p, accent, count);
+    }
+
+    /** Partícula de aura del mod teñida a un color (recoloreable). */
+    private static com.myhunterxh.particle.AuraParticleOptions aura(int rgb) {
+        return new com.myhunterxh.particle.AuraParticleOptions(rgb);
     }
 }
