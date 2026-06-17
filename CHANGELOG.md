@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.44] — 2026-06-17 — VFX/efectos (lote 10): coherencia al resto de ExtraHatsu (pasada completa)
+
+Cierra la pasada de coherencia (casteo↔efecto): añade sabor de casteo a las **19 técnicas restantes**
+de `ExtraHatsu` (las no elementales del lote 7). Con esto **todas las técnicas Hatsu** del mod emiten
+su acento desde la palma, coherente con su efecto.
+
+- Helpers locales `cast(...)`/`aura(...)` en `ExtraHatsu` (mismo patrón que los demás tiers).
+- Proyectiles con estela teñida: judgment_chain, nen_volley, ripper_cyclotron, rose_bomb (rosa).
+- Ataduras a objetivo: pin_needle, bungee_pull.
+- Anillos/cúpulas y pulsos: aura_ward, nen_barrier, puppeteer_dance, nen_roar, aura_sense, nen_insight,
+  fake_double (humo), smoke_clone (humo).
+- Curación legible: cookie_heal (aura rosa + corazones).
+- Chispas eléctricas: blink_step, electric_dash. Aura del tipo: nen_wave (canalizado), jajanken_scissors.
+
 ## [0.31.43] — 2026-06-16 — VFX/efectos (lote 9): coherencia a técnicas de AVANZADO y MAESTRO
 
 Extiende el precedente de coherencia (casteo↔efecto) a las **25 técnicas restantes** (13 de Avanzado +
