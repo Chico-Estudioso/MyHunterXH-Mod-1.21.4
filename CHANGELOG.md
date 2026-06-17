@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.45] — 2026-06-17 — VFX/efectos (lote 11): firmas de impacto por tipo más distintivas
+
+Refuerza `NenImpact` para que cada tipo de Nen deje una **firma de impacto visual** reconocible además
+del color y el efecto mecánico.
+
+- Nuevo helper `groundRing(...)`: anillo de partículas a ras de suelo.
+- **Potenciador**: onda de impacto en el suelo (golpe físico) escalada con la potencia.
+- **Emisor**: humo denso + brasas de lava sobre el estallido explosivo.
+- **Conjurador**: círculo de conjuro (anillo) + destellos, como cadenas ancladas.
+- **Manipulador**: almas (`SOUL`) arrebatadas en el control mental.
+- **Especialista**: fuego de alma etéreo en el marchitamiento.
+- (Transmutador mantiene su firma elemental por afinidad, que ya es distintiva.)
+
 ## [0.31.44] — 2026-06-17 — VFX/efectos (lote 10): coherencia al resto de ExtraHatsu (pasada completa)
 
 Cierra la pasada de coherencia (casteo↔efecto): añade sabor de casteo a las **19 técnicas restantes**

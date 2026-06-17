@@ -57,10 +57,15 @@ public final class NenImpact {
                 for (LivingEntity t : targets) push(t, pos, 1.3 + power * 0.05);
                 HatsuImpact.crater(level, BlockPos.containing(pos));
                 level.sendParticles(ParticleTypes.EXPLOSION, pos.x, pos.y, pos.z, 1, 0.0, 0.0, 0.0, 0.0);
+                // Firma: onda de impacto en el suelo del color del tipo (golpe físico).
+                groundRing(level, pos, new DustParticleOptions(color, 1.8F), Math.min(4.0, 1.5 + power * 0.1), 24);
             }
             case EMITTER -> {
                 HatsuImpact.blast(level, pos);
                 level.sendParticles(ParticleTypes.FLAME, pos.x, pos.y, pos.z, 30, 0.5, 0.5, 0.5, 0.05);
+                // Firma: humo y brasas del estallido explosivo.
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.x, pos.y + 0.2, pos.z, 12, 0.4, 0.4, 0.4, 0.03);
+                level.sendParticles(ParticleTypes.LAVA, pos.x, pos.y, pos.z, 6, 0.3, 0.3, 0.3, 0.0);
                 for (LivingEntity t : targets) t.setRemainingFireTicks(60);
             }
             case TRANSMUTER -> {
@@ -75,6 +80,9 @@ public final class NenImpact {
             case CONJURER -> {
                 level.sendParticles(new DustParticleOptions(color, 1.2F), pos.x, pos.y, pos.z,
                         20, 0.6, 0.6, 0.6, 0.02);
+                // Firma: círculo de conjuro (anillo del color) + destellos, como cadenas ancladas.
+                groundRing(level, pos, new DustParticleOptions(color, 1.3F), 2.0, 28);
+                level.sendParticles(ParticleTypes.ENCHANTED_HIT, pos.x, pos.y + 0.5, pos.z, 10, 0.5, 0.5, 0.5, 0.0);
                 for (LivingEntity t : targets) {
                     t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 5));
                     t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 2));
@@ -82,6 +90,8 @@ public final class NenImpact {
             }
             case MANIPULATOR -> {
                 level.sendParticles(ParticleTypes.WITCH, pos.x, pos.y, pos.z, 24, 0.6, 0.6, 0.6, 0.05);
+                // Firma: almas/voluntad arrebatada (control mental).
+                level.sendParticles(ParticleTypes.SOUL, pos.x, pos.y + 0.5, pos.z, 8, 0.4, 0.5, 0.4, 0.02);
                 for (LivingEntity t : targets) {
                     t.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0));
                     t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
@@ -90,6 +100,8 @@ public final class NenImpact {
             case SPECIALIST -> {
                 level.sendParticles(new DustParticleOptions(color, 1.4F), pos.x, pos.y, pos.z,
                         28, 0.6, 0.6, 0.6, 0.05);
+                // Firma: marchitamiento etéreo — fuego de alma y partículas de marchitez.
+                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, pos.x, pos.y + 0.4, pos.z, 10, 0.5, 0.5, 0.5, 0.02);
                 for (LivingEntity t : targets) {
                     t.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 1));
                     t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 120, 0));
@@ -103,5 +115,16 @@ public final class NenImpact {
         Vec3 dir = t.position().subtract(from).normalize();
         t.push(dir.x * strength, 0.4, dir.z * strength);
         t.hurtMarked = true;
+    }
+
+    /** Anillo horizontal de partículas a ras de suelo: firma de impacto en el terreno. */
+    private static void groundRing(ServerLevel level, Vec3 center, net.minecraft.core.particles.ParticleOptions particle,
+                                   double radius, int points) {
+        for (int i = 0; i < points; i++) {
+            double a = (Math.PI * 2.0 * i) / points;
+            double x = center.x + Math.cos(a) * radius;
+            double z = center.z + Math.sin(a) * radius;
+            level.sendParticles(particle, x, center.y + 0.1, z, 1, 0.0, 0.0, 0.0, 0.0);
+        }
     }
 }
