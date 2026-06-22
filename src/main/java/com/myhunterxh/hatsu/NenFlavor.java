@@ -5,6 +5,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
+import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.particle.GlowParticleOptions;
 
 /**
  * <b>Sabor temático del casteo</b>: utilidades para que lo que se ve al lanzar una técnica salga de
@@ -33,6 +35,16 @@ public final class NenFlavor {
             double jz = (rnd.nextDouble() - 0.5) * 0.25;
             level.sendParticles(accent, hand.x + jx, hand.y + jy, hand.z + jz, 1, 0.0, 0.0, 0.0, 0.0);
         }
+        // Resplandor de Nen en la palma: orbe luminoso del color del tipo del lanzador. Da el
+        // "fogonazo" vistoso del casteo a TODA técnica que emite acento desde la mano.
+        handGlow(p, NenCapabilityProvider.get(p).getNenType().getColor());
+    }
+
+    /** Orbe de brillo del color dado en la palma del lanzador (fogonazo de casteo). */
+    public static void handGlow(ServerPlayer p, int color) {
+        Vec3 hand = handPos(p);
+        p.serverLevel().sendParticles(new GlowParticleOptions(color, 0.6F),
+                hand.x, hand.y, hand.z, 1, 0.02, 0.02, 0.02, 0.0);
     }
 
     /**
