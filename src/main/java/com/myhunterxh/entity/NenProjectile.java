@@ -188,7 +188,7 @@ public class NenProjectile extends Projectile {
                 getX(), getY(), getZ(), 1, 0.0, 0.0, 0.0, 0.0);
         // Superficie: orbes repartidos uniformemente sobre una esfera alrededor del centro.
         double r = 0.42;
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 6; i++) {
             double a = this.random.nextDouble() * Math.PI * 2.0;
             double el = Math.acos(2.0 * this.random.nextDouble() - 1.0);
             double se = Math.sin(el);
@@ -202,6 +202,34 @@ public class NenProjectile extends Projectile {
         if (this.tickCount % 2 == 0) {
             level.sendParticles(new com.myhunterxh.particle.SparkParticleOptions(color, 0.35F),
                     getX(), getY(), getZ(), 2, 0.3, 0.3, 0.3, 0.02);
+        }
+        // Rayos crepitantes que saltan alrededor de la esfera: la hacen más imponente.
+        for (int a = 0; a < 2; a++) {
+            spawnArc(level, color);
+        }
+    }
+
+    /** Un "rayo" de energía: una línea quebrada de destellos que sale del centro de la esfera hacia
+     *  fuera, con sacudidas aleatorias. Da el aspecto de electricidad crepitando alrededor del orbe. */
+    private void spawnArc(ServerLevel level, int color) {
+        double cx = getX(), cy = getY(), cz = getZ();
+        // Dirección base uniforme sobre la esfera.
+        double th = this.random.nextDouble() * Math.PI * 2.0;
+        double ph = Math.acos(2.0 * this.random.nextDouble() - 1.0);
+        double sph = Math.sin(ph);
+        double dx = sph * Math.cos(th), dy = Math.cos(ph), dz = sph * Math.sin(th);
+        double len = 0.55 + this.random.nextDouble() * 0.5;
+        int steps = 5;
+        for (int s = 1; s <= steps; s++) {
+            double t = (double) s / steps;
+            double jx = (this.random.nextDouble() - 0.5) * 0.18;
+            double jy = (this.random.nextDouble() - 0.5) * 0.18;
+            double jz = (this.random.nextDouble() - 0.5) * 0.18;
+            double px = cx + dx * len * t + jx;
+            double py = cy + dy * len * t + jy;
+            double pz = cz + dz * len * t + jz;
+            level.sendParticles(new com.myhunterxh.particle.SparkParticleOptions(color, 0.28F),
+                    px, py, pz, 1, 0.0, 0.0, 0.0, 0.0);
         }
     }
 

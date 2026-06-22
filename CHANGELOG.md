@@ -3,6 +3,14 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.56] — 2026-06-22 — VFX/efectos (lote 21): rayos en la esfera de poder
+
+Hace la esfera de poder (`setPowerSphere`) más imponente con electricidad crepitando a su alrededor.
+
+- Nuevos **rayos**: cada tick salen 2 "arcos" de energía del centro hacia fuera, como líneas quebradas
+  de destellos `nen_spark` con sacudidas aleatorias (aspecto de rayo eléctrico del color del tipo).
+- Más densidad en la superficie del orbe (6 orbes en lugar de 5).
+
 ## [0.31.55] — 2026-06-22 — VFX/efectos (lote 20): aura corporal (Ren/Ken/Ko) con las partículas propias
 
 Lleva el sistema de partículas propio al aura del cuerpo, el efecto más visible y constante del jugador.
