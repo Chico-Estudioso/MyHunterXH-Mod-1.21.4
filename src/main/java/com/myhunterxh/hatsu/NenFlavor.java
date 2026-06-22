@@ -84,7 +84,15 @@ public final class NenFlavor {
      * alternativa vistosa al anillo de puntos.
      */
     public static void shockwave(ServerLevel level, Vec3 center, int color, float radius) {
-        level.sendParticles(new WaveParticleOptions(color, radius),
+        shockwave(level, center, color, radius, false);
+    }
+
+    /**
+     * Variante de {@link #shockwave} con orientación elegible: {@code ground=true} dibuja el anillo
+     * tumbado en el suelo (cúpulas/escudos), {@code false} orientado a la cámara (explosiones).
+     */
+    public static void shockwave(ServerLevel level, Vec3 center, int color, float radius, boolean ground) {
+        level.sendParticles(new WaveParticleOptions(color, radius, ground),
                 center.x, center.y, center.z, 1, 0.0, 0.0, 0.0, 0.0);
     }
 }

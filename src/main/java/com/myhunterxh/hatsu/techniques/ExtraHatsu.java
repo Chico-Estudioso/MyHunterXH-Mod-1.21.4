@@ -83,7 +83,7 @@ public final class ExtraHatsu {
                 // Égida: aura del Potenciador formando una cúpula protectora.
                 cast(p, aura(type().getColor()), 6);
                 com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 1.8, aura(type().getColor()), 22);
-                com.myhunterxh.hatsu.NenFlavor.shockwave(p.serverLevel(), p.position().add(0, 1.0, 0), type().getColor(), 3.6F);
+                com.myhunterxh.hatsu.NenFlavor.shockwave(p.serverLevel(), p.position().add(0, 0.1, 0), type().getColor(), 3.6F, true);
                 p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 2));
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 1));
                 burst(p, p.position(), type().getColor(), 50);
@@ -325,7 +325,7 @@ public final class ExtraHatsu {
                 // Barrera conjurada: cúpula verde alrededor del jugador.
                 cast(p, aura(0x32CD32), 6);
                 com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 1.8, aura(0x32CD32), 22);
-                com.myhunterxh.hatsu.NenFlavor.shockwave(p.serverLevel(), p.position().add(0, 1.0, 0), 0x32CD32, 3.6F);
+                com.myhunterxh.hatsu.NenFlavor.shockwave(p.serverLevel(), p.position().add(0, 0.1, 0), 0x32CD32, 3.6F, true);
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 240, 1));
                 p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 240, 0));
                 burst(p, p.position(), 0x32CD32, 30);

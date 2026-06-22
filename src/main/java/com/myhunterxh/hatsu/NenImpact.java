@@ -71,6 +71,9 @@ public final class NenImpact {
                 level.sendParticles(ParticleTypes.EXPLOSION, pos.x, pos.y, pos.z, 1, 0.0, 0.0, 0.0, 0.0);
                 // Firma: onda de impacto en el suelo del color del tipo (golpe físico).
                 groundRing(level, pos, new DustParticleOptions(color, 1.8F), Math.min(4.0, 1.5 + power * 0.1), 24);
+                // Anillo expansivo tumbado en el suelo: refuerza el "slam" físico del Potenciador.
+                level.sendParticles(new com.myhunterxh.particle.WaveParticleOptions(color, (float) (2.5 + power * 0.1), true),
+                        pos.x, pos.y + 0.1, pos.z, 1, 0.0, 0.0, 0.0, 0.0);
             }
             case EMITTER -> {
                 HatsuImpact.blast(level, pos);

@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.51] — 2026-06-22 — VFX/efectos (lote 17): onda "nen_wave" horizontal a ras de suelo
+
+Da a la onda de choque una segunda orientación: tumbada en el plano del suelo, para cúpulas/escudos y
+slams, sin crear otra partícula (mismo tipo `nen_wave` con un flag).
+
+- `WaveParticleOptions` gana el flag `ground`: `false` = orientada a la cámara (explosiones, como hasta
+  ahora), `true` = anillo tumbado en el plano XZ.
+- `WaveParticle` dibuja, cuando `ground=true`, un quad horizontal a doble cara construido por código
+  (visible desde arriba y desde abajo).
+- `NenFlavor.shockwave(...)` gana un overload con orientación. Los escudos `aura_ward`, `nen_barrier` y
+  `nen_shield` emiten ahora su onda a ras de suelo alrededor de los pies.
+- `NenImpact` (Potenciador): añade un anillo expansivo tumbado que refuerza el "slam" físico.
+
 ## [0.31.50] — 2026-06-22 — VFX/efectos (lote 16): la onda "nen_wave" llega a los escudos/barreras
 
 Reutiliza la onda de choque (lote 15) en las defensas, sustituyendo el "truco de puntos" por un anillo
