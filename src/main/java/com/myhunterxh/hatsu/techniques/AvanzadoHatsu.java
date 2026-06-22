@@ -170,6 +170,7 @@ public final class AvanzadoHatsu {
                 // Escudo de Nen conjurado: cúpula verde alrededor del jugador.
                 cast(p, aura(0x32CD32), 6);
                 com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 1.8, aura(0x32CD32), 22);
+                com.myhunterxh.hatsu.NenFlavor.shockwave(p.serverLevel(), p.position().add(0, 1.0, 0), 0x32CD32, 3.6F);
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 300, 2));
                 burst(p, p.position(), 0x32CD32, 25);
                 return true;
