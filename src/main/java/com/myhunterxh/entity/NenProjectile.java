@@ -6,7 +6,6 @@ import com.myhunterxh.hatsu.NenImpact;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.particle.AuraParticleOptions;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -165,9 +164,9 @@ public class NenProjectile extends Projectile {
         int color = getColor();
         level.sendParticles(new DustParticleOptions(color, 1.4F), getX(), getY(), getZ(), 4, 0.07, 0.07, 0.07, 0.0);
         level.sendParticles(new AuraParticleOptions(color), getX(), getY(), getZ(), 1, 0.0, 0.0, 0.0, 0.0);
-        if (this.tickCount % 2 == 0) {
-            level.sendParticles(ParticleTypes.ENCHANTED_HIT, getX(), getY(), getZ(), 1, 0.0, 0.0, 0.0, 0.0);
-        }
+        // Orbe de brillo propio del color del tipo: da el "resplandor" vistoso a la estela.
+        level.sendParticles(new com.myhunterxh.particle.GlowParticleOptions(color, 0.55F),
+                getX(), getY(), getZ(), 1, 0.0, 0.0, 0.0, 0.0);
         if (trailAccent != null) {
             level.sendParticles(trailAccent, getX(), getY(), getZ(), 2, 0.05, 0.05, 0.05, 0.0);
         }
