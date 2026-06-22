@@ -207,6 +207,25 @@ public class NenProjectile extends Projectile {
         for (int a = 0; a < 2; a++) {
             spawnArc(level, color);
         }
+        // Anillos orbitales que giran alrededor del orbe (estilo "carga de energía"). Cada tick se
+        // dibuja un aro en un plano vertical cuya orientación rota con el tiempo; alternamos dos planos
+        // perpendiculares para dar sensación de giroscopio.
+        double yaw = this.tickCount * 0.15 + (this.tickCount % 2 == 0 ? 0.0 : Math.PI / 2.0);
+        orbitRing(level, color, yaw, 0.58, 10);
+    }
+
+    /** Dibuja un aro de orbes en un plano vertical orientado según {@code yaw}, alrededor del centro. */
+    private void orbitRing(ServerLevel level, int color, double yaw, double radius, int n) {
+        double ux = Math.cos(yaw), uz = Math.sin(yaw); // dirección horizontal del plano del aro
+        for (int k = 0; k < n; k++) {
+            double a = (Math.PI * 2.0 / n) * k;
+            double ca = Math.cos(a), sa = Math.sin(a);
+            double ox = ux * ca * radius;
+            double oy = sa * radius;
+            double oz = uz * ca * radius;
+            level.sendParticles(new com.myhunterxh.particle.GlowParticleOptions(color, 0.15F),
+                    getX() + ox, getY() + oy, getZ() + oz, 1, 0.0, 0.0, 0.0, 0.0);
+        }
     }
 
     /** Un "rayo" de energía: una línea quebrada de destellos que sale del centro de la esfera hacia
