@@ -38,6 +38,8 @@ public final class NenClientModEvents {
                 com.myhunterxh.client.particle.GlowParticle.Provider::new);
         event.registerSpriteSet(ModParticles.NEN_SPARK.get(),
                 com.myhunterxh.client.particle.SparkParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.NEN_WAVE.get(),
+                com.myhunterxh.client.particle.WaveParticle.Provider::new);
     }
 
     @SubscribeEvent

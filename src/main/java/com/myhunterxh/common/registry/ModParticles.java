@@ -5,6 +5,7 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.particle.AuraParticleOptions;
 import com.myhunterxh.particle.GlowParticleOptions;
 import com.myhunterxh.particle.SparkParticleOptions;
+import com.myhunterxh.particle.WaveParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -58,6 +59,20 @@ public final class ModParticles {
                 @Override
                 public StreamCodec<? super RegistryFriendlyByteBuf, SparkParticleOptions> streamCodec() {
                     return SparkParticleOptions.STREAM_CODEC;
+                }
+            });
+
+    /** Onda de Nen: anillo de choque expansivo coloreable para impactos, explosiones y escudos. */
+    public static final DeferredHolder<ParticleType<?>, ParticleType<WaveParticleOptions>> NEN_WAVE =
+            PARTICLES.register("nen_wave", () -> new ParticleType<WaveParticleOptions>(false) {
+                @Override
+                public MapCodec<WaveParticleOptions> codec() {
+                    return WaveParticleOptions.CODEC;
+                }
+
+                @Override
+                public StreamCodec<? super RegistryFriendlyByteBuf, WaveParticleOptions> streamCodec() {
+                    return WaveParticleOptions.STREAM_CODEC;
                 }
             });
 

@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.49] — 2026-06-22 — VFX/efectos (lote 15): onda de choque propia "nen_wave" en los impactos
+
+Tercera partícula propia del sistema: un anillo de choque expansivo que sustituye al "truco de puntos".
+
+- Nueva partícula `nen_wave`: anillo coloreable (`WaveParticleOptions` color + escala) que nace pequeño,
+  crece deprisa hasta su radio máximo y se desvanece, a luz plena. Textura de anillo original
+  (`nen_wave.png`) y crecimiento por código.
+- Registro de `ModParticles.NEN_WAVE` + provider de cliente `WaveParticle`.
+- Integración: `NenImpact.apply(...)` emite una onda de choque del color del tipo con radio escalado
+  según la potencia del golpe, sobre el resplandor, los destellos y el estallido ya existentes.
+
 ## [0.31.48] — 2026-06-22 — VFX/efectos (lote 14): destellos propios "nen_spark" en los impactos
 
 Segunda partícula propia del sistema: chispas de cuatro puntas que rematan los golpes con "brillitos".
