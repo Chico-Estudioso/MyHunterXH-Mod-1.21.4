@@ -7,6 +7,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.particle.GlowParticleOptions;
+import com.myhunterxh.particle.WaveParticleOptions;
 
 /**
  * <b>Sabor temático del casteo</b>: utilidades para que lo que se ve al lanzar una técnica salga de
@@ -75,5 +76,15 @@ public final class NenFlavor {
             double z = center.z + Math.sin(a) * radius;
             level.sendParticles(particle, x, center.y, z, 1, 0.0, 0.0, 0.0, 0.0);
         }
+    }
+
+    /**
+     * Onda de choque limpia ({@code nen_wave}) centrada en {@code center}: un anillo expansivo del
+     * color dado que crece hasta {@code radius}. Pensada para escudos/barreras y explosiones, como
+     * alternativa vistosa al anillo de puntos.
+     */
+    public static void shockwave(ServerLevel level, Vec3 center, int color, float radius) {
+        level.sendParticles(new WaveParticleOptions(color, radius),
+                center.x, center.y, center.z, 1, 0.0, 0.0, 0.0, 0.0);
     }
 }

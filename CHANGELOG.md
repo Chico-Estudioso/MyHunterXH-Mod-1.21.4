@@ -3,6 +3,15 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.50] — 2026-06-22 — VFX/efectos (lote 16): la onda "nen_wave" llega a los escudos/barreras
+
+Reutiliza la onda de choque (lote 15) en las defensas, sustituyendo el "truco de puntos" por un anillo
+expansivo limpio al activarse.
+
+- Nuevo helper `NenFlavor.shockwave(level, center, color, radius)`: emite una `nen_wave` centrada.
+- Integración en los tres escudos/cúpulas: `aura_ward`, `nen_barrier` y `nen_shield` lanzan ahora una
+  onda expansiva del color de la barrera al conjurarse (sobre el anillo de detalle que ya tenían).
+
 ## [0.31.49] — 2026-06-22 — VFX/efectos (lote 15): onda de choque propia "nen_wave" en los impactos
 
 Tercera partícula propia del sistema: un anillo de choque expansivo que sustituye al "truco de puntos".
