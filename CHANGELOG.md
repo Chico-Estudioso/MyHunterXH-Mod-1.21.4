@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.52] — 2026-06-22 — VFX/efectos (lote 18): núcleo "caliente" para un brillo más intenso
+
+Sube el brillo percibido de las partículas de energía sin render personalizado: en 1.21.4
+`ParticleRenderType` es una clase `final` ligada a `RenderType`, así que la mezcla aditiva real no se
+puede inyectar de forma sencilla (queda pendiente, probablemente vía mixin).
+
+- `GlowParticle` (orbes) y `SparkParticle` (destellos) mezclan ahora su tinte hacia el blanco
+  (núcleo "caliente"), de modo que el centro lee como luz brillante y el color del tipo se mantiene en
+  los bordes. Aproxima el resplandor de energía conservando el render translúcido a luz plena.
+
 ## [0.31.51] — 2026-06-22 — VFX/efectos (lote 17): onda "nen_wave" horizontal a ras de suelo
 
 Da a la onda de choque una segunda orientación: tumbada en el plano del suelo, para cúpulas/escudos y

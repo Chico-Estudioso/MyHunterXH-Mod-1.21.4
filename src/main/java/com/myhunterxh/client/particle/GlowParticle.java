@@ -32,10 +32,13 @@ public class GlowParticle extends TextureSheetParticle {
         this.yd = dy + (this.random.nextDouble() - 0.5) * 0.01;
         this.zd = dz + (this.random.nextDouble() - 0.5) * 0.01;
 
+        // Núcleo "caliente": mezclamos el tinte hacia el blanco para que el orbe lea como luz brillante
+        // (aproxima el resplandor de energía sin depender de un render aditivo personalizado).
+        final float hot = 0.35F;
         float r = ((color >> 16) & 0xFF) / 255.0F;
         float g = ((color >> 8) & 0xFF) / 255.0F;
         float b = (color & 0xFF) / 255.0F;
-        this.setColor(r, g, b);
+        this.setColor(r + (1.0F - r) * hot, g + (1.0F - g) * hot, b + (1.0F - b) * hot);
         this.setSpriteFromAge(sprites);
     }
 
