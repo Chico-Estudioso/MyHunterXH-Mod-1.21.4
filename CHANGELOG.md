@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.46] — 2026-06-17 — VFX/efectos (lote 12): partícula de brillo propia (sistema "nen_glow")
+
+Primer paso para subir el nivel visual con **partículas propias** (texturas y código originales, sin
+dependencias externas), inspirado en las técnicas habituales de partículas (brillo, escalado y
+desvanecido por vida), no en assets de terceros.
+
+- Nueva partícula `nen_glow`: orbe luminoso coloreable (`GlowParticleOptions` color + escala) que
+  brilla a luz plena, crece al nacer y se desvanece. Flipbook propio de 4 frames.
+- Texturas originales generadas para el mod: `nen_glow_0..3` (orbe) y `nen_spark_0..3` (centelleo,
+  reservado para un próximo lote).
+- Registro de `ModParticles.NEN_GLOW` + provider de cliente `GlowParticle`.
+- Integración: la **estela del proyectil de aura** ahora emite un orbe de brillo del color del tipo
+  (sustituye al genérico `ENCHANTED_HIT`), dándole un resplandor más vistoso.
+
 ## [0.31.45] — 2026-06-17 — VFX/efectos (lote 11): firmas de impacto por tipo más distintivas
 
 Refuerza `NenImpact` para que cada tipo de Nen deje una **firma de impacto visual** reconocible además

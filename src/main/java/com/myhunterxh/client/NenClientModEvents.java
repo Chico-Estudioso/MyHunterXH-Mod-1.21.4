@@ -34,6 +34,8 @@ public final class NenClientModEvents {
     @SubscribeEvent
     public static void onRegisterParticleProviders(final RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.NEN_AURA.get(), AuraParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.NEN_GLOW.get(),
+                com.myhunterxh.client.particle.GlowParticle.Provider::new);
     }
 
     @SubscribeEvent

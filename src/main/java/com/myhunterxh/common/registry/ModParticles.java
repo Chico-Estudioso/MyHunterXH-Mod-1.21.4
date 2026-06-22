@@ -3,6 +3,7 @@ package com.myhunterxh.common.registry;
 import com.mojang.serialization.MapCodec;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.particle.AuraParticleOptions;
+import com.myhunterxh.particle.GlowParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -28,6 +29,20 @@ public final class ModParticles {
                 @Override
                 public StreamCodec<? super RegistryFriendlyByteBuf, AuraParticleOptions> streamCodec() {
                     return AuraParticleOptions.STREAM_CODEC;
+                }
+            });
+
+    /** Brillo de Nen: orbe luminoso coloreable para estelas, casteos e impactos vistosos. */
+    public static final DeferredHolder<ParticleType<?>, ParticleType<GlowParticleOptions>> NEN_GLOW =
+            PARTICLES.register("nen_glow", () -> new ParticleType<GlowParticleOptions>(false) {
+                @Override
+                public MapCodec<GlowParticleOptions> codec() {
+                    return GlowParticleOptions.CODEC;
+                }
+
+                @Override
+                public StreamCodec<? super RegistryFriendlyByteBuf, GlowParticleOptions> streamCodec() {
+                    return GlowParticleOptions.STREAM_CODEC;
                 }
             });
 
