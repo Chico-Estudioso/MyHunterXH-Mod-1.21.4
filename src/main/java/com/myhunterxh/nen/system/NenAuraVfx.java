@@ -4,7 +4,9 @@ import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.technique.EnHandler;
 import com.myhunterxh.particle.AuraParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
+import com.myhunterxh.particle.GlowParticleOptions;
+import com.myhunterxh.particle.SparkParticleOptions;
+import com.myhunterxh.particle.WaveParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -47,7 +49,8 @@ public final class NenAuraVfx {
     private static void shroud(ServerPlayer player, INenCapability cap, float intensity,
                                boolean helix, boolean groundPulse, boolean sparks) {
         ServerLevel level = player.serverLevel();
-        AuraParticleOptions aura = new AuraParticleOptions(cap.getNenType().getColor());
+        int col = cap.getNenType().getColor();
+        AuraParticleOptions aura = new AuraParticleOptions(col);
         RandomSource rnd = player.getRandom();
         double cx = player.getX(), cy = player.getY(), cz = player.getZ();
         double w = player.getBbWidth(), h = player.getBbHeight();
@@ -59,6 +62,19 @@ public final class NenAuraVfx {
             double ox = Math.cos(ang) * r, oz = Math.sin(ang) * r;
             double oy = rnd.nextDouble() * h * 0.95;
             spawn(level, aura, cx + ox, cy + oy, cz + oz, -ox * 0.02, 0.08 + 0.14 * intensity, -oz * 0.02);
+        }
+
+        // Orbes de brillo propios ascendiendo en la columna: dan el resplandor de "energía" al aura.
+        if (player.tickCount % 3 == 0) {
+            int glow = 1 + (int) (2 * intensity);
+            for (int i = 0; i < glow; i++) {
+                double ang = rnd.nextDouble() * Math.PI * 2.0;
+                double r = w * (0.3 + 0.3 * rnd.nextDouble());
+                double ox = Math.cos(ang) * r, oz = Math.sin(ang) * r;
+                double oy = rnd.nextDouble() * h * 0.7;
+                level.sendParticles(new GlowParticleOptions(col, 0.26F + 0.18F * intensity),
+                        cx + ox, cy + oy, cz + oz, 0, -ox * 0.02, 0.10 + 0.10 * intensity, -oz * 0.02, 1.0);
+            }
         }
 
         if (helix) {
@@ -80,6 +96,9 @@ public final class NenAuraVfx {
                 spawn(level, aura, cx + ox * w * 0.8, cy + 0.05, cz + oz * w * 0.8,
                         ox * (0.16 + 0.12 * intensity), 0.02, oz * (0.16 + 0.12 * intensity));
             }
+            // Onda de choque propia a ras de suelo acompañando el pulso (anillo limpio del color).
+            level.sendParticles(new WaveParticleOptions(col, (float) (w * 2.2 + 1.0), true),
+                    cx, cy + 0.05, cz, 1, 0.0, 0.0, 0.0, 0.0);
         }
 
         if (sparks && intensity > 0.6f && player.tickCount % 5 == 0) {
@@ -87,8 +106,9 @@ public final class NenAuraVfx {
                 double ox = (rnd.nextDouble() - 0.5) * w * 1.6;
                 double oy = rnd.nextDouble() * h;
                 double oz = (rnd.nextDouble() - 0.5) * w * 1.6;
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
-                        cx + ox, cy + oy, cz + oz, 1, 0.0, 0.0, 0.0, 0.0);
+                // Destellos propios del color del tipo (sustituyen a la chispa vanilla, más coherentes).
+                level.sendParticles(new SparkParticleOptions(col, 0.4F),
+                        cx + ox, cy + oy, cz + oz, 1, 0.0, 0.0, 0.0, 0.05);
             }
         }
     }
@@ -136,12 +156,16 @@ public final class NenAuraVfx {
             spawn(level, aura, hand.x + jx, hand.y + jy, hand.z + jz,
                     -jx * 0.4, 0.02 - jy * 0.4, -jz * 0.4); // convergen hacia la mano
         }
+        // Núcleo de brillo en el puño: el aura concentrada del Ko "luce" como poder reunido.
+        level.sendParticles(new GlowParticleOptions(cap.getNenType().getColor(), 0.4F),
+                hand.x, hand.y, hand.z, 1, 0.0, 0.0, 0.0, 0.0);
     }
 
     /** Estallido inicial de la carga: una onda de aura más grande al activar el Ren (un disparo). */
     public static void burst(ServerPlayer player, INenCapability cap) {
         ServerLevel level = player.serverLevel();
-        AuraParticleOptions aura = new AuraParticleOptions(cap.getNenType().getColor());
+        int col = cap.getNenType().getColor();
+        AuraParticleOptions aura = new AuraParticleOptions(col);
         double cx = player.getX(), cy = player.getY() + 0.05, cz = player.getZ();
         int pts = 40;
         for (int i = 0; i < pts; i++) {
@@ -149,6 +173,10 @@ public final class NenAuraVfx {
             double ox = Math.cos(ang), oz = Math.sin(ang);
             spawn(level, aura, cx + ox * 0.5, cy, cz + oz * 0.5, ox * 0.5, 0.06, oz * 0.5);
         }
+        // Remate propio del encendido: onda de choque a ras de suelo + destello luminoso en el pecho.
+        level.sendParticles(new WaveParticleOptions(col, 3.2F, true), cx, cy, cz, 1, 0.0, 0.0, 0.0, 0.0);
+        level.sendParticles(new GlowParticleOptions(col, 1.0F),
+                cx, player.getY() + player.getBbHeight() * 0.5, cz, 1, 0.0, 0.0, 0.0, 0.0);
     }
 
     /** Emite una sola partícula con velocidad exacta (count=0 hace que delta sea la velocidad). */

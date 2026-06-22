@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.55] — 2026-06-22 — VFX/efectos (lote 20): aura corporal (Ren/Ken/Ko) con las partículas propias
+
+Lleva el sistema de partículas propio al aura del cuerpo, el efecto más visible y constante del jugador.
+
+- **Ren/Ken (shroud)**: orbes de brillo `nen_glow` ascendiendo en la columna (resplandor de energía,
+  escalado por intensidad); el pulso de suelo añade una onda `nen_wave` a ras de tierra; las chispas
+  pasan a ser `nen_spark` del color del tipo (sustituyen a la `ELECTRIC_SPARK` vanilla).
+- **Ren (encendido)**: el estallido remata con una onda de choque a ras de suelo + un destello
+  luminoso en el pecho.
+- **Ko**: núcleo de brillo en el puño, coherente con la concentración de aura en la mano.
+
 ## [0.31.54] — 2026-06-22 — VFX/efectos (lote 19b): esfera de poder lanzable
 
 Segundo paso de los "orbes de poder": el proyectil de aura puede volar como una **esfera de energía
