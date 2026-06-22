@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.58] — 2026-06-22 — VFX/efectos (lote 23): detonación reforzada de la esfera de poder
+
+Cuando una esfera de poder impacta, ahora **estalla** de forma espectacular además de aplicar su firma
+de impacto normal.
+
+- Nuevo `detonateSphere(...)`: destello luminoso + ondas de choque (a cámara y a ras de suelo) + una
+  **corona de rayos** disparándose hacia fuera + nube de destellos, todo del color del tipo.
+- `arcAt(...)`: el trazado de rayos quebrados se generaliza para reutilizarlo en el orbe en vuelo y en
+  la detonación.
+- Se dispara desde `NenProjectile.impact(...)` solo si el proyectil es `powerSphere`.
+
 ## [0.31.57] — 2026-06-22 — VFX/efectos (lote 22): anillos orbitales en la esfera de poder
 
 Añade aros de energía girando alrededor de la esfera de poder (estilo "carga"), para hacerla aún más
