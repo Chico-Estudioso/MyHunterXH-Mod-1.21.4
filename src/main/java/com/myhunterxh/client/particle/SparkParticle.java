@@ -39,7 +39,7 @@ public class SparkParticle extends TextureSheetParticle {
 
     @Override
     public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        return NenParticleRenderTypes.ADDITIVE; // destello aditivo: chispea como luz pura
     }
 
     @Override

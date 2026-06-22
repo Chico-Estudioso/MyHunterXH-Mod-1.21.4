@@ -41,7 +41,7 @@ public class GlowParticle extends TextureSheetParticle {
 
     @Override
     public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        return NenParticleRenderTypes.ADDITIVE; // brillo aditivo: el orbe "suma" luz al fondo
     }
 
     @Override

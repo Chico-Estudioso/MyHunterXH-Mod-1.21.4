@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.52] — 2026-06-22 — VFX/efectos (lote 18): render aditivo real para el brillo de Nen
+
+Toque final de calidad: las partículas de brillo dejan de mezclarse y pasan a SUMAR luz al fondo,
+dando ese resplandor intenso de "energía".
+
+- Nuevo `NenParticleRenderTypes.ADDITIVE`: tipo de render propio con mezcla aditiva
+  (`SRC_ALPHA, ONE`) sobre el atlas de partículas, sin escritura de profundidad (los brillos se
+  acumulan sin recortarse).
+- `GlowParticle` (orbes) y `SparkParticle` (destellos) usan ahora ese render aditivo. La onda
+  `nen_wave` se mantiene translúcida (es una forma definida, no un resplandor difuso).
+
 ## [0.31.51] — 2026-06-22 — VFX/efectos (lote 17): onda "nen_wave" horizontal a ras de suelo
 
 Da a la onda de choque una segunda orientación: tumbada en el plano del suelo, para cúpulas/escudos y
