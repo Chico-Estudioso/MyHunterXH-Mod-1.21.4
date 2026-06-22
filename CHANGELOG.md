@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.53] — 2026-06-22 — VFX/efectos (lote 19a): orbe de poder en el puño (concentración al castear)
+
+Primer paso de los "orbes de poder": un efecto de concentración de aura mientras se canaliza o conjura
+una técnica, reutilizando la partícula `nen_glow`. (El siguiente paso será la esfera de poder lanzable.)
+
+- Nuevo helper `NenFlavor.concentrationOrb(player, color, intensity)`: forma un núcleo luminoso que
+  crece con la intensidad y hace **converger** pequeños orbes de energía hacia la mano (truco de
+  `count=0` para darles velocidad hacia el centro).
+- `HatsuCasting` lo emite cada 3 ticks durante el casteo: en CAST_TIME el orbe **crece** según avanza
+  el conjuro; en CHANNELED sube y se mantiene mientras se canaliza.
+
 ## [0.31.52] — 2026-06-22 — VFX/efectos (lote 18): núcleo "caliente" para un brillo más intenso
 
 Sube el brillo percibido de las partículas de energía sin render personalizado: en 1.21.4

@@ -49,6 +49,38 @@ public final class NenFlavor {
     }
 
     /**
+     * <b>Orbe de poder en el puño</b>: efecto de "concentración de aura" mientras se canaliza o conjura
+     * una técnica. Forma un núcleo luminoso que crece con la {@code intensity} (0..1) y hace converger
+     * pequeños orbes de energía hacia la mano, como si el jugador reuniera poder. Llamar cada pocos
+     * ticks durante el casteo.
+     */
+    public static void concentrationOrb(ServerPlayer p, int color, float intensity) {
+        ServerLevel level = p.serverLevel();
+        Vec3 hand = handPos(p);
+        RandomSource rnd = p.getRandom();
+        float t = intensity < 0.0F ? 0.0F : (intensity > 1.0F ? 1.0F : intensity);
+        // Núcleo pulsante que crece con la intensidad.
+        float core = 0.25F + 0.55F * t;
+        level.sendParticles(new GlowParticleOptions(color, core),
+                hand.x, hand.y, hand.z, 1, 0.01, 0.01, 0.01, 0.0);
+        // Energía que converge hacia el puño: orbes pequeños naciendo en una esfera y cayendo al centro.
+        int n = 3 + (int) (t * 4);
+        double radius = 0.55 + 0.25 * t;
+        for (int i = 0; i < n; i++) {
+            double a = rnd.nextDouble() * Math.PI * 2.0;
+            double el = (rnd.nextDouble() - 0.5) * Math.PI;
+            double ce = Math.cos(el);
+            double ox = Math.cos(a) * ce * radius;
+            double oy = Math.sin(el) * radius;
+            double oz = Math.sin(a) * ce * radius;
+            // count=0 => (dx,dy,dz) es la VELOCIDAD: la dirigimos hacia dentro (hacia la mano).
+            double sp = 0.10;
+            level.sendParticles(new GlowParticleOptions(color, 0.16F),
+                    hand.x + ox, hand.y + oy, hand.z + oz, 0, -ox * sp, -oy * sp, -oz * sp, 1.0);
+        }
+    }
+
+    /**
      * Traza una "atadura": una línea de partículas entre dos puntos (de la mano del lanzador al
      * objetivo). Sirve para cadenas conjuradas, agujas teledirigidas y similares.
      */
