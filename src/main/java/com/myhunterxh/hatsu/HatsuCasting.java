@@ -36,6 +36,10 @@ public final class HatsuCasting {
                 if (cap.getCurrentAura() < cost) { endChannel(player, cap, tech, elapsed); return; }
                 if (cost > 0.0F) cap.consumeAura(cost, false);
                 boolean keepGoing = tech.onChannelTick(player, cap, elapsed);
+                // Orbe de poder en el puño mientras se canaliza (sube y se mantiene).
+                if (elapsed % 3 == 0) {
+                    NenFlavor.concentrationOrb(player, type.getColor(), Math.min(1.0F, elapsed / 20.0F));
+                }
                 int next = elapsed + 1;
                 cap.setCastProgress(next);
                 int max = tech.maxChannelTicks();
@@ -44,6 +48,10 @@ public final class HatsuCasting {
             case CAST_TIME -> {
                 tech.onCastTick(player, cap, elapsed);
                 int total = Math.max(1, tech.castTimeTicks());
+                // Orbe de poder en el puño que crece según avanza el conjuro.
+                if (elapsed % 3 == 0) {
+                    NenFlavor.concentrationOrb(player, type.getColor(), (float) elapsed / total);
+                }
                 int next = elapsed + 1;
                 if (next >= total) complete(player, cap, tech);
                 else cap.setCastProgress(next);
