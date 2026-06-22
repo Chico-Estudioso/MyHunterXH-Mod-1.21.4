@@ -48,6 +48,12 @@ public final class NenImpact {
         // Estallido común del color del tipo.
         level.sendParticles(new DustParticleOptions(color, 1.6F), pos.x, pos.y, pos.z,
                 Math.min(60, 20 + (int) (power * 3)), 0.4, 0.4, 0.4, 0.02);
+        // Resplandor del impacto: un orbe grande central + una corona de orbes pequeños del color.
+        float glowScale = 0.9F + Math.min(1.0F, power * 0.05F);
+        level.sendParticles(new com.myhunterxh.particle.GlowParticleOptions(color, glowScale),
+                pos.x, pos.y, pos.z, 1, 0.0, 0.0, 0.0, 0.0);
+        level.sendParticles(new com.myhunterxh.particle.GlowParticleOptions(color, 0.45F),
+                pos.x, pos.y, pos.z, Math.min(12, 4 + (int) power), 0.45, 0.45, 0.45, 0.02);
 
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
                 new AABB(pos, pos).inflate(radius), e -> e.isAlive() && e != source);

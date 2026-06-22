@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.47] — 2026-06-22 — VFX/efectos (lote 13): el resplandor "nen_glow" llega a casteos e impactos
+
+Aplica la partícula propia `nen_glow` (lote 12) a los dos momentos más visibles del combate, reusando
+el sistema en vez de duplicar lógica.
+
+- **Casteos**: `NenFlavor.handBurst(...)` —el punto común por el que TODA técnica emite su acento desde
+  la palma— ahora añade un orbe de brillo del color del Nen del lanzador (fogonazo de casteo). Nuevo
+  helper reutilizable `NenFlavor.handGlow(player, color)`.
+- **Impactos**: `NenImpact.apply(...)` añade un orbe central grande (escala según potencia) + una
+  corona de orbes pequeños del color del tipo, sobre el estallido de polvo existente.
+
 ## [0.31.46] — 2026-06-17 — VFX/efectos (lote 12): partícula de brillo propia (sistema "nen_glow")
 
 Primer paso para subir el nivel visual con **partículas propias** (texturas y código originales, sin
