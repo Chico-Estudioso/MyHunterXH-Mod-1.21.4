@@ -3,6 +3,15 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.57] — 2026-06-22 — VFX/efectos (lote 22): anillos orbitales en la esfera de poder
+
+Añade aros de energía girando alrededor de la esfera de poder (estilo "carga"), para hacerla aún más
+vistosa.
+
+- Nuevo `orbitRing(...)`: dibuja un aro de orbes `nen_glow` en un plano vertical. En `spawnPowerSphere`
+  el plano **rota** con el tiempo y se alternan dos planos perpendiculares cada tick → efecto de
+  giroscopio de aros orbitando el núcleo.
+
 ## [0.31.56] — 2026-06-22 — VFX/efectos (lote 21): rayos en la esfera de poder
 
 Hace la esfera de poder (`setPowerSphere`) más imponente con electricidad crepitando a su alrededor.
