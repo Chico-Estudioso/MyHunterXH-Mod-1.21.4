@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.54] — 2026-06-22 — VFX/efectos (lote 19b): esfera de poder lanzable
+
+Segundo paso de los "orbes de poder": el proyectil de aura puede volar como una **esfera de energía
+animada** en vez de como una simple estela.
+
+- `NenProjectile` gana el estilo opt-in `setPowerSphere(true)` (persistido en NBT): en vuelo dibuja un
+  núcleo luminoso que **late**, una **superficie** de pequeños orbes repartidos sobre la esfera y
+  **chispas** que saltan de ella, todo del color del tipo.
+- Aplicado a `nen_ball` (la bola de aura de Razor): ahora se lanza como una esfera de poder.
+
 ## [0.31.53] — 2026-06-22 — VFX/efectos (lote 19a): orbe de poder en el puño (concentración al castear)
 
 Primer paso de los "orbes de poder": un efecto de concentración de aura mientras se canaliza o conjura

@@ -54,6 +54,7 @@ public class NenProjectile extends Projectile {
     private boolean gravity = false;
     private int pierce = 0; // golpes extra antes de disiparse
     private float lifesteal = 0.0F; // fraccion del dano que cura al dueno (0..1)
+    private boolean powerSphere = false; // estilo "esfera de poder": nucleo grande + superficie orbital
     private net.minecraft.core.particles.ParticleOptions trailAccent = null; // acento tematico de la estela
     private final Set<UUID> hitEntities = new HashSet<>();
 
@@ -99,6 +100,7 @@ public class NenProjectile extends Projectile {
     public NenProjectile setGravity(boolean value) { this.gravity = value; return this; }
     public NenProjectile setPierce(int hits) { this.pierce = Math.max(0, hits); return this; }
     public NenProjectile setLifesteal(float frac) { this.lifesteal = Math.max(0.0F, Math.min(1.0F, frac)); return this; }
+    public NenProjectile setPowerSphere(boolean value) { this.powerSphere = value; return this; }
     public NenProjectile setTrailAccent(net.minecraft.core.particles.ParticleOptions accent) { this.trailAccent = accent; return this; }
 
     public void setColor(int color) { this.entityData.set(DATA_COLOR, color); }
@@ -164,11 +166,42 @@ public class NenProjectile extends Projectile {
         int color = getColor();
         level.sendParticles(new DustParticleOptions(color, 1.4F), getX(), getY(), getZ(), 4, 0.07, 0.07, 0.07, 0.0);
         level.sendParticles(new AuraParticleOptions(color), getX(), getY(), getZ(), 1, 0.0, 0.0, 0.0, 0.0);
-        // Orbe de brillo propio del color del tipo: da el "resplandor" vistoso a la estela.
-        level.sendParticles(new com.myhunterxh.particle.GlowParticleOptions(color, 0.55F),
-                getX(), getY(), getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+        if (powerSphere) {
+            // Esfera de poder: núcleo grande + superficie de orbes; en vez del simple orbe de estela.
+            spawnPowerSphere(level, color);
+        } else {
+            // Orbe de brillo propio del color del tipo: da el "resplandor" vistoso a la estela.
+            level.sendParticles(new com.myhunterxh.particle.GlowParticleOptions(color, 0.55F),
+                    getX(), getY(), getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+        }
         if (trailAccent != null) {
             level.sendParticles(trailAccent, getX(), getY(), getZ(), 2, 0.05, 0.05, 0.05, 0.0);
+        }
+    }
+
+    /** VFX de "esfera de poder" en vuelo: un núcleo luminoso que late, una superficie de pequeños orbes
+     *  distribuidos en la esfera y chispas que orbitan. Da el aspecto de una bola de energía animada. */
+    private void spawnPowerSphere(ServerLevel level, int color) {
+        // Núcleo grande pulsante.
+        float pulse = 0.75F + 0.18F * (float) Math.sin(this.tickCount * 0.5);
+        level.sendParticles(new com.myhunterxh.particle.GlowParticleOptions(color, pulse),
+                getX(), getY(), getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+        // Superficie: orbes repartidos uniformemente sobre una esfera alrededor del centro.
+        double r = 0.42;
+        for (int i = 0; i < 5; i++) {
+            double a = this.random.nextDouble() * Math.PI * 2.0;
+            double el = Math.acos(2.0 * this.random.nextDouble() - 1.0);
+            double se = Math.sin(el);
+            double ox = se * Math.cos(a) * r;
+            double oy = Math.cos(el) * r;
+            double oz = se * Math.sin(a) * r;
+            level.sendParticles(new com.myhunterxh.particle.GlowParticleOptions(color, 0.22F),
+                    getX() + ox, getY() + oy, getZ() + oz, 1, 0.0, 0.0, 0.0, 0.0);
+        }
+        // Chispas que saltan de la superficie de la esfera.
+        if (this.tickCount % 2 == 0) {
+            level.sendParticles(new com.myhunterxh.particle.SparkParticleOptions(color, 0.35F),
+                    getX(), getY(), getZ(), 2, 0.3, 0.3, 0.3, 0.02);
         }
     }
 
@@ -225,6 +258,7 @@ public class NenProjectile extends Projectile {
         tag.putBoolean("Gravity", gravity);
         tag.putInt("Pierce", pierce);
         tag.putFloat("Lifesteal", lifesteal);
+        tag.putBoolean("PowerSphere", powerSphere);
     }
 
     @Override
@@ -242,5 +276,6 @@ public class NenProjectile extends Projectile {
         gravity = tag.getBoolean("Gravity");
         pierce = tag.getInt("Pierce");
         lifesteal = tag.getFloat("Lifesteal");
+        powerSphere = tag.getBoolean("PowerSphere");
     }
 }
