@@ -3,16 +3,15 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
-## [0.31.52] — 2026-06-22 — VFX/efectos (lote 18): render aditivo real para el brillo de Nen
+## [0.31.52] — 2026-06-22 — VFX/efectos (lote 18): núcleo "caliente" para un brillo más intenso
 
-Toque final de calidad: las partículas de brillo dejan de mezclarse y pasan a SUMAR luz al fondo,
-dando ese resplandor intenso de "energía".
+Sube el brillo percibido de las partículas de energía sin render personalizado: en 1.21.4
+`ParticleRenderType` es una clase `final` ligada a `RenderType`, así que la mezcla aditiva real no se
+puede inyectar de forma sencilla (queda pendiente, probablemente vía mixin).
 
-- Nuevo `NenParticleRenderTypes.ADDITIVE`: tipo de render propio con mezcla aditiva
-  (`SRC_ALPHA, ONE`) sobre el atlas de partículas, sin escritura de profundidad (los brillos se
-  acumulan sin recortarse).
-- `GlowParticle` (orbes) y `SparkParticle` (destellos) usan ahora ese render aditivo. La onda
-  `nen_wave` se mantiene translúcida (es una forma definida, no un resplandor difuso).
+- `GlowParticle` (orbes) y `SparkParticle` (destellos) mezclan ahora su tinte hacia el blanco
+  (núcleo "caliente"), de modo que el centro lee como luz brillante y el color del tipo se mantiene en
+  los bordes. Aproxima el resplandor de energía conservando el render translúcido a luz plena.
 
 ## [0.31.51] — 2026-06-22 — VFX/efectos (lote 17): onda "nen_wave" horizontal a ras de suelo
 
