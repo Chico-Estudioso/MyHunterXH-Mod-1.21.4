@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.particle.AuraParticleOptions;
 import com.myhunterxh.particle.GlowParticleOptions;
+import com.myhunterxh.particle.SparkParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -43,6 +44,20 @@ public final class ModParticles {
                 @Override
                 public StreamCodec<? super RegistryFriendlyByteBuf, GlowParticleOptions> streamCodec() {
                     return GlowParticleOptions.STREAM_CODEC;
+                }
+            });
+
+    /** Destello de Nen: chispa de cuatro puntas coloreable para críticos e impactos. */
+    public static final DeferredHolder<ParticleType<?>, ParticleType<SparkParticleOptions>> NEN_SPARK =
+            PARTICLES.register("nen_spark", () -> new ParticleType<SparkParticleOptions>(false) {
+                @Override
+                public MapCodec<SparkParticleOptions> codec() {
+                    return SparkParticleOptions.CODEC;
+                }
+
+                @Override
+                public StreamCodec<? super RegistryFriendlyByteBuf, SparkParticleOptions> streamCodec() {
+                    return SparkParticleOptions.STREAM_CODEC;
                 }
             });
 

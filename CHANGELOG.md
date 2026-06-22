@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.48] — 2026-06-22 — VFX/efectos (lote 14): destellos propios "nen_spark" en los impactos
+
+Segunda partícula propia del sistema: chispas de cuatro puntas que rematan los golpes con "brillitos".
+
+- Nueva partícula `nen_spark`: destello de 4 puntas coloreable (`SparkParticleOptions` color + escala)
+  que centellea y se apaga rápido, a luz plena. Usa el flipbook propio `nen_spark_0..3` (lote 12).
+- Registro de `ModParticles.NEN_SPARK` + provider de cliente `SparkParticle`.
+- Integración: `NenImpact.apply(...)` lanza un puñado de destellos del color del tipo (cantidad según
+  la potencia del golpe) sobre el resplandor y el estallido ya existentes.
+
 ## [0.31.47] — 2026-06-22 — VFX/efectos (lote 13): el resplandor "nen_glow" llega a casteos e impactos
 
 Aplica la partícula propia `nen_glow` (lote 12) a los dos momentos más visibles del combate, reusando
