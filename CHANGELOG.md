@@ -3,6 +3,15 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.31.59] — 2026-06-22 — VFX/efectos (lote 24): esfera de poder en más técnicas
+
+Extiende el estilo "esfera de poder" (con sus aros, rayos y detonación) a más técnicas de bola/bomba.
+
+- `ripper_cyclotron` (Transmutador, disco perforante) y `rose_bomb` (Emisor, bomba en arco) ahora vuelan
+  como esferas de poder (`setPowerSphere(true)`) y detonan con rayos al impactar.
+- `jajanken_rock` (Potenciador, cuerpo a cuerpo): al ser melee no usa proyectil, así que muestra un
+  **orbe de poder en el puño** escalado por la carga del golpe (`concentrationOrb`).
+
 ## [0.31.58] — 2026-06-22 — VFX/efectos (lote 23): detonación reforzada de la esfera de poder
 
 Cuando una esfera de poder impacta, ahora **estalla** de forma espectacular además de aplicar su firma
