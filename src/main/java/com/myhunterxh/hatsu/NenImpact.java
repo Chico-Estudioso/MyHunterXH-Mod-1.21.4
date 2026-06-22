@@ -57,6 +57,9 @@ public final class NenImpact {
         // Destellos que saltan del impacto: rematan el golpe con "brillitos" del color del tipo.
         level.sendParticles(new com.myhunterxh.particle.SparkParticleOptions(color, 0.5F),
                 pos.x, pos.y, pos.z, Math.min(20, 8 + (int) (power * 1.5)), 0.2, 0.2, 0.2, 0.25);
+        // Onda de choque: un anillo expansivo del color del tipo, con radio según la potencia.
+        level.sendParticles(new com.myhunterxh.particle.WaveParticleOptions(color, (float) (2.0 + radius)),
+                pos.x, pos.y, pos.z, 1, 0.0, 0.0, 0.0, 0.0);
 
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
                 new AABB(pos, pos).inflate(radius), e -> e.isAlive() && e != source);
