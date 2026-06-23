@@ -176,6 +176,11 @@ public final class NenPacketHandler {
                 EpicUnlockPacket.CODEC,
                 EpicUnlockPacket::handleClient);
 
+        registrar.playToServer(
+                LearnUmbrellaNodePacket.TYPE,
+                LearnUmbrellaNodePacket.CODEC,
+                LearnUmbrellaNodePacket::handleServer);
+
         // --- Teléfono de Cazador (Fase 10.4) ---
         registrar.playToClient(
                 OpenHunterPhonePacket.TYPE,

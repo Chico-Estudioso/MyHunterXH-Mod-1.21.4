@@ -110,7 +110,7 @@ public class HatsuLoadoutScreen extends Screen {
 
         // Acceso al Árbol de Hatsu (auto-entrenamiento por tipo).
         if (mx >= l + W - 52 && mx < l + W - 6 && my >= t + 4 && my < t + 16) {
-            net.minecraft.client.Minecraft.getInstance().setScreen(new HatsuTreeScreen());
+            net.minecraft.client.Minecraft.getInstance().setScreen(new UmbrellaTreeScreen());
             return true;
         }
 

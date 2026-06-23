@@ -175,4 +175,22 @@ public final class HatsuUmbrellas {
         }
         return cap.getMentorLoyalty(u.mentorId()) >= req.loyalty();
     }
+
+    /**
+     * Versión para el cliente: igual que {@link #meetsGates} pero <b>sin</b> la comprobación de lealtad
+     * (que no se sincroniza al cliente y la valida el servidor al aprender). Sirve para pintar el estado
+     * "disponible" en el árbol; el servidor sigue siendo la autoridad.
+     */
+    public static boolean clientAvailable(INenCapability cap, Node node) {
+        Umbrella u = forTechnique(node.techniqueId());
+        if (u == null) return false;
+        if (!isUmbrellaUnlocked(cap, u)) return false;
+        Requirement req = requirementFor(node);
+        if (cap.getHunterRank().ordinal() < req.minRank().ordinal()) return false;
+        if (!node.isRoot()) {
+            if (!cap.hasLearnedHatsu(node.parentTechniqueId())) return false;
+            if (cap.getAbilityUsage(node.parentTechniqueId()) < req.parentUses()) return false;
+        }
+        return true;
+    }
 }
