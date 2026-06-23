@@ -137,6 +137,12 @@ public interface INenCapability {
     boolean hasLearnedHatsu(String id);
     void learnHatsu(String id);
 
+    /** Ids de Hatsus-paraguas desbloqueados (rework de aprendizaje): al desbloquear el paraguas de un
+     *  mentor se abre su sub-arbol de tecnicas. Mutable. */
+    Set<String> getUnlockedUmbrellas();
+    boolean hasUnlockedUmbrella(String umbrellaId);
+    void unlockUmbrella(String umbrellaId);
+
     /** Contactos de jugadores del Teléfono (UUIDs en texto). Mutable. */
     Set<String> getPhoneContacts();
     void addPhoneContact(String uuid);

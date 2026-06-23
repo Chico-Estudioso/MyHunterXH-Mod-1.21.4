@@ -3,6 +3,23 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.32.0] — 2026-06-23 — Aprendizaje de Hatsus, rework (fase 1): Hatsus-paraguas + debug
+
+Primera fase del rework del aprendizaje de Hatsus: cada mentor pasa a tener un **Hatsu-paraguas** que
+agrupa sus técnicas en un sub-árbol ramificado (raíz + ramas que escalan). Esta fase es el **modelo de
+datos y los requisitos**, más herramientas de testeo; las GUIs (mentor y árbol anidado), el popup épico
+y las misiones de confianza llegan en fases siguientes.
+
+- Nuevo `HatsuUmbrellas`: define los **18 paraguas** (uno por mentor, con nombre: p. ej. Killua →
+  "Electricidad de los Zoldyck", Hisoka → "Bungee Gum"), su raíz y sus ramas, y la lógica de
+  **requisitos** por rama (usar la técnica previa X veces + materiales + lealtad con el mentor + rango
+  de Cazador, escalando con la profundidad).
+- Capability: nuevo conjunto `unlockedUmbrellas` (paraguas desbloqueados) con persistencia NBT y copia.
+- **`/hxh` ampliado** para testeo: `/hxh debug` ahora abre "en pequeñas medidas" los paraguas de tu
+  tipo (desbloquea, aprende la raíz, da lealtad/usos y materiales); y nuevos subcomandos
+  `/hxh hatsu` (estado del árbol), `unlock <paraguas>`, `learn <técnica>`, `loyalty <mentor> <n>`,
+  `uses <técnica> <n>`.
+
 ## [0.31.59] — 2026-06-22 — VFX/efectos (lote 24): esfera de poder en más técnicas
 
 Extiende el estilo "esfera de poder" (con sus aros, rayos y detonación) a más técnicas de bola/bomba.
