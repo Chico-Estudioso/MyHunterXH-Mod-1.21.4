@@ -3,6 +3,10 @@ package com.myhunterxh.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.hatsu.HatsuRegistry;
+import com.myhunterxh.hatsu.HatsuTechnique;
+import com.myhunterxh.hatsu.umbrella.HatsuUmbrellas;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -12,6 +16,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Comando /nen. Subcomandos de consulta (status) abiertos a todos y subcomandos de
@@ -42,11 +47,39 @@ public final class NenCommand {
                         .requires(s -> s.hasPermission(2))
                         .executes(ctx -> reset(ctx.getSource()))));
 
-        // /hxh debug: utilidad de testeo (op nivel 2). No afecta a los gates de produccion.
+        // /hxh: utilidades de testeo (op nivel 2). No afectan a los gates de produccion.
         dispatcher.register(Commands.literal("hxh")
                 .then(Commands.literal("debug")
                         .requires(s -> s.hasPermission(2))
-                        .executes(ctx -> debug(ctx.getSource()))));
+                        .executes(ctx -> debug(ctx.getSource())))
+                .then(Commands.literal("hatsu")
+                        .requires(s -> s.hasPermission(2))
+                        // /hxh hatsu  → estado del arbol de paraguas para el tipo del jugador
+                        .executes(ctx -> hatsuStatus(ctx.getSource()))
+                        // /hxh hatsu unlock <umbrellaId>  → desbloquea la raiz de un paraguas
+                        .then(Commands.literal("unlock")
+                                .then(Commands.argument("umbrella", StringArgumentType.word())
+                                        .executes(ctx -> hatsuUnlock(ctx.getSource(),
+                                                StringArgumentType.getString(ctx, "umbrella")))))
+                        // /hxh hatsu learn <techniqueId>  → aprende una tecnica (sin gates)
+                        .then(Commands.literal("learn")
+                                .then(Commands.argument("technique", StringArgumentType.word())
+                                        .executes(ctx -> hatsuLearn(ctx.getSource(),
+                                                StringArgumentType.getString(ctx, "technique")))))
+                        // /hxh hatsu loyalty <mentorId> <amount>
+                        .then(Commands.literal("loyalty")
+                                .then(Commands.argument("mentor", StringArgumentType.word())
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(0))
+                                                .executes(ctx -> hatsuLoyalty(ctx.getSource(),
+                                                        StringArgumentType.getString(ctx, "mentor"),
+                                                        IntegerArgumentType.getInteger(ctx, "amount"))))))
+                        // /hxh hatsu uses <techniqueId> <amount>
+                        .then(Commands.literal("uses")
+                                .then(Commands.argument("technique", StringArgumentType.word())
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(0))
+                                                .executes(ctx -> hatsuUses(ctx.getSource(),
+                                                        StringArgumentType.getString(ctx, "technique"),
+                                                        IntegerArgumentType.getInteger(ctx, "amount"))))))));
     }
 
     /** Deja al jugador listo para testear: nivel 30 (Ten/Ren/Zetsu), aura llena y tipo asignado. */
@@ -71,6 +104,20 @@ public final class NenCommand {
         cap.setHunterXP((30 - 1) * (30 - 1) * 4);
         NenProgression.recalculate(cap);
         cap.setCurrentAura(cap.getMaxAura());
+
+        // Rework de aprendizaje: deja los paraguas del tipo del jugador "abiertos en pequeñas medidas"
+        // para poder inspeccionar el arbol — desbloquea el paraguas, aprende su raiz, da lealtad y deja
+        // la raiz usada lo suficiente para tener la primera rama disponible.
+        for (HatsuUmbrellas.Umbrella u : HatsuUmbrellas.forType(cap.getNenType())) {
+            cap.unlockUmbrella(u.id());
+            cap.learnHatsu(u.rootTechniqueId());
+            cap.addMentorContact(u.mentorId());
+            cap.addMentorLoyalty(u.mentorId(), 40);
+            for (int i = 0; i < 30; i++) cap.incrementAbilityUsage(u.rootTechniqueId());
+        }
+        // Materiales para probar el aprendizaje de ramas avanzadas.
+        player.getInventory().add(new ItemStack(ModItems.NEN_GEM.get(), 16));
+        player.getInventory().add(new ItemStack(ModItems.STAR_FRAGMENT.get(), 4));
 
         NenCapabilityProvider.sync(player);
         source.sendSuccess(() -> Component.translatable("cmd.myhunterxh.nen.debug",
@@ -169,6 +216,92 @@ public final class NenCommand {
         NenCapabilityProvider.sync(player);
         source.sendSuccess(() -> Component.translatable("cmd.myhunterxh.nen.settype",
                 Component.translatable(type.getTranslationKey())), true);
+        return 1;
+    }
+
+    /** Imprime el estado del arbol de paraguas para el tipo de Nen del jugador (inspeccion de testeo). */
+    private static int hatsuStatus(CommandSourceStack source) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) return 0;
+        INenCapability cap = NenCapabilityProvider.get(player);
+        NenType type = cap.getNenType();
+        source.sendSuccess(() -> Component.literal("§6Paraguas de Hatsu para tu tipo (§e"
+                + type.name() + "§6):"), false);
+        for (HatsuUmbrellas.Umbrella u : HatsuUmbrellas.forType(type)) {
+            boolean unlocked = cap.hasUnlockedUmbrella(u.id());
+            int loyalty = cap.getMentorLoyalty(u.mentorId());
+            source.sendSuccess(() -> Component.literal("§b" + u.display() + " §7[" + u.id() + "]"
+                    + " §8(" + u.mentorId() + ", lealtad " + loyalty + ") "
+                    + (unlocked ? "§a✔ desbloqueado" : "§c✖ bloqueado")), false);
+            for (HatsuUmbrellas.Node n : u.nodes()) {
+                HatsuUmbrellas.Requirement req = HatsuUmbrellas.requirementFor(n);
+                boolean learned = cap.hasLearnedHatsu(n.techniqueId());
+                boolean avail = HatsuUmbrellas.meetsGates(cap, n);
+                String state = learned ? "§a✔ aprendida" : avail ? "§e○ disponible" : "§7✖ bloqueada";
+                String reqStr = n.isRoot() ? "raíz" : ("usos≥" + req.parentUses()
+                        + ", " + req.nenGems() + " gema(s)"
+                        + (req.starFragments() > 0 ? " + " + req.starFragments() + " fragmento(s)" : "")
+                        + ", lealtad≥" + req.loyalty() + ", rango≥" + req.minRank().name());
+                source.sendSuccess(() -> Component.literal("  §7- §f" + n.techniqueId()
+                        + " " + state + " §8(" + reqStr + ")"), false);
+            }
+        }
+        return 1;
+    }
+
+    private static int hatsuUnlock(CommandSourceStack source, String umbrellaId) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) return 0;
+        HatsuUmbrellas.Umbrella u = HatsuUmbrellas.byId(umbrellaId);
+        if (u == null) {
+            source.sendFailure(Component.literal("§cParaguas desconocido: " + umbrellaId));
+            return 0;
+        }
+        INenCapability cap = NenCapabilityProvider.get(player);
+        cap.unlockUmbrella(u.id());
+        cap.learnHatsu(u.rootTechniqueId());
+        cap.addMentorContact(u.mentorId());
+        NenCapabilityProvider.sync(player);
+        source.sendSuccess(() -> Component.literal("§aDesbloqueado paraguas §b" + u.display()
+                + " §a(raíz: " + u.rootTechniqueId() + ")"), true);
+        return 1;
+    }
+
+    private static int hatsuLearn(CommandSourceStack source, String techniqueId) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) return 0;
+        HatsuTechnique tech = HatsuRegistry.get(techniqueId);
+        if (tech == null) {
+            source.sendFailure(Component.literal("§cTécnica desconocida: " + techniqueId));
+            return 0;
+        }
+        INenCapability cap = NenCapabilityProvider.get(player);
+        cap.learnHatsu(techniqueId);
+        NenCapabilityProvider.sync(player);
+        source.sendSuccess(() -> Component.literal("§aAprendida (debug): §f" + techniqueId), true);
+        return 1;
+    }
+
+    private static int hatsuLoyalty(CommandSourceStack source, String mentorId, int amount) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) return 0;
+        INenCapability cap = NenCapabilityProvider.get(player);
+        cap.addMentorContact(mentorId);
+        cap.addMentorLoyalty(mentorId, amount);
+        NenCapabilityProvider.sync(player);
+        source.sendSuccess(() -> Component.literal("§aLealtad con §f" + mentorId + " §a= "
+                + cap.getMentorLoyalty(mentorId)), true);
+        return 1;
+    }
+
+    private static int hatsuUses(CommandSourceStack source, String techniqueId, int amount) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) return 0;
+        INenCapability cap = NenCapabilityProvider.get(player);
+        for (int i = 0; i < amount; i++) cap.incrementAbilityUsage(techniqueId);
+        NenCapabilityProvider.sync(player);
+        source.sendSuccess(() -> Component.literal("§aUsos de §f" + techniqueId + " §a= "
+                + cap.getAbilityUsage(techniqueId)), true);
         return 1;
     }
 

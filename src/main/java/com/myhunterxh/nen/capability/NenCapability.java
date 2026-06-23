@@ -53,6 +53,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private int gyoCooldownTicks = 0;
     private final Map<String, Integer> abilityUsage = new HashMap<>();
     private final Set<String> learnedHatsu = new HashSet<>();
+    private final Set<String> unlockedUmbrellas = new HashSet<>();
     private final Set<String> phoneContacts = new HashSet<>();
     private final Set<String> mentorContacts = new HashSet<>();
     private final Map<String, Integer> mentorLoyalty = new HashMap<>();
@@ -207,6 +208,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public Set<String> getLearnedHatsu() { return learnedHatsu; }
     @Override public boolean hasLearnedHatsu(String id) { return learnedHatsu.contains(id); }
     @Override public void learnHatsu(String id) { if (id != null && !id.isEmpty()) learnedHatsu.add(id); }
+
+    @Override public Set<String> getUnlockedUmbrellas() { return unlockedUmbrellas; }
+    @Override public boolean hasUnlockedUmbrella(String umbrellaId) { return unlockedUmbrellas.contains(umbrellaId); }
+    @Override public void unlockUmbrella(String umbrellaId) { if (umbrellaId != null && !umbrellaId.isEmpty()) unlockedUmbrellas.add(umbrellaId); }
 
     @Override public Set<String> getPhoneContacts() { return phoneContacts; }
     @Override public void addPhoneContact(String uuid) { if (uuid != null && !uuid.isEmpty()) phoneContacts.add(uuid); }
@@ -375,6 +380,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.abilityUsage.putAll(other.getAbilityUsage());
         this.learnedHatsu.clear();
         this.learnedHatsu.addAll(other.getLearnedHatsu());
+        this.unlockedUmbrellas.clear();
+        this.unlockedUmbrellas.addAll(other.getUnlockedUmbrellas());
         this.phoneContacts.clear();
         this.phoneContacts.addAll(other.getPhoneContacts());
         this.mentorContacts.clear();
@@ -463,6 +470,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
             hatsu.add(StringTag.valueOf(id));
         }
         tag.put("learnedHatsu", hatsu);
+
+        ListTag umbrellas = new ListTag();
+        for (String id : unlockedUmbrellas) {
+            umbrellas.add(StringTag.valueOf(id));
+        }
+        tag.put("unlockedUmbrellas", umbrellas);
 
         ListTag contacts = new ListTag();
         for (String id : phoneContacts) {
@@ -562,6 +575,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         CompoundTag usage = tag.getCompound("abilityUsage");
         for (String key : usage.getAllKeys()) {
             abilityUsage.put(key, usage.getInt(key));
+        }
+
+        unlockedUmbrellas.clear();
+        ListTag umbrellasTag = tag.getList("unlockedUmbrellas", Tag.TAG_STRING);
+        for (int i = 0; i < umbrellasTag.size(); i++) {
+            unlockedUmbrellas.add(umbrellasTag.getString(i));
         }
 
         learnedHatsu.clear();
