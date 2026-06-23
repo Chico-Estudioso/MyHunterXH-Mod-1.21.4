@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.32.2] — 2026-06-23 — Aprendizaje de Hatsus, rework (fase 3): árbol anidado
+
+Tercera fase: el árbol de Hatsu pasa a mostrar los **Hatsus-paraguas** por tipo y, al abrir uno, su
+**sub-árbol** ramificado con los requisitos por rama.
+
+- Nueva pantalla `UmbrellaTreeScreen` (reemplaza el acceso al árbol desde el Loadout): pestañas por
+  tipo accesible → lista de paraguas (desbloqueado/bloqueado) → al abrir uno, su raíz + ramas con
+  estado (aprendida / disponible / bloqueada) y requisitos (usos, materiales, lealtad, rango). Clic en
+  una rama disponible para aprenderla.
+- `unlockedUmbrellas` ahora se **sincroniza al cliente** (en `SyncNenDataPacket`) para pintar el estado.
+- Nuevo `LearnUmbrellaNodePacket`: el servidor valida todos los requisitos del rework (paraguas, rango,
+  técnica previa usada, lealtad) + materiales + aura y aprende la rama. `HatsuUmbrellas.clientAvailable`
+  pinta la disponibilidad en cliente (la lealtad la valida el servidor).
+
 ## [0.32.1] — 2026-06-23 — Aprendizaje de Hatsus, rework (fase 2): GUI de mentor + popup épico
 
 Segunda fase: la interacción con el mentor estrena el flujo del rework — desbloquear su Hatsu-paraguas
