@@ -35,12 +35,12 @@ public final class ClientScreenOpener {
     }
 
     /** Abre el menu de entrenamiento del mentor con el id de entidad indicado. */
-    public static void openTraining(int mentorId) {
+    public static void openTraining(int mentorId, boolean umbrellaUnlocked) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         Entity entity = mc.level.getEntity(mentorId);
         if (entity instanceof NenMentor mentor) {
-            mc.setScreen(new TrainingScreen(mentor));
+            mc.setScreen(new TrainingScreen(mentor, umbrellaUnlocked));
         }
     }
 

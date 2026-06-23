@@ -61,6 +61,19 @@ public final class NenFeedback {
     private static boolean prevCollapse = false;
     private static float prevHealth = 0f;
 
+    /** Banner épico central (desbloqueo de Hatsu-paraguas). Texto null = sin banner activo. */
+    public static String epicText = null;
+    public static int epicColor = 0xFFFFFF;
+    public static int epicAge = 0;
+    public static final int EPIC_LIFE = 90;
+
+    /** Dispara el banner épico central con el nombre del paraguas y su color de acento. */
+    public static void epic(String text, int color) {
+        epicText = text;
+        epicColor = color & 0xFFFFFF;
+        epicAge = 0;
+    }
+
     @SubscribeEvent
     public static void onClientTick(final ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
@@ -69,6 +82,7 @@ public final class NenFeedback {
         // Envejecer y caducar.
         TOASTS.removeIf(t -> ++t.age >= t.life);
         FLARES.removeIf(f -> ++f.age >= f.life);
+        if (epicText != null && ++epicAge >= EPIC_LIFE) epicText = null;
 
         if (mc.player == null) { hadData = false; return; }
         INenCapability cap = ClientNenData.localPlayer();

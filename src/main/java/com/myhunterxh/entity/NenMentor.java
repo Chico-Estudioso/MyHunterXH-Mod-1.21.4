@@ -311,7 +311,12 @@ public abstract class NenMentor extends AbstractNenNpc {
                 return InteractionResult.SUCCESS;
             }
             triggerAnim("greet");
-            PacketDistributor.sendToPlayer(serverPlayer, new OpenTrainingPacket(this.getId()));
+            String mid = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                    .getKey(getType()).getPath();
+            com.myhunterxh.hatsu.umbrella.HatsuUmbrellas.Umbrella umb =
+                    com.myhunterxh.hatsu.umbrella.HatsuUmbrellas.forMentor(mid);
+            boolean umbrellaUnlocked = umb != null && cap.hasUnlockedUmbrella(umb.id());
+            PacketDistributor.sendToPlayer(serverPlayer, new OpenTrainingPacket(this.getId(), umbrellaUnlocked));
         }
         return InteractionResult.SUCCESS;
     }
