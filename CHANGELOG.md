@@ -3,6 +3,22 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.32.1] — 2026-06-23 — Aprendizaje de Hatsus, rework (fase 2): GUI de mentor + popup épico
+
+Segunda fase: la interacción con el mentor estrena el flujo del rework — desbloquear su Hatsu-paraguas
+con un logro central espectacular.
+
+- **GUI de mentor** renovada (`TrainingScreen`): cabecera con el nombre del Hatsu-paraguas y secciones
+  de **Misiones de confianza**, **Sparring (a KO)** y **Aprender Hatsu**. Si el paraguas no está
+  desbloqueado, muestra el botón "✦ Comenzar a aprender: <paraguas> ✦"; una vez desbloqueado, lista las
+  técnicas del mentor para aprenderlas.
+- **Popup épico**: al desbloquear el paraguas aparece un banner central ("✦ NUEVO HATSU ✦" + nombre del
+  paraguas, tintado con el color del tipo) con sonido de logro. Reutiliza el sistema de feedback
+  (`NenFeedback`/`NenFeedbackOverlay`).
+- Nuevos packets: `StartUmbrellaPacket` (cliente→servidor, desbloquea el paraguas, aprende su raíz y da
+  lealtad) y `EpicUnlockPacket` (servidor→cliente, dispara el banner). `OpenTrainingPacket` ahora indica
+  si el paraguas ya está desbloqueado.
+
 ## [0.32.0] — 2026-06-23 — Aprendizaje de Hatsus, rework (fase 1): Hatsus-paraguas + debug
 
 Primera fase del rework del aprendizaje de Hatsus: cada mentor pasa a tener un **Hatsu-paraguas** que

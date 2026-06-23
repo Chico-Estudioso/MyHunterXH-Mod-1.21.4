@@ -165,6 +165,17 @@ public final class NenPacketHandler {
                 LearnHatsuTreePacket.CODEC,
                 LearnHatsuTreePacket::handleServer);
 
+        // --- Rework de aprendizaje de Hatsus (Hatsus-paraguas) ---
+        registrar.playToServer(
+                StartUmbrellaPacket.TYPE,
+                StartUmbrellaPacket.CODEC,
+                StartUmbrellaPacket::handleServer);
+
+        registrar.playToClient(
+                EpicUnlockPacket.TYPE,
+                EpicUnlockPacket.CODEC,
+                EpicUnlockPacket::handleClient);
+
         // --- Teléfono de Cazador (Fase 10.4) ---
         registrar.playToClient(
                 OpenHunterPhonePacket.TYPE,

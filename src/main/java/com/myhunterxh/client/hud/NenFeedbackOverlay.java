@@ -59,5 +59,35 @@ public final class NenFeedbackOverlay implements LayeredDraw.Layer {
                     NenUI.withAlpha(t.color & 0xFFFFFF, a), true);
             y += 19;
         }
+
+        // --- banner épico central (desbloqueo de Hatsu-paraguas) ---
+        if (NenFeedback.epicText != null) {
+            float age = NenFeedback.epicAge + partial;
+            float life = NenFeedback.EPIC_LIFE;
+            float fade = age < 10f ? age / 10f
+                    : (age > life - 20f ? (life - age) / 20f : 1f);
+            fade = Math.max(0f, Math.min(1f, fade));
+            int a = (int) (255 * fade);
+            if (a > 4) {
+                int accent = NenFeedback.epicColor & 0xFFFFFF;
+                String heading = "✦ NUEVO HATSU ✦";
+                String name = NenFeedback.epicText;
+                int bannerW = Math.max(font.width(heading), (int) (font.width(name) * 1.8f)) + 40;
+                int bannerH = 44;
+                int bx = cxScreen - bannerW / 2;
+                int by = (int) (g.guiHeight() * 0.30f);
+                NenUI.panel(g, bx, by, bannerW, bannerH,
+                        NenUI.withAlpha(0x0A0A0C, (int) (0.92f * a)),
+                        NenUI.withAlpha(accent, a));
+                g.drawString(font, heading, cxScreen - font.width(heading) / 2, by + 7,
+                        NenUI.withAlpha(0xFFD23C, a), true);
+                g.pose().pushPose();
+                g.pose().translate(cxScreen, by + 20, 0);
+                g.pose().scale(1.8f, 1.8f, 1.0f);
+                g.drawString(font, name, -font.width(name) / 2, 0,
+                        NenUI.withAlpha(accent, a), true);
+                g.pose().popPose();
+            }
+        }
     }
 }
