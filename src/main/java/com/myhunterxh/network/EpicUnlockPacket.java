@@ -16,21 +16,23 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * del paraguas y un color de acento (el del tipo del mentor); el cliente muestra un banner central y
  * reproduce un sonido de logro.
  */
-public record EpicUnlockPacket(String umbrella, int color) implements CustomPacketPayload {
+public record EpicUnlockPacket(String umbrellaId, int color) implements CustomPacketPayload {
 
     public static final Type<EpicUnlockPacket> TYPE = new Type<>(MyHunterXH.id("epic_unlock"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, EpicUnlockPacket> CODEC =
             StreamCodec.of(
                     (buf, p) -> {
-                        buf.writeUtf(p.umbrella);
+                        buf.writeUtf(p.umbrellaId);
                         buf.writeInt(p.color);
                     },
                     buf -> new EpicUnlockPacket(buf.readUtf(128), buf.readInt()));
 
     public static void handleClient(EpicUnlockPacket payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            NenFeedback.epic(payload.umbrella(), payload.color());
+            String name = net.minecraft.network.chat.Component
+                    .translatable("hatsu_umbrella.myhunterxh." + payload.umbrellaId()).getString();
+            NenFeedback.epic(name, payload.color());
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(

@@ -39,6 +39,8 @@ public final class HatsuUmbrellas {
                            List<Node> nodes) {
         public Node root() { return nodes.get(0); }
         public String rootTechniqueId() { return nodes.get(0).techniqueId(); }
+        /** Clave de traducción del nombre del paraguas (lang). {@link #display()} es el literal de respaldo. */
+        public String nameKey() { return "hatsu_umbrella.myhunterxh." + id; }
     }
 
     /** Requisitos para aprender una rama: usos de la técnica previa, materiales, lealtad y rango. */
@@ -60,11 +62,23 @@ public final class HatsuUmbrellas {
             // Por ahora todas las ramas cuelgan de la raíz; la profundidad (índice) escala sus requisitos.
             nodes.add(new Node(techniqueIds[i], root, i));
         }
-        Umbrella u = new Umbrella(id, display, mentorId, type, rank, List.copyOf(nodes));
+        Umbrella u = new Umbrella(id, display, mentorId, type, rank, nodes);
         ALL.add(u);
         BY_ID.put(id, u);
         BY_MENTOR.put(mentorId, u);
         for (Node n : nodes) BY_TECHNIQUE.put(n.techniqueId(), u);
+    }
+
+    /**
+     * Añade una <b>rama afín</b> a un paraguas: una técnica de otro mentor del mismo tipo, como nodo
+     * avanzado que cuelga de {@code parentTechniqueId}. NO cambia el dueño primario de la técnica
+     * (sigue perteneciendo a su propio paraguas); aquí solo aparece como rama extra para aprenderla
+     * también desde este árbol. La profundidad (alta) hace que sus requisitos escalen.
+     */
+    private static void affine(String umbrellaId, String parentTechniqueId, String affineTechniqueId) {
+        Umbrella u = BY_ID.get(umbrellaId);
+        if (u == null) return;
+        u.nodes().add(new Node(affineTechniqueId, parentTechniqueId, u.nodes().size()));
     }
 
     private static void build() {
@@ -107,6 +121,27 @@ public final class HatsuUmbrellas {
                 "deep_purple", "smoky_jail", "smoke_clone");
         def("ging_nen", "Nen de Ging", "ging", NenType.SPECIALIST, MentorRank.MAESTRO,
                 "nen_copy", "aura_reading", "nen_insight");
+
+        // Ramas afines: una técnica de otro mentor del MISMO tipo como rama avanzada (cruce de estilos).
+        // Cuelga de la raíz del paraguas y exige bastante (profundidad alta + materiales + rango).
+        affine("gon_jajanken", "jajanken_rock", "muscle_reinforce");      // ENHANCER
+        affine("biscuit_training", "muscle_reinforce", "big_bang_impact");
+        affine("uvogin_bigbang", "big_bang_impact", "jajanken_rock");
+        affine("killua_lightning", "lightning_palm", "bungee_gum");       // TRANSMUTER
+        affine("hisoka_bungee", "bungee_gum", "double_orb");
+        affine("silva_orbs", "double_orb", "lightning_palm");
+        affine("leorio_medic", "nen_punch_ranged", "nen_ball");           // EMITTER
+        affine("razor_demons", "nen_ball", "aura_radiation");
+        affine("meruem_king", "aura_radiation", "nen_punch_ranged");
+        affine("kurapika_chains", "nen_chain", "deme_chan");              // CONJURER
+        affine("shizuku_demechan", "deme_chan", "doctor_blythe");
+        affine("kortopi_gallery", "gallery_fake", "nen_chain");
+        affine("pitou_puppets", "doctor_blythe", "gallery_fake");
+        affine("illumi_needles", "needle_curse", "scale_powder");         // MANIPULATOR
+        affine("pouf_powder", "scale_powder", "deep_purple");
+        affine("morel_smoke", "deep_purple", "needle_curse");
+        affine("pairo_senses", "nen_vision", "nen_copy");                 // SPECIALIST
+        affine("ging_nen", "nen_copy", "nen_vision");
     }
 
     // ── Consulta ────────────────────────────────────────────────────────────────
@@ -164,7 +199,11 @@ public final class HatsuUmbrellas {
      * inventario, en fases posteriores.)
      */
     public static boolean meetsGates(INenCapability cap, Node node) {
-        Umbrella u = forTechnique(node.techniqueId());
+        return meetsGates(cap, forTechnique(node.techniqueId()), node);
+    }
+
+    /** Variante con el paraguas explícito (necesaria para ramas afines, que no son su dueño primario). */
+    public static boolean meetsGates(INenCapability cap, Umbrella u, Node node) {
         if (u == null) return false;
         if (!isUmbrellaUnlocked(cap, u)) return false;
         Requirement req = requirementFor(node);
@@ -182,7 +221,11 @@ public final class HatsuUmbrellas {
      * "disponible" en el árbol; el servidor sigue siendo la autoridad.
      */
     public static boolean clientAvailable(INenCapability cap, Node node) {
-        Umbrella u = forTechnique(node.techniqueId());
+        return clientAvailable(cap, forTechnique(node.techniqueId()), node);
+    }
+
+    /** Variante con el paraguas explícito (necesaria para ramas afines). */
+    public static boolean clientAvailable(INenCapability cap, Umbrella u, Node node) {
         if (u == null) return false;
         if (!isUmbrellaUnlocked(cap, u)) return false;
         Requirement req = requirementFor(node);

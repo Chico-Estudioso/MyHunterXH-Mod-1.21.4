@@ -60,7 +60,7 @@ public record StartUmbrellaPacket(int mentorId) implements CustomPacketPayload {
             cap.addMentorLoyalty(mid, NenConfig.COMMON.mentorLoyaltyPerTraining.get());
             NenCapabilityProvider.sync(sp);
 
-            PacketDistributor.sendToPlayer(sp, new EpicUnlockPacket(u.display(), mentor.getMentorType().getColor()));
+            PacketDistributor.sendToPlayer(sp, new EpicUnlockPacket(u.id(), mentor.getMentorType().getColor()));
         });
     }
 

@@ -5,6 +5,7 @@ import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.umbrella.HatsuUmbrellas;
+import com.myhunterxh.hatsu.umbrella.MentorMissions;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.LearnHatsuPacket;
 import com.myhunterxh.network.StartUmbrellaPacket;
@@ -59,7 +60,8 @@ public class TrainingScreen extends Screen {
         if (umbrella != null && !umbrellaUnlocked) {
             // Aún no ha comenzado: gran botón para desbloquear el Hatsu-paraguas (requiere confianza).
             Button start = Button.builder(
-                            Component.literal("✦ Comenzar a aprender: " + umbrella.display() + " ✦"),
+                            Component.literal("✦ Comenzar a aprender: "
+                                    + Component.translatable(umbrella.nameKey()).getString() + " ✦"),
                             b -> {
                                 PacketDistributor.sendToServer(new StartUmbrellaPacket(mentor.getId()));
                                 onClose();
@@ -68,7 +70,7 @@ public class TrainingScreen extends Screen {
             start.active = trustEarned;
             addRenderableWidget(start);
             if (!trustEarned) {
-                notice = "§7Vénceme en un sparring (§fShift§7 + interactuar) para ganarte mi confianza.";
+                notice = trustNotice(cap, mid);
             }
         } else {
             // Paraguas desbloqueado (o sin paraguas): lista de técnicas para aprender.
@@ -92,9 +94,7 @@ public class TrainingScreen extends Screen {
 
         // Secciones de interacción del mentor.
         addRenderableWidget(Button.builder(Component.literal("Misiones de confianza"),
-                        b -> notice = trustEarned
-                                ? "§aYa te has ganado su confianza."
-                                : "§7Confianza: vénceme en un sparring a KO (§fShift§7 + interactuar) y podrás aprender mi Hatsu.")
+                        b -> notice = trustNotice(cap, mid))
                 .bounds(cx - 150, this.height - 52, 145, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Sparring (a KO)"),
                         b -> notice = "§7Mantén §fShift§7 e interactúa con el mentor para retarlo a un sparring a KO.")
@@ -117,7 +117,8 @@ public class TrainingScreen extends Screen {
         if (umbrella != null) {
             int accent = 0xFF000000 | mentor.getMentorType().getColor();
             graphics.drawCenteredString(this.font,
-                    Component.literal((umbrellaUnlocked ? "Hatsu: " : "Hatsu por desbloquear: ") + umbrella.display()),
+                    Component.literal((umbrellaUnlocked ? "Hatsu: " : "Hatsu por desbloquear: ")
+                            + Component.translatable(umbrella.nameKey()).getString()),
                     cx, 38, accent);
         }
         if (!notice.isEmpty()) {
@@ -146,6 +147,33 @@ public class TrainingScreen extends Screen {
                     Component.literal("§7Desbloquea su Hatsu para empezar a aprender sus técnicas."),
                     cx, TOP + 30, 0xFFAAAAAA);
         }
+    }
+
+    /** Texto de la misión de confianza del mentor con su progreso (o aviso de ya completada). */
+    private String trustNotice(INenCapability cap, String mid) {
+        if (cap != null && cap.hasCompletedTrust(mid)) {
+            return "§aYa te has ganado su confianza.";
+        }
+        MentorMissions.Spec s = MentorMissions.spec(mid);
+        if (s == null) {
+            return "§7Este mentor no tiene Hatsu-paraguas.";
+        }
+        String base = "§e◈ " + s.desc();
+        switch (s.kind()) {
+            case SPAR -> base += " §7(Shift + interactuar)";
+            case DELIVER -> {
+                base += " §7(clic derecho con el ítem)";
+                if (cap != null && mid.equals(cap.getTrustMentor())) {
+                    base += " §8[" + cap.getTrustProgress() + "/" + s.required() + "]";
+                }
+            }
+            case HUNT -> {
+                if (cap != null && mid.equals(cap.getTrustMentor())) {
+                    base += " §8[" + cap.getTrustProgress() + "/" + s.required() + "]";
+                }
+            }
+        }
+        return base;
     }
 
     @Override
