@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.32.7] — 2026-06-24 — Skill-tree de Hatsus (fase B): GUI de rejilla
+
+La pantalla del árbol de un paraguas pasa de lista a **rejilla estilo skill-tree** (propia): cajas
+conectadas por líneas, colocadas por profundidad respecto a la raíz.
+
+- Nodos de **técnica** (◆) y nodos de **mejora** (✦) en la misma rejilla, conectados a su nodo padre.
+- Color por estado: verde = poseído, dorado = disponible, gris = bloqueado. Cabecera con los **puntos**
+  de habilidad disponibles/totales.
+- Clic en un nodo disponible: aprende la técnica (requisitos del mentor) o compra la mejora
+  (`BuyUpgradePacket`, puntos). Barra inferior con la info/efecto del nodo bajo el cursor.
+
 ## [0.32.6] — 2026-06-24 — Skill-tree de Hatsus (fase A): nodos de mejora con efecto + puntos
 
 Base del árbol estilo "skill-tree" (implementación propia): nodos de **mejora** que potencian las
