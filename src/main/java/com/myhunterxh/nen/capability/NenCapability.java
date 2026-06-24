@@ -54,6 +54,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final Map<String, Integer> abilityUsage = new HashMap<>();
     private final Set<String> learnedHatsu = new HashSet<>();
     private final Set<String> unlockedUmbrellas = new HashSet<>();
+    private final Set<String> learnedUpgrades = new HashSet<>();
     private final Set<String> completedTrust = new HashSet<>();
     private String trustMentor = "";
     private int trustProgress = 0;
@@ -215,6 +216,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public Set<String> getUnlockedUmbrellas() { return unlockedUmbrellas; }
     @Override public boolean hasUnlockedUmbrella(String umbrellaId) { return unlockedUmbrellas.contains(umbrellaId); }
     @Override public void unlockUmbrella(String umbrellaId) { if (umbrellaId != null && !umbrellaId.isEmpty()) unlockedUmbrellas.add(umbrellaId); }
+
+    @Override public Set<String> getLearnedUpgrades() { return learnedUpgrades; }
+    @Override public boolean hasLearnedUpgrade(String upgradeId) { return learnedUpgrades.contains(upgradeId); }
+    @Override public void addLearnedUpgrade(String upgradeId) { if (upgradeId != null && !upgradeId.isEmpty()) learnedUpgrades.add(upgradeId); }
 
     @Override public Set<String> getCompletedTrust() { return completedTrust; }
     @Override public boolean hasCompletedTrust(String key) { return completedTrust.contains(key); }
@@ -393,6 +398,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.learnedHatsu.addAll(other.getLearnedHatsu());
         this.unlockedUmbrellas.clear();
         this.unlockedUmbrellas.addAll(other.getUnlockedUmbrellas());
+        this.learnedUpgrades.clear();
+        this.learnedUpgrades.addAll(other.getLearnedUpgrades());
         this.completedTrust.clear();
         this.completedTrust.addAll(other.getCompletedTrust());
         this.trustMentor = other.getTrustMentor();
@@ -491,6 +498,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
             umbrellas.add(StringTag.valueOf(id));
         }
         tag.put("unlockedUmbrellas", umbrellas);
+
+        ListTag upgrades = new ListTag();
+        for (String id : learnedUpgrades) {
+            upgrades.add(StringTag.valueOf(id));
+        }
+        tag.put("learnedUpgrades", upgrades);
 
         ListTag trustDone = new ListTag();
         for (String id : completedTrust) {
@@ -604,6 +617,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         ListTag umbrellasTag = tag.getList("unlockedUmbrellas", Tag.TAG_STRING);
         for (int i = 0; i < umbrellasTag.size(); i++) {
             unlockedUmbrellas.add(umbrellasTag.getString(i));
+        }
+
+        learnedUpgrades.clear();
+        ListTag upgradesTag = tag.getList("learnedUpgrades", Tag.TAG_STRING);
+        for (int i = 0; i < upgradesTag.size(); i++) {
+            learnedUpgrades.add(upgradesTag.getString(i));
         }
 
         completedTrust.clear();

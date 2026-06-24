@@ -45,14 +45,16 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
             int usesBefore = cap.getAbilityUsage(payload.techniqueId);
             int mastery = com.myhunterxh.hatsu.HatsuMastery.level(usesBefore);
             float cost = tech.costFor(cap.getNenType())
-                    * com.myhunterxh.hatsu.HatsuMastery.costMult(mastery);
+                    * com.myhunterxh.hatsu.HatsuMastery.costMult(mastery)
+                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, payload.techniqueId);
             if (cap.getCurrentAura() < cost) {
                 player.displayClientMessage(Component.literal("Nen insuficiente"), true);
                 return;
             }
 
             boolean executed;
-            HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery));
+            HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
+                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, payload.techniqueId));
             try {
                 executed = tech.execute(player, cap);
             } finally {
@@ -62,7 +64,8 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
                 cap.consumeAura(cost, false);
                 if (tech.cooldownTicks() > 0) {
                     int cd = Math.max(1, Math.round(tech.cooldownTicks()
-                            * com.myhunterxh.hatsu.HatsuMastery.cooldownMult(mastery)));
+                            * com.myhunterxh.hatsu.HatsuMastery.cooldownMult(mastery)
+                            * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.cooldownMult(cap, payload.techniqueId)));
                     cap.setHatsuCooldown(payload.techniqueId, cd);
                 }
                 cap.incrementAbilityUsage(payload.techniqueId);

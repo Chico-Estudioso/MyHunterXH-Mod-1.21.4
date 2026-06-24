@@ -143,6 +143,11 @@ public interface INenCapability {
     boolean hasUnlockedUmbrella(String umbrellaId);
     void unlockUmbrella(String umbrellaId);
 
+    /** Nodos de <b>mejora</b> (skill-tree) comprados, por id (p. ej. "killua_lightning:dmg1"). Mutable. */
+    Set<String> getLearnedUpgrades();
+    boolean hasLearnedUpgrade(String upgradeId);
+    void addLearnedUpgrade(String upgradeId);
+
     /** Misiones de confianza COMPLETADAS (clave = id del mentor para el desbloqueo, o
      *  "mentor:tecnica" para misiones de rama avanzada). Mutable. */
     Set<String> getCompletedTrust();

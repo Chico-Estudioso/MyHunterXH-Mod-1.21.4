@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.32.6] — 2026-06-24 — Skill-tree de Hatsus (fase A): nodos de mejora con efecto + puntos
+
+Base del árbol estilo "skill-tree" (implementación propia): nodos de **mejora** que potencian las
+técnicas de cada Hatsu-paraguas, con **puntos de habilidad**. La GUI de rejilla llega en la fase B.
+
+- Nuevo `HatsuUpgrades`: por cada paraguas, una cadena de mejoras (Potencia/Eficiencia/Reflejos) que dan
+  **+daño / −coste de aura / −cooldown** a TODAS las técnicas de ese paraguas.
+- **Puntos de habilidad** derivados: total = nivel de Cazador; gastados = suma de costes de las mejoras
+  compradas; disponibles = total − gastados (sin moneda nueva que mantener).
+- Efectos aplicados en los 3 puntos de casteo (instantáneo, cargado y canalizado/conjuro), junto a los
+  multiplicadores de maestría.
+- Capability `learnedUpgrades` (NBT + copia + sync). Nuevo `BuyUpgradePacket` (lo usará la GUI). `/hxh
+  hatsu all` compra también todas las mejoras; `/hxh hatsu` muestra los puntos.
+
 ## [0.32.5] — 2026-06-24 — Pulido del Teléfono/mentores: scroll, 1 invocación, sonidos y debug
 
 Correcciones a partir del feedback en juego:

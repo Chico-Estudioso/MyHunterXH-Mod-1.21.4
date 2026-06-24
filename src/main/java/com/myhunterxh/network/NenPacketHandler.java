@@ -181,6 +181,11 @@ public final class NenPacketHandler {
                 LearnUmbrellaNodePacket.CODEC,
                 LearnUmbrellaNodePacket::handleServer);
 
+        registrar.playToServer(
+                BuyUpgradePacket.TYPE,
+                BuyUpgradePacket.CODEC,
+                BuyUpgradePacket::handleServer);
+
         // --- Teléfono de Cazador (Fase 10.4) ---
         registrar.playToClient(
                 OpenHunterPhonePacket.TYPE,
