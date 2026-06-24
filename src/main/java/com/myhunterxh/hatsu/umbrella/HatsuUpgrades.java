@@ -39,7 +39,7 @@ public final class HatsuUpgrades {
     }
 
     private static void build() {
-        // Set estándar por paraguas: una cadena de mejoras colgando de la técnica raíz.
+        // Cadena estándar por paraguas: mejoras encadenadas desde la raíz, hasta un capstone potente.
         for (HatsuUmbrellas.Umbrella um : HatsuUmbrellas.all()) {
             String id = um.id();
             String root = um.rootTechniqueId();
@@ -48,6 +48,8 @@ public final class HatsuUpgrades {
             add(id, "cd1", id + ":cost1", Kind.COOLDOWN, 0.06f, 1, "Reflejos I");
             add(id, "dmg2", id + ":cd1", Kind.DAMAGE, 0.10f, 2, "Potencia II");
             add(id, "cost2", id + ":dmg2", Kind.AURA, 0.08f, 2, "Eficiencia II");
+            add(id, "cd2", id + ":cost2", Kind.COOLDOWN, 0.08f, 2, "Reflejos II");
+            add(id, "capstone", id + ":cd2", Kind.DAMAGE, 0.20f, 4, "Maestría del Hatsu");
         }
     }
 
