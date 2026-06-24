@@ -245,6 +245,8 @@ public final class CombatNenEvents {
         com.myhunterxh.mission.Missions.onKill(killer,
                 net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
                         .getKey(event.getEntity().getType()).getPath());
+        // Progreso de la misión de confianza de mentor (si es de caza).
+        com.myhunterxh.hatsu.umbrella.MentorTrust.onKill(killer, cap);
 
         NenCapabilityProvider.sync(killer);
     }

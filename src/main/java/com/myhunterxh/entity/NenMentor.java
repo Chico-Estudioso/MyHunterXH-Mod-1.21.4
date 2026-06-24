@@ -288,6 +288,16 @@ public abstract class NenMentor extends AbstractNenNpc {
                         Component.translatable("mentor.myhunterxh.need_card"), true);
                 return InteractionResult.SUCCESS;
             }
+            // Entrega de misión de confianza: clic derecho con el item pedido por el mentor.
+            if (hand == InteractionHand.MAIN_HAND) {
+                String dmid = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                        .getKey(getType()).getPath();
+                if (com.myhunterxh.hatsu.umbrella.MentorTrust.onDeliver(
+                        serverPlayer, cap, dmid, serverPlayer.getMainHandItem())) {
+                    triggerAnim("greet");
+                    return InteractionResult.SUCCESS;
+                }
+            }
             // Regalo: clic derecho con un objeto valioso sobre un mentor invocado sube su lealtad
             // (los mentores son muy fuertes, así que la lealtad no depende solo de vencerlos).
             if (hand == InteractionHand.MAIN_HAND
@@ -316,6 +326,10 @@ public abstract class NenMentor extends AbstractNenNpc {
             com.myhunterxh.hatsu.umbrella.HatsuUmbrellas.Umbrella umb =
                     com.myhunterxh.hatsu.umbrella.HatsuUmbrellas.forMentor(mid);
             boolean umbrellaUnlocked = umb != null && cap.hasUnlockedUmbrella(umb.id());
+            // Si el paraguas no está desbloqueado, activa (acepta) su misión de confianza de caza/entrega.
+            if (umb != null && !umbrellaUnlocked) {
+                com.myhunterxh.hatsu.umbrella.MentorTrust.accept(serverPlayer, cap, mid);
+            }
             PacketDistributor.sendToPlayer(serverPlayer, new OpenTrainingPacket(this.getId(), umbrellaUnlocked));
         }
         return InteractionResult.SUCCESS;
@@ -446,16 +460,10 @@ public abstract class NenMentor extends AbstractNenNpc {
             case WIN -> {
                 xp += NenConfig.COMMON.sparWinXp.get() * (1 + getMentorRank().ordinal());
                 cap.addSparWins(1); // metrica de logros de Nen
-                // Misión de confianza del rework: vencer al mentor en sparring te gana su confianza,
-                // requisito para "Comenzar a aprender" su Hatsu-paraguas.
+                // Misión de confianza: si la del mentor es de sparring, vencerle la completa.
                 String tmid = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
                         .getKey(getType()).getPath();
-                if (com.myhunterxh.hatsu.umbrella.HatsuUmbrellas.forMentor(tmid) != null
-                        && !cap.hasCompletedTrust(tmid)) {
-                    cap.addCompletedTrust(tmid);
-                    player.sendSystemMessage(Component.literal("§a✔ Te has ganado la confianza de "
-                            + getDisplayName().getString() + ": ya puedes comenzar a aprender su Hatsu."));
-                }
+                com.myhunterxh.hatsu.umbrella.MentorTrust.onSparWin(player, cap, tmid);
                 msg = Component.translatable("mentor.myhunterxh.spar_win", getDisplayName());
                 // Lealtad: superar a un mentor invocado por el Teléfono refuerza el vínculo.
                 if (this.getPersistentData().getBoolean("PhoneSummon")) {

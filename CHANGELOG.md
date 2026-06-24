@@ -3,6 +3,21 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.32.4] — 2026-06-24 — Aprendizaje de Hatsus, rework (fase 5): misiones mixtas, ramas afines y traducciones
+
+Tres mejoras del rework en una:
+
+- **Misiones de confianza "mixtas por mentor"** (`MentorMissions` + `MentorTrust`): cada mentor pide algo
+  temático para desbloquear su paraguas — **cazar** X enemigos, **entregarle** X items (clic derecho con
+  el ítem) o **vencerle en sparring**. La caza cuenta en el manejador de muertes; la entrega en la
+  interacción; el sparring al ganar. Progreso en un slot único (`trustMentor`/`trustProgress`, ahora
+  sincronizado) y mostrado en la GUI del mentor.
+- **Ramas afines**: cada paraguas gana una rama avanzada con una técnica de **otro mentor del mismo
+  tipo** (cruce de estilos), aprendible desde su sub-árbol con requisitos altos. El aprendizaje pasa a
+  ser por contexto de paraguas (`LearnUmbrellaNodePacket` lleva el id del paraguas).
+- **Traducciones**: los nombres de los 18 paraguas pasan a claves de idioma (`hatsu_umbrella.myhunterxh.*`)
+  con entradas en `es_es` y `en_us`; las GUIs y el popup épico usan el nombre traducido.
+
 ## [0.32.3] — 2026-06-23 — Aprendizaje de Hatsus, rework (fase 4): misión de confianza
 
 Cuarta y última fase del rework: para "Comenzar a aprender" el Hatsu-paraguas de un mentor hay que

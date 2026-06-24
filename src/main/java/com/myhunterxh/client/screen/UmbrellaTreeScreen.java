@@ -74,8 +74,9 @@ public class UmbrellaTreeScreen extends Screen {
             HatsuUmbrellas.Umbrella u = HatsuUmbrellas.byId(openUmbrellaId);
             g.drawString(this.font, Component.literal("‹ Volver"), l + 8, t + 5, TEXT, false);
             if (u != null) {
-                g.drawString(this.font, Component.literal(u.display()),
-                        l + W / 2 - this.font.width(u.display()) / 2, t + 5,
+                String dn = Component.translatable(u.nameKey()).getString();
+                g.drawString(this.font, Component.literal(dn),
+                        l + W / 2 - this.font.width(dn) / 2, t + 5,
                         0xFF000000 | u.type().getColor(), false);
                 renderDetail(g, cap, u, l, t);
             }
@@ -100,7 +101,7 @@ public class UmbrellaTreeScreen extends Screen {
         for (HatsuUmbrellas.Umbrella u : ums) {
             boolean unlocked = cap != null && cap.hasUnlockedUmbrella(u.id());
             g.fill(l + 8, y, l + W - 8, y + 30, CELL_BG);
-            g.drawString(this.font, Component.literal(u.display()), l + 14, y + 4,
+            g.drawString(this.font, Component.translatable(u.nameKey()), l + 14, y + 4,
                     unlocked ? (0xFF000000 | u.type().getColor()) : DIM, false);
             int learned = 0;
             for (HatsuUmbrellas.Node n : u.nodes()) if (cap != null && cap.hasLearnedHatsu(n.techniqueId())) learned++;
@@ -123,11 +124,12 @@ public class UmbrellaTreeScreen extends Screen {
             if (tech == null) continue;
             HatsuUmbrellas.Requirement req = HatsuUmbrellas.requirementFor(n);
             boolean learned = cap != null && cap.hasLearnedHatsu(n.techniqueId());
-            boolean available = cap != null && HatsuUmbrellas.clientAvailable(cap, n);
+            boolean available = cap != null && HatsuUmbrellas.clientAvailable(cap, u, n);
+            boolean affine = HatsuUmbrellas.forTechnique(n.techniqueId()) != u;
             g.fill(l + 8, y, l + W - 8, y + 32, learned ? CELL_SEL : CELL_BG);
 
             int nameColor = learned ? GREEN : (available ? TEXT : DIM);
-            String prefix = n.isRoot() ? "◆ " : "└ ";
+            String prefix = n.isRoot() ? "◆ " : (affine ? "✧ " : "└ ");
             g.drawString(this.font, Component.literal(prefix).append(Component.translatable(tech.nameKey())),
                     l + 14, y + 4, nameColor, false);
 
@@ -137,7 +139,7 @@ public class UmbrellaTreeScreen extends Screen {
             } else if (n.isRoot()) {
                 reqStr = "Raíz — clic para aprender";
             } else {
-                reqStr = "Usos≥" + req.parentUses() + " · " + req.nenGems() + "G"
+                reqStr = (affine ? "Afín · " : "") + "Usos≥" + req.parentUses() + " · " + req.nenGems() + "G"
                         + (req.starFragments() > 0 ? "+" + req.starFragments() + "F" : "")
                         + " · Lealtad≥" + req.loyalty() + " · " + req.minRank().name();
             }
@@ -188,8 +190,8 @@ public class UmbrellaTreeScreen extends Screen {
                 int y = t + 24;
                 for (HatsuUmbrellas.Node n : u.nodes()) {
                     if (mx >= l + 8 && mx < l + W - 8 && my >= y && my < y + 32) {
-                        if (!cap.hasLearnedHatsu(n.techniqueId()) && HatsuUmbrellas.clientAvailable(cap, n)) {
-                            PacketDistributor.sendToServer(new LearnUmbrellaNodePacket(n.techniqueId()));
+                        if (!cap.hasLearnedHatsu(n.techniqueId()) && HatsuUmbrellas.clientAvailable(cap, u, n)) {
+                            PacketDistributor.sendToServer(new LearnUmbrellaNodePacket(u.id(), n.techniqueId()));
                         }
                         return true;
                     }

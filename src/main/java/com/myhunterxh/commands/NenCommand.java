@@ -242,7 +242,7 @@ public final class NenCommand {
             for (HatsuUmbrellas.Node n : u.nodes()) {
                 HatsuUmbrellas.Requirement req = HatsuUmbrellas.requirementFor(n);
                 boolean learned = cap.hasLearnedHatsu(n.techniqueId());
-                boolean avail = HatsuUmbrellas.meetsGates(cap, n);
+                boolean avail = HatsuUmbrellas.meetsGates(cap, u, n);
                 String state = learned ? "§a✔ aprendida" : avail ? "§e○ disponible" : "§7✖ bloqueada";
                 String reqStr = n.isRoot() ? "raíz" : ("usos≥" + req.parentUses()
                         + ", " + req.nenGems() + " gema(s)"

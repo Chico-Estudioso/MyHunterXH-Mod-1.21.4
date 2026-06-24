@@ -21,14 +21,17 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * valida todos los requisitos del rework (paraguas desbloqueado, rango, técnica previa aprendida y usada
  * lo suficiente, lealtad con el mentor) más materiales y aura, y entonces aprende la técnica.
  */
-public record LearnUmbrellaNodePacket(String techniqueId) implements CustomPacketPayload {
+public record LearnUmbrellaNodePacket(String umbrellaId, String techniqueId) implements CustomPacketPayload {
 
     public static final Type<LearnUmbrellaNodePacket> TYPE = new Type<>(MyHunterXH.id("learn_umbrella_node"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, LearnUmbrellaNodePacket> CODEC =
             StreamCodec.of(
-                    (buf, p) -> buf.writeUtf(p.techniqueId),
-                    buf -> new LearnUmbrellaNodePacket(buf.readUtf(128)));
+                    (buf, p) -> {
+                        buf.writeUtf(p.umbrellaId);
+                        buf.writeUtf(p.techniqueId);
+                    },
+                    buf -> new LearnUmbrellaNodePacket(buf.readUtf(128), buf.readUtf(128)));
 
     public static void handleServer(LearnUmbrellaNodePacket payload, IPayloadContext context) {
         context.enqueueWork(() -> {
@@ -38,14 +41,20 @@ public record LearnUmbrellaNodePacket(String techniqueId) implements CustomPacke
             INenCapability cap = NenCapabilityProvider.get(sp);
             if (tech == null || !cap.isNenUnlocked()) return;
 
-            HatsuUmbrellas.Node node = HatsuUmbrellas.nodeOf(techId);
-            if (node == null) return; // no pertenece a ningún paraguas
+            // Buscamos el nodo dentro del paraguas indicado (necesario para ramas afines).
+            HatsuUmbrellas.Umbrella u = HatsuUmbrellas.byId(payload.umbrellaId());
+            if (u == null) return;
+            HatsuUmbrellas.Node node = null;
+            for (HatsuUmbrellas.Node n : u.nodes()) {
+                if (n.techniqueId().equals(techId)) { node = n; break; }
+            }
+            if (node == null) return;
 
             if (cap.hasLearnedHatsu(techId)) {
                 sp.displayClientMessage(Component.translatable("hatsu_tree.myhunterxh.already"), true);
                 return;
             }
-            if (!HatsuUmbrellas.meetsGates(cap, node)) {
+            if (!HatsuUmbrellas.meetsGates(cap, u, node)) {
                 sp.displayClientMessage(Component.literal("§cAún no cumples los requisitos de esta rama."), true);
                 return;
             }
