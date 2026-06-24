@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.32.9] — 2026-06-24 — Skill-tree de Hatsus: pulido (visual, scroll, tooltips, más contenido)
+
+Afinado del árbol skill-tree según feedback:
+
+- **Más contenido**: la cadena de mejoras por paraguas se alarga (Potencia/Eficiencia/Reflejos I-II) y
+  termina en un **capstone** "Maestría del Hatsu" (+20% daño, coste 4 pts).
+- **Scroll**: la rejilla se desplaza con la rueda (recortada al panel), así un paraguas con muchos nodos
+  ya no se aprieta. Se reinicia al abrir/cerrar un paraguas.
+- **Tooltips ricos**: al pasar el cursor, recuadro con nombre, descripción/efecto, coste/requisitos,
+  disponibilidad y el **bonus acumulado** del paraguas.
+- **Pulido visual**: iconos/colores por tipo (◆ técnica, ✧ afín, ✦ mejora), resaltado del nodo bajo el
+  cursor, y una línea de **resumen de bonus** (+daño · −aura · −cd) bajo el título.
+
 ## [0.32.8] — 2026-06-24 — Skill-tree de Hatsus: arreglo del layout (nodos/líneas solapados)
 
 Corrige el árbol de un paraguas: los nodos y las líneas se solapaban/cruzaban porque se agrupaban por

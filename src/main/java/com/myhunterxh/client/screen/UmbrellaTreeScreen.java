@@ -40,6 +40,9 @@ public class UmbrellaTreeScreen extends Screen {
     private static final int GREEN = 0xFF8FE6A0;
     private static final int RED = 0xFFE38A8A;
     private static final int LINE = 0xFF3A3A52;
+    private static final int CYAN = 0xFF66CCFF;   // rama afín
+    private static final int PURPLE = 0xFFB07CFF; // nodo de mejora
+    private static final int WHITE = 0xFFFFFFFF;
 
     private static final int BOX_W = 58;
     private static final int BOX_H = 20;
@@ -48,6 +51,7 @@ public class UmbrellaTreeScreen extends Screen {
     private final List<NenType> tabs = new ArrayList<>();
     private int tab = 0;
     private String openUmbrellaId = null; // null = vista general; si no, rejilla del paraguas
+    private int panY = 0; // desplazamiento vertical de la rejilla (scroll)
 
     public UmbrellaTreeScreen() {
         super(Component.translatable("screen.myhunterxh.hatsu_tree"));
@@ -171,14 +175,14 @@ public class UmbrellaTreeScreen extends Screen {
         for (String r : roots) assignSlot(r, children, slot, next);
         int totalLeaves = Math.max(1, next[0]);
         double colW = (W - 16.0) / totalLeaves;
-        int contentTop = t + 24;
+        int contentTop = t + 30;
 
         List<Placed> out = new ArrayList<>();
         for (String id : order) {
             int d = depthOf(id, parent);
             double s = slot.getOrDefault(id, 0.0);
             int cx = l + 8 + (int) Math.round(s * colW + colW / 2.0);
-            int cy = contentTop + d * ROW_H + BOX_H / 2;
+            int cy = contentTop + d * ROW_H + BOX_H / 2 + panY;
             boolean tech = isTech.getOrDefault(id, Boolean.FALSE);
             out.add(new Placed(id, tech, tech ? id : null, tech ? null : HatsuUpgrades.byId(id),
                     parent.getOrDefault(id, ""), cx, cy));
@@ -216,53 +220,95 @@ public class UmbrellaTreeScreen extends Screen {
         return d;
     }
 
+    /** Profundidad máxima (nº de filas − 1) del árbol del paraguas, para acotar el scroll. */
+    private int maxDepthOf(HatsuUmbrellas.Umbrella u) {
+        Map<String, String> parent = new HashMap<>();
+        for (HatsuUmbrellas.Node n : u.nodes()) parent.put(n.techniqueId(), n.isRoot() ? "" : n.parentTechniqueId());
+        for (HatsuUpgrades.Upgrade up : HatsuUpgrades.forUmbrella(u.id())) parent.put(up.id(), up.parentId());
+        int max = 0;
+        for (String id : parent.keySet()) max = Math.max(max, depthOf(id, parent));
+        return max;
+    }
+
+    /** Scroll máximo (px) para que la última fila quede visible dentro del panel. */
+    private int maxScroll(HatsuUmbrellas.Umbrella u) {
+        int contentBottom = 30 + maxDepthOf(u) * ROW_H + BOX_H + 6;
+        int visibleH = H - 28 - 6; // entre la cabecera y el borde inferior
+        return Math.max(0, contentBottom - visibleH);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (openUmbrellaId != null) {
+            HatsuUmbrellas.Umbrella u = HatsuUmbrellas.byId(openUmbrellaId);
+            if (u != null) {
+                int max = maxScroll(u);
+                panY = (int) Math.max(-max, Math.min(0, panY + dy * 14));
+                return true;
+            }
+        }
+        return super.mouseScrolled(mx, my, dx, dy);
+    }
+
     private void renderGrid(GuiGraphics g, INenCapability cap, HatsuUmbrellas.Umbrella u, int mouseX, int mouseY) {
+        int l = left(), t = top();
         List<Placed> placed = computePlaced(u);
         Map<String, Placed> byId = new HashMap<>();
         for (Placed p : placed) byId.put(p.id(), p);
-        // Conectores (L) hacia el padre.
+
+        // Recorta el dibujo a la zona de contenido (el scroll no debe pintar sobre la cabecera).
+        g.enableScissor(l, t + 28, l + W, t + H - 2);
         for (Placed p : placed) {
             Placed par = byId.get(p.parentId());
             if (par == null) continue;
             int y0 = par.cy() + BOX_H / 2;
             int y1 = p.cy() - BOX_H / 2;
             int xa = Math.min(par.cx(), p.cx()), xb = Math.max(par.cx(), p.cx());
-            g.fill(xa, y0, xb + 1, y0 + 1, LINE);       // horizontal en el borde inferior del padre
-            g.fill(p.cx(), y0, p.cx() + 1, y1, LINE);    // vertical hasta el hijo
+            g.fill(xa, y0, xb + 1, y0 + 1, LINE);
+            g.fill(p.cx(), y0, p.cx() + 1, y1, LINE);
         }
         Placed hover = null;
-        // Cajas.
         for (Placed p : placed) {
             int x0 = p.cx() - BOX_W / 2, y0 = p.cy() - BOX_H / 2;
-            boolean owned, available;
-            String label;
+            boolean owned, available, affine = false;
+            String label, icon;
+            int iconColor;
             if (p.isTech()) {
                 owned = cap.hasLearnedHatsu(p.techId());
                 available = !owned && HatsuUmbrellas.clientAvailable(cap, u, nodeFor(u, p.techId()));
+                affine = HatsuUmbrellas.forTechnique(p.techId()) != u;
                 HatsuTechnique tech = HatsuRegistry.get(p.techId());
                 label = tech != null ? Component.translatable(tech.nameKey()).getString() : p.techId();
+                icon = affine ? "✧" : "◆";
+                iconColor = affine ? CYAN : GOLD;
             } else {
                 owned = cap.hasLearnedUpgrade(p.id());
                 available = !owned && HatsuUpgrades.canBuy(cap, p.up());
                 label = p.up() != null ? p.up().label() : p.id();
+                icon = "✦";
+                iconColor = PURPLE;
             }
-            int border = owned ? GREEN : (available ? GOLD : DIM);
+            boolean hovered = mouseX >= x0 && mouseX < x0 + BOX_W && mouseY >= y0 && mouseY < y0 + BOX_H;
+            if (hovered) hover = p;
+            int border = hovered ? WHITE : (owned ? GREEN : (available ? GOLD : DIM));
             int bg = owned ? CELL_SEL : CELL_BG;
             g.fill(x0, y0, x0 + BOX_W, y0 + BOX_H, bg);
             g.fill(x0, y0, x0 + BOX_W, y0 + 1, border);
             g.fill(x0, y0 + BOX_H - 1, x0 + BOX_W, y0 + BOX_H, border);
             g.fill(x0, y0, x0 + 1, y0 + BOX_H, border);
             g.fill(x0 + BOX_W - 1, y0, x0 + BOX_W, y0 + BOX_H, border);
-            String icon = p.isTech() ? "◆" : "✦";
-            String shown = clip(label, BOX_W - 12);
-            g.drawString(this.font, Component.literal(icon + shown), x0 + 3, y0 + 6,
+            g.drawString(this.font, Component.literal(icon), x0 + 3, y0 + 6, iconColor, false);
+            g.drawString(this.font, Component.literal(clip(label, BOX_W - 14)), x0 + 11, y0 + 6,
                     owned ? GREEN : (available ? TEXT : DIM), false);
-            if (mouseX >= x0 && mouseX < x0 + BOX_W && mouseY >= y0 && mouseY < y0 + BOX_H) hover = p;
         }
-        // Barra inferior con info del nodo bajo el cursor.
+        g.disableScissor();
+
+        // Resumen de bonus acumulados del paraguas (bajo el título).
+        g.drawString(this.font, Component.literal(bonusSummary(cap, u)), l + 8, t + 19, TEXT, false);
+
+        // Tooltip del nodo bajo el cursor.
         if (hover != null) {
-            g.drawString(this.font, Component.literal(hoverInfo(cap, u, hover)),
-                    left() + 8, top() + H - 12, TEXT, false);
+            g.renderComponentTooltip(this.font, tooltipLines(cap, u, hover), mouseX, mouseY);
         }
     }
 
@@ -271,27 +317,68 @@ public class UmbrellaTreeScreen extends Screen {
         return u.nodes().get(0);
     }
 
-    private String hoverInfo(INenCapability cap, HatsuUmbrellas.Umbrella u, Placed p) {
+    /** Líneas del tooltip del nodo bajo el cursor (nombre, efecto/requisitos y bonus acumulado). */
+    private List<Component> tooltipLines(INenCapability cap, HatsuUmbrellas.Umbrella u, Placed p) {
+        List<Component> out = new ArrayList<>();
         if (p.isTech()) {
             HatsuTechnique tech = HatsuRegistry.get(p.techId());
             String name = tech != null ? Component.translatable(tech.nameKey()).getString() : p.techId();
+            boolean affine = HatsuUmbrellas.forTechnique(p.techId()) != u;
+            out.add(Component.literal((affine ? "§b✧ " : "§6◆ ") + name));
+            if (tech != null) out.add(Component.literal("§7").append(Component.translatable(tech.descKey())));
             HatsuUmbrellas.Node n = nodeFor(u, p.techId());
-            if (cap.hasLearnedHatsu(p.techId())) return "§a✔ " + name + " (aprendida)";
-            HatsuUmbrellas.Requirement r = HatsuUmbrellas.requirementFor(n);
-            if (n.isRoot()) return "§e◆ " + name + " — raíz, clic para aprender";
-            return "§f◆ " + name + " §7— usos≥" + r.parentUses() + ", " + r.nenGems() + "G"
-                    + (r.starFragments() > 0 ? "+" + r.starFragments() + "F" : "")
-                    + ", lealtad≥" + r.loyalty() + ", " + r.minRank().name();
+            if (cap.hasLearnedHatsu(p.techId())) {
+                out.add(Component.literal("§aAprendida"));
+            } else if (n.isRoot()) {
+                out.add(Component.literal("§eRaíz — clic para aprender"));
+            } else {
+                HatsuUmbrellas.Requirement r = HatsuUmbrellas.requirementFor(n);
+                if (affine) out.add(Component.literal("§dRama afín (de otro mentor del tipo)"));
+                out.add(Component.literal("§7Usos de la previa ≥ §f" + r.parentUses()));
+                out.add(Component.literal("§7Materiales: §f" + r.nenGems() + " Gema(s)"
+                        + (r.starFragments() > 0 ? " + " + r.starFragments() + " Fragmento(s)" : "")));
+                out.add(Component.literal("§7Lealtad con el mentor ≥ §f" + r.loyalty()));
+                out.add(Component.literal("§7Rango de Cazador ≥ §f" + r.minRank().name()));
+                boolean av = HatsuUmbrellas.clientAvailable(cap, u, n);
+                out.add(Component.literal(av ? "§a▸ clic para aprender" : "§cRequisitos no cumplidos"));
+            }
         } else {
             HatsuUpgrades.Upgrade up = p.up();
-            String eff = switch (up.kind()) {
-                case DAMAGE -> "+" + pct(up.magnitude()) + " daño";
-                case AURA -> "-" + pct(up.magnitude()) + " coste";
-                case COOLDOWN -> "-" + pct(up.magnitude()) + " cooldown";
-            };
-            if (cap.hasLearnedUpgrade(up.id())) return "§a✔ " + up.label() + " (" + eff + ")";
-            return "§f✦ " + up.label() + " §7— " + eff + " · cuesta " + up.cost() + " pts";
+            out.add(Component.literal("§5✦ " + up.label()));
+            out.add(Component.literal("§f" + effectText(up)));
+            if (cap.hasLearnedUpgrade(up.id())) {
+                out.add(Component.literal("§aActiva"));
+            } else {
+                out.add(Component.literal("§7Cuesta §b" + up.cost() + " pts §7(tienes "
+                        + HatsuUpgrades.pointsAvailable(cap) + ")"));
+                out.add(Component.literal(HatsuUpgrades.canBuy(cap, up)
+                        ? "§a▸ clic para comprar" : "§cAún no disponible"));
+            }
         }
+        out.add(Component.literal("§8" + bonusSummary(cap, u)));
+        return out;
+    }
+
+    private static String effectText(HatsuUpgrades.Upgrade up) {
+        return switch (up.kind()) {
+            case DAMAGE -> "+" + pct(up.magnitude()) + " daño";
+            case AURA -> "-" + pct(up.magnitude()) + " coste de aura";
+            case COOLDOWN -> "-" + pct(up.magnitude()) + " cooldown";
+        };
+    }
+
+    /** Resumen de los bonus acumulados (mejoras compradas) del paraguas. */
+    private String bonusSummary(INenCapability cap, HatsuUmbrellas.Umbrella u) {
+        float dmg = 0, aura = 0, cd = 0;
+        for (HatsuUpgrades.Upgrade up : HatsuUpgrades.forUmbrella(u.id())) {
+            if (!cap.hasLearnedUpgrade(up.id())) continue;
+            switch (up.kind()) {
+                case DAMAGE -> dmg += up.magnitude();
+                case AURA -> aura += up.magnitude();
+                case COOLDOWN -> cd += up.magnitude();
+            }
+        }
+        return "Bonus: +" + pct(dmg) + " daño · -" + pct(aura) + " aura · -" + pct(cd) + " cd";
     }
 
     private static String pct(float f) { return Math.round(f * 100) + "%"; }
@@ -312,6 +399,7 @@ public class UmbrellaTreeScreen extends Screen {
 
         if (openUmbrellaId != null && my >= t && my < t + 18 && mx >= l && mx < l + 70) {
             openUmbrellaId = null;
+            panY = 0;
             return true;
         }
 
@@ -329,7 +417,7 @@ public class UmbrellaTreeScreen extends Screen {
             int y = t + 42;
             for (HatsuUmbrellas.Umbrella u : ums) {
                 if (mx >= l + 8 && mx < l + W - 8 && my >= y && my < y + 30) {
-                    if (cap != null && cap.hasUnlockedUmbrella(u.id())) openUmbrellaId = u.id();
+                    if (cap != null && cap.hasUnlockedUmbrella(u.id())) { openUmbrellaId = u.id(); panY = 0; }
                     return true;
                 }
                 y += 34;
