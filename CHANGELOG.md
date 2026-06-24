@@ -3,6 +3,15 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.32.8] — 2026-06-24 — Skill-tree de Hatsus: arreglo del layout (nodos/líneas solapados)
+
+Corrige el árbol de un paraguas: los nodos y las líneas se solapaban/cruzaban porque se agrupaban por
+profundidad y se repartían por todo el ancho.
+
+- Nuevo layout de **árbol "tidy"**: cada nodo se coloca **bajo su padre** (las hojas ocupan columnas
+  consecutivas y los padres se centran sobre sus hijos). La cadena de mejoras queda en su propia columna
+  vertical y las ramas de técnica ya no se cruzan ni se amontonan.
+
 ## [0.32.7] — 2026-06-24 — Skill-tree de Hatsus (fase B): GUI de rejilla
 
 La pantalla del árbol de un paraguas pasa de lista a **rejilla estilo skill-tree** (propia): cajas
