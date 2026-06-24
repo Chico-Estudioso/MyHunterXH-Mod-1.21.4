@@ -143,6 +143,18 @@ public interface INenCapability {
     boolean hasUnlockedUmbrella(String umbrellaId);
     void unlockUmbrella(String umbrellaId);
 
+    /** Misiones de confianza COMPLETADAS (clave = id del mentor para el desbloqueo, o
+     *  "mentor:tecnica" para misiones de rama avanzada). Mutable. */
+    Set<String> getCompletedTrust();
+    boolean hasCompletedTrust(String key);
+    void addCompletedTrust(String key);
+
+    /** Misión de confianza ACTIVA (un único slot): id del mentor (vacío si ninguna) y su progreso. */
+    String getTrustMentor();
+    void setTrustMentor(String mentorId);
+    int getTrustProgress();
+    void setTrustProgress(int progress);
+
     /** Contactos de jugadores del Teléfono (UUIDs en texto). Mutable. */
     Set<String> getPhoneContacts();
     void addPhoneContact(String uuid);

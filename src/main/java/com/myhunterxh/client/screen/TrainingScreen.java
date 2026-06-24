@@ -53,16 +53,23 @@ public class TrainingScreen extends Screen {
     protected void init() {
         INenCapability cap = ClientNenData.localPlayer();
         int cx = this.width / 2;
+        String mid = BuiltInRegistries.ENTITY_TYPE.getKey(mentor.getType()).getPath();
+        boolean trustEarned = cap != null && cap.hasCompletedTrust(mid);
 
         if (umbrella != null && !umbrellaUnlocked) {
-            // Aún no ha comenzado: gran botón para desbloquear el Hatsu-paraguas.
-            addRenderableWidget(Button.builder(
+            // Aún no ha comenzado: gran botón para desbloquear el Hatsu-paraguas (requiere confianza).
+            Button start = Button.builder(
                             Component.literal("✦ Comenzar a aprender: " + umbrella.display() + " ✦"),
                             b -> {
                                 PacketDistributor.sendToServer(new StartUmbrellaPacket(mentor.getId()));
                                 onClose();
                             })
-                    .bounds(cx - 150, TOP, 300, 22).build());
+                    .bounds(cx - 150, TOP, 300, 22).build();
+            start.active = trustEarned;
+            addRenderableWidget(start);
+            if (!trustEarned) {
+                notice = "§7Vénceme en un sparring (§fShift§7 + interactuar) para ganarte mi confianza.";
+            }
         } else {
             // Paraguas desbloqueado (o sin paraguas): lista de técnicas para aprender.
             int btnX = cx + 70;
@@ -85,7 +92,9 @@ public class TrainingScreen extends Screen {
 
         // Secciones de interacción del mentor.
         addRenderableWidget(Button.builder(Component.literal("Misiones de confianza"),
-                        b -> notice = "§7Misiones de confianza: próximamente (fase de misiones).")
+                        b -> notice = trustEarned
+                                ? "§aYa te has ganado su confianza."
+                                : "§7Confianza: vénceme en un sparring a KO (§fShift§7 + interactuar) y podrás aprender mi Hatsu.")
                 .bounds(cx - 150, this.height - 52, 145, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Sparring (a KO)"),
                         b -> notice = "§7Mantén §fShift§7 e interactúa con el mentor para retarlo a un sparring a KO.")

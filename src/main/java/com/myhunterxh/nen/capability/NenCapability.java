@@ -54,6 +54,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final Map<String, Integer> abilityUsage = new HashMap<>();
     private final Set<String> learnedHatsu = new HashSet<>();
     private final Set<String> unlockedUmbrellas = new HashSet<>();
+    private final Set<String> completedTrust = new HashSet<>();
+    private String trustMentor = "";
+    private int trustProgress = 0;
     private final Set<String> phoneContacts = new HashSet<>();
     private final Set<String> mentorContacts = new HashSet<>();
     private final Map<String, Integer> mentorLoyalty = new HashMap<>();
@@ -212,6 +215,14 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public Set<String> getUnlockedUmbrellas() { return unlockedUmbrellas; }
     @Override public boolean hasUnlockedUmbrella(String umbrellaId) { return unlockedUmbrellas.contains(umbrellaId); }
     @Override public void unlockUmbrella(String umbrellaId) { if (umbrellaId != null && !umbrellaId.isEmpty()) unlockedUmbrellas.add(umbrellaId); }
+
+    @Override public Set<String> getCompletedTrust() { return completedTrust; }
+    @Override public boolean hasCompletedTrust(String key) { return completedTrust.contains(key); }
+    @Override public void addCompletedTrust(String key) { if (key != null && !key.isEmpty()) completedTrust.add(key); }
+    @Override public String getTrustMentor() { return trustMentor; }
+    @Override public void setTrustMentor(String mentorId) { this.trustMentor = mentorId == null ? "" : mentorId; }
+    @Override public int getTrustProgress() { return trustProgress; }
+    @Override public void setTrustProgress(int progress) { this.trustProgress = Math.max(0, progress); }
 
     @Override public Set<String> getPhoneContacts() { return phoneContacts; }
     @Override public void addPhoneContact(String uuid) { if (uuid != null && !uuid.isEmpty()) phoneContacts.add(uuid); }
@@ -382,6 +393,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.learnedHatsu.addAll(other.getLearnedHatsu());
         this.unlockedUmbrellas.clear();
         this.unlockedUmbrellas.addAll(other.getUnlockedUmbrellas());
+        this.completedTrust.clear();
+        this.completedTrust.addAll(other.getCompletedTrust());
+        this.trustMentor = other.getTrustMentor();
+        this.trustProgress = other.getTrustProgress();
         this.phoneContacts.clear();
         this.phoneContacts.addAll(other.getPhoneContacts());
         this.mentorContacts.clear();
@@ -476,6 +491,14 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
             umbrellas.add(StringTag.valueOf(id));
         }
         tag.put("unlockedUmbrellas", umbrellas);
+
+        ListTag trustDone = new ListTag();
+        for (String id : completedTrust) {
+            trustDone.add(StringTag.valueOf(id));
+        }
+        tag.put("completedTrust", trustDone);
+        tag.putString("trustMentor", trustMentor);
+        tag.putInt("trustProgress", trustProgress);
 
         ListTag contacts = new ListTag();
         for (String id : phoneContacts) {
@@ -582,6 +605,14 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         for (int i = 0; i < umbrellasTag.size(); i++) {
             unlockedUmbrellas.add(umbrellasTag.getString(i));
         }
+
+        completedTrust.clear();
+        ListTag trustTag = tag.getList("completedTrust", Tag.TAG_STRING);
+        for (int i = 0; i < trustTag.size(); i++) {
+            completedTrust.add(trustTag.getString(i));
+        }
+        trustMentor = tag.getString("trustMentor");
+        trustProgress = tag.getInt("trustProgress");
 
         learnedHatsu.clear();
         ListTag hatsu = tag.getList("learnedHatsu", Tag.TAG_STRING);
