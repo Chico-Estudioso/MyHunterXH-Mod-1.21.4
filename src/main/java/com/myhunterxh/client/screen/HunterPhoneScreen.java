@@ -54,6 +54,16 @@ public class HunterPhoneScreen extends Screen {
     // Estado de la pestaña Intel.
     private int intelScroll = 0;
     private int intelSel = 0;
+    // Desplazamiento de la lista de mentores en Contactos (evita el overflow).
+    private int contactScroll = 0;
+
+    /** Filas de mentor visibles a la vez bajo los contactos fijos. */
+    private int mentorVisibleRows() {
+        int fixed = PhoneContacts.Contact.values().length;
+        int mentorTop = 46 + fixed * 26;
+        int avail = (H - 24) - mentorTop;
+        return Math.max(1, avail / 22);
+    }
 
     public HunterPhoneScreen(String unlockedCsv, String playerCsv, String mentorCsv, String bestiaryCsv) {
         super(Component.literal("Teléfono de Cazador"));
@@ -125,8 +135,10 @@ public class HunterPhoneScreen extends Screen {
                     out.add(new Hit("send:" + (c.duel ? "duel:" : "call:") + c.id, l + W - 90, by, 78, 16, on));
                     by += 26;
                 }
-                for (String mid : mentorContacts) {
-                    String id = mentorId(mid);
+                int vis = mentorVisibleRows();
+                int from = Math.min(contactScroll, Math.max(0, mentorContacts.size() - vis));
+                for (int mi = from; mi < mentorContacts.size() && mi < from + vis; mi++) {
+                    String id = mentorId(mentorContacts.get(mi));
                     out.add(new Hit("send:mentor_call:" + id, l + W - 150, by, 70, 16, true));
                     out.add(new Hit("send:mentor_intro:" + id, l + W - 76, by, 70, 16, true));
                     by += 22;
@@ -176,6 +188,11 @@ public class HunterPhoneScreen extends Screen {
         if (tab == 5) {
             int max = Math.max(0, Bestiary.all().size() - intelVisibleRows());
             intelScroll = Mth.clamp(intelScroll - (int) Math.signum(dy), 0, max);
+            return true;
+        }
+        if (tab == 0) {
+            int max = Math.max(0, mentorContacts.size() - mentorVisibleRows());
+            contactScroll = Mth.clamp(contactScroll - (int) Math.signum(dy), 0, max);
             return true;
         }
         return super.mouseScrolled(mx, my, dx, dy);
@@ -288,7 +305,10 @@ public class HunterPhoneScreen extends Screen {
             }
             by += 26;
         }
-        for (String mid : mentorContacts) {
+        int vis = mentorVisibleRows();
+        int from = Math.min(contactScroll, Math.max(0, mentorContacts.size() - vis));
+        for (int mi = from; mi < mentorContacts.size() && mi < from + vis; mi++) {
+            String mid = mentorContacts.get(mi);
             s(g, "§dMentor: §f" + cap1(mentorId(mid)) + " §7(♥" + mentorLoy(mid) + ")", l + 12, by + 4, TEXT);
             int x1 = l + W - 150, x2 = l + W - 76;
             boolean h1 = mouseX >= x1 && mouseX < x1 + 70 && mouseY >= by && mouseY < by + 16;
@@ -296,6 +316,11 @@ public class HunterPhoneScreen extends Screen {
             cellButton(g, "Llamar", x1, by, 70, true, h1, 0xFF66CCFF);
             cellButton(g, "Presentar", x2, by, 70, true, h2, GOLD);
             by += 22;
+        }
+        // Aviso de scroll si hay más mentores de los que caben.
+        if (mentorContacts.size() > vis) {
+            s(g, "§8(rueda ▲▼  " + (from + 1) + "-" + Math.min(mentorContacts.size(), from + vis)
+                    + "/" + mentorContacts.size() + ")", l + 12, by + 2, DIM);
         }
     }
 

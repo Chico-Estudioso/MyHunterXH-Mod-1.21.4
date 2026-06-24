@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.32.5] — 2026-06-24 — Pulido del Teléfono/mentores: scroll, 1 invocación, sonidos y debug
+
+Correcciones a partir del feedback en juego:
+
+- **Scroll en Contactos** del Teléfono: la lista de mentores ya no se desborda — se desplaza con la rueda
+  (con aviso "rueda ▲▼ x-y/total"); los contactos fijos quedan arriba.
+- **Una invocación a la vez**: solo puedes tener un mentor invocado; no se puede llamar a otro (ni
+  repetir el mismo) hasta que el actual desaparezca. Aviso claro si lo intentas.
+- **Sonidos** (primera pasada): "campana" al invocar un mentor y "sí" del aldeano al aceptar una misión
+  de confianza (se suman al sonido de aprender, completar confianza y al popup épico ya existentes).
+- **Debug `/hxh hatsu all`**: aprende TODAS las técnicas y desbloquea todos los paraguas/confianza, para
+  verlas y probarlas todas.
+
 ## [0.32.4] — 2026-06-24 — Aprendizaje de Hatsus, rework (fase 5): misiones mixtas, ramas afines y traducciones
 
 Tres mejoras del rework en una:

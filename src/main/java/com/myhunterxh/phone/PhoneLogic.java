@@ -37,6 +37,8 @@ public final class PhoneLogic {
 
     /** Cooldowns del GPS por jugador y función (millis de epoch). Transitorio (se reinicia al reiniciar). */
     private static final Map<UUID, Map<String, Long>> GPS_COOLDOWNS = new HashMap<>();
+    /** Mentor invocado activo por jugador (UUID jugador -> UUID entidad mentor): uno a la vez. */
+    private static final Map<UUID, UUID> ACTIVE_SUMMON = new HashMap<>();
 
     public static void handle(ServerPlayer sp, String action) {
         if (action == null) return;
@@ -65,13 +67,28 @@ public final class PhoneLogic {
             return;
         }
         ServerLevel level = sp.serverLevel();
+        // Solo un mentor invocado a la vez: si ya hay uno vivo, no se permite otra llamada (ni repetir).
+        UUID prev = ACTIVE_SUMMON.get(sp.getUUID());
+        if (prev != null) {
+            net.minecraft.world.entity.Entity existing = level.getEntity(prev);
+            if (existing != null && existing.isAlive()) {
+                sp.sendSystemMessage(Component.literal(
+                        "§cYa tienes un mentor invocado. Espera a que se marche para llamar a otro."));
+                return;
+            }
+        }
         BlockPos pos = sp.blockPosition().relative(sp.getDirection(), 3);
         Mob mentor = e.entity().get().spawn(level, pos, EntitySpawnReason.EVENT);
         if (mentor == null) return;
         mentor.setPersistenceRequired();
         long deadline = level.getGameTime() + NenConfig.COMMON.phoneDuelDespawnSeconds.get() * 20L;
         mentor.getPersistentData().putBoolean("PhoneSummon", true);
+        ACTIVE_SUMMON.put(sp.getUUID(), mentor.getUUID());
         PhoneDuels.track(mentor.getUUID(), level.dimension().location().toString(), deadline);
+        // Sonido de "llamada" al invocar.
+        level.playSound(null, sp.blockPosition(),
+                com.myhunterxh.common.registry.ModSounds.vanilla("block.bell.use"),
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.4F);
         sp.sendSystemMessage(Component.literal("§b[Teléfono] §f" + e.display()
                 + " ha venido a entrenarte. Interactúa con él (clic derecho) para comprar Hatsus. Se irá pronto."));
     }

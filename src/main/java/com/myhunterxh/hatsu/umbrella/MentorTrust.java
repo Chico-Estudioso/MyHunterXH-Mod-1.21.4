@@ -28,6 +28,8 @@ public final class MentorTrust {
         cap.setTrustMentor(mid);
         cap.setTrustProgress(0);
         player.displayClientMessage(Component.literal("§e◈ Misión de confianza: " + s.desc()), false);
+        player.level().playSound(null, player.blockPosition(),
+                ModSounds.vanilla("entity.villager.yes"), SoundSource.PLAYERS, 0.8F, 1.1F);
         NenCapabilityProvider.sync(player);
     }
 
