@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.32.3] — 2026-06-23 — Aprendizaje de Hatsus, rework (fase 4): misión de confianza
+
+Cuarta y última fase del rework: para "Comenzar a aprender" el Hatsu-paraguas de un mentor hay que
+**ganarse su confianza venciéndole en un sparring a KO** primero (reutiliza el sparring existente y la
+infraestructura de confianza `completedTrust` ya presente).
+
+- Vencer a un mentor en sparring marca su **confianza** (`completedTrust`) y avisa al jugador.
+- `StartUmbrellaPacket` exige ahora esa confianza (sustituye el desbloqueo directo de la fase 2): sin
+  ella, el servidor lo rechaza con un mensaje.
+- **GUI de mentor**: el botón "✦ Comenzar a aprender ✦" aparece **deshabilitado** hasta ganar la
+  confianza, con la pista de retar a un sparring; la sección "Misiones de confianza" lo explica.
+- `completedTrust` se **sincroniza al cliente** (en `SyncNenDataPacket`) para reflejar el estado.
+- `/hxh debug` también concede la confianza de los mentores de tu tipo; nuevo `/hxh hatsu trust <mentor>`.
+
 ## [0.32.2] — 2026-06-23 — Aprendizaje de Hatsus, rework (fase 3): árbol anidado
 
 Tercera fase: el árbol de Hatsu pasa a mostrar los **Hatsus-paraguas** por tipo y, al abrir uno, su

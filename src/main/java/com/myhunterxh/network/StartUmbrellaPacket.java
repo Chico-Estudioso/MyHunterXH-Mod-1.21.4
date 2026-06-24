@@ -7,6 +7,7 @@ import com.myhunterxh.hatsu.umbrella.HatsuUmbrellas;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -47,7 +48,12 @@ public record StartUmbrellaPacket(int mentorId) implements CustomPacketPayload {
             if (u == null) return;
             if (cap.hasUnlockedUmbrella(u.id())) return;
 
-            // TODO (fase de misiones): exigir aquí una misión de confianza completada con este mentor.
+            // Misión de confianza: hay que haber vencido al mentor en un sparring (a KO) primero.
+            if (!cap.hasCompletedTrust(mid)) {
+                sp.displayClientMessage(Component.literal(
+                        "§cPrimero debes ganarte su confianza venciéndole en un sparring (Shift + interactuar)."), true);
+                return;
+            }
             cap.unlockUmbrella(u.id());
             cap.learnHatsu(u.rootTechniqueId());
             cap.addMentorContact(mid);

@@ -79,7 +79,12 @@ public final class NenCommand {
                                         .then(Commands.argument("amount", IntegerArgumentType.integer(0))
                                                 .executes(ctx -> hatsuUses(ctx.getSource(),
                                                         StringArgumentType.getString(ctx, "technique"),
-                                                        IntegerArgumentType.getInteger(ctx, "amount"))))))));
+                                                        IntegerArgumentType.getInteger(ctx, "amount"))))))
+                        // /hxh hatsu trust <mentorId>  → marca la misión de confianza como superada
+                        .then(Commands.literal("trust")
+                                .then(Commands.argument("mentor", StringArgumentType.word())
+                                        .executes(ctx -> hatsuTrust(ctx.getSource(),
+                                                StringArgumentType.getString(ctx, "mentor")))))));
     }
 
     /** Deja al jugador listo para testear: nivel 30 (Ten/Ren/Zetsu), aura llena y tipo asignado. */
@@ -109,6 +114,7 @@ public final class NenCommand {
         // para poder inspeccionar el arbol — desbloquea el paraguas, aprende su raiz, da lealtad y deja
         // la raiz usada lo suficiente para tener la primera rama disponible.
         for (HatsuUmbrellas.Umbrella u : HatsuUmbrellas.forType(cap.getNenType())) {
+            cap.addCompletedTrust(u.mentorId()); // confianza ganada (para probar el botón del mentor)
             cap.unlockUmbrella(u.id());
             cap.learnHatsu(u.rootTechniqueId());
             cap.addMentorContact(u.mentorId());
@@ -302,6 +308,16 @@ public final class NenCommand {
         NenCapabilityProvider.sync(player);
         source.sendSuccess(() -> Component.literal("§aUsos de §f" + techniqueId + " §a= "
                 + cap.getAbilityUsage(techniqueId)), true);
+        return 1;
+    }
+
+    private static int hatsuTrust(CommandSourceStack source, String mentorId) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) return 0;
+        INenCapability cap = NenCapabilityProvider.get(player);
+        cap.addCompletedTrust(mentorId);
+        NenCapabilityProvider.sync(player);
+        source.sendSuccess(() -> Component.literal("§aConfianza ganada con §f" + mentorId), true);
         return 1;
     }
 
