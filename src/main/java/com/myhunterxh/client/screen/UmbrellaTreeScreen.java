@@ -136,48 +136,72 @@ public class UmbrellaTreeScreen extends Screen {
 
     // ── Rejilla de nodos ─────────────────────────────────────────────────────────
 
-    /** Coloca los nodos (técnica + mejora) por profundidad, repartidos horizontalmente. */
+    /**
+     * Coloca los nodos en un árbol "tidy": cada nodo cuelga bajo su padre (las hojas ocupan columnas
+     * consecutivas y los padres se centran sobre sus hijos). Así la cadena de mejoras queda en su propia
+     * columna vertical y las ramas de técnica no se cruzan ni se solapan.
+     */
     private List<Placed> computePlaced(HatsuUmbrellas.Umbrella u) {
         int l = left(), t = top();
-        // Mapa id -> parentId para calcular profundidad.
         Map<String, String> parent = new HashMap<>();
-        List<String[]> nodes = new ArrayList<>(); // [id, isTech("1"/"0")]
+        Map<String, Boolean> isTech = new HashMap<>();
+        List<String> order = new ArrayList<>();
         for (HatsuUmbrellas.Node n : u.nodes()) {
             parent.put(n.techniqueId(), n.isRoot() ? "" : n.parentTechniqueId());
-            nodes.add(new String[]{n.techniqueId(), "1"});
+            isTech.put(n.techniqueId(), Boolean.TRUE);
+            order.add(n.techniqueId());
         }
         for (HatsuUpgrades.Upgrade up : HatsuUpgrades.forUmbrella(u.id())) {
             parent.put(up.id(), up.parentId());
-            nodes.add(new String[]{up.id(), "0"});
+            isTech.put(up.id(), Boolean.FALSE);
+            order.add(up.id());
         }
-        // Profundidad por nodo.
-        Map<String, Integer> depth = new HashMap<>();
-        for (String[] node : nodes) depth.put(node[0], depthOf(node[0], parent));
-        // Agrupar por profundidad.
-        Map<Integer, List<String[]>> byDepth = new HashMap<>();
-        int maxDepth = 0;
-        for (String[] node : nodes) {
-            int d = depth.get(node[0]);
-            byDepth.computeIfAbsent(d, k -> new ArrayList<>()).add(node);
-            maxDepth = Math.max(maxDepth, d);
+        // Hijos en orden de inserción (técnicas primero, luego la cadena de mejoras).
+        Map<String, List<String>> children = new HashMap<>();
+        for (String id : order) children.put(id, new ArrayList<>());
+        List<String> roots = new ArrayList<>();
+        for (String id : order) {
+            String p = parent.get(id);
+            if (p != null && !p.isEmpty() && children.containsKey(p)) children.get(p).add(id);
+            else roots.add(id);
         }
-        List<Placed> out = new ArrayList<>();
+        // Asigna columnas: hojas consecutivas, padres centrados sobre sus hijos.
+        Map<String, Double> slot = new HashMap<>();
+        int[] next = {0};
+        for (String r : roots) assignSlot(r, children, slot, next);
+        int totalLeaves = Math.max(1, next[0]);
+        double colW = (W - 16.0) / totalLeaves;
         int contentTop = t + 24;
-        for (int d = 0; d <= maxDepth; d++) {
-            List<String[]> row = byDepth.getOrDefault(d, List.of());
-            int count = row.size();
+
+        List<Placed> out = new ArrayList<>();
+        for (String id : order) {
+            int d = depthOf(id, parent);
+            double s = slot.getOrDefault(id, 0.0);
+            int cx = l + 8 + (int) Math.round(s * colW + colW / 2.0);
             int cy = contentTop + d * ROW_H + BOX_H / 2;
-            for (int i = 0; i < count; i++) {
-                int colW = (W - 16) / count;
-                int cx = l + 8 + colW * i + colW / 2;
-                String[] node = row.get(i);
-                boolean isTech = node[1].equals("1");
-                HatsuUpgrades.Upgrade up = isTech ? null : HatsuUpgrades.byId(node[0]);
-                out.add(new Placed(node[0], isTech, isTech ? node[0] : null, up,
-                        parent.getOrDefault(node[0], ""), cx, cy));
-            }
+            boolean tech = isTech.getOrDefault(id, Boolean.FALSE);
+            out.add(new Placed(id, tech, tech ? id : null, tech ? null : HatsuUpgrades.byId(id),
+                    parent.getOrDefault(id, ""), cx, cy));
         }
         return out;
+    }
+
+    /** DFS que asigna a cada hoja una columna consecutiva y a cada padre la media de sus hijos. */
+    private void assignSlot(String id, Map<String, List<String>> children, Map<String, Double> slot, int[] next) {
+        if (slot.containsKey(id)) return; // protección ante ciclos
+        List<String> ch = children.get(id);
+        if (ch == null || ch.isEmpty()) {
+            slot.put(id, (double) next[0]);
+            next[0]++;
+            return;
+        }
+        slot.put(id, 0.0); // marca para evitar ciclos
+        double sum = 0;
+        for (String c : ch) {
+            assignSlot(c, children, slot, next);
+            sum += slot.getOrDefault(c, 0.0);
+        }
+        slot.put(id, sum / ch.size());
     }
 
     private static int depthOf(String id, Map<String, String> parent) {
