@@ -84,7 +84,10 @@ public final class NenCommand {
                         .then(Commands.literal("trust")
                                 .then(Commands.argument("mentor", StringArgumentType.word())
                                         .executes(ctx -> hatsuTrust(ctx.getSource(),
-                                                StringArgumentType.getString(ctx, "mentor")))))));
+                                                StringArgumentType.getString(ctx, "mentor")))))
+                        // /hxh hatsu all  → aprende TODAS las técnicas (debug visual de todos los Hatsus)
+                        .then(Commands.literal("all")
+                                .executes(ctx -> hatsuAll(ctx.getSource())))));
     }
 
     /** Deja al jugador listo para testear: nivel 30 (Ten/Ren/Zetsu), aura llena y tipo asignado. */
@@ -308,6 +311,28 @@ public final class NenCommand {
         NenCapabilityProvider.sync(player);
         source.sendSuccess(() -> Component.literal("§aUsos de §f" + techniqueId + " §a= "
                 + cap.getAbilityUsage(techniqueId)), true);
+        return 1;
+    }
+
+    /** Debug: aprende TODAS las técnicas y desbloquea todos los paraguas/confianza, para verlas todas. */
+    private static int hatsuAll(CommandSourceStack source) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) return 0;
+        INenCapability cap = NenCapabilityProvider.get(player);
+        int n = 0;
+        for (HatsuTechnique t : HatsuRegistry.all()) {
+            if (!cap.hasLearnedHatsu(t.id())) n++;
+            cap.learnHatsu(t.id());
+        }
+        for (HatsuUmbrellas.Umbrella u : HatsuUmbrellas.all()) {
+            cap.unlockUmbrella(u.id());
+            cap.addCompletedTrust(u.mentorId());
+            cap.addMentorContact(u.mentorId());
+        }
+        NenCapabilityProvider.sync(player);
+        final int learned = n;
+        source.sendSuccess(() -> Component.literal("§aAprendidas TODAS las técnicas (§f" + learned
+                + " nuevas§a) y desbloqueados todos los paraguas."), true);
         return 1;
     }
 
