@@ -80,11 +80,13 @@ public final class HatsuCasting {
         NenType type = cap.getNenType();
         int usesBefore = cap.getAbilityUsage(tech.id());
         int mastery = HatsuMastery.level(usesBefore);
-        float cost = tech.costFor(type) * HatsuMastery.costMult(mastery);
+        float cost = tech.costFor(type) * HatsuMastery.costMult(mastery)
+                * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, tech.id());
 
         if (cap.getCurrentAura() >= cost) {
             boolean executed;
-            HatsuTechnique.beginCast(HatsuMastery.damageMult(mastery));
+            HatsuTechnique.beginCast(HatsuMastery.damageMult(mastery)
+                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, tech.id()));
             try {
                 executed = tech.execute(player, cap);
             } finally {
@@ -119,7 +121,8 @@ public final class HatsuCasting {
 
     private static void applyCooldown(INenCapability cap, HatsuTechnique tech, int mastery) {
         if (tech.cooldownTicks() > 0) {
-            int cd = Math.max(1, Math.round(tech.cooldownTicks() * HatsuMastery.cooldownMult(mastery)));
+            int cd = Math.max(1, Math.round(tech.cooldownTicks() * HatsuMastery.cooldownMult(mastery)
+                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.cooldownMult(cap, tech.id())));
             cap.setHatsuCooldown(tech.id(), cd);
         }
     }

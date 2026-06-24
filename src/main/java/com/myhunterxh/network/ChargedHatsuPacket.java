@@ -52,7 +52,8 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
 
             int usesBefore = cap.getAbilityUsage(payload.techniqueId);
             int mastery = com.myhunterxh.hatsu.HatsuMastery.level(usesBefore);
-            float cm = com.myhunterxh.hatsu.HatsuMastery.costMult(mastery);
+            float cm = com.myhunterxh.hatsu.HatsuMastery.costMult(mastery)
+                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, payload.techniqueId);
 
             float base = tech.costFor(type) * cm;
             float aura = cap.getCurrentAura();
@@ -73,7 +74,8 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
             }
 
             boolean executed;
-            HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery));
+            HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
+                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, payload.techniqueId));
             try {
                 executed = tech.executeCharged(player, cap, pct);
             } finally {
@@ -83,7 +85,8 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
                 cap.consumeAura(cost, false);
                 if (tech.cooldownTicks() > 0) {
                     int cd = Math.max(1, Math.round(tech.cooldownTicks()
-                            * com.myhunterxh.hatsu.HatsuMastery.cooldownMult(mastery)));
+                            * com.myhunterxh.hatsu.HatsuMastery.cooldownMult(mastery)
+                            * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.cooldownMult(cap, payload.techniqueId)));
                     cap.setHatsuCooldown(payload.techniqueId, cd);
                 }
                 cap.incrementAbilityUsage(payload.techniqueId);

@@ -7,6 +7,7 @@ import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.umbrella.HatsuUmbrellas;
+import com.myhunterxh.hatsu.umbrella.HatsuUpgrades;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -236,6 +237,9 @@ public final class NenCommand {
         NenType type = cap.getNenType();
         source.sendSuccess(() -> Component.literal("§6Paraguas de Hatsu para tu tipo (§e"
                 + type.name() + "§6):"), false);
+        source.sendSuccess(() -> Component.literal("§7Puntos de habilidad: §b"
+                + HatsuUpgrades.pointsAvailable(cap) + "§7/" + HatsuUpgrades.pointsTotal(cap)
+                + " §8(gastados " + HatsuUpgrades.pointsSpent(cap) + ")"), false);
         for (HatsuUmbrellas.Umbrella u : HatsuUmbrellas.forType(type)) {
             boolean unlocked = cap.hasUnlockedUmbrella(u.id());
             int loyalty = cap.getMentorLoyalty(u.mentorId());
@@ -328,6 +332,9 @@ public final class NenCommand {
             cap.unlockUmbrella(u.id());
             cap.addCompletedTrust(u.mentorId());
             cap.addMentorContact(u.mentorId());
+            for (HatsuUpgrades.Upgrade up : HatsuUpgrades.forUmbrella(u.id())) {
+                cap.addLearnedUpgrade(up.id());
+            }
         }
         NenCapabilityProvider.sync(player);
         final int learned = n;
