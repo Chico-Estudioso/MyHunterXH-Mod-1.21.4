@@ -569,6 +569,7 @@
   "entity.myhunterxh.nen_beast": "Nen Beast",
   "nen_beast.myhunterxh.no_aura_active": "§cActivate your aura before summoning the beast.",
   "cmd.myhunterxh.players_only": "Players only.",
+  "greedisland.myhunterxh.no_dim": "§cGreed Island is not available right now.",
   "cmd.myhunterxh.nen.no_nen": "You have no Nen yet. Pass the Hunter Exam.",
   "cmd.myhunterxh.nen.debug": "[debug] Level %s, type %s, aura %s/%s. Ten/Ren/Zetsu unlocked.",
   "cmd.myhunterxh.nen.status": "Type: %s | Aura: %s/%s | Level: %s | Rank: %s | Technique: %s | XP: %s",

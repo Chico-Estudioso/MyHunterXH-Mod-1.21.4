@@ -26,5 +26,6 @@ public final class NenEventHandler {
         NenDuelCommand.register(event.getDispatcher());
         ArenaCommand.register(event.getDispatcher());
         com.myhunterxh.commands.ContactCommand.register(event.getDispatcher());
+        com.myhunterxh.commands.GreedIslandCommand.register(event.getDispatcher());
     }
 }
