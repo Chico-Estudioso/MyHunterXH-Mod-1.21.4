@@ -87,6 +87,11 @@ public final class PlayerNenEvents {
         // Rol de cazador: efectos pasivos por prestigio (Medico regenera, Buscador ve de noche).
         tickRoleEffects(serverPlayer, cap);
 
+        // Bonus pasivo de combate por ser usuario de Nen (escala con tier y fracción de aura).
+        if (serverPlayer.tickCount % 10 == 0) {
+            com.myhunterxh.nen.system.NenAttributes.update(serverPlayer, cap);
+        }
+
         // Clan: pasivas tematicas por tick (Zoldyck purga veneno, Biscuit cura, Nostrade percibe).
         com.myhunterxh.nen.system.ClanPassives.tick(serverPlayer, cap);
 
@@ -167,6 +172,7 @@ public final class PlayerNenEvents {
             com.myhunterxh.nen.system.ClanAttributes.apply(player, cap.getHunterClan());
             com.myhunterxh.nen.system.OutlawBounty.apply(player, cap);
             com.myhunterxh.nen.system.TalismanAttributes.apply(player, cap);
+            com.myhunterxh.nen.system.NenAttributes.update(player, cap);
             NenCapabilityProvider.sync(player);
 
             // Mundo nuevo / personaje sin crear: abre la creación de personaje automáticamente.
@@ -192,6 +198,7 @@ public final class PlayerNenEvents {
             com.myhunterxh.nen.system.ClanAttributes.apply(player, cap.getHunterClan());
             com.myhunterxh.nen.system.OutlawBounty.apply(player, cap);
             com.myhunterxh.nen.system.TalismanAttributes.apply(player, cap);
+            com.myhunterxh.nen.system.NenAttributes.update(player, cap);
             NenCapabilityProvider.sync(player);
         }
     }

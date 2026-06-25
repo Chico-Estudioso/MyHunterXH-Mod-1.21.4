@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.33.0] — 2026-06-24 — Bonus pasivo de combate por usar Nen (escalado por aura + tier)
+
+Hasta ahora "ser usuario de Nen" no daba poder de base: todo el daño/defensa venía de tener una técnica
+activa (Ten/Ken/Ren) y del nivel. Ahora el propio Nen te hace más fuerte de forma pasiva.
+
+- Nuevo `NenAttributes`: con el Nen desbloqueado ganas modificadores de atributo escalados por tu
+  **Tier** (Principiante→Élite) y por la **fracción de aura** actual (pleno con aura llena, con un suelo
+  del 30% cuando está baja → premia mantener el aura cargada).
+  - **Vida máxima**: por tier (estable, no oscila): +2/+4/+6/+8.
+  - **Daño, armadura, dureza y resistencia a empuje**: tier × fracción de aura.
+- Se actualiza por tick (cada 0.5 s) con modificadores de id estable; solo re-aplica cuando el valor
+  cambia de forma apreciable (sin parpadeo de vida).
+
 ## [0.32.9] — 2026-06-24 — Skill-tree de Hatsus: pulido (visual, scroll, tooltips, más contenido)
 
 Afinado del árbol skill-tree según feedback:
