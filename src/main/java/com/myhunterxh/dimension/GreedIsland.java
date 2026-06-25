@@ -78,7 +78,7 @@ public final class GreedIsland {
         buildArena(dim, center);
         BlockPos spawn = center.above();
         player.teleportTo(dim, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
-                Set.<Relative>of(), 0.0F, 0.0F);
+                Set.<Relative>of(), 0.0F, 0.0F, true);
         return center;
     }
 
@@ -90,7 +90,7 @@ public final class GreedIsland {
             ServerLevel dest = server.getLevel(r.dim());
             if (dest != null) {
                 player.teleportTo(dest, r.pos().x, r.pos().y, r.pos().z,
-                        Set.<Relative>of(), r.yRot(), r.xRot());
+                        Set.<Relative>of(), r.yRot(), r.xRot(), true);
                 return;
             }
         }
@@ -98,7 +98,7 @@ public final class GreedIsland {
         ServerLevel overworld = server.overworld();
         BlockPos sp = overworld.getSharedSpawnPos();
         player.teleportTo(overworld, sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5,
-                Set.<Relative>of(), 0.0F, 0.0F);
+                Set.<Relative>of(), 0.0F, 0.0F, true);
     }
 
     /** Construye una arena cerrada: suelo macizo + muros irrompibles (barrera) alrededor. */
