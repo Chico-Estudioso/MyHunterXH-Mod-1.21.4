@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.34.0] — 2026-06-25 — Greed Island: dimensión-arena (Fase A1, cimientos)
+
+Primer paso del gran sistema de bosses 1v1 estilo Xenoverse/Greed Island.
+
+- **Nueva dimensión `myhunterxh:greed_island`** (vacío con luz fija), definida por datapack
+  (`dimension` + `dimension_type`).
+- `GreedIsland`: construye una **arena cerrada** (suelo de blackstone + muros de barrera irrompibles)
+  por combate, en ranuras separadas para no solapar a dos jugadores; teletransporta dentro y devuelve
+  al jugador a su origen al salir.
+- `GreedIslandEvents`: dentro de la dimensión **no se rompen ni colocan bloques**, y quien cae al
+  vacío es devuelto a su origen (anti-muerte).
+- Comando de depuración `/greedisland enter|leave` (solo OP) para probar la dimensión en el juego.
+  Se reemplazará por las **cartas de invocación de boss** en la Fase A2.
+
 ## [0.33.1] — 2026-06-25 — Skill-tree de Hatsus: ampliación (nuevos tipos de mejora + técnica específica)
 
 Amplía el árbol con más variedad de nodos.

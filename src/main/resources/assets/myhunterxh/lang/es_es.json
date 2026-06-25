@@ -570,6 +570,7 @@
   "entity.myhunterxh.nen_beast": "Bestia de Nen",
   "nen_beast.myhunterxh.no_aura_active": "§cActiva tu aura antes de conjurar la bestia.",
   "cmd.myhunterxh.players_only": "Solo jugadores.",
+  "greedisland.myhunterxh.no_dim": "§cGreed Island no está disponible ahora mismo.",
   "cmd.myhunterxh.nen.no_nen": "Aun no tienes Nen. Supera el examen de Cazador.",
   "cmd.myhunterxh.nen.debug": "[debug] Nivel %s, tipo %s, aura %s/%s. Ten/Ren/Zetsu desbloqueados.",
   "cmd.myhunterxh.nen.status": "Tipo: %s | Aura: %s/%s | Nivel: %s | Rango: %s | Tecnica: %s | XP: %s",
