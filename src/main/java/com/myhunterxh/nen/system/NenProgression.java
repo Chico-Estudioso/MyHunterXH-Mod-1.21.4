@@ -73,6 +73,8 @@ public final class NenProgression {
         maxAura += cap.getBonusMaxAura();
         // Bonus del talisman de Nen sintonizado (escalado por afinidad de tipo).
         maxAura += TalismanAttributes.maxAuraBonus(cap);
+        // Mejoras "Reserva de Aura" del árbol de Hatsu (skill-tree).
+        maxAura += com.myhunterxh.hatsu.umbrella.HatsuUpgrades.bonusMaxAura(cap);
         // Ren activo amplia temporalmente el pool de aura.
         if (cap.getRenActiveTicks() > 0) {
             maxAura *= NenConfig.COMMON.renBoostMultiplier.get().floatValue();

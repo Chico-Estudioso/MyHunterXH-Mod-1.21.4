@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.33.1] — 2026-06-25 — Skill-tree de Hatsus: ampliación (nuevos tipos de mejora + técnica específica)
+
+Amplía el árbol con más variedad de nodos.
+
+- **Nuevos tipos de mejora** (globales del jugador): **Reserva de Aura** (+15 aura máx) y **Flujo de Aura**
+  (+15% regeneración). Se aplican en `NenProgression` (aura máx) y `NenRegeneration` (regen).
+- **Mejora de técnica específica**: "Perfección (técnica raíz)" potencia el daño de **solo** la técnica
+  raíz del paraguas (no de todas). `HatsuUpgrades.Upgrade` gana un campo `targetTech`.
+- La cadena por paraguas crece: …Reflejos II → Reserva de Aura → Flujo de Aura → Maestría del Hatsu
+  (capstone), más la rama de Perfección colgando de la raíz. El scroll del árbol ya las acomoda.
+
 ## [0.33.0] — 2026-06-24 — Bonus pasivo de combate por usar Nen (escalado por aura + tier)
 
 Hasta ahora "ser usuario de Nen" no daba poder de base: todo el daño/defensa venía de tener una técnica

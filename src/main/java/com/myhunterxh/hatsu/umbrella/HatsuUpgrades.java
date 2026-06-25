@@ -17,11 +17,15 @@ public final class HatsuUpgrades {
 
     private HatsuUpgrades() {}
 
-    public enum Kind { DAMAGE, AURA, COOLDOWN }
+    public enum Kind { DAMAGE, AURA, COOLDOWN, MAX_AURA, REGEN }
 
-    /** Un nodo de mejora: su id, paraguas, nodo padre (técnica o mejora), tipo, magnitud, coste y etiqueta. */
+    /**
+     * Un nodo de mejora: su id, paraguas, nodo padre (técnica o mejora), tipo, magnitud, coste, etiqueta
+     * y {@code targetTech} (vacío = afecta a todas las técnicas del paraguas; si no, solo a esa técnica).
+     * {@code MAX_AURA}/{@code REGEN} son bonus globales (su {@code targetTech} se ignora).
+     */
     public record Upgrade(String id, String umbrellaId, String parentId, Kind kind,
-                          float magnitude, int cost, String label) {}
+                          float magnitude, int cost, String label, String targetTech) {}
 
     private static final List<Upgrade> ALL = new ArrayList<>();
     private static final Map<String, Upgrade> BY_ID = new HashMap<>();
@@ -31,8 +35,13 @@ public final class HatsuUpgrades {
 
     private static void add(String umbrellaId, String suffix, String parentId, Kind kind,
                             float mag, int cost, String label) {
+        add(umbrellaId, suffix, parentId, kind, mag, cost, label, "");
+    }
+
+    private static void add(String umbrellaId, String suffix, String parentId, Kind kind,
+                            float mag, int cost, String label, String targetTech) {
         String id = umbrellaId + ":" + suffix;
-        Upgrade u = new Upgrade(id, umbrellaId, parentId, kind, mag, cost, label);
+        Upgrade u = new Upgrade(id, umbrellaId, parentId, kind, mag, cost, label, targetTech);
         ALL.add(u);
         BY_ID.put(id, u);
         BY_UMBRELLA.computeIfAbsent(umbrellaId, k -> new ArrayList<>()).add(u);
@@ -49,7 +58,13 @@ public final class HatsuUpgrades {
             add(id, "dmg2", id + ":cd1", Kind.DAMAGE, 0.10f, 2, "Potencia II");
             add(id, "cost2", id + ":dmg2", Kind.AURA, 0.08f, 2, "Eficiencia II");
             add(id, "cd2", id + ":cost2", Kind.COOLDOWN, 0.08f, 2, "Reflejos II");
-            add(id, "capstone", id + ":cd2", Kind.DAMAGE, 0.20f, 4, "Maestría del Hatsu");
+            // Nuevos tipos: reserva de aura y regeneración (bonus globales del jugador).
+            add(id, "aura1", id + ":cd2", Kind.MAX_AURA, 15f, 2, "Reserva de Aura");
+            add(id, "regen1", id + ":aura1", Kind.REGEN, 0.15f, 2, "Flujo de Aura");
+            // Mejora de técnica específica: potencia SOLO la técnica raíz del paraguas.
+            add(id, "rootboost", root, Kind.DAMAGE, 0.15f, 2, "Perfección (técnica raíz)", root);
+            // Capstone: gran bonus de daño a todas las técnicas del paraguas.
+            add(id, "capstone", id + ":regen1", Kind.DAMAGE, 0.20f, 4, "Maestría del Hatsu");
         }
     }
 
@@ -100,7 +115,10 @@ public final class HatsuUpgrades {
         if (um == null) return 0f;
         float s = 0f;
         for (Upgrade u : forUmbrella(um.id())) {
-            if (u.kind() == kind && cap.hasLearnedUpgrade(u.id())) s += u.magnitude();
+            if (u.kind() != kind || !cap.hasLearnedUpgrade(u.id())) continue;
+            // Mejoras de técnica específica: solo cuentan para SU técnica objetivo.
+            if (!u.targetTech().isEmpty() && !u.targetTech().equals(techId)) continue;
+            s += u.magnitude();
         }
         return s;
     }
@@ -115,5 +133,27 @@ public final class HatsuUpgrades {
 
     public static float cooldownMult(INenCapability cap, String techId) {
         return Math.max(0.5f, 1f - sumKind(cap, techId, Kind.COOLDOWN));
+    }
+
+    // ── Bonus globales del jugador (suma de TODAS las mejoras compradas) ──────────
+
+    /** Aura máxima extra (plana) por mejoras de Reserva de Aura compradas en cualquier paraguas. */
+    public static float bonusMaxAura(INenCapability cap) {
+        float s = 0f;
+        for (String id : cap.getLearnedUpgrades()) {
+            Upgrade u = BY_ID.get(id);
+            if (u != null && u.kind() == Kind.MAX_AURA) s += u.magnitude();
+        }
+        return s;
+    }
+
+    /** Multiplicador de regeneración de aura (1 + suma de mejoras de Flujo de Aura). */
+    public static float regenMult(INenCapability cap) {
+        float s = 0f;
+        for (String id : cap.getLearnedUpgrades()) {
+            Upgrade u = BY_ID.get(id);
+            if (u != null && u.kind() == Kind.REGEN) s += u.magnitude();
+        }
+        return 1f + s;
     }
 }

@@ -69,7 +69,8 @@ public final class NenRegeneration {
             // Aura activa (con o sin Ten): regen pasiva - coste del aura - coste de Ten.
             // Netero (MARTIAL_FLOW): el aura fluye mas rapido, regen aumentada.
             float regenPerSecond = cfg.regenBasePassive.get().floatValue() * levelMult(cap)
-                    * ClanPassives.auraRegenMultiplier(cap);
+                    * ClanPassives.auraRegenMultiplier(cap)
+                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.regenMult(cap);
             float costPerSecond = cfg.regenAuraActiveCost.get().floatValue();
             if (tech == NenTechnique.TEN) {
                 costPerSecond += cfg.regenTenCost.get().floatValue();

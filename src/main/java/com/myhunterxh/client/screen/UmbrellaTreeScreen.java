@@ -360,10 +360,13 @@ public class UmbrellaTreeScreen extends Screen {
     }
 
     private static String effectText(HatsuUpgrades.Upgrade up) {
+        String scope = up.targetTech().isEmpty() ? "" : " (solo esa técnica)";
         return switch (up.kind()) {
-            case DAMAGE -> "+" + pct(up.magnitude()) + " daño";
+            case DAMAGE -> "+" + pct(up.magnitude()) + " daño" + scope;
             case AURA -> "-" + pct(up.magnitude()) + " coste de aura";
             case COOLDOWN -> "-" + pct(up.magnitude()) + " cooldown";
+            case MAX_AURA -> "+" + Math.round(up.magnitude()) + " aura máx (global)";
+            case REGEN -> "+" + pct(up.magnitude()) + " regen de aura (global)";
         };
     }
 
@@ -372,10 +375,12 @@ public class UmbrellaTreeScreen extends Screen {
         float dmg = 0, aura = 0, cd = 0;
         for (HatsuUpgrades.Upgrade up : HatsuUpgrades.forUmbrella(u.id())) {
             if (!cap.hasLearnedUpgrade(up.id())) continue;
+            if (!up.targetTech().isEmpty()) continue; // las de técnica específica no van al agregado
             switch (up.kind()) {
                 case DAMAGE -> dmg += up.magnitude();
                 case AURA -> aura += up.magnitude();
                 case COOLDOWN -> cd += up.magnitude();
+                default -> { }
             }
         }
         return "Bonus: +" + pct(dmg) + " daño · -" + pct(aura) + " aura · -" + pct(cd) + " cd";
