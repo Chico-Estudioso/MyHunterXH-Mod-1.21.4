@@ -1,0 +1,110 @@
+package com.myhunterxh.dimension;
+
+import com.myhunterxh.MyHunterXH;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Relative;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * <b>Pórpora Dimensión</b>: el santuario etéreo de endgame, desbloqueado al derrotar a todos los
+ * jefes de Greed Island. A diferencia de las arenas de combate, es un <i>hub</i> compartido y
+ * persistente: una plataforma de purpur a la que se entra y de la que se sale conservando el punto
+ * de origen. Aquí culminará el arco final (recompensas y reto definitivo en fases posteriores).
+ */
+public final class Porpora {
+
+    private Porpora() {}
+
+    /** Clave de la dimensión definida por datapack ({@code data/myhunterxh/dimension/porpora.json}). */
+    public static final ResourceKey<Level> DIM =
+            ResourceKey.create(Registries.DIMENSION, MyHunterXH.id("porpora"));
+
+    /** Centro del hub (suelo). */
+    private static final BlockPos HUB = new BlockPos(0, 64, 0);
+    private static final int HALF = 12;
+
+    private record Return(ResourceKey<Level> dim, Vec3 pos, float yRot, float xRot) {}
+
+    private static final Map<UUID, Return> RETURNS = new HashMap<>();
+    private static boolean built = false;
+
+    public static boolean isInside(ServerPlayer player) {
+        return player.level().dimension() == DIM;
+    }
+
+    /** Teletransporta al jugador al hub de la Pórpora. Devuelve false si la dimensión no existe. */
+    public static boolean enter(ServerPlayer player) {
+        MinecraftServer server = player.server;
+        ServerLevel dim = server.getLevel(DIM);
+        if (dim == null) {
+            player.displayClientMessage(Component.translatable("porpora.myhunterxh.no_dim"), false);
+            return false;
+        }
+        if (!built) {
+            buildHub(dim);
+            built = true;
+        }
+        RETURNS.put(player.getUUID(), new Return(player.level().dimension(),
+                player.position(), player.getYRot(), player.getXRot()));
+        BlockPos spawn = HUB.above();
+        player.teleportTo(dim, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
+                Set.<Relative>of(), 0.0F, 0.0F, true);
+        return true;
+    }
+
+    /** Devuelve al jugador a su punto de origen (o al spawn del overworld si no hay registro). */
+    public static void leave(ServerPlayer player) {
+        MinecraftServer server = player.server;
+        Return r = RETURNS.remove(player.getUUID());
+        if (r != null) {
+            ServerLevel dest = server.getLevel(r.dim());
+            if (dest != null) {
+                player.teleportTo(dest, r.pos().x, r.pos().y, r.pos().z,
+                        Set.<Relative>of(), r.yRot(), r.xRot(), true);
+                return;
+            }
+        }
+        ServerLevel overworld = server.overworld();
+        BlockPos sp = overworld.getSharedSpawnPos();
+        player.teleportTo(overworld, sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5,
+                Set.<Relative>of(), 0.0F, 0.0F, true);
+    }
+
+    /** Construye la plataforma de purpur del hub con un faro central y un borde elevado. */
+    private static void buildHub(ServerLevel level) {
+        BlockState floor = Blocks.PURPUR_BLOCK.defaultBlockState();
+        BlockState pillar = Blocks.PURPUR_PILLAR.defaultBlockState();
+        BlockState core = Blocks.SHROOMLIGHT.defaultBlockState();
+        int cx = HUB.getX(), cy = HUB.getY(), cz = HUB.getZ();
+
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int dx = -HALF; dx <= HALF; dx++) {
+            for (int dz = -HALF; dz <= HALF; dz++) {
+                boolean border = Math.abs(dx) == HALF || Math.abs(dz) == HALF;
+                m.set(cx + dx, cy, cz + dz);
+                level.setBlock(m, border ? pillar : floor, 2);
+                if (border) {
+                    m.set(cx + dx, cy + 1, cz + dz);
+                    level.setBlock(m, pillar, 2);
+                }
+            }
+        }
+        // Faro central iluminado.
+        m.set(cx, cy + 1, cz);
+        level.setBlock(m, core, 2);
+    }
+}
