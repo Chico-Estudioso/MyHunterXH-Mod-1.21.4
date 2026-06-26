@@ -3,6 +3,26 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.35.0] — 2026-06-26 — Greed Island: combates de jefe 1v1 (Fase A2)
+
+Sobre la dimensión-arena de A1, el framework de combate contra los bosses canónicos.
+
+- **Carta de Jefe** (`boss_card`): al usarla te enfrenta al **siguiente antagonista canónico** que aún
+  no hayas derrotado, en una arena 1v1 de Greed Island. Se consume al iniciar el combate.
+- **Jefes**: reutiliza las entidades mentor canónicas como antagonistas en **modo hostil letal**
+  (perfil de combate canon + refuerzo de jefe). Progresión: Illumi → Hisoka → Razor → Pouf → Uvogin
+  → Neferpitou → **Meruem**.
+- **Barra de jefe** (vida del jefe) durante el combate.
+- **Victoria** (jefe abatido): recompensa de **XP + Jenny + esencia de Nen**, se registra el jefe como
+  derrotado y se te devuelve a tu punto de origen. **Derrota** (mueres, caes al vacío o sales): el
+  jefe se descarta y el combate termina.
+- Nueva persistencia en la capability: **`defeatedBosses`** (set de jefes derrotados, con NBT/sync).
+- `NenMentor.startBossFight(...)`: convierte a un mentor en jefe (hostil, escalado y persistente).
+- Subcomando debug `/greedisland fight <jefe>` para probar un jefe concreto.
+
+> Pendiente para fases siguientes: equipo **único** por jefe (necesita arte), obtención de cartas, y
+> el hito de **todos derrotados → Pórpora Dimensión**.
+
 ## [0.34.0] — 2026-06-25 — Greed Island: dimensión-arena (Fase A1, cimientos)
 
 Primer paso del gran sistema de bosses 1v1 estilo Xenoverse/Greed Island.

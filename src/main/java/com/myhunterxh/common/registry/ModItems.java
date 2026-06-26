@@ -41,6 +41,11 @@ public final class ModItems {
             ITEMS.registerItem("nen_book", NenBook::new,
                     new Item.Properties().stacksTo(1));
 
+    public static final DeferredHolder<Item, com.myhunterxh.items.BossCardItem> BOSS_CARD =
+            ITEMS.registerItem("boss_card", com.myhunterxh.items.BossCardItem::new,
+                    new Item.Properties().stacksTo(16)
+                            .rarity(net.minecraft.world.item.Rarity.EPIC));
+
     public static final DeferredHolder<Item, NenImbuedItem> NEN_IMBUED_TOKEN =
             ITEMS.registerItem("nen_imbued_token", NenImbuedItem::new,
                     new Item.Properties());
@@ -220,6 +225,7 @@ public final class ModItems {
                         output.accept(SILVER_CUP_LEAF.get());
                         output.accept(HUNTER_CARD.get());
                         output.accept(NEN_BOOK.get());
+                        output.accept(BOSS_CARD.get());
                         output.accept(NEN_IMBUED_TOKEN.get());
                         output.accept(SILVA_CARD.get());
                         output.accept(JENNY.get());

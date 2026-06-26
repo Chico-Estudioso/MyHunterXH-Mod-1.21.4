@@ -1,9 +1,15 @@
 package com.myhunterxh.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.myhunterxh.boss.BossArena;
+import com.myhunterxh.boss.BossDef;
+import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.dimension.GreedIsland;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -20,7 +26,12 @@ public final class GreedIslandCommand {
         dispatcher.register(Commands.literal("greedisland")
                 .requires(s -> s.hasPermission(2))
                 .then(Commands.literal("enter").executes(ctx -> enter(ctx.getSource())))
-                .then(Commands.literal("leave").executes(ctx -> leave(ctx.getSource()))));
+                .then(Commands.literal("leave").executes(ctx -> leave(ctx.getSource())))
+                .then(Commands.literal("fight")
+                        .then(Commands.argument("boss", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(
+                                        Bosses.ordered().stream().map(BossDef::id), b))
+                                .executes(GreedIslandCommand::fight))));
     }
 
     private static int enter(CommandSourceStack source) {
@@ -40,5 +51,20 @@ public final class GreedIslandCommand {
         }
         GreedIsland.leave(player);
         return 1;
+    }
+
+    private static int fight(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer player = ctx.getSource().getPlayer();
+        if (player == null) {
+            ctx.getSource().sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
+            return 0;
+        }
+        String id = StringArgumentType.getString(ctx, "boss");
+        BossDef def = Bosses.byId(id);
+        if (def == null) {
+            ctx.getSource().sendFailure(Component.literal("Unknown boss: " + id));
+            return 0;
+        }
+        return BossArena.start(player, def) ? 1 : 0;
     }
 }

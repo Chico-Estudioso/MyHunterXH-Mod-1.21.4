@@ -53,6 +53,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private int gyoCooldownTicks = 0;
     private final Map<String, Integer> abilityUsage = new HashMap<>();
     private final Set<String> learnedHatsu = new HashSet<>();
+    private final Set<String> defeatedBosses = new HashSet<>();
     private final Set<String> unlockedUmbrellas = new HashSet<>();
     private final Set<String> learnedUpgrades = new HashSet<>();
     private final Set<String> completedTrust = new HashSet<>();
@@ -212,6 +213,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public Set<String> getLearnedHatsu() { return learnedHatsu; }
     @Override public boolean hasLearnedHatsu(String id) { return learnedHatsu.contains(id); }
     @Override public void learnHatsu(String id) { if (id != null && !id.isEmpty()) learnedHatsu.add(id); }
+    @Override public Set<String> getDefeatedBosses() { return defeatedBosses; }
+    @Override public boolean hasDefeatedBoss(String id) { return defeatedBosses.contains(id); }
+    @Override public void markBossDefeated(String id) { if (id != null && !id.isEmpty()) defeatedBosses.add(id); }
 
     @Override public Set<String> getUnlockedUmbrellas() { return unlockedUmbrellas; }
     @Override public boolean hasUnlockedUmbrella(String umbrellaId) { return unlockedUmbrellas.contains(umbrellaId); }
@@ -396,6 +400,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.abilityUsage.putAll(other.getAbilityUsage());
         this.learnedHatsu.clear();
         this.learnedHatsu.addAll(other.getLearnedHatsu());
+        this.defeatedBosses.clear();
+        this.defeatedBosses.addAll(other.getDefeatedBosses());
         this.unlockedUmbrellas.clear();
         this.unlockedUmbrellas.addAll(other.getUnlockedUmbrellas());
         this.learnedUpgrades.clear();
@@ -492,6 +498,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
             hatsu.add(StringTag.valueOf(id));
         }
         tag.put("learnedHatsu", hatsu);
+
+        ListTag bosses = new ListTag();
+        for (String id : defeatedBosses) {
+            bosses.add(StringTag.valueOf(id));
+        }
+        tag.put("defeatedBosses", bosses);
 
         ListTag umbrellas = new ListTag();
         for (String id : unlockedUmbrellas) {
@@ -637,6 +649,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         ListTag hatsu = tag.getList("learnedHatsu", Tag.TAG_STRING);
         for (int i = 0; i < hatsu.size(); i++) {
             learnedHatsu.add(hatsu.getString(i));
+        }
+
+        defeatedBosses.clear();
+        ListTag bosses = tag.getList("defeatedBosses", Tag.TAG_STRING);
+        for (int i = 0; i < bosses.size(); i++) {
+            defeatedBosses.add(bosses.getString(i));
         }
 
         phoneContacts.clear();
