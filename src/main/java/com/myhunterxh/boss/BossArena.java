@@ -97,6 +97,7 @@ public final class BossArena {
 
     private static void win(ServerPlayer player, BossFight fight) {
         INenCapability cap = NenCapabilityProvider.get(player);
+        boolean allBefore = Bosses.allDefeated(cap);
         cap.markBossDefeated(fight.def.id());
         cap.addHunterXP(fight.def.xpReward());
         cap.addJenny(fight.def.jennyReward());
@@ -111,8 +112,11 @@ public final class BossArena {
                 fight.boss.getDisplayName(), fight.def.jennyReward(), fight.def.xpReward()), false);
         player.level().playSound(null, player.blockPosition(),
                 ModSounds.vanilla("ui.toast.challenge_complete"), SoundSource.PLAYERS, 1.0F, 1.2F);
-        if (Bosses.allDefeated(cap)) {
+        if (Bosses.allDefeated(cap) && !allBefore) {
+            // Hito: derrotar al último jefe desbloquea y entrega la Llave de la Pórpora.
+            giveItem(player, new ItemStack(ModItems.PORPORA_KEY.get()));
             player.displayClientMessage(Component.translatable("boss.myhunterxh.all_done"), false);
+            player.displayClientMessage(Component.translatable("porpora.myhunterxh.unlocked"), false);
         }
         GreedIsland.leave(player);
     }

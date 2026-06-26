@@ -3,6 +3,22 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.36.0] — 2026-06-26 — Pórpora Dimensión: hito de endgame (Fase Z)
+
+El arco de los jefes culmina en una dimensión final desbloqueable.
+
+- **Nueva dimensión `myhunterxh:porpora`** (santuario etéreo de purpur, cielo del End), definida por
+  datapack. Hub compartido y persistente con plataforma de purpur y faro central.
+- **Llave de la Pórpora** (`porpora_key`): item reutilizable que abre la Pórpora **solo si has
+  derrotado a todos los jefes** de Greed Island; usada dentro, te devuelve a tu origen.
+- **Hito**: abatir al **último jefe** (Meruem) desbloquea el acceso y **te entrega la llave**
+  automáticamente (una sola vez).
+- `PorporaEvents`: bloques irrompibles y rescate del vacío dentro del santuario.
+- Subcomando debug `/greedisland porpora` (OP) para probar la dimensión sin vencer a los 7 jefes.
+
+> Próximas fases: poblar la Pórpora (reto definitivo / recompensas de endgame) y el **equipo único
+> por jefe**.
+
 ## [0.35.0] — 2026-06-26 — Greed Island: combates de jefe 1v1 (Fase A2)
 
 Sobre la dimensión-arena de A1, el framework de combate contra los bosses canónicos.

@@ -31,7 +31,22 @@ public final class GreedIslandCommand {
                         .then(Commands.argument("boss", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(
                                         Bosses.ordered().stream().map(BossDef::id), b))
-                                .executes(GreedIslandCommand::fight))));
+                                .executes(GreedIslandCommand::fight)))
+                .then(Commands.literal("porpora").executes(ctx -> porpora(ctx.getSource()))));
+    }
+
+    private static int porpora(CommandSourceStack source) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
+            return 0;
+        }
+        // Debug: alterna entrada/salida de la Pórpora sin exigir haber vencido a los jefes.
+        if (com.myhunterxh.dimension.Porpora.isInside(player)) {
+            com.myhunterxh.dimension.Porpora.leave(player);
+            return 1;
+        }
+        return com.myhunterxh.dimension.Porpora.enter(player) ? 1 : 0;
     }
 
     private static int enter(CommandSourceStack source) {
