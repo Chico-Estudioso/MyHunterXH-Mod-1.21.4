@@ -199,6 +199,24 @@ public abstract class NenMentor extends AbstractNenNpc {
     }
 
     /**
+     * Convierte a este mentor en un <b>jefe</b> de Greed Island: combate real (letal), perfil canon
+     * escalado al jugador y un refuerzo adicional de vida/daño propio del jefe. Fija al jugador como
+     * objetivo y hace al mentor persistente para que no despawnee durante el combate.
+     */
+    public void startBossFight(ServerPlayer challenger, double hpMult, double dmgMult) {
+        this.sparring = false;
+        setHostile(true);
+        applyStats(challenger, true);
+        var hpAttr = getAttribute(Attributes.MAX_HEALTH);
+        if (hpAttr != null) hpAttr.setBaseValue(hpAttr.getBaseValue() * hpMult);
+        var atkAttr = getAttribute(Attributes.ATTACK_DAMAGE);
+        if (atkAttr != null) atkAttr.setBaseValue(atkAttr.getBaseValue() * dmgMult);
+        setHealth(getMaxHealth());
+        setPersistenceRequired();
+        setTarget(challenger);
+    }
+
+    /**
      * Desata una técnica Hatsu tematizada por el tipo de Nen del mentor sobre su objetivo
      * y los enemigos cercanos: daño en área + efecto característico + impacto ambiental.
      */
