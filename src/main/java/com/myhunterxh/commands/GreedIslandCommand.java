@@ -80,6 +80,6 @@ public final class GreedIslandCommand {
             ctx.getSource().sendFailure(Component.literal("Unknown boss: " + id));
             return 0;
         }
-        return BossArena.start(player, def) ? 1 : 0;
+        return BossArena.start(player, def, com.myhunterxh.boss.BossMode.NORMAL) ? 1 : 0;
     }
 }

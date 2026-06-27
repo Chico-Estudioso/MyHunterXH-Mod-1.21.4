@@ -37,6 +37,13 @@ public final class Porpora {
     private static final BlockPos HUB = new BlockPos(0, 64, 0);
     private static final int HALF = 12;
 
+    /** Arenas de combate a máximo poder, separadas del hub y entre sí. */
+    private static final int ARENA_FLOOR_Y = 64;
+    private static final int ARENA_HALF = 10;
+    private static final int ARENA_WALL_HEIGHT = 9;
+    private static final int ARENA_SPACING = 512;
+    private static int nextArenaSlot = 0;
+
     private record Return(ResourceKey<Level> dim, Vec3 pos, float yRot, float xRot) {}
 
     private static final Map<UUID, Return> RETURNS = new HashMap<>();
@@ -63,6 +70,7 @@ public final class Porpora {
         BlockPos spawn = HUB.above();
         player.teleportTo(dim, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
                 Set.<Relative>of(), 0.0F, 0.0F, true);
+        player.displayClientMessage(Component.translatable("porpora.myhunterxh.welcome"), false);
         return true;
     }
 
@@ -106,5 +114,36 @@ public final class Porpora {
         // Faro central iluminado.
         m.set(cx, cy + 1, cz);
         level.setBlock(m, core, 2);
+    }
+
+    /** Reserva y construye una arena de combate (en su ranura, lejos del hub) y devuelve su centro. */
+    public static BlockPos allocateArena(ServerLevel dim) {
+        BlockPos center = new BlockPos(1000 + nextArenaSlot * ARENA_SPACING, ARENA_FLOOR_Y, 0);
+        nextArenaSlot++;
+        buildArena(dim, center);
+        return center;
+    }
+
+    /** Arena cerrada de purpur con muros irrompibles de barrera. */
+    private static void buildArena(ServerLevel level, BlockPos center) {
+        BlockState floor = Blocks.PURPUR_BLOCK.defaultBlockState();
+        BlockState edge = Blocks.PURPUR_PILLAR.defaultBlockState();
+        BlockState wall = Blocks.BARRIER.defaultBlockState();
+        int cx = center.getX(), cy = center.getY(), cz = center.getZ();
+
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int dx = -ARENA_HALF; dx <= ARENA_HALF; dx++) {
+            for (int dz = -ARENA_HALF; dz <= ARENA_HALF; dz++) {
+                boolean border = Math.abs(dx) == ARENA_HALF || Math.abs(dz) == ARENA_HALF;
+                m.set(cx + dx, cy, cz + dz);
+                level.setBlock(m, border ? edge : floor, 2);
+                if (border) {
+                    for (int dy = 1; dy <= ARENA_WALL_HEIGHT; dy++) {
+                        m.set(cx + dx, cy + dy, cz + dz);
+                        level.setBlock(m, wall, 2);
+                    }
+                }
+            }
+        }
     }
 }

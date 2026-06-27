@@ -3,6 +3,21 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.37.0] — 2026-06-27 — Jefes a dos potencias: Pórpora rejugable (mid/late-game)
+
+Reequilibrio del arco de jefes en dos niveles, para que el objetivo no se agote tras Meruem.
+
+- **Greed Island = mid-game nerfeado**: los jefes (Meruem incluido) van con multiplicadores
+  reducidos sobre su perfil canon, para un reto accesible y de progresión (una vez cada uno).
+- **Pórpora = late-game a máximo poder y rejugable**: los mismos jefes, ahora con stats y recompensas
+  muy superiores, **sin límite de repetición**. Eliges a cuál retar con
+  `/porpora challenge <jefe>` (estando dentro de la Pórpora). Barra de jefe morada.
+- Las arenas de combate a máximo poder se construyen dentro de la Pórpora (ranuras propias,
+  separadas del hub); al terminar vuelves al hub para seguir farmeando.
+- Refactor: `BossDef` lleva dos juegos de stats/recompensas (normal/empowered) según `BossMode`;
+  `BossArena` gestiona el modo, el teleporte y el retorno al punto de origen.
+- El **hito de la Llave de la Pórpora** sigue concediéndose al vencer al último jefe en normal.
+
 ## [0.36.0] — 2026-06-26 — Pórpora Dimensión: hito de endgame (Fase Z)
 
 El arco de los jefes culmina en una dimensión final desbloqueable.
