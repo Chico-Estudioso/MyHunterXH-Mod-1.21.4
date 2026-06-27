@@ -51,6 +51,28 @@ public final class ModItems {
                     new Item.Properties().stacksTo(1)
                             .rarity(net.minecraft.world.item.Rarity.EPIC));
 
+    /** Reliquias únicas de jefe (id del jefe → item), reparto de loot en la Pórpora. */
+    public static final java.util.Map<String, DeferredHolder<Item, com.myhunterxh.items.RelicItem>> RELICS =
+            new java.util.LinkedHashMap<>();
+
+    private static DeferredHolder<Item, com.myhunterxh.items.RelicItem> registerRelic(String bossId) {
+        DeferredHolder<Item, com.myhunterxh.items.RelicItem> holder = ITEMS.registerItem(
+                "relic_" + bossId,
+                props -> new com.myhunterxh.items.RelicItem(bossId, props),
+                new Item.Properties().stacksTo(1).fireResistant()
+                        .rarity(net.minecraft.world.item.Rarity.EPIC));
+        RELICS.put(bossId, holder);
+        return holder;
+    }
+
+    public static final DeferredHolder<Item, com.myhunterxh.items.RelicItem> RELIC_ILLUMI = registerRelic("illumi");
+    public static final DeferredHolder<Item, com.myhunterxh.items.RelicItem> RELIC_HISOKA = registerRelic("hisoka");
+    public static final DeferredHolder<Item, com.myhunterxh.items.RelicItem> RELIC_RAZOR = registerRelic("razor");
+    public static final DeferredHolder<Item, com.myhunterxh.items.RelicItem> RELIC_POUF = registerRelic("pouf");
+    public static final DeferredHolder<Item, com.myhunterxh.items.RelicItem> RELIC_UVOGIN = registerRelic("uvogin");
+    public static final DeferredHolder<Item, com.myhunterxh.items.RelicItem> RELIC_NEFERPITOU = registerRelic("neferpitou");
+    public static final DeferredHolder<Item, com.myhunterxh.items.RelicItem> RELIC_MERUEM = registerRelic("meruem");
+
     public static final DeferredHolder<Item, NenImbuedItem> NEN_IMBUED_TOKEN =
             ITEMS.registerItem("nen_imbued_token", NenImbuedItem::new,
                     new Item.Properties());
@@ -232,6 +254,9 @@ public final class ModItems {
                         output.accept(NEN_BOOK.get());
                         output.accept(BOSS_CARD.get());
                         output.accept(PORPORA_KEY.get());
+                        for (DeferredHolder<Item, com.myhunterxh.items.RelicItem> relic : RELICS.values()) {
+                            output.accept(relic.get());
+                        }
                         output.accept(NEN_IMBUED_TOKEN.get());
                         output.accept(SILVA_CARD.get());
                         output.accept(JENNY.get());

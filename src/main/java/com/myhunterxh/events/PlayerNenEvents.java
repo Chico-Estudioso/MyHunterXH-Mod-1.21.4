@@ -172,6 +172,7 @@ public final class PlayerNenEvents {
             com.myhunterxh.nen.system.ClanAttributes.apply(player, cap.getHunterClan());
             com.myhunterxh.nen.system.OutlawBounty.apply(player, cap);
             com.myhunterxh.nen.system.TalismanAttributes.apply(player, cap);
+            com.myhunterxh.nen.system.RelicAttributes.apply(player, cap);
             com.myhunterxh.nen.system.NenAttributes.update(player, cap);
             NenCapabilityProvider.sync(player);
 
@@ -198,6 +199,7 @@ public final class PlayerNenEvents {
             com.myhunterxh.nen.system.ClanAttributes.apply(player, cap.getHunterClan());
             com.myhunterxh.nen.system.OutlawBounty.apply(player, cap);
             com.myhunterxh.nen.system.TalismanAttributes.apply(player, cap);
+            com.myhunterxh.nen.system.RelicAttributes.apply(player, cap);
             com.myhunterxh.nen.system.NenAttributes.update(player, cap);
             NenCapabilityProvider.sync(player);
         }

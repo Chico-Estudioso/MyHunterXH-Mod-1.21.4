@@ -3,6 +3,23 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.38.0] — 2026-06-27 — Reliquias únicas de jefe (equipo de endgame)
+
+Cada jefe tiene su propia reliquia, la recompensa estrella del farmeo de la Pórpora.
+
+- **7 reliquias únicas** (una por jefe), con bonos de atributo temáticos del personaje (Aguja de
+  Illumi, Bungee Gum de Hisoka, Guante de Razor, Ala de Pouf, Puño de Uvogin, Garra de Neferpitou,
+  Corona del Rey/Meruem).
+- **Se obtienen al vencer al jefe a máximo poder en la Pórpora** (una vez por jefe) — así el farmeo
+  del endgame tiene un objetivo tangible.
+- **Sintonización tipo talismán**: clic derecho para equipar/retirar (una reliquia a la vez, aparte
+  del talismán); aplica modificadores de atributo y se reaplica al entrar/revivir.
+- Sistema: `RelicItem` + `RelicAttributes` (clonado del patrón de talismanes), nuevo campo de
+  capability `equippedRelic` (con NBT/sync), reparto de loot en `BossArena` (modo EMPOWERED).
+
+> Pendiente: arte propio de las reliquias (de momento reutilizan texturas de gemas/objetos), y
+> posibles bonos de Nen/efectos de set en el futuro.
+
 ## [0.37.0] — 2026-06-27 — Jefes a dos potencias: Pórpora rejugable (mid/late-game)
 
 Reequilibrio del arco de jefes en dos niveles, para que el objetivo no se agote tras Meruem.
