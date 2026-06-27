@@ -74,11 +74,17 @@ public final class GreedIsland {
         RETURNS.put(player.getUUID(), new Return(player.level().dimension(),
                 player.position(), player.getYRot(), player.getXRot()));
 
-        BlockPos center = slotCenter(nextSlot++);
-        buildArena(dim, center);
+        BlockPos center = allocateArena(dim);
         BlockPos spawn = center.above();
         player.teleportTo(dim, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
                 Set.<Relative>of(), 0.0F, 0.0F, true);
+        return center;
+    }
+
+    /** Reserva y construye una arena nueva (en su propia ranura) y devuelve el centro de su suelo. */
+    public static BlockPos allocateArena(ServerLevel dim) {
+        BlockPos center = slotCenter(nextSlot++);
+        buildArena(dim, center);
         return center;
     }
 

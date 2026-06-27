@@ -3,12 +3,14 @@ package com.myhunterxh.boss;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.dimension.GreedIsland;
+import com.myhunterxh.dimension.Porpora;
 import com.myhunterxh.entity.MentorEntity;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenProgression;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -17,18 +19,23 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
- * Gestiona los combates de jefe de Greed Island: teletransporta al jugador a una arena nueva, invoca
- * al jefe (mentor canónico en modo hostil letal), muestra su barra de vida y, por tick, resuelve la
- * victoria (jefe muerto → recompensa + registro) o la derrota (el jugador muere, cae al vacío o sale
- * de la dimensión → el jefe se descarta).
+ * Gestiona los combates de jefe. Según el {@link BossMode}: en {@code NORMAL} teletransporta a una
+ * arena de Greed Island (jefe nerfeado, progresión de una vez); en {@code EMPOWERED} a una arena de
+ * la Pórpora (jefe a máximo poder, rejugable). Invoca al jefe (mentor en modo hostil letal), muestra
+ * su barra de vida y, por tick, resuelve victoria (jefe muerto → recompensa) o derrota (el jugador
+ * muere, cae al vacío o sale de la dimensión → el jefe se descarta).
  */
 public final class BossArena {
 
@@ -40,34 +47,48 @@ public final class BossArena {
         return ACTIVE.containsKey(playerId);
     }
 
-    /** Inicia el combate contra {@code def}. Devuelve false si no se pudo (sin dimensión, ya en combate…). */
-    public static boolean start(ServerPlayer player, BossDef def) {
+    /** Inicia el combate contra {@code def} en el modo dado. Devuelve false si no se pudo. */
+    public static boolean start(ServerPlayer player, BossDef def, BossMode mode) {
         if (ACTIVE.containsKey(player.getUUID())) {
             player.displayClientMessage(Component.translatable("boss.myhunterxh.already"), true);
             return false;
         }
-        BlockPos center = GreedIsland.enter(player);
-        if (center == null) return false;
-        ServerLevel dim = player.server.getLevel(GreedIsland.DIM);
+        ResourceKey<Level> dimKey = mode == BossMode.EMPOWERED ? Porpora.DIM : GreedIsland.DIM;
+        ServerLevel dim = player.server.getLevel(dimKey);
         if (dim == null) {
-            GreedIsland.leave(player);
+            player.displayClientMessage(Component.translatable("boss.myhunterxh.no_dim"), true);
             return false;
         }
-        BlockPos spawnPos = center.offset(5, 1, 0);
-        MentorEntity boss = def.type().get().spawn(dim, spawnPos, EntitySpawnReason.EVENT);
+        // Captura el punto de origen para devolver al jugador al terminar.
+        ResourceKey<Level> returnDim = player.level().dimension();
+        Vec3 returnPos = player.position();
+        float returnYaw = player.getYRot();
+        float returnPitch = player.getXRot();
+
+        BlockPos center = mode == BossMode.EMPOWERED
+                ? Porpora.allocateArena(dim) : GreedIsland.allocateArena(dim);
+        BlockPos spawn = center.above();
+        player.teleportTo(dim, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
+                Set.<Relative>of(), returnYaw, 0.0F, true);
+
+        MentorEntity boss = def.type().get().spawn(dim, center.offset(5, 1, 0), EntitySpawnReason.EVENT);
         if (boss == null) {
-            GreedIsland.leave(player);
+            teleportTo(player, returnDim, returnPos, returnYaw, returnPitch);
             return false;
         }
-        boss.startBossFight(player, def.hpMult(), def.dmgMult());
+        boss.startBossFight(player, def.hpMult(mode), def.dmgMult(mode));
 
-        ServerBossEvent bar = new ServerBossEvent(boss.getDisplayName(),
-                BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
+        BossEvent.BossBarColor color = mode == BossMode.EMPOWERED
+                ? BossEvent.BossBarColor.PURPLE : BossEvent.BossBarColor.RED;
+        ServerBossEvent bar = new ServerBossEvent(boss.getDisplayName(), color,
+                BossEvent.BossBarOverlay.NOTCHED_10);
         bar.addPlayer(player);
-        ACTIVE.put(player.getUUID(), new BossFight(player.getUUID(), def, boss, bar));
+        ACTIVE.put(player.getUUID(), new BossFight(player.getUUID(), def, mode, boss, bar,
+                returnDim, returnPos, returnYaw, returnPitch));
 
-        player.displayClientMessage(
-                Component.translatable("boss.myhunterxh.start", boss.getDisplayName()), false);
+        String startKey = mode == BossMode.EMPOWERED
+                ? "boss.myhunterxh.start_emp" : "boss.myhunterxh.start";
+        player.displayClientMessage(Component.translatable(startKey, boss.getDisplayName()), false);
         dim.playSound(null, player.blockPosition(),
                 ModSounds.vanilla("ui.toast.challenge_complete"), SoundSource.HOSTILE, 0.8F, 0.7F);
         return true;
@@ -82,7 +103,7 @@ public final class BossArena {
                 abort(fight);
                 continue;
             }
-            if (player.level().dimension() != GreedIsland.DIM) { // murió/cayó/salió: derrota.
+            if (player.level().dimension() != arenaDim(fight.mode)) { // murió/cayó/salió: derrota.
                 lose(player, fight);
                 continue;
             }
@@ -95,12 +116,22 @@ public final class BossArena {
         }
     }
 
+    private static ResourceKey<Level> arenaDim(BossMode mode) {
+        return mode == BossMode.EMPOWERED ? Porpora.DIM : GreedIsland.DIM;
+    }
+
     private static void win(ServerPlayer player, BossFight fight) {
         INenCapability cap = NenCapabilityProvider.get(player);
-        boolean allBefore = Bosses.allDefeated(cap);
-        cap.markBossDefeated(fight.def.id());
-        cap.addHunterXP(fight.def.xpReward());
-        cap.addJenny(fight.def.jennyReward());
+        BossMode mode = fight.mode;
+
+        boolean milestone = false;
+        if (mode == BossMode.NORMAL) {
+            boolean allBefore = Bosses.allDefeated(cap);
+            cap.markBossDefeated(fight.def.id());
+            milestone = Bosses.allDefeated(cap) && !allBefore;
+        }
+        cap.addHunterXP(fight.def.xp(mode));
+        cap.addJenny(fight.def.jenny(mode));
         giveItem(player, new ItemStack(ModItems.NEN_ESSENCE.get()));
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(player);
@@ -109,16 +140,16 @@ public final class BossArena {
         ACTIVE.remove(player.getUUID());
 
         player.displayClientMessage(Component.translatable("boss.myhunterxh.win",
-                fight.boss.getDisplayName(), fight.def.jennyReward(), fight.def.xpReward()), false);
+                fight.boss.getDisplayName(), fight.def.jenny(mode), fight.def.xp(mode)), false);
         player.level().playSound(null, player.blockPosition(),
                 ModSounds.vanilla("ui.toast.challenge_complete"), SoundSource.PLAYERS, 1.0F, 1.2F);
-        if (Bosses.allDefeated(cap) && !allBefore) {
-            // Hito: derrotar al último jefe desbloquea y entrega la Llave de la Pórpora.
+        if (milestone) {
+            // Hito: derrotar al último jefe nerfeado desbloquea y entrega la Llave de la Pórpora.
             giveItem(player, new ItemStack(ModItems.PORPORA_KEY.get()));
             player.displayClientMessage(Component.translatable("boss.myhunterxh.all_done"), false);
             player.displayClientMessage(Component.translatable("porpora.myhunterxh.unlocked"), false);
         }
-        GreedIsland.leave(player);
+        teleportTo(player, fight.returnDim, fight.returnPos, fight.returnYaw, fight.returnPitch);
     }
 
     private static void lose(ServerPlayer player, BossFight fight) {
@@ -133,6 +164,13 @@ public final class BossArena {
         if (fight.boss.isAlive()) fight.boss.discard();
         fight.bar.removeAllPlayers();
         ACTIVE.remove(fight.playerId);
+    }
+
+    private static void teleportTo(ServerPlayer player, ResourceKey<Level> dimKey, Vec3 pos,
+                                   float yaw, float pitch) {
+        ServerLevel dest = player.server.getLevel(dimKey);
+        if (dest == null) dest = player.server.overworld();
+        player.teleportTo(dest, pos.x, pos.y, pos.z, Set.<Relative>of(), yaw, pitch, true);
     }
 
     private static void giveItem(ServerPlayer player, ItemStack stack) {

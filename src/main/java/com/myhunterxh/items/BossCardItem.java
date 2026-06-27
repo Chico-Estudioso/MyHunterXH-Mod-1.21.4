@@ -2,6 +2,7 @@ package com.myhunterxh.items;
 
 import com.myhunterxh.boss.BossArena;
 import com.myhunterxh.boss.BossDef;
+import com.myhunterxh.boss.BossMode;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -42,7 +43,7 @@ public class BossCardItem extends Item {
             sp.displayClientMessage(Component.translatable("boss.myhunterxh.all_done"), true);
             return InteractionResult.FAIL;
         }
-        if (BossArena.start(sp, next)) {
+        if (BossArena.start(sp, next, BossMode.NORMAL)) {
             if (!sp.getAbilities().instabuild) {
                 sp.getItemInHand(hand).shrink(1);
             }
