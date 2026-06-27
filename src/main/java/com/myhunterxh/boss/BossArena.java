@@ -143,6 +143,19 @@ public final class BossArena {
                 fight.boss.getDisplayName(), fight.def.jenny(mode), fight.def.xp(mode)), false);
         player.level().playSound(null, player.blockPosition(),
                 ModSounds.vanilla("ui.toast.challenge_complete"), SoundSource.PLAYERS, 1.0F, 1.2F);
+
+        // A máximo poder (Pórpora) el jefe entrega su reliquia única, una vez por jefe.
+        if (mode == BossMode.EMPOWERED) {
+            var relicHolder = ModItems.RELICS.get(fight.def.id());
+            if (relicHolder != null) {
+                ItemStack relic = new ItemStack(relicHolder.get());
+                if (!player.getInventory().contains(relic)) {
+                    giveItem(player, relic);
+                    player.displayClientMessage(Component.translatable("relic.myhunterxh.dropped",
+                            fight.boss.getDisplayName()), false);
+                }
+            }
+        }
         if (milestone) {
             // Hito: derrotar al último jefe nerfeado desbloquea y entrega la Llave de la Pórpora.
             giveItem(player, new ItemStack(ModItems.PORPORA_KEY.get()));
