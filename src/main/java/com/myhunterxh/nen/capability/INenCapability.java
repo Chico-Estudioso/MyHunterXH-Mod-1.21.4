@@ -48,6 +48,10 @@ public interface INenCapability {
     String getAttunedTalisman();
     void setAttunedTalisman(String talismanType);
 
+    /** Reliquia de jefe sintonizada (id del jefe, p.ej. "meruem"), o "" si ninguna. */
+    String getEquippedRelic();
+    void setEquippedRelic(String bossId);
+
     int getHunterXP();
     void setHunterXP(int xp);
     void addHunterXP(int amount);
