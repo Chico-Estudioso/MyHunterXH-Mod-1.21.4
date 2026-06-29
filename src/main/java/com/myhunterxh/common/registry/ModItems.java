@@ -75,6 +75,26 @@ public final class ModItems {
     public static final DeferredHolder<Item, com.myhunterxh.items.BossCardItem> BOSS_CARD_NEFERPITOU = registerBossCard("neferpitou");
     public static final DeferredHolder<Item, com.myhunterxh.items.BossCardItem> BOSS_CARD_MERUEM = registerBossCard("meruem");
 
+    /** Cartas de utilidad (cardId → item): se depositan en el Libro y se usan desde la GUI. */
+    public static final java.util.Map<String, DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem>> UTILITY_CARDS =
+            new java.util.LinkedHashMap<>();
+
+    private static DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> registerUtilityCard(String cardId) {
+        DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> holder = ITEMS.registerItem(
+                "card_" + cardId,
+                props -> new com.myhunterxh.items.UtilityCardItem(cardId, props),
+                new Item.Properties().stacksTo(64)
+                        .rarity(net.minecraft.world.item.Rarity.RARE));
+        UTILITY_CARDS.put(cardId, holder);
+        return holder;
+    }
+
+    public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_RETURN = registerUtilityCard("return");
+    public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_SECOND_WIND = registerUtilityCard("second_wind");
+    public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_SWIFTNESS = registerUtilityCard("swiftness");
+    public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_NIGHT_VISION = registerUtilityCard("night_vision");
+    public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_WATER_BREATHING = registerUtilityCard("water_breathing");
+
     public static final DeferredHolder<Item, com.myhunterxh.items.PorporaKeyItem> PORPORA_KEY =
             ITEMS.registerItem("porpora_key", com.myhunterxh.items.PorporaKeyItem::new,
                     new Item.Properties().stacksTo(1)
@@ -284,6 +304,9 @@ public final class ModItems {
                         output.accept(CARD_BOOK.get());
                         output.accept(BOSS_CARD.get());
                         for (DeferredHolder<Item, com.myhunterxh.items.BossCardItem> card : BOSS_CARDS.values()) {
+                            output.accept(card.get());
+                        }
+                        for (DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> card : UTILITY_CARDS.values()) {
                             output.accept(card.get());
                         }
                         output.accept(PORPORA_KEY.get());
