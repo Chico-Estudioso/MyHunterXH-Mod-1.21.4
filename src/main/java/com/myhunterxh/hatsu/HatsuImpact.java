@@ -87,6 +87,30 @@ public final class HatsuImpact {
     }
 
     /**
+     * Cráter masivo con profundidad para técnicas devastadoras (Big Bang, etc.). Cilindro de
+     * radio {@code radius} y profundidad {@code depth}. Respeta arenas e indestructibles.
+     */
+    public static void bigCrater(ServerLevel level, BlockPos center, int radius, int depth) {
+        if (!blockDamageEnabled() || radius <= 0) return;
+        if (com.myhunterxh.dimension.ArenaProtection.protectedDim(level)) return;
+        double maxHardness = NenConfig.COMMON.impactMaxBlockHardness.get();
+        int r2 = radius * radius;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                if (dx * dx + dz * dz > r2) continue;
+                for (int dy = -depth; dy <= 1; dy++) {
+                    BlockPos pos = center.offset(dx, dy, dz);
+                    BlockState st = level.getBlockState(pos);
+                    if (st.isAir()) continue;
+                    float hardness = st.getDestroySpeed(level, pos);
+                    if (hardness < 0 || hardness > maxHardness) continue;
+                    level.destroyBlock(pos, true);
+                }
+            }
+        }
+    }
+
+    /**
      * Alteracion elemental del terreno en el punto de impacto, segun la afinidad del
      * Transmutador. No aplica daño; solo deja huella ambiental temática. Respeta el
      * interruptor de config {@code impact.elemental_terrain}.

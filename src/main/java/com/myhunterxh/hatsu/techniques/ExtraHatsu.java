@@ -410,7 +410,7 @@ public final class ExtraHatsu {
         });
 
         // Meruem (EMITTER) — Bomba Rosa: explosion AoE potente alrededor del objetivo.
-        HatsuRegistry.register(new HatsuTechnique("rose_bomb", NenType.EMITTER, MentorRank.MAESTRO, 50F, 300, 120F) {
+        HatsuRegistry.register(new HatsuTechnique("rose_bomb", NenType.EMITTER, MentorRank.MAESTRO, 90F, 300, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 return executeCharged(p, cap, 0F);
             }
@@ -419,7 +419,7 @@ public final class ExtraHatsu {
             }
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 // Bomba Rosa: proyectil que cae en arco (gravedad) y estalla con cráter al impactar.
-                float dmg = scaledCharged(14.0F, pct);
+                float dmg = scaledCharged(26.0F, pct);
                 // Bomba Rosa: chispa rosa en la mano + estela rosa en el proyectil que cae en arco.
                 cast(p, aura(0xFF1493), 8);
                 com.myhunterxh.entity.NenProjectile pr =

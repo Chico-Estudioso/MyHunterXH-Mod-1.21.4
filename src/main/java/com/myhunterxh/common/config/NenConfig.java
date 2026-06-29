@@ -66,6 +66,9 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue ryuOffenseMultiplier;
     public final ModConfigSpec.DoubleValue ryuDrainPerSecond;
 
+    // --- Ten (el aura defensiva tambien refuerza levemente los golpes) ---
+    public final ModConfigSpec.DoubleValue tenOffenseMultiplier;
+
     // --- Banco de Jenny (cajero: monedero <-> monedas fisicas) ---
     public final ModConfigSpec.IntValue bankCoinValue;
 
@@ -431,6 +434,13 @@ public final class NenConfig {
                 .defineInRange("offense_multiplier", 1.3, 1.0, 10.0);
         ryuDrainPerSecond = b.comment("Aura drenada por segundo mientras Ryu esta activo")
                 .defineInRange("drain_per_second", 1.5, 0.0, 1000.0);
+        b.pop();
+
+        b.comment("Ten: el aura defensiva tambien refuerza levemente los golpes en aura-vs-aura")
+                .push("ten");
+        tenOffenseMultiplier = b.comment(
+                "Multiplicador de dano de los golpes con Ten activo (menor que Ryu/Ren)")
+                .defineInRange("offense_multiplier", 1.2, 1.0, 10.0);
         b.pop();
 
         b.comment("Banco de Jenny: cajero que convierte el monedero en monedas fisicas y al reves")

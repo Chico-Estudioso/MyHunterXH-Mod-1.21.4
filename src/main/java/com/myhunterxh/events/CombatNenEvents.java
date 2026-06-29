@@ -81,6 +81,13 @@ public final class CombatNenEvents {
                 nenHit = true;
             }
 
+            // Ten: el aura defensiva también refuerza el golpe (leve), para que el combate
+            // aura-vs-aura no dependa solo de Ko/Ren/Ryu y "tener aura" siempre se note.
+            if (attackerCap != null && attackerCap.getActiveTechnique() == NenTechnique.TEN) {
+                amount *= NenConfig.COMMON.tenOffenseMultiplier.get().floatValue();
+                nenHit = true;
+            }
+
             // Imbue: bonus de tipo en el siguiente golpe (consumible, dura 10s).
             // Imbuir transforma un arma vanilla en conductora parcial de Nen.
             if (NenImbuedItem.isImbued(weapon, gameTime)) {
