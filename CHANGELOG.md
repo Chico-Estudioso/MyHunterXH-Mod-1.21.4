@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.40.0] — 2026-06-29 — Framework de cartas + rarezas (Fase 1)
+
+Cimientos del sistema de cartas (Libro) que vertebrará Greed Island / Pórpora.
+
+- **Rarezas estilo Greed Island** `CardRarity` (SS→G) con color y peso para futuras tiradas de gacha.
+- `CardCategory` (BOSS/UTILITY/BEAST/COSMETIC) para el gating por zona.
+- `CardEffect` (interfaz de efecto enchufable) y `CardDef` (id + rareza + categoría + efecto).
+- Registro central `Cards` con las 7 cartas de jefe y su rareza (Illumi B · Hisoka/Razor/Pouf A ·
+  Uvogin/Neferpitou S · Meruem SS).
+- Las cartas de jefe ya muestran su **rareza** en el tooltip.
+
+> Siguiente (Fase 2): el **Libro** (almacén de cartas + interfaz para usarlas) sobre estos cimientos.
+
 ## [0.39.0] — 2026-06-29 — Cartas por jefe + obtención en partida (sin creativo)
 
 El sistema de cartas pasa de una carta genérica a **cartas por jefe**, crafteables en partida.
