@@ -41,10 +41,33 @@ public final class ModItems {
             ITEMS.registerItem("nen_book", NenBook::new,
                     new Item.Properties().stacksTo(1));
 
+    /** Carta en blanco: base crafteable que, con un catalizador, se convierte en la carta de un jefe. */
     public static final DeferredHolder<Item, com.myhunterxh.items.BossCardItem> BOSS_CARD =
-            ITEMS.registerItem("boss_card", com.myhunterxh.items.BossCardItem::new,
+            ITEMS.registerItem("boss_card", props -> new com.myhunterxh.items.BossCardItem("", props),
                     new Item.Properties().stacksTo(16)
-                            .rarity(net.minecraft.world.item.Rarity.EPIC));
+                            .rarity(net.minecraft.world.item.Rarity.UNCOMMON));
+
+    /** Cartas de jefe (id del jefe → item): retan a ese jefe en Greed Island. */
+    public static final java.util.Map<String, DeferredHolder<Item, com.myhunterxh.items.BossCardItem>> BOSS_CARDS =
+            new java.util.LinkedHashMap<>();
+
+    private static DeferredHolder<Item, com.myhunterxh.items.BossCardItem> registerBossCard(String bossId) {
+        DeferredHolder<Item, com.myhunterxh.items.BossCardItem> holder = ITEMS.registerItem(
+                "boss_card_" + bossId,
+                props -> new com.myhunterxh.items.BossCardItem(bossId, props),
+                new Item.Properties().stacksTo(16)
+                        .rarity(net.minecraft.world.item.Rarity.EPIC));
+        BOSS_CARDS.put(bossId, holder);
+        return holder;
+    }
+
+    public static final DeferredHolder<Item, com.myhunterxh.items.BossCardItem> BOSS_CARD_ILLUMI = registerBossCard("illumi");
+    public static final DeferredHolder<Item, com.myhunterxh.items.BossCardItem> BOSS_CARD_HISOKA = registerBossCard("hisoka");
+    public static final DeferredHolder<Item, com.myhunterxh.items.BossCardItem> BOSS_CARD_RAZOR = registerBossCard("razor");
+    public static final DeferredHolder<Item, com.myhunterxh.items.BossCardItem> BOSS_CARD_POUF = registerBossCard("pouf");
+    public static final DeferredHolder<Item, com.myhunterxh.items.BossCardItem> BOSS_CARD_UVOGIN = registerBossCard("uvogin");
+    public static final DeferredHolder<Item, com.myhunterxh.items.BossCardItem> BOSS_CARD_NEFERPITOU = registerBossCard("neferpitou");
+    public static final DeferredHolder<Item, com.myhunterxh.items.BossCardItem> BOSS_CARD_MERUEM = registerBossCard("meruem");
 
     public static final DeferredHolder<Item, com.myhunterxh.items.PorporaKeyItem> PORPORA_KEY =
             ITEMS.registerItem("porpora_key", com.myhunterxh.items.PorporaKeyItem::new,
@@ -253,6 +276,9 @@ public final class ModItems {
                         output.accept(HUNTER_CARD.get());
                         output.accept(NEN_BOOK.get());
                         output.accept(BOSS_CARD.get());
+                        for (DeferredHolder<Item, com.myhunterxh.items.BossCardItem> card : BOSS_CARDS.values()) {
+                            output.accept(card.get());
+                        }
                         output.accept(PORPORA_KEY.get());
                         for (DeferredHolder<Item, com.myhunterxh.items.RelicItem> relic : RELICS.values()) {
                             output.accept(relic.get());
