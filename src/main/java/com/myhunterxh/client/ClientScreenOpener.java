@@ -74,6 +74,11 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.HunterComputerScreen());
     }
 
+    /** Abre el Libro de cartas. */
+    public static void openCardBook() {
+        Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.CardBookScreen());
+    }
+
     /** Abre la interfaz de creación de personaje (test, clan, resumen). */
     public static void openCharacterCreation() {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.CharacterCreationScreen());

@@ -41,6 +41,12 @@ public final class ModItems {
             ITEMS.registerItem("nen_book", NenBook::new,
                     new Item.Properties().stacksTo(1));
 
+    /** El Libro de cartas: clic derecho abre la interfaz de la colección. */
+    public static final DeferredHolder<Item, com.myhunterxh.items.CardBookItem> CARD_BOOK =
+            ITEMS.registerItem("card_book", com.myhunterxh.items.CardBookItem::new,
+                    new Item.Properties().stacksTo(1)
+                            .rarity(net.minecraft.world.item.Rarity.EPIC));
+
     /** Carta en blanco: base crafteable que, con un catalizador, se convierte en la carta de un jefe. */
     public static final DeferredHolder<Item, com.myhunterxh.items.BossCardItem> BOSS_CARD =
             ITEMS.registerItem("boss_card", props -> new com.myhunterxh.items.BossCardItem("", props),
@@ -275,6 +281,7 @@ public final class ModItems {
                         output.accept(SILVER_CUP_LEAF.get());
                         output.accept(HUNTER_CARD.get());
                         output.accept(NEN_BOOK.get());
+                        output.accept(CARD_BOOK.get());
                         output.accept(BOSS_CARD.get());
                         for (DeferredHolder<Item, com.myhunterxh.items.BossCardItem> card : BOSS_CARDS.values()) {
                             output.accept(card.get());

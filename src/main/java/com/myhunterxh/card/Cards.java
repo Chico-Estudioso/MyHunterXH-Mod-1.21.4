@@ -40,4 +40,15 @@ public final class Cards {
     public static String bossCardId(String bossId) {
         return "boss_" + bossId;
     }
+
+    /** Item con el que se representa una carta en la GUI (su icono), o {@code null} si no hay. */
+    public static net.minecraft.world.item.Item displayItem(String cardId) {
+        CardDef def = byId(cardId);
+        if (def != null && def.category() == CardCategory.BOSS) {
+            String bossId = cardId.startsWith("boss_") ? cardId.substring("boss_".length()) : cardId;
+            var holder = com.myhunterxh.common.registry.ModItems.BOSS_CARDS.get(bossId);
+            return holder != null ? holder.get() : null;
+        }
+        return null;
+    }
 }
