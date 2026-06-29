@@ -1,5 +1,6 @@
 package com.myhunterxh.client.screen;
 
+import com.myhunterxh.card.CardCategory;
 import com.myhunterxh.card.CardDef;
 import com.myhunterxh.card.Cards;
 import com.myhunterxh.client.ClientNenData;
@@ -19,9 +20,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Libro de cartas: muestra la colección del jugador (sincronizada en la capability) como una rejilla
- * de iconos ordenada por rareza. Clic en una carta = usarla (packet {@link UseCardPacket}); la
- * pantalla se cierra y el efecto se resuelve en el servidor.
+ * Libro de cartas: muestra la colección del jugador (sincronizada) como una rejilla de iconos
+ * ordenada por rareza, con pestañas por categoría (General, Jefes, Utilidades, Bestias, Cosméticas).
+ * Clic en una carta = usarla (packet {@link UseCardPacket}); la pantalla se cierra y el efecto se
+ * resuelve en el servidor.
  */
 public class CardBookScreen extends Screen {
 
@@ -31,8 +33,20 @@ public class CardBookScreen extends Screen {
     private static final int CELL = 24;
     private static final int PURPLE = 0xFF9B59B6;
 
+    private static final String[] TAB_KEYS = {
+            "book.myhunterxh.tab_general", "book.myhunterxh.tab_bosses",
+            "book.myhunterxh.tab_utilities", "book.myhunterxh.tab_beasts",
+            "book.myhunterxh.tab_cosmetics"
+    };
+    private static final CardCategory[] TAB_CATS = {
+            null, CardCategory.BOSS, CardCategory.UTILITY, CardCategory.BEAST, CardCategory.COSMETIC
+    };
+
+    private final List<String> srcIds = new ArrayList<>();
+    private final List<Integer> srcCounts = new ArrayList<>();
     private final List<String> cardIds = new ArrayList<>();
     private final List<Integer> counts = new ArrayList<>();
+    private CardCategory filter = null; // null = General (todas)
 
     public CardBookScreen() {
         super(Component.translatable("book.myhunterxh.title"));
@@ -40,8 +54,8 @@ public class CardBookScreen extends Screen {
 
     @Override
     protected void init() {
-        cardIds.clear();
-        counts.clear();
+        srcIds.clear();
+        srcCounts.clear();
         INenCapability cap = ClientNenData.localPlayer();
         if (cap != null) {
             List<Map.Entry<String, Integer>> entries = new ArrayList<>(cap.getOwnedCards().entrySet());
@@ -52,12 +66,37 @@ public class CardBookScreen extends Screen {
                 return a.getKey().compareTo(b.getKey());
             });
             for (Map.Entry<String, Integer> e : entries) {
-                cardIds.add(e.getKey());
-                counts.add(e.getValue());
+                srcIds.add(e.getKey());
+                srcCounts.add(e.getValue());
+            }
+        }
+        rebuild();
+    }
+
+    private void rebuild() {
+        clearWidgets();
+        cardIds.clear();
+        counts.clear();
+        for (int i = 0; i < srcIds.size(); i++) {
+            if (filter == null || categoryOf(srcIds.get(i)) == filter) {
+                cardIds.add(srcIds.get(i));
+                counts.add(srcCounts.get(i));
             }
         }
         int cx = width / 2;
+        int left = cx - PANEL_W / 2;
         int top = height / 2 - PANEL_H / 2;
+
+        int tabW = (PANEL_W - 16) / TAB_CATS.length;
+        for (int t = 0; t < TAB_CATS.length; t++) {
+            final CardCategory cat = TAB_CATS[t];
+            Button tab = Button.builder(Component.translatable(TAB_KEYS[t]), b -> {
+                filter = cat;
+                rebuild();
+            }).bounds(left + 8 + t * tabW, top + 22, tabW - 2, 14).build();
+            tab.active = (filter != cat);
+            addRenderableWidget(tab);
+        }
         addRenderableWidget(Button.builder(Component.translatable("bank.myhunterxh.close"), b -> onClose())
                 .bounds(cx - 30, top + PANEL_H - 24, 60, 20).build());
     }
@@ -65,6 +104,11 @@ public class CardBookScreen extends Screen {
     private static int rarityOrdinal(String cardId) {
         CardDef def = Cards.byId(cardId);
         return def != null ? def.rarity().ordinal() : -1;
+    }
+
+    private static CardCategory categoryOf(String cardId) {
+        CardDef def = Cards.byId(cardId);
+        return def != null ? def.category() : null;
     }
 
     @Override
@@ -84,7 +128,7 @@ public class CardBookScreen extends Screen {
                     cx, top + PANEL_H / 2 - 4, 0xFFAAAAAA);
         } else {
             int gridLeft = left + 16;
-            int gridTop = top + 40;
+            int gridTop = top + 44;
             for (int i = 0; i < cardIds.size(); i++) {
                 String id = cardIds.get(i);
                 int count = counts.get(i);
@@ -138,7 +182,7 @@ public class CardBookScreen extends Screen {
             int left = cx - PANEL_W / 2;
             int top = height / 2 - PANEL_H / 2;
             int gridLeft = left + 16;
-            int gridTop = top + 40;
+            int gridTop = top + 44;
             for (int i = 0; i < cardIds.size(); i++) {
                 int x = gridLeft + (i % GRID_COLS) * CELL;
                 int y = gridTop + (i / GRID_COLS) * CELL;

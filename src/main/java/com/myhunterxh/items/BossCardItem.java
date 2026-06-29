@@ -20,7 +20,7 @@ import java.util.List;
  * jefe en Greed Island (versión normal/nerfeada), respetando la progresión: solo funciona contra el
  * jefe "frontera" (el siguiente sin derrotar). Se consume al iniciar el combate.
  */
-public class BossCardItem extends Item {
+public class BossCardItem extends Item implements com.myhunterxh.card.CardItem {
 
     private final String bossId;
 
@@ -31,6 +31,11 @@ public class BossCardItem extends Item {
 
     public boolean isBlank() {
         return bossId.isEmpty();
+    }
+
+    @Override
+    public String cardId() {
+        return isBlank() ? null : com.myhunterxh.card.Cards.bossCardId(bossId);
     }
 
     @Override

@@ -10,6 +10,9 @@ implementación definido en el mega-prompt del Sistema de Nen.
   con icono + cantidad + tooltip (nombre + rareza). Paleta teal/dorado/púrpura. Clic en una carta =
   usarla (packet `UseCard`), la pantalla se cierra y el efecto se resuelve en servidor.
 - Packets `OpenCardBookPacket` (servidor→cliente, abre la GUI) y `UseCardPacket` (cliente→servidor).
+- **Depósito masivo**: **shift**+clic derecho con el Libro mete de golpe todas las cartas del
+  inventario (interfaz `CardItem`).
+- **Pestañas por categoría** en la GUI: Todas · Jefes · Utilidad · Bestias · Cosmét. (filtra la rejilla).
 - Arte del libro: placeholder (reemplazable por tu PNG sin tocar código).
 
 > La GUI se valida en el juego (el CI no ejecuta cliente). Pendiente de confirmar el modelo de
