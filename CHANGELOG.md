@@ -3,6 +3,14 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.38.1] — 2026-06-28 — Combates de jefe no-letales (sin perder el inventario)
+
+- Morir en una arena de jefe (Greed Island o Pórpora) ya **no te mata ni te hace soltar el
+  inventario**. El golpe mortal se anula y, en su lugar, **te rindes**: el combate termina, se te
+  cura y se te devuelve a tu punto de origen.
+- Implementado vía `LivingIncomingDamageEvent` (anula el daño letal mientras estás en un combate de
+  jefe) + `BossArena.forfeit` (limpia jefe/barra/efectos/fuego y teletransporta de vuelta).
+
 ## [0.38.0] — 2026-06-27 — Reliquias únicas de jefe (equipo de endgame)
 
 Cada jefe tiene su propia reliquia, la recompensa estrella del farmeo de la Pórpora.
