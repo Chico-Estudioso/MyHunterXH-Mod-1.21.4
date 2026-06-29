@@ -22,6 +22,16 @@ public final class Cards {
         reg(new CardDef("boss_uvogin", CardRarity.S, CardCategory.BOSS));
         reg(new CardDef("boss_neferpitou", CardRarity.S, CardCategory.BOSS));
         reg(new CardDef("boss_meruem", CardRarity.SS, CardCategory.BOSS));
+
+        // Cartas de utilidad (primera tanda) — efectos enchufables.
+        reg(new CardDef("return", CardRarity.C, CardCategory.UTILITY, CardEffects::returnHome));
+        reg(new CardDef("second_wind", CardRarity.D, CardCategory.UTILITY, CardEffects::secondWind));
+        reg(new CardDef("swiftness", CardRarity.E, CardCategory.UTILITY,
+                p -> CardEffects.potion(p, net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 600, 1)));
+        reg(new CardDef("night_vision", CardRarity.F, CardCategory.UTILITY,
+                p -> CardEffects.potion(p, net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0)));
+        reg(new CardDef("water_breathing", CardRarity.F, CardCategory.UTILITY,
+                p -> CardEffects.potion(p, net.minecraft.world.effect.MobEffects.WATER_BREATHING, 2400, 0)));
     }
 
     private static void reg(CardDef def) {
@@ -44,11 +54,13 @@ public final class Cards {
     /** Item con el que se representa una carta en la GUI (su icono), o {@code null} si no hay. */
     public static net.minecraft.world.item.Item displayItem(String cardId) {
         CardDef def = byId(cardId);
-        if (def != null && def.category() == CardCategory.BOSS) {
+        if (def == null) return null;
+        if (def.category() == CardCategory.BOSS) {
             String bossId = cardId.startsWith("boss_") ? cardId.substring("boss_".length()) : cardId;
             var holder = com.myhunterxh.common.registry.ModItems.BOSS_CARDS.get(bossId);
             return holder != null ? holder.get() : null;
         }
-        return null;
+        var holder = com.myhunterxh.common.registry.ModItems.UTILITY_CARDS.get(cardId);
+        return holder != null ? holder.get() : null;
     }
 }

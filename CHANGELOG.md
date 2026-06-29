@@ -3,6 +3,22 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.43.0] — 2026-06-29 — Primeras cartas de utilidad (Fase 3)
+
+Estrena el framework de efectos con 5 cartas de utilidad, usables desde el Libro.
+
+- **Carta: Regreso** (C) — te teletransporta al spawn del mundo.
+- **Carta: Segundo Aire** (D) — recarga tu aura al máximo (no toca la vida; temático, no rompe combate).
+- **Carta: Celeridad** (E) — Velocidad II 30s.
+- **Carta: Visión Nocturna** (F) — visión nocturna 2 min.
+- **Carta: Branquias** (F) — respiración acuática 2 min.
+- `CardEffects` (efectos enchufables) + registro en `Cards` con su rareza/categoría UTILITY.
+- `UtilityCardItem`: carta física que se deposita en el Libro (igual que las de jefe) y se usa desde
+  la pestaña Utilidad. Aparecen en la pestaña creativa (obtención por gacha/recompensas vendrá luego).
+- **Arte real**: marco de carta + emblemas de los **7 jefes** (Illumi, Hisoka, Razor, Pouf, Uvogin,
+  Neferpitou, Meruem), procesados a 32×32. Las cartas de utilidad usan el marco genérico de momento.
+- **Descripción** breve en todas las cartas (tooltip del item y hover de la GUI).
+
 ## [0.42.0] — 2026-06-29 — El Libro: GUI (Fase 2b)
 
 - Nuevo ítem **`card_book`**: clic derecho abre la **interfaz del Libro**.

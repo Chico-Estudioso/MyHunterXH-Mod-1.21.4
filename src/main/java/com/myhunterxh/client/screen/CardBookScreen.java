@@ -164,6 +164,7 @@ public class CardBookScreen extends Screen {
                         hoverTip.add(Component.translatable("card.myhunterxh.rarity",
                                 Component.literal(def.rarity().name()).withStyle(def.rarity().color())));
                     }
+                    hoverTip.add(Component.translatable("card.desc.myhunterxh." + id));
                     hoverTip.add(Component.translatable("book.myhunterxh.use_hint"));
                 }
             }
