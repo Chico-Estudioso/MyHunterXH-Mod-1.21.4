@@ -3,6 +3,18 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.42.0] — 2026-06-29 — El Libro: GUI (Fase 2b)
+
+- Nuevo ítem **`card_book`**: clic derecho abre la **interfaz del Libro**.
+- **Pantalla `CardBookScreen`**: muestra tu colección (sincronizada) en rejilla, ordenada por rareza,
+  con icono + cantidad + tooltip (nombre + rareza). Paleta teal/dorado/púrpura. Clic en una carta =
+  usarla (packet `UseCard`), la pantalla se cierra y el efecto se resuelve en servidor.
+- Packets `OpenCardBookPacket` (servidor→cliente, abre la GUI) y `UseCardPacket` (cliente→servidor).
+- Arte del libro: placeholder (reemplazable por tu PNG sin tocar código).
+
+> La GUI se valida en el juego (el CI no ejecuta cliente). Pendiente de confirmar el modelo de
+> depósito (colección automática vs binder de ranuras) antes de dar por cerrada la fase.
+
 ## [0.41.0] — 2026-06-29 — El Libro: colección de cartas (Fase 2a, sin GUI)
 
 Datos y lógica del Libro funcionando; la GUI llega en 2b.

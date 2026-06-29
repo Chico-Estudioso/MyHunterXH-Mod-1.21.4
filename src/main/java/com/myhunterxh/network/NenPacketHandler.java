@@ -26,6 +26,16 @@ public final class NenPacketHandler {
                 NenTechniquePacket::handleServer);
 
         registrar.playToClient(
+                OpenCardBookPacket.TYPE,
+                OpenCardBookPacket.CODEC,
+                OpenCardBookPacket::handleClient);
+
+        registrar.playToServer(
+                UseCardPacket.TYPE,
+                UseCardPacket.CODEC,
+                UseCardPacket::handleServer);
+
+        registrar.playToClient(
                 OpenExamQuizPacket.TYPE,
                 OpenExamQuizPacket.CODEC,
                 OpenExamQuizPacket::handleClient);
