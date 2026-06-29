@@ -3,6 +3,13 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.44.1] — 2026-06-29 — Árbol de Hatsu legible (sin injertos afines)
+
+- El árbol de afinidad ya no anida técnicas de otros mentores dentro de cada paraguas (lo que creaba
+  nidos y ciclos confusos, p.ej. el bungee de Hisoka colgando de la electricidad de Killua). Ahora
+  **cada paraguas es el árbol limpio de SU mentor** (raíz + ramas + mejoras).
+- No se pierde acceso a ninguna técnica: cada una se aprende en el paraguas de su propio mentor.
+
 ## [0.44.0] — 2026-06-29 — Balance del Nen: Ten ofensivo, Hatsu escala con aura, Big Bang/Rosa
 
 - **Ten ofensivo:** tener el aura activada (aunque sea Ten) ahora **refuerza tus golpes** (×1.2,
