@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.44.0] — 2026-06-29 — Balance del Nen: Ten ofensivo, Hatsu escala con aura, Big Bang/Rosa
+
+- **Ten ofensivo:** tener el aura activada (aunque sea Ten) ahora **refuerza tus golpes** (×1.2,
+  config) y aplica el bonus contra objetivos sin aura → "tener aura" se nota **siempre** (no solo con
+  Ko/Ren/Ryu), y el combate aura-vs-aura ya no depende exclusivamente de Ko/Ren.
+- **Daño de Hatsu escala con tu aura máxima:** `×(0.8 + 0.4·auraMáx/300)` (cap ×1.6). Más Nen =
+  más pegada por golpe — premia invertir en aura (se suma a maestría y mejoras del árbol).
+- **Big Bang Impact / Bomba de Rosa = daño masivo:** Big Bang base 18→30 (coste 45→85) + **cráter
+  masivo con profundidad** (radio ~8-12, fuera de arenas); Rosa base 14→26 (coste 50→90). Ahora
+  fulminan sin duda (y cuestan acorde).
+
 ## [0.43.2] — 2026-06-29 — Libro: cartas nítidas + tooltip de descripción
 
 - Arreglado el **fondo borroso** de la GUI del Libro: ahora usa `renderBackground` como el resto de

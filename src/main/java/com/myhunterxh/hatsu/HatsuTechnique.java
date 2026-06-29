@@ -154,4 +154,13 @@ public abstract class HatsuTechnique {
 
     /** Restaura el multiplicador de dano a 1.0 tras el cast (usar en finally). */
     public static void endCast() { castDamageMult = 1.0F; }
+
+    /**
+     * Factor de dano por cantidad de aura: a mas aura maxima, mas pega el Hatsu (un usuario con
+     * mucho Nen canaliza mas por golpe). ~0.93 con 100 de aura, 1.2 con 300, ~1.5 con 525, cap 1.6.
+     * Se multiplica dentro del {@code damageMult} de {@link #beginCast}.
+     */
+    public static float auraScale(float maxAura) {
+        return Math.min(1.6F, 0.8F + 0.4F * (maxAura / 300.0F));
+    }
 }

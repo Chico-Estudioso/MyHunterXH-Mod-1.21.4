@@ -54,7 +54,8 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
 
             boolean executed;
             HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
-                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, payload.techniqueId));
+                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, payload.techniqueId)
+                    * HatsuTechnique.auraScale(cap.getMaxAura()));
             try {
                 executed = tech.execute(player, cap);
             } finally {

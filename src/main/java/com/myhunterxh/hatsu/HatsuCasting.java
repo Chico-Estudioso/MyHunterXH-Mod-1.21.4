@@ -86,7 +86,8 @@ public final class HatsuCasting {
         if (cap.getCurrentAura() >= cost) {
             boolean executed;
             HatsuTechnique.beginCast(HatsuMastery.damageMult(mastery)
-                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, tech.id()));
+                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, tech.id())
+                    * HatsuTechnique.auraScale(cap.getMaxAura()));
             try {
                 executed = tech.execute(player, cap);
             } finally {

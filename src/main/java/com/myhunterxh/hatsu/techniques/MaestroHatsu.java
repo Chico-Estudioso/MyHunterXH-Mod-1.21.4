@@ -28,7 +28,7 @@ public final class MaestroHatsu {
 
     public static void register() {
         // ── ENHANCER (Uvogin) ──
-        HatsuRegistry.register(new HatsuTechnique("big_bang_impact", NenType.ENHANCER, MentorRank.MAESTRO, 45F, 240, 120F) {
+        HatsuRegistry.register(new HatsuTechnique("big_bang_impact", NenType.ENHANCER, MentorRank.MAESTRO, 85F, 240, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 return executeCharged(p, cap, 0F);
             }
@@ -44,13 +44,16 @@ public final class MaestroHatsu {
                         3.0 + pct * 2.0, aura(0xFFD700), 30);
                 double radius = 10.0 + pct * 4.0;
                 for (LivingEntity t : nearbyLiving(p, radius)) {
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(18.0F, pct));
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(30.0F, pct));
                     pushAway(p, t, 2.5 + pct * 1.5);
                     t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 3));
                 }
                 burst(p, p.position(), 0xFFD700, 140 + (int) (pct * 80));
                 com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), p.position());
-                com.myhunterxh.hatsu.HatsuImpact.blast(p.serverLevel(), p.position());
+                // Cráter masivo con profundidad (fuera de arenas): técnica devastadora.
+                com.myhunterxh.hatsu.HatsuImpact.bigCrater(p.serverLevel(),
+                        net.minecraft.core.BlockPos.containing(p.position()),
+                        8 + (int) (pct * 4), 4 + (int) (pct * 2));
                 return true;
             }
         });
