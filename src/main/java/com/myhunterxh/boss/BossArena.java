@@ -173,6 +173,24 @@ public final class BossArena {
                 Component.translatable("boss.myhunterxh.lose", fight.boss.getDisplayName()), true);
     }
 
+    /**
+     * Rendición no-letal: el combate de jefe nunca mata al jugador. Cuando recibiría un golpe mortal,
+     * en su lugar termina el combate, lo cura, le limpia los efectos y lo devuelve a su origen — sin
+     * muerte ni pérdida de inventario.
+     */
+    public static void forfeit(ServerPlayer player) {
+        BossFight fight = ACTIVE.remove(player.getUUID());
+        if (fight == null) return;
+        if (fight.boss.isAlive()) fight.boss.discard();
+        fight.bar.removeAllPlayers();
+        player.setHealth(player.getMaxHealth());
+        player.removeAllEffects();
+        player.clearFire();
+        player.displayClientMessage(
+                Component.translatable("boss.myhunterxh.lose", fight.boss.getDisplayName()), true);
+        teleportTo(player, fight.returnDim, fight.returnPos, fight.returnYaw, fight.returnPitch);
+    }
+
     private static void abort(BossFight fight) {
         if (fight.boss.isAlive()) fight.boss.discard();
         fight.bar.removeAllPlayers();
