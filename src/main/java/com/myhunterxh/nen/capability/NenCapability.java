@@ -53,6 +53,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private int gyoActiveTicks = 0;
     private int gyoCooldownTicks = 0;
     private final Map<String, Integer> abilityUsage = new HashMap<>();
+    private final Map<String, Integer> ownedCards = new HashMap<>();
     private final Set<String> learnedHatsu = new HashSet<>();
     private final Set<String> defeatedBosses = new HashSet<>();
     private final Set<String> unlockedUmbrellas = new HashSet<>();
@@ -205,6 +206,17 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public int getAbilityUsage(String abilityId) { return abilityUsage.getOrDefault(abilityId, 0); }
     @Override public void incrementAbilityUsage(String abilityId) {
         abilityUsage.merge(abilityId, 1, Integer::sum);
+    }
+    @Override public Map<String, Integer> getOwnedCards() { return ownedCards; }
+    @Override public int getCardCount(String cardId) { return ownedCards.getOrDefault(cardId, 0); }
+    @Override public void addCard(String cardId, int count) {
+        if (cardId != null && !cardId.isEmpty() && count > 0) ownedCards.merge(cardId, count, Integer::sum);
+    }
+    @Override public boolean consumeCard(String cardId, int count) {
+        int have = getCardCount(cardId);
+        if (count <= 0 || have < count) return false;
+        if (have == count) ownedCards.remove(cardId); else ownedCards.put(cardId, have - count);
+        return true;
     }
 
     @Override public java.util.List<String> getEquippedHatsus() { return equippedHatsus; }
@@ -404,6 +416,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.gyoCooldownTicks = other.getGyoCooldownTicks();
         this.abilityUsage.clear();
         this.abilityUsage.putAll(other.getAbilityUsage());
+        this.ownedCards.clear();
+        this.ownedCards.putAll(other.getOwnedCards());
         this.learnedHatsu.clear();
         this.learnedHatsu.addAll(other.getLearnedHatsu());
         this.defeatedBosses.clear();
@@ -499,6 +513,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         CompoundTag usage = new CompoundTag();
         abilityUsage.forEach(usage::putInt);
         tag.put("abilityUsage", usage);
+
+        CompoundTag cards = new CompoundTag();
+        ownedCards.forEach(cards::putInt);
+        tag.put("ownedCards", cards);
 
         ListTag hatsu = new ListTag();
         for (String id : learnedHatsu) {
@@ -631,6 +649,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         CompoundTag usage = tag.getCompound("abilityUsage");
         for (String key : usage.getAllKeys()) {
             abilityUsage.put(key, usage.getInt(key));
+        }
+
+        ownedCards.clear();
+        CompoundTag cards = tag.getCompound("ownedCards");
+        for (String key : cards.getAllKeys()) {
+            ownedCards.put(key, cards.getInt(key));
         }
 
         unlockedUmbrellas.clear();

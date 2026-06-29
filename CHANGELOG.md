@@ -3,6 +3,21 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.41.0] — 2026-06-29 — El Libro: colección de cartas (Fase 2a, sin GUI)
+
+Datos y lógica del Libro funcionando; la GUI llega en 2b.
+
+- **Colección de cartas por cuenta** en la capability (`ownedCards`, con NBT/sync): nunca pierdes
+  tus cartas al morir.
+- **Depositar**: usar (clic derecho) una carta física de jefe la **añade a tu Libro** y la consume.
+- **Usar desde el Libro** (`CardUse`): aplica el efecto según la categoría — las de jefe inician el
+  combate en Greed Island respetando la progresión frontera; consume una unidad al aplicarse.
+- **Comando temporal `/book list` / `/book use <carta>`** para listar y usar la colección hasta que
+  esté la GUI (Fase 2b).
+- Las cartas de jefe dejan de combatir al clic directo: ahora se depositan y se usan desde el Libro.
+
+> Siguiente (Fase 2b): la **GUI** del Libro (pantalla + red) sobre estos datos; se prueba en el juego.
+
 ## [0.40.0] — 2026-06-29 — Framework de cartas + rarezas (Fase 1)
 
 Cimientos del sistema de cartas (Libro) que vertebrará Greed Island / Pórpora.

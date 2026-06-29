@@ -1,9 +1,5 @@
 package com.myhunterxh.items;
 
-import com.myhunterxh.boss.BossArena;
-import com.myhunterxh.boss.BossDef;
-import com.myhunterxh.boss.BossMode;
-import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.network.chat.Component;
@@ -46,36 +42,19 @@ public class BossCardItem extends Item {
             sp.displayClientMessage(Component.translatable("item.myhunterxh.boss_card.hint"), true);
             return InteractionResult.SUCCESS;
         }
+        // Las cartas se usan desde el Libro: al usar la carta física, se deposita en tu colección.
         INenCapability cap = NenCapabilityProvider.get(sp);
-        if (cap == null || !cap.isNenUnlocked()) {
-            sp.displayClientMessage(Component.translatable("boss.myhunterxh.locked"), true);
+        if (cap == null) {
             return InteractionResult.FAIL;
         }
-        if (BossArena.isInFight(sp.getUUID())) {
-            sp.displayClientMessage(Component.translatable("boss.myhunterxh.already"), true);
-            return InteractionResult.FAIL;
+        cap.addCard(com.myhunterxh.card.Cards.bossCardId(bossId), 1);
+        NenCapabilityProvider.sync(sp);
+        if (!sp.getAbilities().instabuild) {
+            sp.getItemInHand(hand).shrink(1);
         }
-        if (cap.hasDefeatedBoss(bossId)) {
-            sp.displayClientMessage(Component.translatable("card.myhunterxh.beaten"), true);
-            return InteractionResult.FAIL;
-        }
-        BossDef def = Bosses.byId(bossId);
-        if (def == null) {
-            return InteractionResult.FAIL;
-        }
-        BossDef next = Bosses.firstUndefeated(cap);
-        if (next == null || !next.id().equals(bossId)) {
-            Component nextName = next == null ? Component.empty() : next.type().get().getDescription();
-            sp.displayClientMessage(Component.translatable("card.myhunterxh.not_yet", nextName), true);
-            return InteractionResult.FAIL;
-        }
-        if (BossArena.start(sp, def, BossMode.NORMAL)) {
-            if (!sp.getAbilities().instabuild) {
-                sp.getItemInHand(hand).shrink(1);
-            }
-            return InteractionResult.SUCCESS;
-        }
-        return InteractionResult.FAIL;
+        sp.displayClientMessage(Component.translatable("card.myhunterxh.deposited",
+                Component.translatable("item.myhunterxh.boss_card_" + bossId)), true);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -90,7 +69,7 @@ public class BossCardItem extends Item {
                 tooltip.add(Component.translatable("card.myhunterxh.rarity",
                         Component.literal(def.rarity().name()).withStyle(def.rarity().color())));
             }
-            tooltip.add(Component.translatable("item.myhunterxh.boss_card_" + bossId + ".desc"));
+            tooltip.add(Component.translatable("card.myhunterxh.deposit_hint"));
         }
     }
 }

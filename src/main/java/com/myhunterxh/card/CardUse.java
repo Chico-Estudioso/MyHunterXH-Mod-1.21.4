@@ -1,0 +1,73 @@
+package com.myhunterxh.card;
+
+import com.myhunterxh.boss.BossArena;
+import com.myhunterxh.boss.BossDef;
+import com.myhunterxh.boss.BossMode;
+import com.myhunterxh.boss.Bosses;
+import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Lógica central de "usar una carta de la colección" (desde el Libro o el comando temporal). Resuelve
+ * el efecto según la categoría y, si se aplica, consume una unidad de la colección del jugador.
+ */
+public final class CardUse {
+
+    private CardUse() {}
+
+    public static boolean use(ServerPlayer player, String cardId) {
+        INenCapability cap = NenCapabilityProvider.get(player);
+        if (cap == null) return false;
+        if (cap.getCardCount(cardId) <= 0) {
+            player.displayClientMessage(Component.translatable("card.myhunterxh.none"), true);
+            return false;
+        }
+        CardDef def = Cards.byId(cardId);
+        if (def == null) {
+            player.displayClientMessage(Component.translatable("card.myhunterxh.none"), true);
+            return false;
+        }
+        boolean applied;
+        if (def.category() == CardCategory.BOSS) {
+            String bossId = cardId.startsWith("boss_") ? cardId.substring("boss_".length()) : cardId;
+            applied = useBoss(player, cap, bossId);
+        } else if (def.effect() != null) {
+            applied = def.effect().apply(player);
+        } else {
+            player.displayClientMessage(Component.translatable("card.myhunterxh.no_effect"), true);
+            return false;
+        }
+        if (applied) {
+            cap.consumeCard(cardId, 1);
+            NenCapabilityProvider.sync(player);
+        }
+        return applied;
+    }
+
+    /** Inicia el combate de jefe (Greed Island, normal) respetando la progresión frontera. */
+    private static boolean useBoss(ServerPlayer player, INenCapability cap, String bossId) {
+        if (!cap.isNenUnlocked()) {
+            player.displayClientMessage(Component.translatable("boss.myhunterxh.locked"), true);
+            return false;
+        }
+        if (BossArena.isInFight(player.getUUID())) {
+            player.displayClientMessage(Component.translatable("boss.myhunterxh.already"), true);
+            return false;
+        }
+        if (cap.hasDefeatedBoss(bossId)) {
+            player.displayClientMessage(Component.translatable("card.myhunterxh.beaten"), true);
+            return false;
+        }
+        BossDef def = Bosses.byId(bossId);
+        if (def == null) return false;
+        BossDef next = Bosses.firstUndefeated(cap);
+        if (next == null || !next.id().equals(bossId)) {
+            Component nextName = next == null ? Component.empty() : next.type().get().getDescription();
+            player.displayClientMessage(Component.translatable("card.myhunterxh.not_yet", nextName), true);
+            return false;
+        }
+        return BossArena.start(player, def, BossMode.NORMAL);
+    }
+}
