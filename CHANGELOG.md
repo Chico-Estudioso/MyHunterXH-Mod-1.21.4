@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.38.2] — 2026-06-29 — Texturas de inventario que faltaban (definiciones de modelo de item)
+
+- En 1.21.4 cada item necesita una definición de modelo cliente en `assets/myhunterxh/items/<id>.json`
+  o se ve sin textura (negro/morado) en inventario y mano, aunque su bloque sí tenga textura colocado.
+- Se crean las **33 definiciones que faltaban**, por lo que ahora se ven correctamente: las
+  **reliquias** de jefe, `boss_card`, `porpora_key`, los **talismanes**, y todos los **block-items**
+  (mena de Nen, bloques de cristal, mesa/tablón de misiones, yunque de Nen, farol de aura, piedra de
+  meditación, dummy de entrenamiento, etc.). No requiere arte nuevo: reutilizan sus modelos ya
+  existentes.
+
 ## [0.38.1] — 2026-06-28 — Combates de jefe no-letales (sin perder el inventario)
 
 - Morir en una arena de jefe (Greed Island o Pórpora) ya **no te mata ni te hace soltar el
