@@ -136,6 +136,12 @@ public interface INenCapability {
     int getAbilityUsage(String abilityId);
     void incrementAbilityUsage(String abilityId);
 
+    /** Colección de cartas del jugador (cardId → cantidad), el contenido del Libro. */
+    Map<String, Integer> getOwnedCards();
+    int getCardCount(String cardId);
+    void addCard(String cardId, int count);
+    boolean consumeCard(String cardId, int count);
+
     /** Conjunto (mutable) de ids de tecnicas Hatsu aprendidas. */
     Set<String> getLearnedHatsu();
     boolean hasLearnedHatsu(String id);

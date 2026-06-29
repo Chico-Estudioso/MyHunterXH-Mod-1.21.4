@@ -28,5 +28,6 @@ public final class NenEventHandler {
         com.myhunterxh.commands.ContactCommand.register(event.getDispatcher());
         com.myhunterxh.commands.GreedIslandCommand.register(event.getDispatcher());
         com.myhunterxh.commands.PorporaCommand.register(event.getDispatcher());
+        com.myhunterxh.commands.BookCommand.register(event.getDispatcher());
     }
 }
