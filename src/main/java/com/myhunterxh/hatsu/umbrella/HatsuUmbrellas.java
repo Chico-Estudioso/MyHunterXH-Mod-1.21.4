@@ -69,18 +69,6 @@ public final class HatsuUmbrellas {
         for (Node n : nodes) BY_TECHNIQUE.put(n.techniqueId(), u);
     }
 
-    /**
-     * Añade una <b>rama afín</b> a un paraguas: una técnica de otro mentor del mismo tipo, como nodo
-     * avanzado que cuelga de {@code parentTechniqueId}. NO cambia el dueño primario de la técnica
-     * (sigue perteneciendo a su propio paraguas); aquí solo aparece como rama extra para aprenderla
-     * también desde este árbol. La profundidad (alta) hace que sus requisitos escalen.
-     */
-    private static void affine(String umbrellaId, String parentTechniqueId, String affineTechniqueId) {
-        Umbrella u = BY_ID.get(umbrellaId);
-        if (u == null) return;
-        u.nodes().add(new Node(affineTechniqueId, parentTechniqueId, u.nodes().size()));
-    }
-
     private static void build() {
         // PRINCIPIANTE
         def("gon_jajanken", "Jajanken", "gon", NenType.ENHANCER, MentorRank.PRINCIPIANTE,
@@ -122,26 +110,8 @@ public final class HatsuUmbrellas {
         def("ging_nen", "Nen de Ging", "ging", NenType.SPECIALIST, MentorRank.MAESTRO,
                 "nen_copy", "aura_reading", "nen_insight");
 
-        // Ramas afines: una técnica de otro mentor del MISMO tipo como rama avanzada (cruce de estilos).
-        // Cuelga de la raíz del paraguas y exige bastante (profundidad alta + materiales + rango).
-        affine("gon_jajanken", "jajanken_rock", "muscle_reinforce");      // ENHANCER
-        affine("biscuit_training", "muscle_reinforce", "big_bang_impact");
-        affine("uvogin_bigbang", "big_bang_impact", "jajanken_rock");
-        affine("killua_lightning", "lightning_palm", "bungee_gum");       // TRANSMUTER
-        affine("hisoka_bungee", "bungee_gum", "double_orb");
-        affine("silva_orbs", "double_orb", "lightning_palm");
-        affine("leorio_medic", "nen_punch_ranged", "nen_ball");           // EMITTER
-        affine("razor_demons", "nen_ball", "aura_radiation");
-        affine("meruem_king", "aura_radiation", "nen_punch_ranged");
-        affine("kurapika_chains", "nen_chain", "deme_chan");              // CONJURER
-        affine("shizuku_demechan", "deme_chan", "doctor_blythe");
-        affine("kortopi_gallery", "gallery_fake", "nen_chain");
-        affine("pitou_puppets", "doctor_blythe", "gallery_fake");
-        affine("illumi_needles", "needle_curse", "scale_powder");         // MANIPULATOR
-        affine("pouf_powder", "scale_powder", "deep_purple");
-        affine("morel_smoke", "deep_purple", "needle_curse");
-        affine("pairo_senses", "nen_vision", "nen_copy");                 // SPECIALIST
-        affine("ging_nen", "nen_copy", "nen_vision");
+        // Sin injertos cruzados: cada paraguas es el árbol limpio de SU mentor (raíz + ramas). Las
+        // técnicas de otros mentores se aprenden en el paraguas de su propio mentor → árbol legible.
     }
 
     // ── Consulta ────────────────────────────────────────────────────────────────
