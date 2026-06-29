@@ -71,7 +71,8 @@ public record SyncNenDataPacket(
         List<String> completedTrust,
         String trustMentor,
         int trustProgress,
-        List<String> learnedUpgrades
+        List<String> learnedUpgrades,
+        Map<String, Integer> ownedCards
 ) implements CustomPacketPayload {
 
     public static final Type<SyncNenDataPacket> TYPE =
@@ -132,7 +133,8 @@ public record SyncNenDataPacket(
                 new ArrayList<>(cap.getCompletedTrust()),
                 cap.getTrustMentor(),
                 cap.getTrustProgress(),
-                new ArrayList<>(cap.getLearnedUpgrades()));
+                new ArrayList<>(cap.getLearnedUpgrades()),
+                new HashMap<>(cap.getOwnedCards()));
     }
 
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
@@ -195,6 +197,8 @@ public record SyncNenDataPacket(
         cap.setTrustProgress(trustProgress);
         cap.getLearnedUpgrades().clear();
         cap.getLearnedUpgrades().addAll(learnedUpgrades);
+        cap.getOwnedCards().clear();
+        cap.getOwnedCards().putAll(ownedCards);
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, SyncNenDataPacket p) {
@@ -275,6 +279,11 @@ public record SyncNenDataPacket(
         for (String id : p.learnedUpgrades) {
             buf.writeUtf(id);
         }
+        buf.writeVarInt(p.ownedCards.size());
+        for (Map.Entry<String, Integer> e : p.ownedCards.entrySet()) {
+            buf.writeUtf(e.getKey());
+            buf.writeVarInt(e.getValue());
+        }
     }
 
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
@@ -329,7 +338,8 @@ public record SyncNenDataPacket(
                 readStringList(buf),
                 buf.readUtf(),
                 buf.readVarInt(),
-                readStringList(buf));
+                readStringList(buf),
+                readStringIntMap(buf));
     }
 
     private static List<String> readStringList(RegistryFriendlyByteBuf buf) {
