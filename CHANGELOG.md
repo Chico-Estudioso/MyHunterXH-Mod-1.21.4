@@ -3,6 +3,15 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.43.1] — 2026-06-29 — Duelos jugables: arenas indestructibles + nerf de daño de bosses
+
+- **Bloques indestructibles en las arenas** (Greed Island y Pórpora): ni Hatsus ni Maus ni nada
+  rompen el suelo durante los duelos (antes las explosiones agujereaban el suelo y te caías). Nuevo
+  `ArenaProtection` + guardas en `HatsuImpact` y `Maus` (además del bloqueo a jugadores ya existente).
+- **Nerf de daño de bosses**: el daño pasa a ser **plano y controlado por jefe** (no multiplicadores
+  que se apilaban hasta ~60 → instakill). Normal: Illumi 5 → Meruem 11. Pórpora (máx. poder): 12 → 26.
+  La vida se mantiene (estaba bien). Ahora son una pelea justa, no un one-shot.
+
 ## [0.43.0] — 2026-06-29 — Primeras cartas de utilidad (Fase 3)
 
 Estrena el framework de efectos con 5 cartas de utilidad, usables desde el Libro.

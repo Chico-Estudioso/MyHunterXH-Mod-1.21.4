@@ -203,14 +203,15 @@ public abstract class NenMentor extends AbstractNenNpc {
      * escalado al jugador y un refuerzo adicional de vida/daño propio del jefe. Fija al jugador como
      * objetivo y hace al mentor persistente para que no despawnee durante el combate.
      */
-    public void startBossFight(ServerPlayer challenger, double hpMult, double dmgMult) {
+    public void startBossFight(ServerPlayer challenger, double hpMult, double flatAttack) {
         this.sparring = false;
         setHostile(true);
         applyStats(challenger, true);
         var hpAttr = getAttribute(Attributes.MAX_HEALTH);
         if (hpAttr != null) hpAttr.setBaseValue(hpAttr.getBaseValue() * hpMult);
+        // Daño PLANO controlado (no multiplicador) para evitar instakill por apilado de perfiles.
         var atkAttr = getAttribute(Attributes.ATTACK_DAMAGE);
-        if (atkAttr != null) atkAttr.setBaseValue(atkAttr.getBaseValue() * dmgMult);
+        if (atkAttr != null) atkAttr.setBaseValue(flatAttack);
         setHealth(getMaxHealth());
         setPersistenceRequired();
         setTarget(challenger);
