@@ -3,6 +3,22 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.39.0] — 2026-06-29 — Cartas por jefe + obtención en partida (sin creativo)
+
+El sistema de cartas pasa de una carta genérica a **cartas por jefe**, crafteables en partida.
+
+- **Carta en blanco** (`boss_card`): base crafteable (papel + cristal de Nen en bruto). Usa el marco
+  de carta (textura por capas).
+- **7 cartas de jefe** (`boss_card_<jefe>`): marco + emblema del jefe (modelo por capas `layer0`
+  marco + `layer1` emblema). Se craftean combinando la carta en blanco con catalizadores temáticos
+  (coste escalando hasta Meruem).
+- **Usar una carta de jefe** reta a ESE jefe en Greed Island (normal/nerfeado), respetando la
+  progresión: solo funciona contra el jefe "frontera" (el siguiente sin derrotar); se consume al
+  iniciar. Si ya lo derrotaste, te remite a la Pórpora (máximo poder).
+- **Obtención sin creativo**: 8 recetas de mesa de crafteo (1 carta en blanco + 7 de jefe).
+- Arte: **placeholders** (marco + 7 emblemas, 32×32) listos para reemplazar por el arte definitivo
+  sin tocar código (solo soltar los PNG).
+
 ## [0.38.2] — 2026-06-29 — Texturas de inventario que faltaban (definiciones de modelo de item)
 
 - En 1.21.4 cada item necesita una definición de modelo cliente en `assets/myhunterxh/items/<id>.json`

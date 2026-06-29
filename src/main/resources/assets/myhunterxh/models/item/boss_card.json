@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "myhunterxh:item/silva_card"
+    "layer0": "myhunterxh:item/boss_card_frame"
   }
 }

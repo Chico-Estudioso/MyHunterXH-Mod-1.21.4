@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [ "myhunterxh:boss_card", "myhunterxh:refined_nen_crystal" ],
+  "result": { "id": "myhunterxh:boss_card_razor", "count": 1 }
+}

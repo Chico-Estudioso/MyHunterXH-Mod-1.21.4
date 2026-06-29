@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [ "minecraft:paper", "minecraft:paper", "myhunterxh:raw_nen_crystal" ],
+  "result": { "id": "myhunterxh:boss_card", "count": 1 }
+}
