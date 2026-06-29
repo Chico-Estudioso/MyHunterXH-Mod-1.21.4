@@ -62,7 +62,7 @@ public class UtilityCardItem extends Item implements CardItem {
             tooltip.add(Component.translatable("card.myhunterxh.rarity",
                     Component.literal(def.rarity().name()).withStyle(def.rarity().color())));
         }
-        tooltip.add(Component.translatable("item.myhunterxh.card_" + cardId + ".desc"));
+        tooltip.add(Component.translatable("card.desc.myhunterxh." + cardId));
         tooltip.add(Component.translatable("card.myhunterxh.deposit_hint"));
     }
 }

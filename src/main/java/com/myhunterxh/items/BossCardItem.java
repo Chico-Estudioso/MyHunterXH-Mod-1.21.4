@@ -74,6 +74,7 @@ public class BossCardItem extends Item implements com.myhunterxh.card.CardItem {
                 tooltip.add(Component.translatable("card.myhunterxh.rarity",
                         Component.literal(def.rarity().name()).withStyle(def.rarity().color())));
             }
+            tooltip.add(Component.translatable("card.desc.myhunterxh." + com.myhunterxh.card.Cards.bossCardId(bossId)));
             tooltip.add(Component.translatable("card.myhunterxh.deposit_hint"));
         }
     }
