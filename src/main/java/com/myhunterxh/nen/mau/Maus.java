@@ -100,6 +100,7 @@ public final class Maus {
                     if (st.isAir()) continue;
                     float hardness = st.getDestroySpeed(level, pos);
                     if (hardness < 0 || hardness > 5.0F) continue; // respeta bedrock/obsidiana
+                    if (com.myhunterxh.dimension.ArenaProtection.protectedDim(level)) continue;
                     level.destroyBlock(pos, true);
                 }
             }
@@ -260,7 +261,9 @@ public final class Maus {
             BlockState st = level.getBlockState(pos);
             if (st.isAir()) continue;
             float hardness = st.getDestroySpeed(level, pos);
-            if (hardness == 0.0F) level.destroyBlock(pos, true); // instabreak: plantas/hojas/hierba
+            if (hardness == 0.0F && !com.myhunterxh.dimension.ArenaProtection.protectedDim(level)) {
+                level.destroyBlock(pos, true); // instabreak: plantas/hojas/hierba
+            }
         }
         level.sendParticles(ParticleTypes.SWEEP_ATTACK, impact.x, impact.y, impact.z, 10, 2.0, 1.0, 2.0, 0.0);
         level.playSound(null, at, com.myhunterxh.common.registry.ModSounds.vanilla("entity.player.attack.sweep"),

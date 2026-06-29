@@ -76,7 +76,7 @@ public final class BossArena {
             teleportTo(player, returnDim, returnPos, returnYaw, returnPitch);
             return false;
         }
-        boss.startBossFight(player, def.hpMult(mode), def.dmgMult(mode));
+        boss.startBossFight(player, def.hpMult(mode), def.atk(mode));
 
         BossEvent.BossBarColor color = mode == BossMode.EMPOWERED
                 ? BossEvent.BossBarColor.PURPLE : BossEvent.BossBarColor.RED;
