@@ -84,6 +84,12 @@ public class BossCardItem extends Item {
         if (isBlank()) {
             tooltip.add(Component.translatable("item.myhunterxh.boss_card.hint"));
         } else {
+            com.myhunterxh.card.CardDef def = com.myhunterxh.card.Cards.byId(
+                    com.myhunterxh.card.Cards.bossCardId(bossId));
+            if (def != null) {
+                tooltip.add(Component.translatable("card.myhunterxh.rarity",
+                        Component.literal(def.rarity().name()).withStyle(def.rarity().color())));
+            }
             tooltip.add(Component.translatable("item.myhunterxh.boss_card_" + bossId + ".desc"));
         }
     }

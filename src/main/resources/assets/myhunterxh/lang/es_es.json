@@ -28,6 +28,7 @@
   "item.myhunterxh.boss_card.desc": "Una carta de invocación en blanco.",
   "item.myhunterxh.boss_card.hint": "§8Craftéala con un catalizador de jefe para ligar un jefe.",
   "card.myhunterxh.beaten": "§7Ya derrotaste a este jefe. Enfréntalo a máximo poder en la Pórpora.",
+  "card.myhunterxh.rarity": "§7Rareza: %s",
   "card.myhunterxh.not_yet": "§cNo estás listo. Derrota antes a %s.",
   "item.myhunterxh.boss_card_illumi": "Carta: Illumi",
   "item.myhunterxh.boss_card_illumi.desc": "§7Clic derecho para retar a Illumi en una arena 1v1.",
