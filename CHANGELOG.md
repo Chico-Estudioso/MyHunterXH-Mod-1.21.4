@@ -15,8 +15,8 @@ Estrena el framework de efectos con 5 cartas de utilidad, usables desde el Libro
 - `CardEffects` (efectos enchufables) + registro en `Cards` con su rareza/categoría UTILITY.
 - `UtilityCardItem`: carta física que se deposita en el Libro (igual que las de jefe) y se usa desde
   la pestaña Utilidad. Aparecen en la pestaña creativa (obtención por gacha/recompensas vendrá luego).
-- **Arte real**: marco de carta + emblemas de Hisoka, Razor, Pouf, Uvogin, Neferpitou y Meruem
-  (procesados a 32×32). Illumi y las cartas de utilidad usan el marco genérico de momento.
+- **Arte real**: marco de carta + emblemas de los **7 jefes** (Illumi, Hisoka, Razor, Pouf, Uvogin,
+  Neferpitou, Meruem), procesados a 32×32. Las cartas de utilidad usan el marco genérico de momento.
 - **Descripción** breve en todas las cartas (tooltip del item y hover de la GUI).
 
 ## [0.42.0] — 2026-06-29 — El Libro: GUI (Fase 2b)
