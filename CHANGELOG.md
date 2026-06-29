@@ -3,6 +3,13 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.43.2] — 2026-06-29 — Libro: cartas nítidas + tooltip de descripción
+
+- Arreglado el **fondo borroso** de la GUI del Libro: ahora usa `renderBackground` como el resto de
+  pantallas nítidas (Árbol/Teléfono), en vez del backdrop propio.
+- Las cartas se renderizan a **2× (más definición)** y con su contador; el **hover** muestra nombre,
+  rareza y **descripción** de la carta (antes no aparecía).
+
 ## [0.43.1] — 2026-06-29 — Duelos jugables: arenas indestructibles + nerf de daño de bosses
 
 - **Bloques indestructibles en las arenas** (Greed Island y Pórpora): ni Hatsus ni Maus ni nada
