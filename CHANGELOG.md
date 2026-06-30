@@ -3,6 +3,18 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.46.0] — 2026-06-30 — Bloques de Pórpora + icono del Libro (arte nuevo)
+
+- **Icono del Libro**: la carta_book pasa del placeholder a la **textura definitiva**.
+- **5 bloques nuevos de la Pórpora** (paleta púrpura): `porpora_stone`, `porpora_rock`,
+  `porpora_grass_block`, `porpora_leaves`, `porpora_log` — registrados con sus modelos, items, loot
+  (drop propio) y en la pestaña creativa.
+- **Hub de la Pórpora retematizado** con los bloques nuevos (suelo de césped + borde de tronco).
+
+> Pendiente (siguientes PRs): que **todo el terreno** de la Pórpora use estos bloques (regla de
+> superficie en worldgen) y las mejoras de **GUI del Banco y del Tablón de Contratos** (también
+> incluidas en tu zip).
+
 ## [0.45.0] — 2026-06-30 — Pórpora: dimensión-mundo con terreno (Fase 1)
 
 La Pórpora deja de ser un vacío con plataforma y pasa a ser un **mundo con terreno propio**.

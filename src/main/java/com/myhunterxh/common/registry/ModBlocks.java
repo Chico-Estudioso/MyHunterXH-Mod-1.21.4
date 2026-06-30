@@ -82,6 +82,27 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2.5F)
                     .requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s -> 7));
 
+    // --- Bloques de la Pórpora Dimensión (paleta del mundo púrpura) ---
+    public static final DeferredBlock<Block> PORPORA_STONE = simple("porpora_stone",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 6.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.STONE));
+
+    public static final DeferredBlock<Block> PORPORA_ROCK = simple("porpora_rock",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2.0F, 6.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.STONE));
+
+    public static final DeferredBlock<Block> PORPORA_GRASS_BLOCK = simple("porpora_grass_block",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(0.6F)
+                    .sound(SoundType.GRASS));
+
+    public static final DeferredBlock<Block> PORPORA_LEAVES = simple("porpora_leaves",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(0.2F)
+                    .sound(SoundType.GRASS));
+
+    public static final DeferredBlock<Block> PORPORA_LOG = simple("porpora_log",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2.0F)
+                    .sound(SoundType.WOOD));
+
     private ModBlocks() {}
 
     /** Registra un bloque simple junto con su BlockItem (en ModItems.ITEMS). */
