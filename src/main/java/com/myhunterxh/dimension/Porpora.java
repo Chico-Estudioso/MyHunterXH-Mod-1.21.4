@@ -12,6 +12,7 @@ import net.minecraft.world.entity.Relative;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -33,12 +34,13 @@ public final class Porpora {
     public static final ResourceKey<Level> DIM =
             ResourceKey.create(Registries.DIMENSION, MyHunterXH.id("porpora"));
 
-    /** Centro del hub (suelo). */
-    private static final BlockPos HUB = new BlockPos(0, 64, 0);
+    /** Centro horizontal del hub; la altura se ajusta al terreno generado al construirlo. */
     private static final int HALF = 12;
+    /** Suelo del hub, calculado sobre la superficie del terreno en la primera entrada. */
+    private static BlockPos hubFloor = new BlockPos(0, 64, 0);
 
-    /** Arenas de combate a máximo poder, separadas del hub y entre sí. */
-    private static final int ARENA_FLOOR_Y = 64;
+    /** Arenas de combate a máximo poder: flotan alto en el cielo de la Pórpora (abiertas, iluminadas). */
+    private static final int ARENA_FLOOR_Y = 200;
     private static final int ARENA_HALF = 10;
     private static final int ARENA_WALL_HEIGHT = 9;
     private static final int ARENA_SPACING = 512;
@@ -62,12 +64,12 @@ public final class Porpora {
             return false;
         }
         if (!built) {
-            buildHub(dim);
+            hubFloor = buildHub(dim);
             built = true;
         }
         RETURNS.put(player.getUUID(), new Return(player.level().dimension(),
                 player.position(), player.getYRot(), player.getXRot()));
-        BlockPos spawn = HUB.above();
+        BlockPos spawn = hubFloor.above();
         player.teleportTo(dim, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
                 Set.<Relative>of(), 0.0F, 0.0F, true);
         player.displayClientMessage(Component.translatable("porpora.myhunterxh.welcome"), false);
@@ -92,12 +94,20 @@ public final class Porpora {
                 Set.<Relative>of(), 0.0F, 0.0F, true);
     }
 
-    /** Construye la plataforma de purpur del hub con un faro central y un borde elevado. */
-    private static void buildHub(ServerLevel level) {
+    /**
+     * Construye la plataforma de purpur del hub sobre la superficie del terreno generado: fuerza la
+     * generación del chunk central, busca la altura del suelo, asienta la plataforma ahí y despeja un
+     * hueco de aire encima para que sea un claro usable aunque esté entre colinas. Devuelve el suelo.
+     */
+    private static BlockPos buildHub(ServerLevel level) {
+        level.getChunk(0, 0); // fuerza la generación del terreno bajo el hub
+        int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        int cx = 0, cy = surfaceY, cz = 0;
+
         BlockState floor = Blocks.PURPUR_BLOCK.defaultBlockState();
         BlockState pillar = Blocks.PURPUR_PILLAR.defaultBlockState();
         BlockState core = Blocks.SHROOMLIGHT.defaultBlockState();
-        int cx = HUB.getX(), cy = HUB.getY(), cz = HUB.getZ();
+        BlockState air = Blocks.AIR.defaultBlockState();
 
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int dx = -HALF; dx <= HALF; dx++) {
@@ -105,6 +115,11 @@ public final class Porpora {
                 boolean border = Math.abs(dx) == HALF || Math.abs(dz) == HALF;
                 m.set(cx + dx, cy, cz + dz);
                 level.setBlock(m, border ? pillar : floor, 2);
+                // Despeja un hueco de aire sobre la plataforma (por si está encajada en una colina).
+                for (int dy = 1; dy <= 8; dy++) {
+                    m.set(cx + dx, cy + dy, cz + dz);
+                    level.setBlock(m, air, 2);
+                }
                 if (border) {
                     m.set(cx + dx, cy + 1, cz + dz);
                     level.setBlock(m, pillar, 2);
@@ -114,6 +129,7 @@ public final class Porpora {
         // Faro central iluminado.
         m.set(cx, cy + 1, cz);
         level.setBlock(m, core, 2);
+        return new BlockPos(cx, cy, cz);
     }
 
     /** Reserva y construye una arena de combate (en su ranura, lejos del hub) y devuelve su centro. */

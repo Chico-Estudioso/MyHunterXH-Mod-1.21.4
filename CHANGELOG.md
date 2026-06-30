@@ -3,6 +3,23 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.45.0] — 2026-06-30 — Pórpora: dimensión-mundo con terreno (Fase 1)
+
+La Pórpora deja de ser un vacío con plataforma y pasa a ser un **mundo con terreno propio**.
+
+- **Generación de terreno real**: el generador cambia de `flat`/vacío a **ruido** (relieve tipo
+  overworld) con un **bioma propio de la Pórpora** (cielo, niebla, agua y hierba en tonos púrpura).
+- **Tipo de dimensión** ajustado a la geometría del ruido (y de -64 a 320), con cielo y luz para que
+  sea explorable.
+- **Hub adaptado al terreno**: al entrar, el hub de purpur se asienta sobre la superficie generada y
+  despeja un claro usable. Las **arenas a máximo poder** flotan ahora alto en el cielo (abiertas e
+  iluminadas).
+- Construcción aún limitada (no se rompen/colocan bloques) — las **parcelas** y el contenido
+  (estructuras/historia, bloques nuevos) llegarán en fases siguientes.
+
+> ⚠️ Worldgen: el CI compila pero no entra a la dimensión. Probar en juego entrando con la Llave de
+> la Pórpora y con `/greedisland porpora`.
+
 ## [0.44.1] — 2026-06-29 — Árbol de Hatsu legible (sin injertos afines)
 
 - El árbol de afinidad ya no anida técnicas de otros mentores dentro de cada paraguas (lo que creaba
