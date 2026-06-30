@@ -3,6 +3,14 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.47.0] — 2026-06-30 — Pórpora hecha de sus bloques (mundo llano, opción A)
+
+- El terreno de la Pórpora pasa a estar **hecho con los bloques nuevos**: generador llano con capas
+  `bedrock → porpora_stone → porpora_rock → porpora_stone → porpora_grass_block` (superficie en y=0).
+  Seguro (sin worldgen frágil) y 100% temático. El relieve/estructuras (árboles de tronco+hojas,
+  cristales, ruinas) se añadirán como *features* encima.
+- El hub se sigue asentando sobre la superficie (ahora de césped de Pórpora) y las arenas flotan alto.
+
 ## [0.46.0] — 2026-06-30 — Bloques de Pórpora + icono del Libro (arte nuevo)
 
 - **Icono del Libro**: la carta_book pasa del placeholder a la **textura definitiva**.
