@@ -104,8 +104,8 @@ public final class Porpora {
         int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
         int cx = 0, cy = surfaceY, cz = 0;
 
-        BlockState floor = Blocks.PURPUR_BLOCK.defaultBlockState();
-        BlockState pillar = Blocks.PURPUR_PILLAR.defaultBlockState();
+        BlockState floor = com.myhunterxh.common.registry.ModBlocks.PORPORA_GRASS_BLOCK.get().defaultBlockState();
+        BlockState pillar = com.myhunterxh.common.registry.ModBlocks.PORPORA_LOG.get().defaultBlockState();
         BlockState core = Blocks.SHROOMLIGHT.defaultBlockState();
         BlockState air = Blocks.AIR.defaultBlockState();
 
