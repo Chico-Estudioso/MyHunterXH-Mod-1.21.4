@@ -41,7 +41,8 @@ public final class PorporaEvents {
         ServerLevel dim = event.getServer().getLevel(Porpora.DIM);
         if (dim == null) return;
         for (ServerPlayer player : List.copyOf(dim.players())) {
-            if (player.getY() < 45) {
+            // Mundo con terreno hasta y=-64: solo rescatamos si alguien cae por debajo del mundo.
+            if (player.getY() < -60) {
                 Porpora.leave(player);
             }
         }
