@@ -88,17 +88,10 @@ public final class CombatNenEvents {
                 nenHit = true;
             }
 
-            // Imbue: bonus de tipo en el siguiente golpe (consumible, dura 10s).
-            // Imbuir transforma un arma vanilla en conductora parcial de Nen.
-            if (NenImbuedItem.isImbued(weapon, gameTime)) {
-                NenType imbueType = NenImbuedItem.imbuedType(weapon);
-                amount *= NenImbuedItem.damageMultiplier(imbueType);
-                NenImbuedItem.clearImbue(weapon);
-                nenHit = true;
-                attacker.level().playSound(null, attacker.blockPosition(),
-                        com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"),
-                        net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.8F);
-            }
+            // Shu (周): el aura recubre el arma pero NO aumenta su daño. Así un golpe de puño con
+            // Ko/Ren/Ryu sigue siendo más rentable que cualquier arma. El Shu aporta UTILIDAD, no
+            // pegada: las herramientas ganan eficiencia de minado (ver onShuBreakSpeed) y las armas
+            // del mod su utilidad propia. Dura hasta expirar (no se consume en el golpe).
 
             // Los golpes de Nen penetran más a objetivos sin aura o con aura baja.
             if (nenHit) {
@@ -258,7 +251,7 @@ public final class CombatNenEvents {
         NenCapabilityProvider.sync(killer);
     }
 
-    /** Shift + clic derecho con un arma: impregna el item con el aura del jugador. */
+    /** Shu (周): Shift + clic derecho con un item recubre su superficie de aura. */
     @SubscribeEvent
     public static void onImbue(final PlayerInteractEvent.RightClickItem event) {
         Player player = event.getEntity();
@@ -276,7 +269,27 @@ public final class CombatNenEvents {
             player.level().playSound(null, player.blockPosition(),
                     com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"),
                     net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 1.4F);
+            serverPlayer.displayClientMessage(
+                    Component.translatable("combat.myhunterxh.shu", stack.getHoverName()), true);
             event.setCanceled(true);
+        }
+    }
+
+    /**
+     * Shu en herramientas: recubrir de aura un pico/hacha/pala/azada mejora su eficiencia de
+     * minado mientras dura. Es la utilidad de las herramientas vanilla (no altera el daño en
+     * combate). Las espadas y demás armas no reciben este bono.
+     */
+    @SubscribeEvent
+    public static void onShuBreakSpeed(final net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed event) {
+        Player player = event.getEntity();
+        ItemStack tool = player.getMainHandItem();
+        boolean isTool = tool.is(net.minecraft.tags.ItemTags.PICKAXES)
+                || tool.is(net.minecraft.tags.ItemTags.AXES)
+                || tool.is(net.minecraft.tags.ItemTags.SHOVELS)
+                || tool.is(net.minecraft.tags.ItemTags.HOES);
+        if (isTool && NenImbuedItem.isImbued(tool, player.level().getGameTime())) {
+            event.setNewSpeed(event.getNewSpeed() * 1.5F); // eficiencia de Shu (mover a config si se desea)
         }
     }
 }
