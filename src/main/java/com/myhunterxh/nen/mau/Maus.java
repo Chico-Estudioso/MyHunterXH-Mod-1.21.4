@@ -41,6 +41,7 @@ public final class Maus {
         registerConjurer();
         registerManipulator();
         registerSpecialist();
+        registerExtraMaus();
     }
 
     // ── ENHANCER: gran salto + onda de choque al aterrizar ──────────────────────
@@ -474,6 +475,46 @@ public final class Maus {
                         return t < dur;
                     }
                 });
+                return true;
+            }
+        });
+    }
+
+    // ── MAUs NUEVAS (diseñadas aparte, universales) ─────────────────────────────
+    // Se registran por id y son equipables por cualquier tipo una vez desbloqueadas
+    // (cap.unlockMau). El desbloqueo concreto (por evento) se cablea aparte.
+    private static void registerExtraMaus() {
+        // Paso de Vacío: retroceso brusco + breve resistencia, para zafarse de un aprieto.
+        MauRegistry.register("vacuum_step", null, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                ServerLevel level = p.serverLevel();
+                Vec3 back = p.getLookAngle().scale(-1.4);
+                p.push(back.x, 0.45, back.z);
+                p.hurtMarked = true;
+                p.fallDistance = 0.0F;
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 1, false, true));
+                p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(p));
+                particles(level, ParticleTypes.CLOUD, p.position(), 24, 0.4, 0.05);
+                level.playSound(null, p.blockPosition(),
+                        com.myhunterxh.common.registry.ModSounds.vanilla("entity.enderman.teleport"),
+                        SoundSource.PLAYERS, 0.7F, 1.3F);
+                return true;
+            }
+        });
+        // Nova de Aura: onda radial que empuja y ralentiza a los seres cercanos.
+        MauRegistry.register("aura_nova", null, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                ServerLevel level = p.serverLevel();
+                Vec3 c = p.position();
+                for (LivingEntity t : livingAround(p, c, 5.0)) {
+                    pushFrom(t, c, 1.2, 0.35);
+                    t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+                }
+                particles(level, ParticleTypes.EXPLOSION, c, 4, 1.2, 0.0);
+                particles(level, ParticleTypes.CLOUD, c, 30, 2.0, 0.05);
+                level.playSound(null, p.blockPosition(),
+                        com.myhunterxh.common.registry.ModSounds.vanilla("entity.generic.explode"),
+                        SoundSource.PLAYERS, 0.8F, 1.2F);
                 return true;
             }
         });

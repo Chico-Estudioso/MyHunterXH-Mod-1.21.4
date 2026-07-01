@@ -52,6 +52,13 @@ public interface INenCapability {
     String getEquippedRelic();
     void setEquippedRelic(String bossId);
 
+    /** Id de la Mau (触) equipada. "" = la Mau por defecto de tu tipo de Nen. */
+    String getEquippedMau();
+    void setEquippedMau(String mauId);
+    /** Conjunto de Maus desbloqueadas (ids). La de tu tipo cuenta como desbloqueada siempre. */
+    java.util.Set<String> getUnlockedMaus();
+    void unlockMau(String mauId);
+
     int getHunterXP();
     void setHunterXP(int xp);
     void addHunterXP(int amount);
