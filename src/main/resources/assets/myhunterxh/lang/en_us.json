@@ -708,6 +708,7 @@
   "arena.myhunterxh.status_summit": "§6Heavens Arena: §eyou've reached the top (floor %s).",
   "arena.myhunterxh.status": "§6Heavens Arena §7— floor cleared: §f%s §7| next: §ffloor %s §7(§6%s Jenny§7, §f%s XP§7)",
   "combat.myhunterxh.ko": "§6Ko!",
+  "combat.myhunterxh.shu": "§bShu: %s",
   "combat.myhunterxh.bounty_claimed": "§6Bounty claimed: §e%s Jenny §6for %s",
   "combat.myhunterxh.bounty_lost": "§cYour bounty of §e%s Jenny §chas been claimed.",
   "combat.myhunterxh.meruem_defeated": "You have defeated Meruem. Now he can teach you.",
