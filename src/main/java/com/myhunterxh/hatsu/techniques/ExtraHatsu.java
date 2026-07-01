@@ -301,8 +301,8 @@ public final class ExtraHatsu {
                 ServerLevel level = p.serverLevel();
                 Vec3 hit = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 12.0);
                 net.minecraft.core.BlockPos ground = net.minecraft.core.BlockPos.containing(hit.x, hit.y, hit.z);
-                // Asegura apoyarlo sobre la superficie sólida.
-                while (ground.getY() > level.getMinBuildHeight() && level.getBlockState(ground).isAir()) {
+                // Asegura apoyarlo sobre la superficie sólida (baja hasta 8 bloques buscando suelo).
+                for (int i = 0; i < 8 && level.getBlockState(ground).isAir(); i++) {
                     ground = ground.below();
                 }
                 net.minecraft.world.entity.boss.enderdragon.EndCrystal crystal =
