@@ -77,19 +77,25 @@ public final class MaestroHatsu {
         });
 
         // ── TRANSMUTER (Silva) ──
-        HatsuRegistry.register(new HatsuTechnique("double_orb", NenType.TRANSMUTER, MentorRank.MAESTRO, 40F, 200, 110F) {
-            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Dos orbes teledirigidos que buscan enemigos; impacto elemental por su afinidad.
-                cast(p, aura(type().getColor()), 8);
+        HatsuRegistry.register(new HatsuTechnique("double_orb", NenType.TRANSMUTER, MentorRank.MAESTRO, 70F, 200, 110F) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) { return executeCharged(p, cap, 0F); }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
+                // Dos orbes que se lanzan hacia donde miras y DETONAN al impactar. Cargar sube daño/tamaño.
+                cast(p, aura(type().getColor()), 8 + (int) (pct * 8));
+                float dmg = scaledCharged(16.0F, pct);
+                net.minecraft.world.phys.Vec3 look = p.getLookAngle();
+                net.minecraft.world.phys.Vec3 side = new net.minecraft.world.phys.Vec3(-look.z, 0, look.x)
+                        .normalize().scale(0.6);
                 for (int i = 0; i < 2; i++) {
+                    net.minecraft.world.phys.Vec3 dir = look.add(i == 0 ? side : side.scale(-1)).normalize();
                     com.myhunterxh.entity.NenProjectile pr =
-                            com.myhunterxh.entity.NenProjectile.shoot(p, type(), scaled(12.0F), 1.5F, false);
-                    pr.setHoming(true);
-                    pr.setTrailAccent(new DustParticleOptions(type().getColor(), 1.5F));
-                    pr.setDeltaMovement(p.getLookAngle().add(
-                            (p.getRandom().nextDouble() - 0.5) * 0.35,
-                            (p.getRandom().nextDouble() - 0.5) * 0.2,
-                            (p.getRandom().nextDouble() - 0.5) * 0.35).normalize().scale(1.5));
+                            com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, 1.4F + pct * 0.6F, false);
+                    pr.setPowerSphere(true);
+                    pr.setTrailAccent(new DustParticleOptions(type().getColor(), 1.6F + pct));
+                    pr.setDeltaMovement(dir.scale(1.4 + pct * 0.6));
                 }
                 return true;
             }

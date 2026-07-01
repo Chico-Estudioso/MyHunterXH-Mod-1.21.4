@@ -132,18 +132,32 @@ public final class AvanzadoHatsu {
             }
         });
         HatsuRegistry.register(new HatsuTechnique("devils_gallery", NenType.EMITTER, MentorRank.AVANZADO, 20F, 160, 75F) {
-            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                int blocked = 0;
+            void deflect(ServerPlayer p) {
                 for (Projectile proj : p.level().getEntitiesOfClass(Projectile.class, p.getBoundingBox().inflate(6.0))) {
                     proj.discard();
-                    blocked++;
                 }
+            }
+            @Override public com.myhunterxh.hatsu.HatsuCastMode castMode() {
+                return com.myhunterxh.hatsu.HatsuCastMode.CHANNELED;
+            }
+            @Override public int maxChannelTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChannelMaxTicks.get();
+            }
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                // Barrera sostenida: mientras la mantengas, destruye los proyectiles cercanos.
+                deflect(p);
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 1));
-                // Galería del diablo: barrera de aura que se despliega en cúpula alrededor.
                 cast(p, aura(type().getColor()), 6);
                 com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 2.5, aura(type().getColor()), 28);
                 burst(p, p.position(), 0xFF2020, 30);
-                p.displayClientMessage(Component.literal("Barrera de Nen: " + blocked + " proyectiles"), true);
+                return true;
+            }
+            @Override public boolean onChannelTick(ServerPlayer p, INenCapability cap, int elapsed) {
+                deflect(p);
+                if (elapsed % 4 == 0) {
+                    com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 2.5,
+                            aura(type().getColor()), 14);
+                }
                 return true;
             }
         });
@@ -181,16 +195,27 @@ public final class AvanzadoHatsu {
 
         // ── CONJURER (Kortopi) ──
         HatsuRegistry.register(new HatsuTechnique("gallery_fake", NenType.CONJURER, MentorRank.AVANZADO, 20F, 200, 70F) {
-            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Gallery Fake (Kortopi): crea una copia perfecta del bloque que miras.
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) { return executeCharged(p, cap, 0F); }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 net.minecraft.world.phys.HitResult hr = p.pick(6.0, 1.0F, false);
                 if (hr instanceof net.minecraft.world.phys.BlockHitResult bhr) {
                     net.minecraft.world.level.block.state.BlockState st = p.level().getBlockState(bhr.getBlockPos());
                     net.minecraft.world.item.Item item = st.getBlock().asItem();
                     if (item != net.minecraft.world.item.Items.AIR) {
+                        // Bloques más duros/valiosos exigen más carga de aura (20 → ~60).
+                        float hardness = st.getDestroySpeed(p.level(), bhr.getBlockPos());
+                        float req = Math.min(1.0F, Math.max(0.0F, hardness / 5.0F));
+                        if (pct + 0.001F < req) {
+                            p.displayClientMessage(Component.literal("§7Gallery Fake: carga más aura para copiar §f"
+                                    + st.getBlock().getName().getString()), true);
+                            return false;
+                        }
                         p.getInventory().add(new ItemStack(item, 1));
-                        // Gallery Fake: la copia se "conjura" desde la mano.
                         cast(p, aura(0x32CD32), 8);
+                        com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 1.6, aura(0x32CD32), 16);
                         burst(p, p.position(), 0x32CD32, 60);
                         p.displayClientMessage(Component.literal("§aGallery Fake: copia perfecta de §f"
                                 + st.getBlock().getName().getString()), true);
@@ -202,13 +227,23 @@ public final class AvanzadoHatsu {
             }
         });
         HatsuRegistry.register(new HatsuTechnique("copy_object", NenType.CONJURER, MentorRank.AVANZADO, 30F, 200, 70F) {
-            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) { return executeCharged(p, cap, 0F); }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 ItemStack held = p.getMainHandItem();
                 if (held.isEmpty()) return false;
+                // Objetos encantados o de alta rareza requieren carga máxima (30 → ~90).
+                boolean valuable = held.isEnchanted() || held.getRarity() != net.minecraft.world.item.Rarity.COMMON;
+                if (valuable && pct < 0.95F) {
+                    p.displayClientMessage(Component.literal(
+                            "§7Copiar Objeto: los objetos encantados o raros necesitan carga máxima."), true);
+                    return false;
+                }
                 ItemStack copy = held.copy();
                 copy.setCount(1);
                 p.getInventory().add(copy);
-                // El objeto copiado se conjura desde la palma.
                 cast(p, aura(0x32CD32), 6);
                 burst(p, p.position(), 0x32CD32, 20);
                 return true;
