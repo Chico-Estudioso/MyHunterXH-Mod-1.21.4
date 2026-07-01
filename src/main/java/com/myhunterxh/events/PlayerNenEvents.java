@@ -136,6 +136,9 @@ public final class PlayerNenEvents {
             com.myhunterxh.items.NenImbuedItem.clearImbue(held);
         }
 
+        // Shu (周): alcance base + utilidad extra de las armas del mod con Shu activo (genérico).
+        com.myhunterxh.nen.system.ShuAttributes.tick(serverPlayer);
+
         // Sincroniza periodicamente o cuando hay cambios relevantes.
         if (changed || serverPlayer.tickCount % 20 == 0) {
             NenCapabilityProvider.sync(serverPlayer);
