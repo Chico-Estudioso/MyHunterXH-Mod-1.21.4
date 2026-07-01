@@ -49,28 +49,62 @@ Bucle de economía:
 - Zona de **subastas o mercaderes** para **gastar Jenny** e intercambiar. Va de la mano de la
   economía de la Ciencia Quimera, pero es un sistema **hermano** (posible PR aparte).
 
-## Preguntas abiertas
-1. **Obtención del bloque**: ¿se **entrega automáticamente** al desbloquear tu primer Hatsu, lo
-   **da un mentor**, o se **compra una vez**? ¿"replicable solo con otro igual" significa una
-   receta que consume 1 para dar 2, o simplemente que no hay receta normal?
-2. **Viales de aura**:
-   - ¿Los tipos son **por tipo de Nen** (6) + niveles de **calidad**, u otra taxonomía?
-   - En single, ¿qué es una **"transfusión"**? Opciones: drenar aura de mobs/mentores, convertir
-     tu propia aura + catalizador para **cambiar de tipo**, o capturar aura en combate.
-3. **Recetas**: ¿formato tipo **cuadrícula** (como crafteo), **por ranuras temáticas** (aura +
-   catalizador + base), o **árbol de mejoras** (gastas puntos/materiales en nodos)?
-4. **Progresión**: ¿las recetas se gatean por **rango de Cazador**, por **puntos** (de rangos/
-   gacha), o por ambos? ¿De dónde salen los "puntos"?
-5. **Mercado/subastas**: ¿parte de **este** PR o **separado**? ¿Subasta entre jugadores (servidor)
-   o mercaderes PNJ (funciona en single)?
-6. **Aplicaciones de Shu concretas** que serán la "primera tanda" de desbloqueos (para dimensionar
-   el MVP): minar 3×3, alcance extendido, ¿cuáles más?
+## Decisiones (ronda 2)
 
-## Encaje en la hoja de ruta
-- **PR grande**, hermano del **gacha (D)** por compartir economía. Orden sugerido:
-  **A (Shu) → B (entidades) → C (GUI MAU) → D (gacha) + Ciencia Quimera → E (creador de Hatsus)**.
-- Dependencia real: la Ciencia Quimera se luce cuando exista la **etapa de desbloqueo de Hatsus**
-  (para el bloque) y el **gacha** (para los ingredientes raros).
+### Desbloqueo del árbol de Hatsus + entrega del bloque
+- Al **desbloquear el Nen** (aprobar el examen) **todavía NO** tienes el árbol de Hatsus. La tecla
+  **H** abrirá el árbol de Hatsus **solo tras un poco más de progreso** (algo más de experiencia y
+  de aura — no mucho): tener Nen ya no basta para tener Hatsus, hay que avanzar un poco más.
+- Al alcanzar ese avance, un **mentor/aviso del juego** te comunica tu próxima función:
+  *"puedes desbloquear el árbol de Hatsus"* y, junto con ello, **te entrega directamente el bloque
+  de la mesa de alquimia**.
+- (Cambio de progresión asociado: gatear la apertura del árbol de Hatsus tras el examen.)
+
+### Conseguir más mesas de alquimia (crafteo auto-replicante)
+- Recibes **1 mesa** al desbloquear el árbol de Hatsus.
+- Para tener más (proceso lento e intencionado): un crafteo que **requiere una mesa de alquimia en
+  el centro** y **produce 2 mesas**. Receta (colocación fina por afinar):
+  - **Abajo: 3 obsidiana**.
+  - **Centro: mesa de alquimia**.
+  - **2 viales de cristal + 1 bloque de diamante**.
+  - **Resultado: 2 mesas de alquimia** (necesitas una para hacer más → auto-replicante).
+
+### Viales y transfusiones (funciona en single)
+- Cada usuario de Nen tiene **1 tipo** + **2 afinidades** (los tipos adyacentes).
+- **Autoextracción de tu propia aura**:
+  - **Tu tipo**: coste de aura **normal**.
+  - **Tus 2 afinidades**: cuesta el **doble** de aura por la misma cantidad de vial (afines pero
+    más costosos).
+  - **Tipos no adyacentes**: **no** puedes autoextraerlos → necesitas **transfusión**.
+- **Transfusión**: al **desafiar a un mentor (desafío CAO)**, ese mentor puede darte un **vial de
+  su aura** (su tipo). Los desafíos CAO tienen **cooldown**.
+  - Acceso a mentores de tipos lejanos: solo subiendo al **máximo la amistad** con un personaje
+    relacionado, que te desbloquea el **contacto** de otro. Ej.: siendo **Potenciador** tienes a
+    **Killua** (Transmutador, adyacente); al maximizar amistad con Killua te da el contacto de
+    **Gon** o **Illumi**; **Illumi** (Manipulador) → al desafiarlo te da un vial de aura
+    Manipuladora.
+  - Un **vial rinde ~3 usos** de esa aura (p. ej. combinándolo con **drenar vida de varios mobs**,
+    con su propio cooldown); agotado, necesitas otro desafío CAO. Nada de aura infinita.
+- **PR hermano** (aparte): las técnicas de tipo **no adyacente** al tuyo rinden **menos**
+  (efecto/daño/duración). Encaja con el sistema de afinidades de las transfusiones.
+
+### Mercado (NPCs)
+- **Tres mercaderes PNJ**: (1) **mercader ambulante**, (2) **otro mercader** temático, (3)
+  **mercado negro**. Cada uno con su catálogo de objetos. Los tres son personajes.
+- **Futuro (NO ahora)**: tienda por jugador vía una especie de **GPS** para subastar entre
+  jugadores. Se pospone hasta resolver su funcionamiento en single.
+
+### Aplicaciones de Shu (primera tanda) — DIFERIDA
+- Se definirá **cuando gran parte de la alquimia esté hecha**. De momento el **Shu se queda como
+  está** (básico, ya implementado). Primero alquimia; luego, aplicaciones de Shu.
+
+## Encaje en la hoja de ruta (actualizado)
+- **Siguiente**: **C — UI/sistema del MAU** (decidido hacerlo antes que la alquimia).
+- Después: **Ciencia Quimera** (uno de los PR más grandes, junto al creador de Hatsus).
+- Orden vigente: **A (Shu, hecho) → C (MAU) → Ciencia Quimera → B (entidades, al tener modelos) →
+  D (gacha) → E (creador de Hatsus)**.
+- Dependencia real: la Ciencia Quimera se apoya en la **etapa de desbloqueo de Hatsus** (para el
+  bloque) y encaja con el **gacha** (ingredientes raros).
 
 ## Notas de implementación (preliminares)
 - **Desbloqueos de Shu**: `Set<String>` de aplicaciones activas en la capability del jugador; el
