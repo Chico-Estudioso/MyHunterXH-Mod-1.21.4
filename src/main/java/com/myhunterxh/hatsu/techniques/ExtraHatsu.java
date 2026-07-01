@@ -235,7 +235,7 @@ public final class ExtraHatsu {
         });
 
         // Illumi (MANIPULATOR) — Aguja de control: inmoviliza brevemente.
-        HatsuRegistry.register(new HatsuTechnique("pin_needle", NenType.MANIPULATOR, MentorRank.PRINCIPIANTE, 20F, 140, 50F) {
+        HatsuRegistry.register(new HatsuTechnique("pin_needle", NenType.MANIPULATOR, MentorRank.PRINCIPIANTE, 30F, 140, 50F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 LivingEntity t = targetInFront(p, 7.0);
                 if (t == null) return false;
@@ -244,6 +244,14 @@ public final class ExtraHatsu {
                 com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, t, new DustParticleOptions(0x9B30FF, 0.9F));
                 t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 9));
                 t.addEffect(new MobEffectInstance(MobEffects.JUMP, 60, 250)); // impide saltar (valor negativo efectivo)
+                // Zetsu forzado / cancelación de aura (2s): el objetivo no puede usar Hatsu.
+                com.myhunterxh.nen.capability.INenCapability tc =
+                        com.myhunterxh.nen.capability.NenCapabilityProvider.getOrNull(t);
+                if (tc != null) {
+                    tc.setCollapseLockout(40);
+                    if (t instanceof ServerPlayer sp) com.myhunterxh.nen.capability.NenCapabilityProvider.sync(sp);
+                }
+                t.addEffect(new MobEffectInstance(com.myhunterxh.common.registry.ModEffects.FORCED_ZETSU, 40, 0));
                 burst(p, t.position(), 0x9B30FF, 20);
                 return true;
             }
@@ -476,6 +484,7 @@ public final class ExtraHatsu {
                 com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 1.8,
                         net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, 20);
                 p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 200, 0));
+                p.addEffect(new MobEffectInstance(com.myhunterxh.common.registry.ModEffects.TRUE_INVISIBILITY, 200, 0));
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 1));
                 for (LivingEntity t : nearbyLiving(p, 8.0)) {
                     if (t instanceof Mob mob && mob.getTarget() == p) mob.setTarget(null);

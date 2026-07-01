@@ -103,6 +103,9 @@ public final class AvanzadoHatsu {
                 // Textura sorpresa: parpadeo de aura al fundirse con el entorno (invisibilidad).
                 cast(p, aura(0x1E90FF), 6);
                 p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 200, 0));
+                // Invisibilidad VERDADERA: oculta también armadura/objetos (render cliente). + curación.
+                p.addEffect(new MobEffectInstance(com.myhunterxh.common.registry.ModEffects.TRUE_INVISIBILITY, 200, 0));
+                p.heal(4.0F);
                 cap.setEnActive(false);
                 burst(p, p.position(), 0x1E90FF, 15);
                 return true;

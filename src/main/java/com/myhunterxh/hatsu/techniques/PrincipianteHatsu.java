@@ -231,15 +231,22 @@ public final class PrincipianteHatsu {
         });
 
         // ── SPECIALIST (Pairo) ──
-        HatsuRegistry.register(new HatsuTechnique("nen_vision", NenType.SPECIALIST, MentorRank.PRINCIPIANTE, 5F, 100, 40F) {
+        HatsuRegistry.register(new HatsuTechnique("nen_vision", NenType.SPECIALIST, MentorRank.PRINCIPIANTE, 10F, 100, 40F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                cap.setEnActive(true);
-                // Destello del Especialista al abrir la percepción: anillo de aura a la altura de los ojos.
+                // Rework — El Cristal: percepción de minerales. Toggle que resalta menas cercanas.
+                boolean active = p.hasEffect(com.myhunterxh.common.registry.ModEffects.MINERAL_SENSE);
+                if (active) {
+                    p.removeEffect(com.myhunterxh.common.registry.ModEffects.MINERAL_SENSE);
+                    p.displayClientMessage(Component.literal("§7Percepción de minerales desactivada"), true);
+                } else {
+                    p.addEffect(new MobEffectInstance(
+                            com.myhunterxh.common.registry.ModEffects.MINERAL_SENSE, 6000, 0, false, false));
+                    p.displayClientMessage(Component.literal("§6Percepción de minerales activada"), true);
+                }
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p,
                         new com.myhunterxh.particle.AuraParticleOptions(type().getColor()), 5);
                 com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.getEyePosition(), 0.8,
                         new com.myhunterxh.particle.AuraParticleOptions(type().getColor()), 18);
-                p.displayClientMessage(Component.literal("Vision de Nen activada"), true);
                 return true;
             }
         });

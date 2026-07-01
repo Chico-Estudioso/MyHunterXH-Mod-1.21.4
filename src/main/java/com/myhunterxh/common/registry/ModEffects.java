@@ -22,6 +22,21 @@ public final class ModEffects {
             EFFECTS.register("aura_collapse",
                     () -> new MobEffect(MobEffectCategory.HARMFUL, 0xAA0000) {});
 
+    /** Zetsu forzado / cancelacion de aura: impide usar Hatsu mientras dura (breve). */
+    public static final DeferredHolder<MobEffect, MobEffect> FORCED_ZETSU =
+            EFFECTS.register("forced_zetsu",
+                    () -> new MobEffect(MobEffectCategory.HARMFUL, 0x33224D) {});
+
+    /** Invisibilidad verdadera: oculta tambien la armadura y objetos (gestionado en render cliente). */
+    public static final DeferredHolder<MobEffect, MobEffect> TRUE_INVISIBILITY =
+            EFFECTS.register("true_invisibility",
+                    () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x8899AA) {});
+
+    /** Percepcion de minerales: resalta menas cercanas con particulas mientras dura. */
+    public static final DeferredHolder<MobEffect, MobEffect> MINERAL_SENSE =
+            EFFECTS.register("mineral_sense",
+                    () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xFFD24A) {});
+
     private ModEffects() {}
 
     public static void register(IEventBus modBus) {
