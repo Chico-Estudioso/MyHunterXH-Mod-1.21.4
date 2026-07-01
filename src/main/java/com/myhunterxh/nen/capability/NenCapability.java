@@ -32,6 +32,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private float bonusMaxAura = 0.0F;
     private String attunedTalisman = "";
     private String equippedRelic = "";
+    private String equippedMau = ""; // id de la Mau equipada ("" = la de tu tipo por defecto)
     private int hunterXP = 0;
     private HunterRank hunterRank = HunterRank.NONE;
     private int hunterLevel = 1;
@@ -57,6 +58,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final Set<String> learnedHatsu = new HashSet<>();
     private final Set<String> defeatedBosses = new HashSet<>();
     private final Set<String> unlockedUmbrellas = new HashSet<>();
+    private final Set<String> unlockedMaus = new HashSet<>();
     private final Set<String> learnedUpgrades = new HashSet<>();
     private final Set<String> completedTrust = new HashSet<>();
     private String trustMentor = "";
@@ -137,6 +139,14 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public String getEquippedRelic() { return equippedRelic; }
     @Override public void setEquippedRelic(String bossId) {
         this.equippedRelic = bossId == null ? "" : bossId;
+    }
+    @Override public String getEquippedMau() { return equippedMau; }
+    @Override public void setEquippedMau(String mauId) {
+        this.equippedMau = mauId == null ? "" : mauId;
+    }
+    @Override public Set<String> getUnlockedMaus() { return unlockedMaus; }
+    @Override public void unlockMau(String mauId) {
+        if (mauId != null && !mauId.isEmpty()) unlockedMaus.add(mauId);
     }
 
     @Override public int getHunterXP() { return hunterXP; }
@@ -393,6 +403,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.bonusMaxAura = other.getBonusMaxAura();
         this.attunedTalisman = other.getAttunedTalisman();
         this.equippedRelic = other.getEquippedRelic();
+        this.equippedMau = other.getEquippedMau();
         this.hunterXP = other.getHunterXP();
         this.hunterRank = other.getHunterRank();
         this.hunterLevel = other.getHunterLevel();
@@ -424,6 +435,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.defeatedBosses.addAll(other.getDefeatedBosses());
         this.unlockedUmbrellas.clear();
         this.unlockedUmbrellas.addAll(other.getUnlockedUmbrellas());
+        this.unlockedMaus.clear();
+        this.unlockedMaus.addAll(other.getUnlockedMaus());
         this.learnedUpgrades.clear();
         this.learnedUpgrades.addAll(other.getLearnedUpgrades());
         this.completedTrust.clear();
@@ -485,6 +498,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putFloat("bonusMaxAura", bonusMaxAura);
         tag.putString("attunedTalisman", attunedTalisman);
         tag.putString("equippedRelic", equippedRelic);
+        tag.putString("equippedMau", equippedMau);
         tag.putInt("hunterXP", hunterXP);
         tag.putString("hunterRank", hunterRank.getSerialName());
         tag.putInt("hunterLevel", hunterLevel);
@@ -535,6 +549,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
             umbrellas.add(StringTag.valueOf(id));
         }
         tag.put("unlockedUmbrellas", umbrellas);
+
+        ListTag maus = new ListTag();
+        for (String id : unlockedMaus) {
+            maus.add(StringTag.valueOf(id));
+        }
+        tag.put("unlockedMaus", maus);
 
         ListTag upgrades = new ListTag();
         for (String id : learnedUpgrades) {
@@ -619,6 +639,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         bonusMaxAura = Math.max(0.0F, tag.getFloat("bonusMaxAura"));
         attunedTalisman = tag.getString("attunedTalisman");
         equippedRelic = tag.getString("equippedRelic");
+        equippedMau = tag.getString("equippedMau");
         currentAura = Mth.clamp(tag.getFloat("currentAura"), 0.0F, maxAura);
         hunterXP = tag.getInt("hunterXP");
         hunterRank = HunterRank.byName(tag.getString("hunterRank"));
@@ -661,6 +682,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         ListTag umbrellasTag = tag.getList("unlockedUmbrellas", Tag.TAG_STRING);
         for (int i = 0; i < umbrellasTag.size(); i++) {
             unlockedUmbrellas.add(umbrellasTag.getString(i));
+        }
+
+        unlockedMaus.clear();
+        ListTag mausTag = tag.getList("unlockedMaus", Tag.TAG_STRING);
+        for (int i = 0; i < mausTag.size(); i++) {
+            unlockedMaus.add(mausTag.getString(i));
         }
 
         learnedUpgrades.clear();

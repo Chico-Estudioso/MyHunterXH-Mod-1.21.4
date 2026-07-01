@@ -50,7 +50,16 @@ public record ActivateMauPacket() implements CustomPacketPayload {
                 return;
             }
 
-            MauTechnique mau = MauRegistry.forType(type);
+            // Resuelve la Mau equipada. La Mau por defecto de tu tipo siempre es válida; cualquier
+            // otra debe estar desbloqueada. Si el valor equipado no vale, cae a la de tu tipo.
+            String defaultId = MauRegistry.defaultIdFor(type);
+            String equippedId = cap.getEquippedMau();
+            boolean valid = equippedId != null && !equippedId.isEmpty() && MauRegistry.exists(equippedId)
+                    && (equippedId.equals(defaultId) || cap.getUnlockedMaus().contains(equippedId));
+            if (!valid) equippedId = defaultId;
+
+            MauTechnique mau = MauRegistry.byId(equippedId);
+            if (mau == null) mau = MauRegistry.forType(type);
             if (mau == null) return;
             if (!mau.execute(player, cap)) return;
 
