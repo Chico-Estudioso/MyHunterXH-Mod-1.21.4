@@ -111,7 +111,7 @@ public final class MaestroHatsu {
         });
 
         // ── EMITTER (Meruem) ──
-        HatsuRegistry.register(new HatsuTechnique("aura_radiation", NenType.EMITTER, MentorRank.MAESTRO, 40F, 160, 120F) {
+        HatsuRegistry.register(new HatsuTechnique("aura_radiation", NenType.EMITTER, MentorRank.MAESTRO, 50F, 160, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 return executeCharged(p, cap, 0F);
             }
@@ -131,7 +131,7 @@ public final class MaestroHatsu {
                 return true;
             }
         });
-        HatsuRegistry.register(new HatsuTechnique("nen_absorption", NenType.EMITTER, MentorRank.MAESTRO, 20F, 200, 120F) {
+        HatsuRegistry.register(new HatsuTechnique("nen_absorption", NenType.EMITTER, MentorRank.MAESTRO, 30F, 230, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 LivingEntity t = targetInFront(p, 12.0);
                 if (t == null) return false;
@@ -140,19 +140,21 @@ public final class MaestroHatsu {
                 com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, t, new DustParticleOptions(0xFF2020, 1.2F));
                 INenCapability tc = t.getData(ModCapabilities.NEN);
                 if (tc != null && tc.isNenUnlocked()) {
-                    float drained = tc.getCurrentAura() * 0.3F;
+                    float drained = tc.getCurrentAura() * 0.4F;
                     tc.setCurrentAura(tc.getCurrentAura() - drained);
                     cap.addAura(drained);
                     if (t instanceof ServerPlayer sp) com.myhunterxh.nen.capability.NenCapabilityProvider.sync(sp);
                 }
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(4.0F));
+                // Parálisis breve (1s): lentitud severa que corta el movimiento.
+                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 6));
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(6.0F));
                 burst(p, t.position(), 0xFF2020, 25);
                 return true;
             }
         });
 
         // ── CONJURER (Neferpitou) ──
-        HatsuRegistry.register(new HatsuTechnique("doctor_blythe", NenType.CONJURER, MentorRank.MAESTRO, 35F, 240, 120F) {
+        HatsuRegistry.register(new HatsuTechnique("doctor_blythe", NenType.CONJURER, MentorRank.MAESTRO, 35F, 300, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 return executeCharged(p, cap, 0F);
             }

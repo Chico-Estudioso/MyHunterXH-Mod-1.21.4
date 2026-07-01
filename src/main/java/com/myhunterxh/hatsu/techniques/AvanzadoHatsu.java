@@ -55,8 +55,9 @@ public final class AvanzadoHatsu {
             }
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 int dur = 300 + (int) (pct * 300);
-                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, pct > 0.6F ? 2 : 1));
-                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, pct > 0.6F ? 1 : 0));
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, 2)); // Resistencia III
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1));       // Fuerza II
+                p.addEffect(new MobEffectInstance(MobEffects.JUMP, dur, 2));               // salto elevado
                 // Aura del Potenciador reforzando los músculos.
                 cast(p, aura(0xFFD700), 6 + (int) (pct * 6));
                 burst(p, p.position(), 0xFFD700, 25);
@@ -215,7 +216,7 @@ public final class AvanzadoHatsu {
         });
 
         // ── MANIPULATOR (Pouf) ──
-        HatsuRegistry.register(new HatsuTechnique("scale_powder", NenType.MANIPULATOR, MentorRank.AVANZADO, 25F, 160, 80F) {
+        HatsuRegistry.register(new HatsuTechnique("scale_powder", NenType.MANIPULATOR, MentorRank.AVANZADO, 30F, 160, 80F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 // Escamas de Pouf: polvo morado que se esparce desde la mano y cae alrededor.
                 cast(p, net.minecraft.core.particles.ParticleTypes.WITCH, 8);
@@ -224,10 +225,12 @@ public final class AvanzadoHatsu {
                 int affected = 0;
                 for (LivingEntity t : p.level().getEntitiesOfClass(LivingEntity.class,
                         p.getBoundingBox().inflate(6.0), e -> e != p && e.isAlive())) {
-                    t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 2));
+                    t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 2)); // Lentitud III
+                    t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 120, 0));
                     affected++;
                 }
                 burst(p, p.position(), 0x9B30FF, 40);
+                com.myhunterxh.hatsu.HatsuImpact.crater(p.serverLevel(), p.blockPosition(), 2);
                 return affected > 0;
             }
         });

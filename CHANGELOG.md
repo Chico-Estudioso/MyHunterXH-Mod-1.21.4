@@ -3,6 +3,24 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.48.0] — 2026-06-30 — Ajustes de Hatsus (tanda 1)
+
+Primera tanda de tu revisión de Hatsus (ajustes rápidos con mecánicas existentes):
+- **Palma del Rayo**: daño base 2.5 → 3.
+- **Cadena de Nen**: ahora también hace 2 de daño.
+- **Aguja Manipuladora**: enfriamiento 200 → 120t.
+- **Refuerzo Muscular**: Fuerza II + Resistencia III + salto elevado.
+- **Polvo de Escamas**: coste 30, Lentitud III + Ceguera, pequeña destrucción (2).
+- **Nova de Escarcha**: daño 4 → 8, enfriamiento 200 → 150t, destrucción 2.
+- **Lluvia de Estrellas**: daño base 5 → 7.
+- **Danza del Titiritero**: ahora hace 7 de daño.
+- **Radiación de Aura**: coste 40 → 50.
+- **Absorción de Nen**: drena 40% (antes 30), coste 30, cd 230t, daño 6, + parálisis breve.
+- **Doctor Blythe**: enfriamiento 240 → 300t.
+
+> Las siguientes tandas (destrucción/AoE, efectos nuevos, items/entidades conjuradas y reworks
+> grandes) van en PRs sucesivos.
+
 ## [0.47.0] — 2026-06-30 — Pórpora hecha de sus bloques (mundo llano, opción A)
 
 - El terreno de la Pórpora pasa a estar **hecho con los bloques nuevos**: generador llano con capas

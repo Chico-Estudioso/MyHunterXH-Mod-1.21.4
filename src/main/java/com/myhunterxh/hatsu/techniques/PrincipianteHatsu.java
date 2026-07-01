@@ -89,13 +89,13 @@ public final class PrincipianteHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 // Chispas que brotan de la palma + chorro de rayo estrecho con chispas mientras canaliza.
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, 5);
-                com.myhunterxh.hatsu.NenBeam.cone(p.serverLevel(), p, type(), 7.0, 16.0, scaled(2.5F),
+                com.myhunterxh.hatsu.NenBeam.cone(p.serverLevel(), p, type(), 7.0, 16.0, scaled(3.0F),
                         net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK);
                 return true;
             }
             @Override public boolean onChannelTick(ServerPlayer p, INenCapability cap, int elapsed) {
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, 3);
-                com.myhunterxh.hatsu.NenBeam.cone(p.serverLevel(), p, type(), 7.0, 16.0, scaled(2.5F),
+                com.myhunterxh.hatsu.NenBeam.cone(p.serverLevel(), p, type(), 7.0, 16.0, scaled(3.0F),
                         net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK);
                 return true;
             }
@@ -181,6 +181,7 @@ public final class PrincipianteHatsu {
                 if (t == null) return false;
                 t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 9));
                 t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 3));
+                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(2.0F));
                 // Cadena conjurada: atadura de partículas de la mano al objetivo, que queda inmovilizado.
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p,
                         new com.myhunterxh.particle.AuraParticleOptions(0x32CD32), 5);
@@ -209,7 +210,7 @@ public final class PrincipianteHatsu {
         });
 
         // ── MANIPULATOR (Illumi) ──
-        HatsuRegistry.register(new HatsuTechnique("needle_curse", NenType.MANIPULATOR, MentorRank.PRINCIPIANTE, 25F, 200, 50F) {
+        HatsuRegistry.register(new HatsuTechnique("needle_curse", NenType.MANIPULATOR, MentorRank.PRINCIPIANTE, 25F, 120, 50F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 LivingEntity t = targetInFront(p, 6.0);
                 if (!(t instanceof Mob mob)) return false;
