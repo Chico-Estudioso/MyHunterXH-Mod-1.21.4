@@ -52,6 +52,7 @@ public final class PrincipianteHatsu {
                 t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), dmg);
                 // Firma de impacto del Potenciador (empuje + cráter + chispa), por NenImpact.
                 com.myhunterxh.hatsu.NenImpact.apply(p.serverLevel(), t.position(), type(), p, dmg);
+                com.myhunterxh.hatsu.HatsuImpact.crater(p.serverLevel(), t.blockPosition(), 4 + (int) (pct * 6));
                 return true;
             }
         });
@@ -74,6 +75,7 @@ public final class PrincipianteHatsu {
                 com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 2.0,
                         new com.myhunterxh.particle.AuraParticleOptions(0xFFD700), 24);
                 com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), p.position());
+                com.myhunterxh.hatsu.HatsuImpact.crater(p.serverLevel(), p.blockPosition(), 3);
                 return true;
             }
         });
@@ -191,20 +193,36 @@ public final class PrincipianteHatsu {
                 return true;
             }
         });
-        HatsuRegistry.register(new HatsuTechnique("dowsing_chain", NenType.CONJURER, MentorRank.PRINCIPIANTE, 10F, 200, 45F) {
+        HatsuRegistry.register(new HatsuTechnique("dowsing_chain", NenType.CONJURER, MentorRank.PRINCIPIANTE, 10F, 60, 45F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                int count = 0;
-                for (LivingEntity t : nearbyLiving(p, 32.0)) {
-                    t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
-                    count++;
+                // Rework — Varita del Choque: una vara de choque conjurada. El primer impacto ancla al
+                // objetivo en el sitio (inmovilizado); volver a golpear a un objetivo ya anclado lo
+                // despide por los aires. Estruendo de TNT y destrucción del terreno al golpear.
+                LivingEntity t = targetInFront(p, 6.0);
+                if (t == null) return false;
+                ServerLevel level = p.serverLevel();
+                var slow = t.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+                boolean anchored = slow != null && slow.getAmplifier() >= 9;
+                if (anchored) {
+                    // Segundo golpe: lanzamiento. Lo despide hacia arriba y en la dirección de mira.
+                    Vec3 dir = p.getLookAngle();
+                    t.push(dir.x * 2.4, 1.4, dir.z * 2.4);
+                    t.hurtMarked = true;
+                    t.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+                    t.hurtServer(level, p.damageSources().playerAttack(p), scaled(4.0F));
+                } else {
+                    // Primer golpe: lo clava en el sitio (Slowness IX + debilidad).
+                    t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 9));
+                    t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 2));
+                    t.hurtServer(level, p.damageSources().playerAttack(p), scaled(2.0F));
+                    com.myhunterxh.hatsu.HatsuImpact.crater(level, t.blockPosition(), 5);
                 }
-                // Pulso de péndulo: anillos concéntricos de luz que barren la zona al rastrear.
-                com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.END_ROD, 4);
-                for (int r = 1; r <= 3; r++) {
-                    com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), r * 1.5,
-                            net.minecraft.core.particles.ParticleTypes.END_ROD, 12 + r * 6);
-                }
-                p.displayClientMessage(Component.literal("Dowsing: " + count + " seres cercanos"), true);
+                level.playSound(null, t.blockPosition(),
+                        com.myhunterxh.common.registry.ModSounds.vanilla("entity.tnt.primed"),
+                        net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.0F);
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p,
+                        new net.minecraft.core.particles.DustParticleOptions(0xB5651D, 1.4F), 5);
+                burst(p, t.position(), 0xB5651D, 24);
                 return true;
             }
         });
@@ -229,30 +247,68 @@ public final class PrincipianteHatsu {
         });
 
         // ── SPECIALIST (Pairo) ──
-        HatsuRegistry.register(new HatsuTechnique("nen_vision", NenType.SPECIALIST, MentorRank.PRINCIPIANTE, 5F, 100, 40F) {
+        HatsuRegistry.register(new HatsuTechnique("nen_vision", NenType.SPECIALIST, MentorRank.PRINCIPIANTE, 10F, 100, 40F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                cap.setEnActive(true);
-                // Destello del Especialista al abrir la percepción: anillo de aura a la altura de los ojos.
+                // Rework — El Cristal: percepción de minerales. Toggle que resalta menas cercanas.
+                boolean active = p.hasEffect(com.myhunterxh.common.registry.ModEffects.MINERAL_SENSE);
+                if (active) {
+                    p.removeEffect(com.myhunterxh.common.registry.ModEffects.MINERAL_SENSE);
+                    p.displayClientMessage(Component.literal("§7Percepción de minerales desactivada"), true);
+                } else {
+                    p.addEffect(new MobEffectInstance(
+                            com.myhunterxh.common.registry.ModEffects.MINERAL_SENSE, 6000, 0, false, false));
+                    p.displayClientMessage(Component.literal("§6Percepción de minerales activada"), true);
+                }
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p,
                         new com.myhunterxh.particle.AuraParticleOptions(type().getColor()), 5);
                 com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.getEyePosition(), 0.8,
                         new com.myhunterxh.particle.AuraParticleOptions(type().getColor()), 18);
-                p.displayClientMessage(Component.literal("Vision de Nen activada"), true);
                 return true;
             }
         });
-        HatsuRegistry.register(new HatsuTechnique("nen_whisper", NenType.SPECIALIST, MentorRank.PRINCIPIANTE, 5F, 40, 40F) {
+        HatsuRegistry.register(new HatsuTechnique("nen_whisper", NenType.SPECIALIST, MentorRank.PRINCIPIANTE, 12F, 40, 40F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                Player other = nearestOtherPlayer(p, 64.0);
-                if (other instanceof ServerPlayer sp) {
-                    sp.displayClientMessage(Component.literal("[Susurro de Nen] " + p.getGameProfile().getName()), true);
-                    p.displayClientMessage(Component.literal("Susurro enviado"), true);
-                    // Hilo de aura del Especialista que se eleva al enviar el susurro.
-                    com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.SOUL, 4);
-                    return true;
+                return executeCharged(p, cap, 0F);
+            }
+            // Rework — Onda de Vacío: un puñetazo a distancia. Un frente de viento comprimido viaja
+            // hasta el punto de mira y estalla (7 de daño + congelación), destruyendo el terreno en
+            // un radio de 7. Cargable: a más carga, más alcance (15..30).
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
+                ServerLevel level = p.serverLevel();
+                double range = 15.0 + pct * 15.0;
+                Vec3 impact = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, range);
+                // Estela de viento desde el puño hasta el punto de impacto.
+                Vec3 eye = p.getEyePosition();
+                Vec3 step = impact.subtract(eye);
+                int seg = Math.max(4, (int) (step.length()));
+                for (int i = 1; i <= seg; i++) {
+                    Vec3 q = eye.add(step.scale((double) i / seg));
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK,
+                            q.x, q.y, q.z, 1, 0.1, 0.1, 0.1, 0.0);
                 }
-                p.displayClientMessage(Component.literal("Nadie cerca a quien susurrar"), true);
-                return false;
+                // Estallido: daño + congelación + viento a todo ser vivo cercano al impacto.
+                float dmg = scaledCharged(7.0F, pct);
+                for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class,
+                        new AABB(impact, impact).inflate(3.0), e -> e != p && e.isAlive())) {
+                    t.hurtServer(level, p.damageSources().playerAttack(p), dmg);
+                    t.setTicksFrozen(t.getTicksRequiredToFreeze() + 140); // congelación
+                    Vec3 push = t.position().subtract(impact).normalize();
+                    t.push(push.x * 1.2, 0.5, push.z * 1.2);
+                    t.hurtMarked = true;
+                }
+                com.myhunterxh.hatsu.HatsuImpact.crater(level, net.minecraft.core.BlockPos.containing(impact), 7);
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION,
+                        impact.x, impact.y, impact.z, 6, 1.4, 0.6, 1.4, 0.0);
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE,
+                        impact.x, impact.y, impact.z, 40, 1.6, 0.8, 1.6, 0.05);
+                level.playSound(null, net.minecraft.core.BlockPos.containing(impact),
+                        com.myhunterxh.common.registry.ModSounds.vanilla("entity.generic.explode"),
+                        net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 0.9F);
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, 4);
+                return true;
             }
         });
     }
