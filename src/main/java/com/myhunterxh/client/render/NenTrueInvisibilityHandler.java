@@ -23,7 +23,7 @@ public final class NenTrueInvisibilityHandler {
 
     @SubscribeEvent
     public static void onRenderPlayerPre(final RenderPlayerEvent.Pre event) {
-        if (event.getEntity().hasEffect(ModEffects.TRUE_INVISIBILITY)) {
+        if (event.getPlayer().hasEffect(ModEffects.TRUE_INVISIBILITY)) {
             event.setCanceled(true);
         }
     }
