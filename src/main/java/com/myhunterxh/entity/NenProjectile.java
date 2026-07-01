@@ -45,6 +45,7 @@ public class NenProjectile extends Projectile {
 
     private float damage = 6.0F;
     private boolean impactCrater = false;
+    private int craterRadius = 0; // si > 0, cratere de radio explicito al impactar (en vez de blast)
     private NenType nenType = NenType.UNKNOWN;
 
     // Comportamiento opcional.
@@ -101,6 +102,10 @@ public class NenProjectile extends Projectile {
     public NenProjectile setPierce(int hits) { this.pierce = Math.max(0, hits); return this; }
     public NenProjectile setLifesteal(float frac) { this.lifesteal = Math.max(0.0F, Math.min(1.0F, frac)); return this; }
     public NenProjectile setPowerSphere(boolean value) { this.powerSphere = value; return this; }
+    /** Cratere de radio explicito al impactar (sustituye al blast de config). */
+    public NenProjectile setCraterRadius(int radius) { this.craterRadius = Math.max(0, radius); return this; }
+    /** Fija el color de la estela/nucleo directamente (p.ej. morado del Dragón Dive). */
+    public NenProjectile setColorRgb(int rgb) { setColor(rgb); return this; }
     public NenProjectile setTrailAccent(net.minecraft.core.particles.ParticleOptions accent) { this.trailAccent = accent; return this; }
 
     public void setColor(int color) { this.entityData.set(DATA_COLOR, color); }
@@ -310,7 +315,8 @@ public class NenProjectile extends Projectile {
         if (level() instanceof ServerLevel sl) {
             ServerPlayer owner = getOwner() instanceof ServerPlayer sp ? sp : null;
             NenImpact.apply(sl, pos, nenType, owner, damage);
-            if (impactCrater) HatsuImpact.blast(sl, pos);
+            if (craterRadius > 0) HatsuImpact.crater(sl, net.minecraft.core.BlockPos.containing(pos), craterRadius);
+            else if (impactCrater) HatsuImpact.blast(sl, pos);
             if (powerSphere) detonateSphere(sl, pos, getColor());
         }
     }
@@ -321,6 +327,7 @@ public class NenProjectile extends Projectile {
         tag.putInt("Color", getColor());
         tag.putFloat("Damage", damage);
         tag.putBoolean("ImpactCrater", impactCrater);
+        tag.putInt("CraterRadius", craterRadius);
         tag.putInt("NenType", nenType.ordinal());
         tag.putBoolean("Homing", homing);
         tag.putBoolean("Gravity", gravity);
@@ -335,6 +342,7 @@ public class NenProjectile extends Projectile {
         if (tag.contains("Color")) setColor(tag.getInt("Color"));
         if (tag.contains("Damage")) damage = tag.getFloat("Damage");
         impactCrater = tag.getBoolean("ImpactCrater");
+        craterRadius = tag.getInt("CraterRadius");
         if (tag.contains("NenType")) {
             int ord = tag.getInt("NenType");
             NenType[] values = NenType.values();
