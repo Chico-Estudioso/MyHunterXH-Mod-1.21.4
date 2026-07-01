@@ -60,12 +60,12 @@ public final class ExtraHatsu {
         });
 
         // Nova de Escarcha (TRANSMUTER) — AoE alrededor: daño + congela y ralentiza a los cercanos.
-        HatsuRegistry.register(new HatsuTechnique("frost_nova", NenType.TRANSMUTER, MentorRank.AVANZADO, 28F, 200, 80F) {
+        HatsuRegistry.register(new HatsuTechnique("frost_nova", NenType.TRANSMUTER, MentorRank.AVANZADO, 28F, 150, 80F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, 6);
                 boolean any = false;
                 for (LivingEntity t : nearbyLiving(p, 6.0)) {
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(4.0F));
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(8.0F));
                     t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 4));
                     t.setTicksFrozen(t.getTicksFrozen() + 160);
                     any = true;
@@ -73,6 +73,7 @@ public final class ExtraHatsu {
                 p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE,
                         p.getX(), p.getY() + 1.0, p.getZ(), 60, 2.0, 0.6, 2.0, 0.05);
                 burst(p, p.position(), type().getColor(), 40);
+                com.myhunterxh.hatsu.HatsuImpact.crater(p.serverLevel(), p.blockPosition(), 2);
                 return any || true;
             }
         });
@@ -134,7 +135,7 @@ public final class ExtraHatsu {
                             9.0 + p.getRandom().nextDouble() * 3.0, (p.getRandom().nextDouble() - 0.5) * 5.0);
                     Vec3 vel = new Vec3((p.getRandom().nextDouble() - 0.5) * 0.2, -1.2,
                             (p.getRandom().nextDouble() - 0.5) * 0.2);
-                    com.myhunterxh.entity.NenProjectile.spawnAt(p, type(), scaled(5.0F), pos, vel, true).setGravity(true);
+                    com.myhunterxh.entity.NenProjectile.spawnAt(p, type(), scaled(7.0F), pos, vel, true).setGravity(true);
                 }
                 return true;
             }
@@ -439,6 +440,7 @@ public final class ExtraHatsu {
                 com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 3.0, aura(0x32CD32), 26);
                 int count = 0;
                 for (LivingEntity t : nearbyLiving(p, 8.0)) {
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(7.0F));
                     t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 160, 4));
                     t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 160, 0));
                     t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 160, 2));
