@@ -114,6 +114,12 @@ public class HatsuLoadoutScreen extends Screen {
             return true;
         }
 
+        // Acceso a la selección de Mau (触).
+        if (mx >= l + 6 && mx < l + 6 + this.font.width("Mau »") && my >= t + 4 && my < t + 16) {
+            net.minecraft.client.Minecraft.getInstance().setScreen(new MauSelectScreen());
+            return true;
+        }
+
         // Tabs de categoría
         if (!pages.isEmpty()) {
             int tabW = W / pages.size();
@@ -193,6 +199,7 @@ public class HatsuLoadoutScreen extends Screen {
         g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.hatsu_loadout"),
                 l + W / 2, t + 7, GOLD);
         g.drawString(this.font, "Árbol »", l + W - 48, t + 5, DIM, false);
+        g.drawString(this.font, "Mau »", l + 6, t + 5, DIM, false);
 
         INenCapability cap = ClientNenData.localPlayer();
         NenType playerType = cap != null ? cap.getNenType() : NenType.ENHANCER;

@@ -410,6 +410,8 @@
   "key.myhunterxh.hatsu_loadout": "Equipar Hatsus (loadout)",
   "hud.myhunterxh.nen_mode": "MODO NEN — 1-8 para lanzar",
   "screen.myhunterxh.hatsu_loadout": "Equipar Hatsus",
+  "screen.myhunterxh.mau_select": "Elegir Mau",
+  "screen.myhunterxh.mau_select.hint": "Clic para equipar · se activa con Shift + clic derecho",
   "screen.myhunterxh.hatsu_loadout.empty": "Aún no has aprendido ninguna técnica Hatsu.",
   "screen.myhunterxh.hatsu_loadout.hint": "Clic: equipar/quitar  ·  clic en ranura: seleccionar  ·  clic dcho. ranura: vaciar",
   "screen.myhunterxh.hatsu_tree": "Árbol de Hatsu",
