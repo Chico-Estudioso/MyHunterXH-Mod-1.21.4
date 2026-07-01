@@ -94,10 +94,15 @@ public final class ExtraHatsu {
 
         // Campo de Llamas (EMITTER) — zona de fuego persistente donde apuntas.
         HatsuRegistry.register(new HatsuTechnique("flame_field", NenType.EMITTER, MentorRank.AVANZADO, 32F, 220, 85F) {
-            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) { return executeCharged(p, cap, 0F); }
+            @Override public int maxChargeTicks() {
+                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
+            }
+            @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.FLAME, 6);
                 Vec3 at = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 16.0);
-                com.myhunterxh.hatsu.NenZone.spawn(p.serverLevel(), at, 3.5, 100, 10, type(), p,
+                double r = 2.5 + pct * 2.5; // radio de la zona escala con la carga
+                com.myhunterxh.hatsu.NenZone.spawn(p.serverLevel(), at, r, 100, 10, type(), p,
                         com.myhunterxh.hatsu.NenZone.Kind.FIRE, scaled(3.0F));
                 return true;
             }
@@ -110,6 +115,10 @@ public final class ExtraHatsu {
                 Vec3 at = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 20.0);
                 com.myhunterxh.hatsu.NenZone.spawn(p.serverLevel(), at, 5.0, 120, 5, type(), p,
                         com.myhunterxh.hatsu.NenZone.Kind.VOID, scaled(2.0F));
+                // Mini-terremoto: destroza un poco la zona + partículas rosas persistentes.
+                com.myhunterxh.hatsu.HatsuImpact.crater(p.serverLevel(), net.minecraft.core.BlockPos.containing(at), 4);
+                p.serverLevel().sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xFF69B4, 1.4F),
+                        at.x, at.y + 0.5, at.z, 40, 4.0, 1.0, 4.0, 0.0);
                 return true;
             }
         });
@@ -121,6 +130,11 @@ public final class ExtraHatsu {
                 if (t == null) return false;
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, 6);
                 com.myhunterxh.hatsu.NenChain.lightning(p.serverLevel(), p, t, type().getColor(), scaled(7.0F), 5, 5.0);
+                // Si no hay más objetivos que encadenar, el rayo golpea al último una segunda vez.
+                if (p.level().getEntitiesOfClass(LivingEntity.class, t.getBoundingBox().inflate(5.0),
+                        e -> e != p && e != t && e.isAlive()).isEmpty()) {
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(7.0F));
+                }
                 return true;
             }
         });
@@ -130,11 +144,12 @@ public final class ExtraHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.END_ROD, 6);
                 Vec3 at = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 24.0);
+                // Doble triángulo (hexagrama): 6 puntos de impacto en los vértices, más concentrado.
+                double rr = 2.5;
                 for (int i = 0; i < 6; i++) {
-                    Vec3 pos = at.add((p.getRandom().nextDouble() - 0.5) * 5.0,
-                            9.0 + p.getRandom().nextDouble() * 3.0, (p.getRandom().nextDouble() - 0.5) * 5.0);
-                    Vec3 vel = new Vec3((p.getRandom().nextDouble() - 0.5) * 0.2, -1.2,
-                            (p.getRandom().nextDouble() - 0.5) * 0.2);
+                    double ang = Math.toRadians(i * 60);
+                    Vec3 pos = at.add(Math.cos(ang) * rr, 10.0, Math.sin(ang) * rr);
+                    Vec3 vel = new Vec3(0.0, -1.3, 0.0);
                     com.myhunterxh.entity.NenProjectile.spawnAt(p, type(), scaled(7.0F), pos, vel, true).setGravity(true);
                 }
                 return true;

@@ -52,6 +52,7 @@ public final class PrincipianteHatsu {
                 t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), dmg);
                 // Firma de impacto del Potenciador (empuje + cráter + chispa), por NenImpact.
                 com.myhunterxh.hatsu.NenImpact.apply(p.serverLevel(), t.position(), type(), p, dmg);
+                com.myhunterxh.hatsu.HatsuImpact.crater(p.serverLevel(), t.blockPosition(), 4 + (int) (pct * 6));
                 return true;
             }
         });
@@ -74,6 +75,7 @@ public final class PrincipianteHatsu {
                 com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 2.0,
                         new com.myhunterxh.particle.AuraParticleOptions(0xFFD700), 24);
                 com.myhunterxh.hatsu.HatsuImpact.shockwave(p.serverLevel(), p.position());
+                com.myhunterxh.hatsu.HatsuImpact.crater(p.serverLevel(), p.blockPosition(), 3);
                 return true;
             }
         });
