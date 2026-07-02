@@ -1,56 +1,77 @@
-# Diseño — Aplicaciones de Shu (para después de los mercaderes)
+# Diseño — Aplicaciones de Shu
 
-> Notas de diseño (mensaje del usuario) + propuestas mías de Shus. **No implementado**; se retoma
-> cuando acabemos mercaderes/items. El framework de Shu ya existe (`ShuUtility` + `ShuAttributes`),
-> listo para colgar aplicaciones desbloqueables.
+> **Estado (fases 1–5 implementadas).** El sistema base de Aplicaciones de Shu está en el juego:
+> selección por categoría con GUI, guardado en la capability, cooldown de cambio, y las **12 apps
+> base** (pico/espada/hacha) funcionando. Este documento recoge lo hecho y la hoja de ruta pendiente.
 
-## Selección de Shu
-- Igual que la GUI de MAU (al lado de donde eliges el MAU), pero para Shu.
-- Como el Shu va por **categoría de ítem** (pico, espada, hacha, …), se hace con un **arbolito**
-  por categoría, donde eliges qué Shu quieres para ese tipo de ítem.
-- **Cooldown grande para cambiar**: al elegir un Shu para una categoría, hay que esperar
-  **3-4 minutos** antes de poder cambiarlo por otro.
+## Sistema base (implementado)
 
-## Shus por categoría
+- **`ShuCategory`** — 10 categorías de ítem (pico, espada, hacha, pala, azada, caña de pescar, arco,
+  ballesta, tridente, mazo), detectadas por tag o por ítem concreto.
+- **`ShuApp`** — enum de aplicaciones `(categoría, implementada)`. Cada una define un efecto al tener
+  Shu activo sobre un ítem de su categoría.
+- **Capability** — mapa `shuApps` (categoría → app elegida) con NBT/sync/copyFrom.
+- **`SelectShuAppPacket`** — elegir la app de una categoría; cambiarla tiene **cooldown de ~3 min**
+  (`CHANGE_COOLDOWN_TICKS = 3600`), gestionado con el mapa de cooldowns de Hatsu.
+- **GUI `ShuSelectScreen`** — pestañas por categoría (solo las que tienen apps), marca la equipada con
+  ✔, muestra el cooldown y pinta en gris las apps aún no implementadas. Enlace **"Shu »"** en el
+  loadout de Hatsu, junto a "Mau »".
+- **`ShuEffects.active(player, stack)`** — devuelve la app activa del ítem empuñado (categoría + Shu
+  imbuido + app elegida e implementada), usada por todos los handlers.
 
-### Pico (ideas del usuario)
-- **Máximo potencial** (el más fuerte: eficiencia/velocidad de minado alta).
-- **Minar 3×3**.
-- **+2 niveles de Fortuna extra** en la próxima mena (encima de la Fortuna que ya tenga el pico).
-- **Picar hacia abajo / en todas las direcciones** un bloque (excavar vena/túnel).
+### Apps implementadas
 
-### Pico (ideas mías, propuestas)
-- **Autofundido**: los minerales se funden al picar (sales lingotes directamente).
-- **Imán**: los drops van directos al inventario.
-- **Veta**: mina la vena entera de un mineral conectado (vein miner).
-- **Toque de seda temporal** mientras dura el Shu.
+**Pico** (`ShuMining` / `ShuFortune`)
+- **Eficiencia máxima** — amplía la eficiencia de minado de Shu a ×2.5 (sobre el ×1.5 base).
+- **Minar 3×3** — rompe el plano perpendicular a tu mirada.
+- **Picar en direcciones** — taladro que perfora 2 bloques más hacia tu mirada (profundidad 3).
+- **Veta** — flood-fill del mismo bloque conectado (vecindad 26), tope 64.
+- **+2 Fortuna** — regenera los drops de menas con Fortuna +2 sobre el nivel actual del pico
+  (`BlockDropsEvent` + `Block.getDrops` con copia encantada).
 
-### Espada (ideas mías — tocar el daño **poco** o nada; priorizar utilidad)
-- **Barrido extendido**: el sweep llega más lejos (reusa el alcance base del Shu; sin subir daño base).
-- **Sangrado leve**: poco daño por segundo tras golpear (poco, como pediste).
-- **Robo de aura**: lifesteal pequeño al golpear.
-- **Aturdimiento/derribo breve** al impactar.
-- **Corte que ignora algo de armadura** (utilidad, no daño bruto).
-- **Ryu pasivo leve** mientras la empuñas (flujo de aura tenue).
+**Espada** (`ShuSword`, en `CombatNenEvents.onIncomingDamage`)
+- **Sangrado leve** — Marchitamiento suave (DoT que ignora armadura) al golpear.
+- **Robo de aura** — drena aura del golpe a tu reserva (25 %) + cura leve (10 %).
+- **Golpe Perforante** — consume **todo** el Shu restante; el golpe ignora ~50 % de la armadura
+  (aprox. de mitigación, +2 % de daño por punto de armadura).
+- **Estocada Larga** — empuje fuerte al golpear + alcance de interacción +2 (`ShuAttributes`).
 
-### Hacha (ideas mías)
-- **Rompe-guardia**: anula escudos / debilidad breve.
-- **Tala en cadena** (fell tree).
-- **Derribo** fuerte.
+**Hacha** (`ShuMining` / `ShuAxe`)
+- **Tala en cadena** — flood-fill de troncos (`BlockTags.LOGS`), tope 128.
+- **Línea de Corte** — en golpe **crítico**, franja de daño frontal (4×1,5) con partículas de barrido.
+- **Despellejar** — *placeholder*: clic derecho (sin agacharse) con el hacha impregnada muestra el
+  mensaje "próximamente". **Falta la mecánica real.**
 
-### Otros (pala/azada/caña) — utilidades menores a definir.
+## Pendiente
 
-## Maestría → Emblemas → Sellos de Shu permanentes
-- Al **dominar todos los Shus de una categoría** (p. ej. todos los del pico) en la **Mesa de
-  Alquimia**, obtienes un **emblema** de esa categoría.
-- Con los **4 emblemas** (pico, espada, hacha, +1) puedes fabricar **Sellos de Shu**:
-  - Un **Sello** aplica una **imbuición permanente** a un ítem: el Shu **no se quita cada 10 s**,
-    queda **siempre activo**.
-  - Cada uso consume **un poco de aura** (no hay que gastar +10 de aura para activarlo cada vez).
-  - **Craft caro**: al tener siempre aura, el ítem es **muy difícil de romper** y lleva el **Shu
-    siempre activo**.
+### 1. Mecánica de Despellejar (hacha)
+Diseñar y programar el efecto real del clic derecho con el hacha impregnada (p. ej. mejor botín/cuero
+al matar animales, o un "desollado" que da recursos extra de mobs cercanos). Hoy es solo mensaje.
 
-## Nota MAU (para hablar después)
-- Un Potenciador solo puede tener MAUs de tipo Potenciador, etc. Hay que **diseñar qué MAUs** hacer
-  por tipo. El MAU es una técnica **extra**: más vistosa que un golpe normal, pero por debajo de un
-  Hatsu; algo **útil y llamativo de tu tipo**.
+### 2. Apps para el resto de categorías
+El framework ya reconoce pala, azada, caña de pescar, arco, ballesta, tridente y mazo; les faltan apps.
+Ideas de partida:
+- **Pala** — cavar 3×3, imán de drops, "excavar en cono".
+- **Azada** — arar/cosechar en área, replantar automático.
+- **Caña** — botín de pesca mejorado, recogida más rápida, arrastrar entidades.
+- **Arco/Ballesta** — flechas con Shu (perforación, retroceso), recarga más rápida.
+- **Tridente** — Lealtad/Canalización mejoradas, corriente en seco.
+- **Mazo** — onda de impacto al caer, aturdimiento en área.
+
+### 3. Maestría → Emblemas → Sellos de Shu permanentes
+- Al **dominar todas las apps de una categoría** (usarlas lo suficiente) en la **Mesa de Alquimia**,
+  obtienes un **emblema** de esa categoría.
+- Con **4 emblemas** puedes fabricar **Sellos de Shu**:
+  - Un **Sello** aplica una **imbuición permanente** a un ítem: el Shu **no expira** (no se quita cada
+    ~10 s), queda **siempre activo**.
+  - Cada uso consume **un poco de aura** (en lugar de gastar el coste completo de impregnar cada vez).
+  - **Craft caro**: al ir siempre con aura, el ítem es muy difícil de romper y lleva el Shu activo
+    permanentemente.
+- Implementación previsible: contador de maestría por app en la capability, receta de emblema en
+  `AlchemyRecipes`, ítem "Sello de Shu" que marca el `ImbueExpiry` como permanente (centinela) en
+  `NenImbuedItem`.
+
+## Nota MAU (aparte)
+Un Potenciador solo puede tener MAUs de tipo Potenciador, etc. Falta **diseñar qué MAUs** hacer por
+tipo: técnica **extra**, más vistosa que un golpe normal pero por debajo de un Hatsu; algo útil y
+llamativo de tu tipo.
