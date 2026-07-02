@@ -49,6 +49,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final Set<String> completedAchievements = new HashSet<>();
     private int renCooldownTicks = 0;
     private boolean koArmed = false;
+    private boolean hatsuTreeUnlocked = false;
     private int koCooldownTicks = 0;
     private boolean enActive = false;
     private int gyoActiveTicks = 0;
@@ -199,6 +200,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
 
     @Override public boolean isKoArmed() { return koArmed; }
     @Override public void setKoArmed(boolean armed) { this.koArmed = armed; }
+    @Override public boolean isHatsuTreeUnlocked() { return hatsuTreeUnlocked; }
+    @Override public void setHatsuTreeUnlocked(boolean v) { this.hatsuTreeUnlocked = v; }
 
     @Override public int getKoCooldownTicks() { return koCooldownTicks; }
     @Override public void setKoCooldownTicks(int ticks) { this.koCooldownTicks = Math.max(0, ticks); }
@@ -421,6 +424,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.completedAchievements.addAll(other.getCompletedAchievements());
         this.renCooldownTicks = other.getRenCooldownTicks();
         this.koArmed = other.isKoArmed();
+        this.hatsuTreeUnlocked = other.isHatsuTreeUnlocked();
         this.koCooldownTicks = other.getKoCooldownTicks();
         this.enActive = other.isEnActive();
         this.gyoActiveTicks = other.getGyoActiveTicks();
@@ -519,6 +523,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.put("completedAchievements", achievements);
         tag.putInt("renCooldownTicks", renCooldownTicks);
         tag.putBoolean("koArmed", koArmed);
+        tag.putBoolean("hatsuTreeUnlocked", hatsuTreeUnlocked);
         tag.putInt("koCooldownTicks", koCooldownTicks);
         tag.putBoolean("enActive", enActive);
         tag.putInt("gyoActiveTicks", gyoActiveTicks);
@@ -661,6 +666,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         }
         renCooldownTicks = Math.max(0, tag.getInt("renCooldownTicks"));
         koArmed = tag.getBoolean("koArmed");
+        hatsuTreeUnlocked = tag.getBoolean("hatsuTreeUnlocked");
         koCooldownTicks = Math.max(0, tag.getInt("koCooldownTicks"));
         enActive = tag.getBoolean("enActive");
         gyoActiveTicks = Math.max(0, tag.getInt("gyoActiveTicks"));

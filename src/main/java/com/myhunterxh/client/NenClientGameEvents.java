@@ -189,12 +189,18 @@ public final class NenClientGameEvents {
             }
         }
 
-        // Loadout: abre la pantalla de equipar Hatsus por páginas/categorías.
+        // Loadout / Árbol de Hatsus: solo si ya has desbloqueado el Árbol (Nen + progreso).
         while (NenKeyMappings.HATSU_LOADOUT.consumeClick()) {
             if (mc.screen == null) {
                 INenCapability loadCap = mc.player.getData(ModCapabilities.NEN);
                 if (loadCap != null && loadCap.isNenUnlocked()) {
-                    mc.setScreen(new HatsuLoadoutScreen());
+                    if (loadCap.isHatsuTreeUnlocked()) {
+                        mc.setScreen(new HatsuLoadoutScreen());
+                    } else {
+                        mc.player.displayClientMessage(
+                                net.minecraft.network.chat.Component.translatable(
+                                        "hatsu.myhunterxh.tree_locked"), true);
+                    }
                 }
             }
         }

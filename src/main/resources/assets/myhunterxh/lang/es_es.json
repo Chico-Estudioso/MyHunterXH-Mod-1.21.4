@@ -425,6 +425,8 @@
   "quimera.myhunterxh.no_aura": "§cAura insuficiente para extraer el vial.",
   "quimera.myhunterxh.extracted": "§d✦ Vial de aura extraído: %s",
   "quimera.myhunterxh.table_granted": "§d¡Ciencia Quimera desbloqueada! Recibes una Mesa de Alquimia.",
+  "hatsu.myhunterxh.tree_locked": "§7Aún no has despertado el Árbol de Hatsus. Progresa un poco más.",
+  "hatsu.myhunterxh.tree_unlocked": "§d[Mentor] Tu Nen ha madurado: ¡ya puedes abrir el Árbol de Hatsus (H)! Recibes una Mesa de Alquimia.",
   "quimera.myhunterxh.transfusion": "§d✦ Transfusión: obtienes un vial de aura de tipo %s.",
   "screen.myhunterxh.alchemy_table.recipes": "§8Recetas — próximamente",
   "screen.myhunterxh.alchemy_table.hint": "La Ciencia Quimera se irá ampliando por fases",

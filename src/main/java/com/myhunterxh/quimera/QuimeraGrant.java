@@ -7,25 +7,28 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Entrega de la <b>Mesa de Alquimia</b> (Ciencia Quimera) al desbloquear los Hatsus.
- *
- * <p><b>Placeholder inicial</b>: se concede una única vez cuando el jugador tiene su primer Hatsu
- * aprendido (proxy de "has desbloqueado el árbol de Hatsus"). Cuando exista la etapa formal de
- * desbloqueo del árbol, basta mover esta condición ahí. Se marca con un flag en el mapa de usos
- * de habilidad para no repetir la entrega.
+ * Etapa formal de <b>desbloqueo del Árbol de Hatsus</b>. Tras el examen (Nen desbloqueado), aún NO
+ * tienes el Árbol: hace falta algo más de progreso ({@link #HATSU_TREE_MIN_LEVEL}). Al alcanzarlo,
+ * un mentor te avisa, se marca {@code hatsuTreeUnlocked} (que gatea la tecla H y el aprendizaje de
+ * Hatsus) y se te entrega la <b>Mesa de Alquimia</b> (Ciencia Quimera).
  */
 public final class QuimeraGrant {
 
-    private static final String FLAG = "quimera_table_granted";
+    /** Nivel de Cazador mínimo (tras el examen) para desbloquear el Árbol de Hatsus. */
+    public static final int HATSU_TREE_MIN_LEVEL = 3;
 
     private QuimeraGrant() {}
 
-    /** Comprueba y concede la mesa una sola vez. Devuelve true si concedió algo (para sincronizar). */
+    /** Comprueba y aplica el desbloqueo una sola vez. Devuelve true si cambió algo (para sincronizar). */
     public static boolean check(ServerPlayer player, INenCapability cap) {
-        if (!cap.isNenUnlocked() || cap.getLearnedHatsu().isEmpty()) return false;
-        if (cap.getAbilityUsage(FLAG) > 0) return false;
+        if (!cap.isNenUnlocked() || cap.isHatsuTreeUnlocked()) return false;
+        // Compatibilidad: quien ya progresó (aprendió Hatsus o abrió paraguas) se desbloquea igual.
+        boolean grandfathered = !cap.getLearnedHatsu().isEmpty() || !cap.getUnlockedUmbrellas().isEmpty();
+        if (!grandfathered && cap.getHunterLevel() < HATSU_TREE_MIN_LEVEL) return false;
 
-        cap.incrementAbilityUsage(FLAG);
+        cap.setHatsuTreeUnlocked(true);
+        // Aviso de mentor (en chat) + entrega de la Mesa de Alquimia.
+        player.displayClientMessage(Component.translatable("hatsu.myhunterxh.tree_unlocked"), false);
         ItemStack table = new ItemStack(ModBlocks.ALCHEMY_TABLE_ITEM.get());
         if (!player.getInventory().add(table)) player.drop(table, false);
         player.displayClientMessage(Component.translatable("quimera.myhunterxh.table_granted"), true);

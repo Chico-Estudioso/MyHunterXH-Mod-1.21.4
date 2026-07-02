@@ -35,6 +35,11 @@ public record LearnHatsuPacket(int mentorId, String techniqueId) implements Cust
             if (!(context.player() instanceof ServerPlayer player)) return;
             INenCapability cap = NenCapabilityProvider.get(player);
             if (!cap.isNenUnlocked()) return;
+            if (!cap.isHatsuTreeUnlocked()) {
+                player.displayClientMessage(
+                        net.minecraft.network.chat.Component.translatable("hatsu.myhunterxh.tree_locked"), true);
+                return;
+            }
 
             Entity entity = player.level().getEntity(payload.mentorId);
             if (!(entity instanceof NenMentor mentor)) return;
