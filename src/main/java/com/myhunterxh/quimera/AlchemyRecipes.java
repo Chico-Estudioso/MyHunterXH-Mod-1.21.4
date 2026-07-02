@@ -1,0 +1,100 @@
+package com.myhunterxh.quimera;
+
+import com.myhunterxh.common.registry.ModItems;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+
+/**
+ * Registro y utilidades de las recetas de la Mesa de Alquimia. Las recetas se resuelven leyendo el
+ * inventario del jugador (sin BlockEntity): se comprueban los ingredientes, se consumen y se entrega
+ * la salida.
+ *
+ * <p>Primera tanda: (1) vial de aura máxima, (2) álbum de cromos (Card Book), (3) manzana dorada.
+ * Las aplicaciones de Shu llegarán después.
+ */
+public final class AlchemyRecipes {
+
+    private static final List<AlchemyRecipe> RECIPES = new ArrayList<>();
+
+    /** Acepta cualquier vial de aura (de cualquier tipo). */
+    public static final Predicate<ItemStack> ANY_AURA_VIAL = s -> s.is(ModItems.AURA_VIAL.get());
+
+    private AlchemyRecipes() {}
+
+    public static void init() {
+        if (!RECIPES.isEmpty()) return;
+
+        // (1) Vial de Aura Máxima: sube tu aura máxima hasta un tope.
+        RECIPES.add(new AlchemyRecipe("aura_max_vial",
+                List.of(
+                        new AlchemyRecipe.Ingredient(ANY_AURA_VIAL, ModItems.AURA_VIAL.get(), 2),
+                        AlchemyRecipe.Ingredient.of(ModItems.RAW_NEN_CRYSTAL.get(), 1),
+                        AlchemyRecipe.Ingredient.of(ModItems.NEN_GEM.get(), 1)),
+                () -> new ItemStack(ModItems.AURA_MAX_VIAL.get())));
+
+        // (2) Álbum de cromos (Card Book).
+        RECIPES.add(new AlchemyRecipe("card_book",
+                List.of(
+                        new AlchemyRecipe.Ingredient(ANY_AURA_VIAL, ModItems.AURA_VIAL.get(), 1),
+                        AlchemyRecipe.Ingredient.of(ModItems.RAW_NEN_CRYSTAL.get(), 2),
+                        AlchemyRecipe.Ingredient.of(Items.BOOK, 1)),
+                () -> new ItemStack(ModItems.CARD_BOOK.get())));
+
+        // (3) Manzana dorada.
+        RECIPES.add(new AlchemyRecipe("golden_apple",
+                List.of(
+                        new AlchemyRecipe.Ingredient(ANY_AURA_VIAL, ModItems.AURA_VIAL.get(), 1),
+                        AlchemyRecipe.Ingredient.of(ModItems.RAW_NEN_CRYSTAL.get(), 1),
+                        AlchemyRecipe.Ingredient.of(Items.GOLD_BLOCK, 1)),
+                () -> new ItemStack(Items.GOLDEN_APPLE)));
+    }
+
+    public static List<AlchemyRecipe> all() {
+        init();
+        return RECIPES;
+    }
+
+    public static AlchemyRecipe byId(String id) {
+        init();
+        for (AlchemyRecipe r : RECIPES) if (r.id().equals(id)) return r;
+        return null;
+    }
+
+    // ── Matcher sobre el inventario del jugador ─────────────────────────────────
+
+    private static int count(Player p, Predicate<ItemStack> match) {
+        int n = 0;
+        for (ItemStack s : p.getInventory().items) {
+            if (!s.isEmpty() && match.test(s)) n += s.getCount();
+        }
+        return n;
+    }
+
+    /** True si el jugador tiene todos los ingredientes de la receta. */
+    public static boolean hasIngredients(Player p, AlchemyRecipe recipe) {
+        for (AlchemyRecipe.Ingredient ing : recipe.ingredients()) {
+            if (count(p, ing.match()) < ing.count()) return false;
+        }
+        return true;
+    }
+
+    /** Consume los ingredientes del inventario (asume que hasIngredients es true). */
+    public static void consume(Player p, AlchemyRecipe recipe) {
+        for (AlchemyRecipe.Ingredient ing : recipe.ingredients()) {
+            int need = ing.count();
+            for (ItemStack s : p.getInventory().items) {
+                if (need <= 0) break;
+                if (!s.isEmpty() && ing.match().test(s)) {
+                    int take = Math.min(need, s.getCount());
+                    s.shrink(take);
+                    need -= take;
+                }
+            }
+        }
+    }
+}
