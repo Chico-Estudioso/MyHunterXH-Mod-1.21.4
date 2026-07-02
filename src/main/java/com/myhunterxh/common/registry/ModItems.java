@@ -195,6 +195,10 @@ public final class ModItems {
     public static final DeferredHolder<Item, com.myhunterxh.items.AuraMaxVialItem> AURA_MAX_VIAL =
             ITEMS.registerItem("aura_max_vial", com.myhunterxh.items.AuraMaxVialItem::new,
                     new Item.Properties().stacksTo(16));
+    /** Manzana de Nen: acelera la recarga de aura durante un tiempo (con enfriamiento). */
+    public static final DeferredHolder<Item, com.myhunterxh.items.AuraAppleItem> NEN_APPLE =
+            ITEMS.registerItem("nen_apple", com.myhunterxh.items.AuraAppleItem::new,
+                    new Item.Properties().stacksTo(16));
 
     // ── Items nuevos de mercaderes (Ciencia Quimera): placeholder negro/rosa ──
     public static final DeferredHolder<Item, Item> BASE_RICE =
@@ -455,6 +459,7 @@ public final class ModItems {
                         output.accept(SHU_EMBLEM.get());
                         output.accept(SHU_SEAL.get());
                         output.accept(AURA_MAX_VIAL.get());
+                        output.accept(NEN_APPLE.get());
                         output.accept(BASE_RICE.get());
                         output.accept(AURA_WHEAT.get());
                         output.accept(LIGHT_FATE_THREAD.get());

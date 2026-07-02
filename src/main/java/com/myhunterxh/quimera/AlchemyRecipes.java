@@ -14,8 +14,7 @@ import java.util.function.Predicate;
  * inventario del jugador (sin BlockEntity): se comprueban los ingredientes, se consumen y se entrega
  * la salida.
  *
- * <p>Primera tanda: (1) vial de aura máxima, (2) álbum de cromos (Card Book), (3) manzana dorada.
- * Las aplicaciones de Shu llegarán después.
+ * <p>Primera tanda: (1) vial de aura máxima, (2) álbum de cromos (Card Book), (3) Manzana de Nen.
  */
 public final class AlchemyRecipes {
 
@@ -45,13 +44,13 @@ public final class AlchemyRecipes {
                         AlchemyRecipe.Ingredient.of(Items.BOOK, 1)),
                 () -> new ItemStack(ModItems.CARD_BOOK.get())));
 
-        // (3) Manzana dorada.
-        RECIPES.add(new AlchemyRecipe("golden_apple",
+        // (3) Manzana de Nen: vial de aura (cualquier tipo) + cristal de Nen + manzana.
+        RECIPES.add(new AlchemyRecipe("nen_apple",
                 List.of(
                         new AlchemyRecipe.Ingredient(ANY_AURA_VIAL, ModItems.AURA_VIAL.get(), 1),
                         AlchemyRecipe.Ingredient.of(ModItems.RAW_NEN_CRYSTAL.get(), 1),
-                        AlchemyRecipe.Ingredient.of(Items.GOLD_BLOCK, 1)),
-                () -> new ItemStack(Items.GOLDEN_APPLE)));
+                        AlchemyRecipe.Ingredient.of(Items.APPLE, 1)),
+                () -> new ItemStack(ModItems.NEN_APPLE.get())));
     }
 
     public static List<AlchemyRecipe> all() {
