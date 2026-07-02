@@ -3,6 +3,7 @@ package com.myhunterxh.events;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.items.BloodVialItem;
 import com.myhunterxh.shu.ShuApp;
 import com.myhunterxh.shu.ShuEffects;
 import net.minecraft.core.BlockPos;
@@ -12,6 +13,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
@@ -19,6 +23,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
@@ -50,6 +55,21 @@ public final class ShuFarming {
         } else if (app == ShuApp.HARVEST_REPLANT) {
             if (harvest(player, held, event.getPos())) event.setCanceled(true);
         }
+    }
+
+    // ── Sangre mortal: matar con la azada suelta 2 viales de sangre del mob ─
+    @SubscribeEvent
+    public static void onKill(final LivingDeathEvent event) {
+        if (event.getEntity().level().isClientSide()) return;
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
+        if (ShuEffects.active(player, player.getMainHandItem()) != ShuApp.BLOOD_DEATH) return;
+
+        LivingEntity dead = event.getEntity();
+        if (dead instanceof Player) return; // nada de sangre de jugadores
+
+        ServerLevel level = player.serverLevel();
+        ItemStack vials = BloodVialItem.create(dead.getType(), 2);
+        level.addFreshEntity(new ItemEntity(level, dead.getX(), dead.getY() + 0.3, dead.getZ(), vials));
     }
 
     // ── Fertilizar ────────────────────────────────────────────────────────
