@@ -420,6 +420,7 @@
   "quimera.myhunterxh.needs_transfusion": "§cEse tipo no es afín al tuyo: requiere una transfusión.",
   "quimera.myhunterxh.no_aura": "§cAura insuficiente para extraer el vial.",
   "quimera.myhunterxh.extracted": "§d✦ Vial de aura extraído: %s",
+  "quimera.myhunterxh.table_granted": "§d¡Ciencia Quimera desbloqueada! Recibes una Mesa de Alquimia.",
   "screen.myhunterxh.alchemy_table.recipes": "§8Recetas — próximamente",
   "screen.myhunterxh.alchemy_table.hint": "La Ciencia Quimera se irá ampliando por fases",
   "screen.myhunterxh.mau_select.hint": "Clic para equipar · se activa con Shift + clic derecho",

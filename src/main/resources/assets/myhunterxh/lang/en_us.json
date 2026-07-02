@@ -419,6 +419,7 @@
   "quimera.myhunterxh.needs_transfusion": "§cThat type isn't akin to yours: it needs a transfusion.",
   "quimera.myhunterxh.no_aura": "§cNot enough aura to extract the vial.",
   "quimera.myhunterxh.extracted": "§d✦ Aura vial extracted: %s",
+  "quimera.myhunterxh.table_granted": "§dChimera Science unlocked! You receive an Alchemy Table.",
   "screen.myhunterxh.alchemy_table.recipes": "§8Recipes — coming soon",
   "screen.myhunterxh.alchemy_table.hint": "Chimera Science expands in phases",
   "screen.myhunterxh.mau_select.hint": "Click to equip · activate with Shift + right-click",
