@@ -176,6 +176,15 @@ public final class ModItems {
     /** Vial de sangre de un mob, obtenido con la app de Shu "Sangre mortal" (azada). */
     public static final DeferredHolder<Item, com.myhunterxh.items.BloodVialItem> BLOOD_VIAL =
             ITEMS.registerItem("blood_vial", com.myhunterxh.items.BloodVialItem::new, new Item.Properties().stacksTo(16));
+    // --- Cadena OreRuti (cultivo de menas, app de Shu de la azada) ---
+    public static final DeferredHolder<Item, com.myhunterxh.items.OreProductItem> ORE_SEED =
+            ITEMS.registerItem("ore_seed", com.myhunterxh.items.OreProductItem::new, new Item.Properties());
+    public static final DeferredHolder<Item, com.myhunterxh.items.OreProductItem> SEED_ESSENCE =
+            ITEMS.registerItem("seed_essence", com.myhunterxh.items.OreProductItem::new, new Item.Properties());
+    public static final DeferredHolder<Item, com.myhunterxh.items.OreProductItem> PLANTING_SEED =
+            ITEMS.registerItem("planting_seed", com.myhunterxh.items.OreProductItem::new, new Item.Properties());
+    public static final DeferredHolder<Item, com.myhunterxh.items.OreProductItem> ORE_FRAGMENT =
+            ITEMS.registerItem("ore_fragment", com.myhunterxh.items.OreProductItem::new, new Item.Properties());
     /** Vial de Aura Máxima: consumible de alquimia que sube tu aura máxima hasta un tope. */
     public static final DeferredHolder<Item, com.myhunterxh.items.AuraMaxVialItem> AURA_MAX_VIAL =
             ITEMS.registerItem("aura_max_vial", com.myhunterxh.items.AuraMaxVialItem::new,
@@ -433,6 +442,10 @@ public final class ModItems {
                         output.accept(AURA_VIAL.get());
                         output.accept(CRYSTAL_VIAL.get());
                         output.accept(BLOOD_VIAL.get());
+                        output.accept(ORE_SEED.get());
+                        output.accept(SEED_ESSENCE.get());
+                        output.accept(PLANTING_SEED.get());
+                        output.accept(ORE_FRAGMENT.get());
                         output.accept(AURA_MAX_VIAL.get());
                         output.accept(BASE_RICE.get());
                         output.accept(AURA_WHEAT.get());

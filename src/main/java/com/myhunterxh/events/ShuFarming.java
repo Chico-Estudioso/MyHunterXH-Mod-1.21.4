@@ -39,6 +39,8 @@ public final class ShuFarming {
 
     /** Aura consumida por cada uso de Fertilizar. */
     private static final float FERTILIZE_COST = 3.0F;
+    /** Aura consumida por cada extracción de semillas de mena (OreRuti). */
+    private static final float ORE_RUTI_COST = 4.0F;
 
     private ShuFarming() {}
 
@@ -54,7 +56,29 @@ public final class ShuFarming {
             if (fertilize(player, event.getPos())) event.setCanceled(true);
         } else if (app == ShuApp.HARVEST_REPLANT) {
             if (harvest(player, held, event.getPos())) event.setCanceled(true);
+        } else if (app == ShuApp.ORE_RUTI) {
+            if (extractOreSeeds(player, event.getPos())) event.setCanceled(true);
         }
+    }
+
+    // ── OreRuti: clic derecho a una mena da Semillas de mena de ese mineral ─
+    private static boolean extractOreSeeds(ServerPlayer player, BlockPos pos) {
+        ServerLevel level = player.serverLevel();
+        BlockState st = level.getBlockState(pos);
+        if (!st.is(net.neoforged.neoforge.common.Tags.Blocks.ORES)) return false;
+        if (st.is(com.myhunterxh.common.registry.ModBlocks.NEN_ORE.get())) return false; // la mena de Nen no
+
+        INenCapability cap = NenCapabilityProvider.get(player);
+        if (!cap.consumeAura(ORE_RUTI_COST, false)) return false;
+
+        net.minecraft.resources.ResourceLocation oreId =
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock());
+        level.destroyBlock(pos, false); // consume la mena (sin su drop normal)
+        ItemStack seeds = com.myhunterxh.items.OreProductItem.create(
+                com.myhunterxh.common.registry.ModItems.ORE_SEED.get(), oreId, 2);
+        level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, seeds));
+        NenCapabilityProvider.sync(player);
+        return true;
     }
 
     // ── Sangre mortal: matar con la azada suelta 2 viales de sangre del mob ─
