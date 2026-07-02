@@ -1,0 +1,112 @@
+package com.myhunterxh.hatsu.custom;
+
+import com.myhunterxh.entity.NenProjectile;
+import com.myhunterxh.hatsu.HatsuCastMode;
+import com.myhunterxh.hatsu.HatsuImpact;
+import com.myhunterxh.hatsu.HatsuTechnique;
+import com.myhunterxh.hatsu.MentorRank;
+import com.myhunterxh.hatsu.NenBeam;
+import com.myhunterxh.hatsu.NenChain;
+import com.myhunterxh.hatsu.NenControl;
+import com.myhunterxh.hatsu.NenDash;
+import com.myhunterxh.hatsu.NenImpact;
+import com.myhunterxh.hatsu.NenZone;
+import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.capability.INenCapability;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Técnica Hatsu <b>creada por el jugador</b>. Se construye desde una {@link CustomHatsuData} y despacha
+ * a las primitivas de efecto según los efectos elegidos. Reutiliza todo el pipeline de {@link
+ * HatsuTechnique} (coste, cooldown, maestría, modos de casteo), así que equipar y castear funcionan igual
+ * que cualquier otro Hatsu.
+ */
+public class CustomHatsuTechnique extends HatsuTechnique {
+
+    private final CustomHatsuData data;
+
+    public CustomHatsuTechnique(String id, CustomHatsuData data) {
+        super(id, data.type(), MentorRank.PRINCIPIANTE, data.baseCost(), data.cooldownTicks(), 0.0F);
+        this.data = data;
+    }
+
+    public CustomHatsuData data() { return data; }
+
+    @Override public String nameKey() { return data.name(); } // nombre libre del jugador (fallback literal)
+    @Override public HatsuCastMode castMode() { return data.castMode(); }
+    @Override public int maxChargeTicks() { return data.castMode() == HatsuCastMode.CHARGE ? 40 : 0; }
+    @Override public int maxChannelTicks() { return data.castMode() == HatsuCastMode.CHANNELED ? 200 : 0; }
+    @Override public int castTimeTicks() { return data.castMode() == HatsuCastMode.CAST_TIME ? 40 : 0; }
+
+    @Override
+    public boolean execute(ServerPlayer player, INenCapability cap) {
+        return apply(player, scaled(data.damage()));
+    }
+
+    @Override
+    public boolean executeCharged(ServerPlayer player, INenCapability cap, float chargePct) {
+        return apply(player, scaledCharged(data.damage(), chargePct));
+    }
+
+    private boolean apply(ServerPlayer p, float dmg) {
+        ServerLevel level = p.serverLevel();
+        NenType type = type();
+        Vec3 impact = HatsuImpact.lookImpact(p, data.range());
+        boolean did = false;
+        for (CustomEffect e : data.effects()) {
+            switch (e) {
+                case PROJECTILE -> {
+                    NenProjectile proj = NenProjectile.shoot(p, type, dmg, data.speed(), data.craterRadius() > 0);
+                    proj.setPierce(data.pierce()).setHoming(data.homing()).setLifesteal(data.lifesteal());
+                    if (data.craterRadius() > 0) proj.setCraterRadius(data.craterRadius());
+                    did = true;
+                }
+                case BEAM -> { NenBeam.cone(level, p, type, data.range(), 22.0, dmg); did = true; }
+                case ZONE -> {
+                    NenZone.spawn(level, impact, data.radius(), data.durationTicks(), 10, type, p, data.zoneKind(), dmg);
+                    did = true;
+                }
+                case IMPACT -> { NenImpact.apply(level, impact, type, p, dmg); did = true; }
+                case PULL -> {
+                    NenControl.pull(level, impact, data.radius(), data.pullStrength(), p, type.getColor());
+                    did = true;
+                }
+                case ENSNARE -> {
+                    NenControl.ensnare(level, impact, data.radius(), data.durationTicks(), p, type.getColor());
+                    did = true;
+                }
+                case CHAIN -> {
+                    LivingEntity first = nearestLookTarget(p, data.range());
+                    if (first != null) {
+                        NenChain.lightning(level, p, first, type.getColor(), dmg, Math.max(1, data.jumps()), 6.0);
+                        did = true;
+                    }
+                }
+                case DASH -> { if (NenDash.blink(p, data.range(), type.getColor())) did = true; }
+            }
+        }
+        return did;
+    }
+
+    /** Ser vivo más cercano dentro del alcance y aproximadamente hacia donde miras. */
+    private static LivingEntity nearestLookTarget(ServerPlayer p, double range) {
+        Vec3 eye = p.getEyePosition();
+        Vec3 look = p.getLookAngle();
+        LivingEntity best = null;
+        double bestDist = range;
+        for (LivingEntity t : p.serverLevel().getEntitiesOfClass(LivingEntity.class,
+                p.getBoundingBox().inflate(range), e -> e.isAlive() && e != p)) {
+            Vec3 to = t.getBoundingBox().getCenter().subtract(eye);
+            double dist = to.length();
+            if (dist > range || dist < 0.01) continue;
+            if (to.normalize().dot(look) > 0.7 && dist < bestDist) {
+                bestDist = dist;
+                best = t;
+            }
+        }
+        return best;
+    }
+}
