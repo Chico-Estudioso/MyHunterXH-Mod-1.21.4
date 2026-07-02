@@ -58,18 +58,16 @@ Ideas de partida:
 - **Tridente** — Lealtad/Canalización mejoradas, corriente en seco.
 - **Mazo** — onda de impacto al caer, aturdimiento en área.
 
-### 3. Maestría → Emblemas → Sellos de Shu permanentes
-- Al **dominar todas las apps de una categoría** (usarlas lo suficiente) en la **Mesa de Alquimia**,
-  obtienes un **emblema** de esa categoría.
-- Con **4 emblemas** puedes fabricar **Sellos de Shu**:
-  - Un **Sello** aplica una **imbuición permanente** a un ítem: el Shu **no expira** (no se quita cada
-    ~10 s), queda **siempre activo**.
-  - Cada uso consume **un poco de aura** (en lugar de gastar el coste completo de impregnar cada vez).
-  - **Craft caro**: al ir siempre con aura, el ítem es muy difícil de romper y lleva el Shu activo
-    permanentemente.
-- Implementación previsible: contador de maestría por app en la capability, receta de emblema en
-  `AlchemyRecipes`, ítem "Sello de Shu" que marca el `ImbueExpiry` como permanente (centinela) en
-  `NenImbuedItem`.
+### 3. Maestría → Emblemas → Sellos de Shu permanentes ✔ (implementado)
+- **Maestría**: la capability cuenta los usos de Shu por categoría (`shuMastery`). Al alcanzar el
+  umbral (**200 usos**) en una categoría, se concede una vez su **Emblema de Shu** (`ShuMastery`).
+- **Emblema** (`ShuEmblemItem`): guarda su categoría. **Clic derecho** con **4 emblemas de categorías
+  distintas** en el inventario los funde en un **Sello de Shu**.
+- **Sello** (`ShuSealItem`): úsalo con un arma/herramienta compatible en la **mano secundaria** →
+  **impregnación permanente** (`NenImbuedItem.imbuePermanent`, `ImbueExpiry = Long.MAX_VALUE`): el Shu
+  **no expira**.
+- Pendiente de pulido: consumir un poco de aura por uso del ítem sellado (hoy el sellado es
+  permanente sin coste por uso) y un craft/coste más caro si se desea rebalancear.
 
 ## Nota MAU (aparte)
 Un Potenciador solo puede tener MAUs de tipo Potenciador, etc. Falta **diseñar qué MAUs** hacer por

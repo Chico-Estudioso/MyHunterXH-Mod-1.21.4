@@ -52,6 +52,26 @@ public class NenImbuedItem extends Item {
                 new CustomModelData(List.of(), List.of(), List.of(), List.of(argb)));
     }
 
+    /**
+     * Impregna el ítem de forma <b>permanente</b> (Sello de Shu): el Shu no expira. No consume aura al
+     * aplicarlo; el flujo de aura por uso se gestionará aparte.
+     */
+    public static void imbuePermanent(ItemStack stack, NenType type) {
+        CompoundTag tag = currentTag(stack);
+        tag.putString(TAG_TYPE, type.getSerialName());
+        tag.putLong(TAG_EXPIRY, Long.MAX_VALUE);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        applyTint(stack, 0xFF000000 | type.getColor());
+    }
+
+    /** True si la impregnación es permanente (Sello de Shu). */
+    public static boolean isPermanent(ItemStack stack) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null) return false;
+        CompoundTag tag = data.copyTag();
+        return tag.contains(TAG_EXPIRY) && tag.getLong(TAG_EXPIRY) == Long.MAX_VALUE;
+    }
+
     public static boolean isImbued(ItemStack stack, long gameTime) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null) return false;
