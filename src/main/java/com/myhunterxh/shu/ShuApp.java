@@ -33,7 +33,7 @@ public enum ShuApp {
     FERTILIZE(ShuCategory.HOE, true),
     HARVEST_REPLANT(ShuCategory.HOE, true),
     BLOOD_DEATH(ShuCategory.HOE, true),
-    ORE_RUTI(ShuCategory.HOE, false),
+    ORE_RUTI(ShuCategory.HOE, true),
     // ── Arco / Ballesta ──
     MULTISHOT(ShuCategory.BOW, true),
     ARROW_ANCHOR(ShuCategory.BOW, true),
