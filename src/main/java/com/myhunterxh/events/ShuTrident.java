@@ -43,6 +43,9 @@ public final class ShuTrident {
 
     private static final String RIPTIDE_CD = "shu_riptide";
     private static final int RIPTIDE_CD_TICKS = 30;   // 1,5 s entre dashes
+    /** Gran viaje: tope de teletransporte (bloques, menos que la flecha ancla) y aura por bloque. */
+    private static final double GRAND_TRAVEL_MAX_RANGE = 14.0;
+    private static final float GRAND_TRAVEL_AURA_PER_BLOCK = 0.7F;
 
     private ShuTrident() {}
 
@@ -92,11 +95,13 @@ public final class ShuTrident {
 
         switch (app) {
             case GRAND_TRAVEL -> {
-                player.teleportTo(loc.x, loc.y, loc.z);
-                player.resetFallDistance();
-                level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_RETURN,
-                        SoundSource.PLAYERS, 1.0F, 1.2F);
-                level.sendParticles(ParticleTypes.PORTAL, loc.x, loc.y, loc.z, 30, 0.3, 0.5, 0.3, 0.1);
+                // Nerf: menos rango que la flecha ancla y aura proporcional a la distancia.
+                if (com.myhunterxh.shu.ShuTeleport.tryTeleport(player, loc, GRAND_TRAVEL_MAX_RANGE, GRAND_TRAVEL_AURA_PER_BLOCK)) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_RETURN,
+                            SoundSource.PLAYERS, 1.0F, 1.2F);
+                    level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1, player.getZ(),
+                            30, 0.3, 0.5, 0.3, 0.1);
+                }
             }
             case IMPALE -> {
                 if (hit instanceof EntityHitResult ehr && ehr.getEntity() instanceof LivingEntity victim) {

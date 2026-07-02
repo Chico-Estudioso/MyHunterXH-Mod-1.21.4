@@ -40,6 +40,9 @@ public final class ShuRanged {
     private static final String TAG_APP = "shu_app";
     private static final double BURST_RADIUS = 3.0;
     private static final double CHAIN_RADIUS = 5.0;
+    /** Flecha ancla: tope de teletransporte (bloques) y aura por bloque. */
+    private static final double ANCHOR_MAX_RANGE = 20.0;
+    private static final float ANCHOR_AURA_PER_BLOCK = 0.6F;
 
     private ShuRanged() {}
 
@@ -101,9 +104,9 @@ public final class ShuRanged {
 
         switch (app) {
             case ARROW_ANCHOR -> {
-                if (owner instanceof ServerPlayer p) {
-                    p.teleportTo(loc.x, loc.y, loc.z);
-                    p.resetFallDistance();
+                // Nerf: alcance limitado y aura proporcional a la distancia.
+                if (owner instanceof ServerPlayer p
+                        && com.myhunterxh.shu.ShuTeleport.tryTeleport(p, loc, ANCHOR_MAX_RANGE, ANCHOR_AURA_PER_BLOCK)) {
                     level.playSound(null, p.blockPosition(),
                             net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT,
                             net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.2F);
