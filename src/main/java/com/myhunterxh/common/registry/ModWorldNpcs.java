@@ -65,6 +65,10 @@ public final class ModWorldNpcs {
             register("aldeano_cazador", MobCategory.CREATURE, false, false, 20.0, 1.0, 0.4);
     public static final Supplier<EntityType<WorldNpcEntity>> COMERCIANTE =
             register("comerciante_ambulante", MobCategory.CREATURE, false, false, 20.0, 1.0, 0.4);
+    public static final Supplier<EntityType<WorldNpcEntity>> MERCADER_TEMATICO =
+            register("mercader_tematico", MobCategory.CREATURE, false, false, 20.0, 1.0, 0.4);
+    public static final Supplier<EntityType<WorldNpcEntity>> MERCADO_NEGRO =
+            register("mercado_negro", MobCategory.CREATURE, false, false, 20.0, 1.0, 0.4);
     public static final Supplier<EntityType<WorldNpcEntity>> PERIODISTA =
             register("periodista", MobCategory.CREATURE, false, false, 20.0, 1.0, 0.4);
     public static final Supplier<EntityType<WorldNpcEntity>> ESTUDIANTE_MEDICINA =
