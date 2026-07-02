@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.ItemLike;
@@ -66,27 +67,86 @@ public class OreProductItem extends Item {
     private Item nextTier() {
         if (this == ModItems.ORE_SEED.get()) return ModItems.SEED_ESSENCE.get();
         if (this == ModItems.SEED_ESSENCE.get()) return ModItems.PLANTING_SEED.get();
-        return null; // planting_seed se planta; ore_fragment → lingote (fase posterior)
+        return null;
     }
 
-    /** Clic derecho: combina 9 unidades del mismo mineral en 1 del siguiente nivel. */
+    /**
+     * Clic derecho, según el nivel del ítem:
+     * <ul>
+     *   <li>Semilla / Esencia: combina 9 del mismo mineral en 1 del siguiente nivel.</li>
+     *   <li>Semilla de plantación: la "cultiva" y suelta 3 Fragmentos de ese mineral.</li>
+     *   <li>Fragmento: 9 del mismo mineral → 1 lingote/resultado de ese mineral.</li>
+     * </ul>
+     */
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
-        Item next = nextTier();
         String ore = oreId(held);
-        if (next == null || ore.isEmpty() || held.getCount() < 9) return InteractionResult.PASS;
+        if (ore.isEmpty()) return InteractionResult.PASS;
         ResourceLocation rl = ResourceLocation.tryParse(ore);
         if (rl == null) return InteractionResult.PASS;
 
+        // Semilla de plantación → cosecha 3 fragmentos.
+        if (this == ModItems.PLANTING_SEED.get()) {
+            if (!level.isClientSide()) {
+                held.shrink(1);
+                give(player, create(ModItems.ORE_FRAGMENT.get(), rl, 3));
+                chime(level, player);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        // Fragmento → lingote/resultado (9→1).
+        if (this == ModItems.ORE_FRAGMENT.get()) {
+            if (held.getCount() < 9) return InteractionResult.PASS;
+            Item result = fragmentResult(rl);
+            if (!level.isClientSide()) {
+                held.shrink(9);
+                give(player, new ItemStack(result, 1));
+                chime(level, player);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        // Semilla / Esencia → siguiente nivel (9→1).
+        Item next = nextTier();
+        if (next == null || held.getCount() < 9) return InteractionResult.PASS;
         if (!level.isClientSide()) {
             held.shrink(9);
-            ItemStack result = create(next, rl, 1);
-            if (!player.addItem(result)) player.drop(result, false);
-            level.playSound(null, player.blockPosition(),
-                    ModSounds.vanilla("block.amethyst_block.chime"), SoundSource.PLAYERS, 0.7F, 1.3F);
+            give(player, create(next, rl, 1));
+            chime(level, player);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    private static void give(Player player, ItemStack stack) {
+        if (!player.addItem(stack)) player.drop(stack, false);
+    }
+
+    private static void chime(Level level, Player player) {
+        level.playSound(null, player.blockPosition(),
+                ModSounds.vanilla("block.amethyst_block.chime"), SoundSource.PLAYERS, 0.7F, 1.3F);
+    }
+
+    /** Mapea el bloque de mena a su lingote/resultado. Menas desconocidas devuelven el ítem del bloque. */
+    private static Item fragmentResult(ResourceLocation oreId) {
+        String path = oreId.getPath().replace("deepslate_", "").replace("nether_", "");
+        Item mapped = switch (path) {
+            case "iron_ore" -> Items.IRON_INGOT;
+            case "gold_ore" -> Items.GOLD_INGOT;
+            case "copper_ore" -> Items.COPPER_INGOT;
+            case "coal_ore" -> Items.COAL;
+            case "diamond_ore" -> Items.DIAMOND;
+            case "emerald_ore" -> Items.EMERALD;
+            case "redstone_ore" -> Items.REDSTONE;
+            case "lapis_ore" -> Items.LAPIS_LAZULI;
+            case "quartz_ore" -> Items.QUARTZ;
+            case "ancient_debris" -> Items.NETHERITE_SCRAP;
+            default -> null;
+        };
+        if (mapped != null) return mapped;
+        Item block = BuiltInRegistries.BLOCK.getOptional(oreId).map(Block::asItem).orElse(null);
+        return (block != null && block != Items.AIR) ? block : Items.RAW_IRON;
     }
 
     @Override
@@ -95,7 +155,9 @@ public class OreProductItem extends Item {
         if (ore != null) {
             tooltip.add(Component.translatable("item.myhunterxh.ore_product.of", ore));
         }
-        if (this == ModItems.ORE_SEED.get() || this == ModItems.SEED_ESSENCE.get()) {
+        if (this == ModItems.PLANTING_SEED.get()) {
+            tooltip.add(Component.translatable("item.myhunterxh.ore_product.harvest"));
+        } else {
             tooltip.add(Component.translatable("item.myhunterxh.ore_product.combine"));
         }
     }
