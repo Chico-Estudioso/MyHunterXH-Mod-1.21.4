@@ -22,7 +22,9 @@ public final class QuimeraGrant {
     /** Comprueba y aplica el desbloqueo una sola vez. Devuelve true si cambió algo (para sincronizar). */
     public static boolean check(ServerPlayer player, INenCapability cap) {
         if (!cap.isNenUnlocked() || cap.isHatsuTreeUnlocked()) return false;
-        if (cap.getHunterLevel() < HATSU_TREE_MIN_LEVEL) return false;
+        // Compatibilidad: quien ya progresó (aprendió Hatsus o abrió paraguas) se desbloquea igual.
+        boolean grandfathered = !cap.getLearnedHatsu().isEmpty() || !cap.getUnlockedUmbrellas().isEmpty();
+        if (!grandfathered && cap.getHunterLevel() < HATSU_TREE_MIN_LEVEL) return false;
 
         cap.setHatsuTreeUnlocked(true);
         // Aviso de mentor (en chat) + entrega de la Mesa de Alquimia.
