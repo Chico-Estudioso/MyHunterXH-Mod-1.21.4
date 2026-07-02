@@ -143,6 +143,9 @@ public final class PlayerNenEvents {
         // Shu (周): alcance base + utilidad extra de las armas del mod con Shu activo (genérico).
         com.myhunterxh.nen.system.ShuAttributes.tick(serverPlayer);
 
+        // Ciencia Quimera: carga de viales con Ren (cristal -> tu tipo -> afín) en mano o en el suelo.
+        com.myhunterxh.quimera.AuraVialCharging.tick(serverPlayer, cap);
+
         // Sincroniza periodicamente o cuando hay cambios relevantes.
         if (changed || serverPlayer.tickCount % 20 == 0) {
             NenCapabilityProvider.sync(serverPlayer);
