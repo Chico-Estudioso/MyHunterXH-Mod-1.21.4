@@ -93,6 +93,14 @@ public final class CombatNenEvents {
             // pegada: las herramientas ganan eficiencia de minado (ver onShuBreakSpeed) y las armas
             // del mod su utilidad propia. Dura hasta expirar (no se consume en el golpe).
 
+            // Aplicaciones de Shu para la espada (sangrado, robo de aura, perforante, estocada).
+            if (attacker instanceof ServerPlayer swordUser && !weapon.isEmpty()) {
+                com.myhunterxh.shu.ShuApp swordApp = com.myhunterxh.shu.ShuEffects.active(swordUser, weapon);
+                if (swordApp != null && swordApp.category() == com.myhunterxh.shu.ShuCategory.SWORD) {
+                    amount = com.myhunterxh.shu.ShuSword.onHit(swordUser, target, weapon, swordApp, amount);
+                }
+            }
+
             // Los golpes de Nen penetran más a objetivos sin aura o con aura baja.
             if (nenHit) {
                 amount = NenCombat.modifyOutgoingDamage(target, amount, true);

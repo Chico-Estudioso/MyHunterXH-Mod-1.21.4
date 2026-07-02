@@ -43,6 +43,11 @@ public final class ShuAttributes {
                         SHU_REACH_ID, bonus, AttributeModifier.Operation.ADD_VALUE));
             }
             util.onShuTick(player, held);
+        } else if (reach != null
+                && com.myhunterxh.shu.ShuEffects.active(player, held) == com.myhunterxh.shu.ShuApp.LONG_REACH) {
+            // Estocada Larga: alcance extra en cualquier espada con esta app de Shu.
+            reach.addTransientModifier(new AttributeModifier(
+                    SHU_REACH_ID, 2.0, AttributeModifier.Operation.ADD_VALUE));
         }
     }
 }

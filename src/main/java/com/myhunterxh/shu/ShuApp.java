@@ -16,10 +16,10 @@ public enum ShuApp {
     DIG_DIRECTIONS(ShuCategory.PICKAXE, true),
     VEIN(ShuCategory.PICKAXE, true),
     // ── Espada ──
-    BLEED(ShuCategory.SWORD, false),
-    LIFESTEAL(ShuCategory.SWORD, false),
-    PIERCING_STRIKE(ShuCategory.SWORD, false),
-    LONG_REACH(ShuCategory.SWORD, false),
+    BLEED(ShuCategory.SWORD, true),
+    LIFESTEAL(ShuCategory.SWORD, true),
+    PIERCING_STRIKE(ShuCategory.SWORD, true),
+    LONG_REACH(ShuCategory.SWORD, true),
     // ── Hacha ──
     FELL_TREE(ShuCategory.AXE, false),
     CUT_LINE(ShuCategory.AXE, false),
