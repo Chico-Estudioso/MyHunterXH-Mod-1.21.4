@@ -46,7 +46,11 @@ public enum ShuApp {
     // ── Mazo ──
     SEISMIC_WAVE(ShuCategory.MACE, true),
     AREA_STUN(ShuCategory.MACE, true),
-    GRAVITY_SLAM(ShuCategory.MACE, true);
+    GRAVITY_SLAM(ShuCategory.MACE, true),
+    // ── Caña de pescar ──
+    REEL_ENTITY(ShuCategory.FISHING_ROD, true),
+    TREASURE_AURA(ShuCategory.FISHING_ROD, true),
+    ITEM_MAGNET(ShuCategory.FISHING_ROD, true);
 
     private final ShuCategory category;
     /** Si su efecto ya está implementado (false = registrado pero "próximamente"). */
