@@ -195,8 +195,9 @@ public final class ModItems {
             ITEMS.registerItem("silver_disc", Item::new, new Item.Properties());
     public static final DeferredHolder<Item, Item> QUETELIN_CUBE =
             ITEMS.registerItem("quetelin_cube", Item::new, new Item.Properties());
-    public static final DeferredHolder<Item, Item> BASICS_CHEST =
-            ITEMS.registerItem("basics_chest", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, com.myhunterxh.items.BasicsChestItem> BASICS_CHEST =
+            ITEMS.registerItem("basics_chest", com.myhunterxh.items.BasicsChestItem::new,
+                    new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> LIGAMENT_SILK_ENHANCER =
             ITEMS.registerItem("ligament_silk_enhancer", Item::new, new Item.Properties());
     public static final DeferredHolder<Item, Item> LIGAMENT_SILK_TRANSMUTER =
@@ -369,6 +370,12 @@ public final class ModItems {
             ITEMS.registerItem("ging_spawn_egg", props -> new SpawnEggItem(ModEntities.GING.get(), props));
 
     // Spawn eggs de NPCs del mundo (para testing y modo creativo)
+    public static final DeferredItem<SpawnEggItem> MERCADER_TEMATICO_EGG =
+            ITEMS.registerItem("mercader_tematico_spawn_egg",
+                    props -> new SpawnEggItem(ModWorldNpcs.MERCADER_TEMATICO.get(), props));
+    public static final DeferredItem<SpawnEggItem> MERCADO_NEGRO_EGG =
+            ITEMS.registerItem("mercado_negro_spawn_egg",
+                    props -> new SpawnEggItem(ModWorldNpcs.MERCADO_NEGRO.get(), props));
     public static final DeferredItem<SpawnEggItem> CAZADOR_NOVEL_EGG =
             ITEMS.registerItem("cazador_novel_spawn_egg",
                     props -> new SpawnEggItem(ModWorldNpcs.CAZADOR_NOVEL.get(), props));
@@ -522,6 +529,8 @@ public final class ModItems {
                         output.accept(MOREL_SPAWN_EGG.get());
                         output.accept(GING_SPAWN_EGG.get());
                         // NPCs del mundo
+                        output.accept(MERCADER_TEMATICO_EGG.get());
+                        output.accept(MERCADO_NEGRO_EGG.get());
                         output.accept(CAZADOR_NOVEL_EGG.get());
                         output.accept(CAZADOR_EXPERIMENTADO_EGG.get());
                         output.accept(CAZADOR_ELITE_EGG.get());

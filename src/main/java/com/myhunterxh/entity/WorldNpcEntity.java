@@ -106,10 +106,14 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(getType());
-        if ("comerciante_ambulante".equals(key.getPath())
-                && !level().isClientSide()
-                && player instanceof ServerPlayer sp) {
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new OpenShopPacket("comerciante"));
+        String vendor = switch (key.getPath()) {
+            case "comerciante_ambulante" -> "comerciante";
+            case "mercader_tematico" -> "tematico";
+            case "mercado_negro" -> "mercado_negro";
+            default -> null;
+        };
+        if (vendor != null && !level().isClientSide() && player instanceof ServerPlayer sp) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new OpenShopPacket(vendor));
             return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);

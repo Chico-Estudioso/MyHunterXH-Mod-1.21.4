@@ -32,7 +32,15 @@ public final class ShopCatalog {
         new ShopEntry(new ItemStack(ModItems.AURA_CORE.get(), 1),   1600, 100),
         new ShopEntry(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE),  2200, 150),
         new ShopEntry(new ItemStack(Items.NETHERITE_INGOT),         2800, 200),
-        new ShopEntry(new ItemStack(ModItems.NEN_ESSENCE.get(), 1), 4000, 200)
+        new ShopEntry(new ItemStack(ModItems.NEN_ESSENCE.get(), 1), 4000, 200),
+        new ShopEntry(new ItemStack(ModItems.BASE_RICE.get(), 4), 30, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.AURA_WHEAT.get(), 4), 40, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.LIGHT_FATE_THREAD.get(), 2), 60, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.FIRE_ROACH_LEG.get(), 2), 45, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.JASMINE_CRYSTAL.get(), 1), 70, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.SILVERWHITE_HIDE.get(), 1), 80, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.SILVER_DISC.get(), 1), 55, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.QUETELIN_CUBE.get(), 1), 90, Integer.MIN_VALUE)
     );
 
     /** Catálogo de VENTA: coleccionables y drops del mundo HxH a cambio de Jenny (por unidad). */
@@ -49,12 +57,69 @@ public final class ShopCatalog {
         new ShopEntry(new ItemStack(ModItems.PHANTOM_BROOCH.get(), 1),      400, Integer.MIN_VALUE)
     );
 
+    /** Catálogo del Mercader Temático (caro; requiere algo de reputación). */
+    public static final List<ShopEntry> TEMATICO = List.of(
+        new ShopEntry(new ItemStack(ModItems.TALISMAN_ENHANCER.get(), 1), 800, 60),
+        new ShopEntry(new ItemStack(ModItems.TALISMAN_TRANSMUTER.get(), 1), 800, 60),
+        new ShopEntry(new ItemStack(ModItems.TALISMAN_EMITTER.get(), 1), 800, 60),
+        new ShopEntry(new ItemStack(ModItems.TALISMAN_CONJURER.get(), 1), 800, 60),
+        new ShopEntry(new ItemStack(ModItems.TALISMAN_MANIPULATOR.get(), 1), 800, 60),
+        new ShopEntry(new ItemStack(ModItems.TALISMAN_SPECIALIST.get(), 1), 800, 60),
+        new ShopEntry(new ItemStack(ModItems.LIGAMENT_SILK_ENHANCER.get(), 1), 200, 30),
+        new ShopEntry(new ItemStack(ModItems.LIGAMENT_SILK_TRANSMUTER.get(), 1), 200, 30),
+        new ShopEntry(new ItemStack(ModItems.LIGAMENT_SILK_EMITTER.get(), 1), 200, 30),
+        new ShopEntry(new ItemStack(ModItems.LIGAMENT_SILK_CONJURER.get(), 1), 200, 30),
+        new ShopEntry(new ItemStack(ModItems.LIGAMENT_SILK_MANIPULATOR.get(), 1), 200, 30),
+        new ShopEntry(new ItemStack(ModItems.LIGAMENT_SILK_SPECIALIST.get(), 1), 200, 30),
+        new ShopEntry(new ItemStack(ModItems.BASICS_CHEST.get(), 1), 300, 40),
+        new ShopEntry(new ItemStack(ModItems.AURA_VIAL.get(), 1), 120, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_ENHANCER.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_ENHANCER_ADVANCED.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_ENHANCER_MASTER.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_TRANSMUTER.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_TRANSMUTER_ADVANCED.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_TRANSMUTER_MASTER.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_EMITTER.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_EMITTER_ADVANCED.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_EMITTER_MASTER.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_CONJURER.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_CONJURER_ADVANCED.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_CONJURER_MASTER.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_MANIPULATOR.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_MANIPULATOR_ADVANCED.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_MANIPULATOR_MASTER.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_SPECIALIST.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_SPECIALIST_ADVANCED.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_SPECIALIST_MASTER.get(), 1), 1000, 80)
+    );
+
+    /** Catálogo del Mercado Negro (Continente Oscuro / Pórpora): carísimo y con reputación alta. */
+    public static final List<ShopEntry> MERCADO_NEGRO = List.of(
+        new ShopEntry(new ItemStack(ModItems.NIGHT_FRAGMENT.get(), 1), 2500, 150),
+        new ShopEntry(new ItemStack(ModItems.CRAWLING_WORM_TOOTH.get(), 1), 3000, 180),
+        new ShopEntry(new ItemStack(ModItems.STALKER_JAW.get(), 1), 3500, 200),
+        new ShopEntry(new ItemStack(ModItems.WHITE_TIGER_CLAWS.get(), 1), 4000, 220),
+        new ShopEntry(new ItemStack(ModItems.CALAMITY_BREATH_AI.get(), 1), 6000, 250),
+        new ShopEntry(new ItemStack(ModItems.CALAMITY_BREATH_ZOBAE.get(), 1), 6000, 250),
+        new ShopEntry(new ItemStack(ModItems.CALAMITY_BREATH_PAP.get(), 1), 6000, 250),
+        new ShopEntry(new ItemStack(ModItems.CALAMITY_BREATH_BRION.get(), 1), 6000, 250),
+        new ShopEntry(new ItemStack(ModItems.CALAMITY_BREATH_HELLBELL.get(), 1), 6000, 250)
+    );
+
     public static List<ShopEntry> forVendor(String vendorId) {
-        return "comerciante".equals(vendorId) ? COMERCIANTE : List.of();
+        return switch (vendorId == null ? "" : vendorId) {
+            case "comerciante", "ambulante" -> COMERCIANTE;
+            case "tematico" -> TEMATICO;
+            case "mercado_negro" -> MERCADO_NEGRO;
+            default -> List.of();
+        };
     }
 
     public static List<ShopEntry> sellListFor(String vendorId) {
-        return "comerciante".equals(vendorId) ? VENTA : List.of();
+        return switch (vendorId == null ? "" : vendorId) {
+            case "comerciante", "ambulante", "tematico", "mercado_negro" -> VENTA;
+            default -> List.of();
+        };
     }
 
     /** Ejecutado en el servidor cuando el cliente pulsa «Comprar». */
