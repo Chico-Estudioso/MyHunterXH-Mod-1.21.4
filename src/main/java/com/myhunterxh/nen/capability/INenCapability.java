@@ -123,6 +123,10 @@ public interface INenCapability {
     boolean isKoArmed();
     void setKoArmed(boolean armed);
 
+    /** True si el jugador ya desbloqueo el Arbol de Hatsus (tras el examen + progreso). */
+    boolean isHatsuTreeUnlocked();
+    void setHatsuTreeUnlocked(boolean value);
+
     /** Ticks restantes de cooldown de Ko. */
     int getKoCooldownTicks();
     void setKoCooldownTicks(int ticks);
