@@ -23,7 +23,12 @@ public enum ShuApp {
     // ── Hacha ──
     FELL_TREE(ShuCategory.AXE, true),
     CUT_LINE(ShuCategory.AXE, true),
-    SKINNING(ShuCategory.AXE, true);
+    SKINNING(ShuCategory.AXE, true),
+    // ── Pala ──
+    DIG_3X3(ShuCategory.SHOVEL, true),
+    DIG_TUNNEL(ShuCategory.SHOVEL, true),
+    AUTO_PATH(ShuCategory.SHOVEL, true),
+    GRAVE_DIGGER(ShuCategory.SHOVEL, false);
 
     private final ShuCategory category;
     /** Si su efecto ya está implementado (false = registrado pero "próximamente"). */
