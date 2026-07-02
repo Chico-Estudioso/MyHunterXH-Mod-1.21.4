@@ -28,7 +28,7 @@ public enum ShuApp {
     DIG_3X3(ShuCategory.SHOVEL, true),
     DIG_TUNNEL(ShuCategory.SHOVEL, true),
     AUTO_PATH(ShuCategory.SHOVEL, true),
-    GRAVE_DIGGER(ShuCategory.SHOVEL, false),
+    GRAVE_DIGGER(ShuCategory.SHOVEL, true),
     // ── Azada ──
     FERTILIZE(ShuCategory.HOE, true),
     HARVEST_REPLANT(ShuCategory.HOE, true),
