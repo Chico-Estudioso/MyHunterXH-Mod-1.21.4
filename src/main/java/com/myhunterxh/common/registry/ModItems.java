@@ -173,6 +173,10 @@ public final class ModItems {
     /** Vial de cristal vacío: se carga de aura con Ren para volverse un vial de aura de un tipo. */
     public static final DeferredHolder<Item, Item> CRYSTAL_VIAL =
             ITEMS.registerItem("crystal_vial", Item::new, new Item.Properties().stacksTo(16));
+    /** Vial de Aura Máxima: consumible de alquimia que sube tu aura máxima hasta un tope. */
+    public static final DeferredHolder<Item, com.myhunterxh.items.AuraMaxVialItem> AURA_MAX_VIAL =
+            ITEMS.registerItem("aura_max_vial", com.myhunterxh.items.AuraMaxVialItem::new,
+                    new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> PHANTOM_BROOCH =
             ITEMS.registerItem("phantom_brooch", Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredHolder<Item, Item> CHAIN_JAIL_LINK =
@@ -330,6 +334,7 @@ public final class ModItems {
                         output.accept(HUNTER_LICENSE_GOLD.get());
                         output.accept(AURA_VIAL.get());
                         output.accept(CRYSTAL_VIAL.get());
+                        output.accept(AURA_MAX_VIAL.get());
                         output.accept(PHANTOM_BROOCH.get());
                         output.accept(CHAIN_JAIL_LINK.get());
                         output.accept(NEN_DICE.get());
