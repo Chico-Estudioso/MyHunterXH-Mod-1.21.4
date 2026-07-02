@@ -65,7 +65,7 @@ public final class ShuTrident {
         player.hurtMarked = true;
         player.resetFallDistance();
         player.connection.send(new ClientboundSetEntityMotionPacket(player));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.TRIDENT_RIPTIDE_1,
+        player.level().playSound(null, player.blockPosition(), SoundEvents.TRIDENT_RIPTIDE_1.value(),
                 SoundSource.PLAYERS, 1.0F, 1.0F);
         ((ServerLevel) player.level()).sendParticles(ParticleTypes.BUBBLE,
                 player.getX(), player.getY() + 1, player.getZ(), 20, 0.4, 0.6, 0.4, 0.02);
