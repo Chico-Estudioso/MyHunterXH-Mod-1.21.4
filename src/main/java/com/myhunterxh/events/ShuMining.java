@@ -37,7 +37,7 @@ public final class ShuMining {
 
         BlockPos origin = event.getPos();
         Vec3 look = player.getLookAngle();
-        Direction facing = Direction.getNearest(look.x, look.y, look.z);
+        Direction facing = Direction.getApproximateNearest(look.x, look.y, look.z);
         Direction.Axis axis = facing.getAxis();
 
         breaking = true;
