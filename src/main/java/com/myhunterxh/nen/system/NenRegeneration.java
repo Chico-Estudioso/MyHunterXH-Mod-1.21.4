@@ -82,6 +82,11 @@ public final class NenRegeneration {
         if (cap.isEnActive()) {
             delta -= cfg.enCostPerSecond.get().floatValue() / TICKS_PER_SECOND;
         }
+
+        // Manzana de Nen: acelera la regeneracion de aura mientras el buff este activo.
+        if (delta > 0.0F) {
+            delta *= com.myhunterxh.items.AuraAppleItem.regenBoost(cap);
+        }
         return delta;
     }
 
