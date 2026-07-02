@@ -19,8 +19,7 @@ public enum ShuCategory {
     SHOVEL(s -> s.is(ItemTags.SHOVELS)),
     HOE(s -> s.is(ItemTags.HOES)),
     FISHING_ROD(s -> s.is(Items.FISHING_ROD)),
-    BOW(s -> s.is(Items.BOW)),
-    CROSSBOW(s -> s.is(Items.CROSSBOW)),
+    BOW(s -> s.is(Items.BOW) || s.is(Items.CROSSBOW)),
     TRIDENT(s -> s.is(Items.TRIDENT)),
     MACE(s -> s.is(Items.MACE));
 

@@ -33,7 +33,12 @@ public enum ShuApp {
     FERTILIZE(ShuCategory.HOE, true),
     HARVEST_REPLANT(ShuCategory.HOE, true),
     BLOOD_DEATH(ShuCategory.HOE, false),
-    ORE_RUTI(ShuCategory.HOE, false);
+    ORE_RUTI(ShuCategory.HOE, false),
+    // ── Arco / Ballesta ──
+    MULTISHOT(ShuCategory.BOW, true),
+    ARROW_ANCHOR(ShuCategory.BOW, true),
+    ARROW_BURST(ShuCategory.BOW, true),
+    ARROW_CHAIN(ShuCategory.BOW, true);
 
     private final ShuCategory category;
     /** Si su efecto ya está implementado (false = registrado pero "próximamente"). */
