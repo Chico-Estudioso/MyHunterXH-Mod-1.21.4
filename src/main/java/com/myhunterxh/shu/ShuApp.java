@@ -28,7 +28,12 @@ public enum ShuApp {
     DIG_3X3(ShuCategory.SHOVEL, true),
     DIG_TUNNEL(ShuCategory.SHOVEL, true),
     AUTO_PATH(ShuCategory.SHOVEL, true),
-    GRAVE_DIGGER(ShuCategory.SHOVEL, false);
+    GRAVE_DIGGER(ShuCategory.SHOVEL, false),
+    // ── Azada ──
+    FERTILIZE(ShuCategory.HOE, true),
+    HARVEST_REPLANT(ShuCategory.HOE, true),
+    BLOOD_DEATH(ShuCategory.HOE, false),
+    ORE_RUTI(ShuCategory.HOE, false);
 
     private final ShuCategory category;
     /** Si su efecto ya está implementado (false = registrado pero "próximamente"). */
