@@ -55,8 +55,8 @@ public final class ShuMining {
         breaking = true;
         try {
             switch (app) {
-                case MINE_3X3 -> mine3x3(player, held, origin);
-                case DIG_DIRECTIONS -> digForward(player, held, origin);
+                case MINE_3X3, DIG_3X3 -> mine3x3(player, held, origin);
+                case DIG_DIRECTIONS, DIG_TUNNEL -> digForward(player, held, origin);
                 case VEIN -> mineVein(player, held, origin);
                 case FELL_TREE -> fellTree(player, held, origin);
                 default -> { }
