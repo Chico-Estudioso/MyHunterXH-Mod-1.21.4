@@ -1,15 +1,22 @@
 package com.myhunterxh.items;
 
+import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.common.registry.ModSounds;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
 import java.util.List;
@@ -55,11 +62,41 @@ public class OreProductItem extends Item {
                 .orElse(Component.literal(id));
     }
 
+    /** Siguiente eslabón de la cadena al combinar 9→1 (mismo mineral), o {@code null} si no combina. */
+    private Item nextTier() {
+        if (this == ModItems.ORE_SEED.get()) return ModItems.SEED_ESSENCE.get();
+        if (this == ModItems.SEED_ESSENCE.get()) return ModItems.PLANTING_SEED.get();
+        return null; // planting_seed se planta; ore_fragment → lingote (fase posterior)
+    }
+
+    /** Clic derecho: combina 9 unidades del mismo mineral en 1 del siguiente nivel. */
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        Item next = nextTier();
+        String ore = oreId(held);
+        if (next == null || ore.isEmpty() || held.getCount() < 9) return InteractionResult.PASS;
+        ResourceLocation rl = ResourceLocation.tryParse(ore);
+        if (rl == null) return InteractionResult.PASS;
+
+        if (!level.isClientSide()) {
+            held.shrink(9);
+            ItemStack result = create(next, rl, 1);
+            if (!player.addItem(result)) player.drop(result, false);
+            level.playSound(null, player.blockPosition(),
+                    ModSounds.vanilla("block.amethyst_block.chime"), SoundSource.PLAYERS, 0.7F, 1.3F);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
         Component ore = oreName(stack);
         if (ore != null) {
             tooltip.add(Component.translatable("item.myhunterxh.ore_product.of", ore));
+        }
+        if (this == ModItems.ORE_SEED.get() || this == ModItems.SEED_ESSENCE.get()) {
+            tooltip.add(Component.translatable("item.myhunterxh.ore_product.combine"));
         }
     }
 }
