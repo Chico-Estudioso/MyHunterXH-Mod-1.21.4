@@ -21,9 +21,9 @@ public enum ShuApp {
     PIERCING_STRIKE(ShuCategory.SWORD, true),
     LONG_REACH(ShuCategory.SWORD, true),
     // ── Hacha ──
-    FELL_TREE(ShuCategory.AXE, false),
-    CUT_LINE(ShuCategory.AXE, false),
-    SKINNING(ShuCategory.AXE, false);
+    FELL_TREE(ShuCategory.AXE, true),
+    CUT_LINE(ShuCategory.AXE, true),
+    SKINNING(ShuCategory.AXE, true);
 
     private final ShuCategory category;
     /** Si su efecto ya está implementado (false = registrado pero "próximamente"). */
