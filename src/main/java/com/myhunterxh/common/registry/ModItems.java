@@ -173,6 +173,9 @@ public final class ModItems {
     /** Vial de cristal vacío: se carga de aura con Ren para volverse un vial de aura de un tipo. */
     public static final DeferredHolder<Item, Item> CRYSTAL_VIAL =
             ITEMS.registerItem("crystal_vial", Item::new, new Item.Properties().stacksTo(16));
+    /** Vial de sangre de un mob, obtenido con la app de Shu "Sangre mortal" (azada). */
+    public static final DeferredHolder<Item, com.myhunterxh.items.BloodVialItem> BLOOD_VIAL =
+            ITEMS.registerItem("blood_vial", com.myhunterxh.items.BloodVialItem::new, new Item.Properties().stacksTo(16));
     /** Vial de Aura Máxima: consumible de alquimia que sube tu aura máxima hasta un tope. */
     public static final DeferredHolder<Item, com.myhunterxh.items.AuraMaxVialItem> AURA_MAX_VIAL =
             ITEMS.registerItem("aura_max_vial", com.myhunterxh.items.AuraMaxVialItem::new,
@@ -429,6 +432,7 @@ public final class ModItems {
                         output.accept(HUNTER_LICENSE_GOLD.get());
                         output.accept(AURA_VIAL.get());
                         output.accept(CRYSTAL_VIAL.get());
+                        output.accept(BLOOD_VIAL.get());
                         output.accept(AURA_MAX_VIAL.get());
                         output.accept(BASE_RICE.get());
                         output.accept(AURA_WHEAT.get());

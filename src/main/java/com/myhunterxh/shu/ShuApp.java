@@ -32,7 +32,7 @@ public enum ShuApp {
     // ── Azada ──
     FERTILIZE(ShuCategory.HOE, true),
     HARVEST_REPLANT(ShuCategory.HOE, true),
-    BLOOD_DEATH(ShuCategory.HOE, false),
+    BLOOD_DEATH(ShuCategory.HOE, true),
     ORE_RUTI(ShuCategory.HOE, false),
     // ── Arco / Ballesta ──
     MULTISHOT(ShuCategory.BOW, true),
