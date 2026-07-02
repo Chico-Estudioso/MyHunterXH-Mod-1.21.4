@@ -483,6 +483,14 @@ public abstract class NenMentor extends AbstractNenNpc {
                 String tmid = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
                         .getKey(getType()).getPath();
                 com.myhunterxh.hatsu.umbrella.MentorTrust.onSparWin(player, cap, tmid);
+                // Transfusión (Ciencia Quimera): vencer a un mentor te entrega un vial de su tipo de
+                // aura. Es la vía para conseguir viales de tipos no afines al tuyo. El cooldown de spar
+                // limita el ritmo de forma natural.
+                net.minecraft.world.item.ItemStack vial =
+                        com.myhunterxh.items.AuraVialItem.create(getMentorType(), 1);
+                if (!player.getInventory().add(vial)) player.drop(vial, false);
+                player.displayClientMessage(Component.translatable("quimera.myhunterxh.transfusion",
+                        Component.translatable("nen.myhunterxh.type." + getMentorType().getSerialName())), true);
                 msg = Component.translatable("mentor.myhunterxh.spar_win", getDisplayName());
                 // Lealtad: superar a un mentor invocado por el Teléfono refuerza el vínculo.
                 if (this.getPersistentData().getBoolean("PhoneSummon")) {
