@@ -98,10 +98,12 @@ public final class CombatNenEvents {
                 com.myhunterxh.shu.ShuApp swordApp = com.myhunterxh.shu.ShuEffects.active(swordUser, weapon);
                 if (swordApp != null && swordApp.category() == com.myhunterxh.shu.ShuCategory.SWORD) {
                     amount = com.myhunterxh.shu.ShuSword.onHit(swordUser, target, weapon, swordApp, amount);
+                    com.myhunterxh.shu.ShuMastery.record(swordUser, swordApp.category());
                 }
                 // Aplicaciones de Shu para el mazo (onda sísmica, aturdir en área, atracción).
                 if (swordApp != null && swordApp.category() == com.myhunterxh.shu.ShuCategory.MACE) {
                     com.myhunterxh.shu.ShuMace.onHit(swordUser, target, weapon, swordApp, amount);
+                    com.myhunterxh.shu.ShuMastery.record(swordUser, swordApp.category());
                 }
             }
 

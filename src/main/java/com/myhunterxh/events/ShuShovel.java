@@ -48,6 +48,7 @@ public final class ShuShovel {
         if (any) {
             level.playSound(null, clicked, net.minecraft.sounds.SoundEvents.SHOVEL_FLATTEN,
                     SoundSource.BLOCKS, 1.0F, 1.0F);
+            com.myhunterxh.shu.ShuMastery.record(player, com.myhunterxh.shu.ShuCategory.SHOVEL);
             event.setCanceled(true); // evita el aplanado vanilla de 1 bloque encima
         }
     }

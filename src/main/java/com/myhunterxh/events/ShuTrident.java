@@ -59,6 +59,7 @@ public final class ShuTrident {
         INenCapability cap = NenCapabilityProvider.get(player);
         if (cap.getHatsuCooldown(RIPTIDE_CD) > 0) return;
         cap.setHatsuCooldown(RIPTIDE_CD, RIPTIDE_CD_TICKS);
+        com.myhunterxh.shu.ShuMastery.record(player, ShuCategory.TRIDENT);
 
         Vec3 look = player.getViewVector(1.0F);
         player.setDeltaMovement(look.scale(2.8));
@@ -83,6 +84,7 @@ public final class ShuTrident {
         if (weapon == null) return;
         ShuApp app = ShuEffects.active(player, weapon);
         if (app == null || app.category() != ShuCategory.TRIDENT) return;
+        com.myhunterxh.shu.ShuMastery.record(player, ShuCategory.TRIDENT);
 
         ServerLevel level = (ServerLevel) trident.level();
         HitResult hit = event.getRayTraceResult();
