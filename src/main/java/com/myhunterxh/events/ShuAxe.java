@@ -42,6 +42,7 @@ public final class ShuAxe {
 
         ItemStack held = player.getMainHandItem();
         if (ShuEffects.active(player, held) != ShuApp.CUT_LINE) return;
+        com.myhunterxh.shu.ShuMastery.record(player, com.myhunterxh.shu.ShuCategory.AXE);
 
         ServerLevel level = player.serverLevel();
         Entity primary = event.getTarget();
@@ -86,6 +87,7 @@ public final class ShuAxe {
         if (ShuEffects.active(player, held) != ShuApp.SKINNING) return;
 
         // Placeholder: la mecánica de despellejar se implementará más adelante.
+        com.myhunterxh.shu.ShuMastery.record(player, com.myhunterxh.shu.ShuCategory.AXE);
         player.displayClientMessage(Component.translatable("shu.myhunterxh.skinning_soon"), true);
     }
 }

@@ -52,12 +52,17 @@ public final class ShuFarming {
 
         ItemStack held = event.getItemStack();
         ShuApp app = ShuEffects.active(player, held);
+        boolean acted = false;
         if (app == ShuApp.FERTILIZE) {
-            if (fertilize(player, event.getPos())) event.setCanceled(true);
+            acted = fertilize(player, event.getPos());
         } else if (app == ShuApp.HARVEST_REPLANT) {
-            if (harvest(player, held, event.getPos())) event.setCanceled(true);
+            acted = harvest(player, held, event.getPos());
         } else if (app == ShuApp.ORE_RUTI) {
-            if (extractOreSeeds(player, event.getPos())) event.setCanceled(true);
+            acted = extractOreSeeds(player, event.getPos());
+        }
+        if (acted) {
+            com.myhunterxh.shu.ShuMastery.record(player, com.myhunterxh.shu.ShuCategory.HOE);
+            event.setCanceled(true);
         }
     }
 
@@ -94,6 +99,7 @@ public final class ShuFarming {
         ServerLevel level = player.serverLevel();
         ItemStack vials = BloodVialItem.create(dead.getType(), 2);
         level.addFreshEntity(new ItemEntity(level, dead.getX(), dead.getY() + 0.3, dead.getZ(), vials));
+        com.myhunterxh.shu.ShuMastery.record(player, com.myhunterxh.shu.ShuCategory.HOE);
     }
 
     // ── Fertilizar ────────────────────────────────────────────────────────

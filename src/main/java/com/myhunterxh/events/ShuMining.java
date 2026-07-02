@@ -49,6 +49,7 @@ public final class ShuMining {
         ItemStack held = player.getMainHandItem();
         ShuApp app = ShuEffects.active(player, held);
         if (app == null) return;
+        com.myhunterxh.shu.ShuMastery.record(player, app.category());
 
         BlockPos origin = event.getPos();
 

@@ -90,6 +90,9 @@ public final class ShuRanged {
 
         ShuApp app = ShuApp.byId(arrow.getPersistentData().getString(TAG_APP));
         if (app == null) return;
+        if (arrow.getOwner() instanceof ServerPlayer sp) {
+            com.myhunterxh.shu.ShuMastery.record(sp, com.myhunterxh.shu.ShuCategory.BOW);
+        }
 
         ServerLevel level = (ServerLevel) arrow.level();
         HitResult hit = event.getRayTraceResult();

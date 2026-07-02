@@ -64,6 +64,12 @@ public interface INenCapability {
     String getShuApp(String category);
     void setShuApp(String category, String appId);
 
+    /** Maestria de Shu por categoria (usos acumulados). Mutable. */
+    Map<String, Integer> getShuMastery();
+    int getShuMastery(String category);
+    /** Suma {@code amount} usos de maestria a la categoria; devuelve el total resultante. */
+    int addShuMastery(String category, int amount);
+
     int getHunterXP();
     void setHunterXP(int xp);
     void addHunterXP(int amount);

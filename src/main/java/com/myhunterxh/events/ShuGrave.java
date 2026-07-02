@@ -52,6 +52,7 @@ public final class ShuGrave {
         ((ServerLevel) player.level()).sendParticles(ParticleTypes.SOUL, center.getX() + 1.0, center.getY() + 1.0,
                 center.getZ() + 1.0, 30, 1.0, 0.5, 1.0, 0.02);
         player.displayClientMessage(Component.translatable("shu.myhunterxh.grave_placed"), true);
+        com.myhunterxh.shu.ShuMastery.record(player, com.myhunterxh.shu.ShuCategory.SHOVEL);
         event.setCanceled(true);
     }
 

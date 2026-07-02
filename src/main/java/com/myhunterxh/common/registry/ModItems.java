@@ -185,6 +185,9 @@ public final class ModItems {
             ITEMS.registerItem("planting_seed", com.myhunterxh.items.OreProductItem::new, new Item.Properties());
     public static final DeferredHolder<Item, com.myhunterxh.items.OreProductItem> ORE_FRAGMENT =
             ITEMS.registerItem("ore_fragment", com.myhunterxh.items.OreProductItem::new, new Item.Properties());
+    /** Emblema de Shu de una categoría (maestría); materia para los Sellos permanentes. */
+    public static final DeferredHolder<Item, com.myhunterxh.items.ShuEmblemItem> SHU_EMBLEM =
+            ITEMS.registerItem("shu_emblem", com.myhunterxh.items.ShuEmblemItem::new, new Item.Properties().stacksTo(16));
     /** Vial de Aura Máxima: consumible de alquimia que sube tu aura máxima hasta un tope. */
     public static final DeferredHolder<Item, com.myhunterxh.items.AuraMaxVialItem> AURA_MAX_VIAL =
             ITEMS.registerItem("aura_max_vial", com.myhunterxh.items.AuraMaxVialItem::new,
@@ -446,6 +449,7 @@ public final class ModItems {
                         output.accept(SEED_ESSENCE.get());
                         output.accept(PLANTING_SEED.get());
                         output.accept(ORE_FRAGMENT.get());
+                        output.accept(SHU_EMBLEM.get());
                         output.accept(AURA_MAX_VIAL.get());
                         output.accept(BASE_RICE.get());
                         output.accept(AURA_WHEAT.get());

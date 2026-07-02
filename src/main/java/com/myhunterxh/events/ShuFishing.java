@@ -57,6 +57,7 @@ public final class ShuFishing {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ShuApp app = ShuEffects.active(player, player.getMainHandItem());
         if (app == null) return;
+        com.myhunterxh.shu.ShuMastery.record(player, com.myhunterxh.shu.ShuCategory.FISHING_ROD);
 
         if (app == ShuApp.TREASURE_AURA) {
             RandomSource rng = player.level().getRandom();
