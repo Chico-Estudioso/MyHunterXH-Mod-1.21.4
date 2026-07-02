@@ -177,6 +177,56 @@ public final class ModItems {
     public static final DeferredHolder<Item, com.myhunterxh.items.AuraMaxVialItem> AURA_MAX_VIAL =
             ITEMS.registerItem("aura_max_vial", com.myhunterxh.items.AuraMaxVialItem::new,
                     new Item.Properties().stacksTo(16));
+
+    // ── Items nuevos de mercaderes (Ciencia Quimera): placeholder negro/rosa ──
+    public static final DeferredHolder<Item, Item> BASE_RICE =
+            ITEMS.registerItem("base_rice", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> AURA_WHEAT =
+            ITEMS.registerItem("aura_wheat", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> LIGHT_FATE_THREAD =
+            ITEMS.registerItem("light_fate_thread", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> FIRE_ROACH_LEG =
+            ITEMS.registerItem("fire_roach_leg", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> JASMINE_CRYSTAL =
+            ITEMS.registerItem("jasmine_crystal", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> SILVERWHITE_HIDE =
+            ITEMS.registerItem("silverwhite_hide", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> SILVER_DISC =
+            ITEMS.registerItem("silver_disc", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> QUETELIN_CUBE =
+            ITEMS.registerItem("quetelin_cube", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> BASICS_CHEST =
+            ITEMS.registerItem("basics_chest", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> LIGAMENT_SILK_ENHANCER =
+            ITEMS.registerItem("ligament_silk_enhancer", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> LIGAMENT_SILK_TRANSMUTER =
+            ITEMS.registerItem("ligament_silk_transmuter", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> LIGAMENT_SILK_EMITTER =
+            ITEMS.registerItem("ligament_silk_emitter", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> LIGAMENT_SILK_CONJURER =
+            ITEMS.registerItem("ligament_silk_conjurer", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> LIGAMENT_SILK_MANIPULATOR =
+            ITEMS.registerItem("ligament_silk_manipulator", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> LIGAMENT_SILK_SPECIALIST =
+            ITEMS.registerItem("ligament_silk_specialist", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> NIGHT_FRAGMENT =
+            ITEMS.registerItem("night_fragment", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> CRAWLING_WORM_TOOTH =
+            ITEMS.registerItem("crawling_worm_tooth", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> STALKER_JAW =
+            ITEMS.registerItem("stalker_jaw", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> WHITE_TIGER_CLAWS =
+            ITEMS.registerItem("white_tiger_claws", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> CALAMITY_BREATH_AI =
+            ITEMS.registerItem("calamity_breath_ai", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> CALAMITY_BREATH_ZOBAE =
+            ITEMS.registerItem("calamity_breath_zobae", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> CALAMITY_BREATH_PAP =
+            ITEMS.registerItem("calamity_breath_pap", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> CALAMITY_BREATH_BRION =
+            ITEMS.registerItem("calamity_breath_brion", Item::new, new Item.Properties());
+    public static final DeferredHolder<Item, Item> CALAMITY_BREATH_HELLBELL =
+            ITEMS.registerItem("calamity_breath_hellbell", Item::new, new Item.Properties());
     public static final DeferredHolder<Item, Item> PHANTOM_BROOCH =
             ITEMS.registerItem("phantom_brooch", Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredHolder<Item, Item> CHAIN_JAIL_LINK =
@@ -335,6 +385,30 @@ public final class ModItems {
                         output.accept(AURA_VIAL.get());
                         output.accept(CRYSTAL_VIAL.get());
                         output.accept(AURA_MAX_VIAL.get());
+                        output.accept(BASE_RICE.get());
+                        output.accept(AURA_WHEAT.get());
+                        output.accept(LIGHT_FATE_THREAD.get());
+                        output.accept(FIRE_ROACH_LEG.get());
+                        output.accept(JASMINE_CRYSTAL.get());
+                        output.accept(SILVERWHITE_HIDE.get());
+                        output.accept(SILVER_DISC.get());
+                        output.accept(QUETELIN_CUBE.get());
+                        output.accept(BASICS_CHEST.get());
+                        output.accept(LIGAMENT_SILK_ENHANCER.get());
+                        output.accept(LIGAMENT_SILK_TRANSMUTER.get());
+                        output.accept(LIGAMENT_SILK_EMITTER.get());
+                        output.accept(LIGAMENT_SILK_CONJURER.get());
+                        output.accept(LIGAMENT_SILK_MANIPULATOR.get());
+                        output.accept(LIGAMENT_SILK_SPECIALIST.get());
+                        output.accept(NIGHT_FRAGMENT.get());
+                        output.accept(CRAWLING_WORM_TOOTH.get());
+                        output.accept(STALKER_JAW.get());
+                        output.accept(WHITE_TIGER_CLAWS.get());
+                        output.accept(CALAMITY_BREATH_AI.get());
+                        output.accept(CALAMITY_BREATH_ZOBAE.get());
+                        output.accept(CALAMITY_BREATH_PAP.get());
+                        output.accept(CALAMITY_BREATH_BRION.get());
+                        output.accept(CALAMITY_BREATH_HELLBELL.get());
                         output.accept(PHANTOM_BROOCH.get());
                         output.accept(CHAIN_JAIL_LINK.get());
                         output.accept(NEN_DICE.get());
