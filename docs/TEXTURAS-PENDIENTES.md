@@ -41,8 +41,25 @@ Todo lo nuevo usa de momento un **placeholder negro/rosa** (`textures/item/place
 - `textures/item/calamity_breath_brion.png` — Aliento de la Calamidad Brion
 - `textures/item/calamity_breath_hellbell.png` — Aliento de la Calamidad Hellbell
 
+## Estatuas de esencia (Mercader Temático) — 18 (tipo × rango)
+- `textures/item/essence_statue_enhancer.png` — Estatua de Esencia de Potenciador
+- `textures/item/essence_statue_enhancer_advanced.png` — Estatua de Esencia de Potenciador Avanzado
+- `textures/item/essence_statue_enhancer_master.png` — Estatua de Esencia de Potenciador Maestro
+- `textures/item/essence_statue_transmuter.png` — Estatua de Esencia de Transmutador
+- `textures/item/essence_statue_transmuter_advanced.png` — Estatua de Esencia de Transmutador Avanzado
+- `textures/item/essence_statue_transmuter_master.png` — Estatua de Esencia de Transmutador Maestro
+- `textures/item/essence_statue_emitter.png` — Estatua de Esencia de Emisor
+- `textures/item/essence_statue_emitter_advanced.png` — Estatua de Esencia de Emisor Avanzado
+- `textures/item/essence_statue_emitter_master.png` — Estatua de Esencia de Emisor Maestro
+- `textures/item/essence_statue_conjurer.png` — Estatua de Esencia de Conjurador
+- `textures/item/essence_statue_conjurer_advanced.png` — Estatua de Esencia de Conjurador Avanzado
+- `textures/item/essence_statue_conjurer_master.png` — Estatua de Esencia de Conjurador Maestro
+- `textures/item/essence_statue_manipulator.png` — Estatua de Esencia de Manipulador
+- `textures/item/essence_statue_manipulator_advanced.png` — Estatua de Esencia de Manipulador Avanzado
+- `textures/item/essence_statue_manipulator_master.png` — Estatua de Esencia de Manipulador Maestro
+- `textures/item/essence_statue_specialist.png` — Estatua de Esencia de Especialista
+- `textures/item/essence_statue_specialist_advanced.png` — Estatua de Esencia de Especialista Avanzado
+- `textures/item/essence_statue_specialist_master.png` — Estatua de Esencia de Especialista Maestro
+
 ## Pendiente de definir (no registrado aún — necesito nombres)
-- **17 estatuas de esencia** (estatua de la esencia del poder, del conocimiento, …): faltan los 17
-  nombres para registrar sus ids. Pásame la lista y las creo.
-- **Ojos del ser ciego** y los **items relacionados con calamidades** (hojas del árbol de la
-  serpiente de dos colas, ladrillos de la calamidad esfera…): confírmame nombres finales.
+- **Ojos del ser ciego** y algún item de calamidad extra (hojas del árbol de la serpiente de dos colas, ladrillos de la calamidad esfera): confírmame si los quieres y con qué nombre.

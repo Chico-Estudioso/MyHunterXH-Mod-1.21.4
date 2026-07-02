@@ -227,6 +227,44 @@ public final class ModItems {
             ITEMS.registerItem("calamity_breath_brion", Item::new, new Item.Properties());
     public static final DeferredHolder<Item, Item> CALAMITY_BREATH_HELLBELL =
             ITEMS.registerItem("calamity_breath_hellbell", Item::new, new Item.Properties());
+
+    // ── 18 estatuas de esencia (tipo x rango) ──
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_ENHANCER =
+            ITEMS.registerItem("essence_statue_enhancer", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_ENHANCER_ADVANCED =
+            ITEMS.registerItem("essence_statue_enhancer_advanced", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_ENHANCER_MASTER =
+            ITEMS.registerItem("essence_statue_enhancer_master", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_TRANSMUTER =
+            ITEMS.registerItem("essence_statue_transmuter", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_TRANSMUTER_ADVANCED =
+            ITEMS.registerItem("essence_statue_transmuter_advanced", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_TRANSMUTER_MASTER =
+            ITEMS.registerItem("essence_statue_transmuter_master", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_EMITTER =
+            ITEMS.registerItem("essence_statue_emitter", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_EMITTER_ADVANCED =
+            ITEMS.registerItem("essence_statue_emitter_advanced", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_EMITTER_MASTER =
+            ITEMS.registerItem("essence_statue_emitter_master", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_CONJURER =
+            ITEMS.registerItem("essence_statue_conjurer", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_CONJURER_ADVANCED =
+            ITEMS.registerItem("essence_statue_conjurer_advanced", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_CONJURER_MASTER =
+            ITEMS.registerItem("essence_statue_conjurer_master", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_MANIPULATOR =
+            ITEMS.registerItem("essence_statue_manipulator", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_MANIPULATOR_ADVANCED =
+            ITEMS.registerItem("essence_statue_manipulator_advanced", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_MANIPULATOR_MASTER =
+            ITEMS.registerItem("essence_statue_manipulator_master", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_SPECIALIST =
+            ITEMS.registerItem("essence_statue_specialist", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_SPECIALIST_ADVANCED =
+            ITEMS.registerItem("essence_statue_specialist_advanced", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, Item> ESSENCE_STATUE_SPECIALIST_MASTER =
+            ITEMS.registerItem("essence_statue_specialist_master", Item::new, new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> PHANTOM_BROOCH =
             ITEMS.registerItem("phantom_brooch", Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredHolder<Item, Item> CHAIN_JAIL_LINK =
@@ -409,6 +447,24 @@ public final class ModItems {
                         output.accept(CALAMITY_BREATH_PAP.get());
                         output.accept(CALAMITY_BREATH_BRION.get());
                         output.accept(CALAMITY_BREATH_HELLBELL.get());
+                        output.accept(ESSENCE_STATUE_ENHANCER.get());
+                        output.accept(ESSENCE_STATUE_ENHANCER_ADVANCED.get());
+                        output.accept(ESSENCE_STATUE_ENHANCER_MASTER.get());
+                        output.accept(ESSENCE_STATUE_TRANSMUTER.get());
+                        output.accept(ESSENCE_STATUE_TRANSMUTER_ADVANCED.get());
+                        output.accept(ESSENCE_STATUE_TRANSMUTER_MASTER.get());
+                        output.accept(ESSENCE_STATUE_EMITTER.get());
+                        output.accept(ESSENCE_STATUE_EMITTER_ADVANCED.get());
+                        output.accept(ESSENCE_STATUE_EMITTER_MASTER.get());
+                        output.accept(ESSENCE_STATUE_CONJURER.get());
+                        output.accept(ESSENCE_STATUE_CONJURER_ADVANCED.get());
+                        output.accept(ESSENCE_STATUE_CONJURER_MASTER.get());
+                        output.accept(ESSENCE_STATUE_MANIPULATOR.get());
+                        output.accept(ESSENCE_STATUE_MANIPULATOR_ADVANCED.get());
+                        output.accept(ESSENCE_STATUE_MANIPULATOR_MASTER.get());
+                        output.accept(ESSENCE_STATUE_SPECIALIST.get());
+                        output.accept(ESSENCE_STATUE_SPECIALIST_ADVANCED.get());
+                        output.accept(ESSENCE_STATUE_SPECIALIST_MASTER.get());
                         output.accept(PHANTOM_BROOCH.get());
                         output.accept(CHAIN_JAIL_LINK.get());
                         output.accept(NEN_DICE.get());
