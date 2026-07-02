@@ -99,6 +99,10 @@ public final class CombatNenEvents {
                 if (swordApp != null && swordApp.category() == com.myhunterxh.shu.ShuCategory.SWORD) {
                     amount = com.myhunterxh.shu.ShuSword.onHit(swordUser, target, weapon, swordApp, amount);
                 }
+                // Aplicaciones de Shu para el mazo (onda sísmica, aturdir en área, atracción).
+                if (swordApp != null && swordApp.category() == com.myhunterxh.shu.ShuCategory.MACE) {
+                    com.myhunterxh.shu.ShuMace.onHit(swordUser, target, weapon, swordApp, amount);
+                }
             }
 
             // Los golpes de Nen penetran más a objetivos sin aura o con aura baja.

@@ -42,7 +42,11 @@ public enum ShuApp {
     // ── Tridente ──
     DRY_RIPTIDE(ShuCategory.TRIDENT, true),
     GRAND_TRAVEL(ShuCategory.TRIDENT, true),
-    IMPALE(ShuCategory.TRIDENT, true);
+    IMPALE(ShuCategory.TRIDENT, true),
+    // ── Mazo ──
+    SEISMIC_WAVE(ShuCategory.MACE, true),
+    AREA_STUN(ShuCategory.MACE, true),
+    GRAVITY_SLAM(ShuCategory.MACE, true);
 
     private final ShuCategory category;
     /** Si su efecto ya está implementado (false = registrado pero "próximamente"). */
