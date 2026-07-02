@@ -59,6 +59,11 @@ public interface INenCapability {
     java.util.Set<String> getUnlockedMaus();
     void unlockMau(String mauId);
 
+    /** Apps de Shu elegidas por categoria (key de ShuCategory -> id de ShuApp). Mutable. */
+    Map<String, String> getShuApps();
+    String getShuApp(String category);
+    void setShuApp(String category, String appId);
+
     int getHunterXP();
     void setHunterXP(int xp);
     void addHunterXP(int amount);

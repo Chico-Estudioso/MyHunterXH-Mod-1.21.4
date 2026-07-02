@@ -289,7 +289,12 @@ public final class CombatNenEvents {
                 || tool.is(net.minecraft.tags.ItemTags.SHOVELS)
                 || tool.is(net.minecraft.tags.ItemTags.HOES);
         if (isTool && NenImbuedItem.isImbued(tool, player.level().getGameTime())) {
-            event.setNewSpeed(event.getNewSpeed() * 1.5F); // eficiencia de Shu (mover a config si se desea)
+            // Eficiencia base de Shu; la app "Eficiencia máxima" la amplía aún más.
+            float mult = 1.5F;
+            if (com.myhunterxh.shu.ShuEffects.active(player, tool) == com.myhunterxh.shu.ShuApp.EFFICIENCY_MAX) {
+                mult = 2.5F;
+            }
+            event.setNewSpeed(event.getNewSpeed() * mult);
         }
     }
 }

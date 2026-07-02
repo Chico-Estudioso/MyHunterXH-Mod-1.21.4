@@ -100,6 +100,11 @@ public final class NenPacketHandler {
                 CraftAlchemyPacket.CODEC,
                 CraftAlchemyPacket::handleServer);
 
+        registrar.playToServer(
+                SelectShuAppPacket.TYPE,
+                SelectShuAppPacket.CODEC,
+                SelectShuAppPacket::handleServer);
+
         registrar.playToClient(
                 OpenMissionBoardPacket.TYPE,
                 OpenMissionBoardPacket.CODEC,
