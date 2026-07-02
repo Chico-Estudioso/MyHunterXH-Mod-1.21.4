@@ -95,6 +95,11 @@ public final class NenPacketHandler {
                 SelectMauPacket.CODEC,
                 SelectMauPacket::handleServer);
 
+        registrar.playToServer(
+                ExtractAuraPacket.TYPE,
+                ExtractAuraPacket.CODEC,
+                ExtractAuraPacket::handleServer);
+
         registrar.playToClient(
                 OpenMissionBoardPacket.TYPE,
                 OpenMissionBoardPacket.CODEC,
