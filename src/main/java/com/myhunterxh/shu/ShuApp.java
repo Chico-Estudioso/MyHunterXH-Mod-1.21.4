@@ -38,7 +38,11 @@ public enum ShuApp {
     MULTISHOT(ShuCategory.BOW, true),
     ARROW_ANCHOR(ShuCategory.BOW, true),
     ARROW_BURST(ShuCategory.BOW, true),
-    ARROW_CHAIN(ShuCategory.BOW, true);
+    ARROW_CHAIN(ShuCategory.BOW, true),
+    // ── Tridente ──
+    DRY_RIPTIDE(ShuCategory.TRIDENT, true),
+    GRAND_TRAVEL(ShuCategory.TRIDENT, true),
+    IMPALE(ShuCategory.TRIDENT, true);
 
     private final ShuCategory category;
     /** Si su efecto ya está implementado (false = registrado pero "próximamente"). */
