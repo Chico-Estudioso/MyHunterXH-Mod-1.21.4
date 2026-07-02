@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "myhunterxh:block/refined_nen_crystal_block"
+    "all": "myhunterxh:block/placeholder"
   }
 }
