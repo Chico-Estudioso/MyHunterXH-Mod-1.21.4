@@ -12,7 +12,7 @@ public enum ShuApp {
     // ── Pico ──
     EFFICIENCY_MAX(ShuCategory.PICKAXE, true),
     MINE_3X3(ShuCategory.PICKAXE, true),
-    FORTUNE_PLUS(ShuCategory.PICKAXE, false),
+    FORTUNE_PLUS(ShuCategory.PICKAXE, true),
     DIG_DIRECTIONS(ShuCategory.PICKAXE, true),
     VEIN(ShuCategory.PICKAXE, true),
     // ── Espada ──
