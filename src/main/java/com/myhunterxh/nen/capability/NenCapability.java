@@ -60,6 +60,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final Set<String> defeatedBosses = new HashSet<>();
     private final Set<String> unlockedUmbrellas = new HashSet<>();
     private final Set<String> unlockedMaus = new HashSet<>();
+    private final Map<String, String> shuApps = new HashMap<>(); // categoria -> id de app de Shu elegida
     private final Set<String> learnedUpgrades = new HashSet<>();
     private final Set<String> completedTrust = new HashSet<>();
     private String trustMentor = "";
@@ -148,6 +149,13 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public Set<String> getUnlockedMaus() { return unlockedMaus; }
     @Override public void unlockMau(String mauId) {
         if (mauId != null && !mauId.isEmpty()) unlockedMaus.add(mauId);
+    }
+    @Override public Map<String, String> getShuApps() { return shuApps; }
+    @Override public String getShuApp(String category) { return shuApps.getOrDefault(category, ""); }
+    @Override public void setShuApp(String category, String appId) {
+        if (category == null || category.isEmpty()) return;
+        if (appId == null || appId.isEmpty()) shuApps.remove(category);
+        else shuApps.put(category, appId);
     }
 
     @Override public int getHunterXP() { return hunterXP; }
@@ -441,6 +449,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.unlockedUmbrellas.addAll(other.getUnlockedUmbrellas());
         this.unlockedMaus.clear();
         this.unlockedMaus.addAll(other.getUnlockedMaus());
+        this.shuApps.clear();
+        this.shuApps.putAll(other.getShuApps());
         this.learnedUpgrades.clear();
         this.learnedUpgrades.addAll(other.getLearnedUpgrades());
         this.completedTrust.clear();
@@ -560,6 +570,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
             maus.add(StringTag.valueOf(id));
         }
         tag.put("unlockedMaus", maus);
+
+        CompoundTag shuAppsTag = new CompoundTag();
+        shuApps.forEach(shuAppsTag::putString);
+        tag.put("shuApps", shuAppsTag);
 
         ListTag upgrades = new ListTag();
         for (String id : learnedUpgrades) {
@@ -695,6 +709,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         for (int i = 0; i < mausTag.size(); i++) {
             unlockedMaus.add(mausTag.getString(i));
         }
+
+        shuApps.clear();
+        CompoundTag shuAppsTag = tag.getCompound("shuApps");
+        for (String k : shuAppsTag.getAllKeys()) shuApps.put(k, shuAppsTag.getString(k));
 
         learnedUpgrades.clear();
         ListTag upgradesTag = tag.getList("learnedUpgrades", Tag.TAG_STRING);

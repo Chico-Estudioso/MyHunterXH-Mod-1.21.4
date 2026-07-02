@@ -120,6 +120,13 @@ public class HatsuLoadoutScreen extends Screen {
             return true;
         }
 
+        // Acceso a la selección de aplicaciones de Shu (周).
+        int shuX = l + 6 + this.font.width("Mau »") + 10;
+        if (mx >= shuX && mx < shuX + this.font.width("Shu »") && my >= t + 4 && my < t + 16) {
+            net.minecraft.client.Minecraft.getInstance().setScreen(new ShuSelectScreen());
+            return true;
+        }
+
         // Tabs de categoría
         if (!pages.isEmpty()) {
             int tabW = W / pages.size();
@@ -200,6 +207,7 @@ public class HatsuLoadoutScreen extends Screen {
                 l + W / 2, t + 7, GOLD);
         g.drawString(this.font, "Árbol »", l + W - 48, t + 5, DIM, false);
         g.drawString(this.font, "Mau »", l + 6, t + 5, DIM, false);
+        g.drawString(this.font, "Shu »", l + 6 + this.font.width("Mau »") + 10, t + 5, DIM, false);
 
         INenCapability cap = ClientNenData.localPlayer();
         NenType playerType = cap != null ? cap.getNenType() : NenType.ENHANCER;
