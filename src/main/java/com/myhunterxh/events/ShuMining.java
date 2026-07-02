@@ -5,6 +5,7 @@ import com.myhunterxh.shu.ShuApp;
 import com.myhunterxh.shu.ShuEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -32,6 +33,8 @@ public final class ShuMining {
 
     /** Tope de bloques que rompe una veta de un solo golpe (anti-lag). */
     private static final int VEIN_LIMIT = 64;
+    /** Tope de troncos que tala un árbol de un solo golpe. */
+    private static final int TREE_LIMIT = 128;
 
     private static boolean breaking = false;
 
@@ -55,6 +58,7 @@ public final class ShuMining {
                 case MINE_3X3 -> mine3x3(player, held, origin);
                 case DIG_DIRECTIONS -> digForward(player, held, origin);
                 case VEIN -> mineVein(player, held, origin);
+                case FELL_TREE -> fellTree(player, held, origin);
                 default -> { }
             }
         } finally {
@@ -107,6 +111,35 @@ public final class ShuMining {
                                 broken++;
                                 queue.add(n.immutable());
                                 if (broken >= VEIN_LIMIT) return;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // ── Tala en cadena (hacha) ────────────────────────────────────────────
+    private static void fellTree(ServerPlayer player, ItemStack held, BlockPos origin) {
+        if (!player.level().getBlockState(origin).is(BlockTags.LOGS)) return;
+        Set<BlockPos> visited = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        visited.add(origin.immutable());
+        queue.add(origin.immutable());
+        int broken = 0;
+        while (!queue.isEmpty() && broken < TREE_LIMIT) {
+            BlockPos cur = queue.poll();
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        if (dx == 0 && dy == 0 && dz == 0) continue;
+                        BlockPos n = cur.offset(dx, dy, dz);
+                        if (!visited.add(n.immutable())) continue;
+                        if (player.level().getBlockState(n).is(BlockTags.LOGS)) {
+                            if (breakExtra(player, held, n)) {
+                                broken++;
+                                queue.add(n.immutable());
+                                if (broken >= TREE_LIMIT) return;
                             }
                         }
                     }
