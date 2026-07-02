@@ -352,6 +352,7 @@ public final class ModItems {
                         output.accept(ModBlocks.TRAINING_DUMMY.get());
                         output.accept(ModBlocks.NEN_FORGE.get());
                         output.accept(ModBlocks.JENNY_VAULT.get());
+                        output.accept(ModBlocks.ALCHEMY_TABLE_ITEM.get());
                         output.accept(ModBlocks.AURA_LANTERN.get());
                         output.accept(ModBlocks.REINFORCED_MISSION_BOARD.get());
                         output.accept(ModBlocks.MEDITATION_STONE.get());

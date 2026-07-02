@@ -100,6 +100,11 @@ public final class NenPacketHandler {
                 OpenMissionBoardPacket.CODEC,
                 OpenMissionBoardPacket::handleClient);
 
+        registrar.playToClient(
+                OpenAlchemyTablePacket.TYPE,
+                OpenAlchemyTablePacket.CODEC,
+                OpenAlchemyTablePacket::handleClient);
+
         registrar.playToServer(
                 MissionActionPacket.TYPE,
                 MissionActionPacket.CODEC,
