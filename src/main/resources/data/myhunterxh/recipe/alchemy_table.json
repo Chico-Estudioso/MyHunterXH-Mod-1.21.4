@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [ "VBV", " T ", "OOO" ],
+  "key": {
+    "V": "minecraft:glass_bottle",
+    "B": "minecraft:diamond_block",
+    "T": "myhunterxh:alchemy_table",
+    "O": "minecraft:obsidian"
+  },
+  "result": { "id": "myhunterxh:alchemy_table", "count": 2 }
+}

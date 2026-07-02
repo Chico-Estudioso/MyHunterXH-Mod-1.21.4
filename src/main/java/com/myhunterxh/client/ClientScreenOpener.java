@@ -94,6 +94,11 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.BankScreen());
     }
 
+    /** Abre la interfaz de la Mesa de Alquimia (Ciencia Quimera). */
+    public static void openAlchemyTable() {
+        Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.AlchemyTableScreen());
+    }
+
     /** Abre el Teléfono de Cazador con contactos desbloqueados, de jugador, de mentor y bestiario. */
     public static void openPhone(String unlockedContacts, String playerContacts,
                                  String mentorContacts, String bestiary) {

@@ -168,8 +168,8 @@ public final class ModItems {
             ITEMS.registerItem("conjure_blueprint", Item::new, new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> HUNTER_LICENSE_GOLD =
             ITEMS.registerItem("hunter_license_gold", Item::new, new Item.Properties().stacksTo(1));
-    public static final DeferredHolder<Item, Item> AURA_VIAL =
-            ITEMS.registerItem("aura_vial", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredHolder<Item, com.myhunterxh.items.AuraVialItem> AURA_VIAL =
+            ITEMS.registerItem("aura_vial", com.myhunterxh.items.AuraVialItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> PHANTOM_BROOCH =
             ITEMS.registerItem("phantom_brooch", Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredHolder<Item, Item> CHAIN_JAIL_LINK =
@@ -352,6 +352,7 @@ public final class ModItems {
                         output.accept(ModBlocks.TRAINING_DUMMY.get());
                         output.accept(ModBlocks.NEN_FORGE.get());
                         output.accept(ModBlocks.JENNY_VAULT.get());
+                        output.accept(ModBlocks.ALCHEMY_TABLE_ITEM.get());
                         output.accept(ModBlocks.AURA_LANTERN.get());
                         output.accept(ModBlocks.REINFORCED_MISSION_BOARD.get());
                         output.accept(ModBlocks.MEDITATION_STONE.get());

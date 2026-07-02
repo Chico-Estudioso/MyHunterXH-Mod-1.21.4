@@ -1,6 +1,7 @@
 package com.myhunterxh.common.registry;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.block.AlchemyTableBlock;
 import com.myhunterxh.block.JennyVaultBlock;
 import com.myhunterxh.block.MissionBoardBlock;
 import net.minecraft.world.item.BlockItem;
@@ -68,6 +69,15 @@ public final class ModBlocks {
 
     public static final DeferredItem<BlockItem> JENNY_VAULT_ITEM =
             ModItems.ITEMS.registerSimpleBlockItem("jenny_vault", JENNY_VAULT);
+
+    /** Mesa de Alquimia de la Ciencia Quimera: se recibe al desbloquear los Hatsus. */
+    public static final DeferredBlock<AlchemyTableBlock> ALCHEMY_TABLE = BLOCKS.registerBlock("alchemy_table",
+            AlchemyTableBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(3.5F, 6.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.STONE).lightLevel(s -> 7));
+
+    public static final DeferredItem<BlockItem> ALCHEMY_TABLE_ITEM =
+            ModItems.ITEMS.registerSimpleBlockItem("alchemy_table", ALCHEMY_TABLE);
 
     public static final DeferredBlock<Block> AURA_LANTERN = simple("aura_lantern",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(1.5F)

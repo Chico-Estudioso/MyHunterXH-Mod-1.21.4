@@ -102,6 +102,8 @@ public final class PlayerNenEvents {
             changed |= com.myhunterxh.nen.system.NenAchievements.check(serverPlayer, cap);
             // Desbloqueo de Maus nuevas (gancho; gating real por eventos, pendiente de afinar).
             changed |= com.myhunterxh.nen.mau.MauUnlocks.check(serverPlayer, cap);
+            // Ciencia Quimera: entrega de la Mesa de Alquimia al desbloquear los Hatsus (placeholder).
+            changed |= com.myhunterxh.quimera.QuimeraGrant.check(serverPlayer, cap);
         }
         changed |= com.myhunterxh.nen.system.NenXp.tickSustain(cap, serverPlayer.tickCount);
         // Gon avisa la primera vez que sostienes Ren: también da XP.
