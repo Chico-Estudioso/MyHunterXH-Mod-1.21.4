@@ -50,6 +50,7 @@ public class HatsuCreatorScreen extends Screen {
     private final EnumSet<CustomEffect> effects = EnumSet.noneOf(CustomEffect.class);
     private final EnumSet<Counterpart> counterparts = EnumSet.noneOf(Counterpart.class);
     private HatsuCastMode castMode = HatsuCastMode.INSTANT;
+    private NenZone.Kind zoneKind = NenZone.Kind.FIRE;
     private com.myhunterxh.hatsu.custom.AnimStyle animStyle = com.myhunterxh.hatsu.custom.AnimStyle.SPIRAL;
     private float damage = 6.0F;
     private double range = 24.0;
@@ -106,6 +107,7 @@ public class HatsuCreatorScreen extends Screen {
             counterparts.addAll(d.counterparts());
             castMode = d.castMode();
             animStyle = d.animStyle();
+            zoneKind = d.zoneKind();
             damage = d.damage(); range = d.range(); radius = d.radius();
             speed = d.speed(); duration = d.durationTicks();
             pierce = d.pierce(); jumps = d.jumps(); homing = d.homing();
@@ -116,6 +118,7 @@ public class HatsuCreatorScreen extends Screen {
             effects.add(CustomEffect.PROJECTILE);
             castMode = HatsuCastMode.INSTANT;
             animStyle = com.myhunterxh.hatsu.custom.AnimStyle.SPIRAL;
+            zoneKind = NenZone.Kind.FIRE;
             damage = 6.0F; range = 24.0; radius = 3.0; speed = 1.4F; duration = 80;
             pierce = 0; jumps = 0; homing = false; lifesteal = 0.0F; pull = 0.6; crater = 0;
             auraCost = 20.0F; cooldown = 60;
@@ -131,7 +134,7 @@ public class HatsuCreatorScreen extends Screen {
                 nameBox != null ? nameBox.getValue() : "Hatsu propio",
                 type, castMode, fx,
                 damage, range, radius, speed, duration,
-                pierce, jumps, homing, lifesteal, pull, crater, NenZone.Kind.FIRE,
+                pierce, jumps, homing, lifesteal, pull, crater, zoneKind,
                 auraCost, cooldown, type.getColor(),
                 new ArrayList<>(counterparts), animStyle);
     }
@@ -180,6 +183,16 @@ public class HatsuCreatorScreen extends Screen {
             g.drawString(this.font, Component.translatable(all[i].displayKey()),
                     cx + 4, cyy + 7, sel ? GOLD : TEXT, false);
         }
+        // Ajuste por efecto: elemento de la Zona (solo si la Zona está seleccionada).
+        if (effects.contains(CustomEffect.ZONE)) {
+            int zy = y + 14 + ((all.length + 1) / cols) * (cell + gap) + 2;
+            String zn = Component.translatable(zoneKindKey()).getString();
+            g.drawString(this.font, "Zona: §e" + zn + " §7‹ ›", x, zy, TEXT, false);
+        }
+    }
+
+    private String zoneKindKey() {
+        return "hatsu.myhunterxh.custom.zonekind." + zoneKind.name().toLowerCase(java.util.Locale.ROOT);
     }
 
     private void renderParams(GuiGraphics g, int x, int y, int w, int mx, int my) {
@@ -360,6 +373,15 @@ public class HatsuCreatorScreen extends Screen {
                 return true;
             }
         }
+        // Ajuste por efecto: cambiar el elemento de la Zona.
+        if (effects.contains(CustomEffect.ZONE)) {
+            int zy = gy + 14 + ((fx.length + 1) / 2) * 26 + 2;
+            if (my >= zy && my < zy + 10 && mx >= c0 && mx < c0 + (colW - 16)) {
+                NenZone.Kind[] ks = NenZone.Kind.values();
+                zoneKind = ks[(zoneKind.ordinal() + 1) % ks.length];
+                return true;
+            }
+        }
         // Params -/+ (lista con scroll)
         int px = c1, pw = colW - 16;
         for (int r = 0; r < PARAM_VISIBLE; r++) {
@@ -465,6 +487,7 @@ public class HatsuCreatorScreen extends Screen {
         counterparts.clear(); counterparts.addAll(d.counterparts());
         castMode = d.castMode();
         animStyle = d.animStyle();
+        zoneKind = d.zoneKind();
         damage = d.damage(); range = d.range(); radius = d.radius();
         speed = d.speed(); duration = d.durationTicks();
         pierce = d.pierce(); jumps = d.jumps(); homing = d.homing();
