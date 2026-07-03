@@ -39,7 +39,8 @@ public record CustomHatsuData(
         NenZone.Kind zoneKind,
         float baseCost,
         int cooldownTicks,
-        int accentColor) {
+        int accentColor,
+        List<Counterpart> counterparts) {
 
     /** Definición inicial por defecto para una técnica nueva del tipo dado (un proyectil sencillo). */
     public static CustomHatsuData defaultFor(NenType type) {
@@ -60,7 +61,8 @@ public record CustomHatsuData(
                 NenZone.Kind.FIRE,
                 20.0F,   // baseCost
                 60,      // cooldownTicks
-                type.getColor());
+                type.getColor(),
+                new ArrayList<>());
     }
 
     public CompoundTag toNbt() {
@@ -86,6 +88,9 @@ public record CustomHatsuData(
         t.putFloat("baseCost", baseCost);
         t.putInt("cooldown", cooldownTicks);
         t.putInt("accent", accentColor);
+        ListTag cps = new ListTag();
+        for (Counterpart c : counterparts) cps.add(StringTag.valueOf(c.key()));
+        t.put("counterparts", cps);
         return t;
     }
 
@@ -98,6 +103,12 @@ public record CustomHatsuData(
             if (e != null) fx.add(e);
         }
         if (fx.isEmpty()) fx.add(CustomEffect.PROJECTILE);
+        List<Counterpart> cps = new ArrayList<>();
+        ListTag cpTag = t.getList("counterparts", Tag.TAG_STRING);
+        for (int i = 0; i < cpTag.size(); i++) {
+            Counterpart c = Counterpart.byKey(cpTag.getString(i));
+            if (c != null) cps.add(c);
+        }
         return new CustomHatsuData(
                 t.getString("name"),
                 type,
@@ -117,7 +128,8 @@ public record CustomHatsuData(
                 enumOr(NenZone.Kind.class, t.getString("zoneKind"), NenZone.Kind.FIRE),
                 t.getFloat("baseCost"),
                 t.getInt("cooldown"),
-                t.getInt("accent"));
+                t.getInt("accent"),
+                cps);
     }
 
     /** Código compartible (Base64 del NBT en formato texto SNBT). */
