@@ -133,15 +133,6 @@ public class HatsuLoadoutScreen extends Screen {
             return true;
         }
 
-        // Acceso al Creador de Hatsus (発) — solo si está desbloqueado.
-        INenCapability lc = ClientNenData.localPlayer();
-        int crearX = l + W - 52 - 10 - this.font.width("Crear »");
-        if (lc != null && lc.getCustomHatsuSlots() > 0
-                && mx >= crearX && mx < crearX + this.font.width("Crear »") && my >= t + 4 && my < t + 16) {
-            net.minecraft.client.Minecraft.getInstance().setScreen(new HatsuCreatorScreen());
-            return true;
-        }
-
         // Tabs de categoría
         if (!pages.isEmpty()) {
             int tabW = W / pages.size();
@@ -221,10 +212,6 @@ public class HatsuLoadoutScreen extends Screen {
         g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.hatsu_loadout"),
                 l + W / 2, t + 7, GOLD);
         g.drawString(this.font, "Árbol »", l + W - 48, t + 5, DIM, false);
-        INenCapability creatorCap = ClientNenData.localPlayer();
-        if (creatorCap != null && creatorCap.getCustomHatsuSlots() > 0) {
-            g.drawString(this.font, "Crear »", l + W - 52 - 10 - this.font.width("Crear »"), t + 5, GOLD, false);
-        }
         g.drawString(this.font, "Mau »", l + 6, t + 5, DIM, false);
         g.drawString(this.font, "Shu »", l + 6 + this.font.width("Mau »") + 10, t + 5, DIM, false);
 
