@@ -91,7 +91,7 @@ public class CustomHatsuTechnique extends HatsuTechnique {
                     }
                     did = true;
                 }
-                case BEAM -> { NenBeam.cone(level, p, type, effRange, 22.0, dmg); did = true; }
+                case BEAM -> { NenBeam.cone(level, p, type, effRange, data.beamAngle(), dmg); did = true; }
                 case ZONE -> {
                     NenZone.spawn(level, impact, data.radius(), data.durationTicks(), 10, type, p, data.zoneKind(), dmg);
                     did = true;
@@ -108,7 +108,7 @@ public class CustomHatsuTechnique extends HatsuTechnique {
                 case CHAIN -> {
                     LivingEntity first = nearestLookTarget(p, effRange);
                     if (first != null) {
-                        NenChain.lightning(level, p, first, type.getColor(), dmg, effJumps, 6.0);
+                        NenChain.lightning(level, p, first, type.getColor(), dmg, effJumps, data.chainRange());
                         did = true;
                     }
                 }

@@ -45,7 +45,9 @@ public record CustomHatsuData(
         double knockback,
         int multishot,
         float selfHeal,
-        boolean selfBuff) {
+        boolean selfBuff,
+        double beamAngle,
+        double chainRange) {
 
     /** Definición inicial por defecto para una técnica nueva del tipo dado (un proyectil sencillo). */
     public static CustomHatsuData defaultFor(NenType type) {
@@ -69,7 +71,8 @@ public record CustomHatsuData(
                 type.getColor(),
                 new ArrayList<>(),
                 AnimStyle.SPIRAL,
-                0.0, 0, 0.0F, false);
+                0.0, 0, 0.0F, false,
+                22.0, 6.0);
     }
 
     public CompoundTag toNbt() {
@@ -103,6 +106,8 @@ public record CustomHatsuData(
         t.putInt("multishot", multishot);
         t.putFloat("selfHeal", selfHeal);
         t.putBoolean("selfBuff", selfBuff);
+        t.putDouble("beamAngle", beamAngle);
+        t.putDouble("chainRange", chainRange);
         return t;
     }
 
@@ -146,7 +151,9 @@ public record CustomHatsuData(
                 t.getDouble("knockback"),
                 t.getInt("multishot"),
                 t.getFloat("selfHeal"),
-                t.getBoolean("selfBuff"));
+                t.getBoolean("selfBuff"),
+                t.contains("beamAngle") ? t.getDouble("beamAngle") : 22.0,
+                t.contains("chainRange") ? t.getDouble("chainRange") : 6.0);
     }
 
     /** Código compartible (Base64 del NBT en formato texto SNBT). */

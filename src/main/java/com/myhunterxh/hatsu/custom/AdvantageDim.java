@@ -34,7 +34,11 @@ public enum AdvantageDim {
     KNOCKBACK(0.0, 2.5, NenType.ENHANCER, null, d -> d.knockback()),
     MULTISHOT(0.0, 3.0, NenType.EMITTER, null, d -> d.multishot()),
     SELF_HEAL(0.0, 1.5, NenType.CONJURER, NenType.ENHANCER, d -> d.selfHeal()),
-    SELF_BUFF(0.0, 5.0, NenType.ENHANCER, NenType.TRANSMUTER, d -> d.selfBuff() ? 1 : 0);
+    SELF_BUFF(0.0, 5.0, NenType.ENHANCER, NenType.TRANSMUTER, d -> d.selfBuff() ? 1 : 0),
+    /** Cono del rayo más ancho de lo normal (22°) = más ventaja. */
+    BEAM_ANGLE(22.0, 0.15, NenType.EMITTER, null, CustomHatsuData::beamAngle),
+    /** Alcance de salto de la cadena por encima de lo normal (6 bloques) = más ventaja. */
+    CHAIN_RANGE(6.0, 0.6, NenType.EMITTER, null, CustomHatsuData::chainRange);
 
     private final double baseline;
     private final double costPerUnit;

@@ -69,6 +69,8 @@ public class HatsuCreatorScreen extends Screen {
     private int multishot = 0;
     private float selfHeal = 0.0F;
     private boolean selfBuff = false;
+    private double beamAngle = 22.0;
+    private double chainRange = 6.0;
     private int paramScroll = 0;
 
     private static final int PARAM_COUNT = 17;
@@ -118,6 +120,7 @@ public class HatsuCreatorScreen extends Screen {
             lifesteal = d.lifesteal(); pull = d.pullStrength(); crater = d.craterRadius();
             auraCost = d.baseCost(); cooldown = d.cooldownTicks();
             knockback = d.knockback(); multishot = d.multishot(); selfHeal = d.selfHeal(); selfBuff = d.selfBuff();
+            beamAngle = d.beamAngle(); chainRange = d.chainRange();
             if (nameBox != null) nameBox.setValue(d.name());
         } else {
             effects.add(CustomEffect.PROJECTILE);
@@ -128,6 +131,7 @@ public class HatsuCreatorScreen extends Screen {
             pierce = 0; jumps = 0; homing = false; lifesteal = 0.0F; pull = 0.6; crater = 0;
             auraCost = 20.0F; cooldown = 60;
             knockback = 0.0; multishot = 0; selfHeal = 0.0F; selfBuff = false;
+            beamAngle = 22.0; chainRange = 6.0;
             if (nameBox != null) nameBox.setValue("Hatsu propio");
         }
     }
@@ -143,7 +147,8 @@ public class HatsuCreatorScreen extends Screen {
                 pierce, jumps, homing, lifesteal, pull, crater, zoneKind,
                 auraCost, cooldown, type.getColor(),
                 new ArrayList<>(counterparts), animStyle,
-                knockback, multishot, selfHeal, selfBuff);
+                knockback, multishot, selfHeal, selfBuff,
+                beamAngle, chainRange);
     }
 
     @Override
@@ -190,16 +195,36 @@ public class HatsuCreatorScreen extends Screen {
             g.drawString(this.font, Component.translatable(all[i].displayKey()),
                     cx + 4, cyy + 7, sel ? GOLD : TEXT, false);
         }
-        // Ajuste por efecto: elemento de la Zona (solo si la Zona está seleccionada).
+        // Ajustes por efecto: solo aparecen si su efecto está seleccionado.
+        int cfgY = y + 14 + ((all.length + 1) / cols) * (cell + gap) + 2;
         if (effects.contains(CustomEffect.ZONE)) {
-            int zy = y + 14 + ((all.length + 1) / cols) * (cell + gap) + 2;
             String zn = Component.translatable(zoneKindKey()).getString();
-            g.drawString(this.font, "Zona: §e" + zn + " §7‹ ›", x, zy, TEXT, false);
+            g.drawString(this.font, "Zona: §e" + zn + " §7‹ ›", x, cfgY, TEXT, false);
+            cfgY += 11;
+        }
+        if (effects.contains(CustomEffect.BEAM)) {
+            g.drawString(this.font, "Cono: §e" + (int) beamAngle + "° §7‹ ›", x, cfgY, TEXT, false);
+            cfgY += 11;
+        }
+        if (effects.contains(CustomEffect.CHAIN)) {
+            g.drawString(this.font, "Salto: §e" + (int) chainRange + " §7‹ ›", x, cfgY, TEXT, false);
+            cfgY += 11;
         }
     }
 
     private String zoneKindKey() {
         return "hatsu.myhunterxh.custom.zonekind." + zoneKind.name().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    // Valores cíclicos para los ajustes por efecto (rayo y cadena).
+    private static final double[] BEAM_ANGLES = {12.0, 22.0, 35.0, 50.0};
+    private static final double[] CHAIN_RANGES = {4.0, 6.0, 9.0, 12.0};
+
+    private static double cycle(double cur, double[] opts) {
+        for (int i = 0; i < opts.length; i++) {
+            if (Math.abs(opts[i] - cur) < 0.01) return opts[(i + 1) % opts.length];
+        }
+        return opts[0];
     }
 
     private void renderParams(GuiGraphics g, int x, int y, int w, int mx, int my) {
@@ -388,14 +413,30 @@ public class HatsuCreatorScreen extends Screen {
                 return true;
             }
         }
-        // Ajuste por efecto: cambiar el elemento de la Zona.
+        // Ajustes por efecto (cíclicos): zona, cono del rayo, salto de la cadena.
+        int cfgY = gy + 14 + ((fx.length + 1) / 2) * 26 + 2;
+        int cfgW = colW - 16;
         if (effects.contains(CustomEffect.ZONE)) {
-            int zy = gy + 14 + ((fx.length + 1) / 2) * 26 + 2;
-            if (my >= zy && my < zy + 10 && mx >= c0 && mx < c0 + (colW - 16)) {
+            if (my >= cfgY && my < cfgY + 10 && mx >= c0 && mx < c0 + cfgW) {
                 NenZone.Kind[] ks = NenZone.Kind.values();
                 zoneKind = ks[(zoneKind.ordinal() + 1) % ks.length];
                 return true;
             }
+            cfgY += 11;
+        }
+        if (effects.contains(CustomEffect.BEAM)) {
+            if (my >= cfgY && my < cfgY + 10 && mx >= c0 && mx < c0 + cfgW) {
+                beamAngle = cycle(beamAngle, BEAM_ANGLES);
+                return true;
+            }
+            cfgY += 11;
+        }
+        if (effects.contains(CustomEffect.CHAIN)) {
+            if (my >= cfgY && my < cfgY + 10 && mx >= c0 && mx < c0 + cfgW) {
+                chainRange = cycle(chainRange, CHAIN_RANGES);
+                return true;
+            }
+            cfgY += 11;
         }
         // Params -/+ (lista con scroll)
         int px = c1, pw = colW - 16;
@@ -513,6 +554,7 @@ public class HatsuCreatorScreen extends Screen {
         lifesteal = d.lifesteal(); pull = d.pullStrength(); crater = d.craterRadius();
         auraCost = d.baseCost(); cooldown = d.cooldownTicks();
         knockback = d.knockback(); multishot = d.multishot(); selfHeal = d.selfHeal(); selfBuff = d.selfBuff();
+        beamAngle = d.beamAngle(); chainRange = d.chainRange();
         if (nameBox != null) nameBox.setValue(d.name());
     }
 
