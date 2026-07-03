@@ -310,9 +310,10 @@ public class HatsuCreatorScreen extends Screen {
         int py = y + 12;
         g.fill(x, py, x + w, py + h, 0xFF05070F);
         g.fill(x, py, x + w, py + 1, BORDER);
-        // Vista previa animada según el estilo elegido.
+        // Vista previa animada: dibuja el EFECTO real del Hatsu proyectado desde el lanzador,
+        // con el estilo elegido como destello de conjuro alrededor de él.
         int col = 0xFF000000 | (type.getColor() & 0xFFFFFF);
-        renderStylePreview(g, x + w / 2, py + h / 2 - 6, Math.min(w, h) / 2 - 8, col);
+        renderEffectScene(g, x, py, w, h, col);
         // Selector de estilo (clic en el preview: izquierda anterior / derecha siguiente).
         String an = Component.translatable(animStyle.displayKey()).getString();
         g.drawCenteredString(this.font, "‹ " + an + " ›", x + w / 2, py + h - 11, GOLD);
@@ -351,6 +352,190 @@ public class HatsuCreatorScreen extends Screen {
     }
 
     private void dot(GuiGraphics g, int x, int y, int color) { g.fill(x, y, x + 2, y + 2, color); }
+
+    private void line(GuiGraphics g, int x1, int y1, int x2, int y2, int color) {
+        int steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
+        if (steps == 0) { dot(g, x1, y1, color); return; }
+        for (int i = 0; i <= steps; i++) {
+            dot(g, x1 + (x2 - x1) * i / steps, y1 + (y2 - y1) * i / steps, color);
+        }
+    }
+
+    private void ring(GuiGraphics g, int cx, int cy, int r, int color) {
+        int seg = Math.max(10, r);
+        for (int i = 0; i < seg; i++) {
+            double a = i * 2 * Math.PI / seg;
+            dot(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), color);
+        }
+    }
+
+    private static int lighten(int argb, float f) {
+        int a = (argb >>> 24) & 0xFF, r = (argb >> 16) & 0xFF, gc = (argb >> 8) & 0xFF, b = argb & 0xFF;
+        r = (int) (r + (255 - r) * f); gc = (int) (gc + (255 - gc) * f); b = (int) (b + (255 - b) * f);
+        return (a << 24) | (r << 16) | (gc << 8) | b;
+    }
+
+    private static int zoneKindColor(NenZone.Kind k) {
+        return switch (k) {
+            case FIRE -> 0xFFFF7A2A;
+            case FROST -> 0xFF7ECBFF;
+            case POISON -> 0xFF8FD44B;
+            case VOID -> 0xFFB080FF;
+        };
+    }
+
+    /**
+     * Escena animada del efecto real del Hatsu: un lanzador a la izquierda proyecta el efecto
+     * hacia la derecha. Si hay varios efectos, se turnan para que cada uno se vea. El estilo de
+     * animación elegido se dibuja como destello de conjuro alrededor del lanzador.
+     */
+    private void renderEffectScene(GuiGraphics g, int x, int py, int w, int h, int col) {
+        int light = lighten(col, 0.5F);
+        int casterX = x + 14, casterY = py + h - 18;
+        int impactX = x + w - 20, impactY = py + h / 2;
+        int rad = Math.min(w, h) / 3;
+        // Suelo y figura del lanzador.
+        g.fill(x + 6, casterY + 6, x + w - 6, casterY + 7, 0xFF1A2340);
+        g.fill(casterX - 1, casterY - 6, casterX + 1, casterY + 5, 0xFF33406A);
+        g.fill(casterX - 2, casterY - 10, casterX + 2, casterY - 6, 0xFF4A5890);
+        // Destello del estilo (el "conjuro") alrededor del lanzador, tenue.
+        renderStylePreview(g, casterX + 2, casterY - 2, Math.min(14, h / 4), (col & 0x00FFFFFF) | 0x77000000);
+
+        CustomEffect[] act = effects.toArray(new CustomEffect[0]);
+        if (act.length == 0) return;
+        CustomEffect shown = act[((int) (anim / 70)) % act.length];
+        float ph = (anim % 40) / 40.0F; // bucle de ~2 s
+        switch (shown) {
+            case PROJECTILE -> drawProjectile(g, casterX, casterY - 3, impactX, impactY, ph, col, light);
+            case BEAM -> drawBeam(g, casterX, impactY, impactX - casterX, col, light);
+            case ZONE -> drawZone(g, impactX, impactY, ph, rad);
+            case IMPACT -> drawBurst(g, impactX, impactY, ph, rad, col, light);
+            case PULL -> drawPull(g, impactX, impactY, ph, rad, col, light);
+            case ENSNARE -> drawEnsnare(g, impactX, impactY, rad, col, light);
+            case CHAIN -> drawChain(g, casterX, casterY - 3, impactX, impactY, col, light);
+            case DASH -> drawDash(g, casterX, casterY - 3, impactX, ph, col, light);
+        }
+        if (act.length > 1) {
+            g.drawString(this.font, Component.translatable(shown.displayKey()), x + 4, py + 3, DIM, false);
+        }
+    }
+
+    private void drawProjectile(GuiGraphics g, int sx, int sy, int tx, int ty, float ph, int col, int light) {
+        int n = 1 + Math.max(0, Math.min(4, multishot));
+        for (int k = 0; k < n; k++) {
+            int off = (k == 0) ? 0 : ((k % 2 == 0 ? 1 : -1) * (6 + 4 * (k / 2)));
+            int endY = ty + off;
+            int px = (int) (sx + (tx - sx) * ph);
+            int pyv = (int) (sy + (endY - sy) * ph);
+            for (int tI = 1; tI <= 4; tI++) {
+                float tp = ph - tI * 0.05F;
+                if (tp < 0) continue;
+                dot(g, (int) (sx + (tx - sx) * tp), (int) (sy + (endY - sy) * tp), light);
+            }
+            g.fill(px - 1, pyv - 1, px + 2, pyv + 2, col);
+            g.fill(px, pyv, px + 1, pyv + 1, 0xFFFFFFFF);
+        }
+        if (homing) {
+            for (int i = 0; i <= 10; i++) {
+                if (i % 2 != 0) continue;
+                double a = i / 10.0;
+                dot(g, (int) (sx + (tx - sx) * a), (int) (sy + (ty - sy) * a - Math.sin(a * Math.PI) * 10), 0xFF6FA8FF);
+            }
+        }
+        if (ph > 0.88F) drawBurst(g, tx, ty, (ph - 0.88F) / 0.12F, 9, col, light);
+    }
+
+    private void drawBeam(GuiGraphics g, int sx, int sy, int len, int col, int light) {
+        double half = Math.toRadians(beamAngle);
+        for (int i = 0; i <= len; i += 2) {
+            int spread = (int) (Math.tan(half) * i);
+            int step = Math.max(2, spread / 3);
+            for (int s = -spread; s <= spread; s += step) {
+                if (((i + Math.abs(s)) / 2 + (int) (anim * 0.3)) % 3 == 0) continue; // parpadeo
+                int c = (Math.abs(s) < 2) ? 0xFFFFFFFF : (Math.abs(s) < spread / 2 ? col : light);
+                dot(g, sx + i, sy + s, c);
+            }
+        }
+    }
+
+    private void drawZone(GuiGraphics g, int cx, int cy, float ph, int maxR) {
+        int kc = zoneKindColor(zoneKind);
+        int r = (int) (maxR * (0.3F + 0.7F * ph));
+        ring(g, cx, cy, r, kc);
+        ring(g, cx, cy, (int) (r * 0.6), lighten(kc, 0.4F));
+        for (int i = 0; i < 8; i++) {
+            double a = i * 0.785 + anim * 0.1;
+            int drift = (int) ((anim * 0.6 + i * 5) % Math.max(1, maxR));
+            switch (zoneKind) {
+                case FIRE -> dot(g, cx + (int) (Math.cos(a) * r * 0.5), cy - drift / 2, kc);
+                case FROST -> dot(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), kc);
+                case POISON -> dot(g, cx + (int) (Math.cos(a) * r * 0.7), cy + drift / 3, kc);
+                case VOID -> dot(g, cx + (int) (Math.cos(a) * (r - drift % Math.max(1, r))),
+                        cy + (int) (Math.sin(a) * (r - drift % Math.max(1, r))), kc);
+            }
+        }
+    }
+
+    private void drawBurst(GuiGraphics g, int cx, int cy, float ph, int maxR, int col, int light) {
+        int r = (int) (maxR * ph);
+        for (int i = 0; i < 12; i++) {
+            double a = i * (Math.PI / 6);
+            line(g, cx, cy, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), (i % 2 == 0) ? col : light);
+        }
+        g.fill(cx - 1, cy - 1, cx + 2, cy + 2, 0xFFFFFFFF);
+    }
+
+    private void drawPull(GuiGraphics g, int cx, int cy, float ph, int maxR, int col, int light) {
+        for (int i = 0; i < 8; i++) {
+            double a = i * (Math.PI / 4);
+            int r = (int) (maxR * (1 - ph));
+            int hx = cx + (int) (Math.cos(a) * r), hy = cy + (int) (Math.sin(a) * r);
+            line(g, cx + (int) (Math.cos(a) * (r + 6)), cy + (int) (Math.sin(a) * (r + 6)), hx, hy, col);
+            dot(g, hx, hy, light);
+        }
+        g.fill(cx - 1, cy - 1, cx + 2, cy + 2, col);
+    }
+
+    private void drawEnsnare(GuiGraphics g, int cx, int cy, int maxR, int col, int light) {
+        int r = (int) (maxR * 0.9);
+        for (int rg = 1; rg <= 3; rg++) ring(g, cx, cy, r * rg / 3, (rg % 2 == 0) ? light : col);
+        for (int i = 0; i < 8; i++) {
+            double a = i * (Math.PI / 4);
+            line(g, cx, cy, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), light);
+        }
+        double a = anim * 0.15;
+        dot(g, cx + (int) (Math.cos(a) * r * 0.66), cy + (int) (Math.sin(a) * r * 0.66), 0xFFFFFFFF);
+    }
+
+    private void drawChain(GuiGraphics g, int sx, int sy, int tx, int ty, int col, int light) {
+        int n = Math.min(4, 1 + Math.max(1, jumps));
+        boolean flash = ((int) (anim * 0.5)) % 2 == 0;
+        int px = sx, pyv = sy;
+        for (int k = 1; k <= n; k++) {
+            int nx = sx + (tx - sx) * k / n;
+            int ny = ty + ((k % 2 == 0) ? -1 : 1) * (10 + k * 3);
+            int lx = px, ly = pyv, seg = 4;
+            for (int s = 1; s <= seg; s++) {
+                int mx2 = px + (nx - px) * s / seg;
+                int my2 = pyv + (ny - pyv) * s / seg + ((s % 2 == 0) ? 3 : -3);
+                line(g, lx, ly, mx2, my2, flash ? 0xFFFFFFFF : col);
+                lx = mx2; ly = my2;
+            }
+            g.fill(nx - 1, ny - 1, nx + 2, ny + 2, light);
+            px = nx; pyv = ny;
+        }
+    }
+
+    private void drawDash(GuiGraphics g, int sx, int sy, int tx, float ph, int col, int light) {
+        int endX = sx + (int) ((tx - sx) * 0.7);
+        int cxp = (int) (sx + (endX - sx) * ph);
+        for (int i = 0; i < 5; i++) {
+            int gx = (int) (sx + (endX - sx) * Math.max(0, ph - i * 0.12F));
+            dot(g, gx, sy, (i == 0) ? col : light);
+            dot(g, gx, sy - 4, (i == 0) ? col : light);
+        }
+        g.fill(cxp - 1, sy - 6, cxp + 1, sy + 2, col);
+    }
 
     private void renderChecklist(GuiGraphics g, int x, int y, int w, int mx, int my) {
         g.drawString(this.font, "✔ Contrapartes", x, y, GOLD, false);
