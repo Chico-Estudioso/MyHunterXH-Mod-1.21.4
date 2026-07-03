@@ -11,10 +11,13 @@ import com.myhunterxh.hatsu.custom.HatsuLookup;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.SaveCustomHatsuPacket;
+import com.myhunterxh.common.registry.ModEntities;
+import com.myhunterxh.entity.ExaminerEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -79,6 +82,8 @@ public class HatsuCreatorScreen extends Screen {
     private EditBox nameBox;
     private int cpScroll = 0;
     private float anim = 0.0F;
+    private ExaminerEntity casterNpc;      // maniquí 3D GeckoLib para la vista previa
+    private boolean casterFailed = false;  // si el render 3D falla una vez, se cae al preview 2D
 
     public HatsuCreatorScreen() {
         super(Component.translatable("screen.myhunterxh.hatsu_creator"));
@@ -170,7 +175,7 @@ public class HatsuCreatorScreen extends Screen {
 
         renderEffects(g, c0, gy, colW - 16, mouseX, mouseY);
         renderParams(g, c1, gy, colW - 16, mouseX, mouseY);
-        renderPreviewAndBalance(g, c2, gy, colW - 8, h - 120);
+        renderPreviewAndBalance(g, c2, gy, colW - 8, h - 120, mouseX, mouseY);
         renderChecklist(g, c3, gy, l + w - c3 - 12, mouseX, mouseY);
         renderCastingMode(g, c1, t + h - 60, colW - 16, mouseX, mouseY);
         renderSlotsAndButtons(g, l + w - 200, t + h - 34, mouseX, mouseY);
@@ -305,7 +310,7 @@ public class HatsuCreatorScreen extends Screen {
         }
     }
 
-    private void renderPreviewAndBalance(GuiGraphics g, int x, int y, int w, int h) {
+    private void renderPreviewAndBalance(GuiGraphics g, int x, int y, int w, int h, int mouseX, int mouseY) {
         g.drawCenteredString(this.font, "Vista previa", x + w / 2, y, GOLD);
         int py = y + 12;
         g.fill(x, py, x + w, py + h, 0xFF05070F);
@@ -313,7 +318,10 @@ public class HatsuCreatorScreen extends Screen {
         // Vista previa animada: dibuja el EFECTO real del Hatsu proyectado desde el lanzador,
         // con el estilo elegido como destello de conjuro alrededor de él.
         int col = 0xFF000000 | (type.getColor() & 0xFFFFFF);
-        renderEffectScene(g, x, py, w, h, col);
+        // Lanzador 3D (modelo GeckoLib). Si el render 3D falla, se usa el muñeco 2D de reserva.
+        int casterX = x + 16, casterFeet = py + h - 12;
+        boolean caster3D = renderCaster3D(g, casterX, casterFeet, Math.max(14, h / 3), mouseX, mouseY);
+        renderEffectScene(g, x, py, w, h, col, caster3D);
         // Selector de estilo (clic en el preview: izquierda anterior / derecha siguiente).
         String an = Component.translatable(animStyle.displayKey()).getString();
         g.drawCenteredString(this.font, "‹ " + an + " ›", x + w / 2, py + h - 11, GOLD);
@@ -389,15 +397,17 @@ public class HatsuCreatorScreen extends Screen {
      * hacia la derecha. Si hay varios efectos, se turnan para que cada uno se vea. El estilo de
      * animación elegido se dibuja como destello de conjuro alrededor del lanzador.
      */
-    private void renderEffectScene(GuiGraphics g, int x, int py, int w, int h, int col) {
+    private void renderEffectScene(GuiGraphics g, int x, int py, int w, int h, int col, boolean caster3D) {
         int light = lighten(col, 0.5F);
         int casterX = x + 14, casterY = py + h - 18;
         int impactX = x + w - 20, impactY = py + h / 2;
         int rad = Math.min(w, h) / 3;
-        // Suelo y figura del lanzador.
+        // Suelo y figura del lanzador (el muñeco 2D solo si no hay modelo 3D).
         g.fill(x + 6, casterY + 6, x + w - 6, casterY + 7, 0xFF1A2340);
-        g.fill(casterX - 1, casterY - 6, casterX + 1, casterY + 5, 0xFF33406A);
-        g.fill(casterX - 2, casterY - 10, casterX + 2, casterY - 6, 0xFF4A5890);
+        if (!caster3D) {
+            g.fill(casterX - 1, casterY - 6, casterX + 1, casterY + 5, 0xFF33406A);
+            g.fill(casterX - 2, casterY - 10, casterX + 2, casterY - 6, 0xFF4A5890);
+        }
         // Destello del estilo (el "conjuro") alrededor del lanzador, tenue.
         renderStylePreview(g, casterX + 2, casterY - 2, Math.min(14, h / 4), (col & 0x00FFFFFF) | 0x77000000);
 
@@ -417,6 +427,32 @@ public class HatsuCreatorScreen extends Screen {
         }
         if (act.length > 1) {
             g.drawString(this.font, Component.translatable(shown.displayKey()), x + 4, py + 3, DIM, false);
+        }
+    }
+
+    /**
+     * Dibuja el lanzador como un modelo 3D de GeckoLib (el maniquí Examinador) usando el helper de
+     * inventario de vanilla. Reproduce en bucle la animación "cast". Si algo falla en tiempo de
+     * ejecución, marca el fallo y devuelve {@code false} para caer al muñeco 2D (nunca crashea el GUI).
+     */
+    private boolean renderCaster3D(GuiGraphics g, int cx, int feetY, int scale, int mouseX, int mouseY) {
+        if (casterFailed) return false;
+        try {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level == null) return false;
+            if (casterNpc == null) {
+                casterNpc = new ExaminerEntity(ModEntities.EXAMINER.get(), mc.level);
+                casterNpc.triggerAnim("cast");
+            }
+            // Re-dispara la animación de casteo periódicamente para que se vea en bucle.
+            if (anim % 55 < 1.6F) casterNpc.triggerAnim("cast");
+            int half = Math.max(10, scale / 2);
+            InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx - half, feetY - scale, cx + half, feetY,
+                    scale, 0.0625F, mouseX, mouseY, casterNpc);
+            return true;
+        } catch (Throwable t) {
+            casterFailed = true;
+            return false;
         }
     }
 
