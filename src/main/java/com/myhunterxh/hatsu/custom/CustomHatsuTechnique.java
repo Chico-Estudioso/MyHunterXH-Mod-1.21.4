@@ -54,7 +54,12 @@ public class CustomHatsuTechnique extends HatsuTechnique {
     private boolean apply(ServerPlayer p, float dmg) {
         ServerLevel level = p.serverLevel();
         NenType type = type();
-        Vec3 impact = HatsuImpact.lookImpact(p, data.range());
+        var cps = data.counterparts();
+        // Contrapartes que modulan el efecto: alcance corto, imprecisa, objetivo único.
+        double effRange = cps.contains(Counterpart.SHORT_RANGE) ? data.range() * 0.5 : data.range();
+        boolean imprecise = cps.contains(Counterpart.IMPRECISE);
+        int effJumps = cps.contains(Counterpart.SINGLE_TARGET) ? 0 : Math.max(1, data.jumps());
+        Vec3 impact = HatsuImpact.lookImpact(p, effRange);
         // Animación elegida (partículas del estilo) alrededor del lanzador.
         AnimStyleFx.play(level, data.animStyle(), p.position().add(0, 1, 0), data.accentColor());
         boolean did = false;
@@ -64,9 +69,16 @@ public class CustomHatsuTechnique extends HatsuTechnique {
                     NenProjectile proj = NenProjectile.shoot(p, type, dmg, data.speed(), data.craterRadius() > 0);
                     proj.setPierce(data.pierce()).setHoming(data.homing()).setLifesteal(data.lifesteal());
                     if (data.craterRadius() > 0) proj.setCraterRadius(data.craterRadius());
+                    if (imprecise) {
+                        Vec3 v = proj.getDeltaMovement();
+                        double s = 0.12;
+                        proj.setDeltaMovement(v.x + level.getRandom().nextGaussian() * s,
+                                v.y + level.getRandom().nextGaussian() * s,
+                                v.z + level.getRandom().nextGaussian() * s);
+                    }
                     did = true;
                 }
-                case BEAM -> { NenBeam.cone(level, p, type, data.range(), 22.0, dmg); did = true; }
+                case BEAM -> { NenBeam.cone(level, p, type, effRange, 22.0, dmg); did = true; }
                 case ZONE -> {
                     NenZone.spawn(level, impact, data.radius(), data.durationTicks(), 10, type, p, data.zoneKind(), dmg);
                     did = true;
@@ -81,13 +93,13 @@ public class CustomHatsuTechnique extends HatsuTechnique {
                     did = true;
                 }
                 case CHAIN -> {
-                    LivingEntity first = nearestLookTarget(p, data.range());
+                    LivingEntity first = nearestLookTarget(p, effRange);
                     if (first != null) {
-                        NenChain.lightning(level, p, first, type.getColor(), dmg, Math.max(1, data.jumps()), 6.0);
+                        NenChain.lightning(level, p, first, type.getColor(), dmg, effJumps, 6.0);
                         did = true;
                     }
                 }
-                case DASH -> { if (NenDash.blink(p, data.range(), type.getColor())) did = true; }
+                case DASH -> { if (NenDash.blink(p, effRange, type.getColor())) did = true; }
             }
         }
         return did;
