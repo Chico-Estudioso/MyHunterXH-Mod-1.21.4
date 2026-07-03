@@ -56,6 +56,18 @@ public class HatsuCreatorScreen extends Screen {
     private double radius = 3.0;
     private float speed = 1.4F;
     private int duration = 80;
+    private int pierce = 0;
+    private int jumps = 0;
+    private boolean homing = false;
+    private float lifesteal = 0.0F;
+    private double pull = 0.6;
+    private int crater = 0;
+    private float auraCost = 20.0F;
+    private int cooldown = 60;
+    private int paramScroll = 0;
+
+    private static final int PARAM_COUNT = 13;
+    private static final int PARAM_VISIBLE = 7;
 
     private EditBox nameBox;
     private int cpScroll = 0;
@@ -96,12 +108,17 @@ public class HatsuCreatorScreen extends Screen {
             animStyle = d.animStyle();
             damage = d.damage(); range = d.range(); radius = d.radius();
             speed = d.speed(); duration = d.durationTicks();
+            pierce = d.pierce(); jumps = d.jumps(); homing = d.homing();
+            lifesteal = d.lifesteal(); pull = d.pullStrength(); crater = d.craterRadius();
+            auraCost = d.baseCost(); cooldown = d.cooldownTicks();
             if (nameBox != null) nameBox.setValue(d.name());
         } else {
             effects.add(CustomEffect.PROJECTILE);
             castMode = HatsuCastMode.INSTANT;
             animStyle = com.myhunterxh.hatsu.custom.AnimStyle.SPIRAL;
             damage = 6.0F; range = 24.0; radius = 3.0; speed = 1.4F; duration = 80;
+            pierce = 0; jumps = 0; homing = false; lifesteal = 0.0F; pull = 0.6; crater = 0;
+            auraCost = 20.0F; cooldown = 60;
             if (nameBox != null) nameBox.setValue("Hatsu propio");
         }
     }
@@ -114,8 +131,8 @@ public class HatsuCreatorScreen extends Screen {
                 nameBox != null ? nameBox.getValue() : "Hatsu propio",
                 type, castMode, fx,
                 damage, range, radius, speed, duration,
-                0, 0, false, 0.0F, 0.6, 0, NenZone.Kind.FIRE,
-                20.0F, 60, type.getColor(),
+                pierce, jumps, homing, lifesteal, pull, crater, NenZone.Kind.FIRE,
+                auraCost, cooldown, type.getColor(),
                 new ArrayList<>(counterparts), animStyle);
     }
 
@@ -167,19 +184,60 @@ public class HatsuCreatorScreen extends Screen {
 
     private void renderParams(GuiGraphics g, int x, int y, int w, int mx, int my) {
         g.drawString(this.font, "⚙ Parámetros", x, y, GOLD, false);
-        String[] labels = {"Daño", "Alcance", "Radio", "Velocidad", "Duración"};
-        String[] vals = {fmt(damage), fmt((float) range), fmt((float) radius), fmt(speed), duration + "t"};
-        for (int i = 0; i < 5; i++) {
-            int ry = y + 16 + i * 26;
-            g.drawString(this.font, labels[i] + ": §e" + vals[i], x, ry, TEXT, false);
-            // barra
-            g.fill(x + 14, ry + 12, x + w - 14, ry + 15, CELL);
-            // botones - / +
-            g.fill(x, ry + 9, x + 10, ry + 19, CELL);
-            g.drawString(this.font, "-", x + 3, ry + 10, GOLD, false);
-            g.fill(x + w - 10, ry + 9, x + w, ry + 19, CELL);
-            g.drawString(this.font, "+", x + w - 7, ry + 10, GOLD, false);
+        paramScroll = Math.max(0, Math.min(paramScroll, PARAM_COUNT - PARAM_VISIBLE));
+        CustomHatsuData data = build();
+        for (int r = 0; r < PARAM_VISIBLE; r++) {
+            int i = paramScroll + r;
+            if (i >= PARAM_COUNT) break;
+            int ry = y + 15 + r * 15;
+            double cost = HatsuBalance.dimCost(paramDim(i), data, type);
+            String costStr = cost > 0.01 ? " §c-" + fmt((float) cost) : "";
+            g.drawString(this.font, trim(paramLabel(i) + ": §e" + paramValue(i) + costStr, w - 26), x, ry, TEXT, false);
+            g.fill(x + w - 22, ry - 1, x + w - 12, ry + 9, CELL);
+            g.drawString(this.font, "-", x + w - 19, ry, GOLD, false);
+            g.fill(x + w - 10, ry - 1, x + w, ry + 9, CELL);
+            g.drawString(this.font, "+", x + w - 7, ry, GOLD, false);
         }
+        if (PARAM_COUNT > PARAM_VISIBLE) {
+            g.drawString(this.font, "§8▲▼ rueda", x, y + 15 + PARAM_VISIBLE * 15, DIM, false);
+        }
+    }
+
+    private String paramLabel(int i) {
+        return switch (i) {
+            case 0 -> "Daño"; case 1 -> "Alcance"; case 2 -> "Radio"; case 3 -> "Velocidad";
+            case 4 -> "Duración"; case 5 -> "Perforación"; case 6 -> "Saltos cadena";
+            case 7 -> "Autoguiado"; case 8 -> "Robo de vida"; case 9 -> "Atracción";
+            case 10 -> "Cráter"; case 11 -> "Coste aura"; default -> "Enfriamiento";
+        };
+    }
+
+    private String paramValue(int i) {
+        return switch (i) {
+            case 0 -> fmt(damage); case 1 -> fmt((float) range); case 2 -> fmt((float) radius);
+            case 3 -> fmt(speed); case 4 -> duration + "t"; case 5 -> String.valueOf(pierce);
+            case 6 -> String.valueOf(jumps); case 7 -> homing ? "Sí" : "No";
+            case 8 -> (int) (lifesteal * 100) + "%"; case 9 -> fmt((float) pull);
+            case 10 -> String.valueOf(crater); case 11 -> fmt(auraCost); default -> cooldown + "t";
+        };
+    }
+
+    private com.myhunterxh.hatsu.custom.AdvantageDim paramDim(int i) {
+        return switch (i) {
+            case 0 -> com.myhunterxh.hatsu.custom.AdvantageDim.DAMAGE;
+            case 1 -> com.myhunterxh.hatsu.custom.AdvantageDim.RANGE;
+            case 2 -> com.myhunterxh.hatsu.custom.AdvantageDim.RADIUS;
+            case 3 -> com.myhunterxh.hatsu.custom.AdvantageDim.SPEED;
+            case 4 -> com.myhunterxh.hatsu.custom.AdvantageDim.DURATION;
+            case 5 -> com.myhunterxh.hatsu.custom.AdvantageDim.PIERCE;
+            case 6 -> com.myhunterxh.hatsu.custom.AdvantageDim.JUMPS;
+            case 7 -> com.myhunterxh.hatsu.custom.AdvantageDim.HOMING;
+            case 8 -> com.myhunterxh.hatsu.custom.AdvantageDim.LIFESTEAL;
+            case 9 -> com.myhunterxh.hatsu.custom.AdvantageDim.PULL;
+            case 10 -> com.myhunterxh.hatsu.custom.AdvantageDim.CRATER;
+            case 11 -> com.myhunterxh.hatsu.custom.AdvantageDim.CHEAP;
+            default -> com.myhunterxh.hatsu.custom.AdvantageDim.FAST_COOLDOWN;
+        };
     }
 
     private void renderCastingMode(GuiGraphics g, int x, int y, int w, int mx, int my) {
@@ -302,12 +360,14 @@ public class HatsuCreatorScreen extends Screen {
                 return true;
             }
         }
-        // Params +/-
+        // Params -/+ (lista con scroll)
         int px = c1, pw = colW - 16;
-        for (int i = 0; i < 5; i++) {
-            int ry = gy + 16 + i * 26;
-            if (my >= ry + 9 && my < ry + 19) {
-                if (mx >= px && mx < px + 10) { adjust(i, -1); return true; }
+        for (int r = 0; r < PARAM_VISIBLE; r++) {
+            int i = paramScroll + r;
+            if (i >= PARAM_COUNT) break;
+            int ry = gy + 15 + r * 15;
+            if (my >= ry - 1 && my < ry + 9) {
+                if (mx >= px + pw - 22 && mx < px + pw - 12) { adjust(i, -1); return true; }
                 if (mx >= px + pw - 10 && mx < px + pw) { adjust(i, +1); return true; }
             }
         }
@@ -354,7 +414,14 @@ public class HatsuCreatorScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double dx, double dy) {
-        cpScroll = Math.max(0, cpScroll - (int) Math.signum(dy));
+        int step = (int) Math.signum(dy);
+        int colW = (W() - 40) / 4;
+        int c1 = left() + 16 + colW; // columna de parámetros
+        if (mx >= c1 && mx < c1 + colW) {
+            paramScroll = Math.max(0, Math.min(PARAM_COUNT - PARAM_VISIBLE, paramScroll - step));
+        } else {
+            cpScroll = Math.max(0, cpScroll - step);
+        }
         return true;
     }
 
@@ -371,6 +438,14 @@ public class HatsuCreatorScreen extends Screen {
             case 2 -> radius = Math.max(0, Math.min(12, radius + dir));
             case 3 -> speed = Math.max(0.4F, Math.min(3.5F, speed + dir * 0.1F));
             case 4 -> duration = Math.max(0, Math.min(240, duration + dir * 10));
+            case 5 -> pierce = Math.max(0, Math.min(8, pierce + dir));
+            case 6 -> jumps = Math.max(0, Math.min(8, jumps + dir));
+            case 7 -> homing = !homing;
+            case 8 -> lifesteal = Math.max(0.0F, Math.min(1.0F, lifesteal + dir * 0.1F));
+            case 9 -> pull = Math.max(0.0, Math.min(3.0, pull + dir * 0.2));
+            case 10 -> crater = Math.max(0, Math.min(4, crater + dir));
+            case 11 -> auraCost = Math.max(2.0F, Math.min(60.0F, auraCost + dir * 2));
+            case 12 -> cooldown = Math.max(0, Math.min(200, cooldown + dir * 10));
         }
     }
 
@@ -392,6 +467,9 @@ public class HatsuCreatorScreen extends Screen {
         animStyle = d.animStyle();
         damage = d.damage(); range = d.range(); radius = d.radius();
         speed = d.speed(); duration = d.durationTicks();
+        pierce = d.pierce(); jumps = d.jumps(); homing = d.homing();
+        lifesteal = d.lifesteal(); pull = d.pullStrength(); crater = d.craterRadius();
+        auraCost = d.baseCost(); cooldown = d.cooldownTicks();
         if (nameBox != null) nameBox.setValue(d.name());
     }
 

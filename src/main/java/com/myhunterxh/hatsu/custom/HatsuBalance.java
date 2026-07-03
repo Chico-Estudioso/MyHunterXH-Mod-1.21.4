@@ -30,6 +30,13 @@ public final class HatsuBalance {
         };
     }
 
+    /** Coste en puntos de una sola dimensión de ventaja (para mostrarlo por parámetro en la GUI). */
+    public static double dimCost(AdvantageDim a, CustomHatsuData data, NenType player) {
+        double units = a.unitsAbove(data);
+        if (units <= 0) return 0.0;
+        return units * a.costPerUnit() * affinityMult(player, a.homeA(), a.homeB());
+    }
+
     /** Coste total en puntos de las ventajas de la técnica para {@code player}. */
     public static double advantageCost(CustomHatsuData data, NenType player) {
         double sum = 0.0;
