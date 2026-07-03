@@ -55,6 +55,8 @@ public class CustomHatsuTechnique extends HatsuTechnique {
         ServerLevel level = p.serverLevel();
         NenType type = type();
         Vec3 impact = HatsuImpact.lookImpact(p, data.range());
+        // Animación elegida (partículas del estilo) alrededor del lanzador.
+        AnimStyleFx.play(level, data.animStyle(), p.position().add(0, 1, 0), data.accentColor());
         boolean did = false;
         for (CustomEffect e : data.effects()) {
             switch (e) {

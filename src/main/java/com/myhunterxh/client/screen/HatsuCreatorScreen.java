@@ -50,6 +50,7 @@ public class HatsuCreatorScreen extends Screen {
     private final EnumSet<CustomEffect> effects = EnumSet.noneOf(CustomEffect.class);
     private final EnumSet<Counterpart> counterparts = EnumSet.noneOf(Counterpart.class);
     private HatsuCastMode castMode = HatsuCastMode.INSTANT;
+    private com.myhunterxh.hatsu.custom.AnimStyle animStyle = com.myhunterxh.hatsu.custom.AnimStyle.SPIRAL;
     private float damage = 6.0F;
     private double range = 24.0;
     private double radius = 3.0;
@@ -92,12 +93,14 @@ public class HatsuCreatorScreen extends Screen {
             effects.addAll(d.effects());
             counterparts.addAll(d.counterparts());
             castMode = d.castMode();
+            animStyle = d.animStyle();
             damage = d.damage(); range = d.range(); radius = d.radius();
             speed = d.speed(); duration = d.durationTicks();
             if (nameBox != null) nameBox.setValue(d.name());
         } else {
             effects.add(CustomEffect.PROJECTILE);
             castMode = HatsuCastMode.INSTANT;
+            animStyle = com.myhunterxh.hatsu.custom.AnimStyle.SPIRAL;
             damage = 6.0F; range = 24.0; radius = 3.0; speed = 1.4F; duration = 80;
             if (nameBox != null) nameBox.setValue("Hatsu propio");
         }
@@ -113,7 +116,7 @@ public class HatsuCreatorScreen extends Screen {
                 damage, range, radius, speed, duration,
                 0, 0, false, 0.0F, 0.6, 0, NenZone.Kind.FIRE,
                 20.0F, 60, type.getColor(),
-                new ArrayList<>(counterparts));
+                new ArrayList<>(counterparts), animStyle);
     }
 
     @Override
@@ -196,15 +199,12 @@ public class HatsuCreatorScreen extends Screen {
         int py = y + 12;
         g.fill(x, py, x + w, py + h, 0xFF05070F);
         g.fill(x, py, x + w, py + 1, BORDER);
-        // remolino animado simple
-        int cx = x + w / 2, cyy = py + h / 2;
-        for (int i = 0; i < 24; i++) {
-            double a = anim * 0.06 + i * 0.5;
-            double r = 4 + (i % 12) * 2;
-            int px = cx + (int) (Math.cos(a) * r);
-            int pz = cyy + (int) (Math.sin(a) * r);
-            g.fill(px, pz, px + 2, pz + 2, 0xFF000000 | (type.getColor() & 0xFFFFFF));
-        }
+        // Vista previa animada según el estilo elegido.
+        int col = 0xFF000000 | (type.getColor() & 0xFFFFFF);
+        renderStylePreview(g, x + w / 2, py + h / 2 - 6, Math.min(w, h) / 2 - 8, col);
+        // Selector de estilo (clic en el preview: izquierda anterior / derecha siguiente).
+        String an = Component.translatable(animStyle.displayKey()).getString();
+        g.drawCenteredString(this.font, "‹ " + an + " ›", x + w / 2, py + h - 11, GOLD);
         // Balance meter
         int by = py + h + 10;
         g.drawCenteredString(this.font, "Balance", x + w / 2, by, GOLD);
@@ -223,6 +223,23 @@ public class HatsuCreatorScreen extends Screen {
                 + " §7(ventaja " + fmt((float) adv) + "/" + fmt((float) HatsuBalance.maxBudget(hunterLevel())) + ")",
                 x + w / 2, barY + 12, TEXT);
     }
+
+    /** Vista previa 2D animada del estilo elegido (coloreada por tu tipo). */
+    private void renderStylePreview(GuiGraphics g, int cx, int cy, int rad, int color) {
+        double t = anim * 0.06;
+        switch (animStyle) {
+            case SPIRAL -> { for (int i = 0; i < 26; i++) { double a = t + i * 0.5, r = 2 + i * (rad / 28.0); dot(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), color); } }
+            case BURST -> { double r = (t * 20) % rad; for (int i = 0; i < 24; i++) { double a = i * 0.26; dot(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), color); } }
+            case RAY -> { for (int i = 0; i < rad * 2; i += 2) dot(g, cx - rad + (int) ((t * 30 + i) % (rad * 2)), cy, color); }
+            case ORBIT -> { for (int ring = 1; ring <= 3; ring++) for (int i = 0; i < 10; i++) { double a = t / ring + i * 0.63, r = ring * (rad / 3.5); dot(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), color); } }
+            case DOME -> { for (int i = 0; i < 26; i++) { double a = Math.PI - i * (Math.PI / 25), r = rad * 0.9; dot(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r * 0.6), color); } }
+            case RAIN -> { for (int i = 0; i < 14; i++) { int rx = cx - rad + i * rad * 2 / 14; int ry = cy - rad + (int) ((t * 40 + i * 7) % (rad * 2)); dot(g, rx, ry, color); } }
+            case WAVE -> { double r = (t * 25) % rad; for (int i = 0; i < 24; i++) { double a = i * 0.26; dot(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), color); } }
+            case PULSE -> { for (int k = 0; k < 3; k++) { double r = (t * 20 + k * rad / 3.0) % rad; for (int i = 0; i < 16; i++) { double a = i * 0.39; dot(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), color); } } }
+        }
+    }
+
+    private void dot(GuiGraphics g, int x, int y, int color) { g.fill(x, y, x + 2, y + 2, color); }
 
     private void renderChecklist(GuiGraphics g, int x, int y, int w, int mx, int my) {
         g.drawString(this.font, "✔ Contrapartes", x, y, GOLD, false);
@@ -264,8 +281,15 @@ public class HatsuCreatorScreen extends Screen {
         int mx = (int) mxD, my = (int) myD;
         int l = left(), t = top(), w = W(), h = H();
         int colW = (w - 40) / 4;
-        int c0 = l + 16, c1 = c0 + colW, c3 = c1 + colW + colW + 8;
+        int c0 = l + 16, c1 = c0 + colW, c2 = c1 + colW, c3 = c1 + colW + colW + 8;
         int gy = t + 40;
+
+        // Preview: clic izquierda = estilo anterior, derecha = siguiente
+        int pvW = colW - 8, pvPy = gy + 12, pvH = h - 120;
+        if (mx >= c2 && mx < c2 + pvW && my >= pvPy && my < pvPy + pvH) {
+            cycleStyle(mx < c2 + pvW / 2 ? -1 : 1);
+            return true;
+        }
 
         // Efectos
         CustomEffect[] fx = CustomEffect.values();
@@ -334,6 +358,12 @@ public class HatsuCreatorScreen extends Screen {
         return true;
     }
 
+    private void cycleStyle(int dir) {
+        var styles = com.myhunterxh.hatsu.custom.AnimStyle.values();
+        int i = (animStyle.ordinal() + dir + styles.length) % styles.length;
+        animStyle = styles[i];
+    }
+
     private void adjust(int param, int dir) {
         switch (param) {
             case 0 -> damage = Math.max(0, Math.min(40, damage + dir));
@@ -359,6 +389,7 @@ public class HatsuCreatorScreen extends Screen {
         effects.clear(); effects.addAll(d.effects());
         counterparts.clear(); counterparts.addAll(d.counterparts());
         castMode = d.castMode();
+        animStyle = d.animStyle();
         damage = d.damage(); range = d.range(); radius = d.radius();
         speed = d.speed(); duration = d.durationTicks();
         if (nameBox != null) nameBox.setValue(d.name());
