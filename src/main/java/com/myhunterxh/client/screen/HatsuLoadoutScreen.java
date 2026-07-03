@@ -74,6 +74,12 @@ public class HatsuLoadoutScreen extends Screen {
                 list.add(tech);
             }
         }
+        // Hatsus propios del jugador (ids custom:*) — caen en la página de su tipo.
+        for (String id : cap.getCustomHatsus().keySet()) {
+            if (!cap.hasLearnedHatsu(id)) continue;
+            HatsuTechnique tech = com.myhunterxh.hatsu.custom.HatsuLookup.resolve(cap, id);
+            if (tech != null && tech.category() == cat) list.add(tech);
+        }
         return list;
     }
 
@@ -280,7 +286,7 @@ public class HatsuLoadoutScreen extends Screen {
             g.drawString(this.font, String.valueOf(i + 1), sx + 2, slotY + 2, sel ? GOLD : DIM, false);
             String id = equipped[i];
             if (id != null && !id.isEmpty()) {
-                HatsuTechnique tech = HatsuRegistry.get(id);
+                HatsuTechnique tech = com.myhunterxh.hatsu.custom.HatsuLookup.resolve(ClientNenData.localPlayer(), id);
                 String nm = tech != null ? Component.translatable(tech.nameKey()).getString() : id;
                 g.drawString(this.font, trim(nm, slotW - 6), sx + 2, slotY + 14,
                         tech != null ? (0xFF000000 | (tech.category().getColor() & 0xFFFFFF)) : TEXT, false);

@@ -145,7 +145,7 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
         for (int i = 0; i < cells; i++) {
             int x = x0 + i * (cw + gap);
             String id = i < cap.getEquippedHatsus().size() ? cap.getEquippedHatsus().get(i) : "";
-            HatsuTechnique tech = (id == null || id.isEmpty()) ? null : HatsuRegistry.get(id);
+            HatsuTechnique tech = com.myhunterxh.hatsu.custom.HatsuLookup.resolve(cap, id);
 
             g.fill(x, y0, x + cw, y0 + chh, 0xCC0B0B12);
             if (tech == null) {
