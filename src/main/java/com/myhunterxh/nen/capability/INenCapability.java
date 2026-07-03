@@ -70,6 +70,15 @@ public interface INenCapability {
     /** Suma {@code amount} usos de maestria a la categoria; devuelve el total resultante. */
     int addShuMastery(String category, int amount);
 
+    /** Hatsus creados por el jugador (id 'custom:N' -> definicion). Mutable. */
+    Map<String, com.myhunterxh.hatsu.custom.CustomHatsuData> getCustomHatsus();
+    com.myhunterxh.hatsu.custom.CustomHatsuData getCustomHatsu(String id);
+    /** Guarda (o borra si {@code data} es null) la definicion de un Hatsu propio. */
+    void setCustomHatsu(String id, com.myhunterxh.hatsu.custom.CustomHatsuData data);
+    /** Slots de Hatsu propio desbloqueados (1..3). */
+    int getCustomHatsuSlots();
+    void setCustomHatsuSlots(int slots);
+
     int getHunterXP();
     void setHunterXP(int xp);
     void addHunterXP(int amount);
