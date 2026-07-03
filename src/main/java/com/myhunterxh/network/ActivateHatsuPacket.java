@@ -30,7 +30,7 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
             INenCapability cap = NenCapabilityProvider.get(player);
             if (!cap.isNenUnlocked()) return;
 
-            HatsuTechnique tech = HatsuRegistry.get(payload.techniqueId);
+            HatsuTechnique tech = com.myhunterxh.hatsu.custom.HatsuLookup.resolve(cap, payload.techniqueId);
             if (tech == null || !cap.hasLearnedHatsu(payload.techniqueId)) return;
 
             if (NenCombat.isLockedOut(cap)) {

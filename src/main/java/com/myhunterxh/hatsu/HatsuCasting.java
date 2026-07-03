@@ -23,7 +23,7 @@ public final class HatsuCasting {
         String id = cap.getCastingHatsu();
         if (id.isEmpty()) return;
 
-        HatsuTechnique tech = HatsuRegistry.get(id);
+        HatsuTechnique tech = com.myhunterxh.hatsu.custom.HatsuLookup.resolve(cap, id);
         if (tech == null) { clear(cap); return; }
         if (NenCombat.isLockedOut(cap)) { cancel(player, cap, tech); return; }
 
@@ -64,7 +64,7 @@ public final class HatsuCasting {
     public static void release(ServerPlayer player, INenCapability cap) {
         String id = cap.getCastingHatsu();
         if (id.isEmpty()) return;
-        HatsuTechnique tech = HatsuRegistry.get(id);
+        HatsuTechnique tech = com.myhunterxh.hatsu.custom.HatsuLookup.resolve(cap, id);
         if (tech == null) { clear(cap); return; }
         if (tech.castMode() == HatsuCastMode.CHANNELED) {
             endChannel(player, cap, tech, cap.getCastProgress());
