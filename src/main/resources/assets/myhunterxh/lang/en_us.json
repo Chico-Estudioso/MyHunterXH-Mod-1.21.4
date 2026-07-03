@@ -453,6 +453,8 @@
   "hatsu.myhunterxh.custom.err_no_effect": "§cThe technique needs at least one effect.",
   "hatsu.myhunterxh.custom.err_over_rank": "§cToo much power for your Hunter rank.",
   "hatsu.myhunterxh.custom.err_unbalanced": "§cNot balanced: you need more counterparts.",
+  "hatsu.myhunterxh.custom.unlocked": "§d発 Hatsu Creator unlocked! (Hatsu Tree → Create)",
+  "hatsu.myhunterxh.custom.slot_unlocked": "§d発 New custom Hatsu slot unlocked!",
   "screen.myhunterxh.hatsu_creator": "Hatsu Creation",
   "screen.myhunterxh.hatsu_creator.name": "Technique name",
   "hatsu.myhunterxh.custom.effect.projectile": "Projectile",
