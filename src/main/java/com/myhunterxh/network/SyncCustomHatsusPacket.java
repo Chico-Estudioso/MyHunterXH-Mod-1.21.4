@@ -17,7 +17,7 @@ import java.util.Map;
  * cliente los necesita para construir la técnica (y saber su {@code castMode}) al equiparla/lanzarla.
  * Se envía junto a la sincronización principal.
  */
-public record SyncCustomHatsusPacket(Map<String, String> entries) implements CustomPacketPayload {
+public record SyncCustomHatsusPacket(Map<String, String> entries, int slots) implements CustomPacketPayload {
 
     public static final Type<SyncCustomHatsusPacket> TYPE = new Type<>(MyHunterXH.id("sync_custom_hatsus"));
 
@@ -26,6 +26,7 @@ public record SyncCustomHatsusPacket(Map<String, String> entries) implements Cus
                     (buf, p) -> {
                         buf.writeVarInt(p.entries.size());
                         p.entries.forEach((id, code) -> { buf.writeUtf(id); buf.writeUtf(code); });
+                        buf.writeVarInt(p.slots);
                     },
                     buf -> {
                         int n = buf.readVarInt();
@@ -35,20 +36,21 @@ public record SyncCustomHatsusPacket(Map<String, String> entries) implements Cus
                             String code = buf.readUtf();
                             m.put(id, code);
                         }
-                        return new SyncCustomHatsusPacket(m);
+                        return new SyncCustomHatsusPacket(m, buf.readVarInt());
                     });
 
     /** Construye el paquete a partir del mapa de definiciones del jugador. */
     public static SyncCustomHatsusPacket of(INenCapability cap) {
         Map<String, String> m = new LinkedHashMap<>();
         cap.getCustomHatsus().forEach((id, data) -> m.put(id, data.export()));
-        return new SyncCustomHatsusPacket(m);
+        return new SyncCustomHatsusPacket(m, cap.getCustomHatsuSlots());
     }
 
     public static void handleClient(SyncCustomHatsusPacket payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             INenCapability cap = ClientNenData.localPlayer();
             if (cap == null) return;
+            cap.setCustomHatsuSlots(payload.slots);
             cap.getCustomHatsus().clear();
             payload.entries.forEach((id, code) -> {
                 CustomHatsuData data = CustomHatsuData.importFrom(code);

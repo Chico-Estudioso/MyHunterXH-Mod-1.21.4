@@ -454,6 +454,8 @@
   "hatsu.myhunterxh.custom.err_no_effect": "§cLa técnica necesita al menos un efecto.",
   "hatsu.myhunterxh.custom.err_over_rank": "§cDemasiado poder para tu rango de Cazador.",
   "hatsu.myhunterxh.custom.err_unbalanced": "§cNo está balanceada: te faltan contrapartes.",
+  "hatsu.myhunterxh.custom.unlocked": "§d発 ¡Creador de Hatsus desbloqueado! (Árbol de Hatsus → Crear)",
+  "hatsu.myhunterxh.custom.slot_unlocked": "§d発 ¡Nuevo slot de Hatsu propio desbloqueado!",
   "screen.myhunterxh.hatsu_creator": "Creación de Hatsu",
   "screen.myhunterxh.hatsu_creator.name": "Nombre de la técnica",
   "hatsu.myhunterxh.custom.effect.projectile": "Proyectil",

@@ -104,6 +104,8 @@ public final class PlayerNenEvents {
             changed |= com.myhunterxh.nen.mau.MauUnlocks.check(serverPlayer, cap);
             // Ciencia Quimera: entrega de la Mesa de Alquimia al desbloquear los Hatsus (placeholder).
             changed |= com.myhunterxh.quimera.QuimeraGrant.check(serverPlayer, cap);
+            // Creador de Hatsus: desbloqueo (3 jefes de GI) y slots por nivel.
+            changed |= com.myhunterxh.hatsu.custom.HatsuCreatorUnlock.update(serverPlayer, cap);
         }
         changed |= com.myhunterxh.nen.system.NenXp.tickSustain(cap, serverPlayer.tickCount);
         // Gon avisa la primera vez que sostienes Ren: también da XP.
