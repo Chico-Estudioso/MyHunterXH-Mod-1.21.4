@@ -65,9 +65,13 @@ public class HatsuCreatorScreen extends Screen {
     private int crater = 0;
     private float auraCost = 20.0F;
     private int cooldown = 60;
+    private double knockback = 0.0;
+    private int multishot = 0;
+    private float selfHeal = 0.0F;
+    private boolean selfBuff = false;
     private int paramScroll = 0;
 
-    private static final int PARAM_COUNT = 13;
+    private static final int PARAM_COUNT = 17;
     private static final int PARAM_VISIBLE = 7;
 
     private EditBox nameBox;
@@ -113,6 +117,7 @@ public class HatsuCreatorScreen extends Screen {
             pierce = d.pierce(); jumps = d.jumps(); homing = d.homing();
             lifesteal = d.lifesteal(); pull = d.pullStrength(); crater = d.craterRadius();
             auraCost = d.baseCost(); cooldown = d.cooldownTicks();
+            knockback = d.knockback(); multishot = d.multishot(); selfHeal = d.selfHeal(); selfBuff = d.selfBuff();
             if (nameBox != null) nameBox.setValue(d.name());
         } else {
             effects.add(CustomEffect.PROJECTILE);
@@ -122,6 +127,7 @@ public class HatsuCreatorScreen extends Screen {
             damage = 6.0F; range = 24.0; radius = 3.0; speed = 1.4F; duration = 80;
             pierce = 0; jumps = 0; homing = false; lifesteal = 0.0F; pull = 0.6; crater = 0;
             auraCost = 20.0F; cooldown = 60;
+            knockback = 0.0; multishot = 0; selfHeal = 0.0F; selfBuff = false;
             if (nameBox != null) nameBox.setValue("Hatsu propio");
         }
     }
@@ -136,7 +142,8 @@ public class HatsuCreatorScreen extends Screen {
                 damage, range, radius, speed, duration,
                 pierce, jumps, homing, lifesteal, pull, crater, zoneKind,
                 auraCost, cooldown, type.getColor(),
-                new ArrayList<>(counterparts), animStyle);
+                new ArrayList<>(counterparts), animStyle,
+                knockback, multishot, selfHeal, selfBuff);
     }
 
     @Override
@@ -221,7 +228,9 @@ public class HatsuCreatorScreen extends Screen {
             case 0 -> "Daño"; case 1 -> "Alcance"; case 2 -> "Radio"; case 3 -> "Velocidad";
             case 4 -> "Duración"; case 5 -> "Perforación"; case 6 -> "Saltos cadena";
             case 7 -> "Autoguiado"; case 8 -> "Robo de vida"; case 9 -> "Atracción";
-            case 10 -> "Cráter"; case 11 -> "Coste aura"; default -> "Enfriamiento";
+            case 10 -> "Cráter"; case 11 -> "Coste aura"; case 12 -> "Enfriamiento";
+            case 13 -> "Empuje"; case 14 -> "Multidisparo"; case 15 -> "Autocuración";
+            default -> "Auto-buff";
         };
     }
 
@@ -231,7 +240,9 @@ public class HatsuCreatorScreen extends Screen {
             case 3 -> fmt(speed); case 4 -> duration + "t"; case 5 -> String.valueOf(pierce);
             case 6 -> String.valueOf(jumps); case 7 -> homing ? "Sí" : "No";
             case 8 -> (int) (lifesteal * 100) + "%"; case 9 -> fmt((float) pull);
-            case 10 -> String.valueOf(crater); case 11 -> fmt(auraCost); default -> cooldown + "t";
+            case 10 -> String.valueOf(crater); case 11 -> fmt(auraCost); case 12 -> cooldown + "t";
+            case 13 -> fmt((float) knockback); case 14 -> String.valueOf(multishot);
+            case 15 -> fmt(selfHeal); default -> selfBuff ? "Sí" : "No";
         };
     }
 
@@ -249,7 +260,11 @@ public class HatsuCreatorScreen extends Screen {
             case 9 -> com.myhunterxh.hatsu.custom.AdvantageDim.PULL;
             case 10 -> com.myhunterxh.hatsu.custom.AdvantageDim.CRATER;
             case 11 -> com.myhunterxh.hatsu.custom.AdvantageDim.CHEAP;
-            default -> com.myhunterxh.hatsu.custom.AdvantageDim.FAST_COOLDOWN;
+            case 12 -> com.myhunterxh.hatsu.custom.AdvantageDim.FAST_COOLDOWN;
+            case 13 -> com.myhunterxh.hatsu.custom.AdvantageDim.KNOCKBACK;
+            case 14 -> com.myhunterxh.hatsu.custom.AdvantageDim.MULTISHOT;
+            case 15 -> com.myhunterxh.hatsu.custom.AdvantageDim.SELF_HEAL;
+            default -> com.myhunterxh.hatsu.custom.AdvantageDim.SELF_BUFF;
         };
     }
 
@@ -468,6 +483,10 @@ public class HatsuCreatorScreen extends Screen {
             case 10 -> crater = Math.max(0, Math.min(4, crater + dir));
             case 11 -> auraCost = Math.max(2.0F, Math.min(60.0F, auraCost + dir * 2));
             case 12 -> cooldown = Math.max(0, Math.min(200, cooldown + dir * 10));
+            case 13 -> knockback = Math.max(0.0, Math.min(3.0, knockback + dir * 0.5));
+            case 14 -> multishot = Math.max(0, Math.min(4, multishot + dir));
+            case 15 -> selfHeal = Math.max(0.0F, Math.min(8.0F, selfHeal + dir));
+            case 16 -> selfBuff = !selfBuff;
         }
     }
 
@@ -493,6 +512,7 @@ public class HatsuCreatorScreen extends Screen {
         pierce = d.pierce(); jumps = d.jumps(); homing = d.homing();
         lifesteal = d.lifesteal(); pull = d.pullStrength(); crater = d.craterRadius();
         auraCost = d.baseCost(); cooldown = d.cooldownTicks();
+        knockback = d.knockback(); multishot = d.multishot(); selfHeal = d.selfHeal(); selfBuff = d.selfBuff();
         if (nameBox != null) nameBox.setValue(d.name());
     }
 

@@ -30,7 +30,11 @@ public enum AdvantageDim {
     /** Cuanto MÁS bajo el coste de aura (bajo 20), más ventaja. */
     CHEAP(0.0, 0.3, null, null, d -> Math.max(0, 20 - d.baseCost())),
     /** Lanzar al instante (vs cargado/canalizado) es una ventaja. */
-    INSTANT(0.0, 5.0, null, null, d -> d.castMode() == HatsuCastMode.INSTANT ? 1 : 0);
+    INSTANT(0.0, 5.0, null, null, d -> d.castMode() == HatsuCastMode.INSTANT ? 1 : 0),
+    KNOCKBACK(0.0, 2.5, NenType.ENHANCER, null, d -> d.knockback()),
+    MULTISHOT(0.0, 3.0, NenType.EMITTER, null, d -> d.multishot()),
+    SELF_HEAL(0.0, 1.5, NenType.CONJURER, NenType.ENHANCER, d -> d.selfHeal()),
+    SELF_BUFF(0.0, 5.0, NenType.ENHANCER, NenType.TRANSMUTER, d -> d.selfBuff() ? 1 : 0);
 
     private final double baseline;
     private final double costPerUnit;
