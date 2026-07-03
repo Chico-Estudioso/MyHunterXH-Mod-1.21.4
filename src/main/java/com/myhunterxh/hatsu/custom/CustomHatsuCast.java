@@ -17,6 +17,9 @@ public final class CustomHatsuCast {
 
     static final String NEN_FAST_KEY = "custom_nen_fast";   // ayuno de Nen (sin regen)
     static final String POST_LOCK_KEY = "custom_postlock";  // bloqueo posterior de otras técnicas custom
+    static final String COMBAT_KEY = "custom_combat";       // marca de "en combate" (juramentos por pelea)
+    private static final int COMBAT_WINDOW = 200;           // 10 s sin dañar/recibir daño = fin del combate
+    private static final String ONCE_PREFIX = "custom_once_";
 
     private CustomHatsuCast() {}
 
@@ -24,7 +27,28 @@ public final class CustomHatsuCast {
         return cap.getHatsuCooldown(NEN_FAST_KEY) > 0;
     }
 
-    private static String onceKey(String id) { return "custom_once_" + id; }
+    /** Marca al jugador como "en combate" (llamar al dañar o recibir daño). */
+    public static void markCombat(INenCapability cap) {
+        cap.setHatsuCooldown(COMBAT_KEY, COMBAT_WINDOW);
+    }
+
+    /**
+     * Cada tick de servidor: mantiene vivos los juramentos <b>una vez por combate</b> mientras el
+     * jugador siga en combate y los <b>reinicia</b> en cuanto el combate termina. Llamar tras el
+     * decremento periódico de cooldowns.
+     */
+    public static void tickCombatReset(INenCapability cap) {
+        var map = cap.getHatsuCooldowns();
+        if (cap.getHatsuCooldown(COMBAT_KEY) > 0) {
+            // En combate: refresca los flags para que no expiren a mitad de pelea.
+            map.replaceAll((k, v) -> k.startsWith(ONCE_PREFIX) && v > 0 ? COMBAT_WINDOW : v);
+        } else {
+            // Fuera de combate: la pelea acabó, se pueden volver a usar.
+            map.keySet().removeIf(k -> k.startsWith(ONCE_PREFIX));
+        }
+    }
+
+    private static String onceKey(String id) { return ONCE_PREFIX + id; }
 
     /** {@code null} si puede castear; si no, la clave de lang del bloqueo. */
     public static String canCast(ServerPlayer p, INenCapability cap, CustomHatsuTechnique tech) {
@@ -65,7 +89,11 @@ public final class CustomHatsuCast {
                 }
                 case NEN_FAST -> cap.setHatsuCooldown(NEN_FAST_KEY, 200);   // 10 s sin regen
                 case POST_LOCK -> cap.setHatsuCooldown(POST_LOCK_KEY, 100); // 5 s de bloqueo
-                case ONCE_PER_FIGHT -> cap.setHatsuCooldown(onceKey(tech.id()), 600);
+                case ONCE_PER_FIGHT -> {
+                    // Se mantiene bloqueado mientras dure el combate (tickCombatReset lo reinicia al acabar).
+                    cap.setHatsuCooldown(onceKey(tech.id()), COMBAT_WINDOW);
+                    markCombat(cap);
+                }
                 case SNIPER -> p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15, 6));
                 case HIGH_COST -> cap.consumeAura(8.0F, false); // coste de aura extra
                 case OVERHEAT -> {
