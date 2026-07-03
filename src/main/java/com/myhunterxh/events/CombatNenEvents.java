@@ -39,6 +39,16 @@ public final class CombatNenEvents {
         LivingEntity target = event.getEntity();
         if (target.level().isClientSide()) return;
 
+        // Marca de combate para los juramentos "una vez por combate" (atacante y víctima).
+        if (event.getSource().getEntity() instanceof ServerPlayer atk) {
+            INenCapability ac = NenCapabilityProvider.getOrNull(atk);
+            if (ac != null) com.myhunterxh.hatsu.custom.CustomHatsuCast.markCombat(ac);
+        }
+        if (target instanceof ServerPlayer tgt) {
+            INenCapability tc = NenCapabilityProvider.getOrNull(tgt);
+            if (tc != null) com.myhunterxh.hatsu.custom.CustomHatsuCast.markCombat(tc);
+        }
+
         // Intel: cruzarse en combate con una entidad del mod revela su ficha de bestiario.
         if (event.getSource().getEntity() instanceof ServerPlayer disc) {
             com.myhunterxh.phone.Bestiary.discover(disc, target);

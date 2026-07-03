@@ -54,6 +54,8 @@ public final class PlayerNenEvents {
             cap.getHatsuCooldowns().replaceAll((id, t) -> t - 1);
             cap.getHatsuCooldowns().values().removeIf(t -> t <= 0);
         }
+        // Juramentos "una vez por combate": mantener/reiniciar según el estado de combate.
+        com.myhunterxh.hatsu.custom.CustomHatsuCast.tickCombatReset(cap);
 
         // Casteo en curso (canalizadas / tiempo de conjuro): el servidor procesa el efecto y el aura.
         com.myhunterxh.hatsu.HatsuCasting.serverTick(serverPlayer, cap);
