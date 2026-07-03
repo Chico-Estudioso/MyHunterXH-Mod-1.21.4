@@ -40,7 +40,8 @@ public record CustomHatsuData(
         float baseCost,
         int cooldownTicks,
         int accentColor,
-        List<Counterpart> counterparts) {
+        List<Counterpart> counterparts,
+        AnimStyle animStyle) {
 
     /** Definición inicial por defecto para una técnica nueva del tipo dado (un proyectil sencillo). */
     public static CustomHatsuData defaultFor(NenType type) {
@@ -62,7 +63,8 @@ public record CustomHatsuData(
                 20.0F,   // baseCost
                 60,      // cooldownTicks
                 type.getColor(),
-                new ArrayList<>());
+                new ArrayList<>(),
+                AnimStyle.SPIRAL);
     }
 
     public CompoundTag toNbt() {
@@ -91,6 +93,7 @@ public record CustomHatsuData(
         ListTag cps = new ListTag();
         for (Counterpart c : counterparts) cps.add(StringTag.valueOf(c.key()));
         t.put("counterparts", cps);
+        t.putString("anim", animStyle.key());
         return t;
     }
 
@@ -129,7 +132,8 @@ public record CustomHatsuData(
                 t.getFloat("baseCost"),
                 t.getInt("cooldown"),
                 t.getInt("accent"),
-                cps);
+                cps,
+                AnimStyle.byKey(t.getString("anim")));
     }
 
     /** Código compartible (Base64 del NBT en formato texto SNBT). */
