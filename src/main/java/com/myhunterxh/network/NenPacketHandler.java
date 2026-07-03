@@ -105,6 +105,16 @@ public final class NenPacketHandler {
                 SelectShuAppPacket.CODEC,
                 SelectShuAppPacket::handleServer);
 
+        registrar.playToServer(
+                SaveCustomHatsuPacket.TYPE,
+                SaveCustomHatsuPacket.CODEC,
+                SaveCustomHatsuPacket::handleServer);
+
+        registrar.playToClient(
+                SyncCustomHatsusPacket.TYPE,
+                SyncCustomHatsusPacket.CODEC,
+                SyncCustomHatsusPacket::handleClient);
+
         registrar.playToClient(
                 OpenMissionBoardPacket.TYPE,
                 OpenMissionBoardPacket.CODEC,
