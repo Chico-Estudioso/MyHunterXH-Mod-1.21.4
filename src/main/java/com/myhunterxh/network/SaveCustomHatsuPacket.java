@@ -37,6 +37,13 @@ public record SaveCustomHatsuPacket(int slot, String code) implements CustomPack
                 player.displayClientMessage(Component.translatable("hatsu.myhunterxh.custom.invalid"), true);
                 return;
             }
+            // Validación de balance y techo por rango (el tipo del Hatsu es el del jugador).
+            String err = com.myhunterxh.hatsu.custom.HatsuBalance.validate(
+                    data, cap.getNenType(), cap.getHunterLevel());
+            if (err != null) {
+                player.displayClientMessage(Component.translatable(err), true);
+                return;
+            }
             String id = HatsuLookup.slotId(payload.slot);
             cap.setCustomHatsu(id, data);
             cap.learnHatsu(id);
