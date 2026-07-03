@@ -221,7 +221,8 @@ public class HatsuLoadoutScreen extends Screen {
         g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.hatsu_loadout"),
                 l + W / 2, t + 7, GOLD);
         g.drawString(this.font, "Árbol »", l + W - 48, t + 5, DIM, false);
-        if (cap != null && cap.getCustomHatsuSlots() > 0) {
+        INenCapability creatorCap = ClientNenData.localPlayer();
+        if (creatorCap != null && creatorCap.getCustomHatsuSlots() > 0) {
             g.drawString(this.font, "Crear »", l + W - 52 - 10 - this.font.width("Crear »"), t + 5, GOLD, false);
         }
         g.drawString(this.font, "Mau »", l + 6, t + 5, DIM, false);
