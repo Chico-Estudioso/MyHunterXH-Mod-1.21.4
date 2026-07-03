@@ -30,12 +30,30 @@ Cada técnica tiene un **presupuesto de balance** que debe quedar en **0** (o ne
 - Cada **ventaja** (subir daño, alcance, radio, autoguiado, cooldown bajo…) **suma** puntos según su nivel.
 - Cada **desventaja/contraparte/juramento** (Sniper, autodaño, condición de uso, carga larga…) **resta** puntos.
 - La GUI muestra un **medidor de balance**: verde en 0/negativo (guardable), rojo si sobra poder.
-- **Eficacia por tipo de Nen**: el **coste en puntos** de cada ventaja depende de tu tipo. Una ventaja afín a
-  tu tipo cuesta **menos** puntos (te sale "más barata" → tu tipo hace esa técnica mejor); una ajena cuesta
-  más. Así "los valores de eficacia" dependen del tipo (matriz más abajo).
+- **Eficacia por tipo (afinidad del hexágono)**: cada ventaja lleva **uno o dos "tipos de origen"**. Su coste en
+  puntos se multiplica por la **distancia en el hexágono** entre tu tipo y ese origen:
+  **d0 (tu tipo) ×0.7 · adyacente ×0.9 · dos pasos ×1.15 · opuesto ×1.4**. **Ninguna baja de ×0.7.**
+  Las ventajas **"mitad y mitad"** tienen **dos orígenes adyacentes** y usan la **menor** distancia (baratas si estás
+  cerca de *cualquiera* de los dos) → muchísima variedad y combinaciones. Las ventajas **neutras** (daño, cooldown,
+  coste) no tienen origen: coste plano. El **Especialista** es comodín: trata toda distancia como ≤ 1.
+  Hexágono del mod: **ENH — TRA — EMI — ESP — MAN — CON —** (vuelta a ENH).
 
 Ejemplo (del usuario): un **Emisor** que pone **daño muy alto** en una técnica **rápida** genera mucha "deuda";
 para saldarla puede aceptar la contraparte **Sniper** (queda **inmóvil mientras castea**), que da muchos puntos.
+
+## Techo de poder por rango de Cazador
+
+Regla de balance clave: **por defecto un Hatsu propio NO debe ser más fuerte que los Hatsus ya existentes**. Son
+"normalitos", con sus desventajas, buenos para **situaciones concretas**, y molan por ser **tuyos**. Solo con
+**rango de Cazador alto** se pueden diseñar Hatsus muy rotos.
+
+- Hay un **presupuesto máximo de ventajas** y unos **topes de cada parámetro** (daño, alcance, radio…) que **escalan
+  con el rango/nivel de Cazador**. A rango bajo, presupuesto y topes modestos → técnicas de tier normal. A rango alto,
+  presupuesto y topes altos → técnicas potentes (hasta "rotas").
+- Los valores se **anclan a los Hatsus existentes**: el daño/coste de un custom a un presupuesto dado es comparable
+  (no superior) al de un Hatsu de mentor de coste parecido.
+- El balance por puntos (saldo ≤ 0) sigue vigente **encima** del techo: aunque a rango alto tengas presupuesto para
+  mucho, seguirás necesitando contrapartes para saldar las ventajas.
 
 ## Efectos (qué hace la técnica) — paleta
 
@@ -52,61 +70,84 @@ Se pueden combinar **uno o varios** efectos. Cada uno mapea a una primitiva ya e
 | Cadena (rayo) | `NenChain.lightning` | daño, saltos, alcance de salto |
 | Blink/Dash | `NenDash.blink` | distancia |
 
-## Parámetros personalizables (ventajas)
+## Ventajas (catálogo) — cada una con su(s) tipo(s) de origen
 
-Cada parámetro tiene un **nivel base gratis** y niveles superiores que **cuestan puntos**:
+Cada parámetro tiene un **nivel base gratis**; subirlo **cuesta puntos** (× afinidad de tu tipo al origen). Las de
+**dos orígenes** son híbridas ("mitad y mitad"). Neutras = sin origen (coste plano).
 
-- **Daño** (por nivel).
-- **Alcance / velocidad de proyectil**.
-- **Radio de área / duración**.
-- **Perforación** (atraviesa N enemigos).
-- **Autoguiado** (homing).
-- **Robo de vida** (lifesteal).
-- **Cadena** (salta a +N enemigos).
-- **Ignora armadura** (%).
-- **Cooldown bajo** (baja el enfriamiento).
-- **Coste de aura bajo**.
-- **Casteo instantáneo** (vs cargado/canalizado; instantáneo cuesta puntos).
-- **Efecto elemental extra** (fuego/hielo/veneno/rayo).
-- **Cráter/destrucción de bloques**.
+**Ofensa**
+- **Daño +N** — *neutra*.
+- **Perforación** (atraviesa N) — *EMI*.
+- **Robo de vida** — *ENH*.
+- **Ignora armadura %** — *ENH+MAN*.
+- **Cadena** (+N saltos) — *EMI+ESP*.
+- **Cráter/destrucción** — *ENH+TRA*.
+- **Crítico garantizado** — *ENH+TRA*.
 
-## Contrapartes / desventajas / juramentos (dan puntos)
+**Alcance / movilidad**
+- **Alcance largo** — *EMI*.
+- **Proyectil rápido** — *EMI*.
+- **Autoguiado (homing)** — *EMI+MAN*.
+- **Multi-proyectil (abanico)** — *EMI*.
+- **Blink/Dash incluido** — *TRA+ESP*.
+- **Ataque en carrera** (te impulsa hacia el objetivo) — *ENH+TRA*.
 
-**Desventajas mecánicas** (bajan potencia):
-- **Daño bajo**, **alcance corto**, **radio pequeño**, **objetivo único**.
+**Área / duración**
+- **Radio grande** — *CON+EMI*.
+- **Duración larga (zona)** — *CON*.
+- **Efecto elemental** (fuego/hielo/veneno/rayo) — *TRA*.
+- **Zona que te sigue** — *CON+MAN*.
+- **Doble efecto elemental** — *TRA+EMI*.
+
+**Control**
+- **Atracción (pull)** — *MAN*.
+- **Enraizar (ensnare)** — *MAN+CON*.
+- **Confusión / aturdir** — *MAN*.
+- **Empuje fuerte (knockback)** — *ENH*.
+- **Silencio de Nen** (bloquea el Hatsu del rival un instante) — *MAN+ESP*.
+
+**Utilidad**
+- **Cooldown bajo** — *neutra*.
+- **Coste de aura bajo** — *neutra*.
+- **Casteo instantáneo** (vs cargado) — *neutra (cara)*.
+- **Curación propia al lanzar** — *CON+ENH*.
+- **Buff propio breve** (fuerza/velocidad) — *ENH+TRA*.
+- **Escudo breve al lanzar** — *CON+ENH*.
+- **Marca al objetivo** (recibe +daño un rato) — *MAN+EMI*.
+
+## Contrapartes / desventajas / juramentos (dan puntos) — catálogo ampliado
+
+Cuantas más y más variadas, más combinaciones. Se agrupan por "cuánto dan" (aprox.).
+
+**Desventajas mecánicas** (bajan potencia — dan pocos/medios puntos):
+- **Daño bajo**, **alcance corto**, **radio pequeño**, **objetivo único**, **proyectil lento**.
+- **Sin perforación**, **sin autoguiado**, **efecto más corto** (menos duración).
 - **Cooldown largo**, **coste de aura alto**, **carga larga obligatoria**.
 
-**Contrapartes de riesgo**:
+**Contrapartes de riesgo / manejo** (dan puntos medios):
 - **Sniper**: inmóvil mientras castea.
-- **Autodaño / retroceso** a ti mismo al lanzar.
-- **Sacrificio**: consume vida o aura extra al lanzar.
-- **Frágil**: la técnica se cancela si te golpean/mueven durante el cast.
+- **Autodaño**: te haces daño al lanzar.
+- **Retroceso**: te empuja hacia atrás al lanzar.
+- **Sacrificio de aura** extra / **Sacrificio de vida** al lanzar.
+- **Frágil**: se cancela si te golpean/mueven durante el cast.
+- **Sobrecalentamiento**: cada uso encadenado cuesta más aura.
+- **Imprecisa**: dispersión aleatoria del disparo.
+- **Fuego amigo**: también daña a ti/aliados en el área.
+- **Ayuno de Nen**: no regeneras aura durante X s tras usarla.
+- **Sin arma**: solo funciona a mano vacía.
 
-**Juramentos (condiciones HxH — dan muchos puntos)**:
-- **Solo con poca vida** (< 30 %).
-- **Solo de noche / bajo lluvia / en cierto bioma**.
-- **Solo una vez por combate** (o por día).
+**Juramentos / condiciones (HxH — dan muchos puntos)**:
+- **Solo con poca vida** (< 30 %) / **Solo con vida casi llena** (> 90 %).
+- **Solo de noche** / **solo de día** / **solo bajo lluvia o tormenta** / **solo en cierto bioma**.
+- **Solo una vez por combate** / **X usos por día**.
 - **Bloqueo posterior**: no puedes usar otras técnicas durante X s tras lanzarla.
 - **Anuncio**: retardo obligatorio (la "declaras") antes de que salga.
-- **Especialización**: +poder solo contra cierto tipo de enemigo (estilo Kurapika).
+- **Especialización**: +poder solo contra cierto tipo de enemigo, normal/menos contra el resto (estilo Kurapika).
+- **Compromiso de aura**: solo rinde a full con Ren/aura activa.
 
-> El catálogo exacto (valores en puntos de cada ventaja/contraparte) se afina en conjunto. Regla: **para cada
-> tipo de Nen unas serán mejores (más baratas) que otras**.
-
-## Matriz de eficacia por tipo de Nen (borrador)
-
-Multiplicador de **coste en puntos** por ventaja (barato = afín = tu tipo la hace mejor):
-
-| Ventaja \ Tipo | POT | TRA | EMI | CON | MAN | ESP |
-|---|---|---|---|---|---|---|
-| Daño melee / robo de vida | **0.7** | 1.0 | 1.3 | 1.2 | 1.1 | 1.0 |
-| Proyectil / alcance / autoguiado | 1.3 | 1.0 | **0.7** | 1.2 | 1.1 | 1.0 |
-| Efecto elemental | 1.1 | **0.7** | 1.0 | 1.2 | 1.1 | 1.0 |
-| Zona persistente / enraizar / duración | 1.2 | 1.1 | 1.1 | **0.7** | 1.0 | 1.0 |
-| Control (atracción / confusión) / juramentos | 1.1 | 1.1 | 1.2 | 1.0 | **0.7** | 1.0 |
-| Comodín (todo un poco) | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | **0.85** |
-
-(POT=Potenciador, TRA=Transmutador, EMI=Emisor, CON=Conjurador, MAN=Manipulador, ESP=Especialista.)
+> Los **valores exactos en puntos** de cada ventaja/contraparte se afinan en conjunto (el sistema de afinidad de arriba
+> ya reparte "unas mejores que otras" por tipo automáticamente). Estos valores viven en tablas fáciles de tocar, no
+> hardcodeadas por técnica.
 
 ## Vista previa animada
 
