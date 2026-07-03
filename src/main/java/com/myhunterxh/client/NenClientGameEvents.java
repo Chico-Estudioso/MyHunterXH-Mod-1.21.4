@@ -118,7 +118,7 @@ public final class NenClientGameEvents {
 
             String id = i < equipped.size() ? equipped.get(i) : "";
             if (id == null || id.isEmpty()) continue;
-            HatsuTechnique tech = HatsuRegistry.get(id);
+            HatsuTechnique tech = com.myhunterxh.hatsu.custom.HatsuLookup.resolve(cap, id);
             if (tech == null || cap.getHatsuCooldown(id) > 0) continue;
 
             switch (tech.castMode()) {
