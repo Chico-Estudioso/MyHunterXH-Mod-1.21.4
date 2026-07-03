@@ -83,6 +83,11 @@ public final class NenRegeneration {
             delta -= cfg.enCostPerSecond.get().floatValue() / TICKS_PER_SECOND;
         }
 
+        // Ayuno de Nen (contraparte de un Hatsu propio): no regeneras aura un rato.
+        if (delta > 0.0F && com.myhunterxh.hatsu.custom.CustomHatsuCast.isNenFast(cap)) {
+            delta = 0.0F;
+        }
+
         // Manzana de Nen: acelera la regeneracion de aura mientras el buff este activo.
         if (delta > 0.0F) {
             delta *= com.myhunterxh.items.AuraAppleItem.regenBoost(cap);
