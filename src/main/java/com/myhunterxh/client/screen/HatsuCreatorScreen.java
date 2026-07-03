@@ -84,6 +84,7 @@ public class HatsuCreatorScreen extends Screen {
     private float anim = 0.0F;
     private ExaminerEntity casterNpc;      // maniquí 3D GeckoLib para la vista previa
     private boolean casterFailed = false;  // si el render 3D falla una vez, se cae al preview 2D
+    private int lastCastLoop = -1;         // control para disparar la animación una vez por bucle
 
     public HatsuCreatorScreen() {
         super(Component.translatable("screen.myhunterxh.hatsu_creator"));
@@ -318,10 +319,14 @@ public class HatsuCreatorScreen extends Screen {
         // Vista previa animada: dibuja el EFECTO real del Hatsu proyectado desde el lanzador,
         // con el estilo elegido como destello de conjuro alrededor de él.
         int col = 0xFF000000 | (type.getColor() & 0xFFFFFF);
+        // Efecto que se muestra ahora mismo (cicla entre los seleccionados). Se pasa al lanzador 3D
+        // para orientarlo hacia el efecto y sincronizar su animación.
+        CustomEffect[] act = effects.toArray(new CustomEffect[0]);
+        CustomEffect shown = act.length == 0 ? null : act[((int) (anim / 70)) % act.length];
         // Lanzador 3D (modelo GeckoLib). Si el render 3D falla, se usa el muñeco 2D de reserva.
         int casterX = x + 16, casterFeet = py + h - 12;
-        boolean caster3D = renderCaster3D(g, casterX, casterFeet, Math.max(14, h / 3), mouseX, mouseY);
-        renderEffectScene(g, x, py, w, h, col, caster3D);
+        boolean caster3D = renderCaster3D(g, casterX, casterFeet, Math.max(14, h / 3), shown);
+        renderEffectScene(g, x, py, w, h, col, caster3D, shown);
         // Selector de estilo (clic en el preview: izquierda anterior / derecha siguiente).
         String an = Component.translatable(animStyle.displayKey()).getString();
         g.drawCenteredString(this.font, "‹ " + an + " ›", x + w / 2, py + h - 11, GOLD);
@@ -397,7 +402,7 @@ public class HatsuCreatorScreen extends Screen {
      * hacia la derecha. Si hay varios efectos, se turnan para que cada uno se vea. El estilo de
      * animación elegido se dibuja como destello de conjuro alrededor del lanzador.
      */
-    private void renderEffectScene(GuiGraphics g, int x, int py, int w, int h, int col, boolean caster3D) {
+    private void renderEffectScene(GuiGraphics g, int x, int py, int w, int h, int col, boolean caster3D, CustomEffect shown) {
         int light = lighten(col, 0.5F);
         int casterX = x + 14, casterY = py + h - 18;
         int impactX = x + w - 20, impactY = py + h / 2;
@@ -411,9 +416,7 @@ public class HatsuCreatorScreen extends Screen {
         // Destello del estilo (el "conjuro") alrededor del lanzador, tenue.
         renderStylePreview(g, casterX + 2, casterY - 2, Math.min(14, h / 4), (col & 0x00FFFFFF) | 0x77000000);
 
-        CustomEffect[] act = effects.toArray(new CustomEffect[0]);
-        if (act.length == 0) return;
-        CustomEffect shown = act[((int) (anim / 70)) % act.length];
+        if (shown == null) return;
         float ph = (anim % 40) / 40.0F; // bucle de ~2 s
         switch (shown) {
             case PROJECTILE -> drawProjectile(g, casterX, casterY - 3, impactX, impactY, ph, col, light);
@@ -425,30 +428,47 @@ public class HatsuCreatorScreen extends Screen {
             case CHAIN -> drawChain(g, casterX, casterY - 3, impactX, impactY, col, light);
             case DASH -> drawDash(g, casterX, casterY - 3, impactX, ph, col, light);
         }
-        if (act.length > 1) {
+        if (effects.size() > 1) {
             g.drawString(this.font, Component.translatable(shown.displayKey()), x + 4, py + 3, DIM, false);
         }
     }
 
+    /** Animación GeckoLib que mejor pega con cada efecto (cuerpo a cuerpo → golpe; a distancia → casteo). */
+    private static String animForEffect(CustomEffect e) {
+        if (e == null) return "cast";
+        return switch (e) {
+            case IMPACT, PULL, ENSNARE, DASH -> "attack";
+            default -> "cast"; // PROJECTILE, BEAM, ZONE, CHAIN
+        };
+    }
+
     /**
      * Dibuja el lanzador como un modelo 3D de GeckoLib (el maniquí Examinador) usando el helper de
-     * inventario de vanilla. Reproduce en bucle la animación "cast". Si algo falla en tiempo de
-     * ejecución, marca el fallo y devuelve {@code false} para caer al muñeco 2D (nunca crashea el GUI).
+     * inventario de vanilla. Lo <b>orienta hacia el efecto</b> (a la derecha) y <b>sincroniza la
+     * animación</b> con el efecto mostrado, re-disparándola una vez por bucle. Si algo falla en tiempo
+     * de ejecución, marca el fallo y devuelve {@code false} para caer al muñeco 2D (nunca crashea el GUI).
      */
-    private boolean renderCaster3D(GuiGraphics g, int cx, int feetY, int scale, int mouseX, int mouseY) {
+    private boolean renderCaster3D(GuiGraphics g, int cx, int feetY, int scale, CustomEffect shown) {
         if (casterFailed) return false;
         try {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null) return false;
             if (casterNpc == null) {
                 casterNpc = new ExaminerEntity(ModEntities.EXAMINER.get(), mc.level);
-                casterNpc.triggerAnim("cast");
             }
-            // Re-dispara la animación de casteo periódicamente para que se vea en bucle.
-            if (anim % 55 < 1.6F) casterNpc.triggerAnim("cast");
+            // Dispara la animación adecuada una vez por bucle (~2 s), sincronizada con el efecto.
+            int loop = (int) (anim / 40);
+            if (loop != lastCastLoop) {
+                lastCastLoop = loop;
+                casterNpc.triggerAnim(animForEffect(shown));
+            }
             int half = Math.max(10, scale / 2);
+            // Orientación fija en 3/4 mirando a la derecha (hacia el efecto): pseudo-ratón desplazado.
+            float rectCx = cx, rectCy = feetY - scale * 0.75F;
+            float faceX = rectCx - scale * 1.5F; // a la izquierda del centro → el modelo gira a la derecha
+            float faceY = rectCy - scale * 0.4F; // ligeramente arriba → se le ve la cara
             InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx - half, feetY - scale, cx + half, feetY,
-                    scale, 0.0625F, mouseX, mouseY, casterNpc);
+                    scale, 0.0625F, faceX, faceY, casterNpc);
             return true;
         } catch (Throwable t) {
             casterFailed = true;
