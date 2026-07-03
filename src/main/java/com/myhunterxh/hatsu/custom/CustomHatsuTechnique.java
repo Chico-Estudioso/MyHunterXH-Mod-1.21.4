@@ -15,7 +15,10 @@ import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -76,6 +79,16 @@ public class CustomHatsuTechnique extends HatsuTechnique {
                                 v.y + level.getRandom().nextGaussian() * s,
                                 v.z + level.getRandom().nextGaussian() * s);
                     }
+                    // Multidisparo: proyectiles extra en abanico.
+                    int extra = cps.contains(Counterpart.SINGLE_TARGET) ? 0 : data.multishot();
+                    for (int k = 0; k < extra; k++) {
+                        NenProjectile ex = NenProjectile.shoot(p, type, dmg, data.speed(), false);
+                        ex.setPierce(data.pierce());
+                        Vec3 v = ex.getDeltaMovement();
+                        double ang = Math.toRadians((k % 2 == 0 ? 1 : -1) * (10 + 6 * (k / 2)));
+                        double cos = Math.cos(ang), sin = Math.sin(ang);
+                        ex.setDeltaMovement(v.x * cos - v.z * sin, v.y, v.x * sin + v.z * cos);
+                    }
                     did = true;
                 }
                 case BEAM -> { NenBeam.cone(level, p, type, effRange, 22.0, dmg); did = true; }
@@ -100,6 +113,24 @@ public class CustomHatsuTechnique extends HatsuTechnique {
                     }
                 }
                 case DASH -> { if (NenDash.blink(p, effRange, type.getColor())) did = true; }
+            }
+        }
+        // Ventajas de utilidad al lanzar.
+        if (data.selfHeal() > 0) p.heal(data.selfHeal());
+        if (data.selfBuff()) {
+            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 1));
+            p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0));
+        }
+        if (data.knockback() > 0) {
+            for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class,
+                    new AABB(impact, impact).inflate(Math.max(2.0, data.radius())), e -> e.isAlive() && e != p)) {
+                Vec3 away = t.position().subtract(impact);
+                double d = away.length();
+                if (d > 0.2) {
+                    Vec3 v = away.scale(data.knockback() / d);
+                    t.push(v.x, 0.25, v.z);
+                    t.hurtMarked = true;
+                }
             }
         }
         return did;

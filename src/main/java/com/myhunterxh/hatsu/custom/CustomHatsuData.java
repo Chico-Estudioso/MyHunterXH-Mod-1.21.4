@@ -41,7 +41,11 @@ public record CustomHatsuData(
         int cooldownTicks,
         int accentColor,
         List<Counterpart> counterparts,
-        AnimStyle animStyle) {
+        AnimStyle animStyle,
+        double knockback,
+        int multishot,
+        float selfHeal,
+        boolean selfBuff) {
 
     /** Definición inicial por defecto para una técnica nueva del tipo dado (un proyectil sencillo). */
     public static CustomHatsuData defaultFor(NenType type) {
@@ -64,7 +68,8 @@ public record CustomHatsuData(
                 60,      // cooldownTicks
                 type.getColor(),
                 new ArrayList<>(),
-                AnimStyle.SPIRAL);
+                AnimStyle.SPIRAL,
+                0.0, 0, 0.0F, false);
     }
 
     public CompoundTag toNbt() {
@@ -94,6 +99,10 @@ public record CustomHatsuData(
         for (Counterpart c : counterparts) cps.add(StringTag.valueOf(c.key()));
         t.put("counterparts", cps);
         t.putString("anim", animStyle.key());
+        t.putDouble("knockback", knockback);
+        t.putInt("multishot", multishot);
+        t.putFloat("selfHeal", selfHeal);
+        t.putBoolean("selfBuff", selfBuff);
         return t;
     }
 
@@ -133,7 +142,11 @@ public record CustomHatsuData(
                 t.getInt("cooldown"),
                 t.getInt("accent"),
                 cps,
-                AnimStyle.byKey(t.getString("anim")));
+                AnimStyle.byKey(t.getString("anim")),
+                t.getDouble("knockback"),
+                t.getInt("multishot"),
+                t.getFloat("selfHeal"),
+                t.getBoolean("selfBuff"));
     }
 
     /** Código compartible (Base64 del NBT en formato texto SNBT). */
