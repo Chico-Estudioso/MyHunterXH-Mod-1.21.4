@@ -6,6 +6,9 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenCombat;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Maquina de estados de casteo en servidor (adaptacion de la logica de "casting" de Iron's
@@ -29,6 +32,9 @@ public final class HatsuCasting {
 
         NenType type = cap.getNenType();
         int elapsed = cap.getCastProgress();
+
+        // Francotirador: te clava en el sitio mientras apuntas (canalizas / conjuras).
+        rootIfSniper(player, tech);
 
         switch (tech.castMode()) {
             case CHANNELED -> {
@@ -133,6 +139,20 @@ public final class HatsuCasting {
         cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());
         if (!"nen_copy".equals(tech.id())) cap.setLastHatsu(tech.id());
         HatsuMastery.notifyIfLeveledUp(player, tech, usesBefore);
+    }
+
+    /**
+     * Si la tecnica en curso es un Hatsu propio con la contraparte <b>Francotirador</b>, inmoviliza al
+     * lanzador durante el apuntado: lentitud extrema y velocidad horizontal a cero cada tick.
+     */
+    private static void rootIfSniper(ServerPlayer player, HatsuTechnique tech) {
+        if (tech instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique cht
+                && cht.data().counterparts().contains(com.myhunterxh.hatsu.custom.Counterpart.SNIPER)) {
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 6, 10, false, false));
+            Vec3 m = player.getDeltaMovement();
+            player.setDeltaMovement(0.0, m.y, 0.0);
+            player.hurtMarked = true;
+        }
     }
 
     private static void clear(INenCapability cap) {
