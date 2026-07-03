@@ -1,6 +1,7 @@
 package com.myhunterxh.hatsu.custom;
 
 import com.myhunterxh.nen.capability.INenCapability;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -42,6 +43,9 @@ public final class CustomHatsuCast {
                 case ONCE_PER_FIGHT -> {
                     if (cap.getHatsuCooldown(onceKey(tech.id())) > 0) return "hatsu.myhunterxh.custom.blk_once";
                 }
+                case NO_WEAPON -> {
+                    if (!p.getMainHandItem().isEmpty()) return "hatsu.myhunterxh.custom.blk_no_weapon";
+                }
                 default -> { }
             }
         }
@@ -63,9 +67,36 @@ public final class CustomHatsuCast {
                 case POST_LOCK -> cap.setHatsuCooldown(POST_LOCK_KEY, 100); // 5 s de bloqueo
                 case ONCE_PER_FIGHT -> cap.setHatsuCooldown(onceKey(tech.id()), 600);
                 case SNIPER -> p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15, 6));
+                case HIGH_COST -> cap.consumeAura(8.0F, false); // coste de aura extra
+                case OVERHEAT -> {
+                    String k = "overheat_" + tech.id();
+                    if (cap.getHatsuCooldown(k) > 0) cap.consumeAura(8.0F, false); // uso encadenado: más aura
+                    cap.setHatsuCooldown(k, 100);
+                }
+                case LONG_COOLDOWN -> cap.setHatsuCooldown(tech.id(), cap.getHatsuCooldown(tech.id()) + 100);
+                case FRIENDLY_FIRE -> p.hurtServer(lvl, p.damageSources().magic(), 2.0F); // riesgo de tu propio efecto
+                case ANNOUNCE -> {
+                    p.addEffect(new MobEffectInstance(MobEffects.GLOWING, 40, 0)); // te delata un instante
+                    p.displayClientMessage(Component.translatable("hatsu.myhunterxh.custom.announced",
+                            Component.literal(tech.data().name())), false);
+                }
                 default -> { }
             }
         }
+    }
+
+    /**
+     * Rompe la canalización de un Hatsu propio <b>Frágil</b> si el lanzador recibe daño mientras castea.
+     * Se llama desde el evento de daño entrante.
+     */
+    public static void breakFragileIfCasting(ServerPlayer p, INenCapability cap) {
+        String id = cap.getCastingHatsu();
+        if (id == null || id.isEmpty()) return;
+        if (!(HatsuLookup.resolve(cap, id) instanceof CustomHatsuTechnique cht)) return;
+        if (!cht.data().counterparts().contains(Counterpart.FRAGILE)) return;
+        cap.setCastingHatsu("");
+        cap.setCastProgress(0);
+        p.displayClientMessage(Component.translatable("hatsu.myhunterxh.custom.fragile_broken"), true);
     }
 
     private static boolean isNight(ServerPlayer p) {
