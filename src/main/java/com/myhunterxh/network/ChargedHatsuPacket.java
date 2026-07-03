@@ -44,6 +44,11 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
             }
             if (cap.getHatsuCooldown(payload.techniqueId) > 0) return;
 
+            if (tech instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique cht) {
+                String blk = com.myhunterxh.hatsu.custom.CustomHatsuCast.canCast(player, cap, cht);
+                if (blk != null) { player.displayClientMessage(Component.translatable(blk), true); return; }
+            }
+
             NenType type = cap.getNenType();
             int maxTicks = tech.maxChargeTicks();
             float pct = maxTicks > 0
@@ -94,6 +99,9 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
                 cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());
                 if (!"nen_copy".equals(payload.techniqueId)) cap.setLastHatsu(payload.techniqueId);
                 com.myhunterxh.hatsu.HatsuMastery.notifyIfLeveledUp(player, tech, usesBefore);
+                if (tech instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique cht2) {
+                    com.myhunterxh.hatsu.custom.CustomHatsuCast.onCast(player, cap, cht2);
+                }
                 NenCapabilityProvider.sync(player);
             }
         });
