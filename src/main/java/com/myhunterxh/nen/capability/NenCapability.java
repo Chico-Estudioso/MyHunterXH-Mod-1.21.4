@@ -62,6 +62,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final Set<String> unlockedMaus = new HashSet<>();
     private final Map<String, String> shuApps = new HashMap<>(); // categoria -> id de app de Shu elegida
     private final Map<String, Integer> shuMastery = new HashMap<>(); // categoria -> usos de Shu (maestria)
+    private final Map<String, com.myhunterxh.hatsu.custom.CustomHatsuData> customHatsus = new HashMap<>(); // id custom -> definicion
+    private int customHatsuSlots = 1; // slots de Hatsu propio desbloqueados (1..3)
     private final Set<String> learnedUpgrades = new HashSet<>();
     private final Set<String> completedTrust = new HashSet<>();
     private String trustMentor = "";
@@ -167,6 +169,16 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         shuMastery.put(category, v);
         return v;
     }
+
+    @Override public Map<String, com.myhunterxh.hatsu.custom.CustomHatsuData> getCustomHatsus() { return customHatsus; }
+    @Override public com.myhunterxh.hatsu.custom.CustomHatsuData getCustomHatsu(String id) { return customHatsus.get(id); }
+    @Override public void setCustomHatsu(String id, com.myhunterxh.hatsu.custom.CustomHatsuData data) {
+        if (id == null || id.isEmpty()) return;
+        if (data == null) customHatsus.remove(id);
+        else customHatsus.put(id, data);
+    }
+    @Override public int getCustomHatsuSlots() { return customHatsuSlots; }
+    @Override public void setCustomHatsuSlots(int slots) { this.customHatsuSlots = Math.max(1, Math.min(3, slots)); }
 
     @Override public int getHunterXP() { return hunterXP; }
     @Override public void setHunterXP(int xp) { this.hunterXP = Math.max(0, xp); }
@@ -463,6 +475,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.shuApps.putAll(other.getShuApps());
         this.shuMastery.clear();
         this.shuMastery.putAll(other.getShuMastery());
+        this.customHatsus.clear();
+        this.customHatsus.putAll(other.getCustomHatsus());
+        this.customHatsuSlots = other.getCustomHatsuSlots();
         this.learnedUpgrades.clear();
         this.learnedUpgrades.addAll(other.getLearnedUpgrades());
         this.completedTrust.clear();
@@ -590,6 +605,11 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         CompoundTag shuMasteryTag = new CompoundTag();
         shuMastery.forEach(shuMasteryTag::putInt);
         tag.put("shuMastery", shuMasteryTag);
+
+        CompoundTag customHatsusTag = new CompoundTag();
+        customHatsus.forEach((id, data) -> customHatsusTag.put(id, data.toNbt()));
+        tag.put("customHatsus", customHatsusTag);
+        tag.putInt("customHatsuSlots", customHatsuSlots);
 
         ListTag upgrades = new ListTag();
         for (String id : learnedUpgrades) {
@@ -733,6 +753,13 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         shuMastery.clear();
         CompoundTag shuMasteryTag = tag.getCompound("shuMastery");
         for (String k : shuMasteryTag.getAllKeys()) shuMastery.put(k, shuMasteryTag.getInt(k));
+
+        customHatsus.clear();
+        CompoundTag customHatsusTag = tag.getCompound("customHatsus");
+        for (String k : customHatsusTag.getAllKeys()) {
+            customHatsus.put(k, com.myhunterxh.hatsu.custom.CustomHatsuData.fromNbt(customHatsusTag.getCompound(k)));
+        }
+        customHatsuSlots = tag.contains("customHatsuSlots") ? Math.max(1, Math.min(3, tag.getInt("customHatsuSlots"))) : 1;
 
         learnedUpgrades.clear();
         ListTag upgradesTag = tag.getList("learnedUpgrades", Tag.TAG_STRING);
