@@ -1,0 +1,383 @@
+package com.myhunterxh.client.screen;
+
+import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.hatsu.HatsuCastMode;
+import com.myhunterxh.hatsu.NenZone;
+import com.myhunterxh.hatsu.custom.Counterpart;
+import com.myhunterxh.hatsu.custom.CustomEffect;
+import com.myhunterxh.hatsu.custom.CustomHatsuData;
+import com.myhunterxh.hatsu.custom.HatsuBalance;
+import com.myhunterxh.hatsu.custom.HatsuLookup;
+import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.network.SaveCustomHatsuPacket;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+
+/**
+ * <b>Creador de Hatsus</b> (Hatsu Creation). GUI grande para diseñar un Hatsu propio: eliges los
+ * efectos, ajustas parámetros, marcas contrapartes y ves el <b>balance en vivo</b>; luego guardas,
+ * exportas o importas. Recrea la maqueta (tema azul/oro) y cablea todo a la lógica ya existente
+ * ({@link CustomHatsuData} / {@link HatsuBalance} / {@link SaveCustomHatsuPacket}).
+ */
+public class HatsuCreatorScreen extends Screen {
+
+    // Paleta
+    private static final int BG = 0xF00A1024;
+    private static final int PANEL = 0xF0121A38;
+    private static final int BORDER = 0xFFC9A24B;
+    private static final int CELL = 0xFF1B2547;
+    private static final int CELL_SEL = 0xFF3A4E12;
+    private static final int GOLD = 0xFFE8C860;
+    private static final int TEXT = 0xFFD7DCEA;
+    private static final int DIM = 0xFF7A83A0;
+    private static final int GREEN = 0xFF57C46A;
+    private static final int RED = 0xFFCB4B4B;
+
+    private final NenType type;
+    private final int slots;
+
+    // Estado editable
+    private int slot = 0;
+    private final EnumSet<CustomEffect> effects = EnumSet.noneOf(CustomEffect.class);
+    private final EnumSet<Counterpart> counterparts = EnumSet.noneOf(Counterpart.class);
+    private HatsuCastMode castMode = HatsuCastMode.INSTANT;
+    private float damage = 6.0F;
+    private double range = 24.0;
+    private double radius = 3.0;
+    private float speed = 1.4F;
+    private int duration = 80;
+
+    private EditBox nameBox;
+    private int cpScroll = 0;
+    private float anim = 0.0F;
+
+    public HatsuCreatorScreen() {
+        super(Component.translatable("screen.myhunterxh.hatsu_creator"));
+        INenCapability cap = ClientNenData.localPlayer();
+        this.type = cap != null ? cap.getNenType() : NenType.ENHANCER;
+        this.slots = cap != null ? Math.max(1, cap.getCustomHatsuSlots()) : 1;
+    }
+
+    @Override
+    protected void init() {
+        nameBox = new EditBox(this.font, left() + 20, top() + H() - 34, 220, 16,
+                Component.translatable("screen.myhunterxh.hatsu_creator.name"));
+        nameBox.setMaxLength(28);
+        nameBox.setValue("Hatsu propio");
+        addRenderableWidget(nameBox);
+        loadSlot(slot);
+    }
+
+    // ── Geometría (layout a pantalla completa con márgenes) ──
+    private int left() { return 20; }
+    private int top() { return 20; }
+    private int W() { return this.width - 40; }
+    private int H() { return this.height - 40; }
+
+    private void loadSlot(int s) {
+        slot = s;
+        INenCapability cap = ClientNenData.localPlayer();
+        CustomHatsuData d = cap != null ? cap.getCustomHatsu(HatsuLookup.slotId(s)) : null;
+        effects.clear(); counterparts.clear();
+        if (d != null) {
+            effects.addAll(d.effects());
+            counterparts.addAll(d.counterparts());
+            castMode = d.castMode();
+            damage = d.damage(); range = d.range(); radius = d.radius();
+            speed = d.speed(); duration = d.durationTicks();
+            if (nameBox != null) nameBox.setValue(d.name());
+        } else {
+            effects.add(CustomEffect.PROJECTILE);
+            castMode = HatsuCastMode.INSTANT;
+            damage = 6.0F; range = 24.0; radius = 3.0; speed = 1.4F; duration = 80;
+            if (nameBox != null) nameBox.setValue("Hatsu propio");
+        }
+    }
+
+    /** Construye la definición desde el estado actual del editor. */
+    private CustomHatsuData build() {
+        List<CustomEffect> fx = new ArrayList<>(effects);
+        if (fx.isEmpty()) fx.add(CustomEffect.PROJECTILE);
+        return new CustomHatsuData(
+                nameBox != null ? nameBox.getValue() : "Hatsu propio",
+                type, castMode, fx,
+                damage, range, radius, speed, duration,
+                0, 0, false, 0.0F, 0.6, 0, NenZone.Kind.FIRE,
+                20.0F, 60, type.getColor(),
+                new ArrayList<>(counterparts));
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        this.renderBackground(g, mouseX, mouseY, partial);
+        anim += partial;
+        int l = left(), t = top(), w = W(), h = H();
+        g.fill(l - 2, t - 2, l + w + 2, t + h + 2, BORDER);
+        g.fill(l, t, l + w, t + h, BG);
+        g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.hatsu_creator"),
+                l + w / 2, t + 6, GOLD);
+
+        int colW = (w - 40) / 4;
+        int c0 = l + 16;                 // efectos
+        int c1 = c0 + colW;              // parámetros
+        int c2 = c1 + colW;              // preview + balance
+        int c3 = c2 + colW + 8;          // checklist
+        int gy = t + 40;
+
+        renderEffects(g, c0, gy, colW - 16, mouseX, mouseY);
+        renderParams(g, c1, gy, colW - 16, mouseX, mouseY);
+        renderPreviewAndBalance(g, c2, gy, colW - 8, h - 120);
+        renderChecklist(g, c3, gy, l + w - c3 - 12, mouseX, mouseY);
+        renderCastingMode(g, c1, t + h - 60, colW - 16, mouseX, mouseY);
+        renderSlotsAndButtons(g, l + w - 200, t + h - 34, mouseX, mouseY);
+
+        g.drawString(this.font, Component.translatable("screen.myhunterxh.hatsu_creator.name"),
+                l + 20, t + h - 46, DIM, false);
+        super.render(g, mouseX, mouseY, partial); // EditBox
+    }
+
+    private void renderEffects(GuiGraphics g, int x, int y, int w, int mx, int my) {
+        g.drawString(this.font, "❖ Efectos", x, y, GOLD, false);
+        CustomEffect[] all = CustomEffect.values();
+        int cell = 22, gap = 4, cols = 2;
+        int cw = (w - gap) / cols;
+        for (int i = 0; i < all.length; i++) {
+            int cx = x + (i % cols) * (cw + gap);
+            int cyy = y + 14 + (i / cols) * (cell + gap);
+            boolean sel = effects.contains(all[i]);
+            boolean hov = mx >= cx && mx < cx + cw && my >= cyy && my < cyy + cell;
+            g.fill(cx, cyy, cx + cw, cyy + cell, sel ? CELL_SEL : (hov ? 0xFF243056 : CELL));
+            if (sel) g.fill(cx, cyy, cx + cw, cyy + 1, GOLD);
+            g.drawString(this.font, Component.translatable(all[i].displayKey()),
+                    cx + 4, cyy + 7, sel ? GOLD : TEXT, false);
+        }
+    }
+
+    private void renderParams(GuiGraphics g, int x, int y, int w, int mx, int my) {
+        g.drawString(this.font, "⚙ Parámetros", x, y, GOLD, false);
+        String[] labels = {"Daño", "Alcance", "Radio", "Velocidad", "Duración"};
+        String[] vals = {fmt(damage), fmt((float) range), fmt((float) radius), fmt(speed), duration + "t"};
+        for (int i = 0; i < 5; i++) {
+            int ry = y + 16 + i * 26;
+            g.drawString(this.font, labels[i] + ": §e" + vals[i], x, ry, TEXT, false);
+            // barra
+            g.fill(x + 14, ry + 12, x + w - 14, ry + 15, CELL);
+            // botones - / +
+            g.fill(x, ry + 9, x + 10, ry + 19, CELL);
+            g.drawString(this.font, "-", x + 3, ry + 10, GOLD, false);
+            g.fill(x + w - 10, ry + 9, x + w, ry + 19, CELL);
+            g.drawString(this.font, "+", x + w - 7, ry + 10, GOLD, false);
+        }
+    }
+
+    private void renderCastingMode(GuiGraphics g, int x, int y, int w, int mx, int my) {
+        g.drawString(this.font, "Modo de casteo", x, y, GOLD, false);
+        HatsuCastMode[] modes = {HatsuCastMode.INSTANT, HatsuCastMode.CHARGE, HatsuCastMode.CHANNELED};
+        String[] nm = {"Instantáneo", "Cargado", "Canalizado"};
+        for (int i = 0; i < 3; i++) {
+            int cx = x + i * (w / 3);
+            boolean sel = castMode == modes[i];
+            g.fill(cx, y + 12, cx + w / 3 - 4, y + 26, sel ? CELL_SEL : CELL);
+            g.drawString(this.font, nm[i], cx + 3, y + 16, sel ? GOLD : DIM, false);
+        }
+    }
+
+    private void renderPreviewAndBalance(GuiGraphics g, int x, int y, int w, int h) {
+        g.drawCenteredString(this.font, "Vista previa", x + w / 2, y, GOLD);
+        int py = y + 12;
+        g.fill(x, py, x + w, py + h, 0xFF05070F);
+        g.fill(x, py, x + w, py + 1, BORDER);
+        // remolino animado simple
+        int cx = x + w / 2, cyy = py + h / 2;
+        for (int i = 0; i < 24; i++) {
+            double a = anim * 0.06 + i * 0.5;
+            double r = 4 + (i % 12) * 2;
+            int px = cx + (int) (Math.cos(a) * r);
+            int pz = cyy + (int) (Math.sin(a) * r);
+            g.fill(px, pz, px + 2, pz + 2, 0xFF000000 | (type.getColor() & 0xFFFFFF));
+        }
+        // Balance meter
+        int by = py + h + 10;
+        g.drawCenteredString(this.font, "Balance", x + w / 2, by, GOLD);
+        CustomHatsuData data = build();
+        double adv = HatsuBalance.advantageCost(data, type);
+        double credit = HatsuBalance.counterpartCredit(data);
+        double bal = adv - credit;
+        int barY = by + 12;
+        g.fill(x, barY, x + w / 2, barY + 8, 0xFF2A5A32);
+        g.fill(x + w / 2, barY, x + w, barY + 8, 0xFF5A2A2A);
+        // marcador: centro = 0; se desplaza a la derecha si sobra poder
+        double span = Math.max(6.0, adv + credit + 6.0);
+        int hx = x + w / 2 + (int) (Math.max(-1, Math.min(1, bal / span)) * (w / 2 - 4));
+        g.fill(hx - 2, barY - 2, hx + 2, barY + 10, bal <= 0.01 ? GREEN : RED);
+        g.drawCenteredString(this.font, (bal <= 0.01 ? "§aBalanceada" : "§cSobran +" + fmt((float) bal))
+                + " §7(ventaja " + fmt((float) adv) + "/" + fmt((float) HatsuBalance.maxBudget(hunterLevel())) + ")",
+                x + w / 2, barY + 12, TEXT);
+    }
+
+    private void renderChecklist(GuiGraphics g, int x, int y, int w, int mx, int my) {
+        g.drawString(this.font, "✔ Contrapartes", x, y, GOLD, false);
+        Counterpart[] all = Counterpart.values();
+        int rows = 11;
+        cpScroll = Math.max(0, Math.min(cpScroll, Math.max(0, all.length - rows)));
+        for (int r = 0; r < rows; r++) {
+            int i = cpScroll + r;
+            if (i >= all.length) break;
+            int ry = y + 14 + r * 15;
+            boolean on = counterparts.contains(all[i]);
+            boolean hov = mx >= x && mx < x + w && my >= ry && my < ry + 14;
+            g.fill(x, ry, x + 10, ry + 10, on ? RED : CELL);
+            if (on) g.drawString(this.font, "✔", x + 1, ry + 1, 0xFFFFFFFF, false);
+            String nm = Component.translatable(all[i].displayKey()).getString() + " §8+" + all[i].credit();
+            g.drawString(this.font, trim(nm, w - 16), x + 14, ry + 1, hov ? GOLD : TEXT, false);
+        }
+    }
+
+    private void renderSlotsAndButtons(GuiGraphics g, int x, int y, int mx, int my) {
+        for (int i = 0; i < 3; i++) {
+            int sx = x + i * 20;
+            boolean sel = i == slot;
+            boolean avail = i < slots;
+            g.fill(sx, y - 22, sx + 16, y - 6, sel ? CELL_SEL : CELL);
+            g.drawString(this.font, String.valueOf(i + 1), sx + 5, y - 18, avail ? (sel ? GOLD : TEXT) : DIM, false);
+        }
+        String[] btn = {"GUARDAR", "EXPORTAR", "IMPORTAR"};
+        for (int i = 0; i < 3; i++) {
+            int bx = x + i * 66;
+            g.fill(bx, y, bx + 62, y + 16, CELL);
+            g.fill(bx, y, bx + 62, y + 1, BORDER);
+            g.drawCenteredString(this.font, btn[i], bx + 31, y + 4, GOLD);
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(double mxD, double myD, int button) {
+        int mx = (int) mxD, my = (int) myD;
+        int l = left(), t = top(), w = W(), h = H();
+        int colW = (w - 40) / 4;
+        int c0 = l + 16, c1 = c0 + colW, c3 = c1 + colW + colW + 8;
+        int gy = t + 40;
+
+        // Efectos
+        CustomEffect[] fx = CustomEffect.values();
+        int cw = (colW - 16 - 4) / 2;
+        for (int i = 0; i < fx.length; i++) {
+            int cx = c0 + (i % 2) * (cw + 4);
+            int cyy = gy + 14 + (i / 2) * 26;
+            if (mx >= cx && mx < cx + cw && my >= cyy && my < cyy + 22) {
+                if (!effects.add(fx[i])) effects.remove(fx[i]);
+                return true;
+            }
+        }
+        // Params +/-
+        int px = c1, pw = colW - 16;
+        for (int i = 0; i < 5; i++) {
+            int ry = gy + 16 + i * 26;
+            if (my >= ry + 9 && my < ry + 19) {
+                if (mx >= px && mx < px + 10) { adjust(i, -1); return true; }
+                if (mx >= px + pw - 10 && mx < px + pw) { adjust(i, +1); return true; }
+            }
+        }
+        // Modo de casteo
+        int cmY = t + h - 60;
+        HatsuCastMode[] modes = {HatsuCastMode.INSTANT, HatsuCastMode.CHARGE, HatsuCastMode.CHANNELED};
+        for (int i = 0; i < 3; i++) {
+            int cx = c1 + i * ((colW - 16) / 3);
+            if (mx >= cx && mx < cx + (colW - 16) / 3 - 4 && my >= cmY + 12 && my < cmY + 26) {
+                castMode = modes[i]; return true;
+            }
+        }
+        // Contrapartes
+        Counterpart[] cps = Counterpart.values();
+        int chW = l + w - c3 - 12;
+        for (int r = 0; r < 11; r++) {
+            int i = cpScroll + r;
+            if (i >= cps.length) break;
+            int ry = gy + 14 + r * 15;
+            if (mx >= c3 && mx < c3 + chW && my >= ry && my < ry + 14) {
+                if (!counterparts.add(cps[i])) counterparts.remove(cps[i]);
+                return true;
+            }
+        }
+        // Slots + botones
+        int bx0 = l + w - 200, by = t + h - 34;
+        for (int i = 0; i < 3; i++) {
+            int sx = bx0 + i * 20;
+            if (i < slots && mx >= sx && mx < sx + 16 && my >= by - 22 && my < by - 6) {
+                loadSlot(i); return true;
+            }
+        }
+        for (int i = 0; i < 3; i++) {
+            int bx = bx0 + i * 66;
+            if (mx >= bx && mx < bx + 62 && my >= by && my < by + 16) {
+                if (i == 0) doSave();
+                else if (i == 1) doExport();
+                else doImport();
+                return true;
+            }
+        }
+        return super.mouseClicked(mxD, myD, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        cpScroll = Math.max(0, cpScroll - (int) Math.signum(dy));
+        return true;
+    }
+
+    private void adjust(int param, int dir) {
+        switch (param) {
+            case 0 -> damage = Math.max(0, Math.min(40, damage + dir));
+            case 1 -> range = Math.max(4, Math.min(60, range + dir * 2));
+            case 2 -> radius = Math.max(0, Math.min(12, radius + dir));
+            case 3 -> speed = Math.max(0.4F, Math.min(3.5F, speed + dir * 0.1F));
+            case 4 -> duration = Math.max(0, Math.min(240, duration + dir * 10));
+        }
+    }
+
+    private void doSave() {
+        PacketDistributor.sendToServer(new SaveCustomHatsuPacket(slot, build().export()));
+    }
+
+    private void doExport() {
+        Minecraft.getInstance().keyboardHandler.setClipboard(build().export());
+    }
+
+    private void doImport() {
+        String code = Minecraft.getInstance().keyboardHandler.getClipboard();
+        CustomHatsuData d = CustomHatsuData.importFrom(code);
+        if (d == null) return;
+        effects.clear(); effects.addAll(d.effects());
+        counterparts.clear(); counterparts.addAll(d.counterparts());
+        castMode = d.castMode();
+        damage = d.damage(); range = d.range(); radius = d.radius();
+        speed = d.speed(); duration = d.durationTicks();
+        if (nameBox != null) nameBox.setValue(d.name());
+    }
+
+    private int hunterLevel() {
+        INenCapability cap = ClientNenData.localPlayer();
+        return cap != null ? cap.getHunterLevel() : 0;
+    }
+
+    private static String fmt(float v) {
+        return (v == Math.floor(v)) ? String.valueOf((int) v) : String.format(java.util.Locale.ROOT, "%.1f", v);
+    }
+
+    private String trim(String s, int maxW) {
+        if (this.font.width(s) <= maxW) return s;
+        return this.font.plainSubstrByWidth(s, maxW - this.font.width("…")) + "…";
+    }
+
+    @Override
+    public boolean isPauseScreen() { return false; }
+}

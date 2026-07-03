@@ -133,6 +133,13 @@ public class HatsuLoadoutScreen extends Screen {
             return true;
         }
 
+        // Acceso al Creador de Hatsus (発).
+        int crearX = l + W - 52 - 10 - this.font.width("Crear »");
+        if (mx >= crearX && mx < crearX + this.font.width("Crear »") && my >= t + 4 && my < t + 16) {
+            net.minecraft.client.Minecraft.getInstance().setScreen(new HatsuCreatorScreen());
+            return true;
+        }
+
         // Tabs de categoría
         if (!pages.isEmpty()) {
             int tabW = W / pages.size();
@@ -212,6 +219,7 @@ public class HatsuLoadoutScreen extends Screen {
         g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.hatsu_loadout"),
                 l + W / 2, t + 7, GOLD);
         g.drawString(this.font, "Árbol »", l + W - 48, t + 5, DIM, false);
+        g.drawString(this.font, "Crear »", l + W - 52 - 10 - this.font.width("Crear »"), t + 5, GOLD, false);
         g.drawString(this.font, "Mau »", l + 6, t + 5, DIM, false);
         g.drawString(this.font, "Shu »", l + 6 + this.font.width("Mau »") + 10, t + 5, DIM, false);
 
