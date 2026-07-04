@@ -98,13 +98,23 @@ Bucle de economía:
 - Se definirá **cuando gran parte de la alquimia esté hecha**. De momento el **Shu se queda como
   está** (básico, ya implementado). Primero alquimia; luego, aplicaciones de Shu.
 
-## Encaje en la hoja de ruta (actualizado)
-- **Siguiente**: **C — UI/sistema del MAU** (decidido hacerlo antes que la alquimia).
-- Después: **Ciencia Quimera** (uno de los PR más grandes, junto al creador de Hatsus).
-- Orden vigente: **A (Shu, hecho) → C (MAU) → Ciencia Quimera → B (entidades, al tener modelos) →
-  D (gacha) → E (creador de Hatsus)**.
-- Dependencia real: la Ciencia Quimera se apoya en la **etapa de desbloqueo de Hatsus** (para el
-  bloque) y encaja con el **gacha** (ingredientes raros).
+## Encaje en la hoja de ruta (revisado — al día)
+
+**Ya hecho / en curso desde el plan anterior:**
+- ✅ **Shu** (A) — básico implementado; aplicaciones de Shu ampliadas después.
+- ✅ **Creador de Hatsus** (era E) — **construido y fusionado** (doc `DISENO-CREADOR-HATSUS.md`).
+- ✅ **Sistema de Mau** (parte de C) — registro + **UI de selección** (`MauSelectScreen`) + desbloqueo
+  (`MauUnlocks`/`unlockMau`) + Shift+clic derecho. Hay **1 Mau por tipo**. Ver `DISENO-MAU.md`.
+- 🟡 **Efectos y entidades 3D** (parte de B) — en progreso (proyectiles, auras, orbe de carga, y primeras
+  criaturas cableadas: soldado de humo, bestia). Ver `PLAN-3D-GECKOLIB.md`.
+
+**Pendiente:**
+- ⬜ **Gacha** (D) — por construir. **Bloquea** la obtención de los Maus extra (encaja con ingredientes raros).
+- ⬜ **Ciencia Quimera** — por construir. Otorga el **Mau base por tipo**; se apoya en la etapa de desbloqueo de Hatsus (bloque).
+- ⬜ **Maus adicionales por tipo** — diseñar/registrar (Ciencia Quimera da el base; Gacha, el resto). Ver `DISENO-MAU.md`.
+- 🟡 **Cableado de criaturas 3D** — a medias a propósito (modelos diseñados sin cablear). Ver `PLAN-3D-GECKOLIB.md`.
+
+**Orden sugerido de aquí en adelante:** Gacha → Maus extra (diseño + desbloqueos) → Ciencia Quimera → seguir 3D/criaturas.
 
 ## Notas de implementación (preliminares)
 - **Desbloqueos de Shu**: `Set<String>` de aplicaciones activas en la capability del jugador; el

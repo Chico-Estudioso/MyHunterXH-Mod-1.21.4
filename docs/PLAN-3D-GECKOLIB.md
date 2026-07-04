@@ -137,8 +137,9 @@ tiñen del color del tipo de Nen. Leyenda: ✅ hecho · 🎨 diseñado en previe
 > (dragón, voladora, serpiente) sin cablear, y la bestia necesita animación de patas y variantes por tipo.
 > Retomar en una sesión dedicada.
 
-> **Nota de gameplay (no 3D):** falta una **"fase de creación de Maus"** (feature, estilo Creador de Hatsus)
-> — pendiente de diseñar aparte; los Maus actuales son *técnicas* (触), no entidades.
+> **Nota de gameplay (no 3D):** los **Maus son técnicas** (触, Shift+clic derecho), **no** estas criaturas.
+> El sistema de Mau (selección/desbloqueo) ya existe; falta ampliar los Maus por tipo vía Gacha + Ciencia
+> Quimera. Ver **`DISENO-MAU.md`**. (Estas criaturas 3D son bestias/constructos, cosa aparte.)
 
 **Flujo de cableado de una criatura** (cuando toque): modelo `.geo.json` → `GeoEntity` + `GeoModel` +
 `GeoEntityRenderer` (tinte por textura de tipo, como el proyectil) → registrar `EntityType` + renderer →
