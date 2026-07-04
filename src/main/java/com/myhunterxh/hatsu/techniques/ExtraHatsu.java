@@ -53,6 +53,7 @@ public final class ExtraHatsu {
                 com.myhunterxh.entity.NenProjectile pr = com.myhunterxh.entity.NenProjectile.shoot(
                         p, type(), scaledCharged(9.0F, pct), 1.7F + pct * 0.6F, false);
                 pr.setLifesteal(0.5F);
+                pr.setShape("lance"); // modelo 3D de lanza
                 pr.setTrailAccent(new net.minecraft.core.particles.DustParticleOptions(0x8B0000, 1.3F));
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p, new net.minecraft.core.particles.DustParticleOptions(0x8B0000, 1.3F), 6);
                 return true;
@@ -176,7 +177,8 @@ public final class ExtraHatsu {
                     double ang = Math.toRadians(i * 60);
                     Vec3 pos = at.add(Math.cos(ang) * rr, 10.0, Math.sin(ang) * rr);
                     Vec3 vel = new Vec3(0.0, -1.3, 0.0);
-                    com.myhunterxh.entity.NenProjectile.spawnAt(p, type(), scaled(7.0F), pos, vel, true).setGravity(true);
+                    com.myhunterxh.entity.NenProjectile.spawnAt(p, type(), scaled(7.0F), pos, vel, true)
+                            .setGravity(true).setShape("star"); // modelo 3D de estrella
                 }
                 return true;
             }
@@ -278,6 +280,7 @@ public final class ExtraHatsu {
                 // Aguja de control: chispa morada en la palma + hilo que clava al objetivo.
                 cast(p, aura(0x9B30FF), 5);
                 com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, t, new DustParticleOptions(0x9B30FF, 0.9F));
+                com.myhunterxh.entity.NenProjectile.needleDart(p, t, 0x9B30FF); // dardo 3D teledirigido
                 t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 9));
                 t.addEffect(new MobEffectInstance(MobEffects.JUMP, 60, 250)); // impide saltar (valor negativo efectivo)
                 // Zetsu forzado / cancelación de aura (2s): el objetivo no puede usar Hatsu.
@@ -386,6 +389,7 @@ public final class ExtraHatsu {
                 for (int i = 0; i < count; i++) {
                     com.myhunterxh.entity.NenProjectile pr =
                             com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, 1.2F, false);
+                    pr.setShape("star"); // modelo 3D de estrella
                     Vec3 spread = look.add(
                             (p.getRandom().nextDouble() - 0.5) * 0.5,
                             (p.getRandom().nextDouble() - 0.5) * 0.5,

@@ -16,6 +16,8 @@ public class NenProjectileModel extends GeoModel<NenProjectile> {
     private static final ResourceLocation DISC = MyHunterXH.id("geo/entity/nen_disc.geo.json");
     private static final ResourceLocation BOMB = MyHunterXH.id("geo/entity/nen_bomb.geo.json");
     private static final ResourceLocation DART = MyHunterXH.id("geo/entity/nen_dart.geo.json");
+    private static final ResourceLocation LANCE = MyHunterXH.id("geo/entity/nen_lance.geo.json");
+    private static final ResourceLocation STAR = MyHunterXH.id("geo/entity/nen_star.geo.json");
     private static final ResourceLocation TEXTURE = MyHunterXH.id("textures/entity/nen_orb.png");
     private static final ResourceLocation ANIMATION = MyHunterXH.id("animations/entity/nen_orb.animation.json");
 
@@ -25,6 +27,8 @@ public class NenProjectileModel extends GeoModel<NenProjectile> {
             case "disc" -> DISC;
             case "bomb" -> BOMB;
             case "dart" -> DART;
+            case "lance" -> LANCE;
+            case "star" -> STAR;
             default -> MODEL; // "orb"
         };
     }

@@ -5,8 +5,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 /**
- * Renderer GeckoLib del proyectil de aura: dibuja el orbe 3D ({@link NenProjectileModel}) en el mundo.
- * La estela de partículas del proyectil se mantiene aparte (servidor), así que el orbe la complementa.
+ * Renderer GeckoLib del proyectil de aura: dibuja el modelo 3D ({@link NenProjectileModel}) en el mundo.
+ * La estela de partículas del proyectil se mantiene aparte. El tinte por color se añade en un paso aparte.
  */
 public class NenProjectileRenderer extends GeoEntityRenderer<NenProjectile> {
 

@@ -96,6 +96,26 @@ public class NenProjectile extends Projectile implements GeoEntity {
         return proj;
     }
 
+    /**
+     * Lanza un <b>dardo</b> teledirigido (modelo 3D) del Manipulador hacia una entidad objetivo. Es un
+     * refuerzo <b>visual</b> de las técnicas de aguja (daño 0): la lógica de la aguja se aplica aparte.
+     */
+    public static NenProjectile needleDart(ServerPlayer shooter, Entity target, int color) {
+        NenProjectile proj = new NenProjectile(ModEntities.NEN_PROJECTILE.get(), shooter.level());
+        proj.setOwner(shooter);
+        proj.nenType = NenType.MANIPULATOR;
+        proj.setColor(color);
+        proj.setShape("dart");
+        proj.damage = 0.0F;
+        proj.setHoming(true);
+        Vec3 start = shooter.getEyePosition();
+        Vec3 dir = target.getBoundingBox().getCenter().subtract(start).normalize();
+        proj.setPos(start.x, start.y, start.z);
+        proj.setDeltaMovement(dir.scale(2.4));
+        shooter.level().addFreshEntity(proj);
+        return proj;
+    }
+
     /** Crea un proyectil en una posicion dada con velocidad inicial (p.ej. lluvia que cae). */
     public static NenProjectile spawnAt(ServerPlayer shooter, NenType type, float damage,
                                         Vec3 pos, Vec3 velocity, boolean impactCrater) {
