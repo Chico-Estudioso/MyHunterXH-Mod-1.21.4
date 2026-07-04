@@ -81,6 +81,15 @@ elija su modelo 3D. Un solo sistema cubre todos. Partículas intactas.
 - [x] **Estrella** (`nen_star`) → `star_rain`, `nen_volley`.
 - [ ] **Esfera de poder** (por defecto el orbe) → `double_orb`, `nen_ball`, `rhythm_echo`, `nen_punch_ranged`… (se puede dar forma propia a algunas).
 
+## Enfoque general (mejor que modelos por técnica)
+
+En vez de un modelo 3D por técnica (puños, tijeras, palmas…), se realza el **cómo se carga y se lanza**:
+
+- [x] **Orbe de carga en la mano** (`NenChargeOrbRenderer`): al **cargar o canalizar**, un orbe de aura 3D
+      crece en la mano del jugador local, tintado por tipo de Nen, y desaparece al lanzar. Cubre de golpe
+      todas las técnicas de puño/canalizadas (Big Bang, Jajanken piedra, proyectiles cargados…).
+- [ ] **Proyectiles cargados más grandes**: escalar el proyectil según la carga al lanzarlo.
+
 ## Grupo B — Solo partículas (más trabajo: crear entidad visual o anclar al jugador)
 
 No tienen entidad hoy. Requieren entidad efímera con modelo, o renderer anclado. Se decide caso por caso.
