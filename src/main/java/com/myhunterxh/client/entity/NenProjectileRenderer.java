@@ -19,6 +19,14 @@ public class NenProjectileRenderer extends GeoEntityRenderer<NenProjectile> {
     }
 
     @Override
+    public boolean shouldRender(NenProjectile entity, net.minecraft.client.renderer.culling.Frustum frustum,
+                                double camX, double camY, double camZ) {
+        // Modo purista: si los efectos 3D están desactivados, no se dibuja el modelo (solo las partículas).
+        if (!com.myhunterxh.common.config.NenConfig.COMMON.enable3dModels.get()) return false;
+        return super.shouldRender(entity, frustum, camX, camY, camZ);
+    }
+
+    @Override
     public void scaleModelForRender(float widthScale, float heightScale, PoseStack poseStack,
                                     NenProjectile animatable, BakedGeoModel model, boolean isReRender,
                                     float partialTick, int packedLight, int packedOverlay) {

@@ -39,6 +39,8 @@ public final class NenChargeOrbRenderer {
     @SubscribeEvent
     public static void onRenderLevelStage(final RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
+        if (!com.myhunterxh.common.config.NenConfig.COMMON.enable3dModels.get()
+                || !com.myhunterxh.common.config.NenConfig.COMMON.enable3dChargeOrb.get()) return;
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (player == null || mc.level == null) return;

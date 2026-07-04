@@ -92,6 +92,11 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue impactExplosionRadius;       // explosiones grandes (Big Bang, Rose Bomb)
     public final ModConfigSpec.BooleanValue impactElementalTerrain;  // efectos elementales en terreno (Transmutador)
 
+    // --- Efectos 3D (GeckoLib) — opcionales; con false solo se ven las particulas vanilla ---
+    public final ModConfigSpec.BooleanValue enable3dModels;    // interruptor maestro
+    public final ModConfigSpec.BooleanValue enable3dAura;      // aura de llama 3D del jugador
+    public final ModConfigSpec.BooleanValue enable3dChargeOrb; // orbe de carga en la mano
+
     // --- Hatsu (tecnicas aprendidas de mentores) ---
     public final ModConfigSpec.DoubleValue hatsuDamageMultiplier; // sube el dano de TODAS las Hatsu
 
@@ -919,6 +924,16 @@ public final class NenConfig {
                 .defineInRange("mentor_loyalty_per_gift", 1, 0, 1000);
         mentorLoyaltyForIntro = b.comment("Lealtad necesaria para que un mentor te presente a uno de tipo adyacente.")
                 .defineInRange("mentor_loyalty_for_intro", 3, 1, 1000);
+        b.pop();
+
+        b.comment("Efectos 3D (GeckoLib) — opcionales. Con false solo se ven las particulas vanilla (modo purista).")
+                .push("visuals_3d");
+        enable3dModels = b.comment("Interruptor MAESTRO de los efectos 3D (auras, orbe de carga...).")
+                .define("enable_3d_models", true);
+        enable3dAura = b.comment("Aura de llama 3D del jugador (Ten/Ken/Ryu/Ren).")
+                .define("enable_3d_aura", true);
+        enable3dChargeOrb = b.comment("Orbe de aura 3D que crece en la mano al cargar/canalizar.")
+                .define("enable_3d_charge_orb", true);
         b.pop();
     }
 }
