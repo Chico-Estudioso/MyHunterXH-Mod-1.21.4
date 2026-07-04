@@ -3,6 +3,7 @@ package com.myhunterxh.client.entity;
 import com.myhunterxh.entity.NenProjectile;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.cache.object.Color;
 
 /**
  * Renderer GeckoLib del proyectil de aura: dibuja el modelo 3D ({@link NenProjectileModel}) en el mundo.
@@ -16,7 +17,7 @@ public class NenProjectileRenderer extends GeoEntityRenderer<NenProjectile> {
     }
 
     @Override
-    public int getRenderColor(NenProjectile animatable, float partialTick, int packedLight) {
-        return 0xFF000000 | (animatable.getColor() & 0xFFFFFF);
+    public Color getRenderColor(NenProjectile animatable, float partialTick, int packedLight) {
+        return Color.ofOpaque(animatable.getColor() & 0xFFFFFF);
     }
 }
