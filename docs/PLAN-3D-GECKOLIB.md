@@ -25,6 +25,32 @@ Hoja de ruta viva de todo lo que podemos llevar a **modelos 3D GeckoLib**. Se va
 
 ---
 
+## Catálogo de formas (todos los modelos a hacer)
+
+Leyenda: ✅ hecho · 🎨 diseñado en previewer (falta cablear) · ⬜ por hacer.
+
+| # | Forma | Arquetipo | Estado | Uso principal |
+|---|-------|-----------|--------|---------------|
+| 1 | **Orbe** | esfera de aura facetada | ✅ | proyectil por defecto (`nen_orb`) |
+| 2 | **Disco** | sierra / plato octagonal | ✅ | `ripper_cyclotron`, `nen_shield` |
+| 3 | **Bomba** | esfera + mecha + chispa | ✅ | `rose_bomb` (bomba rosa) |
+| 4 | **Dardo / aguja** | afilado a punta + aletas | 🎨 | agujas de Manipulador (`needle_curse`, `hypnotic_needle`, `pin_needle`), Mau de Manipulador |
+| 5 | **Lanza** | dardo largo/pesado | ⬜ | `blood_lance` |
+| 6 | **Estrella** | estrellita de aura | ⬜ | `star_rain`, `nen_volley` |
+| 7 | **Rayo / haz** | núcleo + segmentos | ⬜ | `lightning_palm` (NenBeam) |
+| 8 | **Cadena** | eslabones eléctricos | ⬜ | `chain_lightning` (NenChain) |
+| 9 | **Roca / puño** | roca facetada de aura | ⬜ | `jajanken_rock`, carga del Big Bang |
+| 10 | **Hoja / tijera** | cuchilla de aura | ⬜ | `jajanken_scissors` |
+| 11 | **Onda / palma** | onda expansiva | ⬜ | Jajanken Papel (`aura_burst`), shockwaves |
+| 12 | **Cúpula / domo** | domo elemental | ⬜ | NenZone (fuego / escarcha / veneno / vacío) |
+| 13 | **Aura de llama** | cono envolvente | ✅ | jugador (Ten/Ken/Ryu/Ren) |
+| 14 | **Detonación** | onda de choque efímera | ⬜ | impactos / explosiones |
+
+Las formas 1–6 son **proyectiles con entidad** (`NenProjectile` + campo `shape`): integración limpia.
+Las 7–11 son hoy **solo partículas** (necesitan entidad efímera o ancla al jugador). 12 y 14 son de zona/impacto.
+
+---
+
 ## ✅ Hecho
 
 - [x] **Previsualizador offline** de `.geo.json` (isométrico, con rotaciones) — `scratchpad/geo_preview.py`.
@@ -46,10 +72,12 @@ Hoja de ruta viva de todo lo que podemos llevar a **modelos 3D GeckoLib**. Se va
 Ya lanzan `NenProjectile` (GeoEntity). Plan: **campo "shape"** en `NenProjectile` para que cada técnica
 elija su modelo 3D. Un solo sistema cubre todos. Partículas intactas.
 
-- [ ] **Sistema de formas** (`shape`) sincronizado en `NenProjectile` + `GeoModel` que elige `.geo.json` por forma.
-- [ ] **Disco** (`nen_disc`) → `ripper_cyclotron` (disco perforante). Sierra/plato octagonal que gira rápido.
-- [ ] **Bomba** (`nen_bomb`) → `rose_bomb` (bomba rosa de Meruem). Esfera facetada + mecha + chispa.
-- [ ] **Dardo/aguja** (`nen_dart`) → técnica nueva o para "agujas" (hoy no hay técnica dart; a decidir).
+- [x] **Sistema de formas** (`shape`) sincronizado en `NenProjectile` + `GeoModel` que elige `.geo.json` por forma.
+- [x] **Disco** (`nen_disc`) → `ripper_cyclotron` (disco perforante). Sierra/plato octagonal que gira rápido.
+- [x] **Bomba** (`nen_bomb`) → `rose_bomb` (bomba rosa de Meruem). Esfera facetada + mecha + chispa.
+- [ ] **Dardo/aguja** (`nen_dart`) → agujas de **Manipulador** que apuntan a una entidad y no tienen textura buena:
+      `needle_curse`, `hypnotic_needle`, `pin_needle` (hoy tether de partículas → se les añade un dardo que vuela
+      teledirigido al objetivo, sin quitar el tether), y el **Mau por defecto de Manipulador**.
 - [ ] **Esfera de poder** → `double_orb`, `nen_ball`, `nen_volley`, `star_rain`, `blood_lance`, `rhythm_echo`, `nen_punch_ranged`… (por defecto el orbe actual; se puede dar forma propia a algunas).
 
 ## Grupo B — Solo partículas (más trabajo: crear entidad visual o anclar al jugador)

@@ -45,6 +45,9 @@ public class NenProjectile extends Projectile implements GeoEntity {
 
     private static final EntityDataAccessor<Integer> DATA_COLOR =
             SynchedEntityData.defineId(NenProjectile.class, EntityDataSerializers.INT);
+    /** Forma 3D del proyectil (elige el modelo GeckoLib): "orb" (por defecto), "disc", "bomb", "dart". */
+    private static final EntityDataAccessor<String> DATA_SHAPE =
+            SynchedEntityData.defineId(NenProjectile.class, EntityDataSerializers.STRING);
 
     // Modelo 3D GeckoLib (orbe de aura): gira y late en bucle.
     private static final RawAnimation SPIN = RawAnimation.begin().thenLoop("spin");
@@ -129,11 +132,16 @@ public class NenProjectile extends Projectile implements GeoEntity {
     public void setColor(int color) { this.entityData.set(DATA_COLOR, color); }
     public int getColor() { return this.entityData.get(DATA_COLOR); }
 
+    /** Fija la forma 3D del proyectil (modelo GeckoLib). Devuelve this para encadenar. */
+    public NenProjectile setShape(String shape) { this.entityData.set(DATA_SHAPE, shape); return this; }
+    public String getShape() { return this.entityData.get(DATA_SHAPE); }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         // Projectile no sobreescribe defineSynchedData (Entity la declara abstracta): no se llama a
         // super; la subclase define todos sus datos sincronizados (patron de los proyectiles vanilla).
         builder.define(DATA_COLOR, 0xFFFFFF);
+        builder.define(DATA_SHAPE, "orb");
     }
 
     @Override
@@ -352,6 +360,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
     protected void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("Color", getColor());
+        tag.putString("Shape", getShape());
         tag.putFloat("Damage", damage);
         tag.putBoolean("ImpactCrater", impactCrater);
         tag.putInt("CraterRadius", craterRadius);
@@ -369,6 +378,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
     protected void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains("Color")) setColor(tag.getInt("Color"));
+        if (tag.contains("Shape")) setShape(tag.getString("Shape"));
         if (tag.contains("Damage")) damage = tag.getFloat("Damage");
         impactCrater = tag.getBoolean("ImpactCrater");
         craterRadius = tag.getInt("CraterRadius");

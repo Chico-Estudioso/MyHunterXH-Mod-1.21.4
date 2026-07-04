@@ -527,6 +527,7 @@ public final class ExtraHatsu {
                         com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, 1.6F + pct * 0.6F, true);
                 pr.setPierce(3 + Math.round(pct * 2));
                 pr.setPowerSphere(true); // Ciclotrón: disco de energía con aros y rayos.
+                pr.setShape("disc");     // modelo 3D de disco/sierra (encima de las partículas)
                 pr.setTrailAccent(new DustParticleOptions(type().getColor(), 1.6F));
                 return true;
             }
@@ -549,6 +550,7 @@ public final class ExtraHatsu {
                         com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, 1.3F + pct * 0.5F, false);
                 pr.setGravity(true);
                 pr.setPowerSphere(true); // Bomba Rosa: esfera de poder que cae en arco y detona.
+                pr.setShape("bomb");     // modelo 3D de bomba (encima de las partículas)
                 pr.setCraterRadius(12);            // cráter enorme (puede generar lag; es intencional)
                 pr.setImpactWither(100, 6.0);      // Wither 5s a los seres cercanos al impacto
                 pr.setTrailAccent(new DustParticleOptions(0xFF1493, 1.5F));

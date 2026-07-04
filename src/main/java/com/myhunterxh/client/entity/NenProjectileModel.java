@@ -13,12 +13,20 @@ import software.bernie.geckolib.renderer.GeoRenderer;
 public class NenProjectileModel extends GeoModel<NenProjectile> {
 
     private static final ResourceLocation MODEL = MyHunterXH.id("geo/entity/nen_orb.geo.json");
+    private static final ResourceLocation DISC = MyHunterXH.id("geo/entity/nen_disc.geo.json");
+    private static final ResourceLocation BOMB = MyHunterXH.id("geo/entity/nen_bomb.geo.json");
+    private static final ResourceLocation DART = MyHunterXH.id("geo/entity/nen_dart.geo.json");
     private static final ResourceLocation TEXTURE = MyHunterXH.id("textures/entity/nen_orb.png");
     private static final ResourceLocation ANIMATION = MyHunterXH.id("animations/entity/nen_orb.animation.json");
 
     @Override
     public ResourceLocation getModelResource(NenProjectile animatable, GeoRenderer<NenProjectile> renderer) {
-        return MODEL;
+        return switch (animatable.getShape()) {
+            case "disc" -> DISC;
+            case "bomb" -> BOMB;
+            case "dart" -> DART;
+            default -> MODEL; // "orb"
+        };
     }
 
     @Override
