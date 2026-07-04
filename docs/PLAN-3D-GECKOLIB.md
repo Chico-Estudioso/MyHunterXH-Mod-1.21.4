@@ -12,6 +12,10 @@ Hoja de ruta viva de todo lo que podemos llevar a **modelos 3D GeckoLib**. Se va
 - **Rollback barato.** Cada enganche 3D debe poder revertirse quitando 1 clase / 1 línea, dejando las
   partículas intactas.
 - **Reutilizar la dependencia GeckoLib** que ya tiene el mod (las skins de NPC ya son 3D con ella).
+- **Estilo vanilla-fiel**: solo cuboides, texturas 16/32px, paleta de los tipos de Nen, emisivo para auras.
+  Nada de modelos orgánicos/HD. Los efectos 3D son "vanilla+", no lo sustituyen.
+- **Opt-out (config `visuals_3d`)**: interruptor maestro (`enable_3d_models`) + granular
+  (`enable_3d_aura`, `enable_3d_charge_orb`). Con false → **modo purista**: solo partículas vanilla.
 
 ## Cómo se conecta el 3D
 

@@ -38,6 +38,8 @@ public final class NenAuraRenderer {
     @SubscribeEvent
     public static void onRenderLevelStage(final RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
+        if (!com.myhunterxh.common.config.NenConfig.COMMON.enable3dModels.get()
+                || !com.myhunterxh.common.config.NenConfig.COMMON.enable3dAura.get()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
 
