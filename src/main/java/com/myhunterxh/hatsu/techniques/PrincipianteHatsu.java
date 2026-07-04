@@ -141,6 +141,7 @@ public final class PrincipianteHatsu {
                 com.myhunterxh.entity.NenProjectile pr =
                         com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, 1.8F + pct * 0.6F, false);
                 pr.setTrailAccent(new net.minecraft.core.particles.DustParticleOptions(type().getColor(), 1.5F));
+                pr.setRenderScale(0.85F + pct * 0.7F); // más grande cuanto más se cargó
                 if (pct > 0.5F) pr.setPierce(1);
                 return true;
             }

@@ -88,7 +88,9 @@ En vez de un modelo 3D por técnica (puños, tijeras, palmas…), se realza el *
 - [x] **Orbe de carga en la mano** (`NenChargeOrbRenderer`): al **cargar o canalizar**, un orbe de aura 3D
       crece en la mano del jugador local, tintado por tipo de Nen, y desaparece al lanzar. Cubre de golpe
       todas las técnicas de puño/canalizadas (Big Bang, Jajanken piedra, proyectiles cargados…).
-- [x] **Proyectiles cargados más grandes**: `NenProjectile.setRenderScale` + `scaleModelForRender`; blood_lance / rose_bomb / ripper_cyclotron salen más grandes cuanto más se cargaron.
+- [x] **Proyectiles cargados más grandes**: `NenProjectile.setRenderScale` + `scaleModelForRender`. Aplicado a
+      TODAS las técnicas de proyectil cargadas: blood_lance, rose_bomb, ripper_cyclotron, nen_ball, double_orb,
+      nen_punch_ranged. (El orbe de carga en la mano ya es automático para toda técnica cargada/canalizada.)
 
 ## Grupo B — Solo partículas (más trabajo: crear entidad visual o anclar al jugador)
 
