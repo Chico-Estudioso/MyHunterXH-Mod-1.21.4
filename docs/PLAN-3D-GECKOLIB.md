@@ -14,6 +14,10 @@ Hoja de ruta viva de todo lo que podemos llevar a **modelos 3D GeckoLib**. Se va
 - **Reutilizar la dependencia GeckoLib** que ya tiene el mod (las skins de NPC ya son 3D con ella).
 - **Estilo vanilla-fiel**: solo cuboides, texturas 16/32px, paleta de los tipos de Nen, emisivo para auras.
   Nada de modelos orgánicos/HD. Los efectos 3D son "vanilla+", no lo sustituyen.
+- **Entidades/constructos de Nen = color del aura, SIN textura pintada**: como son manifestaciones de Nen
+  (soldado de humo, cabeza de dragón, bestias…), van tintadas del color del tipo de Nen de la técnica
+  (textura blanca uniforme + tinte, como los proyectiles). No hay que pintar skins. Una skin de Minecraft
+  solo encaja en el humanoide `nen_npc` (por eso los NPC sí usan skins).
 - **Opt-out (config `visuals_3d`)**: interruptor maestro (`enable_3d_models`) + granular
   (`enable_3d_aura`, `enable_3d_charge_orb`). Con false → **modo purista**: solo partículas vanilla.
 
@@ -57,7 +61,8 @@ Las 7–11 son hoy **solo partículas** (necesitan entidad efímera o ancla al j
 
 ## ✅ Hecho
 
-- [x] **Previsualizador offline** de `.geo.json` (isométrico, con rotaciones) — `scratchpad/geo_preview.py`.
+- [x] **Previsualizador offline** de `.geo.json` (rotaciones + vistas **iso / front / side**) — `scratchpad/geo_preview.py`.
+      Uso: `python3 geo_preview.py modelo.geo.json salida.png [iso|front|side]`. Para criaturas frontales usar `front`.
 - [x] **Vista previa del Creador de Hatsus**: lanzador 3D GeckoLib + efecto 2D + orientación/animación sincronizada.
 - [x] **NPCs**: 2ª capa (relieve: sombrero/ropa) en el modelo `nen_npc` compartido.
 - [x] **Proyectil de aura**: orbe 3D (gema facetada GEM7) girando/latiendo — `nen_orb`. (Todas las técnicas de proyectil ya lo usan.)
@@ -115,6 +120,25 @@ No tienen entidad hoy. Requieren entidad efímera con modelo, o renderer anclado
 - [ ] **Manzana de Nen / objetos especiales**: brillo/modelo propio.
 - [ ] **Zonas** (NenZone: fuego/escarcha/veneno/vacío): cúpula/domo 3D según elemento, encima de las partículas.
 - [ ] **Detonaciones / impactos**: onda de choque 3D efímera.
+
+## Criaturas / constructos de Nen (entidades — color de aura, sin textura)
+
+Manifestaciones que hoy usan placeholders vanilla o no existen. Se diseñan como modelos cuboides y se
+tiñen del color del tipo de Nen. Leyenda: ✅ hecho · 🎨 diseñado en previewer · ⬜ por hacer.
+
+| Constructo | Estado | Notas |
+|---|---|---|
+| **Soldado de humo** | 🎨 | `smoke_clone` / `morel_smoke` hoy invocan un **SnowGolem** reskineado → reemplazar por este modelo. |
+| **Cabeza de dragón** | 🎨 | v3 (frontal, estilo 🐲: ojos, morro, cuernos, bigotes). Para una manifestación de dragón (proyectil/invocación). |
+| **Bestias de Nen** (`NenBeastEntity`) | ⬜ | hoy usan el humanoide `nen_npc`; darles modelo(s) propio(s). |
+| **Personajes/jefes** que falten como entidad | ⬜ | a concretar nombres (la mayoría de skins ya son NPC humanoides). |
+
+> **Nota de gameplay (no 3D):** falta una **"fase de creación de Maus"** (feature, estilo Creador de Hatsus)
+> — pendiente de diseñar aparte; los Maus actuales son *técnicas* (触), no entidades.
+
+**Flujo de cableado de una criatura** (cuando toque): modelo `.geo.json` → `GeoEntity` + `GeoModel` +
+`GeoEntityRenderer` (tinte por textura de tipo, como el proyectil) → registrar `EntityType` + renderer →
+sustituir el placeholder (p. ej. el SnowGolem de `smoke_clone`). Sin texturas que pintar.
 
 ---
 
