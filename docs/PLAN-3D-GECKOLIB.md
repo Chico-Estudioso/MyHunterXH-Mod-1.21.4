@@ -61,7 +61,7 @@ Las 7–11 son hoy **solo partículas** (necesitan entidad efímera o ancla al j
 
 ## 🔜 Pendiente inmediato (cierre de lo ya empezado)
 
-- [x] **Tinte por color** de los proyectiles (orbe/disco/bomba/dardo/lanza/estrella teñidos por tipo de Nen vía `getRenderColor`).
+- [ ] **Tinte por color** de los proyectiles (teñir por tipo de Nen vía `getRenderColor`; pendiente de fijar el paquete exacto de `Color` en GeckoLib 4.8).
 - [ ] **Sincronizar auras de otros jugadores** al cliente (ahora el aura se ve sobre todo en el jugador local).
 - [ ] **Afinar en el juego** aura y orbe con capturas: tamaño, altura, emisión, escala por técnica.
 
