@@ -241,6 +241,7 @@ public final class PrincipianteHatsu {
                         new com.myhunterxh.particle.AuraParticleOptions(0x9B30FF), 4);
                 com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, mob,
                         new net.minecraft.core.particles.DustParticleOptions(0x9B30FF, 0.9F));
+                com.myhunterxh.entity.NenProjectile.needleDart(p, mob, 0x9B30FF); // dardo 3D teledirigido
                 burst(p, mob.position(), 0x9B30FF, 20);
                 return true;
             }

@@ -34,9 +34,9 @@ Leyenda: ✅ hecho · 🎨 diseñado en previewer (falta cablear) · ⬜ por hac
 | 1 | **Orbe** | esfera de aura facetada | ✅ | proyectil por defecto (`nen_orb`) |
 | 2 | **Disco** | sierra / plato octagonal | ✅ | `ripper_cyclotron`, `nen_shield` |
 | 3 | **Bomba** | esfera + mecha + chispa | ✅ | `rose_bomb` (bomba rosa) |
-| 4 | **Dardo / aguja** | afilado a punta + aletas | 🎨 | agujas de Manipulador (`needle_curse`, `hypnotic_needle`, `pin_needle`), Mau de Manipulador |
-| 5 | **Lanza** | dardo largo/pesado | ⬜ | `blood_lance` |
-| 6 | **Estrella** | estrellita de aura | ⬜ | `star_rain`, `nen_volley` |
+| 4 | **Dardo / aguja** | afilado a punta + aletas | ✅ | agujas de Manipulador (`needle_curse`, `hypnotic_needle`, `pin_needle`); Mau pendiente |
+| 5 | **Lanza** | asta + guarda + punta | ✅ | `blood_lance` |
+| 6 | **Estrella** | jack de 6 puntas | ✅ | `star_rain`, `nen_volley` |
 | 7 | **Rayo / haz** | núcleo + segmentos | ⬜ | `lightning_palm` (NenBeam) |
 | 8 | **Cadena** | eslabones eléctricos | ⬜ | `chain_lightning` (NenChain) |
 | 9 | **Roca / puño** | roca facetada de aura | ⬜ | `jajanken_rock`, carga del Big Bang |
@@ -61,7 +61,7 @@ Las 7–11 son hoy **solo partículas** (necesitan entidad efímera o ancla al j
 
 ## 🔜 Pendiente inmediato (cierre de lo ya empezado)
 
-- [ ] **Tinte por color** del orbe del proyectil (ahora es blanco; teñir por tipo de Nen, como el aura).
+- [x] **Tinte por color** de los proyectiles (orbe/disco/bomba/dardo/lanza/estrella teñidos por tipo de Nen vía `getRenderColor`).
 - [ ] **Sincronizar auras de otros jugadores** al cliente (ahora el aura se ve sobre todo en el jugador local).
 - [ ] **Afinar en el juego** aura y orbe con capturas: tamaño, altura, emisión, escala por técnica.
 
@@ -75,10 +75,11 @@ elija su modelo 3D. Un solo sistema cubre todos. Partículas intactas.
 - [x] **Sistema de formas** (`shape`) sincronizado en `NenProjectile` + `GeoModel` que elige `.geo.json` por forma.
 - [x] **Disco** (`nen_disc`) → `ripper_cyclotron` (disco perforante). Sierra/plato octagonal que gira rápido.
 - [x] **Bomba** (`nen_bomb`) → `rose_bomb` (bomba rosa de Meruem). Esfera facetada + mecha + chispa.
-- [ ] **Dardo/aguja** (`nen_dart`) → agujas de **Manipulador** que apuntan a una entidad y no tienen textura buena:
-      `needle_curse`, `hypnotic_needle`, `pin_needle` (hoy tether de partículas → se les añade un dardo que vuela
-      teledirigido al objetivo, sin quitar el tether), y el **Mau por defecto de Manipulador**.
-- [ ] **Esfera de poder** → `double_orb`, `nen_ball`, `nen_volley`, `star_rain`, `blood_lance`, `rhythm_echo`, `nen_punch_ranged`… (por defecto el orbe actual; se puede dar forma propia a algunas).
+- [x] **Dardo/aguja** (`nen_dart`) → agujas de **Manipulador**: `needle_curse`, `hypnotic_needle`, `pin_needle`
+      (dardo teledirigido añadido, tether de partículas intacto). Pendiente: **Mau por defecto de Manipulador**.
+- [x] **Lanza** (`nen_lance`) → `blood_lance`.
+- [x] **Estrella** (`nen_star`) → `star_rain`, `nen_volley`.
+- [ ] **Esfera de poder** (por defecto el orbe) → `double_orb`, `nen_ball`, `rhythm_echo`, `nen_punch_ranged`… (se puede dar forma propia a algunas).
 
 ## Grupo B — Solo partículas (más trabajo: crear entidad visual o anclar al jugador)
 

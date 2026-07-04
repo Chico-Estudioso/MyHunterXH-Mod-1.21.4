@@ -42,6 +42,7 @@ public final class AvanzadoHatsu {
                 ServerLevel level = p.serverLevel();
                 cast(p, aura(0x9B30FF), 5);
                 com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, mob, new DustParticleOptions(0x9B30FF, 0.9F));
+                com.myhunterxh.entity.NenProjectile.needleDart(p, mob, 0x9B30FF); // dardo 3D teledirigido
                 burst(p, mob.position(), 0x9B30FF, 20);
 
                 INenCapability tc = mob.getData(ModCapabilities.NEN);
