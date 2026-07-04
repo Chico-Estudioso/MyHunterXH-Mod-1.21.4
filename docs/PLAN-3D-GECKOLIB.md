@@ -1,0 +1,83 @@
+# Plan 3D / GeckoLib — MyHunterXH
+
+Hoja de ruta viva de todo lo que podemos llevar a **modelos 3D GeckoLib**. Se va marcando poco a poco.
+
+## Principios
+
+- **Aditivo, nunca destructivo.** Los modelos 3D van **encima** de lo que ya hay. Las partículas y su
+  lógica **no se borran** — se mantienen como complemento y como rollback.
+- **Nada a ciegas.** Cada modelo se diseña y se itera en el **previsualizador offline**
+  (`scratchpad/geo_preview.py`) hasta que se aprueba, **antes** de tocar el repo. No puedo probar en el
+  juego, así que la forma se valida por imagen y el resultado final se afina con capturas del juego.
+- **Rollback barato.** Cada enganche 3D debe poder revertirse quitando 1 clase / 1 línea, dejando las
+  partículas intactas.
+- **Reutilizar la dependencia GeckoLib** que ya tiene el mod (las skins de NPC ya son 3D con ella).
+
+## Cómo se conecta el 3D
+
+- **Entidades** (`NenProjectile`, NPCs): implementan `GeoEntity` + `GeoModel` + `GeoEntityRenderer`.
+  `NenProjectile` **ya es GeoEntity** → cualquier técnica que lance un proyectil ya tiene entidad.
+- **Jugador** (auras, canalizaciones): vía `RenderLevelStageEvent` iterando jugadores (así se accede a
+  la capability; el refactor EntityRenderState de 1.21.4 impide usar RenderLayer/ RenderPlayerEvent para
+  leer datos del jugador).
+- **Solo partículas sin entidad**: para darles 3D hay que **crear una entidad visual efímera** con el
+  modelo, o dejarlo en partículas si ya luce.
+
+---
+
+## ✅ Hecho
+
+- [x] **Previsualizador offline** de `.geo.json` (isométrico, con rotaciones) — `scratchpad/geo_preview.py`.
+- [x] **Vista previa del Creador de Hatsus**: lanzador 3D GeckoLib + efecto 2D + orientación/animación sincronizada.
+- [x] **NPCs**: 2ª capa (relieve: sombrero/ropa) en el modelo `nen_npc` compartido.
+- [x] **Proyectil de aura**: orbe 3D (gema facetada GEM7) girando/latiendo — `nen_orb`. (Todas las técnicas de proyectil ya lo usan.)
+- [x] **Aura de Nen del jugador**: cono de llama 3D, tintado por tipo, intensidad por técnica (Ten/Ken/Ryu/Ren). Partículas de pies intactas.
+
+## 🔜 Pendiente inmediato (cierre de lo ya empezado)
+
+- [ ] **Tinte por color** del orbe del proyectil (ahora es blanco; teñir por tipo de Nen, como el aura).
+- [ ] **Sincronizar auras de otros jugadores** al cliente (ahora el aura se ve sobre todo en el jugador local).
+- [ ] **Afinar en el juego** aura y orbe con capturas: tamaño, altura, emisión, escala por técnica.
+
+---
+
+## Grupo A — Proyectiles con entidad (fácil, bajo riesgo)
+
+Ya lanzan `NenProjectile` (GeoEntity). Plan: **campo "shape"** en `NenProjectile` para que cada técnica
+elija su modelo 3D. Un solo sistema cubre todos. Partículas intactas.
+
+- [ ] **Sistema de formas** (`shape`) sincronizado en `NenProjectile` + `GeoModel` que elige `.geo.json` por forma.
+- [ ] **Disco** (`nen_disc`) → `ripper_cyclotron` (disco perforante). Sierra/plato octagonal que gira rápido.
+- [ ] **Bomba** (`nen_bomb`) → `rose_bomb` (bomba rosa de Meruem). Esfera facetada + mecha + chispa.
+- [ ] **Dardo/aguja** (`nen_dart`) → técnica nueva o para "agujas" (hoy no hay técnica dart; a decidir).
+- [ ] **Esfera de poder** → `double_orb`, `nen_ball`, `nen_volley`, `star_rain`, `blood_lance`, `rhythm_echo`, `nen_punch_ranged`… (por defecto el orbe actual; se puede dar forma propia a algunas).
+
+## Grupo B — Solo partículas (más trabajo: crear entidad visual o anclar al jugador)
+
+No tienen entidad hoy. Requieren entidad efímera con modelo, o renderer anclado. Se decide caso por caso.
+
+- [ ] **Rayos / haces**: `lightning_palm`, `chain_lightning` (NenBeam.cone / NenChain.lightning). Núcleo 3D + segmentos, o dejar partículas.
+- [ ] **Big Bang (puño canalizado)**: `big_bang_impact` (+ `skin_fortification`). Orbe de carga que **crece en el puño** al canalizar → gran esfera/onda al soltar. Anclado al jugador.
+- [ ] **Jajanken de Gon**: `jajanken_rock` (Piedra: orbe/roca en el puño), `jajanken_scissors` (Tijera: hoja de aura), `aura_burst` (Papel: palma/onda). Anclado al puño.
+- [ ] **Agujas de Illumi**: `hypnotic_needle`, `pin_needle` (tether de partículas). Aguja 3D si se quiere.
+- [ ] **Escudo**: `nen_shield` (disco de aura flotante de partículas) → disco 3D orbitando.
+
+## Grupo C — Otras oportunidades 3D (ideas, sin empezar)
+
+- [ ] **NPCs**: modelos propios por personaje (hoy todos usan el humanoide `nen_npc` con distinta skin). P. ej. Neferpitou, Meruem con silueta propia.
+- [ ] **Bestias de Nen** (`NenBeastEntity`): modelo propio en vez del humanoide.
+- [ ] **Ítems 3D**: modelos con volumen para armas/objetos del mod (en vez de sprites planos) — vía modelos de ítem GeckoLib o modelos vanilla con relieve.
+- [ ] **Manzana de Nen / objetos especiales**: brillo/modelo propio.
+- [ ] **Zonas** (NenZone: fuego/escarcha/veneno/vacío): cúpula/domo 3D según elemento, encima de las partículas.
+- [ ] **Detonaciones / impactos**: onda de choque 3D efímera.
+
+---
+
+## Prioridad sugerida
+
+1. Cerrar lo empezado: **tinte del orbe** + **sync de auras** + afinar en juego.
+2. **Grupo A**: sistema de `shape` + **disco** y **bomba** (integración limpia, ya hay entidad).
+3. **Grupo B** de mayor impacto visual: **Jajanken** y **Big Bang** (muy icónicos), aceptando que requieren entidad/ancla nueva.
+4. Grupo C según apetezca.
+
+> Marca con `[x]` lo aprobado/hecho. Cada punto pasa por: **diseño en previewer → tu visto bueno → wiring aditivo → CI verde → prueba en tu partida**.
