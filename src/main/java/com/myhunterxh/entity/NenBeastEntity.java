@@ -54,7 +54,6 @@ public class NenBeastEntity extends AbstractNenNpc {
     }
 
     public void setAuraColor(int color) { this.entityData.set(DATA_AURA, color); }
-    public int getAuraColor() { return this.entityData.get(DATA_AURA); }
 
     @Override
     protected void registerGoals() {
@@ -104,7 +103,7 @@ public class NenBeastEntity extends AbstractNenNpc {
     }
 
     public int getAuraColor() {
-        return auraColor;
+        return this.entityData.get(DATA_AURA);
     }
 
     @Override
