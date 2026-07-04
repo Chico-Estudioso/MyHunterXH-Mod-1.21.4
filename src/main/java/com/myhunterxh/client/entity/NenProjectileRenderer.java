@@ -6,7 +6,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 /**
  * Renderer GeckoLib del proyectil de aura: dibuja el modelo 3D ({@link NenProjectileModel}) en el mundo.
- * La estela de partículas del proyectil se mantiene aparte. El tinte por color se añade en un paso aparte.
+ * El color por tipo de Nen lo aporta la textura, elegida en {@link NenProjectileModel#getTextureResource}.
  */
 public class NenProjectileRenderer extends GeoEntityRenderer<NenProjectile> {
 
