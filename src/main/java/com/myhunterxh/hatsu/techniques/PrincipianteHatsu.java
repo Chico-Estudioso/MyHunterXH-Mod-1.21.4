@@ -93,12 +93,16 @@ public final class PrincipianteHatsu {
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, 5);
                 com.myhunterxh.hatsu.NenBeam.cone(p.serverLevel(), p, type(), 7.0, 16.0, scaled(3.0F),
                         net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK);
+                com.myhunterxh.entity.NenProjectile.visualBolt(p, type(), type().getColor(), null); // rayo 3D
                 return true;
             }
             @Override public boolean onChannelTick(ServerPlayer p, INenCapability cap, int elapsed) {
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, 3);
                 com.myhunterxh.hatsu.NenBeam.cone(p.serverLevel(), p, type(), 7.0, 16.0, scaled(3.0F),
                         net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK);
+                if (elapsed % 4 == 0) { // rayo 3D intermitente mientras canaliza
+                    com.myhunterxh.entity.NenProjectile.visualBolt(p, type(), type().getColor(), null);
+                }
                 return true;
             }
         });

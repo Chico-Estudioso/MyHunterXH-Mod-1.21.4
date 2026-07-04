@@ -37,7 +37,7 @@ Leyenda: ✅ hecho · 🎨 diseñado en previewer (falta cablear) · ⬜ por hac
 | 4 | **Dardo / aguja** | afilado a punta + aletas | ✅ | agujas de Manipulador (`needle_curse`, `hypnotic_needle`, `pin_needle`); Mau pendiente |
 | 5 | **Lanza** | asta + guarda + punta | ✅ | `blood_lance` |
 | 6 | **Estrella** | jack de 6 puntas | ✅ | `star_rain`, `nen_volley` |
-| 7 | **Rayo / haz** | núcleo + segmentos | ⬜ | `lightning_palm` (NenBeam) |
+| 7 | **Rayo / haz** | bolt dentado que se afila | ✅ | `lightning_palm`, `chain_lightning` |
 | 8 | **Cadena** | eslabones eléctricos | ⬜ | `chain_lightning` (NenChain) |
 | 9 | **Roca / puño** | roca facetada de aura | ⬜ | `jajanken_rock`, carga del Big Bang |
 | 10 | **Hoja / tijera** | cuchilla de aura | ⬜ | `jajanken_scissors` |
@@ -96,7 +96,8 @@ En vez de un modelo 3D por técnica (puños, tijeras, palmas…), se realza el *
 
 No tienen entidad hoy. Requieren entidad efímera con modelo, o renderer anclado. Se decide caso por caso.
 
-- [ ] **Rayos / haces**: `lightning_palm`, `chain_lightning` (NenBeam.cone / NenChain.lightning). Núcleo 3D + segmentos, o dejar partículas.
+- [x] **Rayos / haces**: `lightning_palm`, `chain_lightning` → bolt 3D dentado (`beam`) lanzado como `NenProjectile`
+      visual (daño 0), encima del cono/cadena de partículas. lightning_palm lo repite mientras canaliza.
 - [ ] **Big Bang (puño canalizado)**: `big_bang_impact` (+ `skin_fortification`). Orbe de carga que **crece en el puño** al canalizar → gran esfera/onda al soltar. Anclado al jugador.
 - [ ] **Jajanken de Gon**: `jajanken_rock` (Piedra: orbe/roca en el puño), `jajanken_scissors` (Tijera: hoja de aura), `aura_burst` (Papel: palma/onda). Anclado al puño.
 - [ ] **Agujas de Illumi**: `hypnotic_needle`, `pin_needle` (tether de partículas). Aguja 3D si se quiere.

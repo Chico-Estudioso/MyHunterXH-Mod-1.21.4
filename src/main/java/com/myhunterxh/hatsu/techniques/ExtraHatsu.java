@@ -158,6 +158,7 @@ public final class ExtraHatsu {
                 if (t == null) return false;
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, 6);
                 com.myhunterxh.hatsu.NenChain.lightning(p.serverLevel(), p, t, type().getColor(), scaled(7.0F), 5, 5.0);
+                com.myhunterxh.entity.NenProjectile.visualBolt(p, type(), type().getColor(), t); // rayo 3D al objetivo
                 // Si no hay más objetivos que encadenar, el rayo golpea al último una segunda vez.
                 if (p.level().getEntitiesOfClass(LivingEntity.class, t.getBoundingBox().inflate(5.0),
                         e -> e != p && e != t && e.isAlive()).isEmpty()) {
