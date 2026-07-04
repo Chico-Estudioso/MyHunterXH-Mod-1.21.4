@@ -54,6 +54,7 @@ public final class ExtraHatsu {
                         p, type(), scaledCharged(9.0F, pct), 1.7F + pct * 0.6F, false);
                 pr.setLifesteal(0.5F);
                 pr.setShape("lance"); // modelo 3D de lanza
+                pr.setRenderScale(0.8F + pct * 0.7F); // más grande cuanto más se cargó
                 pr.setTrailAccent(new net.minecraft.core.particles.DustParticleOptions(0x8B0000, 1.3F));
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p, new net.minecraft.core.particles.DustParticleOptions(0x8B0000, 1.3F), 6);
                 return true;
@@ -532,6 +533,7 @@ public final class ExtraHatsu {
                 pr.setPierce(3 + Math.round(pct * 2));
                 pr.setPowerSphere(true); // Ciclotrón: disco de energía con aros y rayos.
                 pr.setShape("disc");     // modelo 3D de disco/sierra (encima de las partículas)
+                pr.setRenderScale(0.9F + pct * 0.7F); // más grande cuanto más se cargó
                 pr.setTrailAccent(new DustParticleOptions(type().getColor(), 1.6F));
                 return true;
             }
@@ -555,6 +557,7 @@ public final class ExtraHatsu {
                 pr.setGravity(true);
                 pr.setPowerSphere(true); // Bomba Rosa: esfera de poder que cae en arco y detona.
                 pr.setShape("bomb");     // modelo 3D de bomba (encima de las partículas)
+                pr.setRenderScale(0.9F + pct * 0.8F); // más grande cuanto más se cargó
                 pr.setCraterRadius(12);            // cráter enorme (puede generar lag; es intencional)
                 pr.setImpactWither(100, 6.0);      // Wither 5s a los seres cercanos al impacto
                 pr.setTrailAccent(new DustParticleOptions(0xFF1493, 1.5F));

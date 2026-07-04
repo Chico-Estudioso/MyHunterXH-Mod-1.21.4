@@ -48,6 +48,9 @@ public class NenProjectile extends Projectile implements GeoEntity {
     /** Forma 3D del proyectil (elige el modelo GeckoLib): "orb" (por defecto), "disc", "bomb", "dart". */
     private static final EntityDataAccessor<String> DATA_SHAPE =
             SynchedEntityData.defineId(NenProjectile.class, EntityDataSerializers.STRING);
+    /** Escala visual del modelo 3D (1.0 = normal). La usan los proyectiles cargados para salir más grandes. */
+    private static final EntityDataAccessor<Float> DATA_SCALE =
+            SynchedEntityData.defineId(NenProjectile.class, EntityDataSerializers.FLOAT);
 
     // Modelo 3D GeckoLib (orbe de aura): gira y late en bucle.
     private static final RawAnimation SPIN = RawAnimation.begin().thenLoop("spin");
@@ -156,12 +159,17 @@ public class NenProjectile extends Projectile implements GeoEntity {
     public NenProjectile setShape(String shape) { this.entityData.set(DATA_SHAPE, shape); return this; }
     public String getShape() { return this.entityData.get(DATA_SHAPE); }
 
+    /** Fija la escala visual del modelo (1.0 = normal). Devuelve this para encadenar. */
+    public NenProjectile setRenderScale(float scale) { this.entityData.set(DATA_SCALE, Math.max(0.1F, scale)); return this; }
+    public float getRenderScale() { return this.entityData.get(DATA_SCALE); }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         // Projectile no sobreescribe defineSynchedData (Entity la declara abstracta): no se llama a
         // super; la subclase define todos sus datos sincronizados (patron de los proyectiles vanilla).
         builder.define(DATA_COLOR, 0xFFFFFF);
         builder.define(DATA_SHAPE, "orb");
+        builder.define(DATA_SCALE, 1.0F);
     }
 
     @Override
@@ -381,6 +389,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
         super.addAdditionalSaveData(tag);
         tag.putInt("Color", getColor());
         tag.putString("Shape", getShape());
+        tag.putFloat("RScale", getRenderScale());
         tag.putFloat("Damage", damage);
         tag.putBoolean("ImpactCrater", impactCrater);
         tag.putInt("CraterRadius", craterRadius);
@@ -399,6 +408,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
         super.readAdditionalSaveData(tag);
         if (tag.contains("Color")) setColor(tag.getInt("Color"));
         if (tag.contains("Shape")) setShape(tag.getString("Shape"));
+        if (tag.contains("RScale")) setRenderScale(tag.getFloat("RScale"));
         if (tag.contains("Damage")) damage = tag.getFloat("Damage");
         impactCrater = tag.getBoolean("ImpactCrater");
         craterRadius = tag.getInt("CraterRadius");
