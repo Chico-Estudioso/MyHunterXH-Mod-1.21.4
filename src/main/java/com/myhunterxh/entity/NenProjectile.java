@@ -119,6 +119,28 @@ public class NenProjectile extends Projectile implements GeoEntity {
         return proj;
     }
 
+    /**
+     * Lanza un <b>bolt visual</b> (rayo, modelo 3D, daño 0) hacia {@code target} (o recto si es null). Es
+     * un refuerzo visual de los rayos (lightning_palm / chain_lightning): el daño lo aplica el cono/cadena.
+     */
+    public static NenProjectile visualBolt(ServerPlayer shooter, NenType type, int color, Entity target) {
+        NenProjectile proj = new NenProjectile(ModEntities.NEN_PROJECTILE.get(), shooter.level());
+        proj.setOwner(shooter);
+        proj.nenType = type;
+        proj.setColor(color);
+        proj.setShape("beam");
+        proj.damage = 0.0F;
+        proj.pierce = 999; // solo visual: atraviesa entidades
+        Vec3 start = shooter.getEyePosition().add(shooter.getLookAngle().scale(0.4));
+        Vec3 dir = target != null
+                ? target.getBoundingBox().getCenter().subtract(start).normalize()
+                : shooter.getLookAngle();
+        proj.setPos(start.x, start.y, start.z);
+        proj.setDeltaMovement(dir.scale(3.2));
+        shooter.level().addFreshEntity(proj);
+        return proj;
+    }
+
     /** Crea un proyectil en una posicion dada con velocidad inicial (p.ej. lluvia que cae). */
     public static NenProjectile spawnAt(ServerPlayer shooter, NenType type, float damage,
                                         Vec3 pos, Vec3 velocity, boolean impactCrater) {

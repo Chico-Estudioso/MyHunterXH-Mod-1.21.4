@@ -18,6 +18,7 @@ public class NenProjectileModel extends GeoModel<NenProjectile> {
     private static final ResourceLocation DART = MyHunterXH.id("geo/entity/nen_dart.geo.json");
     private static final ResourceLocation LANCE = MyHunterXH.id("geo/entity/nen_lance.geo.json");
     private static final ResourceLocation STAR = MyHunterXH.id("geo/entity/nen_star.geo.json");
+    private static final ResourceLocation BEAM = MyHunterXH.id("geo/entity/nen_beam.geo.json");
     private static final ResourceLocation TEXTURE = MyHunterXH.id("textures/entity/nen_orb.png");
     // Texturas tintadas por tipo de Nen (el color se sincroniza vía DATA_COLOR del proyectil).
     private static final ResourceLocation TEX_ENHANCER = MyHunterXH.id("textures/entity/nen_orb_enhancer.png");
@@ -36,6 +37,7 @@ public class NenProjectileModel extends GeoModel<NenProjectile> {
             case "dart" -> DART;
             case "lance" -> LANCE;
             case "star" -> STAR;
+            case "beam" -> BEAM;
             default -> MODEL; // "orb"
         };
     }
