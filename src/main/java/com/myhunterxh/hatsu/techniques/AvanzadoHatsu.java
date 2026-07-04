@@ -181,6 +181,7 @@ public final class AvanzadoHatsu {
                 com.myhunterxh.entity.NenProjectile pr =
                         com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, speed, pct > 0.5F);
                 pr.setPowerSphere(true); // Bola de aura de Razor: esfera de poder en vuelo.
+                pr.setRenderScale(0.85F + pct * 0.7F); // más grande cuanto más se cargó
                 pr.setTrailAccent(new DustParticleOptions(type().getColor(), 1.6F));
                 burst(p, p.getEyePosition().add(p.getLookAngle().scale(0.8)), type().getColor(), 16);
                 return true;

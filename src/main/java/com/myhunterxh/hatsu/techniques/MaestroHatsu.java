@@ -116,6 +116,7 @@ public final class MaestroHatsu {
                     com.myhunterxh.entity.NenProjectile pr =
                             com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, 1.4F + pct * 0.6F, false);
                     pr.setPowerSphere(true);
+                    pr.setRenderScale(0.9F + pct * 0.6F); // más grande cuanto más se cargó
                     pr.setTrailAccent(new DustParticleOptions(type().getColor(), 1.6F + pct));
                     pr.setDeltaMovement(dir.scale(1.4 + pct * 0.6));
                 }
