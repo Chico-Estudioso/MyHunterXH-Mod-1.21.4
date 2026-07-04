@@ -22,6 +22,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -35,10 +41,14 @@ import java.util.UUID;
  * concepto de proyectil magico de Iron's Spells &amp; Spellbooks, MIT — clase y nombre propios, sin
  * copiar codigo ni recursos). Color sincronizado; dano/dueno/comportamiento autoritativos en servidor.
  */
-public class NenProjectile extends Projectile {
+public class NenProjectile extends Projectile implements GeoEntity {
 
     private static final EntityDataAccessor<Integer> DATA_COLOR =
             SynchedEntityData.defineId(NenProjectile.class, EntityDataSerializers.INT);
+
+    // Modelo 3D GeckoLib (orbe de aura): gira y late en bucle.
+    private static final RawAnimation SPIN = RawAnimation.begin().thenLoop("spin");
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     /** Vida maxima en ticks: si no impacta, se disipa (evita proyectiles eternos). */
     private static final int MAX_LIFE = 80;
@@ -374,5 +384,16 @@ public class NenProjectile extends Projectile {
         pierce = tag.getInt("Pierce");
         lifesteal = tag.getFloat("Lifesteal");
         powerSphere = tag.getBoolean("PowerSphere");
+    }
+
+    // ── GeckoLib ──────────────────────────────────────────────────────────────
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "spin", 0, state -> state.setAndContinue(SPIN)));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
     }
 }
