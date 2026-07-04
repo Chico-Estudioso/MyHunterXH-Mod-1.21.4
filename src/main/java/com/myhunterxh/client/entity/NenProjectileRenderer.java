@@ -14,4 +14,9 @@ public class NenProjectileRenderer extends GeoEntityRenderer<NenProjectile> {
         super(context, new NenProjectileModel());
         this.shadowRadius = 0.0F;
     }
+
+    @Override
+    public int getRenderColor(NenProjectile animatable, float partialTick, int packedLight) {
+        return 0xFF000000 | (animatable.getColor() & 0xFFFFFF);
+    }
 }
