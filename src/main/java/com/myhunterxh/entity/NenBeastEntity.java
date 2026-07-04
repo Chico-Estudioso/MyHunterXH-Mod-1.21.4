@@ -30,8 +30,10 @@ public class NenBeastEntity extends AbstractNenNpc {
     private static final ResourceLocation TEXTURE = MyHunterXH.id("textures/entity/nen_beast.png");
 
     private UUID ownerUuid;
-    /** Color del aura del tipo del dueño (para futuras tintes/efectos). */
-    private int auraColor = 0xFFFFFF;
+    /** Color del aura del tipo del dueño (sincronizado; tinta el modelo 3D en cliente). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> DATA_AURA =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(NenBeastEntity.class,
+                    net.minecraft.network.syncher.EntityDataSerializers.INT);
 
     public NenBeastEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -46,6 +48,14 @@ public class NenBeastEntity extends AbstractNenNpc {
     }
 
     @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_AURA, 0xFFFFFF);
+    }
+
+    public void setAuraColor(int color) { this.entityData.set(DATA_AURA, color); }
+
+    @Override
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.3, true));
@@ -57,7 +67,7 @@ public class NenBeastEntity extends AbstractNenNpc {
     /** Ajusta el dueño y escala las estadísticas según su nivel y tipo de Nen. */
     public void initFromOwner(Player owner, int hunterLevel, NenType type) {
         this.ownerUuid = owner.getUUID();
-        this.auraColor = type == null ? 0xFFFFFF : type.getColor();
+        setAuraColor(type == null ? 0xFFFFFF : type.getColor());
 
         NenConfig c = NenConfig.COMMON;
         double health = c.beastBaseHealth.get() + hunterLevel * c.beastHealthPerLevel.get();
@@ -93,7 +103,7 @@ public class NenBeastEntity extends AbstractNenNpc {
     }
 
     public int getAuraColor() {
-        return auraColor;
+        return this.entityData.get(DATA_AURA);
     }
 
     @Override
@@ -136,14 +146,14 @@ public class NenBeastEntity extends AbstractNenNpc {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         if (ownerUuid != null) tag.putUUID("Owner", ownerUuid);
-        tag.putInt("AuraColor", auraColor);
+        tag.putInt("AuraColor", getAuraColor());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.hasUUID("Owner")) ownerUuid = tag.getUUID("Owner");
-        if (tag.contains("AuraColor")) auraColor = tag.getInt("AuraColor");
+        if (tag.contains("AuraColor")) setAuraColor(tag.getInt("AuraColor"));
     }
 
     // ----------------------------------------------------------------------

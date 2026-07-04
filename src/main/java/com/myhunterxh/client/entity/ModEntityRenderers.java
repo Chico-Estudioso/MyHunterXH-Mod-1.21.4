@@ -24,7 +24,7 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.EXAMINER.get(), NenNpcRenderer::new);
         event.registerEntityRenderer(ModEntities.CANDIDATE.get(), NenNpcRenderer::new);
         event.registerEntityRenderer(ModEntities.NETERO.get(), NenNpcRenderer::new);
-        event.registerEntityRenderer(ModEntities.NEN_BEAST.get(), NenNpcRenderer::new);
+        event.registerEntityRenderer(ModEntities.NEN_BEAST.get(), NenBeastRenderer::new);
         // El proyectil de aura se dibuja como orbe 3D GeckoLib (NenProjectileRenderer); la estela de
         // partículas del servidor sigue emitiéndose aparte y lo complementa.
         event.registerEntityRenderer(ModEntities.NEN_PROJECTILE.get(), NenProjectileRenderer::new);

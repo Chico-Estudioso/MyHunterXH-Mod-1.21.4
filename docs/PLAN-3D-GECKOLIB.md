@@ -130,8 +130,12 @@ tiñen del color del tipo de Nen. Leyenda: ✅ hecho · 🎨 diseñado en previe
 |---|---|---|
 | **Soldado de humo** | ✅ | Entidad `SmokeSoldierEntity` (frágil, combate hostiles, se disipa a los 30 s) con modelo propio tintado por tipo. Reemplaza al SnowGolem en `smoke_clone`. |
 | **Cabeza de dragón** | 🎨 | v3 (frontal, estilo 🐲: ojos, morro, cuernos, bigotes). Para una manifestación de dragón (proyectil/invocación). |
-| **Bestias de Nen** (`NenBeastEntity`) | ⬜ | hoy usan el humanoide `nen_npc`; darles modelo(s) propio(s). |
+| **Bestias de Nen** (`NenBeastEntity`) | 🟡 | Cableado un **cuadrúpedo** (`nen_beast_quad`, tintado por color de aura del dueño). **Continuar:** más siluetas (voladora/serpiente ya diseñadas), animación de patas propia (hoy `root` en un solo hueso), y elegir modelo según tipo. |
 | **Personajes/jefes** que falten como entidad | ⬜ | a concretar nombres (la mayoría de skins ya son NPC humanoides). |
+
+> **⚠ Continuación pendiente:** el cableado de criaturas queda **a medias a propósito** — hay modelos diseñados
+> (dragón, voladora, serpiente) sin cablear, y la bestia necesita animación de patas y variantes por tipo.
+> Retomar en una sesión dedicada.
 
 > **Nota de gameplay (no 3D):** falta una **"fase de creación de Maus"** (feature, estilo Creador de Hatsus)
 > — pendiente de diseñar aparte; los Maus actuales son *técnicas* (触), no entidades.
