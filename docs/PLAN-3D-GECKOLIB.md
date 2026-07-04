@@ -128,7 +128,7 @@ tiñen del color del tipo de Nen. Leyenda: ✅ hecho · 🎨 diseñado en previe
 
 | Constructo | Estado | Notas |
 |---|---|---|
-| **Soldado de humo** | 🎨 | `smoke_clone` / `morel_smoke` hoy invocan un **SnowGolem** reskineado → reemplazar por este modelo. |
+| **Soldado de humo** | ✅ | Entidad `SmokeSoldierEntity` (frágil, combate hostiles, se disipa a los 30 s) con modelo propio tintado por tipo. Reemplaza al SnowGolem en `smoke_clone`. |
 | **Cabeza de dragón** | 🎨 | v3 (frontal, estilo 🐲: ojos, morro, cuernos, bigotes). Para una manifestación de dragón (proyectil/invocación). |
 | **Bestias de Nen** (`NenBeastEntity`) | ⬜ | hoy usan el humanoide `nen_npc`; darles modelo(s) propio(s). |
 | **Personajes/jefes** que falten como entidad | ⬜ | a concretar nombres (la mayoría de skins ya son NPC humanoides). |
