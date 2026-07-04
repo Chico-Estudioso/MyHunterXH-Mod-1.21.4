@@ -28,6 +28,7 @@ public final class ModEntityAttributes {
         event.put(ModEntities.CANDIDATE.get(), CandidateEntity.createAttributes().build());
         event.put(ModEntities.NETERO.get(), NeteroEntity.createAttributes().build());
         event.put(ModEntities.NEN_BEAST.get(), com.myhunterxh.entity.NenBeastEntity.createAttributes().build());
+        event.put(ModEntities.SMOKE_SOLDIER.get(), com.myhunterxh.entity.SmokeSoldierEntity.createAttributes().build());
         for (Supplier<EntityType<MentorEntity>> mentor : ModEntities.mentorTypes()) {
             event.put(mentor.get(), MentorEntity.createAttributes().build());
         }

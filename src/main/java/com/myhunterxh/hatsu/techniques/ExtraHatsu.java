@@ -601,10 +601,11 @@ public final class ExtraHatsu {
                     if (t instanceof Mob mob && mob.getTarget() == p) mob.setTarget(null);
                 }
                 // Rework — deja un clon de humo (frágil, muere de un golpe) que combate a los hostiles
-                // mientras escapas. Reutilizamos un golem de nieve marcado como aliado.
-                net.minecraft.world.entity.animal.SnowGolem clone = new net.minecraft.world.entity.animal.SnowGolem(
-                        net.minecraft.world.entity.EntityType.SNOW_GOLEM, p.serverLevel());
+                // mientras escapas. Constructo 3D propio, tintado del color del tipo de Nen.
+                com.myhunterxh.entity.SmokeSoldierEntity clone = new com.myhunterxh.entity.SmokeSoldierEntity(
+                        com.myhunterxh.common.registry.ModEntities.SMOKE_SOLDIER.get(), p.serverLevel());
                 clone.moveTo(p.getX(), p.getY(), p.getZ(), p.getYRot(), 0.0F);
+                clone.setColor(type().getColor());
                 clone.setCustomName(Component.literal("§7Clon de Humo"));
                 p.serverLevel().addFreshEntity(clone);
                 burst(p, p.position(), 0x696969, 70);

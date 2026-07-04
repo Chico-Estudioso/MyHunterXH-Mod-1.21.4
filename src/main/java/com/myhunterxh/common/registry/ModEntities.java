@@ -54,6 +54,14 @@ public final class ModEntities {
                             .clientTrackingRange(10)
                             .build(entityKey("nen_beast")));
 
+    /** Soldado/clon de humo de Morel: constructo frágil que combate hostiles (modelo propio, color de aura). */
+    public static final Supplier<EntityType<com.myhunterxh.entity.SmokeSoldierEntity>> SMOKE_SOLDIER =
+            ENTITIES.register("smoke_soldier",
+                    () -> EntityType.Builder.of(com.myhunterxh.entity.SmokeSoldierEntity::new, MobCategory.MISC)
+                            .sized(0.7F, 2.0F)
+                            .clientTrackingRange(10)
+                            .build(entityKey("smoke_soldier")));
+
     /** Proyectil de aura de Nen (bola con estela del color del tipo). Entidad no-viva (sin atributos). */
     public static final Supplier<EntityType<com.myhunterxh.entity.NenProjectile>> NEN_PROJECTILE =
             ENTITIES.register("nen_projectile",
