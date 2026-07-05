@@ -64,30 +64,32 @@ la habilidad de firma de bajo coste por tipo de Nen, que el jugador lanza con **
 
 ---
 
-## Propuesta de Maus — 1ª tanda (path A, a aprobar/ajustar)
+## Propuesta de Maus — 1ª tanda (revisada v2, decisiones del usuario)
 
-**Estructura por tipo** (decidido con el usuario):
+**Estructura por tipo**:
 - **Base** (ya existe): el Mau por defecto actual. Rareza **común**. Lo tienes por ser de ese tipo.
 - **Ciencia Quimera = el default MEJORADO**: misma idea, más potente / con extra. Rareza **rara**.
 - **2 extra** (por Gacha): dos técnicas nuevas del tipo. Rareza variada.
 - Todos **solo del propio tipo** del jugador.
+- **Nota de balance**: subir un poco el **cooldown** de los Maus en general (tienen más chicha ahora).
 
 Leyenda de rareza: 🟢 común · 🔵 rara · 🟣 épica.
 
 ### Potenciador (Enhancer) — base: gran salto + onda/cráter al aterrizar
 - **Quimera** 🔵 *Meteoro*: salto más alto, cráter mayor y onda que lanza+aturde en área.
-- Extra 1 🟢 *Embestida*: carga recta que derriba al primero que toca.
-- Extra 2 🟣 *Furia*: buff breve de Fuerza/Resistencia/velocidad de golpe (modo berserk).
+- Extra 1 🟢 *Furia*: buff **breve** de Fuerza/Resistencia (moderado, **sin pasarse**).
+- Extra 2 🔵 *Puño certero*: durante ~2-3 s tus **golpes a puño son SIEMPRE críticos** (aunque no saltes) y con **más empuje**. (cooldown algo mayor.)
 
 ### Transmutador (Transmuter) — base: proyectil elemental por afinidad
 - **Quimera** 🔵 *Torrente elemental*: ráfaga/doble proyectil, más daño + efecto de estado del elemento.
-- Extra 1 🟢 *Paso de humo*: dash con imagen residual + niebla (breve invis/desaggro).
-- Extra 2 🔵 *Manto elemental*: te recubres del elemento unos segundos (represalia al ser golpeado).
+- Extra 1 🔵 *Terreno elemental*: transforma el suelo del punto de mira en una **zona de tu elemento** persistente
+  (veneno→charco venenoso; hielo→placa resbaladiza que ralentiza/moja; fuego→fuego; rayo→chispazos; etc.).
+- Extra 2 🔵 *Manto elemental*: te recubres del elemento unos segundos (**represalia** al ser golpeado).
 
 ### Emisor (Emitter) — base: rayo sostenido + pulso final
 - **Quimera** 🔵 *Rayo perforante*: rayo más largo, atraviesa, pulso final mayor.
-- Extra 1 🟢 *Andanada teledirigida*: varios orbes que persiguen al objetivo.
-- Extra 2 🟣 *Mina de aura*: coloca una torreta/mina que dispara a los enemigos un rato.
+- Extra 1 🟢 *Granada de aura*: proyectil con **arco/caída** que al impactar hace daño y **rompe pocos bloques**.
+- Extra 2 🔵 *Proyectil [efecto]*: proyectil con un efecto guay — **a concretar** (p. ej. teledirigido, o que aplique un estado al golpear).
 
 ### Conjurador (Conjurer) — base: pistola de Nen (5 balas)
 - **Quimera** 🔵 *Revólver reforzado*: más balas / más daño / recarga.
@@ -96,13 +98,13 @@ Leyenda de rareza: 🟢 común · 🔵 rara · 🟣 épica.
 
 ### Manipulador (Manipulator) — base: levita objetivo/bloque y lo lanza
 - **Quimera** 🔵 *Marioneta mayor*: levanta a varios objetivos / los lanza con más fuerza.
-- Extra 1 🟢 *Hilos de control*: enraíza al objetivo (no se mueve/salta) unos segundos.
-- Extra 2 🟣 *Provocación*: los hostiles cercanos se atacan entre ellos / te ignoran un rato.
+- Extra 1 🔵 *Fundir materia*: al mirar un bloque, **altera su estado** y te da el producto (arena→cristal, mena→lingote…) — interacciones de "fundición" para dar consistencia.
+- Extra 2 🟢 *Aguja de control*: lanzas una **aguja**; si golpea a un ser le aplica **Debilidad II + ceguera breve** (para reposicionarte). (usa el modelo de dardo 3D.)
 
 ### Especialista (Specialist) — base: zona de dominio (slow+blindness, te curas)
 - **Quimera** 🔵 *Dominio absoluto*: zona mayor/duradera + debilidad añadida.
-- Extra 1 🔵 *Copia*: imita el último Hatsu/efecto que recibiste (impredecible).
-- Extra 2 🟣 *Ruleta de aura*: efecto aleatorio potente (buff propio o castigo al enemigo).
+- Extra 1 🔵 *Cúpula de piedra*: genera una **cúpula de piedra** a tu alrededor para protegerte, con **antorchas dentro**.
+- Extra 2 🔵 *Campo de debilidad*: **área pequeña** (como el Mau normal) que aplica **Debilidad** a todos **menos a ti**.
 
 > **Total 1ª tanda**: 6 Quimera (default mejorado) + 12 extra = **18 Maus nuevos** (+ los 6 base actuales).
-> A **revisar/ajustar** por el usuario antes de implementar (nombres, efectos, rarezas, coste/cooldown).
+> Falta concretar el efecto del *Proyectil* del Emisor (Extra 2) y afinar coste/cooldown/rareza al implementar.
