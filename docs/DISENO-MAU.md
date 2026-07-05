@@ -61,3 +61,48 @@ la habilidad de firma de bajo coste por tipo de Nen, que el jugador lanza con **
 - **Ciencia Quimera:** ⬜ por construir (bloquea el Mau base por tipo).
 - Sugerido: **Gacha primero** (o en paralelo) → luego diseñar/registrar los Maus extra y cablear sus
   desbloqueos → Ciencia Quimera otorga el base.
+
+---
+
+## Propuesta de Maus — 1ª tanda (path A, a aprobar/ajustar)
+
+**Estructura por tipo** (decidido con el usuario):
+- **Base** (ya existe): el Mau por defecto actual. Rareza **común**. Lo tienes por ser de ese tipo.
+- **Ciencia Quimera = el default MEJORADO**: misma idea, más potente / con extra. Rareza **rara**.
+- **2 extra** (por Gacha): dos técnicas nuevas del tipo. Rareza variada.
+- Todos **solo del propio tipo** del jugador.
+
+Leyenda de rareza: 🟢 común · 🔵 rara · 🟣 épica.
+
+### Potenciador (Enhancer) — base: gran salto + onda/cráter al aterrizar
+- **Quimera** 🔵 *Meteoro*: salto más alto, cráter mayor y onda que lanza+aturde en área.
+- Extra 1 🟢 *Embestida*: carga recta que derriba al primero que toca.
+- Extra 2 🟣 *Furia*: buff breve de Fuerza/Resistencia/velocidad de golpe (modo berserk).
+
+### Transmutador (Transmuter) — base: proyectil elemental por afinidad
+- **Quimera** 🔵 *Torrente elemental*: ráfaga/doble proyectil, más daño + efecto de estado del elemento.
+- Extra 1 🟢 *Paso de humo*: dash con imagen residual + niebla (breve invis/desaggro).
+- Extra 2 🔵 *Manto elemental*: te recubres del elemento unos segundos (represalia al ser golpeado).
+
+### Emisor (Emitter) — base: rayo sostenido + pulso final
+- **Quimera** 🔵 *Rayo perforante*: rayo más largo, atraviesa, pulso final mayor.
+- Extra 1 🟢 *Andanada teledirigida*: varios orbes que persiguen al objetivo.
+- Extra 2 🟣 *Mina de aura*: coloca una torreta/mina que dispara a los enemigos un rato.
+
+### Conjurador (Conjurer) — base: pistola de Nen (5 balas)
+- **Quimera** 🔵 *Revólver reforzado*: más balas / más daño / recarga.
+- Extra 1 🟢 *Muro conjurado*: invoca una pared/escudo de aura temporal.
+- Extra 2 🔵 *Hoja conjurada*: arma de aura que potencia tus golpes cuerpo a cuerpo un rato.
+
+### Manipulador (Manipulator) — base: levita objetivo/bloque y lo lanza
+- **Quimera** 🔵 *Marioneta mayor*: levanta a varios objetivos / los lanza con más fuerza.
+- Extra 1 🟢 *Hilos de control*: enraíza al objetivo (no se mueve/salta) unos segundos.
+- Extra 2 🟣 *Provocación*: los hostiles cercanos se atacan entre ellos / te ignoran un rato.
+
+### Especialista (Specialist) — base: zona de dominio (slow+blindness, te curas)
+- **Quimera** 🔵 *Dominio absoluto*: zona mayor/duradera + debilidad añadida.
+- Extra 1 🔵 *Copia*: imita el último Hatsu/efecto que recibiste (impredecible).
+- Extra 2 🟣 *Ruleta de aura*: efecto aleatorio potente (buff propio o castigo al enemigo).
+
+> **Total 1ª tanda**: 6 Quimera (default mejorado) + 12 extra = **18 Maus nuevos** (+ los 6 base actuales).
+> A **revisar/ajustar** por el usuario antes de implementar (nombres, efectos, rarezas, coste/cooldown).
