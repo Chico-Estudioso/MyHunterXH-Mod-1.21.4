@@ -34,13 +34,25 @@ la habilidad de firma de bajo coste por tipo de Nen, que el jugador lanza con **
    - Gacha entrega un Mau → `unlockMau(id_del_mau)`.
 5. **Pulir el gating** de `MauUnlocks` (hoy es un gancho preliminar).
 
-## Preguntas abiertas (a decidir con el usuario)
+## Decisiones (confirmadas por el usuario)
 
-- ¿**Cuántos Maus por tipo** en total (incluyendo el base)? ¿Mismos por tipo o variable?
-- ¿Los Maus tienen **rareza** (común/raro/…)? ¿Afecta al Gacha?
-- ¿Se pueden tener **varios desbloqueados** y cambiar el activo libremente (ya lo permite la UI), o hay
-  coste/límite?
-- ¿El Gacha da Maus de **cualquier tipo** o solo del tipo del jugador?
+- **Solo de tu tipo**: un usuario de Nen **solo puede aprender/usar Maus de su propio tipo de Nen**.
+- **Rarezas**: los Maus tienen **rareza**, pero **simple** (sin mucha profundidad — p. ej. común/raro/épico).
+- **1ª tanda**: el **Mau de la Ciencia Quimera** (el base del tipo) + **2 Maus extra** por tipo.
+- **Cambio de equipado libre** (ya lo permite la UI de selección): tener varios desbloqueados y elegir el activo.
+- **Integración en la GUI**: los Maus aparecen en el **Árbol de Hatsus, junto a los Shu**, con su **GUI para
+  cambiar el Mau equipado**. (Ya existe `ShuSelectScreen` para los Shu y `MauSelectScreen` para los Maus →
+  falta **colocar el acceso al Mau en el árbol** al lado del nodo Shu.)
+
+## Plan de la 1ª tanda
+
+1. Registrar por tipo (`register(id, tipo, tecnica)`): mantener el actual como **base** (el de Ciencia Quimera)
+   + diseñar **2 Maus extra** por tipo, con su **rareza**.
+2. **Rareza**: campo simple en `MauTechnique` (enum COMÚN/RARO/ÉPICO) para el filtrado del Gacha y la UI.
+3. **Restricción de tipo**: al aprender/seleccionar, gate por `cap.getNenType()` == tipo del Mau.
+4. **Acceso desde el Árbol de Hatsus**: añadir el nodo/botón del Mau junto al del Shu (abre `MauSelectScreen`).
+5. **Fuentes de desbloqueo**: Ciencia Quimera → `unlockMau(base_del_tipo)`; Gacha → `unlockMau(mau_extra)`.
+   (Ciencia Quimera ya está parcialmente implementada: mesa de alquimia + recetas + `QuimeraGrant`.)
 
 ## Dependencias / orden
 
