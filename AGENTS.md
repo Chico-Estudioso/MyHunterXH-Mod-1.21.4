@@ -4,6 +4,17 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 
 ## Estado del proyecto (traspaso de sesión)
 
+> **📍 Mapa maestro al día:** ver **[`docs/ESTADO-DEL-MOD.md`](docs/ESTADO-DEL-MOD.md)** — estado de TODOS los
+> subsistemas + pendientes/placeholders. Este AGENTS.md es el histórico por fases.
+
+> **Sesión jul-2026 (tras las fases de abajo):** Creador de Hatsus ampliado (catálogo, config por efecto,
+> Francotirador, "una vez por combate" real, vista previa 2D + lanzador 3D). Gran tanda **3D GeckoLib**:
+> proyectil 3D + formas (disco/bomba/dardo/lanza/estrella/rayo) + tinte por tipo + escala por carga; **aura de
+> llama 3D** del jugador + **orbe de carga en la mano**; 2ª capa en NPCs. **Config `visuals_3d`** (opt-out).
+> Criaturas: **soldado de humo** y **bestia cuadrúpeda** con modelo propio (más dragón/voladora/serpiente
+> diseñados). Todo **aditivo** (partículas intactas) y **vanilla-fiel** (cuboides). **Siguiente:** Mau (2 extra
+> por tipo + rarezas + solo-tu-tipo + acceso junto al Shu en el árbol) → Gacha → Ciencia Quimera.
+
 Fases 1–5 + Fase X partes 1–3 **completas y mergeadas a `main`** (CI verde en cada PR). Resumen:
 - **Fase 1**: núcleo del sistema de Nen (capability, regen, combate, red, HUD, items,
   examen, comandos).
