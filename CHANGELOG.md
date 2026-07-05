@@ -3,6 +3,27 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.49.0] — 2026-07-05 — Efectos 3D (GeckoLib), criaturas y config vanilla
+
+Gran tanda visual, toda **aditiva** (las partículas vanilla se mantienen; rollback barato) y con estilo
+**vanilla-fiel** (cuboides + texturas 16/32px). Cada modelo se previsualizó offline antes de cablear.
+
+- **Creador de Hatsus** — catálogo ampliado (empuje, multidisparo, autocuración, auto-buff), configuración por
+  efecto (cono del rayo, salto de cadena), Francotirador que inmoviliza al apuntar, "una vez por combate" con
+  estado de combate real, vista previa 2D animada del efecto y **lanzador 3D GeckoLib** con orientación y
+  animación sincronizada.
+- **NPCs** — 2ª capa (relieve sombrero/ropa) en el modelo humanoide compartido.
+- **Proyectiles** — modelo 3D del proyectil + **sistema de formas** (disco, bomba, dardo, lanza, estrella,
+  rayo) por técnica, **tinte por tipo de Nen** (texturas por tipo) y **escala por carga** en todas las
+  técnicas cargadas. Rayos 3D (bolt) en `lightning_palm`/`chain_lightning`.
+- **Jugador** — **aura de llama 3D** (Ten/Ken/Ryu/Ren, intensidad por técnica) y **orbe de carga en la mano**
+  que crece al cargar/canalizar.
+- **Config `visuals_3d`** — `enable_3d_models`/`enable_3d_aura`/`enable_3d_charge_orb`: modo purista.
+- **Criaturas** — `SmokeSoldierEntity` (sustituye el SnowGolem de `smoke_clone`) y `NenBeastEntity` con
+  **modelo cuadrúpedo propio** (antes humanoide), tintadas por color de aura. Dragón/voladora/serpiente diseñados.
+- **Documentación** — `PLAN-3D-GECKOLIB.md`, `DISENO-MAU.md`, `ESTADO-DEL-MOD.md` (mapa maestro), roadmap
+  revisado, README ampliado.
+
 ## [0.48.0] — 2026-06-30 — Ajustes de Hatsus (tanda 1)
 
 Primera tanda de tu revisión de Hatsus (ajustes rápidos con mecánicas existentes):

@@ -40,10 +40,15 @@ Aura sobre ítems (`shu/`): categorías espada/hacha/pala/azada/arco/tridente/ma
 
 ## 4. Mau (触) 🟡  → siguiente foco
 
-Técnicas de firma por tipo (Shift+clic derecho). `MauRegistry` (`BY_TYPE` + `BY_ID`, soporta varios/tipo),
-`MauSelectScreen`, `SelectMauPacket`/`ActivateMauPacket`, `MauInput`, `MauUnlocks`/`unlockMau`. **1 Mau por tipo** hoy.
-- **Falta**: más Maus por tipo (1ª tanda: Mau de Ciencia Quimera + 2 extra), rarezas simples, "solo de tu
-  tipo", integrarlo en el **Árbol de Hatsus junto al Shu** con GUI para cambiar el equipado. Doc: `DISENO-MAU.md`.
+Técnicas de firma por tipo (Shift+clic derecho). Sistema **completo y conectado**: `MauRegistry` (`BY_TYPE`
+por defecto + `BY_ID` para varios), `MauEffects` (efectos temporizados), red (`SelectMauPacket` valida
+desbloqueo+tipo, `ActivateMauPacket` valida aura/cooldown/coste), `MauInput` (Shift+clic mano vacía),
+`MauSelectScreen` (accesible desde `HatsuLoadoutScreen` con "Mau »"), `MauUnlocks`/`unlockMau`.
+- **Hoy hay 8 Maus**: **6 base** (1 por tipo) + **2 extra universales** (`vacuum_step`, `aura_nova`), estos
+  2 desbloqueados por `MauUnlocks` con cableado **provisional** (`EXAMPLE_MAUS`).
+- **Falta** (1ª tanda): **2 Maus extra por tipo** (además del base), **rarezas simples**, gate **"solo de tu
+  tipo"** al aprender/equipar, y mover el **acceso junto al Shu en el Árbol de Hatsus**. Fuentes: Ciencia
+  Quimera → Mau base; **Gacha** → extras. Doc: `DISENO-MAU.md`.
 
 ## 5. Entidades / Boss 🟡
 
@@ -87,6 +92,20 @@ Falta `DISENO-GACHA.md` (a plantear con el usuario: moneda, tiradas, rarezas, si
 - **Red**: 46 paquetes. **Config** (`NenConfig`): regen, ren, xp, meditación, ko, combate, impacto, hatsu, talismán, teléfono, clan, beast, nen_items, ore_reveal, **visuals_3d**, etc.
 
 ---
+
+## Pendientes / placeholders conocidos (por sistema)
+
+- **Gacha** ⬜ — no existe. Fuente de los Maus extra.
+- **Mau** — 2 extras universales con desbloqueo **provisional** (`MauUnlocks.EXAMPLE_MAUS`); faltan extras por tipo + rarezas + gate de tipo.
+- **Ciencia Quimera** — solo **3 recetas** (`aura_max_vial`, `card_book`, `nen_apple`); recetas complejas por ampliar (`AlchemyRecipes.java:17`). `AlchemyTableBlock` abre panel sin BlockEntity.
+- **Greed Island** — solo "fontanería" (Fase A1); framework boss+carta+recompensa = A2 (`GreedIsland.java:28`). **Porpora** — recompensas y reto final pendientes (`Porpora.java:26`).
+- **Cartas** — categorías `BEAST`/`COSMETIC` declaradas **sin cartas** (`Cards.java:8`).
+- **Umbrellas (mentores)** — GUIs de mentor / árbol anidado / popup épico / misiones = "fases posteriores"; materiales (gemas/fragmentos) aún no se consumen (`HatsuUmbrellas.java:24,168`).
+- **Ítems placeholder** — ~40 ítems del lote Ciencia Quimera con textura provisional negro/rosa (`ModItems.java:203-296`); ítems de mercader también.
+- **Sonidos** — `SoundEvents` registrados sin audio real (placeholder, `ModSounds.java:14`).
+- **Shu** — "despellejar" sin implementar (`ShuAxe.java:89`); comentario obsoleto en `ShuCategory.java:12`.
+- **Criaturas 3D** — modelos dragón/voladora/serpiente diseñados **sin cablear**; falta animación de patas y variantes por tipo (`PLAN-3D-GECKOLIB.md`).
+- **Enganche** — `PlayerNenEvents.java:106` desbloqueo de Maus/entrega de mesa por afinar.
 
 ## Docs de seguimiento (índice)
 
