@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.49.1] — 2026-07-06 — Fix: sincronización de desbloqueos + efectos 3D por defecto
+
+- **Fix crítico** — el **Árbol de Hatsus no se abría al progresar**: el servidor marcaba
+  `hatsuTreeUnlocked` pero **no se sincronizaba al cliente**, así que la tecla del árbol seguía
+  diciendo "bloqueado" para siempre. Ahora `SyncNenDataPacket` replica `hatsuTreeUnlocked` (y de
+  paso `characterCreated`, `equippedMau` y los Maus desbloqueados, que sufrían el mismo fallo y
+  gatean sus pantallas).
+- **Efectos 3D activados por defecto** — confirmados los tres interruptores (`enable_3d_models`,
+  `enable_3d_aura`, `enable_3d_charge_orb`) en `true`, y **documentado en el README** dónde
+  desactivarlos (`config/myhunterxh-common.toml` → `[visuals_3d]`).
+
 ## [0.49.0] — 2026-07-05 — Efectos 3D (GeckoLib), criaturas y config vanilla
 
 Gran tanda visual, toda **aditiva** (las partículas vanilla se mantienen; rollback barato) y con estilo
