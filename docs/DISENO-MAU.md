@@ -89,7 +89,7 @@ Leyenda de rareza: 🟢 común · 🔵 rara · 🟣 épica.
 ### Emisor (Emitter) — base: rayo sostenido + pulso final
 - **Quimera** 🔵 *Rayo perforante*: rayo más largo, atraviesa, pulso final mayor.
 - Extra 1 🟢 *Granada de aura*: proyectil con **arco/caída** que al impactar hace daño y **rompe pocos bloques**.
-- Extra 2 🔵 *Proyectil [efecto]*: proyectil con un efecto guay — **a concretar** (p. ej. teledirigido, o que aplique un estado al golpear).
+- Extra 2 🔵 *Perforante*: proyectil rápido que **atraviesa** varios enemigos en línea (pierce) — daño limpio y directo, sin romper bloques. (opción C elegida.)
 
 ### Conjurador (Conjurer) — base: pistola de Nen (5 balas)
 - **Quimera** 🔵 *Revólver reforzado*: más balas / más daño / recarga.
@@ -107,4 +107,4 @@ Leyenda de rareza: 🟢 común · 🔵 rara · 🟣 épica.
 - Extra 2 🔵 *Campo de debilidad*: **área pequeña** (como el Mau normal) que aplica **Debilidad** a todos **menos a ti**.
 
 > **Total 1ª tanda**: 6 Quimera (default mejorado) + 12 extra = **18 Maus nuevos** (+ los 6 base actuales).
-> Falta concretar el efecto del *Proyectil* del Emisor (Extra 2) y afinar coste/cooldown/rareza al implementar.
+> Efectos ya concretados; falta afinar coste/cooldown/rareza al implementar.

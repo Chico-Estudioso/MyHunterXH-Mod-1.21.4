@@ -72,7 +72,11 @@ public record SyncNenDataPacket(
         String trustMentor,
         int trustProgress,
         List<String> learnedUpgrades,
-        Map<String, Integer> ownedCards
+        Map<String, Integer> ownedCards,
+        boolean hatsuTreeUnlocked,
+        boolean characterCreated,
+        String equippedMau,
+        List<String> unlockedMaus
 ) implements CustomPacketPayload {
 
     public static final Type<SyncNenDataPacket> TYPE =
@@ -134,7 +138,11 @@ public record SyncNenDataPacket(
                 cap.getTrustMentor(),
                 cap.getTrustProgress(),
                 new ArrayList<>(cap.getLearnedUpgrades()),
-                new HashMap<>(cap.getOwnedCards()));
+                new HashMap<>(cap.getOwnedCards()),
+                cap.isHatsuTreeUnlocked(),
+                cap.isCharacterCreated(),
+                cap.getEquippedMau(),
+                new ArrayList<>(cap.getUnlockedMaus()));
     }
 
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
@@ -199,6 +207,11 @@ public record SyncNenDataPacket(
         cap.getLearnedUpgrades().addAll(learnedUpgrades);
         cap.getOwnedCards().clear();
         cap.getOwnedCards().putAll(ownedCards);
+        cap.setHatsuTreeUnlocked(hatsuTreeUnlocked);
+        cap.setCharacterCreated(characterCreated);
+        cap.setEquippedMau(equippedMau);
+        cap.getUnlockedMaus().clear();
+        cap.getUnlockedMaus().addAll(unlockedMaus);
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, SyncNenDataPacket p) {
@@ -284,6 +297,13 @@ public record SyncNenDataPacket(
             buf.writeUtf(e.getKey());
             buf.writeVarInt(e.getValue());
         }
+        buf.writeBoolean(p.hatsuTreeUnlocked);
+        buf.writeBoolean(p.characterCreated);
+        buf.writeUtf(p.equippedMau);
+        buf.writeVarInt(p.unlockedMaus.size());
+        for (String id : p.unlockedMaus) {
+            buf.writeUtf(id);
+        }
     }
 
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
@@ -339,7 +359,11 @@ public record SyncNenDataPacket(
                 buf.readUtf(),
                 buf.readVarInt(),
                 readStringList(buf),
-                readStringIntMap(buf));
+                readStringIntMap(buf),
+                buf.readBoolean(),
+                buf.readBoolean(),
+                buf.readUtf(),
+                readStringList(buf));
     }
 
     private static List<String> readStringList(RegistryFriendlyByteBuf buf) {

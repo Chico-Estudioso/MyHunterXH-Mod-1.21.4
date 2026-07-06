@@ -21,8 +21,24 @@ mantener la esencia **vanilla** de Minecraft y añadir sistemas encima (efectos 
 - **Mundo** — estructuras propias (sede de la Asociación, guaridas mafiosas, puestos, campos de entrenamiento,
   yacimientos de mena de Nen) y dimensiones (**Greed Island**, **Porpora**).
 - **Ciencia Quimera** — alquimia con mesa propia, recetas data-driven y carga de viales de aura *(en curso)*.
-- **Efectos 3D opcionales (GeckoLib)** — proyectiles, auras y constructos con modelos 3D low-poly vanilla-fieles,
-  **desactivables** por config (`visuals_3d`) para quien prefiera solo partículas vanilla.
+- **Efectos 3D (GeckoLib)** — proyectiles, auras y constructos con modelos 3D low-poly vanilla-fieles.
+  Vienen **activados por defecto**; quien prefiera solo partículas vanilla puede **desactivarlos** (ver abajo).
+
+### Desactivar los efectos 3D
+
+Están **encendidos de serie**. Para apagarlos, edita el archivo de configuración
+**`config/myhunterxh-common.toml`** (se genera al arrancar el mundo una vez) en la sección
+**`[visuals_3d]`** y pon en `false` lo que quieras:
+
+```toml
+[visuals_3d]
+    enable_3d_models = true      # interruptor MAESTRO (apágalo para volver 100% vanilla)
+    enable_3d_aura = true        # aura de llama 3D del jugador (Ten/Ken/Ryu/Ren)
+    enable_3d_charge_orb = true  # orbe de aura 3D en la mano al cargar/canalizar
+```
+
+Con `enable_3d_models = false` se ocultan **todos** los modelos 3D y solo se ven las partículas
+vanilla de siempre (nada se rompe: los efectos siguen funcionando, solo cambia lo visual).
 
 ## Estado y seguimiento
 
