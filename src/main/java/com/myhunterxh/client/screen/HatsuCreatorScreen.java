@@ -33,7 +33,7 @@ public class HatsuCreatorScreen extends NenScreen {
 
     // Paleta
     private static final int BG = 0xF00A1024;
-    private static final int PANEL = 0xFF121A38;
+    private static final int PANEL = 0xF0121A38;
     private static final int BORDER = 0xFFC9A24B;
     private static final int CELL = 0xFF1B2547;
     private static final int CELL_SEL = 0xFF3A4E12;
