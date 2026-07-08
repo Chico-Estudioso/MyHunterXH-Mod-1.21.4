@@ -162,6 +162,7 @@ public class HatsuCreatorScreen extends NenScreen {
         g.fill(l, t, l + w, t + h, BG);
         g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.hatsu_creator"),
                 l + w / 2, t + 6, GOLD);
+        drawBackChip(g, l + 4, t + 3, mouseX, mouseY, "‹ Volver");
 
         int colW = (w - 40) / 4;
         int c0 = l + 16;                 // efectos
@@ -617,6 +618,11 @@ public class HatsuCreatorScreen extends NenScreen {
     public boolean mouseClicked(double mxD, double myD, int button) {
         int mx = (int) mxD, my = (int) myD;
         int l = left(), t = top(), w = W(), h = H();
+        // Volver al Árbol de Hatsu (padre desde el que se abre el Creador).
+        if (inBackChip(mx, my, l + 4, t + 3, "‹ Volver")) {
+            net.minecraft.client.Minecraft.getInstance().setScreen(new UmbrellaTreeScreen());
+            return true;
+        }
         int colW = (w - 40) / 4;
         int c0 = l + 16, c1 = c0 + colW, c2 = c1 + colW, c3 = c1 + colW + colW + 8;
         int gy = t + 40;

@@ -94,7 +94,8 @@ public class UmbrellaTreeScreen extends NenScreen {
         NenType type = tabs.isEmpty() ? NenType.UNKNOWN : tabs.get(tab);
 
         if (openUmbrellaId == null) {
-            g.drawString(this.font, Component.literal("Árbol de Hatsu"), l + 8, t + 5, GOLD, false);
+            drawBackChip(g, l + 6, t + 4, mouseX, mouseY, "‹ Volver");
+            g.drawCenteredString(this.font, Component.literal("Árbol de Hatsu"), l + W / 2, t + 5, GOLD);
             if (cap != null && cap.getCustomHatsuSlots() > 0) {
                 String cr = "Creador »";
                 g.drawString(this.font, Component.literal(cr), l + W - this.font.width(cr) - 8, t + 5, GOLD, false);
@@ -496,6 +497,11 @@ public class UmbrellaTreeScreen extends NenScreen {
         }
 
         if (openUmbrellaId == null) {
+            // Volver al Loadout (tecla H) desde la vista general del árbol.
+            if (inBackChip(mx, my, l + 6, t + 4, "‹ Volver")) {
+                net.minecraft.client.Minecraft.getInstance().setScreen(new HatsuLoadoutScreen());
+                return true;
+            }
             // Acceso al Creador de Hatsus (発) desde la cabecera del árbol, si está desbloqueado.
             INenCapability lc = ClientNenData.localPlayer();
             if (lc != null && lc.getCustomHatsuSlots() > 0 && my >= t && my < t + 18) {

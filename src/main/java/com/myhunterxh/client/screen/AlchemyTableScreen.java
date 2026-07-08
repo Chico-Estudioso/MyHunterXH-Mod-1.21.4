@@ -47,6 +47,7 @@ public class AlchemyTableScreen extends NenScreen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         int l = left();
+        if (inBackChip(mx, my, l + 6, top() + 5, "Cerrar")) { onClose(); return true; }
         List<AlchemyRecipe> recipes = AlchemyRecipes.all();
         Player p = Minecraft.getInstance().player;
         int gy = listTop();
@@ -71,6 +72,7 @@ public class AlchemyTableScreen extends NenScreen {
         g.fill(l, t, l + W, t + H, PANEL_BG);
         g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.alchemy_table"),
                 l + W / 2, t + 8, GOLD);
+        drawBackChip(g, l + 6, t + 5, mouseX, mouseY, "Cerrar");
 
         INenCapability cap = ClientNenData.localPlayer();
         NenType type = cap != null ? cap.getNenType() : NenType.UNKNOWN;
