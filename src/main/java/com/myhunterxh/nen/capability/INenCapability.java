@@ -214,6 +214,13 @@ public interface INenCapability {
     String getLastHatsu();
     void setLastHatsu(String id);
 
+    /** Técnica "en dos tiempos" armada a la espera del segundo toque ("" = ninguna). Estado transitorio. */
+    String getPrimedHatsu();
+    void setPrimedHatsu(String id);
+    /** Tick del servidor en el que expira la ventana del segundo toque (si no se lanza, entra en cooldown). */
+    int getPrimedUntilTick();
+    void setPrimedUntilTick(int tick);
+
     /** Contactos de mentores del Teléfono (ids de mentor, p. ej. "gon"). Mutable. */
     Set<String> getMentorContacts();
     void addMentorContact(String mentorId);

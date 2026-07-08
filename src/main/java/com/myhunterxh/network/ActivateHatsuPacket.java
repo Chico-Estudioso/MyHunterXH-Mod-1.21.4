@@ -73,11 +73,20 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
                 // Técnicas en dos tiempos ("en espera"): el toque de armado NO aplica cooldown todavía
                 // (así el segundo toque no choca contra "En recarga"); solo el lanzamiento final lo hace.
                 boolean primed = HatsuTechnique.consumePrimed() || tech.isPrimedAfterCast(player, cap);
-                if (!primed && tech.cooldownTicks() > 0) {
-                    int cd = Math.max(1, Math.round(tech.cooldownTicks()
-                            * com.myhunterxh.hatsu.HatsuMastery.cooldownMult(mastery)
-                            * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.cooldownMult(cap, payload.techniqueId)));
-                    cap.setHatsuCooldown(payload.techniqueId, cd);
+                if (primed) {
+                    // Armado: ventana LIMITADA para el 2º toque. Si expira sin lanzar, PlayerNenEvents
+                    // aplicará el cooldown (no se puede rearmar infinitamente).
+                    cap.setPrimedHatsu(payload.techniqueId);
+                    cap.setPrimedUntilTick(player.tickCount + HatsuTechnique.PRIMED_WINDOW_TICKS);
+                } else {
+                    // 2º toque (o técnica de un solo tiempo): se libera el "en espera" y entra en cooldown.
+                    if (payload.techniqueId.equals(cap.getPrimedHatsu())) cap.setPrimedHatsu("");
+                    if (tech.cooldownTicks() > 0) {
+                        int cd = Math.max(1, Math.round(tech.cooldownTicks()
+                                * com.myhunterxh.hatsu.HatsuMastery.cooldownMult(mastery)
+                                * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.cooldownMult(cap, payload.techniqueId)));
+                        cap.setHatsuCooldown(payload.techniqueId, cd);
+                    }
                 }
                 cap.incrementAbilityUsage(payload.techniqueId);
                 cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());

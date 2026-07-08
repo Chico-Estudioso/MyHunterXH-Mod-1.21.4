@@ -3,6 +3,18 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.49.6] — 2026-07-08 — Creador 2D (fix negro) + ventana del "dos tiempos"
+
+- **Creador de Hatsus — rollback del 3D (se veía todo negro)** — el retrato 3D a la escala grande de
+  esta pantalla rompía el render de toda la GUI (fondo negro aunque los clics sí respondían). Se
+  **quita el modelo 3D** del Creador y vuelve a la **vista previa 2D** (dibujo por código del efecto),
+  que es de lo que va esta pantalla y **siempre se ve**. (El 3D sigue en tarjeta/árbol, a escala pequeña.)
+- **"Dos tiempos" con ventana + cuenta atrás** — la 1ª parte ya no se puede rearmar indefinidamente:
+  al armar hay una **ventana de 3 s** con **cuenta atrás en la barra de acción**; si das el 2º toque a
+  tiempo, se lanza y entra en cooldown; si expira sin lanzarlo, la técnica **entra en cooldown igual**
+  (estado `primedHatsu` en la capability + control en `PlayerNenEvents`). Aplica a *spore_cloud*,
+  *dowsing_chain* y *bungee_pull*; el interruptor *nen_vision* queda fuera (no es temporizado).
+
 ## [0.49.5] — 2026-07-08 — Tarjeta dinámica + botones de "volver" en las GUIs
 
 - **Tarjeta de Cazador — fuera lo estático** — la vieja **reputación** (barras casi fijas) se sustituye

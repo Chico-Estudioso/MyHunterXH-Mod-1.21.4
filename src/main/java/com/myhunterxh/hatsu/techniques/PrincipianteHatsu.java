@@ -266,7 +266,8 @@ public final class PrincipianteHatsu {
                     p.addEffect(new MobEffectInstance(
                             com.myhunterxh.common.registry.ModEffects.MINERAL_SENSE, 6000, 0, false, false));
                     p.displayClientMessage(Component.literal("§6Percepción de minerales activada"), true);
-                    markPrimed(); // encender NO aplica cooldown: así puedes apagarlo cuando quieras
+                    // (Interruptor persistente: NO usa el sistema de "en espera" temporizado; su
+                    // cooldown normal regula el encendido/apagado. Ver PlayerNenEvents / markPrimed.)
                 }
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p,
                         new com.myhunterxh.particle.AuraParticleOptions(type().getColor()), 5);

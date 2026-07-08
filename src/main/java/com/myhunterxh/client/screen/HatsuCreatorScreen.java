@@ -15,7 +15,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -80,7 +79,6 @@ public class HatsuCreatorScreen extends NenScreen {
     private EditBox nameBox;
     private int cpScroll = 0;
     private float anim = 0.0F;
-    private boolean casterFailed = false;  // si el render 3D falla una vez, se cae al preview 2D
 
     public HatsuCreatorScreen() {
         super(Component.translatable("screen.myhunterxh.hatsu_creator"));
@@ -320,10 +318,10 @@ public class HatsuCreatorScreen extends NenScreen {
         // para orientarlo hacia el efecto y sincronizar su animación.
         CustomEffect[] act = effects.toArray(new CustomEffect[0]);
         CustomEffect shown = act.length == 0 ? null : act[((int) (anim / 70)) % act.length];
-        // Lanzador 3D (modelo GeckoLib). Si el render 3D falla, se usa el muñeco 2D de reserva.
-        int casterX = x + 16, casterFeet = py + h - 12;
-        boolean caster3D = renderCaster3D(g, casterX, casterFeet, Math.max(14, h / 3), shown);
-        renderEffectScene(g, x, py, w, h, col, caster3D, shown);
+        // Vista previa 2D (dibujo por código): el efecto real proyectado desde un lanzador 2D. Se probó
+        // un modelo 3D del jugador aquí, pero a la escala grande de esta pantalla rompía el render (todo
+        // en negro); el Creador va sobre el EFECTO, así que el preview 2D es lo correcto y siempre se ve.
+        renderEffectScene(g, x, py, w, h, col, false, shown);
         // Selector de estilo (clic en el preview: izquierda anterior / derecha siguiente).
         String an = Component.translatable(animStyle.displayKey()).getString();
         g.drawCenteredString(this.font, "‹ " + an + " ›", x + w / 2, py + h - 11, GOLD);
@@ -427,38 +425,6 @@ public class HatsuCreatorScreen extends NenScreen {
         }
         if (effects.size() > 1) {
             g.drawString(this.font, Component.translatable(shown.displayKey()), x + 4, py + 3, DIM, false);
-        }
-    }
-
-
-    /**
-     * Dibuja el lanzador como el <b>propio personaje del jugador</b> (su skin) usando el helper de
-     * inventario de vanilla, en 3/4 <b>mirando hacia el efecto</b> (a la derecha) y con la cara visible.
-     * La caja de recorte se agranda hacia arriba para que la cabeza no salga cortada. Si algo falla en
-     * tiempo de ejecución, marca el fallo y devuelve {@code false} para caer al muñeco 2D (nunca crashea).
-     */
-    private boolean renderCaster3D(GuiGraphics g, int cx, int feetY, int scale, CustomEffect shown) {
-        if (casterFailed) return false;
-        try {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null) return false;
-            int half = Math.max(10, (int) (scale * 0.6F));
-            // Caja de recorte: entera hacia arriba (headroom) para que no se corte la cabeza.
-            int top = feetY - (int) (scale * 1.9F);
-            // Encuadre 3/4 a la derecha (pseudo-ratón desplazado a la izquierda del modelo).
-            float rectCx = cx, rectCy = feetY - scale * 0.9F;
-            float faceX = rectCx - scale * 1.4F; // a la izquierda → el modelo gira a la derecha
-            float faceY = rectCy - scale * 0.5F; // algo arriba → se le ve la cara
-            int entScale = Math.max(10, (int) (scale * 0.85F));
-            // Vacía el lote 2D pendiente ANTES de la entidad: si no, las columnas (efectos, parámetros,
-            // contrapartes) dibujadas antes se recortarían al scissor de la entidad y desaparecerían.
-            g.flush();
-            InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx - half, top, cx + half, feetY,
-                    entScale, 0.0625F, faceX, faceY, mc.player);
-            return true;
-        } catch (Throwable t) {
-            casterFailed = true;
-            return false;
         }
     }
 
