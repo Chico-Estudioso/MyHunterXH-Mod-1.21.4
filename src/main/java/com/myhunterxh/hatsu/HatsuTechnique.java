@@ -70,6 +70,35 @@ public abstract class HatsuTechnique {
         return false;
     }
 
+    // ── "En espera" genérico (dos tiempos) ────────────────────────────────────
+    // Mecanismo general para técnicas de dos toques cuyo estado de "armado" puede vivir donde sea
+    // (en el jugador, en el objetivo, en el mundo...). Desde dentro de execute(), el toque que solo
+    // ARMA llama a {@link #markPrimed()}; el invocador envuelve execute con
+    // beginPrimeCheck()/consumePrimed() y, si quedó armada, NO aplica cooldown. Es más robusto que
+    // {@link #isPrimedAfterCast} (que solo mira jugador+cap). Ambos se combinan (OR) en el invocador.
+
+    private static final ThreadLocal<Boolean> PRIMED = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    /** Reinicia la marca de "armado" justo antes de llamar a {@link #execute}. */
+    public static void beginPrimeCheck() {
+        PRIMED.set(Boolean.FALSE);
+    }
+
+    /**
+     * Desde {@link #execute}: marca que este lanzamiento solo <b>arma</b> la técnica (dos tiempos),
+     * así el invocador no aplica cooldown y el segundo toque no choca contra "En recarga".
+     */
+    protected static void markPrimed() {
+        PRIMED.set(Boolean.TRUE);
+    }
+
+    /** El invocador, tras {@link #execute}: ¿quedó la técnica armada (sin cooldown)? Consume la marca. */
+    public static boolean consumePrimed() {
+        boolean v = PRIMED.get();
+        PRIMED.set(Boolean.FALSE);
+        return v;
+    }
+
     // ── Casteo cargado (Fase 2) ──────────────────────────────────────────────
     // Por defecto las tecnicas son instantaneas (maxChargeTicks = 0). Una tecnica
     // cargable sobreescribe maxChargeTicks() (>0) y executeCharged() para escalar su

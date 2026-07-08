@@ -449,6 +449,9 @@ public class HatsuCreatorScreen extends NenScreen {
             float faceX = rectCx - scale * 1.4F; // a la izquierda → el modelo gira a la derecha
             float faceY = rectCy - scale * 0.5F; // algo arriba → se le ve la cara
             int entScale = Math.max(10, (int) (scale * 0.85F));
+            // Vacía el lote 2D pendiente ANTES de la entidad: si no, las columnas (efectos, parámetros,
+            // contrapartes) dibujadas antes se recortarían al scissor de la entidad y desaparecerían.
+            g.flush();
             InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx - half, top, cx + half, feetY,
                     entScale, 0.0625F, faceX, faceY, mc.player);
             return true;

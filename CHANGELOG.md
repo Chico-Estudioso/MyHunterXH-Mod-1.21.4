@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.49.4] — 2026-07-08 — Fix: Creador en negro + "dos tiempos" general
+
+- **Fix del Creador de Hatsus (se veía todo en negro)** — al dibujar el retrato 3D dentro de una GUI,
+  el helper de vanilla activa un *scissor* a la caja de la entidad y hace *flush* del lote 2D; sin un
+  **`flush()` previo**, todo lo dibujado antes en el frame (columnas de efectos/parámetros/contrapartes)
+  se recortaba a esa caja y **desaparecía**. Se añade el flush previo en el Creador y en
+  `NenUI.playerModel` (tarjeta/árbol quedan igual de protegidos).
+- **Técnicas "en dos tiempos" — mecanismo general** — nuevo `HatsuTechnique.markPrimed()` que una técnica
+  llama desde `execute()` cuando el toque **solo arma** (aunque el estado viva en el objetivo, no en el
+  jugador). El invocador (todas las rutas: instantánea, cargada y con tiempo de conjuro) **no aplica
+  cooldown** en el armado; solo el segundo toque lo hace. Aplicado a *spore_cloud*, *dowsing_chain*,
+  *bungee_pull* y al interruptor *nen_vision*; ventanas de armado ampliadas (3-4 s).
+
 ## [0.49.3] — 2026-07-08 — GUIs 3D: árbol y tarjeta + árbol anidado más claro
 
 Aprovechando la regla de blur 0 (`NenScreen`) para que el 3D se vea dentro de las GUIs:

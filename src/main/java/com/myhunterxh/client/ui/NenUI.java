@@ -209,6 +209,10 @@ public final class NenUI {
             int half = Math.max(10, (int) (scale * 0.6F));
             int top = feetY - (int) (scale * 1.9F);
             int entScale = Math.max(10, (int) (scale * 0.85F));
+            // IMPORTANTE: vaciar el lote 2D pendiente ANTES de dibujar la entidad. El helper de vanilla
+            // activa un scissor a la caja de la entidad y hace flush dentro; sin este flush previo, todo
+            // lo dibujado antes en el frame se recortaría a esa caja (y desaparecería).
+            g.flush();
             net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(
                     g, cx - half, top, cx + half, feetY, entScale, 0.0625F, faceX, faceY, mc.player);
             return true;

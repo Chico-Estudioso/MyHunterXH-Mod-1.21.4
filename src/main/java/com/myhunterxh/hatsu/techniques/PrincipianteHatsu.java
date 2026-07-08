@@ -216,11 +216,13 @@ public final class PrincipianteHatsu {
                     t.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
                     t.hurtServer(level, p.damageSources().playerAttack(p), scaled(4.0F));
                 } else {
-                    // Primer golpe: lo clava en el sitio (Slowness IX + debilidad).
-                    t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 9));
-                    t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 2));
+                    // Primer golpe: lo clava en el sitio (Slowness IX + debilidad). Solo ARMA: sin
+                    // cooldown todavía, para poder volver a golpearlo y lanzarlo (estado en el objetivo).
+                    t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 9));
+                    t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 2));
                     t.hurtServer(level, p.damageSources().playerAttack(p), scaled(2.0F));
                     com.myhunterxh.hatsu.HatsuImpact.crater(level, t.blockPosition(), 5);
+                    markPrimed();
                 }
                 level.playSound(null, t.blockPosition(),
                         com.myhunterxh.common.registry.ModSounds.vanilla("entity.tnt.primed"),
@@ -264,17 +266,13 @@ public final class PrincipianteHatsu {
                     p.addEffect(new MobEffectInstance(
                             com.myhunterxh.common.registry.ModEffects.MINERAL_SENSE, 6000, 0, false, false));
                     p.displayClientMessage(Component.literal("§6Percepción de minerales activada"), true);
+                    markPrimed(); // encender NO aplica cooldown: así puedes apagarlo cuando quieras
                 }
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p,
                         new com.myhunterxh.particle.AuraParticleOptions(type().getColor()), 5);
                 com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.getEyePosition(), 0.8,
                         new com.myhunterxh.particle.AuraParticleOptions(type().getColor()), 18);
                 return true;
-            }
-            @Override public boolean isPrimedAfterCast(ServerPlayer p, INenCapability cap) {
-                // Interruptor: mientras está ACTIVO no aplica cooldown, para poder apagarlo cuando
-                // quieras. El cooldown solo entra al apagarlo (evita spam de encendido/apagado).
-                return p.hasEffect(com.myhunterxh.common.registry.ModEffects.MINERAL_SENSE);
             }
         });
         HatsuRegistry.register(new HatsuTechnique("nen_whisper", NenType.SPECIALIST, MentorRank.PRINCIPIANTE, 12F, 40, 40F) {
