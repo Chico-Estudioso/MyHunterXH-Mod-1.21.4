@@ -211,9 +211,10 @@ public class HatsuLoadoutScreen extends NenScreen {
 
         g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.hatsu_loadout"),
                 l + W / 2, t + 7, GOLD);
-        g.drawString(this.font, "Árbol »", l + W - 48, t + 5, DIM, false);
-        g.drawString(this.font, "Mau »", l + 6, t + 5, DIM, false);
-        g.drawString(this.font, "Shu »", l + 6 + this.font.width("Mau »") + 10, t + 5, DIM, false);
+        // Enlaces de navegación como "chips" claramente pulsables (con resaltado al pasar el ratón).
+        navChip(g, "Mau »", l + 6, t + 3, mouseX, mouseY);
+        navChip(g, "Shu »", l + 6 + this.font.width("Mau »") + 10, t + 3, mouseX, mouseY);
+        navChip(g, "Árbol »", l + W - this.font.width("Árbol »") - 8, t + 3, mouseX, mouseY);
 
         INenCapability cap = ClientNenData.localPlayer();
         NenType playerType = cap != null ? cap.getNenType() : NenType.ENHANCER;
@@ -273,6 +274,15 @@ public class HatsuLoadoutScreen extends NenScreen {
         g.drawCenteredString(this.font,
                 Component.translatable("screen.myhunterxh.hatsu_loadout.hint"),
                 l + W / 2, t + H - 6, DIM);
+    }
+
+    /** Enlace de cabecera dibujado como "chip" pulsable (fondo + subrayado + resaltado al pasar el ratón). */
+    private void navChip(GuiGraphics g, String label, int x, int y, int mouseX, int mouseY) {
+        int w = this.font.width(label);
+        boolean hover = mouseX >= x - 2 && mouseX < x + w + 2 && mouseY >= y && mouseY < y + 13;
+        g.fill(x - 2, y, x + w + 2, y + 13, hover ? 0xFF2A2416 : 0xFF1A1626);
+        g.fill(x - 2, y + 12, x + w + 2, y + 13, hover ? GOLD : PANEL_BORDER);
+        g.drawString(this.font, label, x, y + 3, hover ? GOLD : TEXT, false);
     }
 
     private void renderSlots(GuiGraphics g, int l, int t, int mouseX, int mouseY, NenType playerType) {

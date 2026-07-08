@@ -2,6 +2,7 @@ package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ClientScreenOpener;
+import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.mission.Missions;
 import com.myhunterxh.nen.ElementAffinity;
 import com.myhunterxh.nen.HunterRank;
@@ -28,7 +29,9 @@ import java.util.List;
 public class HunterCardScreen extends NenScreen {
 
     private static final int W = 360;
-    private static final int H = 256;
+    private static final int H = 270;
+    /** Y (relativo a top()) donde empieza el cuerpo de dos columnas, bajo la banda 3D de héroe. */
+    private static final int BODY_TOP = 60;
 
     private static final int PANEL_BG = 0xF20C0A12;
     private static final int PANEL_BORDER = 0xFFB8860B;
@@ -47,7 +50,8 @@ public class HunterCardScreen extends NenScreen {
     }
 
     private int left() { return (this.width - W) / 2; }
-    private int top() { return (this.height - H) / 2; }
+    // Clamp para que, en pantallas cortas / GUI grande, la tarjeta no se salga por arriba.
+    private int top() { return Math.max(2, (this.height - H) / 2); }
 
     /** Texto del cuerpo SIN sombra, igual que el Árbol de Hatsu. */
     private void s(GuiGraphics g, String text, int x, int y, int color) {
@@ -119,19 +123,22 @@ public class HunterCardScreen extends NenScreen {
             return;
         }
 
+        // ===== Banda de héroe 3D (retrato del jugador + orbe de aura de su tipo) =====
+        renderCardHero(g, cap, l, t, mouseX, mouseY);
+
         Language lang = Language.getInstance();
         int nenColor = 0xFF000000 | cap.getNenType().getColor();
         int colW = (W - 30) / 2;
         int lx = l + 12;
         int rx = l + W / 2 + 6;
-        g.fill(l + W / 2, t + 26, l + W / 2 + 1, t + H - 60, 0x22FFFFFF); // separador central (hasta el pie)
+        g.fill(l + W / 2, t + BODY_TOP, l + W / 2 + 1, t + H - 60, 0x22FFFFFF); // separador central (hasta el pie)
 
         // ===== Columna izquierda: identidad =====
         HunterRole role = cap.getHunterRole();
         int prest = cap.getActiveRolePrestige();
         // Emblema del rol junto al nombre (sustituye al icono genérico cuando tienes rol).
         String emblem = role != HunterRole.NONE ? "  " + role.getPrestigeIcon() : "";
-        int y = t + 26;
+        int y = t + BODY_TOP;
         s(g, "Nombre: §e" + Minecraft.getInstance().player.getGameProfile().getName() + emblem, lx, y, TEXT); y += 12;
 
         int stars = Math.max(0, cap.getHunterRank().ordinal() - 2);
@@ -194,7 +201,7 @@ public class HunterCardScreen extends NenScreen {
         if (cap.isDefeatedMeruem()) s(g, "§4✦ §cMeruem Vencido", lx, y, 0xFFFF4444);
 
         // ===== Columna derecha: estadísticas =====
-        int ry = t + 26;
+        int ry = t + BODY_TOP;
         s(g, "Misiones: §f" + cap.getMissionsCompleted(), rx, ry, DIM); ry += 12;
         s(g, "Hatsu: §f" + cap.getLearnedHatsu().size(), rx, ry, DIM); ry += 12;
         s(g, "Aura máx: §b" + (int) cap.getMaxAura(), rx, ry, TEXT); ry += 12;
@@ -239,6 +246,35 @@ public class HunterCardScreen extends NenScreen {
                 lx, fy + 22, DIM);
 
         drawActions(g, mouseX, mouseY);
+    }
+
+    /**
+     * Banda superior "3D": retrato del propio jugador (su skin, sigue al ratón) + orbe de aura del
+     * color de su tipo de Nen + identidad (nombre, tipo, rango, aura). Se apoya en el fondo opaco de
+     * {@link NenScreen}. Si el 3D falla, cae a un halo 2D del color del tipo (nunca crashea).
+     */
+    private void renderCardHero(GuiGraphics g, INenCapability cap, int l, int t, int mouseX, int mouseY) {
+        int bandTop = t + 21, bandBot = t + BODY_TOP - 4;
+        NenType type = cap.getNenType();
+        int typeCol = 0xFF000000 | (type.getColor() & 0xFFFFFF);
+        g.fill(l + 6, bandTop, l + W - 6, bandBot, 0xFF0E1120);
+        g.fill(l + 6, bandBot - 1, l + W - 6, bandBot, typeCol);
+        // Retrato 3D del jugador (sigue al ratón); escala contenida para caber en la banda. Reserva 2D si falla.
+        int portraitX = l + 38, feetY = bandBot - 3;
+        boolean ok = NenUI.playerModel(g, portraitX, feetY, 17, (float) mouseX, (float) mouseY);
+        if (!ok) NenUI.glow(g, portraitX, (bandTop + bandBot) / 2, 14, type.getColor(), 90, 4);
+        // Orbe de aura del tipo (nivel actual/máximo).
+        int orbX = l + 74, orbY = (bandTop + bandBot) / 2;
+        float ratio = cap.getMaxAura() > 0 ? Math.min(1f, cap.getCurrentAura() / cap.getMaxAura()) : 1f;
+        NenUI.glow(g, orbX, orbY, 12, type.getColor(), 70, 3);
+        NenUI.orbGauge(g, orbX, orbY, 9, ratio, NenUI.auraGradient(type), 0xFF14141F);
+        // Identidad a la derecha del retrato (2 líneas para caber en la banda).
+        int tx = l + 92, ty = bandTop + 5;
+        String name = Minecraft.getInstance().player.getGameProfile().getName();
+        int stars = Math.max(0, cap.getHunterRank().ordinal() - 2);
+        g.drawString(this.font, Component.literal("§l" + name), tx, ty, GOLD, false); ty += 13;
+        g.drawString(this.font, Component.literal(type.getDisplayName() + " · §6" + cap.getHunterRank().getDisplayName()
+                + " §e" + "★".repeat(stars)), tx, ty, typeCol, false);
     }
 
     private static String roleShort(HunterRole r) {

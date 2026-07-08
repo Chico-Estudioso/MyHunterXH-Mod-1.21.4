@@ -3,6 +3,21 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.49.3] — 2026-07-08 — GUIs 3D: árbol y tarjeta + árbol anidado más claro
+
+Aprovechando la regla de blur 0 (`NenScreen`) para que el 3D se vea dentro de las GUIs:
+
+- **`NenUI.playerModel`** — helper reutilizable que dibuja el **retrato 3D del propio jugador**
+  (su skin) dentro de una pantalla, con try/catch y reserva 2D (nunca crashea la GUI).
+- **Tarjeta de Cazador** — banda superior **3D**: retrato del jugador + **orbe de aura** del color
+  de su tipo de Nen + identidad (nombre/tipo/rango). Altura acotada y `top()` clampado para no
+  salirse en pantallas cortas o con GUI grande.
+- **Árbol de Hatsu** (`UmbrellaTreeScreen`, el que se abre con **H » Árbol**) — **más claro**:
+  nodos más grandes y con etiqueta más larga, **fondo por tipo** (técnica ◆ / afín ✧ / mejora ✦),
+  **conectores en codo** coloreados por relación, **leyenda** inferior, **barra de scroll**,
+  pestañas con el **color del tipo**, y una **banda de héroe 3D** (retrato + orbe) en la vista general.
+- **Loadout (tecla H)** — enlaces de cabecera (Mau/Shu/Árbol) como **chips pulsables** con resaltado.
+
 ## [0.49.2] — 2026-07-08 — Fixes de casteo, preview y regla de GUI sin desenfoque
 
 - **Regla constante: GUIs sin desenfoque de menú** — nueva base `NenScreen` (la extienden las 22
