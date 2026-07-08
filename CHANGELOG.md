@@ -3,6 +3,14 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.49.7] — 2026-07-08 — Creador: vuelve el 3D del Examinador (sin pantalla negra)
+
+- **Causa real de la pantalla negra identificada**: era renderizar **`mc.player`** (la entidad-jugador
+  local) a escala grande dentro de la GUI. El **Examinador** (una **entidad aparte**) siempre funcionó.
+- **Rollback al 3D anterior del Creador**: se restaura el **lanzador 3D del Examinador** (GeckoLib, con
+  animación sincronizada al efecto) manteniendo el botón "‹ Volver" y el fondo sin desenfoque. Los
+  botones/columnas vuelven a verse. Documentado en el código: **no usar `mc.player`** para el 3D en GUI.
+
 ## [0.49.6] — 2026-07-08 — Creador 2D (fix negro) + ventana del "dos tiempos"
 
 - **Creador de Hatsus — rollback del 3D (se veía todo negro)** — el retrato 3D a la escala grande de
