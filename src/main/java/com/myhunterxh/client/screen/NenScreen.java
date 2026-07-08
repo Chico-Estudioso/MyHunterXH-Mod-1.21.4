@@ -30,4 +30,28 @@ public abstract class NenScreen extends Screen {
         // Fondo opaco propio, SIN el desenfoque de menú de vanilla (ver javadoc de la clase).
         NenUI.screenBackdrop(g, this.width, this.height);
     }
+
+    // ── Botón de "volver / atrás" reutilizable ─────────────────────────────────
+    // Chip pulsable con resaltado al pasar el ratón. Toda GUI del mod debería tener uno (volver al
+    // padre) o un "Cerrar". El screen decide la acción (setScreen(padre) o onClose) en mouseClicked.
+
+    /** Ancho del chip para una etiqueta dada (para colocarlo). */
+    protected int backChipWidth(String label) {
+        return this.font.width(label) + 8;
+    }
+
+    /** Dibuja el chip de volver/atrás en (x, y). Alto fijo 13 px. */
+    protected void drawBackChip(GuiGraphics g, int x, int y, int mouseX, int mouseY, String label) {
+        int w = backChipWidth(label);
+        boolean hover = inBackChip(mouseX, mouseY, x, y, label);
+        g.fill(x, y, x + w, y + 13, hover ? 0xFF2A2416 : 0xFF1A1626);
+        g.fill(x, y + 12, x + w, y + 13, hover ? 0xFFFFD23C : 0xFFB8860B);
+        g.drawString(this.font, label, x + 4, y + 3, hover ? 0xFFFFD23C : 0xFFCCCCDD, false);
+    }
+
+    /** Hit-test del chip de volver/atrás dibujado en (x, y) con esa etiqueta. */
+    protected boolean inBackChip(double mx, double my, int x, int y, String label) {
+        int w = backChipWidth(label);
+        return mx >= x && mx < x + w && my >= y && my < y + 13;
+    }
 }

@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.49.5] — 2026-07-08 — Tarjeta dinámica + botones de "volver" en las GUIs
+
+- **Tarjeta de Cazador — fuera lo estático** — la vieja **reputación** (barras casi fijas) se sustituye
+  por **Hazañas** que suben con lo que haces: **mejor Ren** (récord), **victorias de sparring**, **piso
+  del Coliseo**, **logros** (N/total) y **Hatsus dominados** (por maestría). Quitados el pie de "Roles de
+  Cazador" (ya se ve tu rol y prestigio arriba) y el texto fijo de "Subir XP".
+- **Botón de "‹ Volver" / "Cerrar" reutilizable** (`NenScreen.drawBackChip`) — añadido donde faltaba:
+  **Selección de Mau** y **de Shu** y la **vista general del Árbol** vuelven al **Loadout**; el **Creador
+  de Hatsus** vuelve al **Árbol**; la **Mesa de Alquimia** ahora tiene **Cerrar**. Queda como patrón para
+  GUIs futuras.
+
 ## [0.49.4] — 2026-07-08 — Fix: Creador en negro + "dos tiempos" general
 
 - **Fix del Creador de Hatsus (se veía todo en negro)** — al dibujar el retrato 3D dentro de una GUI,

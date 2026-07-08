@@ -61,6 +61,10 @@ public class ShuSelectScreen extends NenScreen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         int l = left(), t = top();
+        if (inBackChip(mx, my, l + 6, t + 5, "‹ Volver")) {
+            net.minecraft.client.Minecraft.getInstance().setScreen(new HatsuLoadoutScreen());
+            return true;
+        }
 
         // Tabs de categoría
         if (!cats.isEmpty()) {
@@ -100,6 +104,7 @@ public class ShuSelectScreen extends NenScreen {
         g.fill(l, t, l + W, t + H, PANEL_BG);
         g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.shu_select"),
                 l + W / 2, t + 8, GOLD);
+        drawBackChip(g, l + 6, t + 5, mouseX, mouseY, "‹ Volver");
 
         if (cats.isEmpty()) {
             g.drawCenteredString(this.font,

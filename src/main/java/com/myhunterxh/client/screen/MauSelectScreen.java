@@ -62,6 +62,10 @@ public class MauSelectScreen extends NenScreen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         int l = left(), t = top();
+        if (inBackChip(mx, my, l + 6, t + 5, "‹ Volver")) {
+            net.minecraft.client.Minecraft.getInstance().setScreen(new HatsuLoadoutScreen());
+            return true;
+        }
         int gy = t + 30;
         for (int i = 0; i < maus.size(); i++) {
             int ry = gy + i * ROW_H;
@@ -82,6 +86,7 @@ public class MauSelectScreen extends NenScreen {
         g.fill(l, t, l + W, t + H, PANEL_BG);
         g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.mau_select"),
                 l + W / 2, t + 8, GOLD);
+        drawBackChip(g, l + 6, t + 5, mouseX, mouseY, "‹ Volver");
 
         INenCapability cap = ClientNenData.localPlayer();
         NenType type = cap != null ? cap.getNenType() : NenType.ENHANCER;

@@ -131,7 +131,7 @@ public class HunterCardScreen extends NenScreen {
         int colW = (W - 30) / 2;
         int lx = l + 12;
         int rx = l + W / 2 + 6;
-        g.fill(l + W / 2, t + BODY_TOP, l + W / 2 + 1, t + H - 60, 0x22FFFFFF); // separador central (hasta el pie)
+        g.fill(l + W / 2, t + BODY_TOP, l + W / 2 + 1, t + H - 26, 0x22FFFFFF); // separador central (hasta el pie)
 
         // ===== Columna izquierda: identidad =====
         HunterRole role = cap.getHunterRole();
@@ -200,21 +200,28 @@ public class HunterCardScreen extends NenScreen {
         }
         if (cap.isDefeatedMeruem()) s(g, "§4✦ §cMeruem Vencido", lx, y, 0xFFFF4444);
 
-        // ===== Columna derecha: estadísticas =====
+        // ===== Columna derecha: estadísticas y HAZAÑAS (todo dinámico, se mueve con el juego) =====
         int ry = t + BODY_TOP;
+        int mastered = 0;
+        for (String id : cap.getLearnedHatsu()) {
+            if (com.myhunterxh.hatsu.HatsuMastery.level(cap.getAbilityUsage(id)) >= 2) mastered++;
+        }
         s(g, "Misiones: §f" + cap.getMissionsCompleted(), rx, ry, DIM); ry += 12;
-        s(g, "Hatsu: §f" + cap.getLearnedHatsu().size(), rx, ry, DIM); ry += 12;
+        s(g, "Hatsu: §f" + cap.getLearnedHatsu().size() + " §7(dominados " + mastered + ")", rx, ry, DIM); ry += 12;
         s(g, "Aura máx: §b" + (int) cap.getMaxAura(), rx, ry, TEXT); ry += 12;
         s(g, "Jenny: §e" + formatJenny(cap.getJenny()), rx, ry, TEXT); ry += 14;
 
-        s(g, "§7── Reputación ──", rx, ry, DIM); ry += 12;
-        drawRepBar(g, rx, ry, colW, "Asociación", cap.getReputationAssociation(), 0xFF00AAFF); ry += 14;
-        drawRepBar(g, rx, ry, colW, "Mafia", cap.getReputationMafia(), 0xFFFF2222); ry += 14;
-        drawRepBar(g, rx, ry, colW, "Hormigas", cap.getReputationAnts(), 0xFF44FF44); ry += 16;
-
+        // Hazañas: datos que suben con lo que haces (sustituyen a la vieja reputación estática).
+        s(g, "§7── Hazañas ──", rx, ry, GOLD); ry += 12;
+        s(g, "Mejor Ren: §b" + String.format("%.1fs", cap.getRenRecordTicks() / 20.0F), rx, ry, TEXT); ry += 12;
+        s(g, "Sparring: §f" + cap.getSparWins() + " §7victorias", rx, ry, TEXT); ry += 12;
+        s(g, "Coliseo: §f" + (cap.getArenaFloor() > 0 ? "piso " + cap.getArenaFloor() : "—"), rx, ry, TEXT); ry += 12;
+        int achDone = cap.getCompletedAchievements().size();
+        int achTotal = com.myhunterxh.nen.system.NenAchievements.values().length;
+        s(g, "Logros: §f" + achDone + "§7/" + achTotal, rx, ry, TEXT); ry += 12;
         int frags = cap.getStarFragments();
-        String fragStr = "★".repeat(frags) + "☆".repeat(Math.max(0, 5 - frags));
-        s(g, "Fragmentos: §e" + fragStr + " §7(" + frags + "/5)", rx, ry, TEXT); ry += 14;
+        s(g, "Fragmentos: §e" + "★".repeat(frags) + "§8" + "☆".repeat(Math.max(0, 5 - frags))
+                + " §7(" + frags + "/5)", rx, ry, TEXT); ry += 14;
 
         if (cap.hasMission()) {
             int mc = switch (cap.getMissionType()) {
@@ -229,21 +236,6 @@ public class HunterCardScreen extends NenScreen {
         } else {
             s(g, "§8Sin misión activa", rx, ry, DIM);
         }
-
-        // ===== Pie a todo el ancho: Roles de Cazador + resumen de XP =====
-        int fy = t + H - 56;
-        g.fill(l + 8, fy - 5, r - 8, fy - 4, 0x22FFFFFF);
-        s(g, "── Roles de Cazador (el tuyo en color) ──", lx, fy, GOLD);
-        int chipX = lx, chipY = fy + 11;
-        HunterRole my = cap.getHunterRole();
-        for (HunterRole rr : HunterRole.selectable()) {
-            String chip = rr.getPrestigeIcon() + " " + roleShort(rr);
-            boolean mine = rr == my;
-            s(g, chip, chipX, chipY, mine ? (0xFF000000 | rr.getColor()) : DIM);
-            chipX += font.width(chip) + 6;
-        }
-        s(g, "§7Subir XP: §faura · misiones · sparring · meditar · Ren · Hatsu · logros",
-                lx, fy + 22, DIM);
 
         drawActions(g, mouseX, mouseY);
     }
@@ -277,35 +269,12 @@ public class HunterCardScreen extends NenScreen {
                 + " §e" + "★".repeat(stars)), tx, ty, typeCol, false);
     }
 
-    private static String roleShort(HunterRole r) {
-        return switch (r) {
-            case HUNTER -> "Cazador";
-            case OUTLAW -> "Forajido";
-            case TREASURE -> "Tesoros";
-            case BOUNTY -> "Recomp.";
-            case MEDIC -> "Médico";
-            case SEEKER -> "Buscador";
-            default -> r.getDisplayName();
-        };
-    }
-
     private void drawActions(GuiGraphics g, int mouseX, int mouseY) {
         for (Btn b : actions()) {
             boolean hover = mouseX >= b.x() && mouseX < b.x() + b.w() && mouseY >= b.y() && mouseY < b.y() + b.h();
             g.fill(b.x(), b.y(), b.x() + b.w(), b.y() + b.h(), hover ? CELL_SEL : CELL_BG);
             g.fill(b.x(), b.y(), b.x() + b.w(), b.y() + 1, hover ? GOLD : PANEL_BORDER);
             g.drawCenteredString(this.font, b.label(), b.x() + b.w() / 2, b.y() + 4, hover ? GOLD : TEXT);
-        }
-    }
-
-    private void drawRepBar(GuiGraphics g, int x, int y, int barW, String label, int value, int color) {
-        s(g, label + ": §f" + value, x, y, DIM);
-        int labelW = font.width(label + ": " + value);
-        int bx = x + labelW + 6, bw = barW - labelW - 6;
-        if (bw > 10) {
-            float ratio = Math.min(1f, Math.max(0f, (value + 200) / 400f));
-            g.fill(bx, y + 2, bx + bw, y + 7, 0xFF1A1A1A);
-            g.fill(bx, y + 2, bx + (int) (bw * ratio), y + 7, color);
         }
     }
 
