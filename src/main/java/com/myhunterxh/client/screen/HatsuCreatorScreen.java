@@ -1,6 +1,8 @@
 package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.common.registry.ModEntities;
+import com.myhunterxh.entity.ExaminerEntity;
 import com.myhunterxh.hatsu.HatsuCastMode;
 import com.myhunterxh.hatsu.NenZone;
 import com.myhunterxh.hatsu.custom.Counterpart;
@@ -13,6 +15,7 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.SaveCustomHatsuPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -79,6 +82,9 @@ public class HatsuCreatorScreen extends NenScreen {
     private EditBox nameBox;
     private int cpScroll = 0;
     private float anim = 0.0F;
+    private ExaminerEntity casterNpc;      // maniquí 3D GeckoLib (entidad aparte; NO usar mc.player)
+    private boolean casterFailed = false;  // si el render 3D falla una vez, se cae al muñeco 2D
+    private int lastCastLoop = -1;         // control para disparar la animación una vez por bucle
 
     public HatsuCreatorScreen() {
         super(Component.translatable("screen.myhunterxh.hatsu_creator"));
@@ -318,10 +324,12 @@ public class HatsuCreatorScreen extends NenScreen {
         // para orientarlo hacia el efecto y sincronizar su animación.
         CustomEffect[] act = effects.toArray(new CustomEffect[0]);
         CustomEffect shown = act.length == 0 ? null : act[((int) (anim / 70)) % act.length];
-        // Vista previa 2D (dibujo por código): el efecto real proyectado desde un lanzador 2D. Se probó
-        // un modelo 3D del jugador aquí, pero a la escala grande de esta pantalla rompía el render (todo
-        // en negro); el Creador va sobre el EFECTO, así que el preview 2D es lo correcto y siempre se ve.
-        renderEffectScene(g, x, py, w, h, col, false, shown);
+        // Lanzador 3D (modelo GeckoLib del Examinador, una ENTIDAD APARTE). No se usa mc.player: renderizar
+        // la entidad-jugador local a escala grande en la GUI rompía el render (todo negro). Si el 3D falla,
+        // se cae al muñeco 2D de reserva.
+        int casterX = x + 16, casterFeet = py + h - 12;
+        boolean caster3D = renderCaster3D(g, casterX, casterFeet, Math.max(14, h / 3), shown);
+        renderEffectScene(g, x, py, w, h, col, caster3D, shown);
         // Selector de estilo (clic en el preview: izquierda anterior / derecha siguiente).
         String an = Component.translatable(animStyle.displayKey()).getString();
         g.drawCenteredString(this.font, "‹ " + an + " ›", x + w / 2, py + h - 11, GOLD);
@@ -425,6 +433,52 @@ public class HatsuCreatorScreen extends NenScreen {
         }
         if (effects.size() > 1) {
             g.drawString(this.font, Component.translatable(shown.displayKey()), x + 4, py + 3, DIM, false);
+        }
+    }
+
+    /** Animación GeckoLib que mejor pega con cada efecto (cuerpo a cuerpo → golpe; a distancia → casteo). */
+    private static String animForEffect(CustomEffect e) {
+        if (e == null) return "cast";
+        return switch (e) {
+            case IMPACT, PULL, ENSNARE, DASH -> "attack";
+            default -> "cast"; // PROJECTILE, BEAM, ZONE, CHAIN
+        };
+    }
+
+    /**
+     * Dibuja el lanzador como un modelo 3D de GeckoLib (el maniquí Examinador, una <b>entidad aparte</b>)
+     * usando el helper de inventario de vanilla. <b>No se usa {@code mc.player}</b>: renderizar la
+     * entidad-jugador local a escala grande en la GUI rompía todo el render (pantalla negra). Lo orienta
+     * hacia el efecto (a la derecha) y sincroniza la animación con el efecto mostrado. Si algo falla, marca
+     * el fallo y devuelve {@code false} para caer al muñeco 2D (nunca crashea el GUI).
+     */
+    private boolean renderCaster3D(GuiGraphics g, int cx, int feetY, int scale, CustomEffect shown) {
+        if (casterFailed) return false;
+        try {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level == null) return false;
+            if (casterNpc == null) {
+                casterNpc = new ExaminerEntity(ModEntities.EXAMINER.get(), mc.level);
+            }
+            // Dispara la animación adecuada una vez por bucle (~2 s), sincronizada con el efecto.
+            int loop = (int) (anim / 40);
+            if (loop != lastCastLoop) {
+                lastCastLoop = loop;
+                casterNpc.triggerAnim(animForEffect(shown));
+            }
+            int half = Math.max(10, scale / 2);
+            // Orientación fija en 3/4 mirando a la derecha (hacia el efecto): pseudo-ratón desplazado.
+            float rectCx = cx, rectCy = feetY - scale * 0.75F;
+            float faceX = rectCx - scale * 1.5F; // a la izquierda del centro → el modelo gira a la derecha
+            float faceY = rectCy - scale * 0.4F; // ligeramente arriba → se le ve la cara
+            // Vacía el lote 2D pendiente ANTES de la entidad para que las columnas no se recorten a su caja.
+            g.flush();
+            InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx - half, feetY - scale, cx + half, feetY,
+                    scale, 0.0625F, faceX, faceY, casterNpc);
+            return true;
+        } catch (Throwable t) {
+            casterFailed = true;
+            return false;
         }
     }
 
