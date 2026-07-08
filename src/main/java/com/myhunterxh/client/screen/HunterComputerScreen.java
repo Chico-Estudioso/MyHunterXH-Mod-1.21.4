@@ -18,7 +18,7 @@ import java.util.List;
  * ({@code renderBackground} + panel {@code g.fill} + texto sin sombra + clics por zona con
  * {@code mouseClicked}, SIN widgets {@code Button} ni {@code fillGradient}).
  */
-public class HunterComputerScreen extends Screen {
+public class HunterComputerScreen extends NenScreen {
 
     private static final int W = 300;
     private static final int H = 230;

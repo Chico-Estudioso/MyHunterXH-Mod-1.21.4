@@ -26,7 +26,7 @@ import java.util.Map;
  * técnica (◆) y nodos de mejora (✦) conectados por líneas, colocados por profundidad. Clic en un nodo
  * disponible para aprenderlo (técnica: requisitos del mentor) o comprarlo (mejora: puntos de habilidad).
  */
-public class UmbrellaTreeScreen extends Screen {
+public class UmbrellaTreeScreen extends NenScreen {
 
     private static final int W = 340;
     private static final int H = 234;

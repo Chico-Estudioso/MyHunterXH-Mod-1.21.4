@@ -25,7 +25,7 @@ import java.util.List;
  * </ol>
  * Al confirmar envía {@link SubmitCharacterPacket} (respuestas + clan). No asigna Nen.
  */
-public class CharacterCreationScreen extends Screen {
+public class CharacterCreationScreen extends NenScreen {
 
     private static final int PANEL_W = 320;
     private static final int PANEL_H = 240;

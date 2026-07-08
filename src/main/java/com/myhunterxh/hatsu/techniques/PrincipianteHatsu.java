@@ -271,6 +271,11 @@ public final class PrincipianteHatsu {
                         new com.myhunterxh.particle.AuraParticleOptions(type().getColor()), 18);
                 return true;
             }
+            @Override public boolean isPrimedAfterCast(ServerPlayer p, INenCapability cap) {
+                // Interruptor: mientras está ACTIVO no aplica cooldown, para poder apagarlo cuando
+                // quieras. El cooldown solo entra al apagarlo (evita spam de encendido/apagado).
+                return p.hasEffect(com.myhunterxh.common.registry.ModEffects.MINERAL_SENSE);
+            }
         });
         HatsuRegistry.register(new HatsuTechnique("nen_whisper", NenType.SPECIALIST, MentorRank.PRINCIPIANTE, 12F, 40, 40F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {

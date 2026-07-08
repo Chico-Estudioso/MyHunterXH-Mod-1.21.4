@@ -17,7 +17,7 @@ import java.util.List;
  * Lista la Mau por defecto de tu tipo + las Maus desbloqueadas ({@code unlockedMaus}); al hacer
  * clic en una, envía {@link SelectMauPacket} para equiparla. La equipada se marca con ✔.
  */
-public class MauSelectScreen extends Screen {
+public class MauSelectScreen extends NenScreen {
 
     private static final int W = 220;
     private static final int H = 200;

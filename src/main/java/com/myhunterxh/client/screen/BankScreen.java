@@ -19,7 +19,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * GUI del Banco de Jenny (cajero). Permite depositar todas las monedas físicas en el monedero
  * y retirar monedas del monedero en cantidades fijas. El servidor valida toda transacción.
  */
-public class BankScreen extends Screen {
+public class BankScreen extends NenScreen {
 
     private static final int PANEL_W = 260;
     private static final int PANEL_H = 200;

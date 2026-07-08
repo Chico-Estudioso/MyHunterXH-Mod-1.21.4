@@ -31,6 +31,12 @@ public class NenProjectileRenderer extends GeoEntityRenderer<NenProjectile> {
                                     NenProjectile animatable, BakedGeoModel model, boolean isReRender,
                                     float partialTick, int packedLight, int packedOverlay) {
         float s = animatable.getRenderScale();
+        // La bola/orbe se veía demasiado grande y tosca (poco realista): la contenemos manteniendo la
+        // forma de gema que ya gustaba. Rayos/lanzas/discos conservan su tamaño (deben leerse como arma).
+        String shape = animatable.getShape();
+        if ("orb".equals(shape) || "bomb".equals(shape)) {
+            s *= 0.6F;
+        }
         super.scaleModelForRender(widthScale * s, heightScale * s, poseStack, animatable, model,
                 isReRender, partialTick, packedLight, packedOverlay);
     }

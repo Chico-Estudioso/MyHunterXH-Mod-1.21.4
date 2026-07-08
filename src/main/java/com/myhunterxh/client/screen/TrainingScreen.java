@@ -27,7 +27,7 @@ import java.util.List;
  * (que dispara el desbloqueo y el popup épico). Una vez desbloqueado, lista las técnicas del paraguas
  * para aprenderlas (las ramas detalladas con sus requisitos viven en el Árbol de Hatsu).
  */
-public class TrainingScreen extends Screen {
+public class TrainingScreen extends NenScreen {
 
     private static final int ROW_HEIGHT = 46;
     private static final int TOP = 70;

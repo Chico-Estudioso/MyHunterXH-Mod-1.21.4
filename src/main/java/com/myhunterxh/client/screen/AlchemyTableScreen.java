@@ -21,7 +21,7 @@ import java.util.List;
  * hacer clic en una crafteable, envía {@link CraftAlchemyPacket}. Los viales se crean con Ren
  * (fuera de la mesa).
  */
-public class AlchemyTableScreen extends Screen {
+public class AlchemyTableScreen extends NenScreen {
 
     private static final int W = 300;
     private static final int H = 210;

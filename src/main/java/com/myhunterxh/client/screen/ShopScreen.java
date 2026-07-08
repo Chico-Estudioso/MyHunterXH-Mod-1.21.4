@@ -22,7 +22,7 @@ import java.util.List;
  * en gris con su requisito de reputación; el precio baja con la reputación. En venta, se listan
  * coleccionables/drops del mundo HxH que el jugador puede cambiar por Jenny.
  */
-public class ShopScreen extends Screen {
+public class ShopScreen extends NenScreen {
 
     private static final int PANEL_W = 300;
     private static final int PANEL_H = 360;

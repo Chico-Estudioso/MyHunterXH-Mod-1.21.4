@@ -493,6 +493,11 @@ public final class ExtraHatsu {
                 p.displayClientMessage(Component.literal("§aSuspendido: vuelve a lanzar para arrojar las esporas."), true);
                 return true;
             }
+            @Override public boolean isPrimedAfterCast(ServerPlayer p, INenCapability cap) {
+                // Tras el primer tiempo quedas suspendido (SLOW_FALLING): "en espera", sin cooldown
+                // todavía, para poder volver a lanzar y arrojar las esporas.
+                return p.hasEffect(MobEffects.SLOW_FALLING);
+            }
         });
 
         // ════════════════ MAESTRO ════════════════

@@ -26,7 +26,7 @@ import java.util.Set;
  * del Árbol de Hatsu (renderBackground + g.fill + texto sin sombra + clics por zona, sin widgets
  * Button ni fillGradient) con acentos "tech" (barra de estado, rejilla, esquinas).
  */
-public class HunterPhoneScreen extends Screen {
+public class HunterPhoneScreen extends NenScreen {
 
     private static final int W = 320;
     private static final int H = 240;

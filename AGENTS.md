@@ -377,6 +377,12 @@ animations, sounds.json, patchouli_books/nen_guide).
    descriptivo (`feat(área): ...`).
 6. Sonidos: registrar `SoundEvent` + `sounds.json`; los `.ogg` pueden ir después.
 7. Entidades nuevas: importar GeckoLib desde el inicio (migrar luego es costoso).
+8. **GUIs sin desenfoque de menú (REGLA CONSTANTE)**: toda pantalla propia extiende
+   `NenScreen` (no `Screen`). `NenScreen` sustituye el `renderBackground` de vanilla por un
+   fondo opaco (`NenUI.screenBackdrop`) y **nunca** aplica el desenfoque de menú
+   (`menuBackgroundBlurriness`), que en algunas configuraciones de accesibilidad rompe el
+   render 3D dentro de las GUIs (la GUI "no se ve"). Esto habilita modelos/entidades/orbes 3D
+   en cualquier pantalla del mod.
 
 ## Sistema de Nen — referencia rápida
 

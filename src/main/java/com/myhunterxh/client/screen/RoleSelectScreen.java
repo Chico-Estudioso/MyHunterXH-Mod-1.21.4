@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * su marcador de prestigio y el bonus que otorgan; al elegir uno se envia
  * {@link SelectRolePacket} al servidor. La eleccion es definitiva.
  */
-public class RoleSelectScreen extends Screen {
+public class RoleSelectScreen extends NenScreen {
 
     private static final int PANEL_W = 300;
     private static final int PANEL_H = 240;

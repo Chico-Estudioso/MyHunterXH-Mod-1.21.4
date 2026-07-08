@@ -21,7 +21,7 @@ import java.util.List;
  * La app equipada se marca con ✔; las aún no implementadas se muestran en gris ("próximamente")
  * y no se pueden equipar.
  */
-public class ShuSelectScreen extends Screen {
+public class ShuSelectScreen extends NenScreen {
 
     private static final int W = 240;
     private static final int H = 210;

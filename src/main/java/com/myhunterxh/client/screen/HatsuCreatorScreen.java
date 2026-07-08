@@ -11,8 +11,6 @@ import com.myhunterxh.hatsu.custom.HatsuLookup;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.SaveCustomHatsuPacket;
-import com.myhunterxh.common.registry.ModEntities;
-import com.myhunterxh.entity.ExaminerEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -31,7 +29,7 @@ import java.util.List;
  * exportas o importas. Recrea la maqueta (tema azul/oro) y cablea todo a la lógica ya existente
  * ({@link CustomHatsuData} / {@link HatsuBalance} / {@link SaveCustomHatsuPacket}).
  */
-public class HatsuCreatorScreen extends Screen {
+public class HatsuCreatorScreen extends NenScreen {
 
     // Paleta
     private static final int BG = 0xF00A1024;
@@ -82,9 +80,7 @@ public class HatsuCreatorScreen extends Screen {
     private EditBox nameBox;
     private int cpScroll = 0;
     private float anim = 0.0F;
-    private ExaminerEntity casterNpc;      // maniquí 3D GeckoLib para la vista previa
     private boolean casterFailed = false;  // si el render 3D falla una vez, se cae al preview 2D
-    private int lastCastLoop = -1;         // control para disparar la animación una vez por bucle
 
     public HatsuCreatorScreen() {
         super(Component.translatable("screen.myhunterxh.hatsu_creator"));
@@ -433,42 +429,28 @@ public class HatsuCreatorScreen extends Screen {
         }
     }
 
-    /** Animación GeckoLib que mejor pega con cada efecto (cuerpo a cuerpo → golpe; a distancia → casteo). */
-    private static String animForEffect(CustomEffect e) {
-        if (e == null) return "cast";
-        return switch (e) {
-            case IMPACT, PULL, ENSNARE, DASH -> "attack";
-            default -> "cast"; // PROJECTILE, BEAM, ZONE, CHAIN
-        };
-    }
 
     /**
-     * Dibuja el lanzador como un modelo 3D de GeckoLib (el maniquí Examinador) usando el helper de
-     * inventario de vanilla. Lo <b>orienta hacia el efecto</b> (a la derecha) y <b>sincroniza la
-     * animación</b> con el efecto mostrado, re-disparándola una vez por bucle. Si algo falla en tiempo
-     * de ejecución, marca el fallo y devuelve {@code false} para caer al muñeco 2D (nunca crashea el GUI).
+     * Dibuja el lanzador como el <b>propio personaje del jugador</b> (su skin) usando el helper de
+     * inventario de vanilla, en 3/4 <b>mirando hacia el efecto</b> (a la derecha) y con la cara visible.
+     * La caja de recorte se agranda hacia arriba para que la cabeza no salga cortada. Si algo falla en
+     * tiempo de ejecución, marca el fallo y devuelve {@code false} para caer al muñeco 2D (nunca crashea).
      */
     private boolean renderCaster3D(GuiGraphics g, int cx, int feetY, int scale, CustomEffect shown) {
         if (casterFailed) return false;
         try {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.level == null) return false;
-            if (casterNpc == null) {
-                casterNpc = new ExaminerEntity(ModEntities.EXAMINER.get(), mc.level);
-            }
-            // Dispara la animación adecuada una vez por bucle (~2 s), sincronizada con el efecto.
-            int loop = (int) (anim / 40);
-            if (loop != lastCastLoop) {
-                lastCastLoop = loop;
-                casterNpc.triggerAnim(animForEffect(shown));
-            }
-            int half = Math.max(10, scale / 2);
-            // Orientación fija en 3/4 mirando a la derecha (hacia el efecto): pseudo-ratón desplazado.
-            float rectCx = cx, rectCy = feetY - scale * 0.75F;
-            float faceX = rectCx - scale * 1.5F; // a la izquierda del centro → el modelo gira a la derecha
-            float faceY = rectCy - scale * 0.4F; // ligeramente arriba → se le ve la cara
-            InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx - half, feetY - scale, cx + half, feetY,
-                    scale, 0.0625F, faceX, faceY, casterNpc);
+            if (mc.player == null) return false;
+            int half = Math.max(10, (int) (scale * 0.6F));
+            // Caja de recorte: entera hacia arriba (headroom) para que no se corte la cabeza.
+            int top = feetY - (int) (scale * 1.9F);
+            // Encuadre 3/4 a la derecha (pseudo-ratón desplazado a la izquierda del modelo).
+            float rectCx = cx, rectCy = feetY - scale * 0.9F;
+            float faceX = rectCx - scale * 1.4F; // a la izquierda → el modelo gira a la derecha
+            float faceY = rectCy - scale * 0.5F; // algo arriba → se le ve la cara
+            int entScale = Math.max(10, (int) (scale * 0.85F));
+            InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx - half, top, cx + half, feetY,
+                    entScale, 0.0625F, faceX, faceY, mc.player);
             return true;
         } catch (Throwable t) {
             casterFailed = true;

@@ -26,7 +26,7 @@ import java.util.List;
  * insuficiente. El coste se muestra con aura + iconos de material. Clic en un nodo disponible para
  * auto-entrenarlo (el servidor valida y consume).
  */
-public class HatsuTreeScreen extends Screen {
+public class HatsuTreeScreen extends NenScreen {
 
     private static final int W = 340;
     private static final int H = 234;

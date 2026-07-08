@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
  * con una animación dramática: oscurecimiento, orbe creciente del color del tipo,
  * nombre del tipo con glow y texto de flavor.
  */
-public class NenRevealScreen extends Screen {
+public class NenRevealScreen extends NenScreen {
 
     private final NenType type;
     private int ticks;
