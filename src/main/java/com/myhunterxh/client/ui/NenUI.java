@@ -188,4 +188,32 @@ public final class NenUI {
         g.fill(x, y, x2, y + 19, 0xFF181020);             // cabecera
         g.fill(x, y + 19, x2, y + 20, 0xFFFFD23C);        // subrayado dorado
     }
+
+    // ── modelo 3D del jugador (retrato en GUI) ─────────────────────────────────
+
+    /**
+     * Retrato 3D del propio jugador (su skin) dentro de la GUI: cuerpo entero en 3/4 con espacio
+     * para la cabeza, orientado según {@code faceX/faceY} (pásale el ratón para que "siga" la vista,
+     * o un punto fijo para una pose estática). Requiere fondo opaco (toda pantalla del mod extiende
+     * {@code NenScreen}) para que el 3D se dibuje bien. Va envuelto en try/catch: si algo falla
+     * devuelve {@code false} y <b>nunca</b> crashea la GUI (el llamante puede caer a un dibujo 2D).
+     *
+     * @param cx    centro X de la figura
+     * @param feetY Y de los pies (la figura crece hacia arriba)
+     * @param scale tamaño del modelo (px aprox. de alto)
+     */
+    public static boolean playerModel(GuiGraphics g, int cx, int feetY, int scale, float faceX, float faceY) {
+        try {
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.player == null) return false;
+            int half = Math.max(10, (int) (scale * 0.6F));
+            int top = feetY - (int) (scale * 1.9F);
+            int entScale = Math.max(10, (int) (scale * 0.85F));
+            net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(
+                    g, cx - half, top, cx + half, feetY, entScale, 0.0625F, faceX, faceY, mc.player);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
 }

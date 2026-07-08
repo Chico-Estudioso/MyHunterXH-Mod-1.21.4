@@ -1,6 +1,7 @@
 package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.HatsuTree;
@@ -28,8 +29,8 @@ import java.util.Map;
  */
 public class UmbrellaTreeScreen extends NenScreen {
 
-    private static final int W = 340;
-    private static final int H = 234;
+    private static final int W = 380;
+    private static final int H = 246;
     private static final int PANEL_BG = 0xF20C0A12;
     private static final int HEADER_BG = 0xFF181020;
     private static final int CELL_BG = 0xFF181423;
@@ -39,14 +40,21 @@ public class UmbrellaTreeScreen extends NenScreen {
     private static final int DIM = 0xFF6E6E80;
     private static final int GREEN = 0xFF8FE6A0;
     private static final int RED = 0xFFE38A8A;
-    private static final int LINE = 0xFF3A3A52;
+    private static final int LINE = 0xFF4A4A68;
     private static final int CYAN = 0xFF66CCFF;   // rama afín
     private static final int PURPLE = 0xFFB07CFF; // nodo de mejora
     private static final int WHITE = 0xFFFFFFFF;
+    // Fondo del nodo por tipo (para distinguir de un vistazo técnica / afín / mejora).
+    private static final int TECH_BG   = 0xFF16203A; // técnica nativa (azulado)
+    private static final int AFFINE_BG = 0xFF123049; // técnica afín (cian oscuro)
+    private static final int UP_BG     = 0xFF261A38; // mejora (morado oscuro)
 
-    private static final int BOX_W = 58;
-    private static final int BOX_H = 20;
-    private static final int ROW_H = 32;
+    private static final int BOX_W = 76;
+    private static final int BOX_H = 22;
+    private static final int ROW_H = 36;
+    /** Y (relativo a top()) donde empieza la lista de paraguas en la vista general (bajo el héroe 3D). */
+    private static final int OVERVIEW_TOP = 104;
+    private static final int OVERVIEW_STRIDE = 34;
 
     private final List<NenType> tabs = new ArrayList<>();
     private int tab = 0;
@@ -75,8 +83,10 @@ public class UmbrellaTreeScreen extends NenScreen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(g, mouseX, mouseY, partialTick); // fondo opaco de NenScreen (sin desenfoque)
         super.render(g, mouseX, mouseY, partialTick);
         int l = left(), t = top();
+        g.fill(l - 1, t - 1, l + W + 1, t + H + 1, 0xFFB8860B); // marco dorado (coherencia con la Tarjeta)
         g.fill(l, t, l + W, t + H, PANEL_BG);
         g.fill(l, t, l + W, t + 18, HEADER_BG);
 
@@ -90,7 +100,7 @@ public class UmbrellaTreeScreen extends NenScreen {
                 g.drawString(this.font, Component.literal(cr), l + W - this.font.width(cr) - 8, t + 5, GOLD, false);
             }
             renderTabs(g, l, t);
-            renderOverview(g, cap, type, l, t);
+            renderOverview(g, cap, type, l, t, mouseX, mouseY);
         } else {
             HatsuUmbrellas.Umbrella u = HatsuUmbrellas.byId(openUmbrellaId);
             g.drawString(this.font, Component.literal("‹ Volver"), l + 8, t + 5, TEXT, false);
@@ -114,28 +124,74 @@ public class UmbrellaTreeScreen extends NenScreen {
         for (int i = 0; i < tabs.size(); i++) {
             int x = l + 6 + i * tw;
             boolean sel = i == tab;
+            int typeCol = 0xFF000000 | (tabs.get(i).getColor() & 0xFFFFFF);
             g.fill(x, t + 20, x + tw - 2, t + 34, sel ? CELL_SEL : CELL_BG);
+            // Subrayado del color del tipo (marcado en la pestaña activa).
+            g.fill(x, t + 33, x + tw - 2, t + 34, sel ? typeCol : (typeCol & 0x66FFFFFF));
             String name = tabs.get(i).name();
-            g.drawString(this.font, Component.literal(name), x + 4, t + 24, sel ? GOLD : DIM, false);
+            g.drawString(this.font, Component.literal(name), x + 4, t + 24, sel ? typeCol : DIM, false);
         }
     }
 
-    private void renderOverview(GuiGraphics g, INenCapability cap, NenType type, int l, int t) {
+    /**
+     * Banda de "héroe" de la vista general: retrato 3D del propio jugador + su tipo de Nen (color),
+     * rango y puntos de habilidad. Da profundidad 3D a la pantalla apoyándose en el fondo opaco de
+     * {@link NenScreen}. Si el 3D falla, se cae a un orbe 2D del color del tipo (nunca crashea).
+     */
+    private void renderHero(GuiGraphics g, INenCapability cap, NenType type, int l, int t, int mouseX, int mouseY) {
+        int bandTop = t + 38, bandBot = t + OVERVIEW_TOP - 6;
+        g.fill(l + 8, bandTop, l + W - 8, bandBot, 0xFF0E1120);
+        g.fill(l + 8, bandTop, l + W - 8, bandTop + 1, 0x33FFD23C);
+        int typeCol = 0xFF000000 | (type.getColor() & 0xFFFFFF);
+        int portraitX = l + 44, feetY = bandBot - 4;
+        // Retrato 3D que sigue al ratón (mouseX/mouseY crudos, como el helper de inventario de vanilla);
+        // escala contenida para caber en la banda (~alto 1.9×escala). Reserva 2D (orbe) si el 3D falla.
+        boolean ok = NenUI.playerModel(g, portraitX, feetY, 28, (float) mouseX, (float) mouseY);
+        if (!ok) {
+            NenUI.glow(g, portraitX, (bandTop + bandBot) / 2, 20, type.getColor(), 90, 4);
+            NenUI.orbGauge(g, portraitX, (bandTop + bandBot) / 2, 14, 1.0F, NenUI.auraGradient(type), 0xFF1A1A2A);
+        }
+        // Orbe del tipo de Nen junto al retrato (identidad visual del árbol).
+        int orbX = l + 84, orbY = (bandTop + bandBot) / 2;
+        NenUI.glow(g, orbX, orbY, 12, type.getColor(), 70, 3);
+        NenUI.orbGauge(g, orbX, orbY, 9, cap != null && cap.getMaxAura() > 0
+                ? Math.min(1f, cap.getCurrentAura() / cap.getMaxAura()) : 1f,
+                NenUI.auraGradient(type), 0xFF14141F);
+        // Texto identidad a la derecha.
+        int tx = l + 104, ty = bandTop + 6;
+        String name = net.minecraft.client.Minecraft.getInstance().player.getGameProfile().getName();
+        g.drawString(this.font, Component.literal("§f" + name), tx, ty, TEXT, false); ty += 12;
+        g.drawString(this.font, Component.literal("Tipo: "), tx, ty, DIM, false);
+        g.drawString(this.font, Component.literal(type.getDisplayName()), tx + this.font.width("Tipo: "), ty, typeCol, false);
+        ty += 12;
+        if (cap != null) {
+            g.drawString(this.font, Component.literal("Rango: §6" + cap.getHunterRank().getDisplayName()), tx, ty, TEXT, false);
+            ty += 12;
+            g.drawString(this.font, Component.literal("Puntos: §b" + HatsuUpgrades.pointsAvailable(cap)
+                    + "§7/" + HatsuUpgrades.pointsTotal(cap)), tx, ty, TEXT, false);
+        }
+    }
+
+    private void renderOverview(GuiGraphics g, INenCapability cap, NenType type, int l, int t, int mouseX, int mouseY) {
+        renderHero(g, cap, type, l, t, mouseX, mouseY);
         List<HatsuUmbrellas.Umbrella> ums = HatsuUmbrellas.forType(type);
-        int y = t + 42;
+        int y = t + OVERVIEW_TOP;
         for (HatsuUmbrellas.Umbrella u : ums) {
+            if (y + 30 > t + H - 6) break;
             boolean unlocked = cap != null && cap.hasUnlockedUmbrella(u.id());
-            g.fill(l + 8, y, l + W - 8, y + 30, CELL_BG);
-            g.drawString(this.font, Component.translatable(u.nameKey()), l + 14, y + 4,
+            boolean hover = mouseX >= l + 8 && mouseX < l + W - 8 && mouseY >= y && mouseY < y + 30;
+            g.fill(l + 8, y, l + W - 8, y + 30, hover && unlocked ? CELL_SEL : CELL_BG);
+            g.fill(l + 8, y, l + 9, y + 30, unlocked ? (0xFF000000 | u.type().getColor()) : DIM); // acento lateral
+            g.drawString(this.font, Component.translatable(u.nameKey()), l + 16, y + 4,
                     unlocked ? (0xFF000000 | u.type().getColor()) : DIM, false);
             int learned = 0;
             for (HatsuUmbrellas.Node n : u.nodes()) if (cap != null && cap.hasLearnedHatsu(n.techniqueId())) learned++;
             String sub = unlocked
-                    ? ("Mentor: " + u.mentorId() + "  ·  " + learned + "/" + u.nodes().size() + " técnicas")
+                    ? ("Mentor: " + u.mentorId() + "  ·  " + learned + "/" + u.nodes().size() + " técnicas  ·  abrir »")
                     : ("Bloqueado — habla con " + u.mentorId() + " para desbloquearlo");
-            g.drawString(this.font, Component.literal(sub), l + 14, y + 17,
+            g.drawString(this.font, Component.literal(sub), l + 16, y + 17,
                     unlocked ? TEXT : RED, false);
-            y += 34;
+            y += OVERVIEW_STRIDE;
         }
         if (ums.isEmpty()) {
             g.drawString(this.font, Component.literal("Sin paraguas para este tipo."), l + 14, y, DIM, false);
@@ -237,7 +293,7 @@ public class UmbrellaTreeScreen extends NenScreen {
     /** Scroll máximo (px) para que la última fila quede visible dentro del panel. */
     private int maxScroll(HatsuUmbrellas.Umbrella u) {
         int contentBottom = 30 + maxDepthOf(u) * ROW_H + BOX_H + 6;
-        int visibleH = H - 28 - 6; // entre la cabecera y el borde inferior
+        int visibleH = H - 28 - 16; // entre la cabecera y la franja de leyenda inferior
         return Math.max(0, contentBottom - visibleH);
     }
 
@@ -260,16 +316,22 @@ public class UmbrellaTreeScreen extends NenScreen {
         Map<String, Placed> byId = new HashMap<>();
         for (Placed p : placed) byId.put(p.id(), p);
 
-        // Recorta el dibujo a la zona de contenido (el scroll no debe pintar sobre la cabecera).
-        g.enableScissor(l, t + 28, l + W, t + H - 2);
+        // Recorta el dibujo a la zona de contenido (entre la cabecera y la franja de leyenda inferior).
+        g.enableScissor(l, t + 28, l + W, t + H - 16);
         for (Placed p : placed) {
             Placed par = byId.get(p.parentId());
             if (par == null) continue;
+            // Conector en L coloreado según el tipo del hijo (mejora=morado, afín=cian, técnica=gris):
+            // deja claro de un vistazo qué cuelga de qué.
+            int lineCol = !p.isTech() ? 0xFF5A3F80
+                    : (HatsuUmbrellas.forTechnique(p.techId()) != u ? 0xFF2F5E7A : LINE);
             int y0 = par.cy() + BOX_H / 2;
             int y1 = p.cy() - BOX_H / 2;
             int xa = Math.min(par.cx(), p.cx()), xb = Math.max(par.cx(), p.cx());
-            g.fill(xa, y0, xb + 1, y0 + 1, LINE);
-            g.fill(p.cx(), y0, p.cx() + 1, y1, LINE);
+            // Segmento vertical desde el padre hasta la fila del hijo, luego horizontal hasta el hijo (codo).
+            int mid = y1; // baja recto por la columna del padre y gira a la altura del hijo
+            g.fill(par.cx(), y0, par.cx() + 1, mid + 1, lineCol);
+            g.fill(xa, mid, xb + 1, mid + 1, lineCol);
         }
         Placed hover = null;
         for (Placed p : placed) {
@@ -295,7 +357,8 @@ public class UmbrellaTreeScreen extends NenScreen {
             boolean hovered = mouseX >= x0 && mouseX < x0 + BOX_W && mouseY >= y0 && mouseY < y0 + BOX_H;
             if (hovered) hover = p;
             int border = hovered ? WHITE : (owned ? GREEN : (available ? GOLD : DIM));
-            int bg = owned ? CELL_SEL : CELL_BG;
+            // Fondo del nodo por tipo (técnica / afín / mejora) para distinguirlos de un vistazo.
+            int bg = owned ? CELL_SEL : (!p.isTech() ? UP_BG : (affine ? AFFINE_BG : TECH_BG));
             g.fill(x0, y0, x0 + BOX_W, y0 + BOX_H, bg);
             g.fill(x0, y0, x0 + BOX_W, y0 + 1, border);
             g.fill(x0, y0 + BOX_H - 1, x0 + BOX_W, y0 + BOX_H, border);
@@ -307,8 +370,28 @@ public class UmbrellaTreeScreen extends NenScreen {
         }
         g.disableScissor();
 
+        // Barra de desplazamiento (solo si el árbol no cabe entero): indica que hay más abajo.
+        int max = maxScroll(u);
+        if (max > 0) {
+            int trackTop = t + 30, trackBot = t + H - 18, trackH = trackBot - trackTop;
+            g.fill(l + W - 4, trackTop, l + W - 2, trackBot, 0xFF20202C);
+            float frac = (float) (-panY) / max; // 0 = arriba del todo, 1 = abajo del todo
+            int thumbH = Math.max(14, trackH / 3);
+            int thumbY = trackTop + (int) ((trackH - thumbH) * Math.max(0f, Math.min(1f, frac)));
+            g.fill(l + W - 4, thumbY, l + W - 2, thumbY + thumbH, GOLD);
+        }
+
         // Resumen de bonus acumulados del paraguas (bajo el título).
         g.drawString(this.font, Component.literal(bonusSummary(cap, u)), l + 8, t + 19, TEXT, false);
+
+        // Franja de leyenda inferior (qué es cada nodo): opaca para no mezclarse con los nodos.
+        g.fill(l + 1, t + H - 15, l + W - 1, t + H - 1, PANEL_BG);
+        g.fill(l + 6, t + H - 15, l + W - 6, t + H - 14, 0x22FFFFFF);
+        int ly = t + H - 11;
+        g.drawString(this.font, Component.literal("§6◆ §7técnica"), l + 10, ly, DIM, false);
+        g.drawString(this.font, Component.literal("§b✧ §7afín"), l + 92, ly, DIM, false);
+        g.drawString(this.font, Component.literal("§5✦ §7mejora"), l + 152, ly, DIM, false);
+        g.drawString(this.font, Component.literal("§8rueda: desplazar"), l + 230, ly, DIM, false);
 
         // Tooltip del nodo bajo el cursor.
         if (hover != null) {
@@ -432,13 +515,14 @@ public class UmbrellaTreeScreen extends NenScreen {
             INenCapability cap = ClientNenData.localPlayer();
             NenType type = tabs.isEmpty() ? NenType.UNKNOWN : tabs.get(tab);
             List<HatsuUmbrellas.Umbrella> ums = HatsuUmbrellas.forType(type);
-            int y = t + 42;
+            int y = t + OVERVIEW_TOP;
             for (HatsuUmbrellas.Umbrella u : ums) {
+                if (y + 30 > t + H - 6) break;
                 if (mx >= l + 8 && mx < l + W - 8 && my >= y && my < y + 30) {
                     if (cap != null && cap.hasUnlockedUmbrella(u.id())) { openUmbrellaId = u.id(); panY = 0; }
                     return true;
                 }
-                y += 34;
+                y += OVERVIEW_STRIDE;
             }
         } else {
             HatsuUmbrellas.Umbrella u = HatsuUmbrellas.byId(openUmbrellaId);
