@@ -364,10 +364,11 @@ public final class ExtraHatsu {
                     t.hurtMarked = true;
                     burst(p, t.position(), 0xFF1493, 24);
                 } else {
-                    // Primer tiempo: pega el chicle y envenena.
-                    t.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0)); // Veneno I, 3s
+                    // Primer tiempo: pega el chicle y envenena. Solo ARMA: sin cooldown todavía.
+                    t.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0)); // Veneno I, 4s
                     p.displayClientMessage(Component.literal("§dChicle pegado: vuelve a lanzar para tirar."), true);
                     burst(p, t.position(), 0xFF1493, 16);
+                    markPrimed();
                 }
                 return true;
             }
@@ -489,14 +490,10 @@ public final class ExtraHatsu {
                 p.hurtMarked = true;
                 p.fallDistance = 0.0F;
                 p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(p));
-                p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 40, 0)); // suspensión 2s
+                p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60, 0)); // suspensión 3s
                 p.displayClientMessage(Component.literal("§aSuspendido: vuelve a lanzar para arrojar las esporas."), true);
+                markPrimed(); // solo se ARMA: sin cooldown hasta el segundo toque
                 return true;
-            }
-            @Override public boolean isPrimedAfterCast(ServerPlayer p, INenCapability cap) {
-                // Tras el primer tiempo quedas suspendido (SLOW_FALLING): "en espera", sin cooldown
-                // todavía, para poder volver a lanzar y arrojar las esporas.
-                return p.hasEffect(MobEffects.SLOW_FALLING);
             }
         });
 
