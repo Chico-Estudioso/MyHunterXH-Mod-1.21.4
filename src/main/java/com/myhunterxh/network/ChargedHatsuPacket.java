@@ -92,11 +92,17 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
                 cap.consumeAura(cost, false);
                 // Técnicas en dos tiempos ("en espera"): el toque de armado no aplica cooldown todavía.
                 boolean primed = HatsuTechnique.consumePrimed() || tech.isPrimedAfterCast(player, cap);
-                if (!primed && tech.cooldownTicks() > 0) {
-                    int cd = Math.max(1, Math.round(tech.cooldownTicks()
-                            * com.myhunterxh.hatsu.HatsuMastery.cooldownMult(mastery)
-                            * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.cooldownMult(cap, payload.techniqueId)));
-                    cap.setHatsuCooldown(payload.techniqueId, cd);
+                if (primed) {
+                    cap.setPrimedHatsu(payload.techniqueId);
+                    cap.setPrimedUntilTick(player.tickCount + HatsuTechnique.PRIMED_WINDOW_TICKS);
+                } else {
+                    if (payload.techniqueId.equals(cap.getPrimedHatsu())) cap.setPrimedHatsu("");
+                    if (tech.cooldownTicks() > 0) {
+                        int cd = Math.max(1, Math.round(tech.cooldownTicks()
+                                * com.myhunterxh.hatsu.HatsuMastery.cooldownMult(mastery)
+                                * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.cooldownMult(cap, payload.techniqueId)));
+                        cap.setHatsuCooldown(payload.techniqueId, cd);
+                    }
                 }
                 cap.incrementAbilityUsage(payload.techniqueId);
                 cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());

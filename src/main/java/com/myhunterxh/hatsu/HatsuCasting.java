@@ -104,7 +104,13 @@ public final class HatsuCasting {
                 cap.consumeAura(cost, false);
                 // Técnicas en dos tiempos ("en espera"): el toque de armado no aplica cooldown todavía.
                 boolean primed = HatsuTechnique.consumePrimed() || tech.isPrimedAfterCast(player, cap);
-                if (!primed) applyCooldown(cap, tech, mastery);
+                if (primed) {
+                    cap.setPrimedHatsu(tech.id());
+                    cap.setPrimedUntilTick(player.tickCount + HatsuTechnique.PRIMED_WINDOW_TICKS);
+                } else {
+                    if (tech.id().equals(cap.getPrimedHatsu())) cap.setPrimedHatsu("");
+                    applyCooldown(cap, tech, mastery);
+                }
                 reward(player, cap, tech, usesBefore);
             }
         }

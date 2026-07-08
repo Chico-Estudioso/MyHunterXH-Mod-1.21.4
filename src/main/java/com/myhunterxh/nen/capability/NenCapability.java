@@ -313,6 +313,14 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public String getLastHatsu() { return lastHatsu; }
     @Override public void setLastHatsu(String id) { this.lastHatsu = id == null ? "" : id; }
 
+    // Estado transitorio de "en espera" (dos tiempos): no se guarda ni se sincroniza.
+    private String primedHatsu = "";
+    private int primedUntilTick = 0;
+    @Override public String getPrimedHatsu() { return primedHatsu; }
+    @Override public void setPrimedHatsu(String id) { this.primedHatsu = id == null ? "" : id; }
+    @Override public int getPrimedUntilTick() { return primedUntilTick; }
+    @Override public void setPrimedUntilTick(int tick) { this.primedUntilTick = tick; }
+
     @Override public Map<String, Integer> getHatsuCooldowns() { return hatsuCooldowns; }
     @Override public int getHatsuCooldown(String id) { return hatsuCooldowns.getOrDefault(id, 0); }
     @Override public void setHatsuCooldown(String id, int ticks) {

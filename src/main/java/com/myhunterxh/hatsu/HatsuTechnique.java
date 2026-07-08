@@ -99,6 +99,19 @@ public abstract class HatsuTechnique {
         return v;
     }
 
+    /** Ventana (ticks) para dar el 2º toque de una técnica en dos tiempos antes de que entre en cooldown. */
+    public static final int PRIMED_WINDOW_TICKS = 60; // 3 s
+
+    /** Aplica el cooldown de una técnica a la capability (con multiplicadores de maestría y mejoras). */
+    public static void applyCooldown(INenCapability cap, HatsuTechnique tech) {
+        if (tech.cooldownTicks() <= 0) return;
+        int mastery = HatsuMastery.level(cap.getAbilityUsage(tech.id()));
+        int cd = Math.max(1, Math.round(tech.cooldownTicks()
+                * HatsuMastery.cooldownMult(mastery)
+                * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.cooldownMult(cap, tech.id())));
+        cap.setHatsuCooldown(tech.id(), cd);
+    }
+
     // ── Casteo cargado (Fase 2) ──────────────────────────────────────────────
     // Por defecto las tecnicas son instantaneas (maxChargeTicks = 0). Una tecnica
     // cargable sobreescribe maxChargeTicks() (>0) y executeCharged() para escalar su
