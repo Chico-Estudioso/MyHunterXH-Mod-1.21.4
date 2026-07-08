@@ -23,7 +23,7 @@ import java.util.List;
  * {@code mouseClicked}, SIN widgets {@code Button}). Contenido paginado: secciones de guía + una
  * página por cada Hatsu aprendida.
  */
-public class NenGuideScreen extends Screen {
+public class NenGuideScreen extends NenScreen {
 
     private record Section(String title, List<Component> paragraphs) {}
     private record Page(String title, List<FormattedCharSequence> lines) {}

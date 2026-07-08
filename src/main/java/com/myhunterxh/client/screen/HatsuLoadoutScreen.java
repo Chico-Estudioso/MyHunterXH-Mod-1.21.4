@@ -22,7 +22,7 @@ import java.util.List;
  * la equipa en la ranura seleccionada (o la quita si ya estaba); clic en una ranura la
  * selecciona; clic derecho en una ranura la vacía. Los cambios se guardan al instante.
  */
-public class HatsuLoadoutScreen extends Screen {
+public class HatsuLoadoutScreen extends NenScreen {
 
     private static final int SLOTS = 8;
     private static final int W = 300;

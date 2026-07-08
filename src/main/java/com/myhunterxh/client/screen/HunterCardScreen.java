@@ -25,7 +25,7 @@ import java.util.List;
  * {@code mouseClicked}, SIN widgets {@code Button}). El contenido son las estadísticas del jugador
  * en dos columnas, con tres "celdas" de acción al pie (Logros, Rol, Cerrar).
  */
-public class HunterCardScreen extends Screen {
+public class HunterCardScreen extends NenScreen {
 
     private static final int W = 360;
     private static final int H = 256;

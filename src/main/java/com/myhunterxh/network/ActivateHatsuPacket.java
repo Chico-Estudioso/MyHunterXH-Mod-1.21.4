@@ -69,7 +69,10 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
             }
             if (executed) {
                 cap.consumeAura(cost, false);
-                if (tech.cooldownTicks() > 0) {
+                // Técnicas en dos tiempos ("en espera"): el toque de armado NO aplica cooldown todavía
+                // (así el segundo toque no choca contra "En recarga"); solo el lanzamiento final lo hace.
+                boolean primed = tech.isPrimedAfterCast(player, cap);
+                if (!primed && tech.cooldownTicks() > 0) {
                     int cd = Math.max(1, Math.round(tech.cooldownTicks()
                             * com.myhunterxh.hatsu.HatsuMastery.cooldownMult(mastery)
                             * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.cooldownMult(cap, payload.techniqueId)));

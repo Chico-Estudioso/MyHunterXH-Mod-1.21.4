@@ -60,6 +60,16 @@ public abstract class HatsuTechnique {
      */
     public abstract boolean execute(ServerPlayer player, INenCapability cap);
 
+    /**
+     * Tecnicas <b>en dos tiempos</b> ("en espera"): si el {@link #execute} que se acaba de resolver
+     * dejo la tecnica <i>armada</i> a la espera de un segundo lanzamiento, devuelve true y el
+     * invocador <b>no aplica cooldown todavia</b> (solo el lanzamiento final lo hace). Asi el
+     * segundo toque no choca contra "En recarga". Por defecto false (tecnicas de un solo tiempo).
+     */
+    public boolean isPrimedAfterCast(ServerPlayer player, INenCapability cap) {
+        return false;
+    }
+
     // ── Casteo cargado (Fase 2) ──────────────────────────────────────────────
     // Por defecto las tecnicas son instantaneas (maxChargeTicks = 0). Una tecnica
     // cargable sobreescribe maxChargeTicks() (>0) y executeCharged() para escalar su

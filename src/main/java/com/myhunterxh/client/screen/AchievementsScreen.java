@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
  * {@code renderBackground} + panel con {@code g.fill} + texto sin sombra + clic por zona con
  * {@code mouseClicked}, SIN widgets {@code Button}). Los logros se reparten en dos columnas.
  */
-public class AchievementsScreen extends Screen {
+public class AchievementsScreen extends NenScreen {
 
     private static final int W = 440;
     private static final int ROW_H = 28;

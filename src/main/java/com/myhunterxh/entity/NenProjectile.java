@@ -92,7 +92,9 @@ public class NenProjectile extends Projectile implements GeoEntity {
         proj.damage = damage;
         proj.impactCrater = impactCrater;
         Vec3 look = shooter.getLookAngle();
-        Vec3 start = shooter.getEyePosition().add(look.scale(0.6));
+        // Nace desde la mano (algo por debajo de los ojos y adelante), no desde la cara: así la bola
+        // se ve salir del jugador en vez de aparecer pegada al bloque al que apunta.
+        Vec3 start = shooter.getEyePosition().add(look.scale(0.5)).add(0.0, -0.25, 0.0);
         proj.setPos(start.x, start.y, start.z);
         proj.setDeltaMovement(look.scale(speed));
         shooter.level().addFreshEntity(proj);

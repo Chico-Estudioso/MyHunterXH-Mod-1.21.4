@@ -25,7 +25,7 @@ import java.util.Map;
  * Clic en una carta = usarla (packet {@link UseCardPacket}); la pantalla se cierra y el efecto se
  * resuelve en el servidor.
  */
-public class CardBookScreen extends Screen {
+public class CardBookScreen extends NenScreen {
 
     private static final int PANEL_W = 256;
     private static final int PANEL_H = 200;

@@ -3,6 +3,22 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.49.2] — 2026-07-08 — Fixes de casteo, preview y regla de GUI sin desenfoque
+
+- **Regla constante: GUIs sin desenfoque de menú** — nueva base `NenScreen` (la extienden las 22
+  pantallas del mod) que sustituye el `renderBackground` de vanilla por un fondo opaco y **nunca**
+  aplica el desenfoque de menú de accesibilidad, que rompía el render 3D dentro de las GUIs (la GUI
+  "no se veía"). Habilita modelos/entidades/orbes 3D en cualquier pantalla.
+- **Fix técnicas en dos tiempos ("en espera")** — nuevo hook `HatsuTechnique#isPrimedAfterCast`:
+  el toque de *armado* ya **no** aplica cooldown (antes entraba en recarga al primer uso y el
+  segundo toque chocaba contra "En recarga"); solo el lanzamiento final lo aplica. Aplicado a
+  *spore_cloud* (suspensión) y al interruptor *nen_vision*.
+- **Bola de proyectil más realista** — el orbe/bomba se renderiza más contenido (×0.6, se veía
+  gigante y tosco) manteniendo la forma de gema, y nace desde la mano (no desde la cara) para verse
+  salir del jugador.
+- **Vista previa del Creador de Hatsus** — el lanzador ahora es **tu propio personaje** (tu skin),
+  reencuadrado con espacio para la cabeza (ya no sale el maniquí Examinador cortado y deforme).
+
 ## [0.49.1] — 2026-07-06 — Fix: sincronización de desbloqueos + efectos 3D por defecto
 
 - **Fix crítico** — el **Árbol de Hatsus no se abría al progresar**: el servidor marcaba

@@ -17,7 +17,7 @@ import java.util.List;
  * A/B/C/D y un temporizador por pregunta. Recoge las respuestas y, al terminar, las
  * envía al servidor; la validación (aprobado/suspenso) es siempre del servidor.
  */
-public class ExamQuizScreen extends Screen {
+public class ExamQuizScreen extends NenScreen {
 
     private static final int PANEL_W = 320;
     private static final int PANEL_H = 200;

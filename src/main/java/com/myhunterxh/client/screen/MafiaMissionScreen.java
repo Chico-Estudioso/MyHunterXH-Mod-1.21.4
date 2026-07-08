@@ -17,7 +17,7 @@ import java.util.List;
  * + panel {@code g.fill} + texto sin sombra + clics por zona, SIN widgets {@code Button} ni
  * {@code fillGradient}).
  */
-public class MafiaMissionScreen extends Screen {
+public class MafiaMissionScreen extends NenScreen {
 
     private static final int W = 280;
     private static final int H = 200;
