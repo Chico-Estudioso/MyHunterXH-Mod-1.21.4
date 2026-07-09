@@ -131,5 +131,13 @@ Leyenda de rareza: 🟢 común · 🔵 rara · 🟣 épica.
   provisional. Ver `DISENO-GACHA.md`.
 
 > **1ª tanda COMPLETA** ✅: 6 base + 6 Quimera + 12 extra (+ 2 universales) registrados y equipables por
-> tipo, con rareza y UI. Pendiente: fuentes de desbloqueo reales (Gacha / Ciencia Quimera) y pulir balance
-> (coste/cooldown) y los efectos aproximados.
+> tipo, con rareza y UI. Fuentes reales cableadas (Gacha / Ciencia Quimera).
+
+## Balance (paso 2)
+
+- **Coste y cooldown escalan por rareza** (`NenConfig` sección `mau`): común ×1.0 · rara ×1.4/×1.6 ·
+  épica ×2.0/×2.6 (coste/cooldown). *Cuanto más cheto, más cooldown.* Cooldown base 120 t (6 s).
+- El coste base sigue **por debajo de cualquier Hatsu**: los Maus son útiles pero **no sustituyen en
+  efectividad a los Hatsus**.
+- Pendiente: pulir los **efectos aproximados** (Puño certero "siempre crítico", Manto "represalia")
+  cuando haya un enganche de combate, y afinar magnitudes con el juego.
