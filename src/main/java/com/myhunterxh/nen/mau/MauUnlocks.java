@@ -32,6 +32,16 @@ public final class MauUnlocks {
                 changed = true;
             }
         }
+        // Provisional (hasta que la Ciencia Quimera lo conceda formalmente): desbloquea el Mau
+        // <b>Quimera</b> (el "default mejorado") de TU propio tipo, para poder probarlo ya.
+        String quimera = cap.getNenType().getSerialName() + "_quimera";
+        if (MauRegistry.exists(quimera) && !cap.getUnlockedMaus().contains(quimera)) {
+            cap.unlockMau(quimera);
+            player.displayClientMessage(
+                    Component.translatable("mau.myhunterxh.unlocked",
+                            Component.translatable("mau.myhunterxh." + quimera)), true);
+            changed = true;
+        }
         return changed;
     }
 }

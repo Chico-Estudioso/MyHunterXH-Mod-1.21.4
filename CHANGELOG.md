@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.49.9] — 2026-07-09 — Mau (1ª tanda · B): los 6 Maus Quimera
+
+Los **"default mejorado"** de cada tipo (rareza 🔵 rara), reutilizando los efectos base con más chicha.
+
+- Enhancer **Meteoro** (salto + cráter/onda mayores que aturden), Transmuter **Torrente elemental**
+  (doble impacto elemental por afinidad + área), Emitter **Rayo perforante** (rayo más largo/sostenido +
+  pulso final mayor), Conjurer **Revólver reforzado** (pistola + potencia temporal), Manipulator
+  **Marioneta mayor** (levita a varios y los lanza), Specialist **Dominio absoluto** (zona mayor/duradera
+  + debilidad).
+- **Desbloqueo provisional** (hasta la Ciencia Quimera): `MauUnlocks` concede el Mau Quimera de **tu
+  propio tipo** para poder probarlo. Nombres en ES/EN.
+- Siguiente: **C** = los 12 extra (2 por tipo).
+
 ## [0.49.8] — 2026-07-09 — Mau (1ª tanda · A): infraestructura de rareza + UI de colección
 
 Primer paso de la ampliación de Maus (plan completo en `docs/DISENO-MAU.md`).

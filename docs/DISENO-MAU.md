@@ -115,7 +115,9 @@ Leyenda de rareza: 🟢 común · 🔵 rara · 🟣 épica.
   rareza (`register(..., rarity, ...)` + `rarityOf(id)`), y la **GUI de selección** muestra toda la
   colección equipable (tu tipo + universales) con **color por rareza** y estado **bloqueado/desbloqueado**
   (solo se equipan las desbloqueadas). El gate **"solo tu tipo"** ya estaba (en `SelectMauPacket`).
-- **B · Los 6 Maus Quimera** (default mejorado por tipo) — ⬜ pendiente.
+- **B · Los 6 Maus Quimera** (default mejorado por tipo) ✅: Enhancer *Meteoro*, Transmuter *Torrente
+  elemental*, Emitter *Rayo perforante*, Conjurer *Revólver reforzado*, Manipulator *Marioneta mayor*,
+  Specialist *Dominio absoluto* (rareza rara). Desbloqueo **provisional** del de tu tipo (`MauUnlocks`).
 - **C · Los 12 Maus extra** (2 por tipo) — ⬜ pendiente.
 - **Desbloqueo**: provisional para pruebas hasta que exista el **Gacha** (extras) y se complete la
   **Ciencia Quimera** (Mau Quimera del tipo).
