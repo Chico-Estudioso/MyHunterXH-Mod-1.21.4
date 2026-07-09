@@ -1,6 +1,7 @@
 package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.SelectMauPacket;
@@ -32,6 +33,7 @@ public class MauSelectScreen extends NenScreen {
     private static final int GREEN = 0xFF9CE6A0;
 
     private final List<String> maus = new ArrayList<>();
+    private float anim = 0f; // para el orbe animado de la Mau equipada
 
     public MauSelectScreen() {
         super(Component.translatable("screen.myhunterxh.mau_select"));
@@ -95,6 +97,7 @@ public class MauSelectScreen extends NenScreen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(g, mouseX, mouseY, partialTick);
+        anim += partialTick;
         int l = left(), t = top();
 
         g.fill(l - 1, t - 1, l + W + 1, t + H + 1, PANEL_BORDER);
@@ -107,6 +110,11 @@ public class MauSelectScreen extends NenScreen {
         NenType type = cap != null ? cap.getNenType() : NenType.ENHANCER;
         String defaultId = type.getSerialName();
         String equipped = equippedEffective(cap, defaultId);
+
+        // Orbe 3D (dibujo por código) de la Mau equipada: relleno con el aura de tu tipo, halo del
+        // color de su rareza y un destello orbitando (se apoya en el fondo sin desenfoque de NenScreen).
+        drawEquippedOrb(g, l + W - 16, t + 12, type, com.myhunterxh.nen.mau.MauRegistry.rarityOf(equipped),
+                cap != null && cap.getMaxAura() > 0 ? Math.min(1f, cap.getCurrentAura() / cap.getMaxAura()) : 1f);
 
         int gy = t + 30;
         for (int i = 0; i < maus.size(); i++) {
@@ -131,6 +139,16 @@ public class MauSelectScreen extends NenScreen {
 
         g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.mau_select.hint"),
                 l + W / 2, t + H - 12, DIM);
+    }
+
+    /** Orbe de aura de la Mau equipada: relleno del aura del tipo, halo de la rareza y destello orbitando. */
+    private void drawEquippedOrb(GuiGraphics g, int cx, int cy, NenType type, com.myhunterxh.nen.mau.MauRarity rar, float auraRatio) {
+        NenUI.glow(g, cx, cy, 11, rar.color() & 0xFFFFFF, 90, 4);
+        NenUI.orbGauge(g, cx, cy, 8, auraRatio, NenUI.auraGradient(type), 0xFF14141F);
+        // Destello que orbita (sensación de "gira"), apoyado en el fondo opaco sin desenfoque.
+        double a = anim * 0.12;
+        int dx = (int) Math.round(Math.cos(a) * 10), dy = (int) Math.round(Math.sin(a) * 10);
+        g.fill(cx + dx - 1, cy + dy - 1, cx + dx + 1, cy + dy + 1, rar.color());
     }
 
     private String trim(String s, int maxW) {

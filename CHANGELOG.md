@@ -13,6 +13,8 @@ Primer paso de la ampliación de Maus (plan completo en `docs/DISENO-MAU.md`).
   universales), con **acento y punto de color por rareza** y estado **bloqueado/desbloqueado** (🔒);
   solo se pueden equipar las desbloqueadas. El gate **"solo tu tipo"** ya existía (`SelectMauPacket`).
 - Las 2 Maus universales (`vacuum_step`, `aura_nova`) marcadas como **raras**.
+- **Orbe 3D de la Mau equipada** en la cabecera de la GUI (dibujo por código: relleno con el aura de
+  tu tipo, halo del color de la rareza y un destello orbitando), aprovechando el fondo sin desenfoque.
 - Siguiente: **B** = los 6 Maus Quimera (default mejorado), **C** = los 12 extra.
 
 ## [0.49.7] — 2026-07-08 — Creador: vuelve el 3D del Examinador (sin pantalla negra)
