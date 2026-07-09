@@ -41,6 +41,7 @@ public final class Maus {
         registerConjurer();
         registerManipulator();
         registerSpecialist();
+        registerQuimeraMaus();
         registerExtraMaus();
     }
 
@@ -478,6 +479,222 @@ public final class Maus {
                 return true;
             }
         });
+    }
+
+    // ══════════════ MAUs QUIMERA (1ª tanda · B) — el "default MEJORADO" de cada tipo ══════════════
+    // Versión más potente del Mau base del tipo. Rareza RARA. Requiere el propio tipo. Fuente prevista:
+    // Ciencia Quimera (de momento, desbloqueo provisional en MauUnlocks para poder probarlos).
+    private static void registerQuimeraMaus() {
+        // ENHANCER — Meteoro: salto mayor + al aterrizar, cráter y onda MÁS grandes que aturden en área.
+        MauRegistry.register("enhancer_quimera", NenType.ENHANCER, MauRarity.RARA, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                ServerLevel level = p.serverLevel();
+                p.push(0, 1.45, 0);
+                p.hurtMarked = true;
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 1, false, true));
+                level.playSound(null, p.blockPosition(),
+                        com.myhunterxh.common.registry.ModSounds.vanilla("entity.generic.explode"),
+                        SoundSource.PLAYERS, 0.8F, 1.5F);
+                level.sendParticles(ParticleTypes.CLOUD, p.getX(), p.getY() + 0.5, p.getZ(), 30, 0.5, 0.1, 0.5, 0.05);
+                MauEffects.add(new MauEffects.Active() {
+                    int t = 0; boolean airborne = false;
+                    @Override public boolean tick() {
+                        t++;
+                        if (!p.isAlive() || t > 200) return false;
+                        if (!p.onGround()) { airborne = true; return true; }
+                        if (airborne) { meteorImpact(p, level); return false; }
+                        return true;
+                    }
+                });
+                return true;
+            }
+        });
+
+        // TRANSMUTER — Torrente elemental: doble impacto elemental (según afinidad) + área mayor.
+        MauRegistry.register("transmuter_quimera", NenType.TRANSMUTER, MauRarity.RARA, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                ServerLevel level = p.serverLevel();
+                Vec3 impact = blockRayEnd(p, 28.0);
+                com.myhunterxh.nen.ElementAffinity ea = cap.getElementAffinity();
+                line(level, trailParticle(ea), p.getEyePosition(), impact, 0.4);
+                elementalStrike(p, level, impact, 6.0, ea);
+                Vec3 mid = p.getEyePosition().add(impact.subtract(p.getEyePosition()).scale(0.6));
+                elementalStrike(p, level, mid, 5.0, ea);
+                for (LivingEntity e : livingAround(p, impact, 6.0)) {
+                    e.hurtServer(level, p.damageSources().playerAttack(p), 2.0F);
+                }
+                return true;
+            }
+        });
+
+        // EMITTER — Rayo perforante: rayo más largo (32) y sostenido (3s), más daño y pulso final mayor.
+        MauRegistry.register("emitter_quimera", NenType.EMITTER, MauRarity.RARA, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                ServerLevel level = p.serverLevel();
+                level.playSound(null, p.blockPosition(),
+                        com.myhunterxh.common.registry.ModSounds.vanilla("entity.evoker.cast_spell"),
+                        SoundSource.PLAYERS, 1.0F, 1.2F);
+                MauEffects.add(new MauEffects.Active() {
+                    int t = 0; final int dur = 60;
+                    @Override public boolean tick() {
+                        t++;
+                        if (!p.isAlive()) return false;
+                        Vec3 eye = p.getEyePosition();
+                        Vec3 end = blockRayEnd(p, 32.0);
+                        line(level, ParticleTypes.END_ROD, eye, end, 0.3);
+                        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class,
+                                new net.minecraft.world.phys.AABB(eye, end).inflate(0.5),
+                                x -> x != p && x.isAlive())) {
+                            if (e.getBoundingBox().inflate(0.35).clip(eye, end).isPresent()) {
+                                e.hurtServer(level, p.damageSources().playerAttack(p), 1.5F);
+                            }
+                        }
+                        if (t >= dur) {
+                            Vec3 fend = blockRayEnd(p, 32.0);
+                            level.sendParticles(ParticleTypes.FLASH, fend.x, fend.y, fend.z, 1, 0, 0, 0, 0);
+                            for (LivingEntity e : livingAround(p, fend, 4.0)) {
+                                e.hurtServer(level, p.damageSources().playerAttack(p), 10.0F);
+                                pushFrom(e, eye, 1.2, 0.4);
+                            }
+                            return false;
+                        }
+                        return true;
+                    }
+                });
+                return true;
+            }
+        });
+
+        // CONJURER — Revólver reforzado: la pistola de Nen + potencia temporal (fuerza/celeridad).
+        MauRegistry.register("conjurer_quimera", NenType.CONJURER, MauRarity.RARA, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                for (ItemStack s : p.getInventory().items) {
+                    if (s.getItem() instanceof ConjuredNenPistolItem) {
+                        p.displayClientMessage(Component.literal("§7Ya tienes una pistola de Nen conjurada."), true);
+                        return false;
+                    }
+                }
+                ItemStack pistol = ConjuredNenPistolItem.createLoaded();
+                if (!p.getInventory().add(pistol)) p.drop(pistol, false);
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 200, 0, false, true));
+                p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 200, 1, false, true));
+                p.serverLevel().sendParticles(ParticleTypes.WAX_ON,
+                        p.getX(), p.getEyeY(), p.getZ(), 40, 0.5, 0.5, 0.5, 0.03);
+                p.level().playSound(null, p.blockPosition(),
+                        com.myhunterxh.common.registry.ModSounds.vanilla("block.amethyst_block.chime"),
+                        SoundSource.PLAYERS, 1.0F, 1.0F);
+                p.displayClientMessage(Component.literal("§bRevólver reforzado: potencia aumentada."), true);
+                return true;
+            }
+        });
+
+        // MANIPULATOR — Marioneta mayor: levita a VARIOS objetivos del frente y los lanza con más fuerza.
+        MauRegistry.register("manipulator_quimera", NenType.MANIPULATOR, MauRarity.RARA, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                ServerLevel level = p.serverLevel();
+                final Vec3 launchDir = p.getLookAngle();
+                Vec3 focus = blockRayEnd(p, 12.0);
+                final List<LivingEntity> targets = livingAround(p, focus, 5.0);
+                if (targets.isEmpty()) {
+                    p.displayClientMessage(Component.literal("§7No hay objetivos para manipular."), true);
+                    return false;
+                }
+                for (LivingEntity tgt : targets) {
+                    tgt.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 40, 1, false, true));
+                    level.sendParticles(ParticleTypes.PORTAL,
+                            tgt.getX(), tgt.getY() + 0.5, tgt.getZ(), 20, 0.3, 0.6, 0.3, 0.1);
+                }
+                MauEffects.add(new MauEffects.Active() {
+                    int t = 0;
+                    @Override public boolean tick() {
+                        t++;
+                        if (!p.isAlive()) return false;
+                        if (t >= 40) {
+                            for (LivingEntity tgt : targets) {
+                                if (!tgt.isAlive()) continue;
+                                tgt.push(launchDir.x * 2.6, 0.9, launchDir.z * 2.6);
+                                tgt.hurtMarked = true;
+                                tgt.hurtServer(level, p.damageSources().playerAttack(p), 4.0F);
+                            }
+                            return false;
+                        }
+                        return true;
+                    }
+                });
+                return true;
+            }
+        });
+
+        // SPECIALIST — Dominio absoluto: zona MAYOR (8) y más duradera (10s) con debilidad añadida.
+        MauRegistry.register("specialist_quimera", NenType.SPECIALIST, MauRarity.RARA, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                ServerLevel level = p.serverLevel();
+                final Vec3 center = p.position();
+                final double radius = 8.0;
+                level.playSound(null, p.blockPosition(),
+                        com.myhunterxh.common.registry.ModSounds.vanilla("particle.soul_escape"),
+                        SoundSource.PLAYERS, 1.0F, 0.5F);
+                MauEffects.add(new MauEffects.Active() {
+                    int t = 0; final int dur = 200; // 10s
+                    @Override public boolean tick() {
+                        t++;
+                        if (!p.isAlive()) return false;
+                        for (int i = 0; i < 10; i++) {
+                            double a = (t * 0.25 + i * (Math.PI / 5));
+                            double x = center.x + Math.cos(a) * radius;
+                            double z = center.z + Math.sin(a) * radius;
+                            level.sendParticles(ParticleTypes.LARGE_SMOKE, x, center.y + 0.2, z, 1, 0, 0.3, 0, 0.0);
+                            level.sendParticles(ParticleTypes.WITCH, x, center.y + 1.0, z, 1, 0, 0, 0, 0.0);
+                        }
+                        if (t % 20 == 0) {
+                            int inside = 0;
+                            for (LivingEntity e : livingAround(p, center, radius)) {
+                                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3));
+                                e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0));
+                                e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 1));
+                                inside++;
+                            }
+                            if (inside > 0) p.heal(Math.min(5.0F, inside));
+                        }
+                        return t < dur;
+                    }
+                });
+                return true;
+            }
+        });
+    }
+
+    /** Onda de aterrizaje del Meteoro (Quimera Enhancer): cráter y AoE mayores que aturden. */
+    private static void meteorImpact(ServerPlayer p, ServerLevel level) {
+        Vec3 c = p.position();
+        level.playSound(null, p.blockPosition(),
+                com.myhunterxh.common.registry.ModSounds.vanilla("entity.generic.explode"),
+                SoundSource.PLAYERS, 1.4F, 0.6F);
+        level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 10, 2.0, 0.2, 2.0, 0.0);
+        crater(level, p.blockPosition(), 3);
+        for (LivingEntity e : MauTechnique.livingAround(p, c, 7.0)) {
+            MauTechnique.pushFrom(e, c, 1.9, 1.1);
+            e.hurtServer(level, p.damageSources().playerAttack(p), 6.0F);
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2)); // aturde
+        }
+    }
+
+    /** Impacto elemental unificado según la afinidad (reutilizado por el Torrente Quimera). */
+    private static void elementalStrike(ServerPlayer p, ServerLevel level, Vec3 impact, double nearRadius,
+                                        com.myhunterxh.nen.ElementAffinity ea) {
+        BlockPos at = BlockPos.containing(impact);
+        List<LivingEntity> near = MauTechnique.livingAround(p, impact, nearRadius);
+        if (ea == null) ea = com.myhunterxh.nen.ElementAffinity.NONE;
+        switch (ea) {
+            case FUEGO  -> elementFire(p, level, at, near, impact);
+            case AGUA   -> elementWater(p, level, at, near, impact);
+            case HIELO  -> elementIce(p, level, at, near, impact);
+            case RAYO   -> elementLightning(p, level, near, impact);
+            case TIERRA -> elementEarth(p, level, at, impact);
+            case VIENTO -> elementWind(p, level, impact);
+            case VENENO -> elementPoison(p, level, impact);
+            default     -> { for (LivingEntity e : near) e.hurtServer(level, p.damageSources().playerAttack(p), 4.0F); }
+        }
     }
 
     // ── MAUs NUEVAS (diseñadas aparte, universales) ─────────────────────────────
