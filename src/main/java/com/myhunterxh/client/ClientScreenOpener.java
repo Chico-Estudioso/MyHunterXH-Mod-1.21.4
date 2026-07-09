@@ -64,6 +64,11 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.AchievementsScreen());
     }
 
+    /** Abre la GUI del Gacha de Nen. */
+    public static void openGacha() {
+        Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.GachaScreen());
+    }
+
     /** Abre la pantalla de eleccion de rol (trabajo extra). */
     public static void openRoleSelect() {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.RoleSelectScreen());

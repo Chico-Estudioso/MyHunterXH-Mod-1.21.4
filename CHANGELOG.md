@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.51.0] — 2026-07-09 — Gacha de Nen (fuente de los Maus extra)
+
+Cierra el **paso 1** (fuentes de desbloqueo): los **Maus extra** salen del **Gacha**.
+
+- **Ficha de Gacha** (ítem nuevo): la sueltan los **mentores** al derrotarlos (+1 por muerte) y está en
+  la pestaña creativa para pruebas. **Clic derecho abre la GUI del Gacha**.
+- **GUI del Gacha** (`GachaScreen`, sin desenfoque, con **orbe del tipo**): muestra tus fichas y un botón
+  **TIRAR**. Cada tirada gasta 1 ficha y **desbloquea un Mau extra de tu tipo** ponderado por **rareza**
+  (común 6 · rara 3 · épica 1); si ya los tienes todos, avisa y no gasta.
+- Red: `OpenGachaPacket` / `GachaRollPacket` / `GachaResultPacket`. Lógica en `gacha/Gacha`.
+- **`MauUnlocks` deja de conceder extras de forma provisional**: ahora **todas** las fuentes son reales
+  (Quimera → Ciencia Quimera, extra → Gacha, base → por tipo). Doc: `DISENO-GACHA.md`.
+- Textura de la Ficha: placeholder (pepita de oro) hasta tener arte propio.
+
 ## [0.50.1] — 2026-07-09 — Mau: la Ciencia Quimera desbloquea tu Mau Quimera
 
 Primera **fuente de desbloqueo real** (paso 1, mitad Ciencia Quimera).

@@ -125,8 +125,10 @@ Leyenda de rareza: 🟢 común · 🔵 rara · 🟣 épica.
   con buffs/aura hasta tener el enganche de combate.)
 - **Desbloqueo del Quimera** ✅: **Ciencia Quimera** — receta *"Mau Quimera"* en la **Mesa de Alquimia**
   (3 viales de aura máxima + 2 gemas de Nen + 1 cristal de Nen) desbloquea el Quimera de **tu tipo**.
-- **Desbloqueo de los extra**: **provisional** (auto-desbloqueo de los 2 extra de tu tipo) hasta que
-  exista el **Gacha**, su fuente definitiva.
+- **Desbloqueo de los extra** ✅: **Gacha de Nen** — gastas **Fichas de Gacha** (las sueltan los
+  mentores al derrotarlos) en la GUI del Gacha (ítem *Ficha de Gacha* → clic derecho) y desbloqueas un
+  **Mau extra de tu tipo** ponderado por rareza (común 6 / rara 3 / épica 1). Ya no hay desbloqueo
+  provisional. Ver `DISENO-GACHA.md`.
 
 > **1ª tanda COMPLETA** ✅: 6 base + 6 Quimera + 12 extra (+ 2 universales) registrados y equipables por
 > tipo, con rareza y UI. Pendiente: fuentes de desbloqueo reales (Gacha / Ciencia Quimera) y pulir balance

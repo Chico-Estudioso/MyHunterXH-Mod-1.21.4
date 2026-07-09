@@ -305,6 +305,10 @@ public final class ModItems {
     /** Cristal de Nen refinado: combina Gemas; ingrediente de recetas avanzadas y partes de arma. */
     public static final DeferredHolder<Item, Item> REFINED_NEN_CRYSTAL =
             ITEMS.registerItem("refined_nen_crystal", Item::new, new Item.Properties().stacksTo(64));
+    /** Ficha de Gacha: moneda del Gacha de Nen (clic derecho abre la GUI). La sueltan mentores/jefes. */
+    public static final DeferredHolder<Item, com.myhunterxh.items.GachaTokenItem> GACHA_TOKEN =
+            ITEMS.registerItem("gacha_token", com.myhunterxh.items.GachaTokenItem::new,
+                    new Item.Properties().stacksTo(64));
     /** Nucleo de Aura: 9 Gemas; recarga el aura por completo con cooldown largo. */
     public static final DeferredHolder<Item, com.myhunterxh.items.AuraCoreItem> AURA_CORE =
             ITEMS.registerItem("aura_core", com.myhunterxh.items.AuraCoreItem::new,
@@ -434,6 +438,7 @@ public final class ModItems {
                             output.accept(card.get());
                         }
                         output.accept(PORPORA_KEY.get());
+                        output.accept(GACHA_TOKEN.get());
                         for (DeferredHolder<Item, com.myhunterxh.items.RelicItem> relic : RELICS.values()) {
                             output.accept(relic.get());
                         }
