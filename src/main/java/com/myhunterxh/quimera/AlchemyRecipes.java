@@ -51,6 +51,21 @@ public final class AlchemyRecipes {
                         AlchemyRecipe.Ingredient.of(ModItems.RAW_NEN_CRYSTAL.get(), 1),
                         AlchemyRecipe.Ingredient.of(Items.APPLE, 1)),
                 () -> new ItemStack(ModItems.NEN_APPLE.get())));
+
+        // (4) Mau Quimera: la Ciencia Quimera destila tu instinto y desbloquea el Mau QUIMERA (el
+        //     "default mejorado") de TU tipo. No entrega un ítem: el desbloqueo se resuelve aparte en
+        //     CraftAlchemyPacket. La salida de aquí es solo la etiqueta que se ve en la mesa.
+        RECIPES.add(new AlchemyRecipe("quimera_mau",
+                List.of(
+                        AlchemyRecipe.Ingredient.of(ModItems.AURA_MAX_VIAL.get(), 3),
+                        AlchemyRecipe.Ingredient.of(ModItems.NEN_GEM.get(), 2),
+                        AlchemyRecipe.Ingredient.of(ModItems.RAW_NEN_CRYSTAL.get(), 1)),
+                () -> {
+                    ItemStack s = new ItemStack(Items.BOOK);
+                    s.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                            net.minecraft.network.chat.Component.literal("§dMau Quimera (de tu tipo)"));
+                    return s;
+                }));
     }
 
     public static List<AlchemyRecipe> all() {

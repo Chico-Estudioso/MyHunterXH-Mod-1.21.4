@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.50.1] — 2026-07-09 — Mau: la Ciencia Quimera desbloquea tu Mau Quimera
+
+Primera **fuente de desbloqueo real** (paso 1, mitad Ciencia Quimera).
+
+- Nueva receta en la **Mesa de Alquimia**: **"Mau Quimera"** — consume **3 viales de aura máxima +
+  2 gemas de Nen + 1 cristal de Nen en bruto** y **desbloquea el Mau Quimera** (default mejorado) de
+  **tu tipo** (resuelto aparte en `CraftAlchemyPacket`; no entrega ítem).
+- `MauUnlocks` deja de conceder el Quimera provisionalmente (ahora es un logro de la Ciencia Quimera);
+  los **2 extra siguen provisionales** hasta que exista el **Gacha** (su fuente definitiva).
+
 ## [0.50.0] — 2026-07-09 — Mau (1ª tanda · C): los 12 extra — 1ª tanda COMPLETA
 
 Segundo Mau de cada tipo (2 por tipo). Con esto la **1ª tanda de Maus queda completa** (6 base +
