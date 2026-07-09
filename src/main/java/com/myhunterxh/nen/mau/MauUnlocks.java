@@ -32,22 +32,10 @@ public final class MauUnlocks {
                 changed = true;
             }
         }
-        // Provisional (hasta que exista el Gacha): desbloquea los Maus EXTRA de TU propio tipo para
-        // probarlos ya. El Mau QUIMERA se obtiene de verdad en la Ciencia Quimera (Mesa de Alquimia),
-        // así que se excluye aquí; y el base de tu tipo siempre está disponible sin desbloquear.
-        String defaultId = cap.getNenType().getSerialName();
-        String quimeraId = defaultId + "_quimera";
-        for (String id : MauRegistry.allIds()) {
-            var req = MauRegistry.requiredType(id);
-            if (req == cap.getNenType() && !id.equals(defaultId) && !id.equals(quimeraId)
-                    && !cap.getUnlockedMaus().contains(id)) {
-                cap.unlockMau(id);
-                player.displayClientMessage(
-                        Component.translatable("mau.myhunterxh.unlocked",
-                                Component.translatable("mau.myhunterxh." + id)), true);
-                changed = true;
-            }
-        }
+        // Fuentes reales de los Maus por tipo (ya no hay desbloqueo provisional):
+        //   · Mau QUIMERA → Ciencia Quimera (receta "Mau Quimera" en la Mesa de Alquimia).
+        //   · Maus EXTRA  → Gacha de Nen (Fichas de Gacha que sueltan mentores/jefes).
+        //   · Mau base    → siempre disponible por ser de tu tipo (no requiere desbloqueo).
         return changed;
     }
 }

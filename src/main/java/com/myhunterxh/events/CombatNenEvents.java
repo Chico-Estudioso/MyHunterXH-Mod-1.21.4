@@ -237,6 +237,11 @@ public final class CombatNenEvents {
             xp = (int) Math.round(xp * mult);
             killer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
                     "combat.myhunterxh.mentor_xp", xp, slainMentor.getDisplayName()), true);
+            // Gacha: soltar una Ficha de Gacha (fuente de los Maus extra).
+            net.minecraft.world.item.ItemStack token =
+                    new net.minecraft.world.item.ItemStack(com.myhunterxh.common.registry.ModItems.GACHA_TOKEN.get());
+            if (!killer.getInventory().add(token)) killer.drop(token, false);
+            killer.displayClientMessage(net.minecraft.network.chat.Component.literal("§d+1 Ficha de Gacha"), true);
         }
 
         // Clan Pariston (mente astuta): aprende mas rapido, XP de Cazador extra al matar.

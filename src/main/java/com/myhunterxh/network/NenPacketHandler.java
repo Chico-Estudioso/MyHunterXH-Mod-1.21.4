@@ -100,6 +100,19 @@ public final class NenPacketHandler {
                 CraftAlchemyPacket.CODEC,
                 CraftAlchemyPacket::handleServer);
 
+        registrar.playToClient(
+                OpenGachaPacket.TYPE,
+                OpenGachaPacket.CODEC,
+                OpenGachaPacket::handleClient);
+        registrar.playToServer(
+                GachaRollPacket.TYPE,
+                GachaRollPacket.CODEC,
+                GachaRollPacket::handleServer);
+        registrar.playToClient(
+                GachaResultPacket.TYPE,
+                GachaResultPacket.CODEC,
+                GachaResultPacket::handleClient);
+
         registrar.playToServer(
                 SelectShuAppPacket.TYPE,
                 SelectShuAppPacket.CODEC,
