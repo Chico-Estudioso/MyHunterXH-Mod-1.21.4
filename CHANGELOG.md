@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.50.0] — 2026-07-09 — Mau (1ª tanda · C): los 12 extra — 1ª tanda COMPLETA
+
+Segundo Mau de cada tipo (2 por tipo). Con esto la **1ª tanda de Maus queda completa** (6 base +
+6 Quimera + 12 extra + 2 universales).
+
+- Enhancer **Furia** / **Puño certero**; Transmuter **Terreno elemental** / **Manto elemental**;
+  Emitter **Granada de aura** / **Perforante**; Conjurer **Muro conjurado** / **Hoja conjurada**;
+  Manipulator **Fundir materia** (arena→cristal, mena→lingote…) / **Aguja de control**; Specialist
+  **Cúpula de piedra** (temporal, con antorchas) / **Campo de debilidad**.
+- Muro y cúpula son **temporales** (se disipan solos, sin griefear). Algunos efectos "hook-heavy"
+  van **aproximados** con buffs/aura hasta tener el enganche de combate.
+- **Desbloqueo provisional** ampliado: `MauUnlocks` desbloquea **todos los Maus de tu tipo** (Quimera
+  + 2 extra) para probarlos. Nombres ES/EN. Fuente real pendiente (Gacha / Ciencia Quimera).
+
 ## [0.49.9] — 2026-07-09 — Mau (1ª tanda · B): los 6 Maus Quimera
 
 Los **"default mejorado"** de cada tipo (rareza 🔵 rara), reutilizando los efectos base con más chicha.

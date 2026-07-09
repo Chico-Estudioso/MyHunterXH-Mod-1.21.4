@@ -42,6 +42,7 @@ public final class Maus {
         registerManipulator();
         registerSpecialist();
         registerQuimeraMaus();
+        registerExtraTypeMaus();
         registerExtraMaus();
     }
 
@@ -695,6 +696,287 @@ public final class Maus {
             case VENENO -> elementPoison(p, level, impact);
             default     -> { for (LivingEntity e : near) e.hurtServer(level, p.damageSources().playerAttack(p), 4.0F); }
         }
+    }
+
+    // ══════════════ MAUs EXTRA por tipo (1ª tanda · C) — 2 por tipo, fuente prevista: Gacha ══════════
+    // Requieren el propio tipo. Rareza según diseño. Desbloqueo real por Gacha (aún no existe): de momento
+    // no se conceden solos (se probarán con comando/creativo) salvo indicación contraria.
+    private static void registerExtraTypeMaus() {
+        // ── ENHANCER ──
+        // Furia (🟢): buff breve moderado de Fuerza/Resistencia/Velocidad.
+        MauRegistry.register("enhancer_furia", NenType.ENHANCER, MauRarity.COMUN, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0, false, true));
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 0, false, true));
+                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 0, false, true));
+                p.serverLevel().sendParticles(ParticleTypes.ANGRY_VILLAGER, p.getX(), p.getEyeY(), p.getZ(), 12, 0.4, 0.4, 0.4, 0.0);
+                p.level().playSound(null, p.blockPosition(),
+                        com.myhunterxh.common.registry.ModSounds.vanilla("entity.ravager.roar"), SoundSource.PLAYERS, 0.5F, 1.6F);
+                return true;
+            }
+        });
+        // Puño certero (🔵): ventana breve de golpes potenciados (Fuerza II) + celeridad.
+        MauRegistry.register("enhancer_puno_certero", NenType.ENHANCER, MauRarity.RARA, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 60, 1, false, true));
+                p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 60, 1, false, true));
+                p.serverLevel().sendParticles(ParticleTypes.CRIT, p.getX(), p.getEyeY(), p.getZ(), 20, 0.5, 0.5, 0.5, 0.1);
+                p.displayClientMessage(Component.literal("§6¡Puño certero! Tus golpes pegan más fuerte unos segundos."), true);
+                return true;
+            }
+        });
+
+        // ── TRANSMUTER ──
+        // Terreno elemental (🔵): zona en el punto de mira con el efecto de tu elemento (unos segundos).
+        MauRegistry.register("transmuter_terreno", NenType.TRANSMUTER, MauRarity.RARA, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                ServerLevel level = p.serverLevel();
+                Vec3 impact = blockRayEnd(p, 18.0);
+                com.myhunterxh.nen.ElementAffinity ea = cap.getElementAffinity();
+                AreaEffectCloud cloud = new AreaEffectCloud(level, impact.x, impact.y, impact.z);
+                cloud.setRadius(3.5F);
+                cloud.setDuration(120); // 6s
+                cloud.setParticle(trailParticle(ea));
+                MobEffectInstance eff = switch (ea == null ? com.myhunterxh.nen.ElementAffinity.NONE : ea) {
+                    case VENENO -> new MobEffectInstance(MobEffects.POISON, 60, 0);
+                    case HIELO, AGUA -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2);
+                    case FUEGO -> new MobEffectInstance(MobEffects.WEAKNESS, 60, 0);
+                    case RAYO -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1);
+                    default -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1);
+                };
+                cloud.setPotionContents(new net.minecraft.world.item.alchemy.PotionContents(
+                        java.util.Optional.empty(), java.util.Optional.empty(), List.of(eff), java.util.Optional.empty()));
+                cloud.setOwner(p);
+                level.addFreshEntity(cloud);
+                if (ea == com.myhunterxh.nen.ElementAffinity.FUEGO) {
+                    BlockPos at = BlockPos.containing(impact);
+                    if (level.getBlockState(at).isAir() && level.getBlockState(at.below()).isSolidRender()) {
+                        level.setBlockAndUpdate(at, Blocks.FIRE.defaultBlockState());
+                    }
+                }
+                level.playSound(null, BlockPos.containing(impact),
+                        com.myhunterxh.common.registry.ModSounds.vanilla("block.brewing_stand.brew"), SoundSource.PLAYERS, 1.0F, 0.8F);
+                return true;
+            }
+        });
+        // Manto elemental (🔵): te recubres del elemento; represalia (aura que daña a los pegados) unos segundos.
+        MauRegistry.register("transmuter_manto", NenType.TRANSMUTER, MauRarity.RARA, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                ServerLevel level = p.serverLevel();
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 140, 0, false, true));
+                com.myhunterxh.nen.ElementAffinity ea = cap.getElementAffinity();
+                final net.minecraft.core.particles.ParticleOptions part = trailParticle(ea);
+                MauEffects.add(new MauEffects.Active() {
+                    int t = 0; final int dur = 140; // 7s
+                    @Override public boolean tick() {
+                        t++;
+                        if (!p.isAlive()) return false;
+                        level.sendParticles(part, p.getX(), p.getY() + 1.0, p.getZ(), 4, 0.5, 0.7, 0.5, 0.02);
+                        if (t % 10 == 0) {
+                            for (LivingEntity e : livingAround(p, p.position(), 2.5)) {
+                                e.hurtServer(level, p.damageSources().playerAttack(p), 2.0F);
+                            }
+                        }
+                        return t < dur;
+                    }
+                });
+                p.displayClientMessage(Component.literal("§bManto elemental activo: represalia al contacto."), true);
+                return true;
+            }
+        });
+
+        // ── EMITTER ──
+        // Granada de aura (🟢): proyectil que al impactar hace daño y rompe pocos bloques.
+        MauRegistry.register("emitter_granada", NenType.EMITTER, MauRarity.COMUN, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                com.myhunterxh.entity.NenProjectile pr =
+                        com.myhunterxh.entity.NenProjectile.shoot(p, NenType.EMITTER, 6.0F, 1.1F, true);
+                pr.setShape("bomb");
+                pr.setColor(NenType.EMITTER.getColor());
+                p.level().playSound(null, p.blockPosition(),
+                        com.myhunterxh.common.registry.ModSounds.vanilla("entity.snowball.throw"), SoundSource.PLAYERS, 1.0F, 0.8F);
+                return true;
+            }
+        });
+        // Perforante (🔵): proyectil rápido que ATRAVIESA varios enemigos en línea (opción C).
+        MauRegistry.register("emitter_perforante", NenType.EMITTER, MauRarity.RARA, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                com.myhunterxh.entity.NenProjectile pr =
+                        com.myhunterxh.entity.NenProjectile.shoot(p, NenType.EMITTER, 7.0F, 2.2F, false);
+                pr.setShape("lance");
+                pr.setPierce(5);
+                pr.setColor(NenType.EMITTER.getColor());
+                pr.setTrailAccent(new net.minecraft.core.particles.DustParticleOptions(NenType.EMITTER.getColor(), 1.2F));
+                p.level().playSound(null, p.blockPosition(),
+                        com.myhunterxh.common.registry.ModSounds.vanilla("entity.arrow.shoot"), SoundSource.PLAYERS, 1.0F, 1.4F);
+                return true;
+            }
+        });
+
+        // ── CONJURER ──
+        // Muro conjurado (🟢): pared temporal de aura (cristal) frente a ti, se disipa a los ~10s.
+        MauRegistry.register("conjurer_muro", NenType.CONJURER, MauRarity.COMUN, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                ServerLevel level = p.serverLevel();
+                net.minecraft.core.Direction face = p.getDirection();
+                net.minecraft.core.Direction side = face.getClockWise();
+                BlockPos base = p.blockPosition().relative(face, 2);
+                final List<BlockPos> placed = new java.util.ArrayList<>();
+                for (int w = -1; w <= 1; w++) for (int h = 0; h < 3; h++) {
+                    BlockPos pos = base.relative(side, w).above(h);
+                    if (level.getBlockState(pos).isAir() || level.getBlockState(pos).canBeReplaced()) {
+                        level.setBlockAndUpdate(pos, Blocks.GLASS.defaultBlockState());
+                        placed.add(pos);
+                    }
+                }
+                if (placed.isEmpty()) { p.displayClientMessage(Component.literal("§7No hay sitio para el muro."), true); return false; }
+                level.playSound(null, base, com.myhunterxh.common.registry.ModSounds.vanilla("block.amethyst_block.chime"),
+                        SoundSource.PLAYERS, 1.0F, 0.9F);
+                scheduleRevert(level, placed, Blocks.GLASS, 200);
+                return true;
+            }
+        });
+        // Hoja conjurada (🔵): arma de aura que potencia tus golpes cuerpo a cuerpo un rato (Fuerza II + celeridad).
+        MauRegistry.register("conjurer_hoja", NenType.CONJURER, MauRarity.RARA, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 160, 1, false, true));
+                p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 160, 0, false, true));
+                p.serverLevel().sendParticles(ParticleTypes.WAX_ON, p.getX(), p.getEyeY(), p.getZ(), 24, 0.4, 0.4, 0.4, 0.02);
+                p.displayClientMessage(Component.literal("§aHoja conjurada: tus golpes cortan más."), true);
+                return true;
+            }
+        });
+
+        // ── MANIPULATOR ──
+        // Fundir materia (🔵): al mirar un bloque, altera su estado y te da el producto.
+        MauRegistry.register("manipulator_fundir", NenType.MANIPULATOR, MauRarity.RARA, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                ServerLevel level = p.serverLevel();
+                BlockPos pos = lookedBlock(p, 8.0);
+                if (pos == null || !fundir(level, pos)) {
+                    p.displayClientMessage(Component.literal("§7Ese material no se puede fundir."), true);
+                    return false;
+                }
+                level.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 16, 0.3, 0.3, 0.3, 0.02);
+                level.playSound(null, pos, com.myhunterxh.common.registry.ModSounds.vanilla("block.lava.extinguish"),
+                        SoundSource.PLAYERS, 1.0F, 1.2F);
+                return true;
+            }
+        });
+        // Aguja de control (🟢): lanzas una aguja; si golpea a un ser, Debilidad II + ceguera breve.
+        MauRegistry.register("manipulator_aguja", NenType.MANIPULATOR, MauRarity.COMUN, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                ServerLevel level = p.serverLevel();
+                LivingEntity tgt = targetInFront(p, 16.0);
+                if (tgt != null) {
+                    com.myhunterxh.entity.NenProjectile.needleDart(p, tgt, 0x9B30FF);
+                    tgt.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 1));
+                    tgt.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0));
+                    level.playSound(null, tgt.blockPosition(),
+                            com.myhunterxh.common.registry.ModSounds.vanilla("entity.arrow.hit"), SoundSource.PLAYERS, 1.0F, 1.5F);
+                } else {
+                    p.displayClientMessage(Component.literal("§7No hay objetivo para la aguja."), true);
+                    return false;
+                }
+                return true;
+            }
+        });
+
+        // ── SPECIALIST ──
+        // Cúpula de piedra (🔵): cúpula temporal a tu alrededor con antorchas dentro (se disipa a los ~15s).
+        MauRegistry.register("specialist_cupula", NenType.SPECIALIST, MauRarity.RARA, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                ServerLevel level = p.serverLevel();
+                BlockPos c = p.blockPosition();
+                final int r = 4;
+                final List<BlockPos> placed = new java.util.ArrayList<>();
+                for (int dx = -r; dx <= r; dx++) for (int dy = 0; dy <= r; dy++) for (int dz = -r; dz <= r; dz++) {
+                    double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                    if (dist >= r - 0.6 && dist <= r + 0.4) {
+                        BlockPos pos = c.offset(dx, dy, dz);
+                        if (level.getBlockState(pos).isAir() || level.getBlockState(pos).canBeReplaced()) {
+                            level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+                            placed.add(pos);
+                        }
+                    }
+                }
+                for (BlockPos tp : new BlockPos[]{c.offset(2, 0, 0), c.offset(-2, 0, 0), c.offset(0, 0, 2), c.offset(0, 0, -2)}) {
+                    if (level.getBlockState(tp).isAir()) { level.setBlockAndUpdate(tp, Blocks.TORCH.defaultBlockState()); placed.add(tp); }
+                }
+                if (placed.isEmpty()) { p.displayClientMessage(Component.literal("§7No hay sitio para la cúpula."), true); return false; }
+                level.playSound(null, c, com.myhunterxh.common.registry.ModSounds.vanilla("block.stone.place"),
+                        SoundSource.PLAYERS, 1.0F, 0.6F);
+                scheduleRevert(level, placed, null, 300);
+                return true;
+            }
+        });
+        // Campo de debilidad (🔵): área pequeña que aplica Debilidad a todos MENOS a ti.
+        MauRegistry.register("specialist_campo", NenType.SPECIALIST, MauRarity.RARA, new MauTechnique() {
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
+                ServerLevel level = p.serverLevel();
+                final Vec3 center = p.position();
+                level.playSound(null, p.blockPosition(),
+                        com.myhunterxh.common.registry.ModSounds.vanilla("particle.soul_escape"), SoundSource.PLAYERS, 0.8F, 1.0F);
+                MauEffects.add(new MauEffects.Active() {
+                    int t = 0; final int dur = 160; // 8s
+                    @Override public boolean tick() {
+                        t++;
+                        if (!p.isAlive()) return false;
+                        for (int i = 0; i < 6; i++) {
+                            double a = (t * 0.3 + i * (Math.PI / 3));
+                            level.sendParticles(ParticleTypes.WITCH, center.x + Math.cos(a) * 4.0, center.y + 0.4, center.z + Math.sin(a) * 4.0, 1, 0, 0, 0, 0.0);
+                        }
+                        if (t % 20 == 0) {
+                            for (LivingEntity e : livingAround(p, center, 4.0)) {
+                                e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 1));
+                            }
+                        }
+                        return t < dur;
+                    }
+                });
+                return true;
+            }
+        });
+    }
+
+    /** Transmutación de "fundir materia" (Manipulador): altera el bloque y suelta el producto. True si aplicó. */
+    private static boolean fundir(ServerLevel level, BlockPos pos) {
+        BlockState st = level.getBlockState(pos);
+        net.minecraft.world.level.block.Block b = st.getBlock();
+        if (b == Blocks.SAND || b == Blocks.RED_SAND) {
+            level.setBlockAndUpdate(pos, Blocks.GLASS.defaultBlockState());
+            return true;
+        }
+        if (b == Blocks.COBBLESTONE) { level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()); return true; }
+        if (b == Blocks.STONE) { level.setBlockAndUpdate(pos, Blocks.SMOOTH_STONE.defaultBlockState()); return true; }
+        if (b == Blocks.CLAY) { level.setBlockAndUpdate(pos, Blocks.TERRACOTTA.defaultBlockState()); return true; }
+        net.minecraft.world.item.Item drop = null;
+        if (b == Blocks.IRON_ORE || b == Blocks.DEEPSLATE_IRON_ORE || b == Blocks.RAW_IRON_BLOCK) drop = net.minecraft.world.item.Items.IRON_INGOT;
+        else if (b == Blocks.GOLD_ORE || b == Blocks.DEEPSLATE_GOLD_ORE || b == Blocks.RAW_GOLD_BLOCK) drop = net.minecraft.world.item.Items.GOLD_INGOT;
+        else if (b == Blocks.COPPER_ORE || b == Blocks.DEEPSLATE_COPPER_ORE || b == Blocks.RAW_COPPER_BLOCK) drop = net.minecraft.world.item.Items.COPPER_INGOT;
+        if (drop != null) {
+            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            net.minecraft.world.level.block.Block.popResource(level, pos, new ItemStack(drop));
+            return true;
+        }
+        return false;
+    }
+
+    /** Programa el revertido de bloques temporales (muro/cúpula) tras {@code ticks}. Solo revierte los que sigan siendo {@code placedBlock} (o cualquiera si es null). */
+    private static void scheduleRevert(ServerLevel level, List<BlockPos> placed, net.minecraft.world.level.block.Block placedBlock, int ticks) {
+        MauEffects.add(new MauEffects.Active() {
+            int t = 0;
+            @Override public boolean tick() {
+                t++;
+                if (t < ticks) return true;
+                for (BlockPos pos : placed) {
+                    if (placedBlock == null || level.getBlockState(pos).is(placedBlock)) {
+                        level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+                    }
+                }
+                return false;
+            }
+        });
     }
 
     // ── MAUs NUEVAS (diseñadas aparte, universales) ─────────────────────────────

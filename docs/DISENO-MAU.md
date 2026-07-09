@@ -118,6 +118,14 @@ Leyenda de rareza: 🟢 común · 🔵 rara · 🟣 épica.
 - **B · Los 6 Maus Quimera** (default mejorado por tipo) ✅: Enhancer *Meteoro*, Transmuter *Torrente
   elemental*, Emitter *Rayo perforante*, Conjurer *Revólver reforzado*, Manipulator *Marioneta mayor*,
   Specialist *Dominio absoluto* (rareza rara). Desbloqueo **provisional** del de tu tipo (`MauUnlocks`).
-- **C · Los 12 Maus extra** (2 por tipo) — ⬜ pendiente.
-- **Desbloqueo**: provisional para pruebas hasta que exista el **Gacha** (extras) y se complete la
-  **Ciencia Quimera** (Mau Quimera del tipo).
+- **C · Los 12 Maus extra** (2 por tipo) ✅: Enhancer *Furia*/*Puño certero*, Transmuter *Terreno
+  elemental*/*Manto elemental*, Emitter *Granada de aura*/*Perforante*, Conjurer *Muro conjurado*/*Hoja
+  conjurada*, Manipulator *Fundir materia*/*Aguja de control*, Specialist *Cúpula de piedra*/*Campo de
+  debilidad*. (Algunos efectos hook-heavy —"siempre crítico", "represalia al golpear"— van **aproximados**
+  con buffs/aura hasta tener el enganche de combate.)
+- **Desbloqueo**: **provisional** — `MauUnlocks` desbloquea TODOS los Maus de **tu propio tipo** (Quimera
+  + 2 extra) para probarlos. Fuente definitiva pendiente: **Gacha** (extras) y **Ciencia Quimera** (Quimera).
+
+> **1ª tanda COMPLETA** ✅: 6 base + 6 Quimera + 12 extra (+ 2 universales) registrados y equipables por
+> tipo, con rareza y UI. Pendiente: fuentes de desbloqueo reales (Gacha / Ciencia Quimera) y pulir balance
+> (coste/cooldown) y los efectos aproximados.
