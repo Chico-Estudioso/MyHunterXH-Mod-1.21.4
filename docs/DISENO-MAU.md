@@ -123,8 +123,10 @@ Leyenda de rareza: 🟢 común · 🔵 rara · 🟣 épica.
   conjurada*, Manipulator *Fundir materia*/*Aguja de control*, Specialist *Cúpula de piedra*/*Campo de
   debilidad*. (Algunos efectos hook-heavy —"siempre crítico", "represalia al golpear"— van **aproximados**
   con buffs/aura hasta tener el enganche de combate.)
-- **Desbloqueo**: **provisional** — `MauUnlocks` desbloquea TODOS los Maus de **tu propio tipo** (Quimera
-  + 2 extra) para probarlos. Fuente definitiva pendiente: **Gacha** (extras) y **Ciencia Quimera** (Quimera).
+- **Desbloqueo del Quimera** ✅: **Ciencia Quimera** — receta *"Mau Quimera"* en la **Mesa de Alquimia**
+  (3 viales de aura máxima + 2 gemas de Nen + 1 cristal de Nen) desbloquea el Quimera de **tu tipo**.
+- **Desbloqueo de los extra**: **provisional** (auto-desbloqueo de los 2 extra de tu tipo) hasta que
+  exista el **Gacha**, su fuente definitiva.
 
 > **1ª tanda COMPLETA** ✅: 6 base + 6 Quimera + 12 extra (+ 2 universales) registrados y equipables por
 > tipo, con rareza y UI. Pendiente: fuentes de desbloqueo reales (Gacha / Ciencia Quimera) y pulir balance

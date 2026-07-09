@@ -34,6 +34,28 @@ public record CraftAlchemyPacket(String recipeId) implements CustomPacketPayload
                 player.displayClientMessage(Component.translatable("quimera.myhunterxh.missing_ingredients"), true);
                 return;
             }
+
+            // Receta especial: la Ciencia Quimera desbloquea el Mau QUIMERA de TU tipo (no da un ítem).
+            if (recipe.id().equals("quimera_mau")) {
+                com.myhunterxh.nen.capability.INenCapability cap =
+                        com.myhunterxh.nen.capability.NenCapabilityProvider.get(player);
+                String q = cap.getNenType().getSerialName() + "_quimera";
+                if (!com.myhunterxh.nen.mau.MauRegistry.exists(q)) {
+                    player.displayClientMessage(Component.literal("§7Tu tipo de Nen no tiene Mau Quimera."), true);
+                    return;
+                }
+                if (cap.getUnlockedMaus().contains(q)) {
+                    player.displayClientMessage(Component.literal("§7Ya dominas tu Mau Quimera."), true);
+                    return;
+                }
+                AlchemyRecipes.consume(player, recipe);
+                cap.unlockMau(q);
+                com.myhunterxh.nen.capability.NenCapabilityProvider.sync(player);
+                player.displayClientMessage(Component.translatable("mau.myhunterxh.unlocked",
+                        Component.translatable("mau.myhunterxh." + q)), true);
+                return;
+            }
+
             AlchemyRecipes.consume(player, recipe);
             ItemStack output = recipe.outputStack();
             if (!player.getInventory().add(output)) player.drop(output, false);
