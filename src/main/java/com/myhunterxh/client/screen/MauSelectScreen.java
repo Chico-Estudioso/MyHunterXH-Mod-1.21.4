@@ -1,6 +1,7 @@
 package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.SelectMauPacket;
@@ -32,6 +33,7 @@ public class MauSelectScreen extends NenScreen {
     private static final int GREEN = 0xFF9CE6A0;
 
     private final List<String> maus = new ArrayList<>();
+    private float anim = 0f; // para el orbe animado de la Mau equipada
 
     public MauSelectScreen() {
         super(Component.translatable("screen.myhunterxh.mau_select"));
@@ -43,11 +45,17 @@ public class MauSelectScreen extends NenScreen {
         INenCapability cap = ClientNenData.localPlayer();
         NenType type = cap != null ? cap.getNenType() : NenType.ENHANCER;
         maus.add(type.getSerialName()); // la Mau por defecto de tu tipo, siempre
-        if (cap != null) {
-            for (String id : cap.getUnlockedMaus()) {
-                if (!maus.contains(id)) maus.add(id);
-            }
+        // Muestra TODA la colección equipable por ti (tu tipo + universales), desbloqueada o no,
+        // para que veas la rareza y qué te falta por conseguir. Las bloqueadas no se pueden equipar.
+        for (String id : com.myhunterxh.nen.mau.MauRegistry.allIds()) {
+            if (maus.contains(id)) continue;
+            NenType req = com.myhunterxh.nen.mau.MauRegistry.requiredType(id);
+            if (req == null || req == type) maus.add(id);
         }
+    }
+
+    private boolean isUnlocked(INenCapability cap, String id, String defaultId) {
+        return id.equals(defaultId) || (cap != null && cap.getUnlockedMaus().contains(id));
     }
 
     private int left() { return (this.width - W) / 2; }
@@ -66,11 +74,20 @@ public class MauSelectScreen extends NenScreen {
             net.minecraft.client.Minecraft.getInstance().setScreen(new HatsuLoadoutScreen());
             return true;
         }
+        INenCapability cap = ClientNenData.localPlayer();
+        String defaultId = (cap != null ? cap.getNenType() : NenType.ENHANCER).getSerialName();
         int gy = t + 30;
         for (int i = 0; i < maus.size(); i++) {
             int ry = gy + i * ROW_H;
             if (mx >= l + 8 && mx < l + W - 8 && my >= ry && my < ry + ROW_H - 1) {
-                PacketDistributor.sendToServer(new SelectMauPacket(maus.get(i)));
+                String id = maus.get(i);
+                if (isUnlocked(cap, id, defaultId)) {
+                    PacketDistributor.sendToServer(new SelectMauPacket(id));
+                } else {
+                    net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+                    if (mc.player != null) mc.player.displayClientMessage(
+                            Component.literal("§8🔒 Mau bloqueada — consíguela para poder equiparla."), true);
+                }
                 return true;
             }
         }
@@ -80,6 +97,7 @@ public class MauSelectScreen extends NenScreen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(g, mouseX, mouseY, partialTick);
+        anim += partialTick;
         int l = left(), t = top();
 
         g.fill(l - 1, t - 1, l + W + 1, t + H + 1, PANEL_BORDER);
@@ -93,20 +111,44 @@ public class MauSelectScreen extends NenScreen {
         String defaultId = type.getSerialName();
         String equipped = equippedEffective(cap, defaultId);
 
+        // Orbe 3D (dibujo por código) de la Mau equipada: relleno con el aura de tu tipo, halo del
+        // color de su rareza y un destello orbitando (se apoya en el fondo sin desenfoque de NenScreen).
+        drawEquippedOrb(g, l + W - 16, t + 12, type, com.myhunterxh.nen.mau.MauRegistry.rarityOf(equipped),
+                cap != null && cap.getMaxAura() > 0 ? Math.min(1f, cap.getCurrentAura() / cap.getMaxAura()) : 1f);
+
         int gy = t + 30;
         for (int i = 0; i < maus.size(); i++) {
             String id = maus.get(i);
             int ry = gy + i * ROW_H;
+            if (ry + ROW_H > t + H - 16) break; // no pintar sobre el pie
             boolean hover = mouseX >= l + 8 && mouseX < l + W - 8 && mouseY >= ry && mouseY < ry + ROW_H - 1;
             boolean isEq = id.equals(equipped);
+            boolean unlocked = isUnlocked(cap, id, defaultId);
+            com.myhunterxh.nen.mau.MauRarity rar = com.myhunterxh.nen.mau.MauRegistry.rarityOf(id);
             g.fill(l + 8, ry, l + W - 8, ry + ROW_H - 1, hover ? CELL_SEL : CELL_BG);
+            // Acento lateral con el color de la rareza.
+            g.fill(l + 8, ry, l + 9, ry + ROW_H - 1, rar.color());
             String name = Component.translatable("mau.myhunterxh." + id).getString();
-            String label = (isEq ? "§a✔ " : "") + name + (id.equals(defaultId) ? " §7(tipo)" : "");
-            g.drawString(this.font, trim(label, W - 20), l + 12, ry + 5, isEq ? GREEN : TEXT, false);
+            String prefix = isEq ? "§a✔ " : (unlocked ? "" : "§8🔒 ");
+            String suffix = id.equals(defaultId) ? " §7(tipo)" : "";
+            int nameCol = !unlocked ? 0xFF60606C : (isEq ? GREEN : TEXT);
+            g.drawString(this.font, trim(prefix + name + suffix, W - 30), l + 13, ry + 5, nameCol, false);
+            // Punto de rareza a la derecha.
+            g.drawString(this.font, "●", l + W - 16, ry + 5, rar.color(), false);
         }
 
         g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.mau_select.hint"),
                 l + W / 2, t + H - 12, DIM);
+    }
+
+    /** Orbe de aura de la Mau equipada: relleno del aura del tipo, halo de la rareza y destello orbitando. */
+    private void drawEquippedOrb(GuiGraphics g, int cx, int cy, NenType type, com.myhunterxh.nen.mau.MauRarity rar, float auraRatio) {
+        NenUI.glow(g, cx, cy, 11, rar.color() & 0xFFFFFF, 90, 4);
+        NenUI.orbGauge(g, cx, cy, 8, auraRatio, NenUI.auraGradient(type), 0xFF14141F);
+        // Destello que orbita (sensación de "gira"), apoyado en el fondo opaco sin desenfoque.
+        double a = anim * 0.12;
+        int dx = (int) Math.round(Math.cos(a) * 10), dy = (int) Math.round(Math.sin(a) * 10);
+        g.fill(cx + dx - 1, cy + dy - 1, cx + dx + 1, cy + dy + 1, rar.color());
     }
 
     private String trim(String s, int maxW) {

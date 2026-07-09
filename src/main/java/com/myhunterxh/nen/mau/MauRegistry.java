@@ -25,24 +25,43 @@ public final class MauRegistry {
     private static final Map<String, MauTechnique> BY_ID = new LinkedHashMap<>();
     /** Tipo requerido de cada Mau por id (o {@code null} si es universal / sin tipo). */
     private static final Map<String, NenType> TYPE_OF = new LinkedHashMap<>();
+    /** Rareza de cada Mau por id (por defecto {@link MauRarity#COMUN}). */
+    private static final Map<String, MauRarity> RARITY_OF = new LinkedHashMap<>();
 
     private MauRegistry() {}
 
-    /** Registra la Mau <b>por defecto</b> de un tipo. Se indexa también por id = tipo serializado. */
+    /** Registra la Mau <b>por defecto</b> de un tipo (rareza común). Se indexa por id = tipo serializado. */
     public static void register(NenType type, MauTechnique technique) {
+        register(type, MauRarity.COMUN, technique);
+    }
+
+    /** Registra la Mau <b>por defecto</b> de un tipo con su rareza. Se indexa por id = tipo serializado. */
+    public static void register(NenType type, MauRarity rarity, MauTechnique technique) {
         BY_TYPE.put(type, technique);
         String id = type.getSerialName();
         BY_ID.put(id, technique);
         TYPE_OF.put(id, type);
+        RARITY_OF.put(id, rarity == null ? MauRarity.COMUN : rarity);
     }
 
     /**
-     * Registra una Mau <b>nueva</b> (diseñada aparte) con su propio id. {@code requiredType} puede
-     * ser {@code null} si cualquier tipo puede equiparla.
+     * Registra una Mau <b>nueva</b> (diseñada aparte) con su propio id (rareza común). {@code requiredType}
+     * puede ser {@code null} si cualquier tipo puede equiparla.
      */
     public static void register(String id, NenType requiredType, MauTechnique technique) {
+        register(id, requiredType, MauRarity.COMUN, technique);
+    }
+
+    /** Registra una Mau nueva con su id, tipo requerido y rareza. */
+    public static void register(String id, NenType requiredType, MauRarity rarity, MauTechnique technique) {
         BY_ID.put(id, technique);
         TYPE_OF.put(id, requiredType);
+        RARITY_OF.put(id, rarity == null ? MauRarity.COMUN : rarity);
+    }
+
+    /** Rareza de una Mau por id (común si no consta). */
+    public static MauRarity rarityOf(String id) {
+        return RARITY_OF.getOrDefault(id, MauRarity.COMUN);
     }
 
     /** Mau por defecto de un tipo. */

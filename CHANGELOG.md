@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.49.8] — 2026-07-09 — Mau (1ª tanda · A): infraestructura de rareza + UI de colección
+
+Primer paso de la ampliación de Maus (plan completo en `docs/DISENO-MAU.md`).
+
+- **Enum `MauRarity`** (común 🟢 / rara 🔵 / épica 🟣) y registro con rareza en `MauRegistry`
+  (`register(..., rarity, ...)` + `rarityOf(id)`), retrocompatible con lo existente.
+- **GUI de selección de Mau** rediseñada: muestra **toda tu colección equipable** (tu tipo + las
+  universales), con **acento y punto de color por rareza** y estado **bloqueado/desbloqueado** (🔒);
+  solo se pueden equipar las desbloqueadas. El gate **"solo tu tipo"** ya existía (`SelectMauPacket`).
+- Las 2 Maus universales (`vacuum_step`, `aura_nova`) marcadas como **raras**.
+- **Orbe 3D de la Mau equipada** en la cabecera de la GUI (dibujo por código: relleno con el aura de
+  tu tipo, halo del color de la rareza y un destello orbitando), aprovechando el fondo sin desenfoque.
+- Siguiente: **B** = los 6 Maus Quimera (default mejorado), **C** = los 12 extra.
+
 ## [0.49.7] — 2026-07-08 — Creador: vuelve el 3D del Examinador (sin pantalla negra)
 
 - **Causa real de la pantalla negra identificada**: era renderizar **`mc.player`** (la entidad-jugador
