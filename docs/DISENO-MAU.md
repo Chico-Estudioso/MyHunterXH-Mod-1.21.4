@@ -108,3 +108,14 @@ Leyenda de rareza: 🟢 común · 🔵 rara · 🟣 épica.
 
 > **Total 1ª tanda**: 6 Quimera (default mejorado) + 12 extra = **18 Maus nuevos** (+ los 6 base actuales).
 > Efectos ya concretados; falta afinar coste/cooldown/rareza al implementar.
+
+## Estado de implementación (1ª tanda)
+
+- **A · Infraestructura** ✅ (PR de rareza): enum `MauRarity` (común/rara/épica), `MauRegistry` con
+  rareza (`register(..., rarity, ...)` + `rarityOf(id)`), y la **GUI de selección** muestra toda la
+  colección equipable (tu tipo + universales) con **color por rareza** y estado **bloqueado/desbloqueado**
+  (solo se equipan las desbloqueadas). El gate **"solo tu tipo"** ya estaba (en `SelectMauPacket`).
+- **B · Los 6 Maus Quimera** (default mejorado por tipo) — ⬜ pendiente.
+- **C · Los 12 Maus extra** (2 por tipo) — ⬜ pendiente.
+- **Desbloqueo**: provisional para pruebas hasta que exista el **Gacha** (extras) y se complete la
+  **Ciencia Quimera** (Mau Quimera del tipo).

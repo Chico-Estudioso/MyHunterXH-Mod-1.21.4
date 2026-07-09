@@ -485,7 +485,7 @@ public final class Maus {
     // (cap.unlockMau). El desbloqueo concreto (por evento) se cablea aparte.
     private static void registerExtraMaus() {
         // Paso de Vacío: retroceso brusco + breve resistencia, para zafarse de un aprieto.
-        MauRegistry.register("vacuum_step", null, new MauTechnique() {
+        MauRegistry.register("vacuum_step", null, MauRarity.RARA, new MauTechnique() {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 ServerLevel level = p.serverLevel();
                 Vec3 back = p.getLookAngle().scale(-1.4);
@@ -502,7 +502,7 @@ public final class Maus {
             }
         });
         // Nova de Aura: onda radial que empuja y ralentiza a los seres cercanos.
-        MauRegistry.register("aura_nova", null, new MauTechnique() {
+        MauRegistry.register("aura_nova", null, MauRarity.RARA, new MauTechnique() {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 ServerLevel level = p.serverLevel();
                 Vec3 c = p.position();

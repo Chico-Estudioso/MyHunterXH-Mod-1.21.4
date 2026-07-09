@@ -43,11 +43,17 @@ public class MauSelectScreen extends NenScreen {
         INenCapability cap = ClientNenData.localPlayer();
         NenType type = cap != null ? cap.getNenType() : NenType.ENHANCER;
         maus.add(type.getSerialName()); // la Mau por defecto de tu tipo, siempre
-        if (cap != null) {
-            for (String id : cap.getUnlockedMaus()) {
-                if (!maus.contains(id)) maus.add(id);
-            }
+        // Muestra TODA la colección equipable por ti (tu tipo + universales), desbloqueada o no,
+        // para que veas la rareza y qué te falta por conseguir. Las bloqueadas no se pueden equipar.
+        for (String id : com.myhunterxh.nen.mau.MauRegistry.allIds()) {
+            if (maus.contains(id)) continue;
+            NenType req = com.myhunterxh.nen.mau.MauRegistry.requiredType(id);
+            if (req == null || req == type) maus.add(id);
         }
+    }
+
+    private boolean isUnlocked(INenCapability cap, String id, String defaultId) {
+        return id.equals(defaultId) || (cap != null && cap.getUnlockedMaus().contains(id));
     }
 
     private int left() { return (this.width - W) / 2; }
@@ -66,11 +72,20 @@ public class MauSelectScreen extends NenScreen {
             net.minecraft.client.Minecraft.getInstance().setScreen(new HatsuLoadoutScreen());
             return true;
         }
+        INenCapability cap = ClientNenData.localPlayer();
+        String defaultId = (cap != null ? cap.getNenType() : NenType.ENHANCER).getSerialName();
         int gy = t + 30;
         for (int i = 0; i < maus.size(); i++) {
             int ry = gy + i * ROW_H;
             if (mx >= l + 8 && mx < l + W - 8 && my >= ry && my < ry + ROW_H - 1) {
-                PacketDistributor.sendToServer(new SelectMauPacket(maus.get(i)));
+                String id = maus.get(i);
+                if (isUnlocked(cap, id, defaultId)) {
+                    PacketDistributor.sendToServer(new SelectMauPacket(id));
+                } else {
+                    net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+                    if (mc.player != null) mc.player.displayClientMessage(
+                            Component.literal("§8🔒 Mau bloqueada — consíguela para poder equiparla."), true);
+                }
                 return true;
             }
         }
@@ -97,12 +112,21 @@ public class MauSelectScreen extends NenScreen {
         for (int i = 0; i < maus.size(); i++) {
             String id = maus.get(i);
             int ry = gy + i * ROW_H;
+            if (ry + ROW_H > t + H - 16) break; // no pintar sobre el pie
             boolean hover = mouseX >= l + 8 && mouseX < l + W - 8 && mouseY >= ry && mouseY < ry + ROW_H - 1;
             boolean isEq = id.equals(equipped);
+            boolean unlocked = isUnlocked(cap, id, defaultId);
+            com.myhunterxh.nen.mau.MauRarity rar = com.myhunterxh.nen.mau.MauRegistry.rarityOf(id);
             g.fill(l + 8, ry, l + W - 8, ry + ROW_H - 1, hover ? CELL_SEL : CELL_BG);
+            // Acento lateral con el color de la rareza.
+            g.fill(l + 8, ry, l + 9, ry + ROW_H - 1, rar.color());
             String name = Component.translatable("mau.myhunterxh." + id).getString();
-            String label = (isEq ? "§a✔ " : "") + name + (id.equals(defaultId) ? " §7(tipo)" : "");
-            g.drawString(this.font, trim(label, W - 20), l + 12, ry + 5, isEq ? GREEN : TEXT, false);
+            String prefix = isEq ? "§a✔ " : (unlocked ? "" : "§8🔒 ");
+            String suffix = id.equals(defaultId) ? " §7(tipo)" : "";
+            int nameCol = !unlocked ? 0xFF60606C : (isEq ? GREEN : TEXT);
+            g.drawString(this.font, trim(prefix + name + suffix, W - 30), l + 13, ry + 5, nameCol, false);
+            // Punto de rareza a la derecha.
+            g.drawString(this.font, "●", l + W - 16, ry + 5, rar.color(), false);
         }
 
         g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.mau_select.hint"),
