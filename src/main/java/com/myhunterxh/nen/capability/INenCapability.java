@@ -221,6 +221,13 @@ public interface INenCapability {
     int getPrimedUntilTick();
     void setPrimedUntilTick(int tick);
 
+    /** Mau "Puño certero" (Enhancer): hasta este tick, tus golpes a puño son críticos. Transitorio. */
+    int getPunoCerteroUntilTick();
+    void setPunoCerteroUntilTick(int tick);
+    /** Mau "Manto elemental" (Transmuter): hasta este tick, represalias al ser golpeado. Transitorio. */
+    int getMantoUntilTick();
+    void setMantoUntilTick(int tick);
+
     /** Contactos de mentores del Teléfono (ids de mentor, p. ej. "gon"). Mutable. */
     Set<String> getMentorContacts();
     void addMentorContact(String mentorId);

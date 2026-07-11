@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.51.2] — 2026-07-09 — Maus: efectos reales (Puño certero + Manto elemental)
+
+Paso 3 — los dos efectos que iban **aproximados** ahora tienen su enganche de combate real.
+
+- **Puño certero** (Enhancer): en vez de solo Fuerza, abre una **ventana (~3s)** en la que tus golpes
+  **a puño** (mano vacía, cuerpo a cuerpo) son **siempre críticos** (×1.5) y **empujan más**. Lo aplica
+  `CombatNenEvents` al golpear.
+- **Manto elemental** (Transmuter): en vez de un aura que daña alrededor, ahora es una **ventana (~7s)**
+  de **represalia**: quien te golpee recibe un **contragolpe** (daño de espinas) + un **efecto según tu
+  elemento** (fuego→arde, hielo/agua→lentitud, veneno→veneno, rayo→lentitud). Anti-bucle en PvP.
+- Estado transitorio en la capability (no se guarda ni sincroniza). Valores en `NenConfig` (`mau`):
+  `puno_crit_mult`, `puno_knockback`, `manto_damage`.
+
 ## [0.51.1] — 2026-07-09 — Balance de Maus por rareza (más cheto → más cooldown)
 
 Paso 2 (balance), primera pasada — los Maus.

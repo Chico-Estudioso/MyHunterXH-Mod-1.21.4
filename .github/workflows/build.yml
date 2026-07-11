@@ -36,6 +36,9 @@ jobs:
 
       - name: Upload build artifacts
         if: success()
+        # No fatal: si la subida falla (p. ej. cuota de almacenamiento de artefactos llena), NO debe
+        # tumbar el check — la compilación (paso "Build") es lo que valida el PR.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: myhunterxh-jar

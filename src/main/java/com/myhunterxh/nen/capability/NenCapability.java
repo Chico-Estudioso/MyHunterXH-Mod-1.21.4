@@ -321,6 +321,14 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public int getPrimedUntilTick() { return primedUntilTick; }
     @Override public void setPrimedUntilTick(int tick) { this.primedUntilTick = tick; }
 
+    // Ventanas transitorias de Maus con enganche de combate (no se guardan ni se sincronizan).
+    private int punoCerteroUntilTick = 0;
+    private int mantoUntilTick = 0;
+    @Override public int getPunoCerteroUntilTick() { return punoCerteroUntilTick; }
+    @Override public void setPunoCerteroUntilTick(int tick) { this.punoCerteroUntilTick = tick; }
+    @Override public int getMantoUntilTick() { return mantoUntilTick; }
+    @Override public void setMantoUntilTick(int tick) { this.mantoUntilTick = tick; }
+
     @Override public Map<String, Integer> getHatsuCooldowns() { return hatsuCooldowns; }
     @Override public int getHatsuCooldown(String id) { return hatsuCooldowns.getOrDefault(id, 0); }
     @Override public void setHatsuCooldown(String id, int ticks) {
