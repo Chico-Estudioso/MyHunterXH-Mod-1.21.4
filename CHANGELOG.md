@@ -3,6 +3,19 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.52.0] — 2026-07-11 — Pórpora (1): Guardianes de Pórpora (enemigos Nen del endgame)
+
+Arranca el rework de la dimensión Pórpora. Primer paso: los **enemigos** (prerrequisito de los campamentos).
+
+- **6 Guardianes de Pórpora**, uno por tipo de Nen, **hostiles y con Nen** (usan técnicas de combate por
+  tipo) y con **stats de endgame**: Centinela (Enhancer, tanque), Alquimista (Transmuter), Espectro
+  (Emitter), Conjurador (Conjurer), Titiritero (Manipulator) y Vidente (Specialist, ★4).
+- Reutilizan el sistema **data-driven `WorldNpc`** (sin clases nuevas); `ModSpawns` ya les da regla de
+  spawn. Añadidos a los **spawners del bioma de Pórpora** (spawn natural) + **huevos** en la pestaña
+  creativa + nombres **ES/EN**.
+- Texturas **provisionales** (reusan skins existentes) hasta tener arte propio.
+- Plan completo del rework en `docs/DISENO-PORPORA.md`. Siguiente: **terreno** (montañas/bosques/minas).
+
 ## [0.51.2] — 2026-07-09 — Maus: efectos reales (Puño certero + Manto elemental)
 
 Paso 3 — los dos efectos que iban **aproximados** ahora tienen su enganche de combate real.

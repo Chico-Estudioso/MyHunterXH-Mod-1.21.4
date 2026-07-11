@@ -1,0 +1,37 @@
+# Rework de Pórpora (dimensión de endgame)
+
+Plan para convertir Pórpora (hoy un mundo **plano** y vacío) en una dimensión de endgame en condiciones.
+
+## Estado de partida
+
+- **Generación**: `minecraft:flat` (capas fijas de bloques porpora), `features:false`, sin estructuras.
+- **Bioma**: sin mobs, sin vegetación, sin menas. Colores etéreos (cielo/niebla).
+- **Framework**: `Porpora.java` / `PorporaEvents.java` — santuario de acceso + retorno; "reto final y
+  recompensas" pendientes.
+- **Estructuras del mod**: **procedurales por código** (`*Structure.java` + `*Piece.java`, sin `.nbt`),
+  así que campamentos/minas/santuario se pueden autor­ar en Java (verificable por CI).
+
+> ⚠️ **La CI (`build`) solo compila Java; NO valida el worldgen en JSON** (noise settings, biomas,
+> features). Los cambios de terreno hay que **probarlos en juego**.
+
+## Orden del rework
+
+1. **Enemigos Nen (Guardianes de Pórpora)** ✅ — 6 hostiles con Nen (uno por tipo), stats de endgame,
+   vía el sistema data-driven `WorldNpc` (sin clases nuevas). En los spawners del bioma + huevos. Son el
+   **prerrequisito de los campamentos**. Texturas provisionales.
+2. **Terreno** ⬜ — pasar de plano a **ruido** (montañas, relieves, valles) con bloques porpora, +
+   **bosques** (árboles porpora) y **minas** (menas/vetas). *Necesita testeo en juego.*
+3. **Campamentos + minas** ⬜ — estructuras procedurales que colocan a los Guardianes y puntos de minado.
+4. **Santuario de aparición** ⬜ — mejorar la zona de spawn (hub) a un santuario en condiciones.
+5. **Cartas** ⬜ — mejorar las cartas "a las que dijimos" (a concretar con el usuario).
+
+## Guardianes de Pórpora (1)
+
+| Enemigo | Tipo | Rol |
+|---|---|---|
+| Centinela | Enhancer | tanque cuerpo a cuerpo |
+| Alquimista | Transmuter | a distancia (elemental) |
+| Espectro | Emitter | a distancia (rayos) |
+| Conjurador | Conjurer | a distancia |
+| Titiritero | Manipulator | control |
+| Vidente | Specialist | el más duro (★4) |

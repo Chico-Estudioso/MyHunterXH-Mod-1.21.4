@@ -115,6 +115,26 @@ public final class ModWorldNpcs {
             "guardia_real", MobCategory.MONSTER, true, false, false, true, NenType.SPECIALIST,
             HunterRank.STAR_3, 100.0, 16.0, 0.34);
 
+    // ── Guardianes de Pórpora (enemigos de Nen del endgame, uno por tipo; pueblan la dimensión) ──
+    public static final Supplier<EntityType<WorldNpcEntity>> PORPORA_CENTINELA = register(
+            "porpora_centinela", MobCategory.MONSTER, true, false, false, true, NenType.ENHANCER,
+            HunterRank.STAR_3, 110.0, 14.0, 0.30);
+    public static final Supplier<EntityType<WorldNpcEntity>> PORPORA_ALQUIMISTA = register(
+            "porpora_alquimista", MobCategory.MONSTER, true, false, true, true, NenType.TRANSMUTER,
+            HunterRank.STAR_3, 80.0, 10.0, 0.32);
+    public static final Supplier<EntityType<WorldNpcEntity>> PORPORA_ESPECTRO = register(
+            "porpora_espectro", MobCategory.MONSTER, true, false, true, true, NenType.EMITTER,
+            HunterRank.STAR_3, 75.0, 9.0, 0.32);
+    public static final Supplier<EntityType<WorldNpcEntity>> PORPORA_CONJURADOR = register(
+            "porpora_conjurador", MobCategory.MONSTER, true, false, true, true, NenType.CONJURER,
+            HunterRank.STAR_3, 85.0, 10.0, 0.30);
+    public static final Supplier<EntityType<WorldNpcEntity>> PORPORA_TITIRITERO = register(
+            "porpora_titiritero", MobCategory.MONSTER, true, false, false, true, NenType.MANIPULATOR,
+            HunterRank.STAR_3, 90.0, 12.0, 0.30);
+    public static final Supplier<EntityType<WorldNpcEntity>> PORPORA_VIDENTE = register(
+            "porpora_vidente", MobCategory.MONSTER, true, false, false, true, NenType.SPECIALIST,
+            HunterRank.STAR_4, 100.0, 13.0, 0.30);
+
     // Jefe Mafioso (mini-boss)
     public static final Supplier<EntityType<MafiaBossEntity>> JEFE_MAFIOSO = NPCS.register("jefe_mafioso",
             () -> EntityType.Builder.of(MafiaBossEntity::new, MobCategory.MONSTER)
