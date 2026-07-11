@@ -421,6 +421,20 @@ public final class ModItems {
             ITEMS.registerItem("cazador_renegado_spawn_egg",
                     props -> new SpawnEggItem(ModWorldNpcs.CAZADOR_RENEGADO.get(), props));
 
+    // Huevos de los Guardianes de Pórpora (enemigos de la dimensión).
+    public static final DeferredItem<SpawnEggItem> PORPORA_CENTINELA_EGG = ITEMS.registerItem(
+            "porpora_centinela_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.PORPORA_CENTINELA.get(), props));
+    public static final DeferredItem<SpawnEggItem> PORPORA_ALQUIMISTA_EGG = ITEMS.registerItem(
+            "porpora_alquimista_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.PORPORA_ALQUIMISTA.get(), props));
+    public static final DeferredItem<SpawnEggItem> PORPORA_ESPECTRO_EGG = ITEMS.registerItem(
+            "porpora_espectro_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.PORPORA_ESPECTRO.get(), props));
+    public static final DeferredItem<SpawnEggItem> PORPORA_CONJURADOR_EGG = ITEMS.registerItem(
+            "porpora_conjurador_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.PORPORA_CONJURADOR.get(), props));
+    public static final DeferredItem<SpawnEggItem> PORPORA_TITIRITERO_EGG = ITEMS.registerItem(
+            "porpora_titiritero_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.PORPORA_TITIRITERO.get(), props));
+    public static final DeferredItem<SpawnEggItem> PORPORA_VIDENTE_EGG = ITEMS.registerItem(
+            "porpora_vidente_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.PORPORA_VIDENTE.get(), props));
+
     public static final Supplier<CreativeModeTab> NEN_TAB = TABS.register("nen_tab",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.myhunterxh.nen_tab"))
@@ -572,6 +586,12 @@ public final class ModItems {
                         output.accept(MAFIA_GUARD_EGG.get());
                         output.accept(JEFE_MAFIOSO_EGG.get());
                         output.accept(CAZADOR_RENEGADO_EGG.get());
+                        output.accept(PORPORA_CENTINELA_EGG.get());
+                        output.accept(PORPORA_ALQUIMISTA_EGG.get());
+                        output.accept(PORPORA_ESPECTRO_EGG.get());
+                        output.accept(PORPORA_CONJURADOR_EGG.get());
+                        output.accept(PORPORA_TITIRITERO_EGG.get());
+                        output.accept(PORPORA_VIDENTE_EGG.get());
                     })
                     .build());
 
