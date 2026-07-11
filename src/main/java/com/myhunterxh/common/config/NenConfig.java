@@ -89,6 +89,10 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue mauCooldownEpicMult;
     public final ModConfigSpec.DoubleValue mauAuraCostRareMult;
     public final ModConfigSpec.DoubleValue mauAuraCostEpicMult;
+    // Efectos con enganche de combate (Puño certero / Manto elemental).
+    public final ModConfigSpec.DoubleValue mauPunoCritMult;
+    public final ModConfigSpec.DoubleValue mauPunoKnockback;
+    public final ModConfigSpec.DoubleValue mauMantoDamage;
 
     // --- Impacto destructivo de Hatsus (efectos ambientales, NO tocan el dano) ---
     public final ModConfigSpec.BooleanValue impactBlockDamage;       // interruptor maestro (anti-griefing)
@@ -488,6 +492,12 @@ public final class NenConfig {
                 .defineInRange("aura_cost_rare_mult", 1.4, 1.0, 10.0);
         mauAuraCostEpicMult = b.comment("Multiplicador de coste de aura para Maus ÉPICAS")
                 .defineInRange("aura_cost_epic_mult", 2.0, 1.0, 10.0);
+        mauPunoCritMult = b.comment("Puño certero: multiplicador de daño de tus golpes a puño durante la ventana")
+                .defineInRange("puno_crit_mult", 1.5, 1.0, 5.0);
+        mauPunoKnockback = b.comment("Puño certero: empuje horizontal extra de tus golpes")
+                .defineInRange("puno_knockback", 0.6, 0.0, 5.0);
+        mauMantoDamage = b.comment("Manto elemental: daño de represalia al atacante al ser golpeado")
+                .defineInRange("manto_damage", 3.0, 0.0, 100.0);
         b.pop();
 
         b.push("impact");

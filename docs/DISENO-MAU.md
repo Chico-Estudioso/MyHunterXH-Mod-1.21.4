@@ -139,5 +139,7 @@ Leyenda de rareza: 🟢 común · 🔵 rara · 🟣 épica.
   épica ×2.0/×2.6 (coste/cooldown). *Cuanto más cheto, más cooldown.* Cooldown base 120 t (6 s).
 - El coste base sigue **por debajo de cualquier Hatsu**: los Maus son útiles pero **no sustituyen en
   efectividad a los Hatsus**.
-- Pendiente: pulir los **efectos aproximados** (Puño certero "siempre crítico", Manto "represalia")
-  cuando haya un enganche de combate, y afinar magnitudes con el juego.
+- **Efectos con enganche de combate** ✅ (ya no son aproximaciones): *Puño certero* (ventana en la que
+  tus golpes **a puño** son **siempre críticos** + empuje, en `CombatNenEvents`) y *Manto elemental*
+  (ventana de **represalia** elemental al **ser golpeado**). Valores en `NenConfig` (`mau`).
+- Pendiente: afinar magnitudes/duraciones con el juego (paso 2, cuando se pueda ver).

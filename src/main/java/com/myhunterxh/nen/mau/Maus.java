@@ -718,10 +718,12 @@ public final class Maus {
         // Puño certero (🔵): ventana breve de golpes potenciados (Fuerza II) + celeridad.
         MauRegistry.register("enhancer_puno_certero", NenType.ENHANCER, MauRarity.RARA, new MauTechnique() {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 60, 1, false, true));
+                // Ventana real de "siempre crítico": durante ~3s tus golpes A PUÑO son críticos y empujan
+                // más (lo aplica CombatNenEvents al golpear). También algo de celeridad para encadenarlos.
+                cap.setPunoCerteroUntilTick(p.tickCount + 60);
                 p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 60, 1, false, true));
                 p.serverLevel().sendParticles(ParticleTypes.CRIT, p.getX(), p.getEyeY(), p.getZ(), 20, 0.5, 0.5, 0.5, 0.1);
-                p.displayClientMessage(Component.literal("§6¡Puño certero! Tus golpes pegan más fuerte unos segundos."), true);
+                p.displayClientMessage(Component.literal("§6¡Puño certero! Tus golpes a puño serán críticos unos segundos."), true);
                 return true;
             }
         });
@@ -764,6 +766,9 @@ public final class Maus {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 ServerLevel level = p.serverLevel();
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 140, 0, false, true));
+                // Ventana real de represalia: durante ~7s, quien te golpee recibe un contragolpe elemental
+                // (lo aplica CombatNenEvents al recibir daño). El aura solo es el efecto visual.
+                cap.setMantoUntilTick(p.tickCount + 140);
                 com.myhunterxh.nen.ElementAffinity ea = cap.getElementAffinity();
                 final net.minecraft.core.particles.ParticleOptions part = trailParticle(ea);
                 MauEffects.add(new MauEffects.Active() {
@@ -772,15 +777,10 @@ public final class Maus {
                         t++;
                         if (!p.isAlive()) return false;
                         level.sendParticles(part, p.getX(), p.getY() + 1.0, p.getZ(), 4, 0.5, 0.7, 0.5, 0.02);
-                        if (t % 10 == 0) {
-                            for (LivingEntity e : livingAround(p, p.position(), 2.5)) {
-                                e.hurtServer(level, p.damageSources().playerAttack(p), 2.0F);
-                            }
-                        }
                         return t < dur;
                     }
                 });
-                p.displayClientMessage(Component.literal("§bManto elemental activo: represalia al contacto."), true);
+                p.displayClientMessage(Component.literal("§bManto elemental activo: represalia al ser golpeado."), true);
                 return true;
             }
         });

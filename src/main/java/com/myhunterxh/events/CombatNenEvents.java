@@ -54,6 +54,21 @@ public final class CombatNenEvents {
             com.myhunterxh.phone.Bestiary.discover(disc, target);
         }
 
+        // Mau "Manto elemental" (Transmuter): si te golpean con el manto activo, contragolpe elemental
+        // al atacante (daño de represalia + efecto según tu elemento). Se ignora el propio contragolpe
+        // (fuente "thorns") para no encadenar represalias infinitas en PvP manto-vs-manto.
+        if (target instanceof ServerPlayer mantoP
+                && !event.getSource().is(net.minecraft.world.damagesource.DamageTypes.THORNS)
+                && event.getSource().getEntity() instanceof LivingEntity mantoAtk && mantoAtk != mantoP) {
+            INenCapability mCap = NenCapabilityProvider.getOrNull(mantoP);
+            if (mCap != null && mCap.getMantoUntilTick() > mantoP.tickCount) {
+                float rdmg = NenConfig.COMMON.mauMantoDamage.get().floatValue();
+                if (rdmg > 0) mantoAtk.hurtServer(mantoP.serverLevel(),
+                        mantoP.damageSources().thorns(mantoP), rdmg);
+                applyMantoRetaliation(mantoAtk, mCap.getElementAffinity(), mantoP.serverLevel());
+            }
+        }
+
         float amount = event.getAmount();
         boolean nenHit = false;
 
@@ -96,6 +111,24 @@ public final class CombatNenEvents {
             if (attackerCap != null && attackerCap.getActiveTechnique() == NenTechnique.TEN) {
                 amount *= NenConfig.COMMON.tenOffenseMultiplier.get().floatValue();
                 nenHit = true;
+            }
+
+            // Mau "Puño certero" (Enhancer): durante su ventana, tus golpes A PUÑO (mano vacía y cuerpo a
+            // cuerpo) son SIEMPRE críticos y empujan más.
+            if (attackerCap != null && attacker instanceof ServerPlayer pcp
+                    && event.getSource().getDirectEntity() == attacker && weapon.isEmpty()
+                    && attackerCap.getPunoCerteroUntilTick() > pcp.tickCount) {
+                amount *= NenConfig.COMMON.mauPunoCritMult.get().floatValue();
+                nenHit = true;
+                net.minecraft.world.phys.Vec3 dir = target.position().subtract(attacker.position());
+                if (dir.lengthSqr() > 1.0E-4) {
+                    dir = dir.normalize();
+                    double kb = NenConfig.COMMON.mauPunoKnockback.get();
+                    target.push(dir.x * kb, 0.32, dir.z * kb);
+                    target.hurtMarked = true;
+                }
+                pcp.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,
+                        target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 8, 0.2, 0.2, 0.2, 0.1);
             }
 
             // Shu (周): el aura recubre el arma pero NO aumenta su daño. Así un golpe de puño con
@@ -175,6 +208,24 @@ public final class CombatNenEvents {
         if (amount != event.getAmount()) {
             event.setAmount(Math.max(0.0f, amount));
         }
+    }
+
+    /** Efecto elemental de represalia del Mau "Manto elemental" según la afinidad del portador. */
+    private static void applyMantoRetaliation(LivingEntity target, com.myhunterxh.nen.ElementAffinity ea,
+                                              net.minecraft.server.level.ServerLevel level) {
+        if (ea == null) ea = com.myhunterxh.nen.ElementAffinity.NONE;
+        switch (ea) {
+            case FUEGO -> target.setRemainingFireTicks(80);
+            case HIELO, AGUA -> target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 2));
+            case VENENO -> target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.POISON, 60, 0));
+            case RAYO -> target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
+            default -> { }
+        }
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,
+                target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 6, 0.3, 0.3, 0.3, 0.05);
     }
 
     /** Zetsu: los mobs hostiles no pueden fijar como objetivo a un jugador con el aura suprimida. */
