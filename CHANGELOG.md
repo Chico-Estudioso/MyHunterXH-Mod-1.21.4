@@ -3,6 +3,18 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.53.0] — 2026-07-11 — Pórpora (2): terreno de ruido (montañas, bosques, minas)
+
+⚠️ **A probar en juego** — la CI no valida el worldgen JSON.
+
+- Pórpora pasa de mundo **plano** a **generación por ruido**: **montañas y relieves** con bloques
+  porpora (superficie porpora_grass/rock/stone, suelo de bedrock). `noise_settings` propio (gradiente
+  en Y + ruido de continentalness/erosion).
+- **Bosques**: árboles de porpora (`porpora_log` + `porpora_leaves`) en la decoración vegetal.
+- **Minas**: vetas de **mena de Nen** (`nen_ore`) bajo tierra.
+- El hub/santuario se **asienta solo** sobre la nueva superficie (`getHeight`), así que el spawn sigue OK.
+- Siguiente: **campamentos + minas** (estructuras que usan los Guardianes) y afinar el relieve.
+
 ## [0.52.0] — 2026-07-11 — Pórpora (1): Guardianes de Pórpora (enemigos Nen del endgame)
 
 Arranca el rework de la dimensión Pórpora. Primer paso: los **enemigos** (prerrequisito de los campamentos).
