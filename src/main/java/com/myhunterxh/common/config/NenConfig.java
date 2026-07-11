@@ -82,8 +82,13 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue gyoCooldownTicks;
 
     // --- Mau (触, instinto innato del tipo de Nen) ---
-    public final ModConfigSpec.DoubleValue mauAuraCost;     // coste bajo, menor que cualquier Hatsu
-    public final ModConfigSpec.IntValue mauCooldownTicks;
+    public final ModConfigSpec.DoubleValue mauAuraCost;     // coste base (común); menor que cualquier Hatsu
+    public final ModConfigSpec.IntValue mauCooldownTicks;   // cooldown base (común)
+    // Balance por rareza: cuanto más potente (rara/épica), más coste y MÁS cooldown.
+    public final ModConfigSpec.DoubleValue mauCooldownRareMult;
+    public final ModConfigSpec.DoubleValue mauCooldownEpicMult;
+    public final ModConfigSpec.DoubleValue mauAuraCostRareMult;
+    public final ModConfigSpec.DoubleValue mauAuraCostEpicMult;
 
     // --- Impacto destructivo de Hatsus (efectos ambientales, NO tocan el dano) ---
     public final ModConfigSpec.BooleanValue impactBlockDamage;       // interruptor maestro (anti-griefing)
@@ -471,10 +476,18 @@ public final class NenConfig {
         b.pop();
 
         b.push("mau");
-        mauAuraCost = b.comment("Coste de aura de una tecnica Mau (debe ser menor que cualquier Hatsu)")
+        mauAuraCost = b.comment("Coste de aura base (común) de una Mau (debe ser menor que cualquier Hatsu)")
                 .defineInRange("aura_cost", 4.0, 0.0, 1000.0);
-        mauCooldownTicks = b.comment("Cooldown de Mau en ticks (5s = 100)")
-                .defineInRange("cooldown_ticks", 100, 0, 72000);
+        mauCooldownTicks = b.comment("Cooldown base (común) de Mau en ticks (6s = 120)")
+                .defineInRange("cooldown_ticks", 120, 0, 72000);
+        mauCooldownRareMult = b.comment("Multiplicador de cooldown para Maus RARAS (más cheto -> más cooldown)")
+                .defineInRange("cooldown_rare_mult", 1.6, 1.0, 20.0);
+        mauCooldownEpicMult = b.comment("Multiplicador de cooldown para Maus ÉPICAS")
+                .defineInRange("cooldown_epic_mult", 2.6, 1.0, 40.0);
+        mauAuraCostRareMult = b.comment("Multiplicador de coste de aura para Maus RARAS")
+                .defineInRange("aura_cost_rare_mult", 1.4, 1.0, 10.0);
+        mauAuraCostEpicMult = b.comment("Multiplicador de coste de aura para Maus ÉPICAS")
+                .defineInRange("aura_cost_epic_mult", 2.0, 1.0, 10.0);
         b.pop();
 
         b.push("impact");

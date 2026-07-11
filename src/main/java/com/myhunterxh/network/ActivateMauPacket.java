@@ -44,12 +44,6 @@ public record ActivateMauPacket() implements CustomPacketPayload {
             }
             if (cap.getHatsuCooldown(MAU_COOLDOWN_KEY) > 0) return;
 
-            float cost = NenConfig.COMMON.mauAuraCost.get().floatValue();
-            if (cap.getCurrentAura() < cost) {
-                player.displayClientMessage(Component.literal("§cNen insuficiente para el Mau."), true);
-                return;
-            }
-
             // Resuelve la Mau equipada. La Mau por defecto de tu tipo siempre es válida; cualquier
             // otra debe estar desbloqueada. Si el valor equipado no vale, cae a la de tu tipo.
             String defaultId = MauRegistry.defaultIdFor(type);
@@ -61,10 +55,32 @@ public record ActivateMauPacket() implements CustomPacketPayload {
             MauTechnique mau = MauRegistry.byId(equippedId);
             if (mau == null) mau = MauRegistry.forType(type);
             if (mau == null) return;
+
+            // Balance por rareza: cuanto más potente (rara/épica) la Mau, MÁS coste y MÁS cooldown. El
+            // base (común) es barato y de cooldown corto: útil, pero SIN sustituir a los Hatsus (que
+            // siguen siendo más efectivos, con más alcance/daño, por su mayor coste de aura).
+            com.myhunterxh.nen.mau.MauRarity rar = MauRegistry.rarityOf(equippedId);
+            float costMult = switch (rar) {
+                case COMUN -> 1.0f;
+                case RARA -> NenConfig.COMMON.mauAuraCostRareMult.get().floatValue();
+                case EPICA -> NenConfig.COMMON.mauAuraCostEpicMult.get().floatValue();
+            };
+            float cost = NenConfig.COMMON.mauAuraCost.get().floatValue() * costMult;
+            if (cap.getCurrentAura() < cost) {
+                player.displayClientMessage(Component.literal("§cNen insuficiente para el Mau."), true);
+                return;
+            }
+
             if (!mau.execute(player, cap)) return;
 
             cap.consumeAura(cost, false);
-            cap.setHatsuCooldown(MAU_COOLDOWN_KEY, NenConfig.COMMON.mauCooldownTicks.get());
+            double cdMult = switch (rar) {
+                case COMUN -> 1.0;
+                case RARA -> NenConfig.COMMON.mauCooldownRareMult.get();
+                case EPICA -> NenConfig.COMMON.mauCooldownEpicMult.get();
+            };
+            int cd = Math.max(1, (int) Math.round(NenConfig.COMMON.mauCooldownTicks.get() * cdMult));
+            cap.setHatsuCooldown(MAU_COOLDOWN_KEY, cd);
             cap.incrementAbilityUsage("mau");
             NenCapabilityProvider.sync(player);
         });

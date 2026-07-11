@@ -3,6 +3,17 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.51.1] — 2026-07-09 — Balance de Maus por rareza (más cheto → más cooldown)
+
+Paso 2 (balance), primera pasada — los Maus.
+
+- **Coste de aura y cooldown ahora escalan por RAREZA** (antes eran globales e iguales para todos):
+  común ×1.0 · rara ×1.4 coste / ×1.6 cooldown · épica ×2.0 coste / ×2.6 cooldown. Todo en `NenConfig`
+  (sección `mau`). Cuanto más potente la Mau, **más cooldown** (lo que pediste).
+- **Cooldown base subido** un poco (100 → **120 t**, 6 s) según lo previsto en el diseño.
+- El coste base (común) sigue **por debajo de cualquier Hatsu**: los Maus quedan **útiles pero sin
+  sustituir en efectividad a los Hatsus** (que pegan más/llegan más lejos por su mayor coste).
+
 ## [0.51.0] — 2026-07-09 — Gacha de Nen (fuente de los Maus extra)
 
 Cierra el **paso 1** (fuentes de desbloqueo): los **Maus extra** salen del **Gacha**.
