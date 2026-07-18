@@ -95,40 +95,88 @@ public final class Porpora {
     }
 
     /**
-     * Construye la plataforma de purpur del hub sobre la superficie del terreno generado: fuerza la
-     * generación del chunk central, busca la altura del suelo, asienta la plataforma ahí y despeja un
-     * hueco de aire encima para que sea un claro usable aunque esté entre colinas. Devuelve el suelo.
+     * Construye el <b>Santuario de Pórpora</b> sobre la superficie del terreno generado: fuerza la
+     * generación del chunk central, busca la altura del suelo y levanta ahí un santuario circular
+     * (plataforma con borde, anillo de columnas con dosel y faroles, pebeteros y un medallón central),
+     * despejando aire encima para que sea un claro usable aunque esté entre colinas. El punto de
+     * aparición (centro, {@code cy+1}) se deja libre. Devuelve el suelo central.
      */
     private static BlockPos buildHub(ServerLevel level) {
-        level.getChunk(0, 0); // fuerza la generación del terreno bajo el hub
+        level.getChunk(0, 0); // fuerza la generación del terreno bajo el santuario
         int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
         int cx = 0, cy = surfaceY, cz = 0;
 
         BlockState floor = com.myhunterxh.common.registry.ModBlocks.PORPORA_GRASS_BLOCK.get().defaultBlockState();
+        BlockState path = com.myhunterxh.common.registry.ModBlocks.PORPORA_ROCK.get().defaultBlockState();
+        BlockState medallion = Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
         BlockState pillar = com.myhunterxh.common.registry.ModBlocks.PORPORA_LOG.get().defaultBlockState();
-        BlockState core = Blocks.SHROOMLIGHT.defaultBlockState();
+        BlockState canopy = com.myhunterxh.common.registry.ModBlocks.PORPORA_LEAVES.get().defaultBlockState();
+        BlockState lamp = Blocks.SHROOMLIGHT.defaultBlockState();
+        BlockState lantern = Blocks.LANTERN.defaultBlockState();
         BlockState air = Blocks.AIR.defaultBlockState();
 
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+
+        // 1) Plataforma circular con borde de roca; despeja una cúpula de aire de 14 de alto encima.
         for (int dx = -HALF; dx <= HALF; dx++) {
             for (int dz = -HALF; dz <= HALF; dz++) {
-                boolean border = Math.abs(dx) == HALF || Math.abs(dz) == HALF;
+                double dist = Math.sqrt(dx * dx + dz * dz);
+                if (dist > HALF + 0.5) continue;
+                boolean edge = dist > HALF - 1.2;
                 m.set(cx + dx, cy, cz + dz);
-                level.setBlock(m, border ? pillar : floor, 2);
-                // Despeja un hueco de aire sobre la plataforma (por si está encajada en una colina).
-                for (int dy = 1; dy <= 8; dy++) {
+                level.setBlock(m, edge ? path : floor, 2);
+                for (int dy = 1; dy <= 14; dy++) {
                     m.set(cx + dx, cy + dy, cz + dz);
                     level.setBlock(m, air, 2);
                 }
-                if (border) {
-                    m.set(cx + dx, cy + 1, cz + dz);
-                    level.setBlock(m, pillar, 2);
-                }
             }
         }
-        // Faro central iluminado.
-        m.set(cx, cy + 1, cz);
-        level.setBlock(m, core, 2);
+
+        // 2) Anillo de 8 columnas (log, altura 6) con farol arriba y un dosel de hojas que las une.
+        int cols = 8;
+        double ringR = HALF - 1;
+        int[][] tops = new int[cols][2];
+        for (int k = 0; k < cols; k++) {
+            double a = k * (Math.PI * 2.0 / cols);
+            int px = cx + (int) Math.round(Math.cos(a) * ringR);
+            int pz = cz + (int) Math.round(Math.sin(a) * ringR);
+            tops[k] = new int[]{px, pz};
+            for (int dy = 1; dy <= 6; dy++) {
+                m.set(px, cy + dy, pz);
+                level.setBlock(m, pillar, 2);
+            }
+            m.set(px, cy + 7, pz);
+            level.setBlock(m, lamp, 2);
+        }
+        // Dosel de hojas entre columnas consecutivas (línea a la altura de la copa).
+        for (int k = 0; k < cols; k++) {
+            int[] p1 = tops[k], p2 = tops[(k + 1) % cols];
+            int steps = Math.max(Math.abs(p2[0] - p1[0]), Math.abs(p2[1] - p1[1]));
+            for (int i = 0; i <= steps; i++) {
+                int lx = p1[0] + (p2[0] - p1[0]) * i / Math.max(1, steps);
+                int lz = p1[1] + (p2[1] - p1[1]) * i / Math.max(1, steps);
+                m.set(lx, cy + 6, lz);
+                if (level.getBlockState(m).isAir()) level.setBlock(m, canopy, 2);
+            }
+        }
+
+        // 3) Pebeteros (postes con farol) en 4 puntos intermedios, a media distancia del centro.
+        for (int[] c : new int[][]{{4, 0}, {-4, 0}, {0, 4}, {0, -4}}) {
+            m.set(cx + c[0], cy + 1, cz + c[1]);
+            level.setBlock(m, pillar, 2);
+            m.set(cx + c[0], cy + 2, cz + c[1]);
+            level.setBlock(m, lantern, 2);
+        }
+
+        // 4) Medallón central (roseta de roca/ladrillo cincelado); el centro (spawn) queda libre arriba.
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                if (Math.abs(dx) == 2 && Math.abs(dz) == 2) continue; // esquinas fuera → roseta
+                m.set(cx + dx, cy, cz + dz);
+                level.setBlock(m, (dx == 0 && dz == 0) ? lamp : medallion, 2);
+            }
+        }
+        // El centro luce por debajo (lamp en cy) pero el spawn (cy+1) queda despejado.
         return new BlockPos(cx, cy, cz);
     }
 

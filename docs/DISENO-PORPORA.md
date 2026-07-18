@@ -27,7 +27,9 @@ Plan para convertir Pórpora (hoy un mundo **plano** y vacío) en una dimensión
    Pórpora: **Campamento de Pórpora** (fortín amurallado con torres + guarnición de 5 Guardianes de
    tipos variados) y **Mina de Pórpora** (pozo escalonado con vetas de `nen_ore` expuestas + 2 guardias).
    `PorporaCamp/Mine Structure+Piece`, registradas en `ModStructures`, con su `structure`/`structure_set`.
-4. **Santuario de aparición** ⬜ — mejorar la zona de spawn (hub) a un santuario en condiciones.
+4. **Santuario de aparición** ✅ — `buildHub` rehecho: **santuario circular** (plataforma con borde de
+   roca, anillo de 8 columnas con **dosel de hojas** y faroles, pebeteros con farol y un **medallón
+   central** iluminado). El punto de spawn queda **despejado** (antes aparecías dentro de un faro).
 5. **Cartas** ⬜ — mejorar las cartas "a las que dijimos" (a concretar con el usuario).
 
 ## Guardianes de Pórpora (1)
