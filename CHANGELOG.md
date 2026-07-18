@@ -3,6 +3,16 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.55.0] — 2026-07-18 — Pórpora (4): santuario de aparición
+
+El hub de spawn deja de ser una plataforma pelada y pasa a ser un **santuario en condiciones**.
+
+- **`buildHub` rehecho**: santuario **circular** con borde de roca, **anillo de 8 columnas** rematadas
+  con farol y unidas por un **dosel de hojas de porpora**, **pebeteros** (postes con farol) alrededor y
+  un **medallón central** iluminado (roseta de ladrillo cincelado).
+- El **punto de aparición queda despejado** (antes aparecías dentro del faro central). Se sigue asentando
+  sobre la superficie del terreno (`getHeight`). Java puro → validado por CI.
+
 ## [0.54.0] — 2026-07-11 — Pórpora (3): campamentos + minas (estructuras)
 
 Dos estructuras procedurales que pueblan la dimensión con los Guardianes de Pórpora.
