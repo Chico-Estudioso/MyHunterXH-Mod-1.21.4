@@ -81,6 +81,10 @@ Falta `DISENO-GACHA.md` (a plantear con el usuario: moneda, tiradas, rarezas, si
 - **Examen de Cazador** ✅: `HunterExam`, `ExamPhase`, `ExamArena`, `PersonalityTest`, `QuestionBank`.
 - **Teléfono** ✅: `HunterPhone` + apps (Bestiary, GPS, misiones, contactos, duelos, historias Gon/Netero, roster de mentores).
 - **Misiones/Tienda/Cartas/Historia** ✅/🟡: `mission/`, `shop/`, `card/` (libro de cartas de Greed Island), `story/`.
+- **Historia — arco del Inframundo** 🟡 (1/3): "La Guerra de las Familias", puente Examen→Greed Island.
+  Espina narrativa jugable (`phone/UnderworldStory` + contacto **el Corredor**, enganche en `NeteroStory`),
+  con elección de bando (Mafia/Asociación) y final ramificado. Faltan enemigos (La Mano Vacía) y
+  set-pieces/clímax. Doc: `DISENO-ARCO-INFRAMUNDO.md`.
 
 ## 10. Cliente / UI / red ✅
 
@@ -99,7 +103,7 @@ Falta `DISENO-GACHA.md` (a plantear con el usuario: moneda, tiradas, rarezas, si
 - **Mau** — 2 extras universales con desbloqueo **provisional** (`MauUnlocks.EXAMPLE_MAUS`); faltan extras por tipo + rarezas + gate de tipo.
 - **Ciencia Quimera** — solo **3 recetas** (`aura_max_vial`, `card_book`, `nen_apple`); recetas complejas por ampliar (`AlchemyRecipes.java:17`). `AlchemyTableBlock` abre panel sin BlockEntity.
 - **Greed Island** — solo "fontanería" (Fase A1); framework boss+carta+recompensa = A2 (`GreedIsland.java:28`). **Porpora** — recompensas y reto final pendientes (`Porpora.java:26`).
-- **Cartas** — categorías `BEAST`/`COSMETIC` declaradas **sin cartas** (`Cards.java:8`).
+- **Cartas** — categorías `BEAST` (5) y `COSMETIC` (4) ya pobladas (rework de Pórpora 5/5).
 - **Umbrellas (mentores)** — GUIs de mentor / árbol anidado / popup épico / misiones = "fases posteriores"; materiales (gemas/fragmentos) aún no se consumen (`HatsuUmbrellas.java:24,168`).
 - **Ítems placeholder** — ~40 ítems del lote Ciencia Quimera con textura provisional negro/rosa (`ModItems.java:203-296`); ítems de mercader también.
 - **Sonidos** — `SoundEvents` registrados sin audio real (placeholder, `ModSounds.java:14`).

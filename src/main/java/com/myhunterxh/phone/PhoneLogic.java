@@ -46,6 +46,7 @@ public final class PhoneLogic {
             String who = action.substring(5);
             if ("gon".equals(who)) GonStory.call(sp);
             else if ("netero".equals(who)) NeteroStory.call(sp);
+            else if ("corredor".equals(who)) UnderworldStory.call(sp);
         } else if (action.startsWith("duel:")) {
             summonDuel(sp, action.substring(5));
         } else if (action.startsWith("gps:")) {
