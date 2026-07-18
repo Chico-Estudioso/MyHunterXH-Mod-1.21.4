@@ -13,6 +13,10 @@ import com.myhunterxh.worldgen.MentorPiece;
 import com.myhunterxh.worldgen.MentorStructure;
 import com.myhunterxh.worldgen.MilitaryCampPiece;
 import com.myhunterxh.worldgen.MilitaryCampStructure;
+import com.myhunterxh.worldgen.PorporaCampPiece;
+import com.myhunterxh.worldgen.PorporaCampStructure;
+import com.myhunterxh.worldgen.PorporaMinePiece;
+import com.myhunterxh.worldgen.PorporaMineStructure;
 import com.myhunterxh.worldgen.NenDepositPiece;
 import com.myhunterxh.worldgen.NenDepositStructure;
 import com.myhunterxh.worldgen.ReinforcedMafiaPiece;
@@ -84,6 +88,23 @@ public final class ModStructures {
 
     public static final Supplier<StructurePieceType> MILITARY_CAMP_PIECE =
             STRUCTURE_PIECES.register("military_camp", () -> (StructurePieceType.ContextlessType) MilitaryCampPiece::new);
+
+    // --- Estructuras de Pórpora (endgame) ---
+    public static final Supplier<StructureType<PorporaCampStructure>> PORPORA_CAMP =
+            STRUCTURE_TYPES.register("porpora_camp", () -> {
+                StructureType<PorporaCampStructure> type = () -> PorporaCampStructure.CODEC;
+                return type;
+            });
+    public static final Supplier<StructurePieceType> PORPORA_CAMP_PIECE =
+            STRUCTURE_PIECES.register("porpora_camp", () -> (StructurePieceType.ContextlessType) PorporaCampPiece::new);
+
+    public static final Supplier<StructureType<PorporaMineStructure>> PORPORA_MINE =
+            STRUCTURE_TYPES.register("porpora_mine", () -> {
+                StructureType<PorporaMineStructure> type = () -> PorporaMineStructure.CODEC;
+                return type;
+            });
+    public static final Supplier<StructurePieceType> PORPORA_MINE_PIECE =
+            STRUCTURE_PIECES.register("porpora_mine", () -> (StructurePieceType.ContextlessType) PorporaMinePiece::new);
 
     // --- Estructuras de Fase 8 ---
     public static final Supplier<StructureType<NenDepositStructure>> NEN_DEPOSIT =

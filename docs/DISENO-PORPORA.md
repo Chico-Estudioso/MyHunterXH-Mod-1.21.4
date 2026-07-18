@@ -23,7 +23,10 @@ Plan para convertir Pórpora (hoy un mundo **plano** y vacío) en una dimensión
    (gradiente en Y + ruido de continentalness/erosion) con superficie porpora (grass/rock/stone) y
    suelo de bedrock; **bosques** (árboles `porpora_log`+`porpora_leaves`) y **minas** (vetas de
    `nen_ore`). El hub se asienta solo sobre la superficie (`getHeight`). Falta afinar el relieve.
-3. **Campamentos + minas** ⬜ — estructuras procedurales que colocan a los Guardianes y puntos de minado.
+3. **Campamentos + minas** 🟡 (hecho, **a probar en juego**) — 2 estructuras procedurales en el bioma de
+   Pórpora: **Campamento de Pórpora** (fortín amurallado con torres + guarnición de 5 Guardianes de
+   tipos variados) y **Mina de Pórpora** (pozo escalonado con vetas de `nen_ore` expuestas + 2 guardias).
+   `PorporaCamp/Mine Structure+Piece`, registradas en `ModStructures`, con su `structure`/`structure_set`.
 4. **Santuario de aparición** ⬜ — mejorar la zona de spawn (hub) a un santuario en condiciones.
 5. **Cartas** ⬜ — mejorar las cartas "a las que dijimos" (a concretar con el usuario).
 

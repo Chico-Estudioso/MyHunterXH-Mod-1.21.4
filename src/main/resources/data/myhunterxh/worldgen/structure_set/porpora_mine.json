@@ -1,0 +1,11 @@
+{
+    "structures": [
+        { "structure": "myhunterxh:porpora_mine", "weight": 1 }
+    ],
+    "placement": {
+        "type": "minecraft:random_spread",
+        "spacing": 36,
+        "separation": 10,
+        "salt": 662014883
+    }
+}
