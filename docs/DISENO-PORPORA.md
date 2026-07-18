@@ -19,8 +19,10 @@ Plan para convertir Pórpora (hoy un mundo **plano** y vacío) en una dimensión
 1. **Enemigos Nen (Guardianes de Pórpora)** ✅ — 6 hostiles con Nen (uno por tipo), stats de endgame,
    vía el sistema data-driven `WorldNpc` (sin clases nuevas). En los spawners del bioma + huevos. Son el
    **prerrequisito de los campamentos**. Texturas provisionales.
-2. **Terreno** ⬜ — pasar de plano a **ruido** (montañas, relieves, valles) con bloques porpora, +
-   **bosques** (árboles porpora) y **minas** (menas/vetas). *Necesita testeo en juego.*
+2. **Terreno** 🟡 (hecho, **a probar en juego**) — de plano a **ruido**: `noise_settings` propio
+   (gradiente en Y + ruido de continentalness/erosion) con superficie porpora (grass/rock/stone) y
+   suelo de bedrock; **bosques** (árboles `porpora_log`+`porpora_leaves`) y **minas** (vetas de
+   `nen_ore`). El hub se asienta solo sobre la superficie (`getHeight`). Falta afinar el relieve.
 3. **Campamentos + minas** ⬜ — estructuras procedurales que colocan a los Guardianes y puntos de minado.
 4. **Santuario de aparición** ⬜ — mejorar la zona de spawn (hub) a un santuario en condiciones.
 5. **Cartas** ⬜ — mejorar las cartas "a las que dijimos" (a concretar con el usuario).

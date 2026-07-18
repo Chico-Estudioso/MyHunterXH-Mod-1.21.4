@@ -1,19 +1,11 @@
 {
   "type": "myhunterxh:porpora",
   "generator": {
-    "type": "minecraft:flat",
-    "settings": {
-      "biome": "myhunterxh:porpora",
-      "lakes": false,
-      "features": false,
-      "layers": [
-        { "block": "minecraft:bedrock", "height": 1 },
-        { "block": "myhunterxh:porpora_stone", "height": 54 },
-        { "block": "myhunterxh:porpora_rock", "height": 6 },
-        { "block": "myhunterxh:porpora_stone", "height": 3 },
-        { "block": "myhunterxh:porpora_grass_block", "height": 1 }
-      ],
-      "structure_overrides": []
+    "type": "minecraft:noise",
+    "settings": "myhunterxh:porpora",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "myhunterxh:porpora"
     }
   }
 }
