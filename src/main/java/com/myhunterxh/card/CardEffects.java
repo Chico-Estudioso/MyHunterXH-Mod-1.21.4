@@ -46,4 +46,36 @@ public final class CardEffects {
         player.addEffect(new MobEffectInstance(effect, durationTicks, amplifier));
         return true;
     }
+
+    /**
+     * Cartas de bestia: aplica una tanda de efectos temáticos (fuerza, resistencia, etc.) y anuncia la
+     * carta con su mensaje {@code card.effect.myhunterxh.<cardId>}.
+     */
+    public static boolean buff(ServerPlayer player, String cardId, MobEffectInstance... effects) {
+        for (MobEffectInstance e : effects) {
+            player.addEffect(e);
+        }
+        player.displayClientMessage(Component.translatable("card.effect.myhunterxh." + cardId), true);
+        return true;
+    }
+
+    /** Cosmético: baña al jugador en destellos (partículas end_rod), sin efecto jugable. */
+    public static boolean sparkle(ServerPlayer player) {
+        spawnAura(player, net.minecraft.core.particles.ParticleTypes.END_ROD, 40);
+        player.displayClientMessage(Component.translatable("card.effect.myhunterxh.cosmetic_sparkle"), true);
+        return true;
+    }
+
+    /** Cosmético: fulgor dorado (partículas de tótem) + un breve resplandor visible (Glowing). */
+    public static boolean radiance(ServerPlayer player) {
+        spawnAura(player, net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, 60);
+        player.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 1200, 0));
+        player.displayClientMessage(Component.translatable("card.effect.myhunterxh.cosmetic_radiance"), true);
+        return true;
+    }
+
+    private static void spawnAura(ServerPlayer player, net.minecraft.core.particles.ParticleOptions particle, int count) {
+        player.serverLevel().sendParticles(particle,
+                player.getX(), player.getY() + 1.0, player.getZ(), count, 0.5, 1.0, 0.5, 0.03);
+    }
 }

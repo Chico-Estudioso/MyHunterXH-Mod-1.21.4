@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.56.0] — 2026-07-18 — Pórpora (5): cartas de bestia y cosméticas
+
+Se pueblan las dos categorías de carta que estaban **vacías**, cerrando el rework de Pórpora.
+
+- **5 cartas de bestia** (`BEAST`) — el porte temporal de un animal (buffs temáticos vía
+  `CardEffects.buff`): **Buey** (Fuerza + Resistencia, D), **Lobo** (Velocidad II + Visión nocturna, E),
+  **Halcón** (Caída lenta + Salto II, E), **Oso** (Regeneración II + Absorción III, D) y **Quimera**
+  (Fuerza + Velocidad + Resistencia, C).
+- **4 cartas cosméticas** (`COSMETIC`), sin ventaja jugable: **Resplandor** (Glowing), **Héroe**
+  (aura de Héroe de la aldea), **Destellos** y **Fulgor** (partículas vía nuevos `CardEffects.sparkle`
+  y `CardEffects.radiance`).
+- Registradas como ítem genérico (`UtilityCardItem`), con su **modelo**, **lang ES/EN**
+  (`item.`, `card.desc.`, `card.effect.`) y visibles en la pestaña creativa.
+
 ## [0.55.0] — 2026-07-18 — Pórpora (4): santuario de aparición
 
 El hub de spawn deja de ser una plataforma pelada y pasa a ser un **santuario en condiciones**.

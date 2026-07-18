@@ -32,6 +32,45 @@ public final class Cards {
                 p -> CardEffects.potion(p, net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0)));
         reg(new CardDef("water_breathing", CardRarity.F, CardCategory.UTILITY,
                 p -> CardEffects.potion(p, net.minecraft.world.effect.MobEffects.WATER_BREATHING, 2400, 0)));
+
+        // Cartas de bestia — invocan el porte de un animal (buffs temáticos temporales).
+        reg(new CardDef("beast_ox", CardRarity.D, CardCategory.BEAST,
+                p -> CardEffects.buff(p, "beast_ox",
+                        eff(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 1200, 0),
+                        eff(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 1200, 0))));
+        reg(new CardDef("beast_wolf", CardRarity.E, CardCategory.BEAST,
+                p -> CardEffects.buff(p, "beast_wolf",
+                        eff(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 1800, 1),
+                        eff(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 3600, 0))));
+        reg(new CardDef("beast_falcon", CardRarity.E, CardCategory.BEAST,
+                p -> CardEffects.buff(p, "beast_falcon",
+                        eff(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 1200, 0),
+                        eff(net.minecraft.world.effect.MobEffects.JUMP, 1800, 1))));
+        reg(new CardDef("beast_bear", CardRarity.D, CardCategory.BEAST,
+                p -> CardEffects.buff(p, "beast_bear",
+                        eff(net.minecraft.world.effect.MobEffects.REGENERATION, 400, 1),
+                        eff(net.minecraft.world.effect.MobEffects.ABSORPTION, 1800, 2))));
+        reg(new CardDef("beast_chimera", CardRarity.C, CardCategory.BEAST,
+                p -> CardEffects.buff(p, "beast_chimera",
+                        eff(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 900, 1),
+                        eff(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 900, 1),
+                        eff(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 900, 1))));
+
+        // Cartas cosméticas — puro espectáculo, sin ventaja jugable.
+        reg(new CardDef("cosmetic_glow", CardRarity.F, CardCategory.COSMETIC,
+                p -> CardEffects.buff(p, "cosmetic_glow",
+                        eff(net.minecraft.world.effect.MobEffects.GLOWING, 2400, 0))));
+        reg(new CardDef("cosmetic_hero", CardRarity.E, CardCategory.COSMETIC,
+                p -> CardEffects.buff(p, "cosmetic_hero",
+                        eff(net.minecraft.world.effect.MobEffects.HERO_OF_THE_VILLAGE, 3600, 0))));
+        reg(new CardDef("cosmetic_sparkle", CardRarity.G, CardCategory.COSMETIC, CardEffects::sparkle));
+        reg(new CardDef("cosmetic_radiance", CardRarity.F, CardCategory.COSMETIC, CardEffects::radiance));
+    }
+
+    /** Atajo para construir una instancia de efecto de poción para las cartas de bestia. */
+    private static net.minecraft.world.effect.MobEffectInstance eff(
+            net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect, int duration, int amplifier) {
+        return new net.minecraft.world.effect.MobEffectInstance(effect, duration, amplifier);
     }
 
     private static void reg(CardDef def) {

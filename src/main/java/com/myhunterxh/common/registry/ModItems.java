@@ -95,6 +95,17 @@ public final class ModItems {
     public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_NIGHT_VISION = registerUtilityCard("night_vision");
     public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_WATER_BREATHING = registerUtilityCard("water_breathing");
 
+    // Cartas de bestia y cosméticas (usan el mismo ítem genérico; su categoría la define su CardDef).
+    public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_BEAST_OX = registerUtilityCard("beast_ox");
+    public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_BEAST_WOLF = registerUtilityCard("beast_wolf");
+    public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_BEAST_FALCON = registerUtilityCard("beast_falcon");
+    public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_BEAST_BEAR = registerUtilityCard("beast_bear");
+    public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_BEAST_CHIMERA = registerUtilityCard("beast_chimera");
+    public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_COSMETIC_GLOW = registerUtilityCard("cosmetic_glow");
+    public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_COSMETIC_HERO = registerUtilityCard("cosmetic_hero");
+    public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_COSMETIC_SPARKLE = registerUtilityCard("cosmetic_sparkle");
+    public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_COSMETIC_RADIANCE = registerUtilityCard("cosmetic_radiance");
+
     public static final DeferredHolder<Item, com.myhunterxh.items.PorporaKeyItem> PORPORA_KEY =
             ITEMS.registerItem("porpora_key", com.myhunterxh.items.PorporaKeyItem::new,
                     new Item.Properties().stacksTo(1)
