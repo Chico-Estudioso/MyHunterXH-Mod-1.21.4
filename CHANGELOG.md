@@ -3,6 +3,18 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.54.0] — 2026-07-11 — Pórpora (3): campamentos + minas (estructuras)
+
+Dos estructuras procedurales que pueblan la dimensión con los Guardianes de Pórpora.
+
+- **Campamento de Pórpora**: fortín amurallado (bloques porpora) con torres iluminadas en las esquinas
+  y **guarnición de 5 Guardianes** de tipos variados (Centinela, Titiritero, Espectro, Conjurador, Vidente).
+- **Mina de Pórpora**: **pozo escalonado** excavado con **vetas de mena de Nen** (`nen_ore`) expuestas en
+  las paredes, vigas de soporte iluminadas y **2 guardias**.
+- `PorporaCamp/Mine Structure`+`Piece` (patrón procedural del mod, sin `.nbt`), registradas en
+  `ModStructures`, con su `structure` + `structure_set` (random_spread) acotado al bioma de Pórpora.
+- ⚠️ El worldgen no lo valida la CI; a confirmar en juego. Siguiente: **santuario de spawn** y **cartas**.
+
 ## [0.53.0] — 2026-07-11 — Pórpora (2): terreno de ruido (montañas, bosques, minas)
 
 ⚠️ **A probar en juego** — la CI no valida el worldgen JSON.

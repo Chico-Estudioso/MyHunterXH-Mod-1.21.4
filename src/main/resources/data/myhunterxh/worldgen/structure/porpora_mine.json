@@ -1,0 +1,7 @@
+{
+    "type": "myhunterxh:porpora_mine",
+    "biomes": ["myhunterxh:porpora"],
+    "step": "surface_structures",
+    "spawn_overrides": {},
+    "terrain_adaptation": "beard_thin"
+}
