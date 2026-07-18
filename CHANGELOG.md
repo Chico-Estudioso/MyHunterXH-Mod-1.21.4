@@ -3,6 +3,24 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.57.0] — 2026-07-18 — Historia: arco del Inframundo (1/3) — espina narrativa
+
+Continúa la historia con un arco **original** (inspirado en Yorknew): **"La Guerra de las Familias"**,
+pensado como **puente de poder entre el Examen de Cazador y Greed Island**.
+
+- **Enganche**: la **primera misión de Netero** (al llamarle con rango ★1) te encamina al bajo mundo
+  portuario, en guerra por culpa de un sindicato Nen sin rostro, **La Mano Vacía**, que descabeza a las
+  familias para robar su aura. Desbloquea un contacto nuevo del Teléfono: **el Corredor**.
+- **Espina narrativa jugable** (`UnderworldStory`, 5 stages guiados por el Corredor, con Kurapika en
+  diálogo): gánate un nombre en el bajo mundo → Kurapika revela el **Ojo de Aura** → infiltración en el
+  mercado negro → golpe final. Los gates usan **rango** y **reputación Mafia/Asociación** (ya existentes),
+  así que es jugable y testeable **ya**, sin enemigos nuevos.
+- **Elección de bando**: el desenlace se **ramifica** según domine tu reputación Mafia o Asociación
+  (final "de las familias" vs "de la Asociación"), con **recompensa** (Jenny + Ficha de Gacha) y un
+  **puente explícito a Greed Island**.
+- Reutiliza `storyStage` (valores ≥ 5) sin tocar el paquete de sync ni romper el hilo de mentores.
+- Doc: `DISENO-ARCO-INFRAMUNDO.md`. Fases 2-3 (sindicato La Mano Vacía + set-pieces/clímax) pendientes.
+
 ## [0.56.0] — 2026-07-18 — Pórpora (5): cartas de bestia y cosméticas
 
 Se pueblan las dos categorías de carta que estaban **vacías**, cerrando el rework de Pórpora.

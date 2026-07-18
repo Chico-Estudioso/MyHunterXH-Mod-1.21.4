@@ -16,7 +16,8 @@ public final class PhoneContacts {
         GON("gon", "Gon (futuro)", false),
         HISOKA("hisoka", "Hisoka", true),
         KURAPIKA("kurapika", "Kurapika", true),
-        NETERO("netero", "Netero", false);
+        NETERO("netero", "Netero", false),
+        CORREDOR("corredor", "el Corredor", false);
 
         public final String id;
         public final String displayName;
@@ -43,6 +44,7 @@ public final class PhoneContacts {
             case HISOKA -> cap.getHunterLevel() >= NenConfig.COMMON.phoneHisokaUnlockLevel.get();
             case KURAPIKA -> cap.getMissionsCompleted() >= NenConfig.COMMON.phoneKurapikaBountyMissions.get();
             case NETERO -> cap.getStoryStage() >= NenConfig.COMMON.phoneNeteroStoryStage.get();
+            case CORREDOR -> cap.getStoryStage() >= UnderworldStory.START_STAGE;
         };
     }
 

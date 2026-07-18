@@ -2,6 +2,7 @@ package com.myhunterxh.phone;
 
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.hatsu.MentorRank;
+import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -29,6 +30,24 @@ public final class NeteroStory {
         NenType type = cap.getNenType();
         if (type == NenType.UNKNOWN) {
             say(sp, "Primero revela tu tipo de Nen con la Copa con Hoja.");
+            return;
+        }
+
+        // Primera misión de Netero: el arco del Inframundo, puente de poder entre el Examen y Greed
+        // Island. En cuanto te estableces como Cazador (★1), te encamina al bajo mundo antes de nada.
+        if (cap.getStoryStage() < UnderworldStory.START_STAGE) {
+            if (cap.getHunterRank().ordinal() < HunterRank.STAR_1.ordinal()) {
+                say(sp, "Antes de presentarte a nadie, fórjate: alcanza rango §fCazador ★1§f. Te tengo "
+                        + "reservado un primer trabajo de verdad.");
+                return;
+            }
+            say(sp, "Escucha bien. El puerto bajo se desangra: un sindicato Nen, La Mano Vacía, descabeza a "
+                    + "las familias del bajo mundo y roba su aura.");
+            say(sp, "Es tu prueba antes de aspirar a Greed Island. Baja, gánate un nombre y detén esto. Te paso "
+                    + "a mi enlace: §fel Corredor§f.");
+            cap.setStoryStage(UnderworldStory.START_STAGE);
+            NenCapabilityProvider.sync(sp);
+            sp.sendSystemMessage(Component.literal("§b[Teléfono] §fNuevo contacto desbloqueado: §eel Corredor"));
             return;
         }
 
