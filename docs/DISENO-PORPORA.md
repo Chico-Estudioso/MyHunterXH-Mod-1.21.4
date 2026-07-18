@@ -30,7 +30,12 @@ Plan para convertir Pórpora (hoy un mundo **plano** y vacío) en una dimensión
 4. **Santuario de aparición** ✅ — `buildHub` rehecho: **santuario circular** (plataforma con borde de
    roca, anillo de 8 columnas con **dosel de hojas** y faroles, pebeteros con farol y un **medallón
    central** iluminado). El punto de spawn queda **despejado** (antes aparecías dentro de un faro).
-5. **Cartas** ⬜ — mejorar las cartas "a las que dijimos" (a concretar con el usuario).
+5. **Cartas** ✅ — pobladas las categorías vacías **BEAST** y **COSMETIC**: 5 cartas de bestia
+   (Buey, Lobo, Halcón, Oso, Quimera — buffs temáticos temporales vía `CardEffects.buff`) y 4
+   cosméticas (Resplandor/Glowing, Héroe/Hero of the Village, Destellos y Fulgor con partículas vía
+   `CardEffects.sparkle`/`radiance`). Registradas como ítem genérico (`UtilityCardItem`), con modelo,
+   lang ES/EN (`item.`, `card.desc.`, `card.effect.`) y aparecen en la pestaña creativa. Con esto se
+   cierra el rework de Pórpora.
 
 ## Guardianes de Pórpora (1)
 
