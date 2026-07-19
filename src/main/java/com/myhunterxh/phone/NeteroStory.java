@@ -41,7 +41,7 @@ public final class NeteroStory {
                         + "reservado un primer trabajo de verdad.");
                 return;
             }
-            say(sp, "Escucha bien. El puerto bajo se desangra: un sindicato Nen, La Mano Vacía, descabeza a "
+            say(sp, "Escucha bien. El puerto bajo se desangra: un sindicato Nen, el Corazón Carmesí, descabeza a "
                     + "las familias del bajo mundo y roba su aura.");
             say(sp, "Es tu prueba antes de aspirar a Greed Island. Baja, gánate un nombre y detén esto. Te paso "
                     + "a mi enlace: §fel Corredor§f.");

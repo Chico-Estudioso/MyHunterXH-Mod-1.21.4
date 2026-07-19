@@ -1,24 +1,36 @@
 package com.myhunterxh.phone;
 
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.common.registry.ModWorldNpcs;
+import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.function.Supplier;
 
 /**
  * <b>Arco del Inframundo — "La Guerra de las Familias"</b> (continuación de la historia, original de
- * este HxH). Tras el hilo de mentores, Netero te encamina al bajo mundo portuario, en guerra: un
- * sindicato Nen sin rostro, <i>La Mano Vacía</i>, está descabezando a las viejas familias para
- * monopolizar un mercado negro de aura. El jugador navega el inframundo eligiendo bando —trabajar
- * para las familias (reputación Mafia) o reportarlas a la Asociación (reputación Asociación)— y el
- * desenlace cambia según qué reputación domine.
+ * este HxH). <b>Puente de poder entre el Examen de Cazador y Greed Island</b> (★1 → ★3).
  *
- * <p>El arco se guía por el contacto <b>el Corredor</b> (fixer del bajo mundo), con Kurapika como
- * aliado dentro del diálogo. Reutiliza el {@code storyStage} de la capability (valores ≥ 5) para no
- * añadir estado nuevo: el hilo de mentores solo exige {@code >= 4}, así que no se ve afectado.</p>
+ * <p>El bajo mundo portuario está en guerra: <b>el Corazón Carmesí</b> —un sindicato Nen cuyo núcleo
+ * late escarlata y cuyos miembros visten púrpura— descabeza a las viejas familias no por oro, sino
+ * para <b>robar su aura</b>. Persiguen una reliquia, el <b>Ojo de Aura</b>. La Asociación (Netero)
+ * manda al jugador a infiltrarse y detenerlos. Kurapika aparece como aliado (guardaespaldas de la
+ * <b>Familia Sorède</b>); el guía diario es <b>el Corredor</b>, un fixer del bajo mundo.</p>
+ *
+ * <p>El arco navega la <b>elección de bando</b> (reputación Mafia ↔ Asociación) y el <b>desenlace se
+ * ramifica</b> según cuál domine. Los golpes clave son <b>combate real</b>: derrotar a la Arteria
+ * Carmesí abre el clímax, y derrotar al Corazón Escarlata cierra el arco. Reutiliza {@code storyStage}
+ * (valores ≥ 5); el hilo de mentores solo exige {@code >= 4}, así que no se ve afectado.</p>
  */
 public final class UnderworldStory {
 
@@ -26,9 +38,9 @@ public final class UnderworldStory {
 
     /** Primer stage del arco (lo fija {@link NeteroStory} al encaminarte al bajo mundo). */
     public static final int START_STAGE = 5;
-    private static final int STAGE_KURAPIKA = 6;   // Kurapika te contacta: revela a La Mano Vacía
-    private static final int STAGE_INFILTRATE = 7; // te infiltras en el mercado negro
-    private static final int STAGE_CLIMAX = 8;     // listo para el golpe final
+    private static final int STAGE_KURAPIKA = 6;   // Kurapika te contacta: revela al Corazón Carmesí
+    private static final int STAGE_INFILTRATE = 7; // te infiltras; caza a la Arteria Carmesí
+    private static final int STAGE_CLIMAX = 8;     // enfréntate al Corazón Escarlata
     private static final int STAGE_RESOLVED = 9;   // arco cerrado (epílogo según bando)
 
     /** Reputación Mafia de partida (por defecto en la capability); "> base" = ya tocaste el bajo mundo. */
@@ -54,7 +66,8 @@ public final class UnderworldStory {
     // ── Stage 5: el aviso ────────────────────────────────────────────────────
     private static void stageStart(ServerPlayer sp, INenCapability cap) {
         say(sp, "Así que Netero te envía. El puerto bajo es un polvorín: las viejas familias caen una a una.");
-        say(sp, "Dicen que es §fLa Mano Vacía§7 —asesinos de Nen sin rostro— vaciando a las familias de su aura.");
+        say(sp, "Es §fel Corazón Carmesí§7: su núcleo late escarlata, sus miembros visten púrpura. No roban "
+                + "oro... roban §baura§7, vaciando a usuarios de Nen.");
         say(sp, "§7Primero, gánate un nombre aquí abajo. Acepta trabajos de la mafia o repórtalos a la Asociación:");
         say(sp, "§7• Habla con el §fJefe Mafioso§7 en una Guarida para trabajos sucios (reputación Mafia).");
         say(sp, "§7• O cumple §fcontratos de la Asociación§7 y limpia el bajo mundo (reputación Asociación).");
@@ -69,55 +82,41 @@ public final class UnderworldStory {
     // ── Stage 6: Kurapika ─────────────────────────────────────────────────────
     private static void stageKurapika(ServerPlayer sp, INenCapability cap) {
         say(sp, "El que quería verte es §fKurapika§7. Trabaja de guardaespaldas para la §fFamilia Sorède§7.");
-        line(sp, "§e[Kurapika] §fLa Mano Vacía no roba oro: roba §baura§f. Cazan a usuarios de Nen y la extraen.");
-        line(sp, "§e[Kurapika] §fVan tras una reliquia —el §bOjo de Aura§f— que multiplicaría su poder. Hay que adelantarse.");
+        line(sp, "§e[Kurapika] §fEl Corazón Carmesí caza a usuarios de Nen y les §bextrae el aura§f. Van tras "
+                + "una reliquia —el §bOjo de Aura§f— que multiplicaría su poder. Hay que adelantarse.");
         if (cap.getHunterRank().ordinal() >= HunterRank.STAR_1.ordinal()) {
             advance(sp, cap, STAGE_INFILTRATE);
-            say(sp, "§7Tienes rango para esto. La reliquia sale a subasta en el mercado negro. Infíltrate.");
+            say(sp, "§7Tienes rango para esto. Su brazo ejecutor es §fla Arteria Carmesí§7. Encuéntrala e "
+                    + "interrógala... o acábala. Vuelve a llamarme cuando estés listo para el golpe.");
         } else {
-            say(sp, "§8[Objetivo] Alcanza rango §fCazador ★1§8 para que te dejen entrar al mercado negro.");
+            say(sp, "§8[Objetivo] Alcanza rango §fCazador ★1§8 para que te dejen entrar al bajo mundo profundo.");
         }
     }
 
-    // ── Stage 7: infiltración ─────────────────────────────────────────────────
+    // ── Stage 7: infiltración → caza a la Arteria Carmesí ─────────────────────
     private static void stageInfiltrate(ServerPlayer sp, INenCapability cap) {
-        say(sp, "El mercado negro es un nido de escorpiones. Muévete con cabeza y no confíes en nadie.");
-        boolean ready = cap.getHunterRank().ordinal() >= HunterRank.STAR_2.ordinal()
-                || cap.getReputationMafia() >= 25;
-        if (ready) {
-            advance(sp, cap, STAGE_CLIMAX);
-            say(sp, "§7La Mano Vacía atacará la subasta para llevarse el Ojo de Aura. Estarás allí. Prepárate para el golpe.");
-        } else {
-            say(sp, "§8[Objetivo] Gánate su confianza: rango §fCazador ★2§8 o §freputación Mafia ≥ 25§8.");
+        if (cap.getHunterRank().ordinal() < HunterRank.STAR_2.ordinal() && cap.getReputationMafia() < 25) {
+            say(sp, "Aún no te has ganado su confianza. La Arteria no se deja ver por cualquiera.");
+            say(sp, "§8[Objetivo] Gánatelos: rango §fCazador ★2§8 o §freputación Mafia ≥ 25§8.");
+            return;
         }
+        say(sp, "Te he tendido el encuentro. §fLa Arteria Carmesí§7 viene hacia ti. Acaba con ella y sabremos "
+                + "dónde late el Corazón.");
+        spawnEnemy(sp, ModWorldNpcs.CARMESI_ARTERIA, "§5la Arteria Carmesí");
+        sp.sendSystemMessage(Component.literal("§8[Objetivo] Derrota a §5la Arteria Carmesí§8."));
     }
 
-    // ── Stage 8: el golpe final ──────────────────────────────────────────────
+    // ── Stage 8: el golpe final → enfréntate al Corazón Escarlata ─────────────
     private static void stageClimax(ServerPlayer sp, INenCapability cap) {
         if (cap.getHunterRank().ordinal() < HunterRank.STAR_3.ordinal()) {
-            say(sp, "El Sin Rostro que lidera La Mano Vacía es letal. Aún no estás a su altura.");
+            say(sp, "El Corazón Escarlata que lidera el sindicato es letal. Aún no estás a su altura.");
             say(sp, "§8[Objetivo] Alcanza rango §fCazador ★3§8 antes del enfrentamiento final.");
             return;
         }
-        advance(sp, cap, STAGE_RESOLVED);
-        resolveEnding(sp, cap);
-    }
-
-    /** Desenlace ramificado según qué reputación domine, con recompensa. */
-    private static void resolveEnding(ServerPlayer sp, INenCapability cap) {
-        boolean mafiaSide = cap.getReputationMafia() > cap.getReputationAssociation();
-        if (mafiaSide) {
-            say(sp, "Lo hiciste a la manera de las familias: caos, sangre y un trono vacío que ahora es tuyo por derecho.");
-            line(sp, "§e[Kurapika] §fNo apruebo tus métodos... pero La Mano Vacía ha caído. El Ojo de Aura está a salvo.");
-            say(sp, "§6El bajo mundo te teme y te respeta. La Familia Sorède te debe una.");
-        } else {
-            say(sp, "Lo hiciste a la manera de la Asociación: limpio, justo, sin caer en su juego. Netero estará orgulloso.");
-            line(sp, "§e[Kurapika] §fGracias a ti, el Ojo de Aura no caerá en manos equivocadas. Tienes mi respeto, Cazador.");
-            say(sp, "§6Has desmantelado La Mano Vacía y devuelto la paz al puerto bajo.");
-        }
-        grantReward(sp, cap, mafiaSide);
-        say(sp, "§7Con esto dejas de ser un novato. El siguiente paso es §fGreed Island§7: los verdaderos "
-                + "monstruos te esperan allí. Consigue una carta de jefe.");
+        say(sp, "Es la hora. §4El Corazón Escarlata§7 ha salido de su guarida a por ti. Acábalo y el sindicato "
+                + "caerá con él.");
+        spawnEnemy(sp, ModWorldNpcs.CARMESI_CORAZON, "§4el Corazón Escarlata");
+        sp.sendSystemMessage(Component.literal("§8[Objetivo] Derrota a §4el Corazón Escarlata§8."));
     }
 
     private static void epilogue(ServerPlayer sp, INenCapability cap) {
@@ -131,10 +130,57 @@ public final class UnderworldStory {
                 + "carta de jefe y demuestra tu valía contra los grandes.");
     }
 
+    // ── Enganches de combate (llamados desde UnderworldEvents al morir el objetivo) ──
+
+    /** Derrotada la Arteria Carmesí: abre el clímax contra el Corazón Escarlata. */
+    public static void onArteriaDefeated(ServerPlayer sp) {
+        INenCapability cap = NenCapabilityProvider.get(sp);
+        if (cap.getStoryStage() != STAGE_INFILTRATE) return;
+        advance(sp, cap, STAGE_CLIMAX);
+        line(sp, "§e[Kurapika] §fLa Arteria ha caído. Confesó dónde late el Corazón antes del final. Prepárate: "
+                + "el Corazón Escarlata sabrá que vas a por él.");
+        say(sp, "§7Cuando tengas rango §fCazador ★3§7, llámame para el golpe final.");
+    }
+
+    /** Derrotado el Corazón Escarlata: cierra el arco con desenlace ramificado y recompensa. */
+    public static void onCorazonDefeated(ServerPlayer sp) {
+        INenCapability cap = NenCapabilityProvider.get(sp);
+        if (cap.getStoryStage() != STAGE_CLIMAX) return;
+        advance(sp, cap, STAGE_RESOLVED);
+        boolean mafiaSide = cap.getReputationMafia() > cap.getReputationAssociation();
+        if (mafiaSide) {
+            say(sp, "Lo hiciste a la manera de las familias: caos, sangre y un trono vacío que ahora es tuyo por derecho.");
+            line(sp, "§e[Kurapika] §fNo apruebo tus métodos... pero el Corazón Carmesí ha caído y el Ojo de Aura está a salvo.");
+            say(sp, "§6El bajo mundo te teme y te respeta. La Familia Sorède te debe una.");
+        } else {
+            say(sp, "Lo hiciste a la manera de la Asociación: limpio, justo, sin caer en su juego. Netero estará orgulloso.");
+            line(sp, "§e[Kurapika] §fGracias a ti, el Ojo de Aura no caerá en manos equivocadas. Tienes mi respeto, Cazador.");
+            say(sp, "§6Has desmantelado el Corazón Carmesí y devuelto la paz al puerto bajo.");
+        }
+        grantReward(sp, cap, mafiaSide);
+        say(sp, "§7Con esto dejas de ser un novato. El siguiente paso es §fGreed Island§7: los verdaderos "
+                + "monstruos te esperan allí. Consigue una carta de jefe.");
+    }
+
     // ── Utilidades ────────────────────────────────────────────────────────────
 
     private static boolean engagedUnderworld(INenCapability cap) {
         return cap.getReputationMafia() > MAFIA_BASELINE || cap.getReputationAssociation() > 0;
+    }
+
+    /** Genera un enemigo del sindicato delante del jugador y lo pone a atacarle (emboscada de historia). */
+    private static void spawnEnemy(ServerPlayer sp, Supplier<EntityType<WorldNpcEntity>> type, String name) {
+        ServerLevel level = sp.serverLevel();
+        BlockPos pos = sp.blockPosition().relative(sp.getDirection(), 4);
+        Mob e = type.get().spawn(level, pos, EntitySpawnReason.EVENT);
+        if (e == null) return;
+        e.setPersistenceRequired();
+        e.setCustomName(Component.literal(name));
+        e.setCustomNameVisible(true);
+        e.setTarget(sp);
+        level.playSound(null, sp.blockPosition(),
+                com.myhunterxh.common.registry.ModSounds.vanilla("entity.wither.spawn"),
+                net.minecraft.sounds.SoundSource.HOSTILE, 0.7F, 1.3F);
     }
 
     private static void grantReward(ServerPlayer sp, INenCapability cap, boolean mafiaSide) {

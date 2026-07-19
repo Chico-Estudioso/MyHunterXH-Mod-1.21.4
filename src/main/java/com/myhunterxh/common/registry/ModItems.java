@@ -446,6 +446,16 @@ public final class ModItems {
     public static final DeferredItem<SpawnEggItem> PORPORA_VIDENTE_EGG = ITEMS.registerItem(
             "porpora_vidente_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.PORPORA_VIDENTE.get(), props));
 
+    // Corazón Carmesí (arco del Inframundo).
+    public static final DeferredItem<SpawnEggItem> CARMESI_PURPURA_EGG = ITEMS.registerItem(
+            "carmesi_purpura_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.CARMESI_PURPURA.get(), props));
+    public static final DeferredItem<SpawnEggItem> CARMESI_VERDUGO_EGG = ITEMS.registerItem(
+            "carmesi_verdugo_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.CARMESI_VERDUGO.get(), props));
+    public static final DeferredItem<SpawnEggItem> CARMESI_ARTERIA_EGG = ITEMS.registerItem(
+            "carmesi_arteria_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.CARMESI_ARTERIA.get(), props));
+    public static final DeferredItem<SpawnEggItem> CARMESI_CORAZON_EGG = ITEMS.registerItem(
+            "carmesi_corazon_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.CARMESI_CORAZON.get(), props));
+
     public static final Supplier<CreativeModeTab> NEN_TAB = TABS.register("nen_tab",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.myhunterxh.nen_tab"))
@@ -603,6 +613,10 @@ public final class ModItems {
                         output.accept(PORPORA_CONJURADOR_EGG.get());
                         output.accept(PORPORA_TITIRITERO_EGG.get());
                         output.accept(PORPORA_VIDENTE_EGG.get());
+                        output.accept(CARMESI_PURPURA_EGG.get());
+                        output.accept(CARMESI_VERDUGO_EGG.get());
+                        output.accept(CARMESI_ARTERIA_EGG.get());
+                        output.accept(CARMESI_CORAZON_EGG.get());
                     })
                     .build());
 

@@ -3,6 +3,22 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.58.0] — 2026-07-19 — Historia: arco del Inframundo (2/3) — el Corazón Carmesí
+
+Se pone cara (y combate) al sindicato del arco, y se **renombra** con estética rojo/púrpura.
+
+- **Rebautizado**: "La Mano Vacía" → **el Corazón Carmesí** (núcleo escarlata, miembros púrpura;
+  metáfora circulatoria). El líder pasa a ser **el Corazón Escarlata**.
+- **4 enemigos nuevos** (`WorldNpc`, con huevos, texturas provisionales y spawns de bioma):
+  **Miembro Púrpura** (raso c/c, ★1), **Verdugo Púrpura** (raso a distancia, ★1), **Arteria Carmesí**
+  (teniente, ★2) y **Corazón Escarlata** (líder, ★3; solo por historia/huevo).
+- **Balance intermedio** (Examen→Greed Island): vida bruta 26→68, daño 5→9. Al ser Nen rinden
+  ×2–4 su vida efectiva (Ten/Ken), así que quedan por encima del Examen y por debajo de los jefes de
+  Greed Island. Documentado en `BALANCE.md` §9.
+- **Integración de combate** (`UnderworldEvents`): matar a la **Arteria** abre el clímax; matar al
+  **Corazón** cierra el arco (desenlace ramificado + recompensa). Los stages 7/8 **generan emboscadas**
+  del sindicato al llamar al Corredor — deja de depender de gates de reputación como proxy.
+
 ## [0.57.0] — 2026-07-18 — Historia: arco del Inframundo (1/3) — espina narrativa
 
 Continúa la historia con un arco **original** (inspirado en Yorknew): **"La Guerra de las Familias"**,

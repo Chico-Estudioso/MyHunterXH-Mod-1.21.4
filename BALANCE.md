@@ -78,6 +78,20 @@ Vida = `(100 + rango×80 + nivel×5) × hpMult`. **Daño = plano por jefe** (no 
 ## 8. Bestia Nen (`NenConfig`)
 - Vida base 16 (+1.2/nivel) · daño base 4 (+0.15/nivel) · invocar 30 aura · mantenimiento 2/s.
 
+## 9. Corazón Carmesí — arco del Inframundo (intermedio Examen→Greed Island)
+Sindicato Nen (`ModWorldNpcs`), banda de poder ★1–★3. Al ser Nen, spawnean con Ten/Ken activos (tier
+Avanzado) → **55–75% resistencia** ⇒ vida **efectiva** ≈ ×2–4 la bruta. Vida bruta contenida a propósito.
+| Enemigo | Nen | Rango | Vida bruta | Daño | Vel |
+|---|---|---|---|---|---|
+| Miembro Púrpura | Enhancer | ★1 | 26 | 5 | 0.28 |
+| Verdugo Púrpura | Emitter | ★1 | 24 | 5 | 0.28 |
+| Arteria Carmesí | Manipulator | ★2 | 48 | 7 | 0.30 |
+| Corazón Escarlata | Specialist | ★3 | 68 | 9 | 0.30 |
+
+> Referencia: quedan **por encima** de las oleadas del Examen (14→26 vida, 2.5→5.5 daño; §7) y **por
+> debajo** de los jefes de Greed Island (§6) y los Guardianes de Pórpora (110 vida). El Corazón Escarlata
+> solo aparece por historia/huevo (emboscada del clímax), no en spawn orgánico.
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem (~245 puede ser largo).
