@@ -102,8 +102,10 @@ Falta `DISENO-GACHA.md` (a plantear con el usuario: moneda, tiradas, rarezas, si
 
 ## Pendientes / placeholders conocidos (por sistema)
 
-- **Gacha** ⬜ — no existe. Fuente de los Maus extra.
-- **Mau** — 2 extras universales con desbloqueo **provisional** (`MauUnlocks.EXAMPLE_MAUS`); faltan extras por tipo + rarezas + gate de tipo.
+- **Gacha** ✅ — existe (`gacha/`): la tirada da el **Mau extra de tu tipo** (premio gordo) + una **tabla
+  de premios variada** (`GachaPrize`: Jenny, viales, fichas, Manzana de Nen, cartas). Nunca se queda sin premio.
+- **Mau** ✅ (1ª tanda) — extras por tipo + rarezas + gate de tipo + desbloqueo por Ciencia Quimera/Gacha.
+  Pendiente solo el **afinado de números** (a probar en juego).
 - **Ciencia Quimera** — solo **3 recetas** (`aura_max_vial`, `card_book`, `nen_apple`); recetas complejas por ampliar (`AlchemyRecipes.java:17`). `AlchemyTableBlock` abre panel sin BlockEntity.
 - **Greed Island** — solo "fontanería" (Fase A1); framework boss+carta+recompensa = A2 (`GreedIsland.java:28`). **Porpora** — recompensas y reto final pendientes (`Porpora.java:26`).
 - **Cartas** — categorías `BEAST` (5) y `COSMETIC` (4) ya pobladas (rework de Pórpora 5/5).

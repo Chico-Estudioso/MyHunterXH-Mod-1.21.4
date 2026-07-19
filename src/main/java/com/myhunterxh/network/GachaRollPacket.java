@@ -33,18 +33,11 @@ public record GachaRollPacket() implements CustomPacketPayload {
                 player.displayClientMessage(Component.literal("§7No tienes Fichas de Gacha."), true);
                 return;
             }
-            String id = Gacha.roll(cap);
-            if (id == null) {
-                player.displayClientMessage(Component.literal("§7Ya has conseguido todos los Maus de tu tipo."), true);
-                PacketDistributor.sendToPlayer(player, new GachaResultPacket(""));
-                return;
-            }
             Gacha.consumeTokens(player, Gacha.ROLL_COST);
-            cap.unlockMau(id);
-            NenCapabilityProvider.sync(player);
-            player.displayClientMessage(Component.translatable("mau.myhunterxh.unlocked",
-                    Component.translatable("mau.myhunterxh." + id)), false);
-            PacketDistributor.sendToPlayer(player, new GachaResultPacket(id));
+            // Tabla de premios variada (Mau extra de tu tipo, Jenny, viales, fichas, cartas...): siempre
+            // da algo, incluso con todos los Maus ya desbloqueados.
+            String label = com.myhunterxh.gacha.GachaPrize.grant(player, cap);
+            PacketDistributor.sendToPlayer(player, new GachaResultPacket(label));
         });
     }
 

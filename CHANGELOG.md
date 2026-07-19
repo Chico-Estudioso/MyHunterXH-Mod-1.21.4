@@ -3,6 +3,18 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.61.0] — 2026-07-19 — Gacha: tabla de premios variada
+
+El Gacha deja de dar **solo** Maus (y de quedarse sin premio al tenerlos todos).
+
+- **Nueva `GachaPrize`**: tabla ponderada de premios. El **Mau extra de tu tipo** sigue siendo el premio
+  gordo (peso 10, solo si queda alguno), pero ahora también salen: **Jenny** (500/1500/4000), **Fichas
+  de Gacha** extra (pity suave), **Viales de Aura** (x1/x2) y **Vial de Aura Máx.**, **Manzana de Nen** y
+  **cartas** aleatorias (utilidad/bestia/cosmética).
+- **Sin callejón sin salida**: la tirada **siempre** da algo, incluso con todos los Maus desbloqueados.
+- El resultado (`GachaResultPacket`) pasa a ser una **etiqueta genérica** ya formateada; la pantalla la
+  muestra tal cual (menos acoplamiento con los Maus).
+
 ## [0.60.0] — 2026-07-19 — Balance: Ko como decisión táctica (coste por tier sobre aura máxima)
 
 Ajuste salido de la auditoría de balance del Nen (opción a+c): el coste de Ko deja de ser plano.

@@ -5,7 +5,6 @@ import com.myhunterxh.gacha.Gacha;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.client.ClientNenData;
-import com.myhunterxh.nen.mau.MauRegistry;
 import com.myhunterxh.network.GachaRollPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -91,14 +90,12 @@ public class GachaScreen extends NenScreen {
         // Fichas.
         g.drawCenteredString(this.font, "Fichas de Gacha: §e" + tokens, l + W / 2, t + 92, TEXT);
 
-        // Resultado de la última tirada.
+        // Resultado de la última tirada (etiqueta ya formateada por el servidor).
         if (!lastResult.isEmpty()) {
-            com.myhunterxh.nen.mau.MauRarity rar = MauRegistry.rarityOf(lastResult);
-            String name = Component.translatable("mau.myhunterxh." + lastResult).getString();
             g.drawCenteredString(this.font, "§a¡Conseguido!", l + W / 2, t + 106, 0xFF8FE6A0);
-            g.drawCenteredString(this.font, rar.colorCode() + name + " §7(" + rar.display() + ")", l + W / 2, t + 118, TEXT);
+            g.drawCenteredString(this.font, lastResult, l + W / 2, t + 118, TEXT);
         } else {
-            g.drawCenteredString(this.font, "§8Tira para conseguir Maus de tu tipo", l + W / 2, t + 112, DIM);
+            g.drawCenteredString(this.font, "§8Tira: Maus de tu tipo, Jenny, viales, cartas...", l + W / 2, t + 112, DIM);
         }
 
         // Botón TIRAR.
