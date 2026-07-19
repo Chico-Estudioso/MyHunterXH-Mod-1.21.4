@@ -111,6 +111,12 @@ public final class ModItems {
                     new Item.Properties().stacksTo(1)
                             .rarity(net.minecraft.world.item.Rarity.EPIC));
 
+    /** Reliquia del arco del Inframundo: el Ojo de Aura, botín codiciado del Corazón Carmesí (trofeo). */
+    public static final DeferredHolder<Item, Item> OJO_DE_AURA =
+            ITEMS.registerItem("ojo_de_aura", Item::new,
+                    new Item.Properties().stacksTo(1).fireResistant()
+                            .rarity(net.minecraft.world.item.Rarity.EPIC));
+
     /** Reliquias únicas de jefe (id del jefe → item), reparto de loot en la Pórpora. */
     public static final java.util.Map<String, DeferredHolder<Item, com.myhunterxh.items.RelicItem>> RELICS =
             new java.util.LinkedHashMap<>();
@@ -473,6 +479,7 @@ public final class ModItems {
                             output.accept(card.get());
                         }
                         output.accept(PORPORA_KEY.get());
+                        output.accept(OJO_DE_AURA.get());
                         output.accept(GACHA_TOKEN.get());
                         for (DeferredHolder<Item, com.myhunterxh.items.RelicItem> relic : RELICS.values()) {
                             output.accept(relic.get());

@@ -3,6 +3,18 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.59.0] — 2026-07-19 — Historia: arco del Inframundo (3/3) — clímax + reliquia
+
+Cierra el arco: los golpes clave dejan de ser una emboscada suelta y hay botín único.
+
+- **Asalto al mercado negro**: el stage 7 genera a la **Arteria Carmesí + escolta púrpura**, y el
+  stage 8 el **clímax** (Corazón Escarlata + Arteria + rasos) con aviso dramático y sonido.
+- **Reliquia de bando**: nueva **Ojo de Aura** (`OJO_DE_AURA`, trofeo épico, textura reutilizada
+  `aura_core`) como recompensa del arco, con mensaje según domine tu reputación Mafia o Asociación,
+  además de Jenny + Ficha de Gacha.
+- Todo Java → validado por CI. Con esto el **arco del Inframundo (3/3) queda completo y jugable**.
+  Pendiente opcional a futuro: estructura de worldgen del mercado negro / ocupación de las Guaridas.
+
 ## [0.58.0] — 2026-07-19 — Historia: arco del Inframundo (2/3) — el Corazón Carmesí
 
 Se pone cara (y combate) al sindicato del arco, y se **renombra** con estética rojo/púrpura.

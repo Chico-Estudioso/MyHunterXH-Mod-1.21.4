@@ -100,10 +100,11 @@ public final class UnderworldStory {
             say(sp, "§8[Objetivo] Gánatelos: rango §fCazador ★2§8 o §freputación Mafia ≥ 25§8.");
             return;
         }
-        say(sp, "Te he tendido el encuentro. §fLa Arteria Carmesí§7 viene hacia ti. Acaba con ella y sabremos "
-                + "dónde late el Corazón.");
+        say(sp, "Te he colado en el §fmercado negro§7. En cuanto te hueles la trampa, saltan: §fla Arteria "
+                + "Carmesí§7 y su escolta púrpura. Acaba con ella y sabremos dónde late el Corazón.");
         spawnEnemy(sp, ModWorldNpcs.CARMESI_ARTERIA, "§5la Arteria Carmesí");
-        sp.sendSystemMessage(Component.literal("§8[Objetivo] Derrota a §5la Arteria Carmesí§8."));
+        spawnGrunts(sp, ModWorldNpcs.CARMESI_PURPURA, 2);
+        sp.sendSystemMessage(Component.literal("§8[Objetivo] Derrota a §5la Arteria Carmesí§8 (y su escolta)."));
     }
 
     // ── Stage 8: el golpe final → enfréntate al Corazón Escarlata ─────────────
@@ -113,9 +114,12 @@ public final class UnderworldStory {
             say(sp, "§8[Objetivo] Alcanza rango §fCazador ★3§8 antes del enfrentamiento final.");
             return;
         }
-        say(sp, "Es la hora. §4El Corazón Escarlata§7 ha salido de su guarida a por ti. Acábalo y el sindicato "
-                + "caerá con él.");
+        say(sp, "Es la hora. La subasta del §bOjo de Aura§7 es la carnada: §4el Corazón Escarlata§7 asalta el "
+                + "mercado negro a por ella, con la Arteria y sus miembros. Acábalo y el sindicato caerá con él.");
+        sp.sendSystemMessage(Component.literal("§4§l⚠ ¡El Corazón Carmesí asalta el mercado negro!"));
         spawnEnemy(sp, ModWorldNpcs.CARMESI_CORAZON, "§4el Corazón Escarlata");
+        spawnEnemy(sp, ModWorldNpcs.CARMESI_ARTERIA, "§5Arteria Carmesí");
+        spawnGrunts(sp, ModWorldNpcs.CARMESI_PURPURA, 2);
         sp.sendSystemMessage(Component.literal("§8[Objetivo] Derrota a §4el Corazón Escarlata§8."));
     }
 
@@ -186,12 +190,33 @@ public final class UnderworldStory {
     private static void grantReward(ServerPlayer sp, INenCapability cap, boolean mafiaSide) {
         int jenny = 5000;
         cap.addJenny(jenny);
-        // Recompensa: una Ficha de Gacha (premio del bajo mundo).
-        ItemStack token = new ItemStack(ModItems.GACHA_TOKEN.get());
-        if (!sp.getInventory().add(token)) sp.drop(token, false);
+        // Botín: Ficha de Gacha + la reliquia del arco (el Ojo de Aura, trofeo de bando).
+        giveItem(sp, new ItemStack(ModItems.GACHA_TOKEN.get()));
+        giveItem(sp, new ItemStack(ModItems.OJO_DE_AURA.get()));
         NenCapabilityProvider.sync(sp);
+        String botin = mafiaSide
+                ? "reclamas el §bOjo de Aura§f para las familias"
+                : "aseguras el §bOjo de Aura§f para la Asociación";
         sp.sendSystemMessage(Component.literal("§b[Teléfono] §fRecompensa del arco del Inframundo: §e"
-                + jenny + " Jenny §fy una §dFicha de Gacha§f."));
+                + jenny + " Jenny§f, una §dFicha de Gacha§f y " + botin + "."));
+    }
+
+    private static void giveItem(ServerPlayer sp, ItemStack stack) {
+        if (!sp.getInventory().add(stack)) sp.drop(stack, false);
+    }
+
+    /** Genera una escolta de rasos alrededor del jugador (asalto del mercado negro). */
+    private static void spawnGrunts(ServerPlayer sp, Supplier<EntityType<WorldNpcEntity>> type, int count) {
+        ServerLevel level = sp.serverLevel();
+        for (int i = 0; i < count; i++) {
+            int dx = (i % 2 == 0) ? 3 : -3;
+            int dz = 3 + i;
+            BlockPos pos = sp.blockPosition().offset(dx, 0, dz);
+            Mob e = type.get().spawn(level, pos, EntitySpawnReason.EVENT);
+            if (e == null) continue;
+            e.setPersistenceRequired();
+            e.setTarget(sp);
+        }
     }
 
     private static void advance(ServerPlayer sp, INenCapability cap, int stage) {
