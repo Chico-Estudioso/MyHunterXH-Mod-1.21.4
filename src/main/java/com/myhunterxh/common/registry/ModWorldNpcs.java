@@ -104,6 +104,23 @@ public final class ModWorldNpcs {
             "cazador_renegado", MobCategory.MONSTER, true, false, false, true, NenType.SPECIALIST,
             HunterRank.STAR_2, 40.0, 8.0, 0.3);
 
+    // Corazón Carmesí (arco del Inframundo): sindicato Nen, puente de poder Examen→Greed Island.
+    // Miembros púrpura (rasos) → Arteria Carmesí (teniente) → Corazón Escarlata (líder ★3). Vida bruta
+    // contenida a propósito: al ser Nen (Ten/Ken activos) ya rinden ×2-4 su vida efectiva; así quedan
+    // por debajo de los jefes de Greed Island. Ver BALANCE.md.
+    public static final Supplier<EntityType<WorldNpcEntity>> CARMESI_PURPURA = register(
+            "carmesi_purpura", MobCategory.MONSTER, true, false, false, true, NenType.ENHANCER,
+            HunterRank.STAR_1, 26.0, 5.0, 0.28);
+    public static final Supplier<EntityType<WorldNpcEntity>> CARMESI_VERDUGO = register(
+            "carmesi_verdugo", MobCategory.MONSTER, true, false, true, true, NenType.EMITTER,
+            HunterRank.STAR_1, 24.0, 5.0, 0.28);
+    public static final Supplier<EntityType<WorldNpcEntity>> CARMESI_ARTERIA = register(
+            "carmesi_arteria", MobCategory.MONSTER, true, false, false, true, NenType.MANIPULATOR,
+            HunterRank.STAR_2, 48.0, 7.0, 0.30);
+    public static final Supplier<EntityType<WorldNpcEntity>> CARMESI_CORAZON = register(
+            "carmesi_corazon", MobCategory.MONSTER, true, false, false, true, NenType.SPECIALIST,
+            HunterRank.STAR_3, 68.0, 9.0, 0.30);
+
     // NPCs con Nen avanzado (requieren 2 estrellas+).
     public static final Supplier<EntityType<WorldNpcEntity>> SOLDADO_PELIGROSO = register(
             "soldado_peligroso", MobCategory.MONSTER, true, false, true, true, NenType.MANIPULATOR,

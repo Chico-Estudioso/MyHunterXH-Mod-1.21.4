@@ -15,10 +15,14 @@ disponibles en paralelo (mejoras opcionales).
 
 ## Premisa
 
-El **puerto bajo** (las Guaridas de la Mafia del mundo) se desangra: un sindicato Nen sin rostro,
-**La Mano Vacía**, descabeza a las viejas familias no por oro, sino para **robar su aura** (cazan
-usuarios de Nen y la extraen — engancha con la Ciencia Quimera). Persiguen una reliquia, el **Ojo de
-Aura**, que multiplicaría su poder. La Asociación (Netero) manda al jugador a infiltrarse y detenerlos.
+El **puerto bajo** (las Guaridas de la Mafia del mundo) se desangra: un sindicato Nen, **el Corazón
+Carmesí**, descabeza a las viejas familias no por oro, sino para **robar su aura** (cazan usuarios de
+Nen y la extraen — engancha con la Ciencia Quimera). Persiguen una reliquia, el **Ojo de Aura**, que
+multiplicaría su poder. La Asociación (Netero) manda al jugador a infiltrarse y detenerlos.
+
+**Estética del sindicato** (rojo/púrpura, metáfora circulatoria): su **núcleo late escarlata**, sus
+**miembros visten púrpura**. Jerarquía: *Miembros Púrpura* (rasos) → *Verdugo Púrpura* (a distancia) →
+**Arteria Carmesí** (teniente que canaliza el poder del núcleo) → **Corazón Escarlata** (el líder).
 
 **Kurapika** aparece como aliado: guardaespaldas de la **Familia Sorède** (original). El guía del
 día a día es **el Corredor**, un *fixer* del bajo mundo (contacto nuevo del Teléfono).
@@ -46,18 +50,34 @@ vs final "de la Asociación").
 
 1. **Espina narrativa (diálogo)** ✅ — `UnderworldStory` con 5 stages (5→9) guiados por el Corredor,
    con Kurapika en diálogo y **final ramificado** (Mafia/Asociación) + recompensa (Jenny + Ficha de
-   Gacha). Jugable y testeable **ya** con el sistema de reputación actual (sin enemigos nuevos).
+   Gacha).
    - Stage 5 — *El aviso*: gánate un nombre en el bajo mundo (Mafia o Asociación).
-   - Stage 6 — *Kurapika*: revela a La Mano Vacía y el Ojo de Aura (gate: rango ★1).
-   - Stage 7 — *Infiltración*: entra al mercado negro (gate: ★2 o rep. Mafia ≥ 25).
-   - Stage 8 — *El golpe*: enfrentamiento final (gate: ★3) → desenlace ramificado.
-   - Stage 9 — *Epílogo*: cierre según bando; puente al siguiente arco.
-2. **Sindicato La Mano Vacía** ⬜ — enemigos nuevos (Segador mini-jefe + el Sin Rostro, líder) vía el
-   framework `WorldNpc`/entidad, huevos, y **enganchar sus muertes** a stages del arco (sustituir gates
-   proxy por objetivos de combate reales).
-3. **Set-pieces + clímax** ⬜ — evento/estructura del **mercado negro** (subasta asaltada), la pelea
-   final contra el Sin Rostro y recompensas de bando (reliquia única). Puente narrativo a Greed Island
-   / Quimera.
+   - Stage 6 — *Kurapika*: revela al Corazón Carmesí y el Ojo de Aura (gate: rango ★1).
+   - Stage 7 — *Infiltración*: caza a la **Arteria Carmesí** (gate: ★2 o rep. Mafia ≥ 25).
+   - Stage 8 — *El golpe*: enfréntate al **Corazón Escarlata** (gate: ★3) → desenlace ramificado.
+   - Stage 9 — *Epílogo*: cierre según bando; puente a Greed Island.
+2. **Sindicato Corazón Carmesí** ✅ — 4 enemigos `WorldNpc` con huevos, texturas provisionales y
+   spawns de bioma (rasos/teniente): **Miembro Púrpura** y **Verdugo Púrpura** (rasos, ★1), **Arteria
+   Carmesí** (teniente, ★2) y **Corazón Escarlata** (líder, ★3, solo por historia/huevo). Sus muertes
+   **avanzan el arco** (`UnderworldEvents`): matar la Arteria abre el clímax; matar el Corazón lo cierra.
+   Los stages 7/8 **generan emboscadas** al llamar al Corredor. Balance en `BALANCE.md` §9.
+3. **Set-pieces + clímax** ⬜ — evento/estructura del **mercado negro** (subasta asaltada) para un
+   enfrentamiento más cinematográfico, recompensa de bando (reliquia única) y ocupación de las Guaridas
+   por el sindicato. Puente narrativo a Greed Island / Quimera.
 
-> ⚠️ Igual que en Pórpora: la CI compila Java pero **no valida** worldgen/estructuras. Las fases 2-3
-> (enemigos, set-pieces) habrá que **probarlas en juego**.
+### Balance de los enemigos (intermedio Examen→Greed Island)
+
+| Enemigo | Nen | Rango req. | Vida | Daño | Vel | Rol |
+|---|---|---|---|---|---|---|
+| Miembro Púrpura | Enhancer | ★1 | 26 | 5 | 0.28 | raso c/c |
+| Verdugo Púrpura | Emitter | ★1 | 24 | 5 | 0.28 | raso a distancia |
+| Arteria Carmesí | Manipulator | ★2 | 48 | 7 | 0.30 | teniente / mini-jefe |
+| Corazón Escarlata | Specialist | ★3 | 68 | 9 | 0.30 | líder del arco |
+
+> **Clave**: al ser Nen, se generan con Ten/Ken activos (tier Avanzado) → **55–75% de resistencia**,
+> así que su **vida efectiva** es ×2–4 la bruta. Por eso la vida bruta se mantiene contenida
+> (26→68): quedan **por encima** de las oleadas del Examen (14→26 vida, 2.5→5.5 daño) y **por debajo**
+> de los jefes de Greed Island (Illumi 5 daño, y Pórpora 110 vida). Ver `BALANCE.md` §1/§6/§9.
+
+> ⚠️ Igual que en Pórpora: la CI compila Java pero **no valida** worldgen (biome_modifier/texturas). El
+> spawn orgánico y el aspecto habrá que **probarlos en juego**; la lógica del arco (Java) sí la valida.
