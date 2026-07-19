@@ -81,12 +81,13 @@ Falta `DISENO-GACHA.md` (a plantear con el usuario: moneda, tiradas, rarezas, si
 - **Examen de Cazador** ✅: `HunterExam`, `ExamPhase`, `ExamArena`, `PersonalityTest`, `QuestionBank`.
 - **Teléfono** ✅: `HunterPhone` + apps (Bestiary, GPS, misiones, contactos, duelos, historias Gon/Netero, roster de mentores).
 - **Misiones/Tienda/Cartas/Historia** ✅/🟡: `mission/`, `shop/`, `card/` (libro de cartas de Greed Island), `story/`.
-- **Historia — arco del Inframundo** 🟡 (2/3): "La Guerra de las Familias", puente Examen→Greed Island.
+- **Historia — arco del Inframundo** ✅ (3/3): "La Guerra de las Familias", puente Examen→Greed Island.
   Espina narrativa jugable (`phone/UnderworldStory` + contacto **el Corredor**, enganche en `NeteroStory`),
   con elección de bando (Mafia/Asociación) y final ramificado. Sindicato **Corazón Carmesí**: 4 enemigos
   Nen (`ModWorldNpcs`, huevos + spawns) balanceados ★1→★3, cuyas muertes avanzan el arco
-  (`UnderworldEvents`). Falta la fase 3 (set-pieces del mercado negro + clímax cinemático). Doc:
-  `DISENO-ARCO-INFRAMUNDO.md`; balance en `BALANCE.md` §9.
+  (`UnderworldEvents`). Clímax = asalto al mercado negro (jefe + escolta) y reliquia de bando **Ojo de
+  Aura** (`OJO_DE_AURA`). Doc: `DISENO-ARCO-INFRAMUNDO.md`; balance en `BALANCE.md` §9. *Opcional a
+  futuro*: estructura de worldgen del mercado negro.
 
 ## 10. Cliente / UI / red ✅
 

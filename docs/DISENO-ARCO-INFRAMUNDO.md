@@ -61,9 +61,12 @@ vs final "de la Asociación").
    Carmesí** (teniente, ★2) y **Corazón Escarlata** (líder, ★3, solo por historia/huevo). Sus muertes
    **avanzan el arco** (`UnderworldEvents`): matar la Arteria abre el clímax; matar el Corazón lo cierra.
    Los stages 7/8 **generan emboscadas** al llamar al Corredor. Balance en `BALANCE.md` §9.
-3. **Set-pieces + clímax** ⬜ — evento/estructura del **mercado negro** (subasta asaltada) para un
-   enfrentamiento más cinematográfico, recompensa de bando (reliquia única) y ocupación de las Guaridas
-   por el sindicato. Puente narrativo a Greed Island / Quimera.
+3. **Set-pieces + clímax** ✅ — los golpes clave dejan de ser una emboscada suelta: el stage 7 monta el
+   **asalto al mercado negro** (Arteria + escolta púrpura) y el stage 8 el **clímax** (Corazón Escarlata
+   + Arteria + rasos, con aviso dramático y sonido). Recompensa de bando: la reliquia única **Ojo de
+   Aura** (`ModItems.OJO_DE_AURA`, trofeo épico) además de Jenny + Ficha de Gacha, con mensaje según
+   bando. Todo Java (validado por CI). *Pendiente opcional*: estructura de worldgen del mercado negro y
+   ocupación de las Guaridas por el sindicato (no imprescindible; el arco ya está completo y jugable).
 
 ### Balance de los enemigos (intermedio Examen→Greed Island)
 
