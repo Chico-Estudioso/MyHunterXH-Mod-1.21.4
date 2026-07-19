@@ -34,6 +34,20 @@ public enum NenTier {
         };
     }
 
+    /**
+     * Coste de activar Ko como fracción del aura <b>máxima</b> (no la actual), escalado por tier: a
+     * mayor tier (más daño de Ko) más caro, para que Ko siga siendo una decisión táctica puntual y no
+     * DPS sostenido barato. Ver {@code BALANCE.md} §2.
+     */
+    public float koAuraCost() {
+        return switch (this) {
+            case PRINCIPIANTE -> NenConfig.COMMON.koCostPrincipiante.get().floatValue();
+            case AVANZADO     -> NenConfig.COMMON.koCostAvanzado.get().floatValue();
+            case EXPERTO      -> NenConfig.COMMON.koCostExperto.get().floatValue();
+            case ELITE        -> NenConfig.COMMON.koCostElite.get().floatValue();
+        };
+    }
+
     /** Reducción de daño entrante con TEN activo (0–1). */
     public float tenResistance() {
         return switch (this) {

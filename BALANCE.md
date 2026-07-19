@@ -15,7 +15,9 @@
 - Daño saliente según defensa del objetivo: sin Nen **×2.5** · Ten ×1.5 · Ren ×1.0 · solo aura ×1.8.
 - **Ten ofensivo ×1.2** (nuevo), **Ryu ×1.3**, **Ren ×1.5** — y cuentan como "golpe de Nen" (aplican el
   multiplicador vs-objetivo + escalado por nivel + escalado por aura).
-- Ko: ×3 base × tier (6–40), consume 40% del aura actual, cd 20s.
+- Ko: daño = tier (×6/12/20/40), cd 20s. **Coste = fracción del aura MÁXIMA escalada por tier**
+  (40/45/50/60% Princ→Élite); requiere tener esa aura para activarlo. Antes era 40% del aura *actual*
+  (fijo), que decaía a trivial: ahora es tensión de recurso real y creciente con el poder.
 - Ken: −40% daño, 0.3 aura/s. Ryu drena 1.5/s. Ren drena 4/s.
 
 ## 3. Aura y progresión (`NenProgression`)
