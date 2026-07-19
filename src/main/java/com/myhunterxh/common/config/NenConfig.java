@@ -50,7 +50,11 @@ public final class NenConfig {
 
     // --- Ko (golpe concentrado) ---
     public final ModConfigSpec.DoubleValue koDamageMultiplier;
-    public final ModConfigSpec.DoubleValue koAuraCostFraction;
+    /** Coste de Ko (fracción del aura MÁXIMA) escalado por tier — decisión táctica, no DPS sostenido. */
+    public final ModConfigSpec.DoubleValue koCostPrincipiante;
+    public final ModConfigSpec.DoubleValue koCostAvanzado;
+    public final ModConfigSpec.DoubleValue koCostExperto;
+    public final ModConfigSpec.DoubleValue koCostElite;
     public final ModConfigSpec.IntValue koCooldownTicks;
     // Multiplicadores de Ko por tier (dañoKo = 1×mult; el puño supera armas vanilla a tier alto)
     public final ModConfigSpec.DoubleValue koTierPrincipiante;
@@ -420,8 +424,14 @@ public final class NenConfig {
         b.push("ko");
         koDamageMultiplier = b.comment("Multiplicador de dano del golpe de Ko")
                 .defineInRange("damage_multiplier", 3.0, 1.0, 100.0);
-        koAuraCostFraction = b.comment("Fraccion del aura actual consumida al activar Ko (0-1)")
-                .defineInRange("aura_cost_fraction", 0.4, 0.0, 1.0);
+        koCostPrincipiante = b.comment("Coste de Ko: fraccion del aura MAXIMA en tier Principiante (0-1)")
+                .defineInRange("cost_principiante", 0.40, 0.0, 1.0);
+        koCostAvanzado = b.comment("Coste de Ko: fraccion del aura MAXIMA en tier Avanzado (0-1)")
+                .defineInRange("cost_avanzado", 0.45, 0.0, 1.0);
+        koCostExperto = b.comment("Coste de Ko: fraccion del aura MAXIMA en tier Experto (0-1)")
+                .defineInRange("cost_experto", 0.50, 0.0, 1.0);
+        koCostElite = b.comment("Coste de Ko: fraccion del aura MAXIMA en tier Elite (0-1)")
+                .defineInRange("cost_elite", 0.60, 0.0, 1.0);
         koCooldownTicks = b.comment("Cooldown del Ko en ticks (20s = 400)")
                 .defineInRange("cooldown_ticks", 400, 0, 72000);
         koTierPrincipiante = b.comment("Multiplicador Ko tier Principiante (lvl 0-4, ~hierro)")

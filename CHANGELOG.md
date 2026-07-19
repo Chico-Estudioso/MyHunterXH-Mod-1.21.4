@@ -3,6 +3,18 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.60.0] — 2026-07-19 — Balance: Ko como decisión táctica (coste por tier sobre aura máxima)
+
+Ajuste salido de la auditoría de balance del Nen (opción a+c): el coste de Ko deja de ser plano.
+
+- **Coste por tier**: 40 / 45 / 50 / 60 % (Principiante→Élite) — a mayor tier (más daño de Ko), más
+  caro. Claves `nen.ko.cost_*` (sustituyen a `aura_cost_fraction`). Nuevo `NenTier.koAuraCost()`.
+- **Sobre aura MÁXIMA, no la actual**: antes el coste era 40 % del aura *actual*, que decaía a trivial
+  con cada uso (la única barrera real era el cooldown). Ahora es una fracción del aura máxima, tensión
+  de recurso constante; **requiere tener esa aura** para activar Ko (nuevo gate en `KoHandler`).
+- El multiplicador de daño y el cooldown (20s) no cambian. Nota: el punto 1 de la auditoría (orden
+  ×2.5 vs resistencia Ten/Ken) se verificó **ya correcto**, sin cambios. Ver `BALANCE.md` §2.
+
 ## [0.59.0] — 2026-07-19 — Historia: arco del Inframundo (3/3) — clímax + reliquia
 
 Cierra el arco: los golpes clave dejan de ser una emboscada suelta y hay botín único.

@@ -2,6 +2,7 @@ package com.myhunterxh.nen.technique;
 
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModSounds;
+import com.myhunterxh.nen.NenTier;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.system.NenCombat;
@@ -20,9 +21,12 @@ public final class KoHandler {
         if (!SkillTree.KO.isUnlocked(cap)) return false;
         if (NenCombat.isLockedOut(cap)) return false;
         if (cap.getKoCooldownTicks() > 0) return false;
-        if (cap.getCurrentAura() <= 0.0F) return false;
 
-        float cost = cap.getCurrentAura() * NenConfig.COMMON.koAuraCostFraction.get().floatValue();
+        // Coste = fracción del aura MÁXIMA escalada por tier (no del aura actual): tensión de recurso
+        // real que no decae con el uso. Requiere tener suficiente aura para activarlo.
+        NenTier tier = NenTier.fromLevel(cap.getHunterLevel());
+        float cost = cap.getMaxAura() * tier.koAuraCost();
+        if (cap.getCurrentAura() < cost) return false;
         cap.consumeAura(cost, false);
         cap.setKoArmed(true);
         cap.setKoCooldownTicks(NenConfig.COMMON.koCooldownTicks.get());
