@@ -1,0 +1,158 @@
+# Plan — Nueva Era
+
+Todo lo que hay que hacer para la historia completa, la ficha nueva, el mundo de Greed Island y las entidades en
+Blockbench. **Primero se prepara, luego se construye.**
+
+- Historia: [`GUION-HISTORIA.md`](GUION-HISTORIA.md) · Ficha: [`DISENO-ATRIBUTOS-FICHA.md`](DISENO-ATRIBUTOS-FICHA.md)
+- **Estado al día de cada código (F1, A1…): [`SEGUIMIENTO.md`](SEGUIMIENTO.md)**. Aquí solo va el qué y el porqué.
+
+## Orden propuesto
+
+| Bloque | Qué | Por qué en este orden |
+|---|---|---|
+| **0. Arreglos** | F1–F5 | Sin esto el arco 2 no se puede jugar bien ni equilibrar |
+| **1. Ficha y atributos** | A1–A6 | Marca la dificultad de todo lo que viene detrás |
+| **2. Arco 2 completo** | H1–H6 | La base ya está; se alarga con la dificultad ya fijada |
+| **3. Mundo de Greed Island** | M1–M6 | Lo más grande. Necesita los atributos para que entrenar sirva |
+| **4. Palacio y renacer** | P1–P6 | Necesita que haya algo que perder |
+| **5. Parte 2** | Por definir | Se elabora entre los dos |
+| **En paralelo** | E1–E6 (Blockbench) y U1–U4 (pantallas) | Avanzan a la vez que el bloque que las usa |
+
+---
+
+## Bloque 0 — Arreglos
+
+Salieron al repasar el código para escribir este plan. F1 y F2 son **errores que di por buenos** al entregar el
+arco del Inframundo.
+
+| Código | Qué pasa | Arreglo |
+|---|---|---|
+| **F1** | Los enemigos con Nen salen **siempre a nivel 1**. `WorldNpcEntity.finalizeSpawn` pone nivel 10 y en la línea siguiente `recalculate()` lo recalcula con 0 de XP. Defensa real: 30 %, no el 55–75 % que decía `BALANCE.md` | Nivel propio por enemigo en `NpcDef`, fijado a través de la XP |
+| **F2** | **El bando mafia es inalcanzable.** La reputación empieza en −50, solo sube con trabajos del Jefe Mafioso y esos trabajos piden más de 50. El final del arco sale siempre "Asociación" | El Corredor da los primeros encargos (capítulo 2 del guion) |
+| **F3** | Llamar varias veces al Corredor genera **jefes repetidos** | Una emboscada activa por jugador |
+| **F4** | **Nadie valida el terreno.** La CI solo compila Java: un JSON mal escrito en Pórpora no se detecta hasta abrir el juego | Paso de CI que arranque el servidor de pruebas (`gameTestServer`, ya definido en `build.gradle`) |
+| **F5** | El Corazón Escarlata cae de **1 golpe de Ko** a ★3 | Se resuelve con F1; comprobar en juego |
+
+### Dificultad del arco 2, con números
+
+Fórmulas del código, config por defecto, jugador a su rango y con Ten, sin armadura. No probado en juego.
+
+| Enemigo | Hoy: golpes de Ko / de espada | Con F1: golpes de Ko / de espada |
+|---|---|---|
+| Miembro Púrpura (★1, nivel 8) | 2 / 3 | 3 / 4 |
+| Arteria Carmesí (★2, nivel 23) | 2 / 4 | 4 / 11 |
+| Corazón Escarlata (★3, nivel 39) | 1 / 5 | 6 / 31 |
+
+---
+
+## Bloque 1 — Ficha y atributos
+
+| Código | Qué |
+|---|---|
+| **A1** | Datos de atributos en la capability, guardado y sincronización |
+| **A2** | Entrenamiento: enganches, tope diario y curva |
+| **A3** | Efectos en combate y reajuste de la defensa con Resistencia |
+| **A4** | Tarjeta nueva con 4 pestañas y hexágono |
+| **A5** | Hexágono de cada enemigo y pestaña Comparar |
+| **A6** | Lectura del rival con Gyo durante el combate, y mini bonificaciones |
+
+## Bloque 2 — Arco 2 completo
+
+| Código | Qué |
+|---|---|
+| **H1** | Motor de capítulos: sustituye los números sueltos de `storyStage` y respeta las partidas ya empezadas |
+| **H2** | Capítulos 2 a 5: encargos, cuerpo vacío, Familia Sorède, caravana |
+| **H3** | Capítulos 6 y 7: la Vena y el taller del Sangrador |
+| **H4** | El Ojo de Aura pasa de trofeo a talismán usable |
+| **H5** | Capítulos 8 a 10: subasta como lugar real, uso forzado, fase 2 del jefe |
+| **H6** | Decisión final elegida por el jugador y sus 3 consecuencias |
+
+## Bloque 3 — Mundo de Greed Island
+
+| Código | Qué |
+|---|---|
+| **M1** | Dimensión nueva para el mundo. Las arenas se quedan donde están, para no romper partidas |
+| **M2** | Terreno y biomas: llanura, bosque, montaña, costa, ciénaga y altiplano |
+| **M3** | Tres poblaciones: mercado, contratos y puerto |
+| **M4** | Un entrenamiento por zona, ligado a su atributo |
+| **M5** | Enemigos y cartas por zona; zonas que se abren al vencer jefes |
+| **M6** | Economía: qué da dinero, cuánto y en qué se gasta |
+
+Aprendido de Pórpora: una fase por PR, F4 hecho antes, y no dar terreno por terminado sin capturas del juego.
+
+## Bloque 4 — Palacio y renacer
+
+| Código | Qué |
+|---|---|
+| **P1** | Estructura del Palacio en Pórpora y camino de los Guardianes |
+| **P2** | El Primero: combate en 3 fases imposible de ganar, sin perder objetos |
+| **P3** | Reinicio del personaje: qué se borra y qué se queda. Copia de seguridad previa por si algo falla |
+| **P4** | Creador de habilidad nata |
+| **P5** | Primeras 3 habilidades natas; el resto, después |
+| **P6** | Marca de prestigio en la Tarjeta y límite de rango para usar equipo potente |
+
+`/nen reset` **no sirve** para P3: borra el examen, la XP y la especialización, pero deja Hatsus, cartas, Maus y
+reputaciones, y no guarda copia.
+
+---
+
+## En paralelo: entidades en Blockbench
+
+Hoy todos los NPC comparten **un solo cuerpo** (`nen_npc`) con distinta skin. Solo la bestia cuadrúpeda y el
+soldado de humo tienen modelo propio.
+
+| Código | Grupo | Cuántos | Para |
+|---|---|---|---|
+| **E1** | Corazón Carmesí: Corazón, Arteria, Vena, Sangrador, Forzado, Púrpura | 6 | Arco 2 |
+| **E2** | El Primero | 1 | Arco 4. La pieza estrella |
+| **E3** | Bestias de Nen: fénix, Kukulkán, kraken, bloop, dragón, grifo, cerbero, hidra, pegaso | 9 | Bestias y *Cuerpo de quimera* |
+| **E4** | Guardianes de Pórpora | 6 | Arco 4 |
+| **E5** | Los 7 jefes de Greed Island | 7 | Arco 3 |
+| **E6** | Mentores y aliados | ~15 | Después |
+
+**Sobre las 9 bestias (E3).** Los archivos te los envié en julio y **no están en el repo**. Dos avisos antes de que
+las colorees: en las imágenes, el **dragón, el grifo y el pegaso salen con la cabeza separada del cuello**, y no te
+lo dije; y las animaciones nunca se han visto en movimiento.
+
+### Qué tiene que traer cada modelo
+
+| Cosa | Regla |
+|---|---|
+| Archivos | `nombre.geo.json` + `nombre.animation.json` + `nombre.png`, y el `.bbmodel` original |
+| Animaciones mínimas | `idle`, `walk`, `attack` y `cast` (las que ya usa el código) |
+| Jefes, además | `phase2` y `death` |
+| Huesos | `head`, `body`, `arm_left`, `arm_right`, `leg_left`, `leg_right`; las bestias, los suyos |
+| Bestias de Nen | Sin pintar o en gris: el juego las tiñe del color del tipo |
+
+### Qué necesito de tu ordenador
+
+1. Blockbench con el plugin de **GeckoLib** instalado.
+2. Una carpeta para los `.bbmodel`, por ejemplo `art/blockbench/` dentro del repo.
+3. La app de escritorio de Claude abierta, con esa carpeta compartida. Lo vemos juntos el día que lo conectes.
+
+## En paralelo: pantallas
+
+Hay 23. Se rediseñan por grupos, cada uno con el bloque que lo usa, partiendo de un mismo estilo.
+
+| Código | Grupo | Pantallas |
+|---|---|---|
+| **U1** | Estilo común: pestañas, botón de volver, tarjetas, colores | Base `NenScreen` / `NenUI` |
+| **U2** | Personaje | Tarjeta, Logros, Rol, Creación, Revelación de tipo |
+| **U3** | Técnicas | Árbol, Paraguas, Loadout, Mau, Shu, Entrenamiento, Creador, habilidad nata |
+| **U4** | Mundo | Teléfono, Ordenador, Tablón, Mafia, Tienda, Banco, Cartas, Gacha, Alquimia, Guía, Test |
+
+---
+
+## Lo que necesito que decidas
+
+Con cada una va lo que haré si no dices nada.
+
+| # | Pregunta | Por defecto |
+|---|---|---|
+| **D1** | ¿El mundo donde se pasa mucho tiempo es Greed Island, y el Palacio está en Pórpora? | Sí a las dos |
+| **D2** | ¿Vale la tabla de qué se pierde y qué se queda al renacer? | La del guion |
+| **D3** | La habilidad nata, ¿se elige de una lista, se crea, o mezcla? | Mezcla: núcleo + ajustes |
+| **D4** | ¿Te valen los 6 atributos? | Fuerza, Resistencia, Agilidad, Aura, Control, Percepción |
+| **D5** | Nombre del enemigo del Palacio | "El Primero", provisional |
+| **D6** | ¿Puede bajar la defensa de quien no entrene Resistencia? | Sí, con las cifras del diseño |
+| **D7** | ¿El Ojo de Aura es el talismán de la historia? | Sí |

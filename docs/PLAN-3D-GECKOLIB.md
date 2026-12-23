@@ -133,6 +133,9 @@ tiñen del color del tipo de Nen. Leyenda: ✅ hecho · 🎨 diseñado en previe
 | **Bestias de Nen** (`NenBeastEntity`) | 🟡 | Cableado un **cuadrúpedo** (`nen_beast_quad`, tintado por color de aura del dueño). **Continuar:** más siluetas (voladora/serpiente ya diseñadas), animación de patas propia (hoy `root` en un solo hueso), y elegir modelo según tipo. |
 | **Personajes/jefes** que falten como entidad | ⬜ | a concretar nombres (la mayoría de skins ya son NPC humanoides). |
 
+> **📍 2026-12-23:** los modelos de dragón, voladora y serpiente de los que habla este documento nunca se subieron al
+> repo. Los sustituyen las 9 bestias (E3) y la lista de modelos de `PLAN-NUEVA-ERA.md`.
+
 > **⚠ Continuación pendiente:** el cableado de criaturas queda **a medias a propósito** — hay modelos diseñados
 > (dragón, voladora, serpiente) sin cablear, y la bestia necesita animación de patas y variantes por tipo.
 > Retomar en una sesión dedicada.

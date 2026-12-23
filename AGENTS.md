@@ -2,6 +2,23 @@
 
 Guía mínima para que cualquier agente entienda el proyecto al instante.
 
+## Cómo se trabaja aquí (obligatorio)
+
+1. **Empieza por [`docs/SEGUIMIENTO.md`](docs/SEGUIMIENTO.md)**: qué está hecho, qué sigue y qué espera al autor.
+2. **Cada PR actualiza el seguimiento**: estado del código (F1, A1…), número de PR y entrada en el diario. También
+   `CHANGELOG.md`, y `docs/ESTADO-DEL-MOD.md` si cambia un subsistema. Un PR sin seguimiento no está terminado.
+3. **CI verde = compila.** No es "funciona". Lo no jugado se marca 🔀 y solo el autor lo pasa a ✅. No se escriben
+   cifras de balance sin seguir el código hasta el final (ver el error de `BALANCE.md` §9).
+4. **Los commits van a nombre del autor del mod**, Mauro Serrano Hevia, con su correo privado de GitHub:
+   ```
+   git config author.name  "Mauro Serrano Hevia"
+   git config author.email "144903323+Chico-Estudioso@users.noreply.github.com"
+   ```
+   Nunca usar su correo personal en commits, código ni documentos.
+5. **La historia manda desde [`docs/GUION-HISTORIA.md`](docs/GUION-HISTORIA.md)** y el trabajo desde
+   [`docs/PLAN-NUEVA-ERA.md`](docs/PLAN-NUEVA-ERA.md). Es una historia propia, no la del canon.
+6. **Primero se prepara, luego se construye.** Los modelos 3D y las pantallas se enseñan en imagen antes de cablear.
+
 ## Estado del proyecto (traspaso de sesión)
 
 > **📍 Mapa maestro al día:** ver **[`docs/ESTADO-DEL-MOD.md`](docs/ESTADO-DEL-MOD.md)** — estado de TODOS los
@@ -313,7 +330,7 @@ persistente, control WASD de mobs, soldados-entidad de Deep Purple, texturas rea
 (hoy placeholders copiados de `examiner.png`).
 
 **Flujo de trabajo**: una rama por tarea (`claude/...`), PR draft, CI verde antes de
-mergear, actualizar AGENTS.md y CHANGELOG.md en cada merge.
+mergear, y el seguimiento al día (ver «Cómo se trabaja aquí», arriba).
 
 ## Identidad
 
@@ -392,7 +409,7 @@ animations, sounds.json, patchouli_books/nen_guide).
 | Ten | X | toggle | enciende/apaga el aura; coste mínimo/seg; resistencia base |
 | Ren | R | buff temporal | +50% pool de aura 30s, cooldown 60s |
 | Zetsu | Z | toggle | suprime el aura; indetectable para mobs hostiles; no regenera |
-| Ko | G | golpe | próximo golpe ×3, consume 40% del aura, cooldown 20s |
+| Ko | G | golpe | próximo golpe con daño por tier (×6/12/20/40); cuesta 40–60% del aura **máxima** según tier; cooldown 20s |
 | Ken | K | toggle | −40% daño recibido, drena aura/seg |
 | En | N | toggle | percepción de aura cercana (radio escala con nivel) |
 | Gyo | C | activable | revela auras ocultas/tipo, 15s, cooldown 30s |

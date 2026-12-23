@@ -3,6 +3,20 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.62.0] — 2026-12-23 — Preparación de la Nueva Era (solo documentos)
+
+Se prepara todo antes de construir. **No cambia nada del juego.**
+
+- **Guion completo** (`docs/GUION-HISTORIA.md`): Examen, mafias y talismán en 10 capítulos, Greed Island con 6 zonas,
+  el Palacio, y el renacer con habilidad nata.
+- **Plan de trabajo** (`docs/PLAN-NUEVA-ERA.md`): arreglos, ficha, arco 2, mundo, Palacio, modelos y pantallas.
+- **Ficha nueva** (`docs/DISENO-ATRIBUTOS-FICHA.md`): 6 atributos entrenables, hexágono, puntos y comparación con el
+  enemigo, con boceto.
+- **Seguimiento** (`docs/SEGUIMIENTO.md`): estado de cada tarea, lo que falta por probar y diario. Obligatorio en
+  cada PR (`AGENTS.md` y plantilla de PR).
+- **Correcciones a 0.57–0.59**: los enemigos del Inframundo tienen un 30 % de defensa y no un 55–75 %, el arco sale
+  demasiado fácil y el bando mafia no se puede alcanzar. Anotado como F1, F2 y F5; aún sin arreglar.
+
 ## [0.61.0] — 2026-07-19 — Gacha: tabla de premios variada
 
 El Gacha deja de dar **solo** Maus (y de quedarse sin premio al tenerlos todos).

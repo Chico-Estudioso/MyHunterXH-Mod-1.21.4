@@ -3,7 +3,8 @@
 Mapa maestro y **estado al día** de todos los subsistemas. Índice de los docs de diseño/seguimiento.
 Leyenda: ✅ implementado · 🟡 parcial / en curso · 🎨 diseñado (sin cablear) · ⬜ por hacer.
 
-> Se debe **actualizar periódicamente**. Última revisión: mapeo completo del código (mod_version 0.9.0).
+> **Qué está en curso y qué falta por probar: [`SEGUIMIENTO.md`](SEGUIMIENTO.md).** Este documento explica qué hay y
+> cómo funciona. Última revisión: 2026-12-23.
 
 ## Estructura (paquetes, aprox.)
 
@@ -38,17 +39,15 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
 
 Aura sobre ítems (`shu/`): categorías espada/hacha/pala/azada/arco/tridente/maza/pesca + GraveDigger, maestría→emblemas→sellos permanentes, teleport. Selección en `ShuSelectScreen`. Docs: `DISENO-SHU-APLICACIONES.md`, `DISENO-SHU-ORERUTI.md`.
 
-## 4. Mau (触) 🟡  → siguiente foco
+## 4. Mau (触) ✅ 1ª tanda
 
-Técnicas de firma por tipo (Shift+clic derecho). Sistema **completo y conectado**: `MauRegistry` (`BY_TYPE`
-por defecto + `BY_ID` para varios), `MauEffects` (efectos temporizados), red (`SelectMauPacket` valida
-desbloqueo+tipo, `ActivateMauPacket` valida aura/cooldown/coste), `MauInput` (Shift+clic mano vacía),
-`MauSelectScreen` (accesible desde `HatsuLoadoutScreen` con "Mau »"), `MauUnlocks`/`unlockMau`.
-- **Hoy hay 8 Maus**: **6 base** (1 por tipo) + **2 extra universales** (`vacuum_step`, `aura_nova`), estos
-  2 desbloqueados por `MauUnlocks` con cableado **provisional** (`EXAMPLE_MAUS`).
-- **Falta** (1ª tanda): **2 Maus extra por tipo** (además del base), **rarezas simples**, gate **"solo de tu
-  tipo"** al aprender/equipar, y mover el **acceso junto al Shu en el Árbol de Hatsus**. Fuentes: Ciencia
-  Quimera → Mau base; **Gacha** → extras. Doc: `DISENO-MAU.md`.
+Técnicas de firma por tipo (Shift+clic derecho con la mano vacía): `MauRegistry`, `MauEffects`, `MauRarity`,
+`MauUnlocks`, `MauSelectScreen` (desde el Loadout, «Mau »»).
+- **26 Maus**: 6 base + 6 Quimera + 12 extra (2 por tipo) + 2 universales (`vacuum_step`, `aura_nova`).
+- **Rareza** (común / rara / épica) con coste y recarga según rareza. Solo se equipan los de tu tipo.
+- **Se consiguen** con Ciencia Quimera (los Quimera) y Gacha (los extra). Los 2 universales siguen con desbloqueo
+  provisional (`EXAMPLE_MAUS`).
+- **Falta**: probar y afinar números en juego. Doc: `DISENO-MAU.md`.
 
 ## 5. Entidades / Boss 🟡
 
@@ -56,44 +55,45 @@ desbloqueo+tipo, `ActivateMauPacket` valida aura/cooldown/coste), `MauInput` (Sh
   (✅ modelo propio), `nen_projectile` (✅ orbe/formas 3D) + **21 mentores** + NPCs de mundo. La mayoría de NPC
   usan el humanoide `nen_npc` con skin.
 - **Boss** ✅ (`boss/`): sistema de jefes (`Bosses`, `BossArena`, `BossFight`, `BossMode`, `BossEvents`).
-- **3D/criaturas** 🟡: ver `PLAN-3D-GECKOLIB.md` (dragón/voladora/serpiente diseñadas sin cablear; falta animación de patas).
+- **3D/criaturas** 🟡: 9 bestias diseñadas fuera del repo (E3 en el seguimiento); falta animación de patas. Ver
+  `PLAN-3D-GECKOLIB.md`.
 
 ## 6. Ítems y bloques ✅
 
 - **114 ítems** (`items/`): armas de Nen, **Manzana de Nen**, viales de aura, talismanes/reliquias, teléfono, cartas, etc.
 - **Bloques** (`block/`): `AlchemyTableBlock` (Ciencia Quimera), `JennyVaultBlock` (banco), `MissionBoardBlock` + mena de Nen.
 
-## 7. Ciencia Quimera 🟡 (más hecho de lo que decía el roadmap)
+## 7. Ciencia Quimera 🟡
 
-`quimera/`: `AlchemyRecipe`/`AlchemyRecipes` (recetas data-driven), `AuraVialCharging` (carga de viales),
-`QuimeraGrant` (otorgar) + `AlchemyTableBlock`/`AlchemyTableScreen`. Base montada; falta completar contenido
-y conectar con el **Mau base por tipo** y el **Gacha**. Doc: `DISENO-CIENCIA-QUIMERA.md`.
+`quimera/`: recetas, carga de viales y `QuimeraGrant`, más `AlchemyTableBlock`/`AlchemyTableScreen`. **4 recetas**:
+Vial de Aura Máxima, Libro de Cartas, Manzana de Nen y Mau Quimera de tu tipo. Falta contenido. Doc:
+`DISENO-CIENCIA-QUIMERA.md`.
 
-## 8. Gacha ⬜ (por construir)
+## 8. Gacha ✅
 
-No existe aún. Es la fuente de los **Maus extra** (y encaja con ingredientes raros). Bloquea la obtención de Maus.
-Falta `DISENO-GACHA.md` (a plantear con el usuario: moneda, tiradas, rarezas, si da de cualquier tipo o solo del tuyo).
+`gacha/`: gastas una Ficha y sale un premio de `GachaPrize`. El gordo es un Mau extra de tu tipo; el resto, Jenny,
+fichas, viales, Manzana de Nen y cartas. Siempre da algo. Las fichas las sueltan los mentores y el arco del
+Inframundo. Doc: `DISENO-GACHA.md`.
 
 ## 9. Contenido de mundo ✅/🟡
 
-- **Worldgen** ✅: 9 estructuras (Association HQ, Exam Post, Hunter Post, Mafia Lair + Reinforced, Mentor, Military Camp, Nen Deposit, Training Ground).
-- **Dimensiones** 🟡: `GreedIsland` + `Porpora` (`dimension/`).
+- **Worldgen** ✅: 16 estructuras: 6 de mentores, 8 más en el mundo normal (Sede, Puestos, Guaridas, Campamento
+  Militar, Yacimiento, Campo de entrenamiento) y 2 en Pórpora (campamento y mina).
+- **Greed Island** 🟡: un vacío con arenas para los 7 jefes. **No tiene mundo**: es el bloque M del plan.
+- **Pórpora** 🟡: relieve, bosque, mena, campamentos, minas, 6 Guardianes y santuario. Se abre al vencer a los 7 jefes.
+  Le falta su reto final (el Palacio) y **está sin confirmar en juego**.
 - **Examen de Cazador** ✅: `HunterExam`, `ExamPhase`, `ExamArena`, `PersonalityTest`, `QuestionBank`.
 - **Teléfono** ✅: `HunterPhone` + apps (Bestiary, GPS, misiones, contactos, duelos, historias Gon/Netero, roster de mentores).
 - **Misiones/Tienda/Cartas/Historia** ✅/🟡: `mission/`, `shop/`, `card/` (libro de cartas de Greed Island), `story/`.
-- **Historia — arco del Inframundo** ✅ (3/3): "La Guerra de las Familias", puente Examen→Greed Island.
-  Espina narrativa jugable (`phone/UnderworldStory` + contacto **el Corredor**, enganche en `NeteroStory`),
-  con elección de bando (Mafia/Asociación) y final ramificado. Sindicato **Corazón Carmesí**: 4 enemigos
-  Nen (`ModWorldNpcs`, huevos + spawns) balanceados ★1→★3, cuyas muertes avanzan el arco
-  (`UnderworldEvents`). Clímax = asalto al mercado negro (jefe + escolta) y reliquia de bando **Ojo de
-  Aura** (`OJO_DE_AURA`). Doc: `DISENO-ARCO-INFRAMUNDO.md`; balance en `BALANCE.md` §9. *Opcional a
-  futuro*: estructura de worldgen del mercado negro.
+- **Historia** 🟡: arco 1 (Examen) completo. Arco 2 (mafias) con 5 pasos y 2 combates: `phone/UnderworldStory`,
+  `UnderworldEvents` y contacto **el Corredor**. Compila, pero tiene 3 fallos conocidos (F1–F3): enemigos a nivel 1,
+  bando mafia inalcanzable y jefes repetidos. Guion completo: `GUION-HISTORIA.md`.
 
 ## 10. Cliente / UI / red ✅
 
-- **22 pantallas** (`client/screen/`): HatsuCreator, HatsuTree, UmbrellaTree, HatsuLoadout, **MauSelect**, **ShuSelect**,
+- **23 pantallas** (`client/screen/`): HatsuCreator, HatsuTree, UmbrellaTree, HatsuLoadout, **MauSelect**, **ShuSelect**,
   Shop, Bank, MissionBoard, MafiaMission, AlchemyTable, CardBook, HunterCard, HunterComputer, HunterPhone,
-  Exam/Quiz, Achievements, Training, NenGuide, NenReveal, RoleSelect, CharacterCreation.
+  Exam/Quiz, Achievements, Training, NenGuide, NenReveal, RoleSelect, CharacterCreation, Gacha.
 - **Renderers GeckoLib**: `NenNpcRenderer` (NPCs), `NenProjectileRenderer` (formas+tinte+escala), `SmokeSoldierRenderer`, `NenBeastRenderer`.
 - **Auras/efectos 3D**: `NenAuraRenderer` (aura de llama), `NenChargeOrbRenderer` (orbe de carga). Con **config `visuals_3d`** (opt-out purista).
 - **Red**: 46 paquetes. **Config** (`NenConfig`): regen, ren, xp, meditación, ko, combate, impacto, hatsu, talismán, teléfono, clan, beast, nen_items, ore_reveal, **visuals_3d**, etc.
@@ -102,25 +102,25 @@ Falta `DISENO-GACHA.md` (a plantear con el usuario: moneda, tiradas, rarezas, si
 
 ## Pendientes / placeholders conocidos (por sistema)
 
-- **Gacha** ✅ — existe (`gacha/`): la tirada da el **Mau extra de tu tipo** (premio gordo) + una **tabla
-  de premios variada** (`GachaPrize`: Jenny, viales, fichas, Manzana de Nen, cartas). Nunca se queda sin premio.
-- **Mau** ✅ (1ª tanda) — extras por tipo + rarezas + gate de tipo + desbloqueo por Ciencia Quimera/Gacha.
-  Pendiente solo el **afinado de números** (a probar en juego).
-- **Ciencia Quimera** — solo **3 recetas** (`aura_max_vial`, `card_book`, `nen_apple`); recetas complejas por ampliar (`AlchemyRecipes.java:17`). `AlchemyTableBlock` abre panel sin BlockEntity.
-- **Greed Island** — solo "fontanería" (Fase A1); framework boss+carta+recompensa = A2 (`GreedIsland.java:28`). **Porpora** — recompensas y reto final pendientes (`Porpora.java:26`).
-- **Cartas** — categorías `BEAST` (5) y `COSMETIC` (4) ya pobladas (rework de Pórpora 5/5).
+- **Ciencia Quimera** — solo 4 recetas; faltan las complejas (`AlchemyRecipes.java`). `AlchemyTableBlock` abre panel sin BlockEntity.
+- **Greed Island** — jefes, cartas y recompensas hechos; falta el mundo (M1–M6). **Pórpora** — falta el reto final (P1–P2).
 - **Umbrellas (mentores)** — GUIs de mentor / árbol anidado / popup épico / misiones = "fases posteriores"; materiales (gemas/fragmentos) aún no se consumen (`HatsuUmbrellas.java:24,168`).
 - **Ítems placeholder** — ~40 ítems del lote Ciencia Quimera con textura provisional negro/rosa (`ModItems.java:203-296`); ítems de mercader también.
 - **Sonidos** — `SoundEvents` registrados sin audio real (placeholder, `ModSounds.java:14`).
 - **Shu** — "despellejar" sin implementar (`ShuAxe.java:89`); comentario obsoleto en `ShuCategory.java:12`.
-- **Criaturas 3D** — modelos dragón/voladora/serpiente diseñados **sin cablear**; falta animación de patas y variantes por tipo (`PLAN-3D-GECKOLIB.md`).
+- **Criaturas 3D** — 9 bestias diseñadas fuera del repo (E3); falta animación de patas y variantes por tipo.
 - **Enganche** — `PlayerNenEvents.java:106` desbloqueo de Maus/entrega de mesa por afinar.
 
 ## Docs de seguimiento (índice)
 
-- `ESTADO-DEL-MOD.md` — **este**: mapa maestro.
+- `SEGUIMIENTO.md` — **empieza aquí**: qué está hecho, en curso y por probar.
+- `PLAN-NUEVA-ERA.md` — todo el trabajo que viene, con códigos.
+- `GUION-HISTORIA.md` — la historia completa.
+- `DISENO-ATRIBUTOS-FICHA.md` — ficha, hexágono y comparación.
+- `ESTADO-DEL-MOD.md` — **este**: qué hay y cómo funciona.
+- `DISENO-ARCO-INFRAMUNDO.md`, `DISENO-PORPORA.md`, `DISENO-GACHA.md` — sistemas recientes.
 - `PLAN-3D-GECKOLIB.md` — modelos/efectos 3D + criaturas.
-- `DISENO-MAU.md` — sistema de Mau (siguiente foco).
+- `DISENO-MAU.md` — sistema de Mau.
 - `DISENO-CIENCIA-QUIMERA.md` — alquimia + roadmap general.
 - `DISENO-CREADOR-HATSUS.md` — Creador de Hatsus.
 - `DISENO-SHU-APLICACIONES.md`, `DISENO-SHU-ORERUTI.md` — Shu.
@@ -128,10 +128,6 @@ Falta `DISENO-GACHA.md` (a plantear con el usuario: moneda, tiradas, rarezas, si
 - `PENDIENTE-TESTEO-HATSUS.md` — Hatsus por probar en juego.
 - `TEXTURAS-PENDIENTES.md`, `ART_CHECKLIST.md` — arte pendiente.
 
-## Prioridad actual (roadmap resumido)
+## Prioridad actual
 
-1. **Mau** (siguiente): 1ª tanda = Mau de Ciencia Quimera + 2 extra · rarezas simples · solo del propio tipo ·
-   integrar en el Árbol de Hatsus junto al Shu con GUI de equipado. (`DISENO-MAU.md`)
-2. **Gacha** (dependencia de los Maus extra) — a plantear/diseñar.
-3. **Ciencia Quimera** — completar y conectar al Mau base.
-4. **3D/criaturas** — continuar cableado (sesión dedicada).
+La lleva [`SEGUIMIENTO.md`](SEGUIMIENTO.md), para no tener dos listas distintas.

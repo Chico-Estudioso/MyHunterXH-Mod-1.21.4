@@ -1,5 +1,8 @@
 # Arco del Inframundo — "La Guerra de las Familias"
 
+> **Este documento describe lo que hay en el código hoy.** La versión ampliada, con 10 capítulos y el talismán, está
+> en [`GUION-HISTORIA.md`](GUION-HISTORIA.md), que es la que manda.
+
 Continuación de la historia: **puente de poder intermedio entre el Examen de Cazador y Greed Island**.
 Arco **original** de este HxH (inspirado en Yorknew, pero con historia distinta): el bajo mundo
 portuario está en guerra y el jugador elige bando.
@@ -77,10 +80,10 @@ vs final "de la Asociación").
 | Arteria Carmesí | Manipulator | ★2 | 48 | 7 | 0.30 | teniente / mini-jefe |
 | Corazón Escarlata | Specialist | ★3 | 68 | 9 | 0.30 | líder del arco |
 
-> **Clave**: al ser Nen, se generan con Ten/Ken activos (tier Avanzado) → **55–75% de resistencia**,
-> así que su **vida efectiva** es ×2–4 la bruta. Por eso la vida bruta se mantiene contenida
-> (26→68): quedan **por encima** de las oleadas del Examen (14→26 vida, 2.5→5.5 daño) y **por debajo**
-> de los jefes de Greed Island (Illumi 5 daño, y Pórpora 110 vida). Ver `BALANCE.md` §1/§6/§9.
+> **⚠️ Corrección (2026-12-23):** la defensa real es del 30 %, no del 55–75 %, porque salen a nivel 1 por un fallo.
+> El arco queda demasiado fácil. Ver `BALANCE.md` §9 y F1 en `PLAN-NUEVA-ERA.md`.
+>
+> **El bando mafia tampoco se puede alcanzar** hoy (F2), así que el final sale siempre «Asociación».
 
 > ⚠️ Igual que en Pórpora: la CI compila Java pero **no valida** worldgen (biome_modifier/texturas). El
 > spawn orgánico y el aspecto habrá que **probarlos en juego**; la lógica del arco (Java) sí la valida.

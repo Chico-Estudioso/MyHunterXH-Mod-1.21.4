@@ -63,7 +63,9 @@ Escala con `0.30 + 0.70 × (aura/auraMáx)` (salvo vida). Tier = 1–4.
 > Big Bang/Rosa: además de daño masivo, hacen **cráter con profundidad** (radio ~8-12) fuera de arenas.
 
 ## 6. Bosses de Greed Island (`Bosses`)
-Vida = `(100 + rango×80 + nivel×5) × hpMult`. **Daño = plano por jefe** (no multiplicador).
+Vida = `(100 + rango×80 + nivel×5) × perfil × hpMult`, con `nivel` = el del jugador y `perfil` = el del
+personaje (`CombatProfile`: Illumi 1.2, Uvogin 2.7, Meruem 3.0…). **Daño = plano por jefe** (no multiplicador).
+Los jefes no tienen Nen activo: no resisten nada y reciben el ×2.5 de «objetivo sin Nen».
 | Boss | Rango | hpMult | Daño normal | Daño Pórpora | XP | Jenny |
 |---|---|---|---|---|---|---|
 | Illumi | Princ. | 0.60 | 5 | 12 | 200 | 300 |
@@ -81,20 +83,23 @@ Vida = `(100 + rango×80 + nivel×5) × hpMult`. **Daño = plano por jefe** (no 
 - Vida base 16 (+1.2/nivel) · daño base 4 (+0.15/nivel) · invocar 30 aura · mantenimiento 2/s.
 
 ## 9. Corazón Carmesí — arco del Inframundo (intermedio Examen→Greed Island)
-Sindicato Nen (`ModWorldNpcs`), banda de poder ★1–★3. Al ser Nen, spawnean con Ten/Ken activos (tier
-Avanzado) → **55–75% resistencia** ⇒ vida **efectiva** ≈ ×2–4 la bruta. Vida bruta contenida a propósito.
-| Enemigo | Nen | Rango | Vida bruta | Daño | Vel |
+Sindicato Nen (`ModWorldNpcs`), banda de poder ★1–★3.
+| Enemigo | Nen | Rango | Vida | Daño | Vel |
 |---|---|---|---|---|---|
 | Miembro Púrpura | Enhancer | ★1 | 26 | 5 | 0.28 |
 | Verdugo Púrpura | Emitter | ★1 | 24 | 5 | 0.28 |
 | Arteria Carmesí | Manipulator | ★2 | 48 | 7 | 0.30 |
 | Corazón Escarlata | Specialist | ★3 | 68 | 9 | 0.30 |
 
-> Referencia: quedan **por encima** de las oleadas del Examen (14→26 vida, 2.5→5.5 daño; §7) y **por
-> debajo** de los jefes de Greed Island (§6) y los Guardianes de Pórpora (110 vida). El Corazón Escarlata
-> solo aparece por historia/huevo (emboscada del clímax), no en spawn orgánico.
+> **⚠️ Corrección (2026-12-23).** Aquí ponía que estos enemigos tenían un 55–75 % de resistencia y ×2–4 de vida
+> efectiva. **Es falso.** Todos los NPC con Nen salen a **nivel 1**: `finalizeSpawn` pone nivel 10 y
+> `recalculate()` lo recalcula acto seguido con 0 de XP. Además solo usan Ten, nunca Ken. Su defensa real es del
+> **30 %**. Tampoco es cierto que el Corazón Escarlata pegue menos que Illumi: pega 9 y Illumi 5.
+>
+> **Efecto:** el arco sale demasiado fácil. A ★3 con Ten, el Corazón Escarlata cae de 1 golpe de Ko y quita 1,6 de
+> vida por golpe. Arreglo y cifras nuevas: F1 y F5 en `docs/PLAN-NUEVA-ERA.md`.
 
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
-- Afinar vida de Meruem (~245 puede ser largo).
+- Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).
 - Revisar coste/daño de Hatsus poco usados.
