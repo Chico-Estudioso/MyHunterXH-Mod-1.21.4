@@ -84,20 +84,21 @@ Los jefes no tienen Nen activo: no resisten nada y reciben el ×2.5 de «objetiv
 
 ## 9. Corazón Carmesí — arco del Inframundo (intermedio Examen→Greed Island)
 Sindicato Nen (`ModWorldNpcs`), banda de poder ★1–★3.
-| Enemigo | Nen | Rango | Vida | Daño | Vel |
-|---|---|---|---|---|---|
-| Miembro Púrpura | Enhancer | ★1 | 26 | 5 | 0.28 |
-| Verdugo Púrpura | Emitter | ★1 | 24 | 5 | 0.28 |
-| Arteria Carmesí | Manipulator | ★2 | 48 | 7 | 0.30 |
-| Corazón Escarlata | Specialist | ★3 | 68 | 9 | 0.30 |
+| Enemigo | Nen | Rango | Nivel | Vida | Daño | Vel | Golpes de Ko / de espada para vencerlo |
+|---|---|---|---|---|---|---|---|
+| Miembro Púrpura | Enhancer | ★1 | 8 | 26 | 5 | 0.28 | 3 / 4 |
+| Verdugo Púrpura | Emitter | ★1 | 8 | 24 | 5 | 0.28 | 3 / 4 |
+| Arteria Carmesí | Manipulator | ★2 | 23 | 48 | 7 | 0.30 | 4 / 11 |
+| Corazón Escarlata | Specialist | ★3 | 39 | 68 | 9 | 0.30 | 6 / 31 |
 
-> **⚠️ Corrección (2026-12-23).** Aquí ponía que estos enemigos tenían un 55–75 % de resistencia y ×2–4 de vida
-> efectiva. **Es falso.** Todos los NPC con Nen salen a **nivel 1**: `finalizeSpawn` pone nivel 10 y
-> `recalculate()` lo recalcula acto seguido con 0 de XP. Además solo usan Ten, nunca Ken. Su defensa real es del
-> **30 %**. Tampoco es cierto que el Corazón Escarlata pegue menos que Illumi: pega 9 y Illumi 5.
->
-> **Efecto:** el arco sale demasiado fácil. A ★3 con Ten, el Corazón Escarlata cae de 1 golpe de Ko y quita 1,6 de
-> vida por golpe. Arreglo y cifras nuevas: F1 y F5 en `docs/PLAN-NUEVA-ERA.md`.
+Los golpes salen de las fórmulas del código con la config por defecto, jugador a su rango, con Ten y sin armadura.
+**No están medidos en juego.** La del Verdugo es la del Miembro, que tiene casi la misma vida.
+
+> **Historial.** Hasta 0.62 todos los NPC con Nen salían a **nivel 1**: se fijaba el nivel y `recalculate()` lo
+> recalculaba con 0 de XP. El nivel se fija siempre a través de la XP (`NenProgression.xpForLevel`).
+
+La potencia de sus técnicas tiene tope (`npc_nen_power_max`, por defecto Fuerza III). Sin él, a nivel 39 la cuenta daba
+Fuerza VIII.
 
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).

@@ -7,7 +7,7 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 1. **Empieza por [`docs/SEGUIMIENTO.md`](docs/SEGUIMIENTO.md)**: qué está hecho, qué sigue y qué espera al autor.
 2. **Cada PR actualiza el seguimiento**: estado del código (F1, A1…), número de PR y entrada en el diario. También
    `CHANGELOG.md`, y `docs/ESTADO-DEL-MOD.md` si cambia un subsistema. Un PR sin seguimiento no está terminado.
-3. **CI verde = compila.** No es "funciona". Lo no jugado se marca 🔀 y solo el autor lo pasa a ✅. No se escriben
+3. **CI verde = compila y el servidor arranca.** No es "funciona". Lo no jugado se marca 🔀 y solo el autor lo pasa a ✅. No se escriben
    cifras de balance sin seguir el código hasta el final (ver el error de `BALANCE.md` §9).
 4. **Los commits van a nombre del autor del mod**, Mauro Serrano Hevia, con su correo privado de GitHub:
    ```
@@ -18,6 +18,9 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 5. **La historia manda desde [`docs/GUION-HISTORIA.md`](docs/GUION-HISTORIA.md)** y el trabajo desde
    [`docs/PLAN-NUEVA-ERA.md`](docs/PLAN-NUEVA-ERA.md). Es una historia propia, no la del canon.
 6. **Primero se prepara, luego se construye.** Los modelos 3D y las pantallas se enseñan en imagen antes de cablear.
+7. **Los pull requests van sin pie de Claude** (`.claude/settings.json`). No añadirlo a mano.
+8. **Técnicas de dos toques**: el estado vive en `hatsu/TwoStep`. No deducirlo nunca de efectos en el objetivo.
+9. **Icono por técnica**: cada `HatsuTechnique` nueva necesita `textures/gui/hatsu/<id>.png` o la CI falla.
 
 ## Estado del proyecto (traspaso de sesión)
 

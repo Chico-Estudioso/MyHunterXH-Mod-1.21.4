@@ -3,6 +3,36 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.63.0] — 2026-12-23 — Bungee Gum, iconos y arreglos del arco 2
+
+**Técnicas de dos toques** (Tirón de Bungee, Varita del Choque, Nube de Esporas)
+
+- El segundo toque funciona contra **cualquier** enemigo. Antes nunca llegaba con no-muertos ni arañas.
+- **10 segundos** para darlo (antes 3). No hay que volver a apuntar y **no cobra aura** por segunda vez.
+- Bungee Gum: se ve la goma tensa mientras está pegado, y el tirón es más fuerte cuanto más lejos.
+- Aviso junto a la mira y en la barra con el tiempo que queda. Si el objetivo muere o se aleja, se suelta y te lo dice.
+- **Copia de Nen** también puede rematarlas.
+- Config: `hatsu.two_step_window_ticks` y `hatsu.two_step_leash`.
+
+**Iconos**
+
+- Las 62 técnicas tienen icono propio en la barra de combate, el loadout y los dos árboles, en vez de tres letras.
+- Los Hatsus que creas usan el icono de su tipo de Nen.
+- Se cambian sustituyendo su PNG en `textures/gui/hatsu/`. Se generan con `art_templates/hatsu_icons/generar.py`.
+
+**Arco del Inframundo**
+
+- Los enemigos con Nen ya no pelean todos a nivel 1: Miembros 8, Arteria 23, Corazón Escarlata 39.
+- **El bando de la mafia se puede elegir.** El Corredor te avala: hay trabajos desde el principio y sus hombres no te
+  atacan si tú no empiezas. Tu bando es el de las familias si tu reputación con ellas es positiva.
+- Volver a llamar ya no repite el jefe si la emboscada sigue en pie. Los enemigos aparecen donde caben y se retiran a
+  los 10 minutos.
+
+**CI**
+
+- Arranca un servidor de Minecraft de verdad en cada PR: valida dimensiones, biomas y estructuras, y ejecuta las
+  pruebas de `com.myhunterxh.gametest`.
+
 ## [0.62.0] — 2026-12-23 — Preparación de la Nueva Era (solo documentos)
 
 Se prepara todo antes de construir. **No cambia nada del juego.**

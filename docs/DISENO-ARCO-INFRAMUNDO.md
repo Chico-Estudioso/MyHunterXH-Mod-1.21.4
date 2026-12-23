@@ -80,10 +80,8 @@ vs final "de la Asociación").
 | Arteria Carmesí | Manipulator | ★2 | 48 | 7 | 0.30 | teniente / mini-jefe |
 | Corazón Escarlata | Specialist | ★3 | 68 | 9 | 0.30 | líder del arco |
 
-> **⚠️ Corrección (2026-12-23):** la defensa real es del 30 %, no del 55–75 %, porque salen a nivel 1 por un fallo.
-> El arco queda demasiado fácil. Ver `BALANCE.md` §9 y F1 en `PLAN-NUEVA-ERA.md`.
->
-> **El bando mafia tampoco se puede alcanzar** hoy (F2), así que el final sale siempre «Asociación».
+> **Actualizado (2026-12-23, 0.63):** cada enemigo tiene su nivel de Nen y el bando mafia ya se puede elegir. Cifras en
+> `BALANCE.md` §9.
 
 > ⚠️ Igual que en Pórpora: la CI compila Java pero **no valida** worldgen (biome_modifier/texturas). El
 > spawn orgánico y el aspecto habrá que **probarlos en juego**; la lógica del arco (Java) sí la valida.
