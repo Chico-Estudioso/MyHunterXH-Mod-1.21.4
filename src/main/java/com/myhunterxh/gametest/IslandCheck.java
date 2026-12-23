@@ -464,8 +464,8 @@ public final class IslandCheck {
                     e -> IslandFoes.isFoe(e.getType().toShortString()));
             MyHunterXH.LOGGER.info("ISLA: {} enemigos a 130 bloques tras 2 minutos", foes.size());
             expect(!foes.isEmpty(), "No aparece ningún enemigo en la pradera");
-            // En esa superficie caben cuatro veces el límite; el doble, porque los huecos se solapan.
-            expect(foes.size() <= NenConfig.COMMON.islandMaxFoes.get() * 8, "Demasiados enemigos: " + foes.size());
+            // El tope es por enemigo, no por jugador: las áreas de unos y otros se solapan y cabe algo más.
+            expect(foes.size() <= NenConfig.COMMON.islandMaxFoesArea.get() * 2.5, "Demasiados enemigos: " + foes.size());
             for (WorldNpcEntity foe : foes) {
                 int level = foe.getData(ModCapabilities.NEN).getHunterLevel();
                 int want = NenConfig.COMMON.islandFoeLevel[IslandFoes.zoneOf(foe).ordinal()].get();

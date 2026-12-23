@@ -171,6 +171,8 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **La CI genera la isla de verdad:** un servidor dedicado levanta los diez lugares, mira que estén todos los vecinos, juega
   los seis entrenamientos con un jugador simulado, lo mata, comprueba que despierta en el santuario y lo manda a casa.
   No dice si es bonito ni si divierte.
+- **Lo que ha encontrado esa prueba:** los balonazos de la playa eran imposibles de esquivar y los enemigos se amontonaban
+  (59 en 130 bloques). Corregido: ahora Razor apunta a donde vas y se esquiva cambiando de dirección.
 - **Encontrado de paso:** los guardias de las estructuras aparecían desde un hilo que no era seguro y se borraban al
   alejarse. Ahora se quedan en su estructura.
 - **Enemigos de Pórpora:** estaban a nivel 1. Ahora van del 30 al 50 según la zona, con menos vida y daño para compensar.

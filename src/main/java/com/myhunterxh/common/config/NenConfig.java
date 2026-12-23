@@ -121,6 +121,7 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue[] islandFoeJenny;
     public final ModConfigSpec.DoubleValue islandCardChance;
     public final ModConfigSpec.IntValue islandMaxFoes;
+    public final ModConfigSpec.IntValue islandMaxFoesArea;
     public final ModConfigSpec.IntValue islandContractKills;
     public final ModConfigSpec.IntValue islandContractCrystals;
     public final ModConfigSpec.DoubleValue islandContractMult;
@@ -1333,8 +1334,10 @@ public final class NenConfig {
         islandFoeJenny = ints(b, "jenny", "Jenny al vencer a uno.", 0, 1000000, 40, 60, 85, 115, 150, 200);
         islandCardChance = b.comment("Probabilidad de que suelte la carta de su zona.")
                 .defineInRange("card_chance", 0.04, 0.0, 1.0);
-        islandMaxFoes = b.comment("No aparecen mas si ya hay estos cerca (64 bloques).")
-                .defineInRange("max_nearby", 5, 0, 200);
+        islandMaxFoes = b.comment("No aparecen mas si ya hay estos cerca (48 bloques).")
+                .defineInRange("max_nearby", 4, 0, 200);
+        islandMaxFoesArea = b.comment("Ni si ya hay estos en la zona (128 bloques).")
+                .defineInRange("max_area", 16, 0, 1000);
         b.pop();
         b.push("economy");
         islandContractKills = b.comment("Enemigos que pide un contrato de caza aceptado en la isla.")

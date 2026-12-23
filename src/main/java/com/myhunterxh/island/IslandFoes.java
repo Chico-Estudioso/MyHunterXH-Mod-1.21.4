@@ -24,7 +24,8 @@ import java.util.List;
 /** Los enemigos de Pórpora: son los mismos en toda la isla, pero cada zona les da su nivel, su vida y su botín. */
 public final class IslandFoes {
 
-    private static final double NEARBY = 64;
+    private static final double NEARBY = 48;
+    private static final double AREA = 128;
     /** Ninguno aparece a menos de esto de una población o de un campo. */
     private static final int SITE_MARGIN = 14;
 
@@ -44,8 +45,13 @@ public final class IslandFoes {
     public static boolean canAppear(WorldNpcEntity foe, EntitySpawnReason reason) {
         if (IslandSite.near(foe.getX(), foe.getZ(), SITE_MARGIN) != null) return false;
         if (reason != EntitySpawnReason.NATURAL) return true;
-        return foe.level().getEntitiesOfClass(WorldNpcEntity.class, foe.getBoundingBox().inflate(NEARBY),
-                e -> e != foe && isFoe(e.getType().toShortString())).size() < NenConfig.COMMON.islandMaxFoes.get();
+        // Dos topos: que no haya grupos grandes y que no se llene toda la zona.
+        return around(foe, NEARBY) < NenConfig.COMMON.islandMaxFoes.get() && around(foe, AREA) < NenConfig.COMMON.islandMaxFoesArea.get();
+    }
+
+    private static int around(WorldNpcEntity foe, double blocks) {
+        return foe.level().getEntitiesOfClass(WorldNpcEntity.class, foe.getBoundingBox().inflate(blocks),
+                e -> e != foe && isFoe(e.getType().toShortString())).size();
     }
 
     /** Ajusta nivel, vida y daño a la zona donde aparece. */
