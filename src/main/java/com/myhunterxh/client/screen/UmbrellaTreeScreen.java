@@ -338,6 +338,7 @@ public class UmbrellaTreeScreen extends NenScreen {
         for (Placed p : placed) {
             int x0 = p.cx() - BOX_W / 2, y0 = p.cy() - BOX_H / 2;
             boolean owned, available, affine = false;
+            HatsuTechnique nodeTech = null;
             String label, icon;
             int iconColor;
             if (p.isTech()) {
@@ -345,6 +346,7 @@ public class UmbrellaTreeScreen extends NenScreen {
                 available = !owned && HatsuUmbrellas.clientAvailable(cap, u, nodeFor(u, p.techId()));
                 affine = HatsuUmbrellas.forTechnique(p.techId()) != u;
                 HatsuTechnique tech = HatsuRegistry.get(p.techId());
+                nodeTech = tech;
                 label = tech != null ? Component.translatable(tech.nameKey()).getString() : p.techId();
                 icon = affine ? "✧" : "◆";
                 iconColor = affine ? CYAN : GOLD;
@@ -365,8 +367,17 @@ public class UmbrellaTreeScreen extends NenScreen {
             g.fill(x0, y0 + BOX_H - 1, x0 + BOX_W, y0 + BOX_H, border);
             g.fill(x0, y0, x0 + 1, y0 + BOX_H, border);
             g.fill(x0 + BOX_W - 1, y0, x0 + BOX_W, y0 + BOX_H, border);
-            g.drawString(this.font, Component.literal(icon), x0 + 3, y0 + 6, iconColor, false);
-            g.drawString(this.font, Component.literal(clip(label, BOX_W - 14)), x0 + 11, y0 + 6,
+            int textX = 11;
+            if (nodeTech != null) {
+                // Técnica: su icono. El borde derecho conserva el color de "propia" o "afín".
+                com.myhunterxh.client.ui.HatsuIcons.draw(g, nodeTech, x0 + 2, y0 + 3);
+                if (!owned && !available) g.fill(x0 + 2, y0 + 3, x0 + 18, y0 + 19, 0xA0101018);
+                g.fill(x0 + BOX_W - 3, y0 + 1, x0 + BOX_W - 1, y0 + BOX_H - 1, iconColor);
+                textX = 20;
+            } else {
+                g.drawString(this.font, Component.literal(icon), x0 + 3, y0 + 6, iconColor, false);
+            }
+            g.drawString(this.font, Component.literal(clip(label, BOX_W - textX - 4)), x0 + textX, y0 + 6,
                     owned ? GREEN : (available ? TEXT : DIM), false);
         }
         g.disableScissor();

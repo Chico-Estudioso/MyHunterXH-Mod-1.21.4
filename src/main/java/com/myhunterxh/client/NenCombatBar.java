@@ -20,6 +20,10 @@ public final class NenCombatBar {
     private static int castTicks = 0;
     private static int castMax = 0;
     private static boolean castChanneled = false;
+    // Técnica de dos toques preparada, a la espera del segundo (reflejo del servidor para el HUD).
+    private static String armedId = "";
+    private static int armedTicks = 0;
+    private static int armedMax = 0;
 
     private NenCombatBar() {}
 
@@ -88,6 +92,33 @@ public final class NenCombatBar {
     /** True si una tecnica CAST_TIME ya alcanzo su tiempo de conjuro (el servidor la dispara sola). */
     public static boolean castReachedFull() {
         return castingSlot >= 0 && !castChanneled && castTicks >= castMax;
+    }
+
+    // ── Técnicas de dos toques ───────────────────────────────────────────────
+
+    /** El servidor avisa: preparada durante {@code ticks}, o suelta si es 0. */
+    public static void setArmed(String id, int ticks) {
+        boolean on = id != null && !id.isEmpty() && ticks > 0;
+        armedId = on ? id : "";
+        armedTicks = on ? ticks : 0;
+        armedMax = armedTicks;
+    }
+
+    public static void clearArmed() { setArmed("", 0); }
+
+    /** Una vez por tick de cliente: baja la cuenta atrás. */
+    public static void tickArmed() {
+        if (armedTicks > 0 && --armedTicks == 0) clearArmed();
+    }
+
+    public static boolean isArmed() { return armedTicks > 0; }
+    public static boolean isArmed(String id) { return armedTicks > 0 && armedId.equals(id); }
+    public static String armedId() { return armedId; }
+    public static int armedTicks() { return armedTicks; }
+
+    /** Tiempo que queda para el segundo toque, de 1 a 0. */
+    public static float armedPct() {
+        return armedMax > 0 ? armedTicks / (float) armedMax : 0.0F;
     }
 
     public static void stopCast() {

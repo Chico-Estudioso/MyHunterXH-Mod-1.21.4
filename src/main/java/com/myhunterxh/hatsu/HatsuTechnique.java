@@ -78,10 +78,12 @@ public abstract class HatsuTechnique {
     // {@link #isPrimedAfterCast} (que solo mira jugador+cap). Ambos se combinan (OR) en el invocador.
 
     private static final ThreadLocal<Boolean> PRIMED = ThreadLocal.withInitial(() -> Boolean.FALSE);
+    private static final ThreadLocal<net.minecraft.world.entity.LivingEntity> PRIMED_TARGET = new ThreadLocal<>();
 
     /** Reinicia la marca de "armado" justo antes de llamar a {@link #execute}. */
     public static void beginPrimeCheck() {
         PRIMED.set(Boolean.FALSE);
+        PRIMED_TARGET.remove();
     }
 
     /**
@@ -92,15 +94,28 @@ public abstract class HatsuTechnique {
         PRIMED.set(Boolean.TRUE);
     }
 
+    /** Como {@link #markPrimed()}, pero recordando a quién se enganchó para el segundo toque. */
+    protected static void markPrimed(net.minecraft.world.entity.LivingEntity target) {
+        PRIMED.set(Boolean.TRUE);
+        PRIMED_TARGET.set(target);
+    }
+
+    /** Objetivo marcado en {@link #markPrimed(net.minecraft.world.entity.LivingEntity)}, o null. Consume la marca. */
+    public static net.minecraft.world.entity.LivingEntity consumePrimedTarget() {
+        net.minecraft.world.entity.LivingEntity t = PRIMED_TARGET.get();
+        PRIMED_TARGET.remove();
+        return t;
+    }
+
+    /** Cada tick mientras la técnica espera el segundo toque. {@code target} puede ser null. */
+    public void onArmedTick(ServerPlayer player, INenCapability cap, net.minecraft.world.entity.LivingEntity target) {}
+
     /** El invocador, tras {@link #execute}: ¿quedó la técnica armada (sin cooldown)? Consume la marca. */
     public static boolean consumePrimed() {
         boolean v = PRIMED.get();
         PRIMED.set(Boolean.FALSE);
         return v;
     }
-
-    /** Ventana (ticks) para dar el 2º toque de una técnica en dos tiempos antes de que entre en cooldown. */
-    public static final int PRIMED_WINDOW_TICKS = 60; // 3 s
 
     /** Aplica el cooldown de una técnica a la capability (con multiplicadores de maestría y mejoras). */
     public static void applyCooldown(INenCapability cap, HatsuTechnique tech) {

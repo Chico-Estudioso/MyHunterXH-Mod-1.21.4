@@ -55,23 +55,8 @@ public final class PlayerNenEvents {
             cap.getHatsuCooldowns().values().removeIf(t -> t <= 0);
         }
 
-        // "En espera" (técnicas en dos tiempos): cuenta atrás de la ventana del 2º toque. Si expira sin
-        // lanzarlo, la técnica entra en cooldown (no se puede rearmar la 1ª parte indefinidamente).
-        if (!cap.getPrimedHatsu().isEmpty()) {
-            int remaining = cap.getPrimedUntilTick() - serverPlayer.tickCount;
-            if (remaining <= 0) {
-                com.myhunterxh.hatsu.HatsuTechnique pt =
-                        com.myhunterxh.hatsu.custom.HatsuLookup.resolve(cap, cap.getPrimedHatsu());
-                if (pt != null) com.myhunterxh.hatsu.HatsuTechnique.applyCooldown(cap, pt);
-                cap.setPrimedHatsu("");
-                serverPlayer.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                        "§7La técnica en espera se disipó (recarga)."), true);
-                changed = true;
-            } else if (serverPlayer.tickCount % 5 == 0) {
-                serverPlayer.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                        "§e⏳ En espera: §f" + ((remaining + 19) / 20) + "s §7para el 2º toque"), true);
-            }
-        }
+        // Técnicas en dos toques: ventana, objetivo enganchado y recarga al soltarse.
+        changed |= com.myhunterxh.hatsu.TwoStep.tick(serverPlayer, cap);
 
         // Juramentos "una vez por combate": mantener/reiniciar según el estado de combate.
         com.myhunterxh.hatsu.custom.CustomHatsuCast.tickCombatReset(cap);

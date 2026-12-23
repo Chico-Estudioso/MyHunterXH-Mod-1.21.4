@@ -203,11 +203,19 @@ public final class PrincipianteHatsu {
                 // Rework — Varita del Choque: una vara de choque conjurada. El primer impacto ancla al
                 // objetivo en el sitio (inmovilizado); volver a golpear a un objetivo ya anclado lo
                 // despide por los aires. Estruendo de TNT y destrucción del terreno al golpear.
-                LivingEntity t = targetInFront(p, 6.0);
-                if (t == null) return false;
+                boolean anchored = com.myhunterxh.hatsu.TwoStep.isArmed(p, cap, id());
+                LivingEntity t = anchored ? com.myhunterxh.hatsu.TwoStep.target(p, cap) : targetInFront(p, 6.0);
+                if (t == null) {
+                    if (anchored) return true; // murió en este mismo tick: se suelta y recarga
+                    p.displayClientMessage(Component.translatable("hatsu.myhunterxh.two_step.no_target"), true);
+                    return false;
+                }
+                if (anchored && p.distanceTo(t) > 8.0F) {
+                    // Es un golpe de vara: hay que estar cerca. No gasta el segundo toque.
+                    p.displayClientMessage(Component.translatable("hatsu.myhunterxh.two_step.get_closer"), true);
+                    return false;
+                }
                 ServerLevel level = p.serverLevel();
-                var slow = t.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
-                boolean anchored = slow != null && slow.getAmplifier() >= 9;
                 if (anchored) {
                     // Segundo golpe: lanzamiento. Lo despide hacia arriba y en la dirección de mira.
                     Vec3 dir = p.getLookAngle();
@@ -216,13 +224,13 @@ public final class PrincipianteHatsu {
                     t.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
                     t.hurtServer(level, p.damageSources().playerAttack(p), scaled(4.0F));
                 } else {
-                    // Primer golpe: lo clava en el sitio (Slowness IX + debilidad). Solo ARMA: sin
-                    // cooldown todavía, para poder volver a golpearlo y lanzarlo (estado en el objetivo).
-                    t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 9));
-                    t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 2));
+                    // Primer golpe: lo clava en el sitio mientras dure la ventana del segundo.
+                    int hold = com.myhunterxh.hatsu.TwoStep.windowTicks();
+                    t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, Math.min(120, hold), 9));
+                    t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, Math.min(120, hold), 2));
                     t.hurtServer(level, p.damageSources().playerAttack(p), scaled(2.0F));
                     com.myhunterxh.hatsu.HatsuImpact.crater(level, t.blockPosition(), 5);
-                    markPrimed();
+                    markPrimed(t);
                 }
                 level.playSound(null, t.blockPosition(),
                         com.myhunterxh.common.registry.ModSounds.vanilla("entity.tnt.primed"),

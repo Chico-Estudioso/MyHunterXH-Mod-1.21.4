@@ -220,6 +220,9 @@ public interface INenCapability {
     /** Tick del servidor en el que expira la ventana del segundo toque (si no se lanza, entra en cooldown). */
     int getPrimedUntilTick();
     void setPrimedUntilTick(int tick);
+    /** A quién se enganchó en el primer toque, o null si la técnica no depende de un objetivo. Transitorio. */
+    java.util.UUID getPrimedTarget();
+    void setPrimedTarget(java.util.UUID target);
 
     /** Mau "Puño certero" (Enhancer): hasta este tick, tus golpes a puño son críticos. Transitorio. */
     int getPunoCerteroUntilTick();

@@ -320,6 +320,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public void setPrimedHatsu(String id) { this.primedHatsu = id == null ? "" : id; }
     @Override public int getPrimedUntilTick() { return primedUntilTick; }
     @Override public void setPrimedUntilTick(int tick) { this.primedUntilTick = tick; }
+    private java.util.UUID primedTarget = null;
+    @Override public java.util.UUID getPrimedTarget() { return primedTarget; }
+    @Override public void setPrimedTarget(java.util.UUID target) { this.primedTarget = target; }
 
     // Ventanas transitorias de Maus con enganche de combate (no se guardan ni se sincronizan).
     private int punoCerteroUntilTick = 0;

@@ -303,23 +303,29 @@ public class HatsuTreeScreen extends NenScreen {
         g.fill(n.x(), n.y(), n.x() + n.w(), n.y() + 1, border);        // borde superior
 
         String name = Component.translatable(tech.nameKey()).getString();
-        g.drawString(this.font, trim((st == State.LEARNED ? "✔ " : "") + name, n.w() - 8),
-                n.x() + 6, n.y() + 4, nameCol, false);
+        // Icono a la izquierda; a la derecha van los materiales.
+        com.myhunterxh.client.ui.HatsuIcons.draw(g, tech, n.x() + 4, n.y() + 6);
+        if (st != State.LEARNED && st != State.AVAILABLE) {
+            g.fill(n.x() + 4, n.y() + 6, n.x() + 20, n.y() + 22, 0xA0101018);
+        }
+        int textX = n.x() + 23;
+        g.drawString(this.font, trim((st == State.LEARNED ? "✔ " : "") + name, n.w() - 25),
+                textX, n.y() + 4, nameCol, false);
 
         // Línea inferior: estado / coste.
         switch (st) {
             case LEARNED -> g.drawString(this.font,
                     Component.translatable("hatsu_tree.myhunterxh.learned_tag").getString(),
-                    n.x() + 6, n.y() + 16, GREEN, false);
+                    textX, n.y() + 16, GREEN, false);
             case NEED_MENTOR -> g.drawString(this.font, "🔒 " +
                     Component.translatable("hatsu_tree.myhunterxh.tag_mentor").getString(),
-                    n.x() + 6, n.y() + 16, MENTOR_BLUE, false);
+                    textX, n.y() + 16, MENTOR_BLUE, false);
             case RANK_LOCKED -> g.drawString(this.font, "⭐ " +
                     Component.translatable("hatsu_tree.myhunterxh.tag_rank").getString(),
-                    n.x() + 6, n.y() + 16, DIM, false);
+                    textX, n.y() + 16, DIM, false);
             case AVAILABLE -> {
                 int aura = HatsuTree.auraCost(cap, tech);
-                g.drawString(this.font, aura + "✦", n.x() + 6, n.y() + 16, afford ? GOLD : RED, false);
+                g.drawString(this.font, aura + "✦", textX, n.y() + 16, afford ? GOLD : RED, false);
                 // Iconos de material a la derecha.
                 List<ItemStack> mats = HatsuTree.itemCost(tech.rank());
                 int ix = n.x() + n.w() - 2;

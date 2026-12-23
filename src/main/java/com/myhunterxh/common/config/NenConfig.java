@@ -112,6 +112,8 @@ public final class NenConfig {
 
     // --- Hatsu (tecnicas aprendidas de mentores) ---
     public final ModConfigSpec.DoubleValue hatsuDamageMultiplier; // sube el dano de TODAS las Hatsu
+    public final ModConfigSpec.IntValue hatsuTwoStepWindowTicks; // tiempo para el segundo toque
+    public final ModConfigSpec.DoubleValue hatsuTwoStepLeash;    // distancia a la que se suelta el objetivo
 
     // --- Mentores (combate y recompensa) ---
     public final ModConfigSpec.DoubleValue mentorBaseMaxHealth;
@@ -526,6 +528,10 @@ public final class NenConfig {
         b.push("hatsu");
         hatsuDamageMultiplier = b.comment("Multiplicador global del dano de TODAS las tecnicas Hatsu (mas destructivas)")
                 .defineInRange("damage_multiplier", 1.75, 0.1, 100.0);
+        hatsuTwoStepWindowTicks = b.comment("Tecnicas de dos toques: ticks para dar el segundo toque (200 = 10s)")
+                .defineInRange("two_step_window_ticks", 200, 20, 1200);
+        hatsuTwoStepLeash = b.comment("Tecnicas de dos toques: distancia en bloques a la que se suelta el objetivo")
+                .defineInRange("two_step_leash", 40.0, 4.0, 128.0);
         b.pop();
 
         b.push("mentor");
