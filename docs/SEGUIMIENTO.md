@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **En curso** | Bloque 1: ficha y atributos (#295) |
-| **Siguiente** | Bloque 2: arco 2 completo (H1–H6) |
-| **Esperando al autor** | Decisiones D2–D7 · acceso a Blockbench · probar T11 y T13–T20 |
+| **En curso** | Bloque 2: arco 2 completo (#296) |
+| **Siguiente** | Bloque 3: ampliar Pórpora (M1–M6) |
+| **Esperando al autor** | Decisiones D2–D7 · acceso a Blockbench · probar T11 y T13–T27 |
 
 ## Cómo se lee
 
@@ -67,12 +67,12 @@ El detalle de cada código está en [`PLAN-NUEVA-ERA.md`](PLAN-NUEVA-ERA.md).
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| H1 | Motor de capítulos | 🎨 | |
-| H2 | Capítulos 2–5 | 🎨 | |
-| H3 | Capítulos 6–7 | 🎨 | |
-| H4 | Talismán usable | 🎨 | |
-| H5 | Capítulos 8–10 | 🎨 | |
-| H6 | Decisión final | 🎨 | |
+| H1 | Motor de capítulos | 🔀 | #296 |
+| H2 | Capítulos 2–5 | 🔀 | #296 |
+| H3 | Capítulos 6–7 | 🔀 | #296 |
+| H4 | Talismán usable | 🔀 | #296 |
+| H5 | Capítulos 8–10 | 🔀 | #296 |
+| H6 | Decisión final | 🔀 | #296 |
 
 ### Bloque 3 — Ampliar Pórpora
 
@@ -140,12 +140,33 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T18 | Defensa según Resistencia | #295 | 🔀 | **Lo más importante.** Con Resistencia baja recibes bastante más daño que antes, también de mentores y jefes |
 | T19 | Gyo leyendo al rival | #295 | 🔀 | Que el panel no estorbe y que el veredicto no engañe |
 | T20 | Mini bonificaciones | #295 | 🔀 | `/hxh atributo todos 100` y probar esquiva, golpe mortal, Ko y Ren |
+| T21 | Arco 2 seguido, del capítulo 1 al 10 | #296 | 🔀 | ¿Se entiende siempre qué toca? `/hxh capitulo <n>` salta a uno concreto |
+| T22 | Los siete combates del arco | #296 | 🔀 | ¿Alguno es imposible o un paseo? Sobre todo la caravana (5) y La Vena (6) |
+| T23 | El taller (capítulo 7) | #296 | 🔀 | Que quepan las cuatro máquinas y que 2 minutos sean justos |
+| T24 | Casa de subastas | #296 | 🔀 | Que salga bien apoyada en el suelo y que se pueda pelear dentro |
+| T25 | Ojo de Aura | #296 | 🔀 | ¿Merece la pena? ¿Molesta el latido rojo de la pantalla? |
+| T26 | Preguntas con el personaje en 3D | #296 | 🔀 | Que no salga en negro y que quepa todo con tu escala de GUI |
+| T27 | Elegir cada final | #296 | 🔀 | Que se note el premio de cada uno |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-23 — Arco 2 completo (#296)
+
+- **Hecho:** H1–H6 en un solo PR. Diez capítulos, siete combates con reglas propias, casa de subastas, Ojo de Aura
+  usable, pantalla de preguntas con el personaje en 3D y tres finales a elegir.
+- **Partidas empezadas:** se deduce el capítulo del paso por el que iban. Quien ya había cerrado el arco puede llamar al
+  Corredor para recibir el Ojo y elegir final.
+- **La CI juega el arco entero:** un robot recorre los diez capítulos en un servidor de verdad y comprueba que ninguno
+  se atasca, que no quedan restos en el mundo y que perder no cambia de capítulo. No dice nada de la dificultad.
+- **Encontrado de paso:** la Guarida Mafiosa no tenía forma de salir, y 12 huevos de aparición no tenían modelo.
+- **Dos cambios respecto al guion:** en el capítulo 9 el golpe mortal te deja con un hilo de vida en vez de matarte, y
+  Netero te devuelve el Ojo sellado en el momento.
+- **Aspecto provisional:** Forzado, La Vena y El Sangrador usan skins recoloreadas hasta tener Blockbench (E1).
+- **Sin probar en juego:** T21–T27.
 
 ### 2026-12-23 — Ficha y atributos (#295)
 

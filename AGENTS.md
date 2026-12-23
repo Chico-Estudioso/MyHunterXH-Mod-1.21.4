@@ -25,6 +25,8 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 10. **Icono por técnica**: cada `HatsuTechnique` nueva necesita `textures/gui/hatsu/<id>.png` o la CI falla.
 11. **Atributos del Cazador**: todas sus reglas viven en `nen/system/HunterAttributes`. Los rivales no tienen números a
     mano: su hexágono sale de `RivalSheets`. Un enemigo nuevo se añade a `phone/Bestiary` para poder compararse con él.
+12. **Historia**: un combate de capítulo hereda de `story/StoryEncounter`, que crea, vigila y recoge a sus enemigos. Lo que
+    se gana se guarda **antes** de hablar. Para probar un capítulo: `/hxh capitulo <n>`.
 
 ## Estado del proyecto (traspaso de sesión)
 

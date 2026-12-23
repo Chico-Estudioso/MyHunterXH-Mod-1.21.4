@@ -59,31 +59,31 @@ y a poder usarse. (No confundir con los 6 *Talismanes de Nen* que se fabrican y 
 |---|---|---|
 | **El Corredor** | Tu contacto en el puerto bajo. Vende información a todos y lealtad a nadie | ✅ Contacto del Teléfono |
 | **Kurapika** | Guardaespaldas de la Familia Sorède. Sabe lo que hace el talismán | ✅ |
-| **Familia Sorède** 🟨 | La que custodiaba el talismán. Vieja, orgullosa, en ruinas | Solo en diálogo |
+| **Familia Sorède** 🟨 | La que custodiaba el talismán. Vieja, orgullosa, en ruinas | ✅ Contacto del Teléfono |
 | **Familia Bruzzo** 🟨 | La que pagó para robarlo. Usa a su gente como ratas de laboratorio | ❌ |
 | **Miembro / Verdugo Púrpura** | Rasos del Corazón Carmesí | ✅ |
-| **Forzado** 🟨 | Persona sin Nen a la que abrieron los nodos a la fuerza. Pega fuerte y dura poco | ❌ |
-| **La Vena** 🟨 | Primera teniente. Rapidísima (Transmutadora) | ❌ |
-| **El Sangrador** 🟨 | Dirige el taller donde se extrae el aura (Conjurador) | ❌ |
+| **Forzado** | Persona sin Nen a la que abrieron los nodos a la fuerza. Pega fuerte y dura poco | ✅ Skin provisional |
+| **La Vena** | Primera teniente. Rapidísima (Transmutadora) | ✅ Skin provisional |
+| **El Sangrador** | Dirige el taller donde se extrae el aura (Conjurador) | ✅ Skin provisional |
 | **Arteria Carmesí** | Segunda al mando. Frena y debilita (Manipuladora) | ✅ |
-| **Corazón Escarlata** | El líder. En su segunda fase usa el talismán (Especialista) | ✅ Falta la fase 2 |
+| **Corazón Escarlata** | El líder. En su segunda fase usa el talismán (Especialista) | ✅ |
 
-### Los 10 capítulos 🟨
+### Los 10 capítulos ✅
 
-Hoy hay 5 pasos y 2 combates. Así queda alargado:
+En el juego desde #296, sin confirmar por el autor.
 
 | # | Capítulo | Qué haces | Enemigos | Rango | Premio |
 |---|---|---|---|---|---|
-| 1 | **El encargo** ✅ | Netero te manda al puerto bajo | — | ★1 | Contacto: el Corredor |
+| 1 | **El encargo** | Netero te manda al puerto bajo | — | ★1 | Contacto: el Corredor |
 | 2 | **Un nombre en el puerto** | 3 encargos cortos: para las familias o para la Asociación | Matones, Miembros Púrpura | ★1 | Jenny + reputación del bando |
 | 3 | **El cuerpo vacío** | Investigas una guarida: un usuario de Nen sin una gota de aura | 1er Forzado + 2 rasos | ★1 | Pista + ficha de bestiario |
 | 4 | **La Familia Sorède** | Kurapika te cuenta qué es el talismán | — | ★1 | Contacto: Sorède |
 | 5 | **La caravana** | Proteges un convoy durante 3 oleadas | Verdugos + Forzados | ★1 | Ficha de Gacha |
 | 6 | **La Vena** | Primer duelo de verdad | **La Vena** | ★2 | Hatsu o Mau a elegir |
 | 7 | **El taller** | Rompes 4 máquinas de extracción antes de que acabe el tiempo | **El Sangrador** + rasos | ★2 | Receta de Ciencia Quimera |
-| 8 | **La subasta** ✅ base | El mercado negro. Pujas, y todo salta por los aires | **Arteria Carmesí** + escolta | ★2 | Acceso al mercado negro |
+| 8 | **La subasta** | El mercado negro. Pujas, y todo salta por los aires | **Arteria Carmesí** + escolta | ★2 | Acceso al mercado negro |
 | 9 | **Nodos abiertos** | Pierdes. El talismán te salva: lo usas por primera vez | Oleada imposible sin él | ★3 | Aprendes a usar el talismán |
-| 10 | **El corazón deja de latir** ✅ base | Combate final en 2 fases y decisión | **Corazón Escarlata** | ★3 | Talismán + final elegido |
+| 10 | **El corazón deja de latir** | Combate final en 2 fases y decisión | **Corazón Escarlata** | ★3 | Talismán + final elegido |
 
 ### Escenas clave
 
@@ -123,7 +123,7 @@ Hoy hay 5 pasos y 2 combates. Así queda alargado:
 
 > **Kurapika:** ¡Ni se te ocurra! ¡No sabes lo que te va a costar!
 >
-> **Corredor:** Sabe lo que le va a costar no hacerlo. Úsalo, chico.
+> **Corredor:** Sabe lo que le va a costar no hacerlo. Úsalo.
 >
 > *(El HUD late. El aura del jugador se duplica. Durante 20 segundos es otro.)*
 
@@ -139,9 +139,9 @@ Hoy hay 5 pasos y 2 combates. Así queda alargado:
 >
 > **Corazón Escarlata:** Creíamos que lo habíamos robado. Se dejó llevar.
 
-### La decisión final 🟨
+### La decisión final ✅
 
-Hoy el final sale solo comparando reputaciones. Propongo que **lo elija el jugador**:
+La **elige el jugador**:
 
 | Eliges | Consecuencia | Premio propio |
 |---|---|---|
@@ -155,7 +155,7 @@ En los tres casos **acabas llevándolo encima**, porque la historia lo necesita 
 >
 > **Corredor:** Qué raro. Al lado de esa carta... late más fuerte.
 
-### Cómo funciona el talismán 🟨
+### Cómo funciona el talismán ✅
 
 | Momento | Efecto | Cifra de partida (configurable) |
 |---|---|---|

@@ -83,32 +83,37 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 
 ## 9. Contenido de mundo ✅/🟡
 
-- **Worldgen** ✅: 16 estructuras: 6 de mentores, 8 más en el mundo normal (Sede, Puestos, Guaridas, Campamento
-  Militar, Yacimiento, Campo de entrenamiento) y 2 en Pórpora (campamento y mina).
+- **Worldgen** ✅: 17 estructuras: 6 de mentores, 9 más en el mundo normal (Sede, Puestos, Guaridas, Campamento
+  Militar, Yacimiento, Campo de entrenamiento, Casa de subastas) y 2 en Pórpora (campamento y mina).
 - **Greed Island** 🟡: un vacío con arenas para los 7 jefes. **No tiene mundo**: es el bloque M del plan.
 - **Pórpora** 🟡: relieve, bosque, mena, campamentos, minas, 6 Guardianes y santuario. Se abre al vencer a los 7 jefes.
   Le falta su reto final (el Palacio) y **está sin confirmar en juego**.
 - **Examen de Cazador** ✅: `HunterExam`, `ExamPhase`, `ExamArena`, `PersonalityTest`, `QuestionBank`.
 - **Teléfono** ✅: `HunterPhone` + apps (Bestiary, GPS, misiones, contactos, duelos, historias Gon/Netero, roster de mentores).
 - **Misiones/Tienda/Cartas/Historia** ✅/🟡: `mission/`, `shop/`, `card/` (libro de cartas de Greed Island), `story/`.
-- **Historia** 🟡: arco 1 (Examen) completo. Arco 2 (mafias) con 5 pasos y 2 combates: `phone/UnderworldStory`,
-  `UnderworldEvents` y contacto **el Corredor**. Los fallos F1–F3 están arreglados desde #294, sin
-  confirmar en juego. Guion completo: `GUION-HISTORIA.md`.
+- **Historia** 🟡: arco 1 (Examen) completo. Arco 2 (mafias) completo en 10 capítulos, **sin confirmar en
+  juego**. Arcos 3 y 4 por hacer. Guion: `GUION-HISTORIA.md`.
+  - Piezas para cualquier arco (`story/`): `StoryEncounter` (un combate de historia; cada capítulo hereda de aquí),
+    `StoryDialogue` (diálogos por chat), `StoryChoices` (preguntas con respuesta), `StoryPlaces` (lugares y GPS).
+  - Arco 2 (`story/underworld/`): `UnderworldChapter` (orden y objetivos), `UnderworldStory` (el hilo, los premios y el
+    final) y un `*Encounter` por combate.
+  - **Ojo de Aura**: `nen/system/AuraEye`. Sus plazos van en las recargas de Hatsu, así que se guardan y sincronizan solos.
 
 ## 10. Cliente / UI / red ✅
 
-- **23 pantallas** (`client/screen/`): HatsuCreator, HatsuTree, UmbrellaTree, HatsuLoadout, **MauSelect**, **ShuSelect**,
+- **24 pantallas** (`client/screen/`): HatsuCreator, HatsuTree, UmbrellaTree, HatsuLoadout, **MauSelect**, **ShuSelect**,
   Shop, Bank, MissionBoard, MafiaMission, AlchemyTable, CardBook, HunterCard, HunterComputer, HunterPhone,
-  Exam/Quiz, Achievements, Training, NenGuide, NenReveal, RoleSelect, CharacterCreation, Gacha.
+  Exam/Quiz, Achievements, Training, NenGuide, NenReveal, RoleSelect, CharacterCreation, Gacha, StoryChoice.
+  Para poner un personaje en 3D en una pantalla: `client/ui/GuiActor`.
 - **Renderers GeckoLib**: `NenNpcRenderer` (NPCs), `NenProjectileRenderer` (formas+tinte+escala), `SmokeSoldierRenderer`, `NenBeastRenderer`.
 - **Auras/efectos 3D**: `NenAuraRenderer` (aura de llama), `NenChargeOrbRenderer` (orbe de carga). Con **config `visuals_3d`** (opt-out purista).
-- **Red**: 48 paquetes. **Config** (`NenConfig`): regen, ren, xp, meditación, ko, combate, impacto, hatsu, talismán, teléfono, clan, beast, nen_items, ore_reveal, **visuals_3d**, etc.
+- **Red**: 53 paquetes. **Config** (`NenConfig`): regen, ren, xp, meditación, ko, combate, impacto, hatsu, talismán, teléfono, clan, beast, nen_items, ore_reveal, **visuals_3d**, etc.
 
 ---
 
 ## Pendientes / placeholders conocidos (por sistema)
 
-- **Ciencia Quimera** — solo 4 recetas; faltan las complejas (`AlchemyRecipes.java`). `AlchemyTableBlock` abre panel sin BlockEntity.
+- **Ciencia Quimera** — solo 5 recetas; faltan las complejas (`AlchemyRecipes.java`). `AlchemyTableBlock` abre panel sin BlockEntity.
 - **Greed Island** — jefes, cartas y recompensas hechos; falta el mundo (M1–M6). **Pórpora** — falta el reto final (P1–P2).
 - **Umbrellas (mentores)** — GUIs de mentor / árbol anidado / popup épico / misiones = "fases posteriores"; materiales (gemas/fragmentos) aún no se consumen (`HatsuUmbrellas.java:24,168`).
 - **Ítems placeholder** — ~40 ítems del lote Ciencia Quimera con textura provisional negro/rosa (`ModItems.java:203-296`); ítems de mercader también.
