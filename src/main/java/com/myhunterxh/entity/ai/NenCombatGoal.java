@@ -61,7 +61,9 @@ public class NenCombatGoal extends Goal {
         if (target == null) return;
 
         INenCapability cap = mob.getData(ModCapabilities.NEN);
-        int power = Math.max(0, cap.getHunterLevel() / 5 - 1); // 0=débil,1=medio,2=fuerte
+        // Con tope: a nivel 39 la cuenta daría 6, que es Fuerza VIII. La escala fina ya la pone el nivel.
+        int power = Math.min(com.myhunterxh.common.config.NenConfig.COMMON.npcNenPowerMax.get(),
+                Math.max(0, cap.getHunterLevel() / 5 - 1));
         int dur   = 60 + power * 20;
 
         activate(cap.getNenType(), power, dur, target, level);

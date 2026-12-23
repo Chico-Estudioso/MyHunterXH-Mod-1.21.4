@@ -28,11 +28,13 @@ public final class ModWorldNpcs {
     /**
      * Datos de un NPC del mundo. {@code retaliates}=neutral que se defiende al ser
      * atacado; {@code hasNen}/{@code nenType}=activa Nen al spawnear; {@code requiredRank}=
-     * rango minimo de Cazador del jugador cercano para que aparezca (null = sin requisito).
+     * rango minimo de Cazador del jugador cercano para que aparezca (null = sin requisito);
+     * {@code nenLevel}=nivel de Cazador con el que pelea: decide cuanto resiste su Ten y cuanto escala
+     * su dano, con las mismas formulas que el jugador.
      */
     public record NpcDef(ResourceLocation texture, boolean hostile, boolean retaliates, boolean ranged,
                          boolean hasNen, NenType nenType, HunterRank requiredRank,
-                         double health, double damage, double speed) {}
+                         double health, double damage, double speed, int nenLevel) {}
 
     private static final Map<String, NpcDef> DEFS = new HashMap<>();
     private static final List<Supplier<EntityType<WorldNpcEntity>>> NPC_TYPES = new ArrayList<>();
@@ -51,8 +53,16 @@ public final class ModWorldNpcs {
             String name, MobCategory category, boolean hostile, boolean retaliates, boolean ranged,
             boolean hasNen, NenType nenType, HunterRank requiredRank,
             double health, double damage, double speed) {
+        return register(name, category, hostile, retaliates, ranged, hasNen, nenType, requiredRank,
+                health, damage, speed, 1);
+    }
+
+    private static Supplier<EntityType<WorldNpcEntity>> register(
+            String name, MobCategory category, boolean hostile, boolean retaliates, boolean ranged,
+            boolean hasNen, NenType nenType, HunterRank requiredRank,
+            double health, double damage, double speed, int nenLevel) {
         DEFS.put(name, new NpcDef(MyHunterXH.id("textures/entity/" + name + ".png"),
-                hostile, retaliates, ranged, hasNen, nenType, requiredRank, health, damage, speed));
+                hostile, retaliates, ranged, hasNen, nenType, requiredRank, health, damage, speed, nenLevel));
         Supplier<EntityType<WorldNpcEntity>> sup = NPCS.register(name,
                 () -> EntityType.Builder.of(WorldNpcEntity::new, category)
                         .sized(0.6F, 1.95F).clientTrackingRange(10).build(key(name)));
@@ -105,21 +115,21 @@ public final class ModWorldNpcs {
             HunterRank.STAR_2, 40.0, 8.0, 0.3);
 
     // Corazón Carmesí (arco del Inframundo): sindicato Nen, puente de poder Examen→Greed Island.
-    // Miembros púrpura (rasos) → Arteria Carmesí (teniente) → Corazón Escarlata (líder ★3). Vida bruta
-    // contenida a propósito: al ser Nen (Ten/Ken activos) ya rinden ×2-4 su vida efectiva; así quedan
-    // por debajo de los jefes de Greed Island. Ver BALANCE.md.
+    // Miembros púrpura (rasos) → Arteria Carmesí (teniente) → Corazón Escarlata (líder ★3). La vida es
+    // contenida porque su aguante sale del nivel de Nen (último número): el Ten de un nivel 39 frena el
+    // 90 % del daño. Cifras y razones en BALANCE.md §9.
     public static final Supplier<EntityType<WorldNpcEntity>> CARMESI_PURPURA = register(
             "carmesi_purpura", MobCategory.MONSTER, true, false, false, true, NenType.ENHANCER,
-            HunterRank.STAR_1, 26.0, 5.0, 0.28);
+            HunterRank.STAR_1, 26.0, 5.0, 0.28, 8);
     public static final Supplier<EntityType<WorldNpcEntity>> CARMESI_VERDUGO = register(
             "carmesi_verdugo", MobCategory.MONSTER, true, false, true, true, NenType.EMITTER,
-            HunterRank.STAR_1, 24.0, 5.0, 0.28);
+            HunterRank.STAR_1, 24.0, 5.0, 0.28, 8);
     public static final Supplier<EntityType<WorldNpcEntity>> CARMESI_ARTERIA = register(
             "carmesi_arteria", MobCategory.MONSTER, true, false, false, true, NenType.MANIPULATOR,
-            HunterRank.STAR_2, 48.0, 7.0, 0.30);
+            HunterRank.STAR_2, 48.0, 7.0, 0.30, 23);
     public static final Supplier<EntityType<WorldNpcEntity>> CARMESI_CORAZON = register(
             "carmesi_corazon", MobCategory.MONSTER, true, false, false, true, NenType.SPECIALIST,
-            HunterRank.STAR_3, 68.0, 9.0, 0.30);
+            HunterRank.STAR_3, 68.0, 9.0, 0.30, 39);
 
     // NPCs con Nen avanzado (requieren 2 estrellas+).
     public static final Supplier<EntityType<WorldNpcEntity>> SOLDADO_PELIGROSO = register(
@@ -161,7 +171,7 @@ public final class ModWorldNpcs {
         // El jefe usa WorldNpcEntity.registerGoals/getTextureLocation, asi que necesita def.
         DEFS.put("jefe_mafioso", new NpcDef(
                 MyHunterXH.id("textures/entity/jefe_mafioso.png"), true, false, false, false, null, null,
-                120.0, 10.0, 0.25));
+                120.0, 10.0, 0.25, 1));
     }
 
     public static NpcDef npcDef(String name) {
