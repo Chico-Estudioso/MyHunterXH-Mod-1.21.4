@@ -203,7 +203,7 @@ public final class PrincipianteHatsu {
                 // Rework — Varita del Choque: una vara de choque conjurada. El primer impacto ancla al
                 // objetivo en el sitio (inmovilizado); volver a golpear a un objetivo ya anclado lo
                 // despide por los aires. Estruendo de TNT y destrucción del terreno al golpear.
-                boolean anchored = com.myhunterxh.hatsu.TwoStep.isArmed(p, cap, id());
+                boolean anchored = isSecondTap();
                 LivingEntity t = anchored ? com.myhunterxh.hatsu.TwoStep.target(p, cap) : targetInFront(p, 6.0);
                 if (t == null) {
                     if (anchored) return true; // murió en este mismo tick: se suelta y recarga

@@ -82,7 +82,7 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
             HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
                     * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, payload.techniqueId)
                     * HatsuTechnique.auraScale(cap.getMaxAura()));
-            HatsuTechnique.beginPrimeCheck();
+            HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, payload.techniqueId));
             try {
                 executed = tech.executeCharged(player, cap, pct);
             } finally {

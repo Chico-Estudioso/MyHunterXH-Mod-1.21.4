@@ -357,7 +357,7 @@ public final class ExtraHatsu {
                 // sin volver a apuntar. Quién lleva el chicle lo recuerda TwoStep: no depende del veneno,
                 // al que son inmunes los no-muertos y las arañas.
                 DustParticleOptions gum = new DustParticleOptions(GUM_COLOR, 1.2F);
-                if (com.myhunterxh.hatsu.TwoStep.isArmed(p, cap, id())) {
+                if (isSecondTap()) {
                     LivingEntity glued = com.myhunterxh.hatsu.TwoStep.target(p, cap);
                     if (glued == null) return true; // murió en este mismo tick: se suelta y recarga
                     Vec3 to = p.position().subtract(glued.position());
@@ -502,7 +502,7 @@ public final class ExtraHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 // En dos toques: el primero te impulsa ~5 bloques hacia arriba y te suspende (caída lenta 3s);
                 // el segundo arroja la nube de esporas donde apuntas, aunque ya hayas aterrizado.
-                if (com.myhunterxh.hatsu.TwoStep.isArmed(p, cap, id())) {
+                if (isSecondTap()) {
                     com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.WITCH, 6);
                     Vec3 at = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 18.0);
                     com.myhunterxh.hatsu.NenZone.spawn(p.serverLevel(), at, 4.0, 120, 20, type(), p,

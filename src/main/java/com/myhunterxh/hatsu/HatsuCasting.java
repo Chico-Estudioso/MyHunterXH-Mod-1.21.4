@@ -94,7 +94,7 @@ public final class HatsuCasting {
             HatsuTechnique.beginCast(HatsuMastery.damageMult(mastery)
                     * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, tech.id())
                     * HatsuTechnique.auraScale(cap.getMaxAura()));
-            HatsuTechnique.beginPrimeCheck();
+            HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, tech.id()));
             try {
                 executed = tech.execute(player, cap);
             } finally {

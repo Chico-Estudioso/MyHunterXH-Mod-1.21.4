@@ -79,9 +79,11 @@ public abstract class HatsuTechnique {
 
     private static final ThreadLocal<Boolean> PRIMED = ThreadLocal.withInitial(() -> Boolean.FALSE);
     private static final ThreadLocal<net.minecraft.world.entity.LivingEntity> PRIMED_TARGET = new ThreadLocal<>();
+    private static final ThreadLocal<Boolean> SECOND_TAP = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     /** Reinicia la marca de "armado" justo antes de llamar a {@link #execute}. */
-    public static void beginPrimeCheck() {
+    public static void beginPrimeCheck(boolean secondTap) {
+        SECOND_TAP.set(secondTap);
         PRIMED.set(Boolean.FALSE);
         PRIMED_TARGET.remove();
     }
@@ -92,6 +94,14 @@ public abstract class HatsuTechnique {
      */
     protected static void markPrimed() {
         PRIMED.set(Boolean.TRUE);
+    }
+
+    /**
+     * ¿Es este lanzamiento el segundo toque? Lo decide quien invoca, no la técnica: así funciona igual
+     * cuando la lanza otra (Copia de Nen), que está preparada con su propio id.
+     */
+    protected static boolean isSecondTap() {
+        return SECOND_TAP.get();
     }
 
     /** Como {@link #markPrimed()}, pero recordando a quién se enganchó para el segundo toque. */
