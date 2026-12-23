@@ -6,9 +6,7 @@ import com.myhunterxh.common.registry.ModStructures;
 import com.myhunterxh.entity.MentorEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -91,8 +89,7 @@ public class TrainingGroundPiece extends StructurePiece {
 
         BlockPos center = new BlockPos(cx, floorY + 1, cz);
         if (box.isInside(center)) {
-            ServerLevel server = level.getLevel();
-            MENTORS.get(rng.nextInt(MENTORS.size())).get().spawn(server, center, EntitySpawnReason.STRUCTURE);
+            StructureNpcs.guard(level, center, MENTORS.get(rng.nextInt(MENTORS.size())).get());
         }
     }
 

@@ -5,10 +5,7 @@ import com.myhunterxh.common.registry.ModStructures;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -75,18 +72,13 @@ public class PorporaCampPiece extends StructurePiece {
 
         BlockPos center = new BlockPos(cx, floorY + 1, cz);
         if (box.isInside(center)) {
-            ServerLevel server = level.getLevel();
             // Guarnición: varios Guardianes de Pórpora de tipos variados.
-            spawn(server, ModWorldNpcs.PORPORA_CENTINELA.get(), center.offset(2, 0, 2));
-            spawn(server, ModWorldNpcs.PORPORA_TITIRITERO.get(), center.offset(-2, 0, 2));
-            spawn(server, ModWorldNpcs.PORPORA_ESPECTRO.get(), center.offset(2, 0, -2));
-            spawn(server, ModWorldNpcs.PORPORA_CONJURADOR.get(), center.offset(-2, 0, -2));
-            spawn(server, ModWorldNpcs.PORPORA_VIDENTE.get(), center);
+            StructureNpcs.guard(level, center.offset(2, 0, 2), ModWorldNpcs.PORPORA_CENTINELA.get());
+            StructureNpcs.guard(level, center.offset(-2, 0, 2), ModWorldNpcs.PORPORA_TITIRITERO.get());
+            StructureNpcs.guard(level, center.offset(2, 0, -2), ModWorldNpcs.PORPORA_ESPECTRO.get());
+            StructureNpcs.guard(level, center.offset(-2, 0, -2), ModWorldNpcs.PORPORA_CONJURADOR.get());
+            StructureNpcs.guard(level, center.above(), ModWorldNpcs.PORPORA_VIDENTE.get());
         }
-    }
-
-    private void spawn(ServerLevel server, EntityType<?> type, BlockPos pos) {
-        type.spawn(server, pos, EntitySpawnReason.STRUCTURE);
     }
 
     private void set(WorldGenLevel level, BoundingBox box, BlockPos pos, BlockState state) {

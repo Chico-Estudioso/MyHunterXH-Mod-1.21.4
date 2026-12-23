@@ -1,0 +1,75 @@
+{
+  "has_precipitation": true,
+  "temperature": -0.2,
+  "downfall": 0.5,
+  "effects": {
+    "sky_color": 8824554,
+    "fog_color": 14015733,
+    "water_color": 5010632,
+    "water_fog_color": 2240608,
+    "grass_color": 9207744,
+    "foliage_color": 9207744,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "particle": {
+      "options": {
+        "type": "minecraft:white_ash"
+      },
+      "probability": 0.02
+    }
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "myhunterxh:porpora_centinela",
+        "weight": 11,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "myhunterxh:porpora_conjurador",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "myhunterxh:porpora_alquimista",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "creature": [],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [],
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "myhunterxh:porpora_ore_rica"
+    ],
+    [],
+    [],
+    [
+      "myhunterxh:porpora_roca",
+      "myhunterxh:porpora_tree_suelto",
+      "minecraft:patch_grass_plain"
+    ],
+    []
+  ]
+}

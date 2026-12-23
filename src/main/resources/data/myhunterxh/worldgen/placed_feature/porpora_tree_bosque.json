@@ -1,0 +1,37 @@
+{
+  "feature": "myhunterxh:porpora_tree_alto",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 9
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_blocks",
+        "offset": [
+          0,
+          -1,
+          0
+        ],
+        "blocks": [
+          "myhunterxh:porpora_grass_block"
+        ]
+      }
+    },
+    {
+      "type": "myhunterxh:away_from_sites",
+      "margin": 5
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

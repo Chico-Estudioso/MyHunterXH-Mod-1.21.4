@@ -5,9 +5,7 @@ import com.myhunterxh.entity.MentorEntity;
 import com.myhunterxh.common.registry.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -99,9 +97,8 @@ public class MentorPiece extends StructurePiece {
     private void spawnMentor(WorldGenLevel level, BlockPos pos) {
         Supplier<EntityType<MentorEntity>> sup = ModEntities.mentorType(mentorId);
         if (sup == null) return;
-        ServerLevel server = level.getLevel();
         EntityType<MentorEntity> type = sup.get();
-        type.spawn(server, pos, EntitySpawnReason.STRUCTURE);
+        StructureNpcs.guard(level, pos, type);
     }
 
     private void set(WorldGenLevel level, BoundingBox box, BlockPos pos, BlockState state) {

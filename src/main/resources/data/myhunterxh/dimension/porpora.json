@@ -4,8 +4,16 @@
     "type": "minecraft:noise",
     "settings": "myhunterxh:porpora",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "myhunterxh:porpora"
+      "type": "myhunterxh:island",
+      "biomes": {
+        "pradera": "myhunterxh:porpora",
+        "bosque": "myhunterxh:porpora_bosque",
+        "sierra": "myhunterxh:porpora_sierra",
+        "costa": "myhunterxh:porpora_costa",
+        "pantano": "myhunterxh:porpora_pantano",
+        "altiplano": "myhunterxh:porpora_altiplano",
+        "centro": "myhunterxh:porpora_centro"
+      }
     }
   }
 }

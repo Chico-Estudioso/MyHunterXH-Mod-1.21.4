@@ -5,8 +5,13 @@
     "discard_chance_on_air_exposure": 0.0,
     "targets": [
       {
-        "target": { "predicate_type": "minecraft:block_match", "block": "myhunterxh:porpora_stone" },
-        "state": { "Name": "myhunterxh:nen_ore" }
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "myhunterxh:porpora_stone"
+        },
+        "state": {
+          "Name": "myhunterxh:nen_ore"
+        }
       }
     ]
   }

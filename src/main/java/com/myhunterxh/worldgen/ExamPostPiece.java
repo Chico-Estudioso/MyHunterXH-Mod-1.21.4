@@ -1,12 +1,9 @@
 package com.myhunterxh.worldgen;
 
 import com.myhunterxh.common.registry.ModStructures;
-import com.myhunterxh.entity.ExaminerEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -102,13 +99,7 @@ public class ExamPostPiece extends StructurePiece {
         // Examinador FIJO al lado del atril (persistente + sin IA → ni se mueve ni despawnea)
         BlockPos examinerPos = new BlockPos(cx, floorY + 1, cz + 1);
         if (box.isInside(examinerPos)) {
-            ServerLevel server = level.getLevel();
-            ExaminerEntity examiner = com.myhunterxh.common.registry.ModEntities.EXAMINER.get()
-                    .spawn(server, examinerPos, EntitySpawnReason.STRUCTURE);
-            if (examiner != null) {
-                examiner.setPersistenceRequired();
-                examiner.setNoAi(true);
-            }
+            StructureNpcs.resident(level, examinerPos, "examiner", npc -> npc.setNoAi(true));
         }
     }
 

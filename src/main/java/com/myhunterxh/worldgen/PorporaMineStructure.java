@@ -1,6 +1,7 @@
 package com.myhunterxh.worldgen;
 
 import com.myhunterxh.common.registry.ModStructures;
+import com.myhunterxh.dimension.island.IslandShape;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
@@ -26,6 +27,7 @@ public class PorporaMineStructure extends Structure {
         ChunkPos cp = context.chunkPos();
         int x = cp.getMiddleBlockX();
         int z = cp.getMiddleBlockZ();
+        if (!IslandShape.isWild(x, z)) return Optional.empty();
         int y = context.chunkGenerator().getFirstFreeHeight(x, z,
                 Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
         BlockPos pos = new BlockPos(x, y, z);
