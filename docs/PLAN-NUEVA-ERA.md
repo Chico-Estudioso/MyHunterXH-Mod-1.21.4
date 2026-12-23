@@ -10,7 +10,7 @@ Blockbench. **Primero se prepara, luego se construye.**
 
 | Bloque | Qué | Por qué en este orden |
 |---|---|---|
-| **0. Arreglos** | F1–F5 | Sin esto el arco 2 no se puede jugar bien ni equilibrar |
+| **0. Arreglos** | F1–F7 | Sin esto el arco 2 no se puede jugar bien ni equilibrar |
 | **1. Ficha y atributos** | A1–A6 | Marca la dificultad de todo lo que viene detrás |
 | **2. Arco 2 completo** | H1–H6 | La base ya está; se alarga con la dificultad ya fijada |
 | **3. Ampliar Pórpora** (mundo del arco 3) | M1–M6 | Lo más grande. Necesita los atributos para que entrenar sirva |
