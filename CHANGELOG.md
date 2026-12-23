@@ -31,6 +31,7 @@ destellos, cadenas. El Ko también carga el puño.
 - La arena del examen sale despejada y con luz, y deja el terreno como estaba, cofres incluidos.
 - Perder contra un jefe de Greed Island **te devuelve su carta**.
 - Netero deja un consejo al darte la Tarjeta.
+- Las 50 preguntas del examen, revisadas: varias daban por buena una respuesta falsa.
 
 **Pantallas**
 

@@ -66,7 +66,7 @@ public record LearnHatsuPacket(int mentorId, String techniqueId) implements Cust
                     && cap.getHunterLevel() < HatsuTechnique.OPPOSITE_TYPE_MIN_LEVEL) {
                 player.displayClientMessage(
                         Component.literal("Necesitas nivel " + HatsuTechnique.OPPOSITE_TYPE_MIN_LEVEL
-                                + " para una tecnica de tipo opuesto"), true);
+                                + " para una técnica de tipo opuesto"), true);
                 return;
             }
             if (cap.getCurrentAura() < tech.trainingCost()) {
