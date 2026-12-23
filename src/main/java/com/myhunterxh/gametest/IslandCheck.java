@@ -22,6 +22,11 @@ import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.nen.technique.GyoHandler;
+import com.myhunterxh.nen.technique.KenHandler;
+import com.myhunterxh.nen.technique.RenHandler;
+import com.myhunterxh.nen.technique.TenHandler;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -46,7 +51,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 /**
@@ -60,15 +67,21 @@ public final class IslandCheck {
     private static final boolean ON = Boolean.getBoolean("myhunterxh.islandCheck");
     private static final int SITE_CHUNKS = 3;
     private static final int WILD_CHUNKS = 1;
+    /** Bloques por tick de alguien que corre sin apurar. */
+    private static final double RUN = 0.26;
 
     private static final List<String> ERRORS = new ArrayList<>();
     /** Pasos en orden. Cada uno se repite en cada tick hasta que devuelve true. */
     private static final List<BooleanSupplier> STEPS = new ArrayList<>();
+    private static final Set<ChunkPos> PENDING = new HashSet<>();
     private static ServerPlayer player;
     private static int step;
     private static int waited;
     private static double angle;
     private static int turn = 1;
+    private static int rock;
+    private static float auraAtEnd;
+    private static int ready;
 
     private IslandCheck() {}
 
@@ -93,11 +106,10 @@ public final class IslandCheck {
         }
         server.tickRateManager().requestGameToSprint(200_000);
         List<BlockPos> wild = wildSpots();
-        long start = System.currentTimeMillis();
         for (IslandSite site : IslandSite.values()) force(island, site.x, site.z, SITE_CHUNKS);
         for (BlockPos pos : wild) force(island, pos.getX(), pos.getZ(), WILD_CHUNKS);
-        MyHunterXH.LOGGER.info("ISLA: terreno generado en {} ms", System.currentTimeMillis() - start);
 
+        STEPS.add(terrain(island));
         STEPS.add(() -> pause(60));
         for (IslandSite site : IslandSite.values()) STEPS.add(once(() -> checkSite(island, site)));
         STEPS.add(once(() -> checkWild(island, wild)));
@@ -161,9 +173,24 @@ public final class IslandCheck {
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 level.setChunkForced(c.x + dx, c.z + dz, true);
-                level.getChunk(c.x + dx, c.z + dz);
+                PENDING.add(new ChunkPos(c.x + dx, c.z + dz));
             }
         }
+    }
+
+    /** Espera a que se genere lo pedido, que va en paralelo. */
+    private static BooleanSupplier terrain(ServerLevel level) {
+        long[] start = {0};
+        return () -> {
+            if (start[0] == 0) start[0] = System.currentTimeMillis();
+            long elapsed = System.currentTimeMillis() - start[0];
+            PENDING.removeIf(c -> level.getChunkSource().getChunkNow(c.x, c.z) != null && level.areEntitiesLoaded(c.toLong()));
+            waited = 0;
+            if (!PENDING.isEmpty() && elapsed < 180_000) return false;
+            expect(PENDING.isEmpty(), "Terreno sin generar: " + PENDING.size() + " chunks");
+            MyHunterXH.LOGGER.info("ISLA: terreno listo en {} ms", elapsed);
+            return true;
+        };
     }
 
     // ── Terreno y lugares ─────────────────────────────────────────────────────
@@ -295,7 +322,7 @@ public final class IslandCheck {
     // ── Jugar ─────────────────────────────────────────────────────────────────
 
     private static void place(double x, double y, double z) {
-        player.teleportTo(player.serverLevel(), x, y, z, java.util.Set.of(), 0, 0, false);
+        player.teleportTo(player.serverLevel(), x, y, z, Set.of(), 0, 0, false);
         player.serverLevel().getChunkSource().move(player);
     }
 
@@ -318,8 +345,11 @@ public final class IslandCheck {
 
     private static void addTraining(IslandTraining training) {
         STEPS.add(once(() -> {
+            INenCapability cap = NenCapabilityProvider.get(player);
+            if (cap.getRenActiveTicks() > 0) RenHandler.toggle(player, cap);
+            cap.setActiveTechnique(NenTechnique.NONE);
             for (IslandZone zone : IslandZone.sectors()) {
-                if (!zone.boss.isEmpty()) NenCapabilityProvider.get(player).markBossDefeated(zone.boss);
+                if (!zone.boss.isEmpty()) cap.markBossDefeated(zone.boss);
             }
             expect(Trainings.start(player, training), training + ": no empieza");
             player.serverLevel().getChunkSource().move(player);
@@ -327,12 +357,14 @@ public final class IslandCheck {
         STEPS.add(() -> {
             if (!Trainings.isTraining(player)) return true;
             if (waited > 65) play(training, waited - 65);
+            auraAtEnd = NenCapabilityProvider.get(player).getCurrentAura();
             return false;
         });
         STEPS.add(once(() -> {
             INenCapability cap = NenCapabilityProvider.get(player);
             int grade = cap.getTrainingBest(training.zone.id);
-            MyHunterXH.LOGGER.info("ISLA: {} jugado, resultado {}", training, grade);
+            MyHunterXH.LOGGER.info("ISLA: {} jugado a nivel {}, resultado {}, aura {} de {}", training, cap.getHunterLevel(), grade,
+                    (int) auraAtEnd, (int) cap.getMaxAura());
             expect(grade > 0, training + ": jugado bien y sin premio");
             expect(cap.getAttributeEffort(training.attribute) > 0, training + ": no sube el atributo");
             IslandSite site = training.site();
@@ -343,7 +375,7 @@ public final class IslandCheck {
         }));
     }
 
-    /** Lo que haría un jugador decente. */
+    /** Lo que haría un jugador decente recién llegado, con sus técnicas y su aura de verdad. */
     private static void play(IslandTraining training, int t) {
         INenCapability cap = NenCapabilityProvider.get(player);
         IslandSite site = training.site();
@@ -355,40 +387,51 @@ public final class IslandCheck {
                 }
             }
             case BOSQUE -> {
-                cap.setEnActive(true);
-                cap.setCurrentAura(cap.getMaxAura());
-                // Peina el claro en espiral.
-                double a = t * 0.12, r = 4 + 32.0 * t / 1900;
-                double x = site.x + Math.cos(a) * r, z = site.z + Math.sin(a) * r;
+                // Con Gyo, que se tiene desde antes que En: mientras dura, va hacia el eco más cercano mirándolo.
+                if (cap.getGyoActiveTicks() <= 0) {
+                    if (cap.getGyoCooldownTicks() <= 0) GyoHandler.activate(player, cap);
+                    return;
+                }
+                List<Vec3> echoes = Trainings.echoes(player);
+                if (echoes.isEmpty()) return;
+                Vec3 to = echoes.getFirst().subtract(player.position()).multiply(1, 0, 1);
+                Vec3 step = to.length() > RUN ? to.normalize().scale(RUN) : to;
+                double x = player.getX() + step.x, z = player.getZ() + step.z;
                 place(x, Math.ceil(IslandShape.height(x, z)), z);
+                player.lookAt(EntityAnchorArgument.Anchor.EYES, echoes.getFirst());
             }
             case SIERRA -> {
-                cap.setEnActive(false);
-                cap.setActiveTechnique(NenTechnique.RYU);
-                cap.setCurrentAura(cap.getMaxAura());
-                if (t % 6 == 0) {
-                    int[] rock = SitePlan.quarryRock(t / 100 % SitePlan.QUARRY_ROCKS);
-                    Trainings.punch(player, new BlockPos(site.x + rock[0], site.floor, site.z + rock[1]));
+                // Ren hasta que se acabe y sin parar de pegar. Tarda un segundo en ir de una roca a otra.
+                if (t == 1) {
+                    RenHandler.activate(player, cap);
+                    rock = 0;
+                    ready = 0;
+                }
+                int[] at = SitePlan.quarryRock(rock % SitePlan.QUARRY_ROCKS);
+                BlockPos pos = new BlockPos(site.x + at[0], site.floor, site.z + at[1]);
+                if (t < ready || t % 5 != 0) return;
+                Trainings.punch(player, pos);
+                if (!player.serverLevel().getBlockState(pos).is(ModBlocks.AURA_ROCK.get())) {
+                    rock++;
+                    ready = t + 20;
                 }
             }
             case COSTA -> {
-                cap.setActiveTechnique(NenTechnique.KEN);
-                cap.setCurrentAura(cap.getMaxAura());
+                if (t == 1) KenHandler.activate(player, cap);
                 // Da vueltas y cambia de sentido un tercio de segundo después de cada lanzamiento.
                 boolean thrown = !player.serverLevel().getEntitiesOfClass(NenProjectile.class,
                         player.getBoundingBox().inflate(30), ball -> ball.tickCount == 6).isEmpty();
                 if (thrown) turn = -turn;
-                angle += turn * 0.065;
+                angle += turn * RUN / 4;
                 place(site.x + 0.5 + Math.cos(angle) * 4, site.floor, site.z + 0.5 + Math.sin(angle) * 4);
             }
             case PANTANO -> {
-                cap.setActiveTechnique(NenTechnique.TEN);
+                if (t == 1) TenHandler.activate(player, cap);
                 int[] lamp = SitePlan.swampLamps()[Math.min(5, t / 90)];
                 if (t % 90 == 1) place(site.x + lamp[0] + 1.5, site.floor, site.z + lamp[1] + 0.5);
             }
             case ALTIPLANO -> {
-                cap.setRenActiveTicks(40);
-                cap.setCurrentAura(cap.getMaxAura());
+                if (cap.getRenActiveTicks() <= 0) RenHandler.activate(player, cap);
             }
         }
     }
@@ -414,6 +457,7 @@ public final class IslandCheck {
             force(island, x, z, 5);
             place(x, Math.ceil(IslandShape.height(x, z)) + 1, z);
         }));
+        STEPS.add(terrain(island));
         STEPS.add(() -> pause(2_400));
         STEPS.add(once(() -> {
             List<WorldNpcEntity> foes = island.getEntitiesOfClass(WorldNpcEntity.class, player.getBoundingBox().inflate(130),

@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -86,6 +87,12 @@ public final class Trainings {
     /** Un puñetazo a un bloque. True si lo ha recibido una roca del entrenamiento del jugador. */
     public static boolean punch(ServerPlayer p, BlockPos pos) {
         return ACTIVE.get(IslandTraining.SIERRA) instanceof QuarryTraining q && q.player == p && q.punch(pos);
+    }
+
+    /** Ecos que le faltan al jugador en el bosque, del más cercano al más lejano. */
+    public static List<Vec3> echoes(ServerPlayer p) {
+        if (!(ACTIVE.get(IslandTraining.BOSQUE) instanceof HuntTraining h) || h.player != p) return List.of();
+        return h.remaining().stream().sorted(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(p.position()))).toList();
     }
 
     public static long today(ServerPlayer p) {

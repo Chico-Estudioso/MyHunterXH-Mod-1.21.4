@@ -35,6 +35,7 @@ final class HuntTraining extends Training {
     @Override
     protected void begin() {
         fillAura();
+        cap().setGyoCooldownTicks(0);
         RandomSource random = player.getRandom();
         int total = marks()[2].get();
         for (int i = 0; i < total; i++) {
@@ -69,6 +70,11 @@ final class HuntTraining extends Training {
             sound(SoundEvents.WARDEN_HEARTBEAT, 1.2F);
         }
         return echoes.isEmpty() || secondsLeft(NenConfig.COMMON.huntSeconds.get()) == 0;
+    }
+
+    /** Los que faltan por encontrar. */
+    List<Vec3> remaining() {
+        return echoes;
     }
 
     private boolean perceives(INenCapability cap, Vec3 echo) {

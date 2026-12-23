@@ -37,6 +37,7 @@ final class QuarryTraining extends Training {
     @Override
     protected void begin() {
         fillAura();
+        cap().setRenCooldownTicks(0);
         for (int i = 0; i < health.length; i++) grow(i);
     }
 
