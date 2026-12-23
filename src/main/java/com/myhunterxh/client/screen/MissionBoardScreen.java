@@ -99,6 +99,10 @@ public class MissionBoardScreen extends NenScreen {
         s(g, "Asociación: ", l + 10, y, 0xFFAAAAAA);
         s(g, ReputationStanding.label(standing) + " (" + cap.getReputationAssociation() + ")",
                 l + 10 + font.width("Asociación: "), y, ReputationStanding.color(standing));
+        // Fragmentos de estrella: viven aquí, que es donde se ganan (antes estaban en la Tarjeta).
+        int fragments = Math.max(0, Math.min(5, cap.getStarFragments()));
+        String stars = "★".repeat(fragments) + "§8" + "☆".repeat(5 - fragments);
+        s(g, stars, l + W - 10 - font.width(stars), y, GOLD);
         y += 14;
 
         if (!cap.hasMission()) {

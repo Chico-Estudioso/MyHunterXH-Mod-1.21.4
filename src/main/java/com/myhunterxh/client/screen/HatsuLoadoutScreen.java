@@ -262,8 +262,7 @@ public class HatsuLoadoutScreen extends NenScreen {
             if (mastery > 0) {
                 g.drawString(this.font, "★" + mastery, l + W - 50, ry + 4, GOLD, false);
             }
-            int cost = (int) (tech.costFor(playerType)
-                    * com.myhunterxh.hatsu.HatsuMastery.costMult(mastery));
+            int cost = (int) (cap != null ? tech.realCost(cap) : tech.costFor(playerType));
             g.drawString(this.font, cost + "✦", l + W - 34, ry + 4, GOLD, false);
         }
         if (max > 0) {

@@ -54,6 +54,14 @@ public abstract class HatsuTechnique {
         return baseNenCost * playerType.costMultiplier(type);
     }
 
+    /** Coste de verdad: con la maestria, las mejoras del arbol y el atributo Control. */
+    public final float realCost(INenCapability cap) {
+        return costFor(cap.getNenType())
+                * HatsuMastery.costMult(HatsuMastery.level(cap.getAbilityUsage(id())))
+                * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, id())
+                * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap);
+    }
+
     /**
      * Ejecuta el efecto de la tecnica en el servidor. El coste de aura y el cooldown
      * los gestiona el invocador; aqui solo va el efecto. Devuelve true si se ejecuto.
@@ -225,12 +233,22 @@ public abstract class HatsuTechnique {
     // multiplicador estatico fijado justo antes de execute() y restaurado despues es
     // seguro (no hay reentrada ni concurrencia entre casts). Lo lee {@link #scaled}.
     private static float castDamageMult = 1.0F;
+    private static boolean casting;
 
     /** Fija el multiplicador de dano por maestria para el cast inmediato. */
-    public static void beginCast(float damageMult) { castDamageMult = damageMult; }
+    public static void beginCast(float damageMult) {
+        castDamageMult = damageMult;
+        casting = true;
+    }
+
+    /** True mientras se ejecuta una tecnica: su dano no es un golpe cuerpo a cuerpo. */
+    public static boolean isCasting() { return casting; }
 
     /** Restaura el multiplicador de dano a 1.0 tras el cast (usar en finally). */
-    public static void endCast() { castDamageMult = 1.0F; }
+    public static void endCast() {
+        castDamageMult = 1.0F;
+        casting = false;
+    }
 
     /**
      * Factor de dano por cantidad de aura: a mas aura maxima, mas pega el Hatsu (un usuario con

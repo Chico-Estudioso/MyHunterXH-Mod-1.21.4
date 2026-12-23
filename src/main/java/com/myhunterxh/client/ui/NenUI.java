@@ -122,6 +122,87 @@ public final class NenUI {
         }
     }
 
+    // ── radar (hexágono de atributos) ─────────────────────────────────────────
+
+    private static double radarX(int i, double r) { return r * Math.sin(i * Math.PI / 3.0); }
+    private static double radarY(int i, double r) { return -r * Math.cos(i * Math.PI / 3.0); }
+
+    /** Posición en pantalla del vértice {@code i} (0 arriba, sentido horario) a distancia {@code r} del centro. */
+    public static int radarVertexX(int cx, int i, double r) { return cx + (int) Math.round(radarX(i, r)); }
+    public static int radarVertexY(int cy, int i, double r) { return cy + (int) Math.round(radarY(i, r)); }
+
+    /** Rejilla del hexágono: anillos concéntricos y los seis ejes. */
+    public static void radarGrid(GuiGraphics g, int cx, int cy, int r, int rings, int ringColor, int axisColor) {
+        for (int i = 0; i < 6; i++) {
+            line(g, cx, cy, radarVertexX(cx, i, r), radarVertexY(cy, i, r), axisColor);
+        }
+        for (int k = 1; k <= rings; k++) {
+            double rr = r * k / (double) rings;
+            for (int i = 0; i < 6; i++) {
+                line(g, radarVertexX(cx, i, rr), radarVertexY(cy, i, rr),
+                        radarVertexX(cx, i + 1, rr), radarVertexY(cy, i + 1, rr), ringColor);
+            }
+        }
+    }
+
+    /** Silueta rellena de seis valores de 0 a 100. Un valor negativo (no se conoce) se dibuja en el centro. */
+    public static void radarShape(GuiGraphics g, int cx, int cy, int r, int[] values, int fill, int outline) {
+        double[] xs = new double[6];
+        double[] ys = new double[6];
+        for (int i = 0; i < 6; i++) {
+            double d = r * Math.max(0, Math.min(100, values[i])) / 100.0;
+            xs[i] = cx + 0.5 + radarX(i, d);
+            ys[i] = cy + 0.5 + radarY(i, d);
+        }
+        // Relleno por filas: en cada una, los cortes con los lados van por parejas (entra, sale).
+        double[] cuts = new double[6];
+        for (int y = cy - r; y <= cy + r; y++) {
+            double line = y + 0.5;
+            int n = 0;
+            for (int i = 0; i < 6; i++) {
+                int j = (i + 1) % 6;
+                if ((ys[i] <= line) == (ys[j] <= line)) continue;
+                cuts[n++] = xs[i] + (line - ys[i]) / (ys[j] - ys[i]) * (xs[j] - xs[i]);
+            }
+            java.util.Arrays.sort(cuts, 0, n);
+            for (int k = 0; k + 1 < n; k += 2) {
+                int x1 = (int) Math.round(cuts[k]);
+                int x2 = (int) Math.round(cuts[k + 1]);
+                if (x2 > x1) g.fill(x1, y, x2, y + 1, fill);
+            }
+        }
+        for (int i = 0; i < 6; i++) {
+            int j = (i + 1) % 6;
+            line(g, (int) Math.floor(xs[i]), (int) Math.floor(ys[i]),
+                    (int) Math.floor(xs[j]), (int) Math.floor(ys[j]), outline);
+        }
+    }
+
+    /** Línea de 1 px (Bresenham), juntando los tramos horizontales en un solo rectángulo. */
+    public static void line(GuiGraphics g, int x0, int y0, int x1, int y1, int color) {
+        if (x1 < x0) {
+            int t = x0; x0 = x1; x1 = t;
+            t = y0; y0 = y1; y1 = t;
+        }
+        int dx = x1 - x0;
+        int dy = -Math.abs(y1 - y0);
+        int sy = y0 < y1 ? 1 : -1;
+        int err = dx + dy;
+        int runStart = x0;
+        while (x0 != x1 || y0 != y1) {
+            int e2 = 2 * err;
+            int px = x0;
+            if (e2 >= dy) { err += dy; x0++; }
+            if (e2 <= dx) {
+                g.fill(runStart, y0, px + 1, y0 + 1, color);
+                err += dx;
+                y0 += sy;
+                runStart = x0;
+            }
+        }
+        g.fill(runStart, y0, x0 + 1, y0 + 1, color);
+    }
+
     // ── paneles ────────────────────────────────────────────────────────────────
 
     /** Panel redondeado (esquinas recortadas) con relleno y borde. */
@@ -203,18 +284,32 @@ public final class NenUI {
      * @param scale tamaño del modelo (px aprox. de alto)
      */
     public static boolean playerModel(GuiGraphics g, int cx, int feetY, int scale, float faceX, float faceY) {
+        net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+        int half = Math.max(10, (int) (scale * 0.6F));
+        return player != null && model(g, cx - half, feetY - (int) (scale * 1.9F), cx + half, feetY,
+                Math.max(10, (int) (scale * 0.85F)), faceX, faceY, player);
+    }
+
+    /**
+     * Cualquier entidad que <b>no</b> sea {@code mc.player}, en 3D y a cualquier tamaño: se ajusta sola para
+     * caber en la caja (x1, y1)-(x2, y2) y mira al ratón. Es la forma de poner PNJ y rivales en una pantalla.
+     */
+    public static boolean entityModel(GuiGraphics g, int x1, int y1, int x2, int y2,
+                                      float faceX, float faceY, net.minecraft.world.entity.LivingEntity entity) {
+        float tall = (y2 - y1) * 0.88F / Math.max(0.5F, entity.getBbHeight());
+        float wide = (x2 - x1) * 0.55F / Math.max(0.4F, entity.getBbWidth());
+        return model(g, x1, y1, x2, y2, Math.max(8, (int) Math.min(tall, wide)), faceX, faceY, entity);
+    }
+
+    private static boolean model(GuiGraphics g, int x1, int y1, int x2, int y2, int scale,
+                                 float faceX, float faceY, net.minecraft.world.entity.LivingEntity entity) {
         try {
-            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc.player == null) return false;
-            int half = Math.max(10, (int) (scale * 0.6F));
-            int top = feetY - (int) (scale * 1.9F);
-            int entScale = Math.max(10, (int) (scale * 0.85F));
             // IMPORTANTE: vaciar el lote 2D pendiente ANTES de dibujar la entidad. El helper de vanilla
             // activa un scissor a la caja de la entidad y hace flush dentro; sin este flush previo, todo
             // lo dibujado antes en el frame se recortaría a esa caja (y desaparecería).
             g.flush();
             net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(
-                    g, cx - half, top, cx + half, feetY, entScale, 0.0625F, faceX, faceY, mc.player);
+                    g, x1, y1, x2, y2, scale, 0.0625F, faceX, faceY, entity);
             return true;
         } catch (Throwable t) {
             return false;

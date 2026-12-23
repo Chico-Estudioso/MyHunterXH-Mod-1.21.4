@@ -39,6 +39,12 @@ public final class CombatNenEvents {
         LivingEntity target = event.getEntity();
         if (target.level().isClientSide()) return;
 
+        // Fuerza 90 necesita saber si la pelea empieza con este golpe: se mira antes de marcarla.
+        INenCapability openerCap = event.getSource().getEntity() instanceof ServerPlayer opener
+                ? NenCapabilityProvider.getOrNull(opener) : null;
+        boolean freshCombat = openerCap != null
+                && !com.myhunterxh.hatsu.custom.CustomHatsuCast.isInCombat(openerCap);
+
         // Marca de combate para los juramentos "una vez por combate" (atacante y víctima).
         if (event.getSource().getEntity() instanceof ServerPlayer atk) {
             INenCapability ac = NenCapabilityProvider.getOrNull(atk);
@@ -76,6 +82,8 @@ public final class CombatNenEvents {
             INenCapability attackerCap = NenCapabilityProvider.getOrNull(attacker);
             ItemStack weapon = attacker.getMainHandItem();
             long gameTime = attacker.level().getGameTime();
+            boolean melee = com.myhunterxh.nen.system.AttributeBonuses.isMelee(attacker, target, event.getSource());
+            boolean koHit = false;
 
             // Ko: concentra el aura en el golpe.
             // El puño (mano vacía) canaliza a pleno; armas vanilla apenas canalizan.
@@ -88,10 +96,28 @@ public final class CombatNenEvents {
                 amount = Math.max(koDmg, amount);
                 attackerCap.setKoArmed(false);
                 nenHit = true;
+                koHit = true;
                 if (attacker instanceof ServerPlayer sp) {
                     sp.displayClientMessage(Component.translatable("combat.myhunterxh.ko"), true);
                     NenCapabilityProvider.sync(sp);
                 }
+            }
+
+            // Atributo Fuerza y crítico tras esquivar: solo en golpes de verdad, no en Hatsus.
+            if (attackerCap != null && attacker instanceof ServerPlayer striker && (melee || koHit)) {
+                if (melee && !koHit && freshCombat && attackerCap.isNenActivated()
+                        && com.myhunterxh.nen.system.HunterAttributes.has(attackerCap,
+                                com.myhunterxh.nen.HunterAttribute.FUERZA, 3)) {
+                    float half = NenTier.fromLevel(attackerCap.getHunterLevel()).koMultiplier()
+                            * NenImbuedItem.channelingFactor(weapon, gameTime)
+                            * NenConfig.COMMON.attrFirstStrike.get().floatValue();
+                    if (half > amount) {
+                        amount = half;
+                        nenHit = true;
+                    }
+                }
+                amount *= com.myhunterxh.nen.system.HunterAttributes.meleeMult(attackerCap);
+                if (melee) amount *= com.myhunterxh.nen.system.AttributeBonuses.consumeDodgeCrit(striker);
             }
 
             // Ren: el aura desbordada potencia el cuerpo físico.
@@ -171,6 +197,26 @@ public final class CombatNenEvents {
                 com.myhunterxh.nen.system.ClanPassives.onNenHit(attackerCap, target, amount);
             }
 
+            // Atributo Fuerza: entrenar y mini bonificaciones. Ko cuenta aunque el arma sea otra.
+            if (attackerCap != null && attacker instanceof ServerPlayer trainee && attackerCap.isNenActivated()
+                    && target.invulnerableTime <= 10) {
+                var fuerza = com.myhunterxh.nen.HunterAttribute.FUERZA;
+                if (koHit) {
+                    com.myhunterxh.nen.system.HunterAttributes.train(trainee, attackerCap, fuerza,
+                            NenConfig.COMMON.attrEffortKo.get());
+                    if (com.myhunterxh.nen.system.HunterAttributes.has(attackerCap, fuerza, 2)) {
+                        com.myhunterxh.nen.system.AttributeBonuses.crackGround(trainee, target);
+                    }
+                } else if (melee && weapon.isEmpty() && com.myhunterxh.nen.system.AttributeBonuses.isCharged(trainee)) {
+                    com.myhunterxh.nen.system.HunterAttributes.train(trainee, attackerCap, fuerza,
+                            NenConfig.COMMON.attrEffortHit.get());
+                }
+                if (melee && weapon.isEmpty()
+                        && com.myhunterxh.nen.system.HunterAttributes.has(attackerCap, fuerza, 1)) {
+                    com.myhunterxh.nen.system.AttributeBonuses.pushTarget(trainee, target);
+                }
+            }
+
             // XP de Cazador por dano canalizando Nen (presupuesto anti-farm).
             if (nenHit && attackerCap != null && attacker instanceof ServerPlayer xpPlayer) {
                 if (com.myhunterxh.nen.system.NenXp.grantFromDamage(attackerCap, amount) > 0) {
@@ -190,7 +236,16 @@ public final class CombatNenEvents {
                 case KEN, REN -> targetTier.kenResistance();
                 default       -> 0.0f;
             };
-            if (resist > 0.0f) amount *= (1.0f - resist);
+            if (resist > 0.0f) {
+                // Resistencia decide cuánto de esa defensa aprovecha el jugador (55 % sin entrenar).
+                resist *= com.myhunterxh.nen.system.HunterAttributes.auraDefense(target, targetCap);
+                if (target instanceof ServerPlayer guard && amount >= 1.0F && target.invulnerableTime <= 10
+                        && event.getSource().getEntity() instanceof LivingEntity foe && foe != target) {
+                    com.myhunterxh.nen.system.HunterAttributes.train(guard, targetCap,
+                            com.myhunterxh.nen.HunterAttribute.RESISTENCIA, NenConfig.COMMON.attrEffortGuard.get());
+                }
+                amount *= (1.0f - resist);
+            }
         }
 
         // Pasiva defensiva del clan de la victima (Zoldyck mitiga veneno, Freecs caidas).

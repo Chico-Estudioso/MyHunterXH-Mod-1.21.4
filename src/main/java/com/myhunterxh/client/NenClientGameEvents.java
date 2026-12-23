@@ -179,6 +179,9 @@ public final class NenClientGameEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
 
+        // Agilidad 60: doble toque lateral o atrás para esquivar.
+        DodgeInput.tick(mc);
+
         // Barra de combate de Hatsu: alterna el "modo Nen" de la hotbar (las teclas 1-8
         // pasan a lanzar los hatsus equipados). No abre ninguna pantalla -> no bloquea la cámara.
         while (NenKeyMappings.HATSU_BAR.consumeClick()) {
@@ -272,7 +275,7 @@ public final class NenClientGameEvents {
         // En: resaltado de percepcion de las entidades con aura dentro del radio (solo este cliente).
         INenCapability localCap = mc.player.getData(ModCapabilities.NEN);
         if (localCap != null && localCap.isEnActive()) {
-            double enRadius = EnHandler.perceptionRadius(localCap.getHunterLevel());
+            double enRadius = EnHandler.perceptionRadius(localCap);
             for (LivingEntity entity : mc.level.getEntitiesOfClass(LivingEntity.class,
                     mc.player.getBoundingBox().inflate(enRadius))) {
                 if (entity == mc.player) continue;

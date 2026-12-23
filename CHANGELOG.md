@@ -3,6 +3,38 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.64.0] — 2026-12-23 — Ficha del Cazador y atributos
+
+**Seis atributos** (Fuerza, Resistencia, Agilidad, Aura, Control y Percepción), de 0 a 100
+
+- Hasta 60 se **entrenan** haciendo cosas: pegar a puño, aguantar golpes con Ten, correr con el aura encendida, lanzar
+  Hatsus, mantener En… Hay tope diario y cada punto cuesta más que el anterior.
+- Hasta 40 se suben con **puntos** que repartes tú. Se ganan con nivel, entrenamiento, logros y jefes de Greed Island.
+  En una partida ya empezada llegan todos los que te tocan al entrar. No se devuelven.
+- **Mini bonificaciones** a 30, 60 y 90: tres por atributo. Entre ellas, esquivar con doble toque a un lado o atrás.
+
+**Cambia la defensa**
+
+- Ten, Ken, Ren y Ryu ya no protegen siempre al máximo: aprovechas el **55 %** sin entrenar Resistencia y el 100 % con
+  ella al máximo. Solo afecta a jugadores. Para volver a lo de antes: `attributes.effect.endurance_aura_floor = 1.0`.
+
+**Tarjeta de Cazador nueva**, con botón de volver y cuatro pestañas
+
+- **Ficha**: retrato, identidad, hexágono y qué te conviene entrenar.
+- **Atributos**: repartir puntos, efecto actual y bonificaciones.
+- **Hazañas**: lo que has hecho.
+- **Comparar**: el rival en 3D, tu hexágono contra el suyo, un veredicto y un consejo. Con cualquiera de tu Bestiario.
+- Los fragmentos de estrella pasan al tablón de misiones.
+
+**Gyo lee al rival**: su hexágono con el tuyo encima, y el veredicto, junto a la mira. Con poca Percepción verás «?».
+
+**Además**
+
+- La barra de Hatsus decide si te llega el aura con el **coste real** (maestría, mejoras y Control). Antes usaba el
+  coste base y podía salir en rojo algo que sí podías lanzar.
+- 17 enemigos nuevos en el Bestiario: Corazón Carmesí, mafia, soldados y Guardianes de Pórpora.
+- Comando de prueba: `/hxh atributo <nombre|todos> <0-100>`.
+
 ## [0.63.0] — 2026-12-23 — Bungee Gum, iconos y arreglos del arco 2
 
 **Técnicas de dos toques** (Tirón de Bungee, Varita del Choque, Nube de Esporas)

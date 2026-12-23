@@ -30,7 +30,8 @@ public final class GyoHandler {
             ZetsuHandler.deactivate(entity, cap);
         }
 
-        cap.setGyoActiveTicks(NenConfig.COMMON.gyoDurationTicks.get());
+        cap.setGyoActiveTicks(Math.round(NenConfig.COMMON.gyoDurationTicks.get()
+                * com.myhunterxh.nen.system.HunterAttributes.perceptionMult(cap)));
 
         entity.level().playSound(null, entity.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"), SoundSource.PLAYERS, 0.5F, 1.6F);

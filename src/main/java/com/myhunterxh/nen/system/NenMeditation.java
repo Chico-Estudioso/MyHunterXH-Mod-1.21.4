@@ -33,6 +33,8 @@ public final class NenMeditation {
         }
 
         boolean changed = false;
+        HunterAttributes.train(player, cap, com.myhunterxh.nen.HunterAttribute.CONTROL,
+                NenConfig.COMMON.attrEffortMeditation.get());
 
         // Regen de aura (siempre que falte aura).
         float auraGain = NenConfig.COMMON.meditationAuraPerInterval.get().floatValue();

@@ -53,6 +53,18 @@ public final class NenCommand {
                 .then(Commands.literal("debug")
                         .requires(s -> s.hasPermission(2))
                         .executes(ctx -> debug(ctx.getSource())))
+                // /hxh atributo <nombre|todos> <0-100>  → fija un atributo para probar sus bonificaciones
+                .then(Commands.literal("atributo")
+                        .requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("atributo", StringArgumentType.word())
+                                .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        java.util.stream.Stream.concat(java.util.stream.Stream.of("todos"),
+                                                java.util.Arrays.stream(com.myhunterxh.nen.HunterAttribute.values())
+                                                        .map(com.myhunterxh.nen.HunterAttribute::getSerialName)), b))
+                                .then(Commands.argument("valor", IntegerArgumentType.integer(0, 100))
+                                        .executes(ctx -> attribute(ctx.getSource(),
+                                                StringArgumentType.getString(ctx, "atributo"),
+                                                IntegerArgumentType.getInteger(ctx, "valor"))))))
                 .then(Commands.literal("hatsu")
                         .requires(s -> s.hasPermission(2))
                         // /hxh hatsu  → estado del arbol de paraguas para el tipo del jugador
@@ -353,6 +365,25 @@ public final class NenCommand {
         return 1;
     }
 
+    /** Fija el valor: primero lo entrenado y, si no llega, el resto en puntos. */
+    private static int attribute(CommandSourceStack source, String name, int value) {
+        ServerPlayer player = source.getPlayer();
+        com.myhunterxh.nen.HunterAttribute only = com.myhunterxh.nen.HunterAttribute.byName(name);
+        if (player == null || (only == null && !"todos".equals(name))) return 0;
+        INenCapability cap = NenCapabilityProvider.get(player);
+        int trained = Math.min(value, com.myhunterxh.common.config.NenConfig.COMMON.attrTrainedMax.get());
+        for (com.myhunterxh.nen.HunterAttribute a : com.myhunterxh.nen.HunterAttribute.values()) {
+            if (only != null && a != only) continue;
+            cap.setAttributeEffort(a, com.myhunterxh.nen.system.HunterAttributes.effortFor(trained));
+            cap.setAttributePoints(a, value - trained);
+        }
+        NenProgression.recalculate(cap);
+        com.myhunterxh.nen.system.HunterAttributes.apply(player, cap);
+        NenCapabilityProvider.sync(player);
+        source.sendSuccess(() -> Component.translatable("cmd.myhunterxh.attribute_set", name, value), true);
+        return 1;
+    }
+
     private static int reset(CommandSourceStack source) {
         ServerPlayer player = source.getPlayer();
         if (player == null) return 0;
@@ -362,6 +393,12 @@ public final class NenCommand {
         cap.setNenActivated(false);
         cap.setHunterXP(0);
         cap.setHunterSpecialization(0);
+        for (com.myhunterxh.nen.HunterAttribute a : com.myhunterxh.nen.HunterAttribute.values()) {
+            cap.setAttributeEffort(a, 0);
+            cap.setAttributePoints(a, 0);
+            cap.setAttributeEffortToday(a, 0);
+        }
+        cap.setAttributePointsEarned(0);
         cap.setActiveTechnique(com.myhunterxh.nen.NenTechnique.NONE);
         cap.setCurrentAura(0);
         NenProgression.recalculate(cap);

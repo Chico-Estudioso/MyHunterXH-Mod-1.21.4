@@ -34,9 +34,14 @@ public final class RenHandler {
     public static boolean activate(LivingEntity entity, INenCapability cap) {
         if (!SkillTree.REN.isUnlocked(cap)) return false;
         if (NenCombat.isLockedOut(cap)) return false;
-        if (cap.getRenActiveTicks() > 0 || cap.getRenCooldownTicks() > 0) return false;
+        if (cap.getRenActiveTicks() > 0) return false;
         // No se puede entrar en Ren sin aura que sostener.
         if (cap.getCurrentAura() <= 0.0F) return false;
+        // Aura 90: una vez por combate se salta la recarga.
+        if (cap.getRenCooldownTicks() > 0) {
+            if (!com.myhunterxh.nen.system.AttributeBonuses.useInstantRen(cap)) return false;
+            cap.setRenCooldownTicks(0);
+        }
 
         cap.setNenActivated(true);
         cap.setActiveTechnique(NenTechnique.REN);

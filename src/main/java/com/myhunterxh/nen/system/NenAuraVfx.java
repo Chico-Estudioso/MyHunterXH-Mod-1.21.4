@@ -118,7 +118,7 @@ public final class NenAuraVfx {
         ServerLevel level = player.serverLevel();
         AuraParticleOptions aura = new AuraParticleOptions(cap.getNenType().getColor());
         double cx = player.getX(), cy = player.getY(), cz = player.getZ();
-        double radius = EnHandler.perceptionRadius(cap.getHunterLevel());
+        double radius = EnHandler.perceptionRadius(cap);
         double mid = player.getBbHeight() * 0.5;
 
         int pts = 28;

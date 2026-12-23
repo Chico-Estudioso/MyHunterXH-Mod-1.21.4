@@ -49,8 +49,14 @@ public final class EnHandler {
         return true;
     }
 
-    /** Radio de percepcion en bloques: base al nivel 1, max al nivel 100. */
-    public static double perceptionRadius(int hunterLevel) {
+    /** Radio de percepcion en bloques, ya con el atributo Percepcion. */
+    public static double perceptionRadius(INenCapability cap) {
+        return perceptionRadius(cap.getHunterLevel())
+                * com.myhunterxh.nen.system.HunterAttributes.perceptionMult(cap);
+    }
+
+    /** Radio por nivel: base al nivel 1, max al nivel 100. */
+    private static double perceptionRadius(int hunterLevel) {
         int base = NenConfig.COMMON.enRadiusBase.get();
         int max = NenConfig.COMMON.enRadiusMax.get();
         float t = Math.max(0.0F, Math.min(1.0F, (hunterLevel - 1) / 99.0F));

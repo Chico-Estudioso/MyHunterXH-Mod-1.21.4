@@ -94,6 +94,11 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final Map<String, Integer> rolePrestige = new java.util.HashMap<>();
     private int outlawBounty = 0;
     private int nenXpSpent = 0;
+    private final int[] attributeEffort = new int[com.myhunterxh.nen.HunterAttribute.COUNT];
+    private final int[] attributeEffortToday = new int[com.myhunterxh.nen.HunterAttribute.COUNT];
+    private final int[] attributePoints = new int[com.myhunterxh.nen.HunterAttribute.COUNT];
+    private int attributePointsEarned = 0;
+    private long attributeDay = -1;
     private long meditationDay = -1;
     private int meditationXpToday = 0;
     // --- Creacion de personaje (Fase 6) ---
@@ -429,6 +434,17 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public int getStoryStage() { return storyStage; }
     @Override public void setStoryStage(int stage) { this.storyStage = Math.max(0, stage); }
 
+    @Override public int getAttributeEffort(com.myhunterxh.nen.HunterAttribute a) { return attributeEffort[a.ordinal()]; }
+    @Override public void setAttributeEffort(com.myhunterxh.nen.HunterAttribute a, int v) { attributeEffort[a.ordinal()] = Math.max(0, v); }
+    @Override public int getAttributeEffortToday(com.myhunterxh.nen.HunterAttribute a) { return attributeEffortToday[a.ordinal()]; }
+    @Override public void setAttributeEffortToday(com.myhunterxh.nen.HunterAttribute a, int v) { attributeEffortToday[a.ordinal()] = Math.max(0, v); }
+    @Override public long getAttributeDay() { return attributeDay; }
+    @Override public void setAttributeDay(long day) { this.attributeDay = day; }
+    @Override public int getAttributePoints(com.myhunterxh.nen.HunterAttribute a) { return attributePoints[a.ordinal()]; }
+    @Override public void setAttributePoints(com.myhunterxh.nen.HunterAttribute a, int v) { attributePoints[a.ordinal()] = Math.max(0, v); }
+    @Override public int getAttributePointsEarned() { return attributePointsEarned; }
+    @Override public void setAttributePointsEarned(int value) { this.attributePointsEarned = Math.max(0, value); }
+
     @Override
     public float addAura(float amount) {
         setCurrentAura(this.currentAura + amount);
@@ -543,6 +559,13 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.personalityLeaning = other.getPersonalityLeaning();
         this.characterCreated = other.isCharacterCreated();
         this.storyStage = other.getStoryStage();
+        for (com.myhunterxh.nen.HunterAttribute a : com.myhunterxh.nen.HunterAttribute.values()) {
+            setAttributeEffort(a, other.getAttributeEffort(a));
+            setAttributeEffortToday(a, other.getAttributeEffortToday(a));
+            setAttributePoints(a, other.getAttributePoints(a));
+        }
+        this.attributePointsEarned = other.getAttributePointsEarned();
+        this.attributeDay = other.getAttributeDay();
     }
 
     @Override
@@ -698,6 +721,15 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putString("personalityLeaning", personalityLeaning.getSerialName());
         tag.putBoolean("characterCreated", characterCreated);
         tag.putInt("storyStage", storyStage);
+        CompoundTag attributes = new CompoundTag();
+        for (com.myhunterxh.nen.HunterAttribute a : com.myhunterxh.nen.HunterAttribute.values()) {
+            // Por nombre, no por posición: así se puede reordenar el enum sin romper partidas.
+            attributes.putIntArray(a.getSerialName(), new int[]{
+                    getAttributeEffort(a), getAttributePoints(a), getAttributeEffortToday(a)});
+        }
+        tag.put("attributes", attributes);
+        tag.putInt("attributePointsEarned", attributePointsEarned);
+        tag.putLong("attributeDay", attributeDay);
         return tag;
     }
 
@@ -867,5 +899,14 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         personalityLeaning = NenType.byName(tag.getString("personalityLeaning"));
         characterCreated = tag.getBoolean("characterCreated");
         storyStage = tag.getInt("storyStage");
+        CompoundTag attributes = tag.getCompound("attributes");
+        for (com.myhunterxh.nen.HunterAttribute a : com.myhunterxh.nen.HunterAttribute.values()) {
+            int[] v = attributes.getIntArray(a.getSerialName());
+            setAttributeEffort(a, v.length > 0 ? v[0] : 0);
+            setAttributePoints(a, v.length > 1 ? v[1] : 0);
+            setAttributeEffortToday(a, v.length > 2 ? v[2] : 0);
+        }
+        attributePointsEarned = Math.max(0, tag.getInt("attributePointsEarned"));
+        attributeDay = tag.contains("attributeDay") ? tag.getLong("attributeDay") : -1;
     }
 }

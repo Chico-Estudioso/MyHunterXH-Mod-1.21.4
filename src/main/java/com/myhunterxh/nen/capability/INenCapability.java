@@ -371,6 +371,25 @@ public interface INenCapability {
     int getStoryStage();
     void setStoryStage(int stage);
 
+    // --- Atributos del Cazador ---
+    /** Esfuerzo acumulado entrenando el atributo. Lo entrenado (0-60) se deriva de aquí. */
+    int getAttributeEffort(com.myhunterxh.nen.HunterAttribute attribute);
+    void setAttributeEffort(com.myhunterxh.nen.HunterAttribute attribute, int value);
+
+    /** Esfuerzo ganado hoy (tope diario anti-farmeo) y el día de juego al que corresponde. */
+    int getAttributeEffortToday(com.myhunterxh.nen.HunterAttribute attribute);
+    void setAttributeEffortToday(com.myhunterxh.nen.HunterAttribute attribute, int value);
+    long getAttributeDay();
+    void setAttributeDay(long day);
+
+    /** Puntos que el jugador ha puesto en el atributo (0-40). */
+    int getAttributePoints(com.myhunterxh.nen.HunterAttribute attribute);
+    void setAttributePoints(com.myhunterxh.nen.HunterAttribute attribute, int value);
+
+    /** Puntos ganados en total, gastados o no. */
+    int getAttributePointsEarned();
+    void setAttributePointsEarned(int value);
+
     // --- Utilidades de aura ---
 
     /** Anade aura saturando entre 0 y maxAura. Devuelve el aura resultante. */

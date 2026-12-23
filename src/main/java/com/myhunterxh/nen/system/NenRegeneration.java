@@ -1,6 +1,7 @@
 package com.myhunterxh.nen.system;
 
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.nen.HunterAttribute;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.world.entity.LivingEntity;
@@ -53,24 +54,27 @@ public final class NenRegeneration {
         }
 
         float delta;
-        if (tech == NenTechnique.KEN) {
+        // Atributo Control: las tecnicas sostenidas gastan menos y el aura vuelve antes.
+        float upkeep = HunterAttributes.costMult(cap);
+        if (tech == NenTechnique.KEN && HunterAttributes.has(cap, HunterAttribute.RESISTENCIA, 3)) {
+            delta = 0.0F; // Resistencia 90: Ken ya no gasta aura
+        } else if (tech == NenTechnique.KEN) {
             // Ken: defensa sostenida que drena aura (sin regen pasiva).
             float drain = cfg.regenAuraActiveCost.get().floatValue() + cfg.kenCostPerSecond.get().floatValue();
-            delta = -drain / TICKS_PER_SECOND;
+            delta = -drain * upkeep / TICKS_PER_SECOND;
         } else if (tech == NenTechnique.REN) {
             // Ren: estado sostenido que drena aura mientras se aguanta (sin regen pasiva).
-            delta = -cfg.renDrainPerSecond.get().floatValue() / TICKS_PER_SECOND;
+            delta = -cfg.renDrainPerSecond.get().floatValue() * upkeep / TICKS_PER_SECOND;
         } else if (tech == NenTechnique.RYU) {
             // Ryu: redistribucion sostenida (ataque + defensa) que drena aura sin regen pasiva.
-            delta = -cfg.ryuDrainPerSecond.get().floatValue() / TICKS_PER_SECOND;
+            delta = -cfg.ryuDrainPerSecond.get().floatValue() * upkeep / TICKS_PER_SECOND;
         } else if (!cap.isNenActivated()) {
-            delta = 0.0F;
+            // Aura 30: con el aura apagada conservas parte de la regeneracion.
+            delta = HunterAttributes.has(cap, HunterAttribute.AURA, 1)
+                    ? passiveRegen(cap) * cfg.attrIdleRegen.get().floatValue() / TICKS_PER_SECOND : 0.0F;
         } else {
             // Aura activa (con o sin Ten): regen pasiva - coste del aura - coste de Ten.
-            // Netero (MARTIAL_FLOW): el aura fluye mas rapido, regen aumentada.
-            float regenPerSecond = cfg.regenBasePassive.get().floatValue() * levelMult(cap)
-                    * ClanPassives.auraRegenMultiplier(cap)
-                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.regenMult(cap);
+            float regenPerSecond = passiveRegen(cap);
             float costPerSecond = cfg.regenAuraActiveCost.get().floatValue();
             if (tech == NenTechnique.TEN) {
                 costPerSecond += cfg.regenTenCost.get().floatValue();
@@ -80,7 +84,7 @@ public final class NenRegeneration {
 
         // En: coste adicional de percepcion mientras esta activo.
         if (cap.isEnActive()) {
-            delta -= cfg.enCostPerSecond.get().floatValue() / TICKS_PER_SECOND;
+            delta -= cfg.enCostPerSecond.get().floatValue() * upkeep / TICKS_PER_SECOND;
         }
 
         // Ayuno de Nen (contraparte de un Hatsu propio): no regeneras aura un rato.
@@ -93,6 +97,15 @@ public final class NenRegeneration {
             delta *= com.myhunterxh.items.AuraAppleItem.regenBoost(cap);
         }
         return delta;
+    }
+
+    /** Regeneracion por segundo con el aura activa, antes de costes. */
+    private static float passiveRegen(INenCapability cap) {
+        // Netero (MARTIAL_FLOW): el aura fluye mas rapido, regen aumentada.
+        return NenConfig.COMMON.regenBasePassive.get().floatValue() * levelMult(cap)
+                * ClanPassives.auraRegenMultiplier(cap)
+                * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.regenMult(cap)
+                * HunterAttributes.regenMult(cap);
     }
 
     private static float levelMult(INenCapability cap) {

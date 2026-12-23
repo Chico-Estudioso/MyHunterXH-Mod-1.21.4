@@ -32,6 +32,18 @@ public final class CustomHatsuCast {
         cap.setHatsuCooldown(COMBAT_KEY, COMBAT_WINDOW);
     }
 
+    /** True mientras dure la pelea (10 s desde el último golpe dado o recibido). */
+    public static boolean isInCombat(INenCapability cap) {
+        return cap.getHatsuCooldown(COMBAT_KEY) > 0;
+    }
+
+    /** Gasta algo de un solo uso por combate. False fuera de combate o si ya se usó en este. */
+    public static boolean useOncePerCombat(INenCapability cap, String id) {
+        if (!isInCombat(cap) || cap.getHatsuCooldown(onceKey(id)) > 0) return false;
+        cap.setHatsuCooldown(onceKey(id), COMBAT_WINDOW);
+        return true;
+    }
+
     /**
      * Cada tick de servidor: mantiene vivos los juramentos <b>una vez por combate</b> mientras el
      * jugador siga en combate y los <b>reinicia</b> en cuanto el combate termina. Llamar tras el

@@ -29,6 +29,9 @@ public final class NenClientModEvents {
         // Brújula del GPS del Teléfono.
         event.registerAbove(MyHunterXH.id("nen_feedback"),
                 MyHunterXH.id("phone_compass"), new com.myhunterxh.client.hud.PhoneCompassOverlay());
+        // Lectura del rival con Gyo.
+        event.registerAbove(MyHunterXH.id("phone_compass"),
+                MyHunterXH.id("gyo_reading"), new com.myhunterxh.client.hud.GyoReadingOverlay());
     }
 
     @SubscribeEvent

@@ -58,7 +58,8 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
             int usesBefore = cap.getAbilityUsage(payload.techniqueId);
             int mastery = com.myhunterxh.hatsu.HatsuMastery.level(usesBefore);
             float cm = com.myhunterxh.hatsu.HatsuMastery.costMult(mastery)
-                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, payload.techniqueId);
+                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, payload.techniqueId)
+                    * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap);
 
             float base = tech.costFor(type) * cm;
             float aura = cap.getCurrentAura();
@@ -104,6 +105,7 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
                     }
                 }
                 cap.incrementAbilityUsage(payload.techniqueId);
+                if (!primed) com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap, cost);
                 cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());
                 if (!"nen_copy".equals(payload.techniqueId)) cap.setLastHatsu(payload.techniqueId);
                 com.myhunterxh.hatsu.HatsuMastery.notifyIfLeveledUp(player, tech, usesBefore);

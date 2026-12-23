@@ -256,6 +256,16 @@ public final class NenPacketHandler {
                 PhoneActionPacket.CODEC,
                 PhoneActionPacket::handleServer);
 
+        // Atributos del Cazador: repartir puntos y esquivar; fichas de rivales.
+        registrar.playToServer(
+                AttributeActionPacket.TYPE,
+                AttributeActionPacket.CODEC,
+                AttributeActionPacket::handleServer);
+        registrar.playToClient(
+                RivalSheetsPacket.TYPE,
+                RivalSheetsPacket.CODEC,
+                RivalSheetsPacket::handleClient);
+
         registrar.playToClient(
                 GpsTargetPacket.TYPE,
                 GpsTargetPacket.CODEC,

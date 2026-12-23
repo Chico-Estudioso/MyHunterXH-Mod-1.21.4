@@ -114,6 +114,8 @@ public final class HeavensArena {
 
         if (win) {
             cap.addArenaFloor(1);
+            HunterAttributes.train(player, cap, com.myhunterxh.nen.HunterAttribute.RESISTENCIA,
+                    cfg.attrEffortArena.get());
             int floor = cap.getArenaFloor();
             int jenny = cfg.arenaJennyBase.get() + floor * cfg.arenaJennyPerFloor.get();
             int xp = cfg.arenaXpBase.get() + floor * cfg.arenaXpPerFloor.get();
