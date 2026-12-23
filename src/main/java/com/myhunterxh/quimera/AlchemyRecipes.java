@@ -1,6 +1,8 @@
 package com.myhunterxh.quimera;
 
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.story.underworld.UnderworldStory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -19,6 +21,7 @@ import java.util.function.Predicate;
 public final class AlchemyRecipes {
 
     private static final List<AlchemyRecipe> RECIPES = new ArrayList<>();
+    private static final String WORKSHOP_FORMULA = "gacha_token";
 
     /** Acepta cualquier vial de aura (de cualquier tipo). */
     public static final Predicate<ItemStack> ANY_AURA_VIAL = s -> s.is(ModItems.AURA_VIAL.get());
@@ -66,6 +69,19 @@ public final class AlchemyRecipes {
                             net.minecraft.network.chat.Component.literal("§dMau Quimera (de tu tipo)"));
                     return s;
                 }));
+
+        // (5) Fórmula del taller (arco 2, capítulo 7): destilar aura hasta sacar una Ficha de Gacha.
+        RECIPES.add(new AlchemyRecipe(WORKSHOP_FORMULA,
+                List.of(
+                        AlchemyRecipe.Ingredient.of(ModItems.BLOOD_VIAL.get(), 2),
+                        new AlchemyRecipe.Ingredient(ANY_AURA_VIAL, ModItems.AURA_VIAL.get(), 2),
+                        AlchemyRecipe.Ingredient.of(ModItems.REFINED_NEN_CRYSTAL.get(), 1)),
+                () -> new ItemStack(ModItems.GACHA_TOKEN.get())));
+    }
+
+    /** ¿Conoce el jugador esta receta? Todas menos la del taller, que se gana en la historia. */
+    public static boolean isKnown(INenCapability cap, AlchemyRecipe recipe) {
+        return !recipe.id().equals(WORKSHOP_FORMULA) || UnderworldStory.knowsWorkshopFormula(cap);
     }
 
     public static List<AlchemyRecipe> all() {

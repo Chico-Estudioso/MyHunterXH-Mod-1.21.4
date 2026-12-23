@@ -4,6 +4,7 @@ import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.common.registry.ModStructures;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -11,6 +12,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -89,6 +91,11 @@ public class MafiaLairPiece extends StructurePiece {
         int doorX = (x0 + x1) / 2;
         for (int y = 1; y <= height + 1; y++) {
             set(level, box, new BlockPos(doorX, floorY + y, z0), Blocks.AIR.defaultBlockState());
+        }
+        // Escala: sin ella se bajaba de una caída y no había forma de volver a subir.
+        BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.WEST);
+        for (int y = 1; y < height; y++) {
+            set(level, box, new BlockPos(doorX, floorY + y, z0), ladder);
         }
         // Escalones
         set(level, box, new BlockPos(doorX, floorY + 1, z0 + 1), Blocks.STONE_BRICK_STAIRS.defaultBlockState());

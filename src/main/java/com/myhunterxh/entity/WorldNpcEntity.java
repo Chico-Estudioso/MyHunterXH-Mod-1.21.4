@@ -31,6 +31,9 @@ import net.minecraft.world.level.Level;
  */
 public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
 
+    /** Cada cuántos ticks pierde un punto de vida un Forzado en combate. */
+    private static final int BURNOUT_TICKS = 30;
+
     public WorldNpcEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
     }
@@ -104,8 +107,23 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
         return def != null ? def.texture() : com.myhunterxh.MyHunterXH.id("textures/entity/examiner.png");
     }
 
+    /** Al Forzado le abrieron los nodos a la fuerza: en cuanto pelea, se le va la vida con el aura. */
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (level() instanceof net.minecraft.server.level.ServerLevel level && getTarget() != null
+                && tickCount % BURNOUT_TICKS == 0 && getType() == ModWorldNpcs.FORZADO.get()) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME,
+                    getX(), getY(0.6), getZ(), 6, 0.3, 0.5, 0.3, 0.02);
+            if (getHealth() > 1.0F) setHealth(getHealth() - 1.0F);
+            else kill(level);
+        }
+    }
+
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        // Los figurantes de un combate de historia no atienden la tienda.
+        if (com.myhunterxh.story.StoryEncounters.belongsToStory(this)) return InteractionResult.PASS;
         ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(getType());
         String vendor = switch (key.getPath()) {
             case "comerciante_ambulante" -> "comerciante";

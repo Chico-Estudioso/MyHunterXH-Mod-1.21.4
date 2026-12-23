@@ -131,6 +131,17 @@ public final class ModWorldNpcs {
             "carmesi_corazon", MobCategory.MONSTER, true, false, false, true, NenType.SPECIALIST,
             HunterRank.STAR_3, 68.0, 9.0, 0.30, 39);
 
+    // Solo salen en la historia: nadie los pone en un bioma. El Forzado se consume solo (WorldNpcEntity).
+    public static final Supplier<EntityType<WorldNpcEntity>> FORZADO = register(
+            "forzado", MobCategory.MONSTER, true, false, false, true, NenType.ENHANCER,
+            HunterRank.STAR_1, 18.0, 7.0, 0.33, 5);
+    public static final Supplier<EntityType<WorldNpcEntity>> CARMESI_VENA = register(
+            "carmesi_vena", MobCategory.MONSTER, true, false, false, true, NenType.TRANSMUTER,
+            HunterRank.STAR_2, 40.0, 6.0, 0.36, 20);
+    public static final Supplier<EntityType<WorldNpcEntity>> CARMESI_SANGRADOR = register(
+            "carmesi_sangrador", MobCategory.MONSTER, true, false, false, true, NenType.CONJURER,
+            HunterRank.STAR_2, 44.0, 6.0, 0.28, 22);
+
     // NPCs con Nen avanzado (requieren 2 estrellas+).
     public static final Supplier<EntityType<WorldNpcEntity>> SOLDADO_PELIGROSO = register(
             "soldado_peligroso", MobCategory.MONSTER, true, false, true, true, NenType.MANIPULATOR,

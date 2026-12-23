@@ -1,7 +1,9 @@
 package com.myhunterxh.shop;
 
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.story.underworld.UnderworldStory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -115,6 +117,12 @@ public final class ShopCatalog {
         };
     }
 
+    /** Por reputación; el mercado negro también se abre al salvar la subasta (arco 2). */
+    public static boolean isUnlocked(String vendorId, ShopEntry entry, INenCapability cap) {
+        return entry.isUnlocked(cap.getReputationAssociation())
+                || "mercado_negro".equals(vendorId) && UnderworldStory.hasMarketAccess(cap);
+    }
+
     public static List<ShopEntry> sellListFor(String vendorId) {
         return switch (vendorId == null ? "" : vendorId) {
             case "comerciante", "ambulante", "tematico", "mercado_negro" -> VENTA;
@@ -131,7 +139,7 @@ public final class ShopCatalog {
         var cap = NenCapabilityProvider.get(player);
         int repAssoc = cap.getReputationAssociation();
 
-        if (!entry.isUnlocked(repAssoc)) {
+        if (!isUnlocked(vendorId, entry, cap)) {
             player.displayClientMessage(
                 Component.literal("§cNecesitas más reputación con la Asociación de Cazadores."), true);
             return;

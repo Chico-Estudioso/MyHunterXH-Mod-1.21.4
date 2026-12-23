@@ -276,7 +276,44 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue phoneHisokaUnlockLevel;
     public final ModConfigSpec.IntValue phoneKurapikaBountyMissions;
     public final ModConfigSpec.IntValue phoneNeteroStoryStage;
-    public final ModConfigSpec.IntValue phoneAmbushDespawnSeconds;
+    // Arco 2: las mafias y el talisman
+    public final ModConfigSpec.IntValue storyJobs;
+    public final ModConfigSpec.IntValue storyXpPerChapter;
+    public final ModConfigSpec.IntValue storyJennyPerChapter;
+    public final ModConfigSpec.IntValue storyFinalJenny;
+    public final ModConfigSpec.DoubleValue storyRadius;
+    public final ModConfigSpec.IntValue storyFleeSeconds;
+    public final ModConfigSpec.IntValue storyMaxSeconds;
+    public final ModConfigSpec.IntValue storyRetrySeconds;
+    public final ModConfigSpec.DoubleValue caravanHealth;
+    public final ModConfigSpec.DoubleValue caravanTaken;
+    public final ModConfigSpec.IntValue caravanRestSeconds;
+    public final ModConfigSpec.DoubleValue caravanRestHeal;
+    public final ModConfigSpec.IntValue workshopSeconds;
+    public final ModConfigSpec.IntValue workshopMachines;
+    public final ModConfigSpec.DoubleValue workshopHeal;
+    public final ModConfigSpec.DoubleValue workshopTaken;
+    public final ModConfigSpec.IntValue auctionDeposit;
+    public final ModConfigSpec.DoubleValue nodesTaken;
+    public final ModConfigSpec.DoubleValue nodesOpenDealt;
+    public final ModConfigSpec.DoubleValue heartPhaseAt;
+    public final ModConfigSpec.DoubleValue heartPhaseHeal;
+    public final ModConfigSpec.IntValue heartOpenSeconds;
+    public final ModConfigSpec.IntValue heartClosedSeconds;
+    public final ModConfigSpec.DoubleValue heartOpenTaken;
+    public final ModConfigSpec.DoubleValue heartOpenDealt;
+    public final ModConfigSpec.DoubleValue heartClosedTaken;
+    public final ModConfigSpec.IntValue endingRep;
+    public final ModConfigSpec.DoubleValue endingAssocXp;
+    public final ModConfigSpec.DoubleValue endingFamilyJenny;
+    // Ojo de Aura
+    public final ModConfigSpec.IntValue eyeOpenSeconds;
+    public final ModConfigSpec.DoubleValue eyeAura;
+    public final ModConfigSpec.DoubleValue eyeCost;
+    public final ModConfigSpec.IntValue eyeClosedSeconds;
+    public final ModConfigSpec.IntValue eyeRestSeconds;
+    public final ModConfigSpec.DoubleValue eyeUnsealedAura;
+    public final ModConfigSpec.IntValue eyeUnsealedClosedSeconds;
     public final ModConfigSpec.IntValue phoneDuelDespawnSeconds;
     public final ModConfigSpec.IntValue gpsVillageCooldownSeconds;
     public final ModConfigSpec.IntValue gpsHomeCooldownSeconds;
@@ -1018,8 +1055,6 @@ public final class NenConfig {
         phoneHisokaUnlockLevel = b.defineInRange("hisoka_unlock_level", 5, 1, 100);
         phoneKurapikaBountyMissions = b.defineInRange("kurapika_bounty_missions", 3, 0, 1000);
         phoneNeteroStoryStage = b.defineInRange("netero_story_stage", 4, 0, 100);
-        phoneAmbushDespawnSeconds = b.comment("Emboscadas del arco del Inframundo: segundos hasta que los enemigos se retiran si no los vences.")
-                .defineInRange("ambush_despawn_seconds", 600, 30, 7200);
         phoneDuelDespawnSeconds = b.comment("Tras un duelo convocado, el NPC desaparece pasados estos segundos.")
                 .defineInRange("duel_despawn_seconds", 90, 10, 3600);
         gpsVillageCooldownSeconds = b.defineInRange("gps_village_cooldown_seconds", 390, 0, 100000);
@@ -1177,6 +1212,83 @@ public final class NenConfig {
                 .defineInRange("hard_below", 6.0, 0.0, 1000.0);
         cmpHiddenBelow = b.comment("Con menos Percepcion que esto no lees todos sus vertices.")
                 .defineInRange("hidden_below", 60, 0, 100);
+        b.pop();
+        b.pop();
+
+        b.comment("Arco 2 de la historia: las mafias y el talisman.").push("underworld");
+        storyJobs = b.comment("Capitulo 2: encargos (de la mafia o de la Asociacion) para hacerte un nombre.")
+                .defineInRange("jobs_needed", 3, 0, 1000);
+        storyXpPerChapter = b.comment("XP de Cazador al cerrar el capitulo n: n por esto.")
+                .defineInRange("xp_per_chapter", 40, 0, 100000);
+        storyJennyPerChapter = b.comment("Jenny al cerrar el capitulo n: n por esto.")
+                .defineInRange("jenny_per_chapter", 250, 0, 1000000);
+        storyFinalJenny = b.comment("Jenny extra al acabar el arco.")
+                .defineInRange("final_jenny", 5000, 0, 10000000);
+        storyRadius = b.comment("Distancia a la que se considera que has huido de un combate de historia.")
+                .defineInRange("encounter_radius", 48.0, 16.0, 256.0);
+        storyFleeSeconds = b.comment("Segundos para volver antes de perder el combate.")
+                .defineInRange("flee_seconds", 6, 1, 600);
+        storyMaxSeconds = b.comment("Duracion maxima de un combate de historia.")
+                .defineInRange("max_seconds", 600, 30, 7200);
+        storyRetrySeconds = b.comment("Espera antes de repetir un combate de historia perdido al volver a entrar en su lugar.")
+                .defineInRange("retry_seconds", 20, 0, 3600);
+        caravanHealth = b.comment("Capitulo 5: vida del carretero.")
+                .defineInRange("caravan_health", 100.0, 1.0, 100000.0);
+        caravanTaken = b.comment("Capitulo 5: parte del dano que recibe el carretero.")
+                .defineInRange("caravan_damage_taken", 0.35, 0.0, 10.0);
+        caravanRestSeconds = b.comment("Capitulo 5: descanso entre oleadas.")
+                .defineInRange("caravan_rest_seconds", 8, 1, 600);
+        caravanRestHeal = b.comment("Capitulo 5: vida que recupera el carretero en cada descanso (0-1).")
+                .defineInRange("caravan_rest_heal", 0.3, 0.0, 1.0);
+        workshopSeconds = b.comment("Capitulo 7: tiempo para romper las maquinas.")
+                .defineInRange("workshop_seconds", 120, 10, 3600);
+        workshopMachines = b.comment("Capitulo 7: maquinas de extraccion.")
+                .defineInRange("workshop_machines", 4, 1, 8);
+        workshopHeal = b.comment("Capitulo 7: vida que recupera el Sangrador por segundo con maquinas en pie (0-1).")
+                .defineInRange("workshop_heal", 0.04, 0.0, 1.0);
+        workshopTaken = b.comment("Capitulo 7: parte del dano que recibe el Sangrador con maquinas en pie.")
+                .defineInRange("workshop_damage_taken", 0.35, 0.0, 10.0);
+        auctionDeposit = b.comment("Capitulo 8: fianza para pujar. A cambio, la casa pelea contigo.")
+                .defineInRange("auction_deposit", 1000, 0, 1000000);
+        nodesTaken = b.comment("Capitulo 9: parte del dano que reciben los enemigos hasta que abres los nodos.")
+                .defineInRange("nodes_damage_taken", 0.08, 0.0, 10.0);
+        nodesOpenDealt = b.comment("Capitulo 9: multiplicador de tu dano con los nodos abiertos.")
+                .defineInRange("nodes_open_damage", 2.0, 0.0, 100.0);
+        heartPhaseAt = b.comment("Capitulo 10: vida a la que el Corazon usa el talisman (0-1).")
+                .defineInRange("heart_phase_two_at", 0.45, 0.05, 0.95);
+        heartPhaseHeal = b.comment("Capitulo 10: vida con la que empieza su segunda fase (0-1).")
+                .defineInRange("heart_phase_two_health", 0.75, 0.05, 1.0);
+        heartOpenSeconds = b.comment("Capitulo 10: segundos con los nodos abiertos.")
+                .defineInRange("heart_open_seconds", 10, 1, 600);
+        heartClosedSeconds = b.comment("Capitulo 10: segundos con los nodos cerrados. Es el momento de pegarle.")
+                .defineInRange("heart_closed_seconds", 8, 1, 600);
+        heartOpenTaken = b.comment("Capitulo 10: parte del dano que recibe con los nodos abiertos.")
+                .defineInRange("heart_open_damage_taken", 0.35, 0.0, 10.0);
+        heartOpenDealt = b.comment("Capitulo 10: multiplicador de su dano con los nodos abiertos.")
+                .defineInRange("heart_open_damage", 1.3, 0.0, 100.0);
+        heartClosedTaken = b.comment("Capitulo 10: multiplicador del dano que recibe con los nodos cerrados.")
+                .defineInRange("heart_closed_damage_taken", 1.6, 0.0, 100.0);
+        endingRep = b.comment("Final: reputacion que ganas con el bando al que entregas el talisman.")
+                .defineInRange("ending_reputation", 100, 0, 100000);
+        endingAssocXp = b.comment("Final Asociacion: multiplicador de la XP de los contratos.")
+                .defineInRange("ending_association_contract_xp", 1.25, 1.0, 100.0);
+        endingFamilyJenny = b.comment("Final familias: multiplicador del Jenny de encargos y contratos.")
+                .defineInRange("ending_families_contract_jenny", 1.5, 1.0, 100.0);
+        b.comment("Ojo de Aura: el talisman que abre los nodos del cuerpo.").push("aura_eye");
+        eyeOpenSeconds = b.comment("Segundos con los nodos abiertos.")
+                .defineInRange("open_seconds", 20, 1, 3600);
+        eyeAura = b.comment("Multiplicador del aura maxima con los nodos abiertos.")
+                .defineInRange("open_aura", 1.5, 1.0, 100.0);
+        eyeCost = b.comment("Multiplicador del coste de las tecnicas con los nodos abiertos.")
+                .defineInRange("open_cost", 0.5, 0.0, 10.0);
+        eyeClosedSeconds = b.comment("Segundos sin regenerar aura al cerrarse los nodos.")
+                .defineInRange("closed_seconds", 40, 0, 3600);
+        eyeRestSeconds = b.comment("Segundos de reposo, contados desde que recuperas la regeneracion.")
+                .defineInRange("rest_seconds", 300, 0, 86400);
+        eyeUnsealedAura = b.comment("Sin sellar (final propio): multiplicador del aura maxima.")
+                .defineInRange("unsealed_aura", 2.0, 1.0, 100.0);
+        eyeUnsealedClosedSeconds = b.comment("Sin sellar (final propio): segundos sin regenerar.")
+                .defineInRange("unsealed_closed_seconds", 60, 0, 3600);
         b.pop();
         b.pop();
 

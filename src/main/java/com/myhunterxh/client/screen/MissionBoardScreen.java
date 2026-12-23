@@ -52,8 +52,7 @@ public class MissionBoardScreen extends NenScreen {
             out.add(new Btn("Caza", "accept:caza", l + 8, b - 80, 84, 20, true));
             out.add(new Btn("Entrega", "accept:entrega", l + 98, b - 80, 84, 20, true));
             out.add(new Btn("Exploración", "accept:exploracion", l + 188, b - 80, 84, 20, true));
-            int rep = cap != null ? cap.getReputationAssociation() : 0;
-            if (rep >= NenConfig.COMMON.missionEliteRepRequirement.get()) {
+            if (cap != null && Missions.eliteUnlocked(cap)) {
                 out.add(new Btn("★ Élite", "accept:caza_elite", l + 98, b - 56, 84, 20, true));
             }
         } else {
@@ -111,7 +110,7 @@ public class MissionBoardScreen extends NenScreen {
             row(g, l, y, "Entrega", missionPreview("entrega", tier), 0xFF55FFFF); y += 14;
             row(g, l, y, "Exploración", missionPreview("exploracion", tier), 0xFF55FF55); y += 14;
             int eliteReq = NenConfig.COMMON.missionEliteRepRequirement.get();
-            if (cap.getReputationAssociation() >= eliteReq) {
+            if (Missions.eliteUnlocked(cap)) {
                 row(g, l, y, "ÉLITE", missionPreview("caza_elite", tier), 0xFFCC88FF);
             } else {
                 g.fill(l + 6, y, l + 8, y + 10, 0xFF444444);

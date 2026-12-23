@@ -4,7 +4,14 @@ Todo lo nuevo usa de momento un **placeholder negro/rosa** (`textures/item/place
 `textures/block/placeholder.png`). Cuando me pases una textura real, la coloco en la ruta indicada
 (16×16 para items; el bloque puede llevar sus caras) y quito el placeholder de ese elemento.
 
+## Corazón Carmesí (skins 64×64, provisionales: recoloreadas de otras del mod)
+- `textures/entity/forzado.png` — Forzado
+- `textures/entity/carmesi_vena.png` — La Vena
+- `textures/entity/carmesi_sangrador.png` — El Sangrador
+- `textures/entity/carmesi_arteria.png` y `carmesi_corazon.png` — Arteria y Corazón (hoy, la misma skin)
+
 ## Bloque
+- `textures/block/aura_extractor.png` — Extractor de Aura (hecha a mano, se puede mejorar)
 - `textures/block/alchemy_table.png` — Mesa de Alquimia (Ciencia Quimera)
 
 ## Items de la Ciencia Quimera

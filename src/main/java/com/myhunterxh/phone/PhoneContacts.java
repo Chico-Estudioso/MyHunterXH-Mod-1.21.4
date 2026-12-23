@@ -2,6 +2,8 @@ package com.myhunterxh.phone;
 
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.story.underworld.UnderworldChapter;
+import com.myhunterxh.story.underworld.UnderworldStory;
 
 /**
  * Contactos del Teléfono de Cazador y su lógica de desbloqueo (derivada del progreso del
@@ -17,7 +19,8 @@ public final class PhoneContacts {
         HISOKA("hisoka", "Hisoka", true),
         KURAPIKA("kurapika", "Kurapika", true),
         NETERO("netero", "Netero", false),
-        CORREDOR("corredor", "el Corredor", false);
+        CORREDOR("corredor", "el Corredor", false),
+        SOREDE("sorede", "Familia Sorède", false);
 
         public final String id;
         public final String displayName;
@@ -45,6 +48,7 @@ public final class PhoneContacts {
             case KURAPIKA -> cap.getMissionsCompleted() >= NenConfig.COMMON.phoneKurapikaBountyMissions.get();
             case NETERO -> cap.getStoryStage() >= NenConfig.COMMON.phoneNeteroStoryStage.get();
             case CORREDOR -> cap.getStoryStage() >= UnderworldStory.START_STAGE;
+            case SOREDE -> UnderworldChapter.reached(cap, UnderworldChapter.CARAVANA);
         };
     }
 

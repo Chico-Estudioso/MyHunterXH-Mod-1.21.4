@@ -88,6 +88,9 @@ Sindicato Nen (`ModWorldNpcs`), banda de poder ★1–★3.
 |---|---|---|---|---|---|---|---|
 | Miembro Púrpura | Enhancer | ★1 | 8 | 26 | 5 | 0.28 | 3 / 4 |
 | Verdugo Púrpura | Emitter | ★1 | 8 | 24 | 5 | 0.28 | 3 / 4 |
+| Forzado | Enhancer | ★1 | 5 | 18 | 7 | 0.33 | 2 / 3 |
+| La Vena | Transmuter | ★2 | 20 | 40 | 6 | 0.36 | 4 / 9 |
+| El Sangrador | Conjurer | ★2 | 22 | 44 | 6 | 0.28 | 4 / 10 |
 | Arteria Carmesí | Manipulator | ★2 | 23 | 48 | 7 | 0.30 | 4 / 11 |
 | Corazón Escarlata | Specialist | ★3 | 39 | 68 | 9 | 0.30 | 6 / 31 |
 
@@ -96,6 +99,21 @@ Los golpes salen de las fórmulas del código con la config por defecto, jugador
 
 > **Historial.** Hasta 0.62 todos los NPC con Nen salían a **nivel 1**: se fijaba el nivel y `recalculate()` lo
 > recalculaba con 0 de XP. El nivel se fija siempre a través de la XP (`NenProgression.xpForLevel`).
+
+**Reglas de cada combate** (`story/underworld/`, sección `underworld` de la config). Los golpes de la tabla no las cuentan.
+
+| Combate | Regla |
+|---|---|
+| Forzado | Pierde 1 de vida cada 1,5 s mientras pelea |
+| Caravana (5) | El carretero tiene 100 de vida, recibe el 35 % y recupera el 30 % entre oleadas |
+| El Sangrador (7) | Con máquinas en pie recibe el 35 % y cura un 4 % por segundo · 120 s para romperlas |
+| Nodos abiertos (9) | Reciben el 8 % hasta que usas el Ojo; con él, el doble. Hasta entonces no puedes morir |
+| Corazón Escarlata (10) | Al 45 % vuelve al 75 % y alterna: 10 s abierto (recibe 35 %, pega ×1,3) y 8 s cerrado (recibe 160 %) |
+
+**Ojo de Aura** (`aura_eye`): 20 s con aura máxima ×1,5 y coste ×0,5; 40 s sin regenerar; 300 s de reposo. Sin sellar, ×2 y
+60 s. Solo suma el aura nueva: no rellena la que ya habías gastado.
+
+**Premios.** Cada capítulo da 40 XP y 250 Jenny por su número (2.200 XP y 13.750 Jenny entre los diez), más 5.000 al final.
 
 La potencia de sus técnicas tiene tope (`npc_nen_power_max`, por defecto Fuerza III). Sin él, a nivel 39 la cuenta daba
 Fuerza VIII.
@@ -120,6 +138,9 @@ mínimo por atributo; los primeros 10 puntos (220) caben en uno.
 | Enemigo | Antes | Resistencia 0 | 50 | 100 |
 |---|---|---|---|---|
 | Miembro Púrpura (★1) | 4,6 | 7,2 | 5,9 | 4,6 |
+| Forzado (★1) | — | 9,5 | 7,8 | 6,1 |
+| La Vena (★2) | — | 8,8 | 6,2 | 3,7 |
+| El Sangrador (★2) | — | 9,0 | 6,4 | 3,8 |
 | Arteria Carmesí (★2) | 4,5 | 10,7 | 7,6 | 4,5 |
 | Corazón Escarlata (★3) | 2,9 | 14,4 | 8,6 | 2,9 |
 

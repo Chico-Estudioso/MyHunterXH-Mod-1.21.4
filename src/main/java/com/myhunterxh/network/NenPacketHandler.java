@@ -266,6 +266,16 @@ public final class NenPacketHandler {
                 RivalSheetsPacket.CODEC,
                 RivalSheetsPacket::handleClient);
 
+        // Preguntas de la historia (arco 2).
+        registrar.playToClient(
+                OpenStoryChoicePacket.TYPE,
+                OpenStoryChoicePacket.CODEC,
+                OpenStoryChoicePacket::handleClient);
+        registrar.playToServer(
+                StoryAnswerPacket.TYPE,
+                StoryAnswerPacket.CODEC,
+                StoryAnswerPacket::handleServer);
+
         registrar.playToClient(
                 GpsTargetPacket.TYPE,
                 GpsTargetPacket.CODEC,

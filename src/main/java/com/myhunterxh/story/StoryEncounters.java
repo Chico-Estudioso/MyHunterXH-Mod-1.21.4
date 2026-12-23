@@ -1,0 +1,103 @@
+package com.myhunterxh.story;
+
+import com.myhunterxh.boss.BossArena;
+import com.myhunterxh.common.config.NenConfig;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/** Combates de historia en marcha, uno por jugador como mucho. */
+public final class StoryEncounters {
+
+    private static final Map<UUID, StoryEncounter> ACTIVE = new HashMap<>();
+    /** Momento (hora del mundo) de la última derrota: evita que el combate se repita nada más perder. */
+    private static final Map<UUID, Long> LAST_LOSS = new HashMap<>();
+
+    private StoryEncounters() {}
+
+    /** Empieza un combate. False si el jugador ya está en otro. */
+    public static boolean start(ServerPlayer p, StoryEncounter encounter) {
+        if (isFighting(p) || BossArena.isInFight(p.getUUID())) return false;
+        ACTIVE.put(p.getUUID(), encounter);
+        encounter.start(p);
+        return true;
+    }
+
+    public static boolean isFighting(ServerPlayer p) {
+        return ACTIVE.containsKey(p.getUUID());
+    }
+
+    /** Combate en curso del jugador, o null. */
+    public static StoryEncounter current(ServerPlayer p) {
+        return ACTIVE.get(p.getUUID());
+    }
+
+    /** ¿Ha perdido hace tan poco que aún no toca repetir? */
+    public static boolean recentlyLost(ServerPlayer p) {
+        Long at = LAST_LOSS.get(p.getUUID());
+        return at != null && p.serverLevel().getGameTime() - at < NenConfig.COMMON.storyRetrySeconds.get() * 20L;
+    }
+
+    static void rememberLoss(ServerPlayer p) {
+        LAST_LOSS.put(p.getUUID(), p.serverLevel().getGameTime());
+    }
+
+    static void end(StoryEncounter encounter) {
+        ACTIVE.remove(encounter.playerId(), encounter);
+        encounter.tearDown();
+    }
+
+    static void tick(MinecraftServer server) {
+        if (ACTIVE.isEmpty()) return;
+        for (StoryEncounter e : List.copyOf(ACTIVE.values())) {
+            ServerPlayer p = server.getPlayerList().getPlayer(e.playerId());
+            if (p == null) end(e);
+            else if (p.isAlive()) e.update(p);
+        }
+    }
+
+    static void onPlayerDeath(ServerPlayer p) {
+        StoryEncounter e = current(p);
+        if (e != null) e.lose(p, "Has caído. Puedes volver a intentarlo.");
+    }
+
+    /** ¿Salva el guion a este jugador de un golpe mortal? */
+    static boolean saves(ServerPlayer p) {
+        StoryEncounter e = current(p);
+        return e != null && e.savesPlayer(p);
+    }
+
+    /** Daño final según las reglas del combate al que pertenece la víctima. */
+    static float filterDamage(LivingEntity victim, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        StoryEncounter e = victim instanceof ServerPlayer p ? current(p) : ownerOf(victim);
+        return e == null ? amount : e.filterDamage(victim, source, amount);
+    }
+
+    private static StoryEncounter ownerOf(Entity entity) {
+        String owner = entity.getPersistentData().getString(StoryEncounter.OWNER);
+        return owner.isEmpty() || ACTIVE.isEmpty() ? null : ACTIVE.get(UUID.fromString(owner));
+    }
+
+    /** ¿Lo ha creado un combate de historia? */
+    public static boolean belongsToStory(Entity entity) {
+        return entity.getPersistentData().contains(StoryEncounter.OWNER);
+    }
+
+    static void forget(ServerPlayer p) {
+        StoryEncounter e = current(p);
+        if (e != null) end(e);
+        LAST_LOSS.remove(p.getUUID());
+    }
+
+    /** Al cerrar el servidor: que nada de lo colocado se guarde con el mundo. */
+    static void endAll() {
+        for (StoryEncounter e : List.copyOf(ACTIVE.values())) end(e);
+        LAST_LOSS.clear();
+    }
+}

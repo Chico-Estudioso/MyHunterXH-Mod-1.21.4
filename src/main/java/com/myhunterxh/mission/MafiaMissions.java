@@ -5,6 +5,8 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.network.OpenMafiaMissionPacket;
+import com.myhunterxh.story.underworld.UnderworldEnding;
+import com.myhunterxh.story.underworld.UnderworldStory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -28,7 +30,7 @@ public final class MafiaMissions {
      */
     public static boolean welcomes(INenCapability cap) {
         if (cap.getReputationMafia() > NenConfig.COMMON.repMafiaMissionsUnlock.get()) return true;
-        return com.myhunterxh.phone.UnderworldStory.isVouched(cap);
+        return UnderworldStory.isVouched(cap);
     }
 
     /** Interacción con el Jefe Mafioso: abre la pantalla de trabajos de la mafia. */
@@ -105,7 +107,8 @@ public final class MafiaMissions {
         giveItem(player, new ItemStack(Items.GOLD_INGOT,
                 Math.round((c.mafiaGoldBase.get() + bonus * c.mafiaGoldPerBonus.get()) * bountyMult)));
         cap.addReputationMafia(c.mafiaRepReward.get() + bonus * c.mafiaRepRewardPerBonus.get());
-        cap.addJenny(Math.round((c.mafiaJennyBase.get() + bonus * c.mafiaJennyPerBonus.get()) * bountyMult));
+        float jennyMult = UnderworldEnding.of(cap) == UnderworldEnding.FAMILIAS ? c.endingFamilyJenny.get().floatValue() : 1.0F;
+        cap.addJenny(Math.round((c.mafiaJennyBase.get() + bonus * c.mafiaJennyPerBonus.get()) * bountyMult * jennyMult));
         if (isBounty) {
             int xp = Math.round((c.missionXpBase.get() + Missions.tier(cap) * c.missionXpPerTier.get())
                     * bountyMult);
@@ -123,6 +126,7 @@ public final class MafiaMissions {
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(player);
         player.displayClientMessage(Component.translatable("mission.myhunterxh.mafia.completed"), false);
+        UnderworldStory.onJobDone(player, cap);
     }
 
     private static void giveItem(ServerPlayer player, ItemStack stack) {

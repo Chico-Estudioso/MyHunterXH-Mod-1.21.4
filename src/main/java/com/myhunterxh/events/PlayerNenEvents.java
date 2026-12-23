@@ -49,6 +49,9 @@ public final class PlayerNenEvents {
         // Duracion/cooldown de Gyo.
         changed |= GyoHandler.tick(cap);
 
+        // Ojo de Aura: latido y cierre de los nodos (antes de que bajen las recargas).
+        changed |= com.myhunterxh.nen.system.AuraEye.tick(serverPlayer, cap);
+
         // Cooldowns de tecnicas Hatsu (el sync periodico actualiza el HUD/rueda).
         if (!cap.getHatsuCooldowns().isEmpty()) {
             cap.getHatsuCooldowns().replaceAll((id, t) -> t - 1);

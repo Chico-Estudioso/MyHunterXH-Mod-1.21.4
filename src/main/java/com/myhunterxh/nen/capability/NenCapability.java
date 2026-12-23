@@ -106,6 +106,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private NenType personalityLeaning = NenType.UNKNOWN;
     private boolean characterCreated = false;
     private int storyStage = 0;
+    private String storyChapter = "";
+    private int storyProgress = 0;
+    private String storyChoice = "";
 
     @Override public NenType getNenType() { return nenType; }
     @Override public void setNenType(NenType type) { this.nenType = type == null ? NenType.ENHANCER : type; }
@@ -433,6 +436,12 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public void setCharacterCreated(boolean created) { this.characterCreated = created; }
     @Override public int getStoryStage() { return storyStage; }
     @Override public void setStoryStage(int stage) { this.storyStage = Math.max(0, stage); }
+    @Override public String getStoryChapter() { return storyChapter; }
+    @Override public void setStoryChapter(String chapter) { this.storyChapter = chapter == null ? "" : chapter; }
+    @Override public int getStoryProgress() { return storyProgress; }
+    @Override public void setStoryProgress(int value) { this.storyProgress = Math.max(0, value); }
+    @Override public String getStoryChoice() { return storyChoice; }
+    @Override public void setStoryChoice(String choice) { this.storyChoice = choice == null ? "" : choice; }
 
     @Override public int getAttributeEffort(com.myhunterxh.nen.HunterAttribute a) { return attributeEffort[a.ordinal()]; }
     @Override public void setAttributeEffort(com.myhunterxh.nen.HunterAttribute a, int v) { attributeEffort[a.ordinal()] = Math.max(0, v); }
@@ -559,6 +568,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.personalityLeaning = other.getPersonalityLeaning();
         this.characterCreated = other.isCharacterCreated();
         this.storyStage = other.getStoryStage();
+        this.storyChapter = other.getStoryChapter();
+        this.storyProgress = other.getStoryProgress();
+        this.storyChoice = other.getStoryChoice();
         for (com.myhunterxh.nen.HunterAttribute a : com.myhunterxh.nen.HunterAttribute.values()) {
             setAttributeEffort(a, other.getAttributeEffort(a));
             setAttributeEffortToday(a, other.getAttributeEffortToday(a));
@@ -721,6 +733,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putString("personalityLeaning", personalityLeaning.getSerialName());
         tag.putBoolean("characterCreated", characterCreated);
         tag.putInt("storyStage", storyStage);
+        tag.putString("storyChapter", storyChapter);
+        tag.putInt("storyProgress", storyProgress);
+        tag.putString("storyChoice", storyChoice);
         CompoundTag attributes = new CompoundTag();
         for (com.myhunterxh.nen.HunterAttribute a : com.myhunterxh.nen.HunterAttribute.values()) {
             // Por nombre, no por posición: así se puede reordenar el enum sin romper partidas.
@@ -899,6 +914,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         personalityLeaning = NenType.byName(tag.getString("personalityLeaning"));
         characterCreated = tag.getBoolean("characterCreated");
         storyStage = tag.getInt("storyStage");
+        storyChapter = tag.getString("storyChapter");
+        storyProgress = Math.max(0, tag.getInt("storyProgress"));
+        storyChoice = tag.getString("storyChoice");
         CompoundTag attributes = tag.getCompound("attributes");
         for (com.myhunterxh.nen.HunterAttribute a : com.myhunterxh.nen.HunterAttribute.values()) {
             int[] v = attributes.getIntArray(a.getSerialName());

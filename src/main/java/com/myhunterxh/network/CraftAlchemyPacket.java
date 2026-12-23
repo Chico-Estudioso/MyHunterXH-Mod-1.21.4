@@ -29,6 +29,7 @@ public record CraftAlchemyPacket(String recipeId) implements CustomPacketPayload
             if (!(context.player() instanceof ServerPlayer player)) return;
             AlchemyRecipe recipe = AlchemyRecipes.byId(payload.recipeId);
             if (recipe == null) return;
+            if (!AlchemyRecipes.isKnown(com.myhunterxh.nen.capability.NenCapabilityProvider.get(player), recipe)) return;
 
             if (!AlchemyRecipes.hasIngredients(player, recipe)) {
                 player.displayClientMessage(Component.translatable("quimera.myhunterxh.missing_ingredients"), true);

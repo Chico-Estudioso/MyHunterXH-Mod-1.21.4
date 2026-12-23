@@ -113,6 +113,11 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2.0F)
                     .sound(SoundType.WOOD));
 
+    /** Máquina del taller (capítulo 7 del arco 2). La pone y la quita el combate; no suelta nada. */
+    public static final DeferredBlock<Block> AURA_EXTRACTOR = simple("aura_extractor",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(1.5F)
+                    .noLootTable().sound(SoundType.COPPER).lightLevel(s -> 9));
+
     private ModBlocks() {}
 
     /** Registra un bloque simple junto con su BlockItem (en ModItems.ITEMS). */

@@ -13,6 +13,7 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenAssignment;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.story.underworld.UnderworldChapter;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -53,6 +54,12 @@ public final class NenCommand {
                 .then(Commands.literal("debug")
                         .requires(s -> s.hasPermission(2))
                         .executes(ctx -> debug(ctx.getSource())))
+                // /hxh capitulo <1-11>  → salta a un capítulo del arco 2 (y te da el rango que pide)
+                .then(Commands.literal("capitulo")
+                        .requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("numero", IntegerArgumentType.integer(1, UnderworldChapter.values().length))
+                                .executes(ctx -> chapter(ctx.getSource(),
+                                        IntegerArgumentType.getInteger(ctx, "numero")))))
                 // /hxh atributo <nombre|todos> <0-100>  → fija un atributo para probar sus bonificaciones
                 .then(Commands.literal("atributo")
                         .requires(s -> s.hasPermission(2))
@@ -101,6 +108,23 @@ public final class NenCommand {
                         // /hxh hatsu all  → aprende TODAS las técnicas (debug visual de todos los Hatsus)
                         .then(Commands.literal("all")
                                 .executes(ctx -> hatsuAll(ctx.getSource())))));
+    }
+
+    /** Salta a un capítulo del arco 2. Sube la XP hasta el rango del capítulo si hace falta; nunca la baja. */
+    private static int chapter(CommandSourceStack source, int number) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
+            return 0;
+        }
+        INenCapability cap = NenCapabilityProvider.get(player);
+        if (!cap.isNenUnlocked()) debug(source);
+        UnderworldChapter chapter = UnderworldChapter.values()[number - 1];
+        cap.setHunterXP(Math.max(cap.getHunterXP(), chapter.rank.getXpThreshold()));
+        NenProgression.recalculate(cap);
+        com.myhunterxh.story.underworld.UnderworldStory.jumpTo(player, chapter);
+        source.sendSuccess(() -> Component.literal("Arco 2, capítulo " + number + ": " + chapter.title), true);
+        return 1;
     }
 
     /** Deja al jugador listo para testear: nivel 30 (Ten/Ren/Zetsu), aura llena y tipo asignado. */
@@ -399,6 +423,10 @@ public final class NenCommand {
             cap.setAttributeEffortToday(a, 0);
         }
         cap.setAttributePointsEarned(0);
+        cap.setStoryStage(0);
+        cap.setStoryChapter("");
+        cap.setStoryProgress(0);
+        cap.setStoryChoice("");
         cap.setActiveTechnique(com.myhunterxh.nen.NenTechnique.NONE);
         cap.setCurrentAura(0);
         NenProgression.recalculate(cap);

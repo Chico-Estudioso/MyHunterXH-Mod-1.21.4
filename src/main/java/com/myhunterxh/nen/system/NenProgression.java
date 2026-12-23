@@ -87,6 +87,8 @@ public final class NenProgression {
         if (cap.getRenActiveTicks() > 0) {
             maxAura *= NenConfig.COMMON.renBoostMultiplier.get().floatValue();
         }
+        // Ojo de Aura con los nodos abiertos.
+        maxAura *= AuraEye.maxAuraMult(cap);
         cap.setMaxAura(maxAura);
     }
 

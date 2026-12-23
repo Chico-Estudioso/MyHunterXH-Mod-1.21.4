@@ -3,6 +3,47 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.65.0] — 2026-12-23 — Las mafias y el talismán
+
+**El arco 2, entero: diez capítulos** (★1 → ★3). Antes eran cinco pasos y dos combates.
+
+1. El encargo · 2. Un nombre en el puerto · 3. El cuerpo vacío · 4. La Familia Sorède · 5. La caravana · 6. La Vena ·
+7. El taller · 8. La subasta · 9. Nodos abiertos · 10. El corazón deja de latir
+
+- Cada combate tiene su regla: proteger a un carretero, romper máquinas a contrarreloj, un duelo a la carrera, pelear
+  cuando se apagan las luces… y un jefe final en dos fases.
+- Perder nunca cierra la historia: se repite.
+- El Teléfono dice en qué capítulo estás y qué toca hacer.
+- **Tu partida sigue donde estaba**: quien ya había empezado cae en el capítulo que le corresponde.
+
+**Preguntas con respuesta.** Pantalla nueva, con quien te habla en 3D: hablas con Kurapika, eliges el premio de La Vena,
+decides qué hacer en la subasta y **eliges el final**.
+
+**Ojo de Aura.** Deja de ser un trofeo. Clic derecho:
+
+- Nodos abiertos 20 s: aura máxima ×1,5 y técnicas a mitad de coste.
+- Nodos cerrados 40 s: no recuperas aura. Después, 5 min de reposo.
+- Si te lo quedas sin sellar: ×2 de aura y 60 s cerrados.
+
+**Tres finales**
+
+- **Asociación**: contratos de élite siempre y +25 % de XP por misión.
+- **Familias**: el mercado negro por teléfono y +50 % de Jenny por trabajo.
+- **Para ti**: el Ojo sin sellar, y criminales con Nen que te buscan.
+
+**Mundo**
+
+- **Casa de subastas**, una estructura nueva con su subastador. También es un mercado negro.
+- Tres enemigos: Forzado, La Vena y El Sangrador.
+- La Guarida Mafiosa tiene escala: antes se bajaba de una caída y no se podía volver a subir.
+- Receta nueva en la Mesa de Alquimia (una Ficha de Gacha), que se consigue en el taller.
+
+**Además**
+
+- 12 huevos de aparición que se veían sin textura ya se ven bien.
+- Comando de prueba: `/hxh capitulo <1-11>`.
+- Config: secciones `underworld` y `aura_eye`.
+
 ## [0.64.0] — 2026-12-23 — Ficha del Cazador y atributos
 
 **Seis atributos** (Fuerza, Resistencia, Agilidad, Aura, Control y Percepción), de 0 a 100

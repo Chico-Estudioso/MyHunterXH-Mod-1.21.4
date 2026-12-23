@@ -6,6 +6,7 @@ import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.story.underworld.UnderworldEnding;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
@@ -65,7 +66,9 @@ public final class NenSpawnGate {
             // Los criminales con Nen reaccionan a tu reputacion con la Asociacion.
             if (def.hostile() && def.hasNen()) {
                 int rep = cap.getReputationAssociation();
-                if (rep <= c.spawnNotoriousThreshold.get()) effectiveReq -= 1;       // notorio: te buscan
+                // Notorio, o con el Ojo de Aura sin sellar encima: te buscan.
+                if (rep <= c.spawnNotoriousThreshold.get()
+                        || UnderworldEnding.of(cap) == UnderworldEnding.PROPIO) effectiveReq -= 1;
                 else if (rep >= c.spawnRespectedThreshold.get()) effectiveReq += 1;  // respetado: te evitan
             }
             if (cap.getHunterRank().ordinal() >= effectiveReq) allowed = true;

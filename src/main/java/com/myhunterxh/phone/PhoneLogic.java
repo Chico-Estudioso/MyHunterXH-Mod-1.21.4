@@ -6,6 +6,7 @@ import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.network.GpsTargetPacket;
+import com.myhunterxh.story.underworld.UnderworldStory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -47,6 +48,7 @@ public final class PhoneLogic {
             if ("gon".equals(who)) GonStory.call(sp);
             else if ("netero".equals(who)) NeteroStory.call(sp);
             else if ("corredor".equals(who)) UnderworldStory.call(sp);
+            else if ("sorede".equals(who)) UnderworldStory.callSorede(sp);
         } else if (action.startsWith("duel:")) {
             summonDuel(sp, action.substring(5));
         } else if (action.startsWith("gps:")) {
