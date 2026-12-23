@@ -46,10 +46,6 @@ public final class HatsuCasting {
                 if (cap.getCurrentAura() < cost) { endChannel(player, cap, tech, elapsed); return; }
                 if (cost > 0.0F) cap.consumeAura(cost, false);
                 boolean keepGoing = tech.onChannelTick(player, cap, elapsed);
-                // Orbe de poder en el puño mientras se canaliza (sube y se mantiene).
-                if (elapsed % 3 == 0) {
-                    NenFlavor.concentrationOrb(player, type.getColor(), Math.min(1.0F, elapsed / 20.0F));
-                }
                 int next = elapsed + 1;
                 cap.setCastProgress(next);
                 int max = tech.maxChannelTicks();
@@ -58,10 +54,6 @@ public final class HatsuCasting {
             case CAST_TIME -> {
                 tech.onCastTick(player, cap, elapsed);
                 int total = Math.max(1, tech.castTimeTicks());
-                // Orbe de poder en el puño que crece según avanza el conjuro.
-                if (elapsed % 3 == 0) {
-                    NenFlavor.concentrationOrb(player, type.getColor(), (float) elapsed / total);
-                }
                 int next = elapsed + 1;
                 if (next >= total) complete(player, cap, tech);
                 else cap.setCastProgress(next);
@@ -91,9 +83,9 @@ public final class HatsuCasting {
         int usesBefore = cap.getAbilityUsage(tech.id());
         int mastery = HatsuMastery.level(usesBefore);
         float cost = tech.realCost(cap);
+        boolean executed = false;
 
         if (cap.getCurrentAura() >= cost) {
-            boolean executed;
             HatsuTechnique.beginCast(HatsuMastery.damageMult(mastery)
                     * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, tech.id())
                     * HatsuTechnique.auraScale(cap.getMaxAura()));
@@ -117,6 +109,8 @@ public final class HatsuCasting {
                 if (!primed) com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap, cost);
             }
         }
+        if (executed) CastAnim.release(player, tech);
+        else CastAnim.stop(player);
         clear(cap);
         NenCapabilityProvider.sync(player);
     }
@@ -130,12 +124,14 @@ public final class HatsuCasting {
                     tech.channelCostPerTick(cap.getNenType()) * total);
             reward(player, cap, tech, cap.getAbilityUsage(tech.id()));
         }
+        CastAnim.stop(player);
         clear(cap);
         NenCapabilityProvider.sync(player);
     }
 
     /** Cancela el casteo sin efecto ni cooldown (interrumpido). */
     private static void cancel(ServerPlayer player, INenCapability cap, HatsuTechnique tech) {
+        CastAnim.stop(player);
         clear(cap);
         NenCapabilityProvider.sync(player);
     }

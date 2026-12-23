@@ -108,7 +108,8 @@ public final class NenConfig {
     // --- Efectos 3D (GeckoLib) — opcionales; con false solo se ven las particulas vanilla ---
     public final ModConfigSpec.BooleanValue enable3dModels;    // interruptor maestro
     public final ModConfigSpec.BooleanValue enable3dAura;      // aura de llama 3D del jugador
-    public final ModConfigSpec.BooleanValue enable3dChargeOrb; // orbe de carga en la mano
+    public final ModConfigSpec.BooleanValue enable3dChargeOrb; // energía que se junta en la mano
+    public final ModConfigSpec.BooleanValue castAnimations;    // postura del cuerpo al cargar y lanzar
 
     // Atributos del Cazador (Ficha)
     public final ModConfigSpec.IntValue attrTrainedMax;
@@ -1388,6 +1389,8 @@ public final class NenConfig {
                 .define("enable_3d_aura", true);
         enable3dChargeOrb = b.comment("Orbe de aura 3D que crece en la mano al cargar/canalizar.")
                 .define("enable_3d_charge_orb", true);
+        castAnimations = b.comment("El cuerpo adopta una postura al cargar y lanzar tecnicas (tercera y primera persona).")
+                .define("cast_animations", true);
         b.pop();
     }
 

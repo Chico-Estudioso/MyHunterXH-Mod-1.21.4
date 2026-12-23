@@ -237,6 +237,7 @@ public final class PlayerNenEvents {
     public static void onLogout(final PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             com.myhunterxh.nen.system.NenAuraGlow.clear(player);
+            com.myhunterxh.hatsu.CastAnim.forget(player);
         }
     }
 

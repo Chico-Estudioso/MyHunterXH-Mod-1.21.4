@@ -24,6 +24,27 @@ public final class NenRenderTypes extends RenderType {
         super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setupState, clearState);
     }
 
+    /** Láminas de energía: suman luz sobre lo que tengan detrás y se ven igual de noche. */
+    private static final java.util.function.Function<net.minecraft.resources.ResourceLocation, RenderType> ENERGY =
+            net.minecraft.Util.memoize(texture -> create(
+                    "myhunterxh_energy",
+                    DefaultVertexFormat.NEW_ENTITY,
+                    VertexFormat.Mode.QUADS,
+                    1536,
+                    false,
+                    true,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(RENDERTYPE_EYES_SHADER)
+                            .setTextureState(new TextureStateShard(texture, net.minecraft.util.TriState.FALSE, false))
+                            .setTransparencyState(LIGHTNING_TRANSPARENCY)
+                            .setCullState(NO_CULL)
+                            .setWriteMaskState(COLOR_WRITE)
+                            .createCompositeState(false)));
+
+    public static RenderType energy(net.minecraft.resources.ResourceLocation texture) {
+        return ENERGY.apply(texture);
+    }
+
     public static final RenderType ORE_REVEAL_LINES = create(
             "myhunterxh_ore_reveal_lines",
             DefaultVertexFormat.POSITION_COLOR_NORMAL,

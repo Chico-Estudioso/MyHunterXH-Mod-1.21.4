@@ -72,6 +72,7 @@ public record ActivateMauPacket() implements CustomPacketPayload {
             }
 
             if (!mau.execute(player, cap)) return;
+            com.myhunterxh.hatsu.CastAnim.release(player, com.myhunterxh.hatsu.CastFocus.of(type));
 
             cap.consumeAura(cost, false);
             double cdMult = switch (rar) {

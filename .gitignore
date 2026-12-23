@@ -8,6 +8,7 @@ run/
 runs/
 run-data/
 run-island/
+run-client/
 src/generated/
 
 # IDE

@@ -25,6 +25,7 @@ public record StopCastPacket() implements CustomPacketPayload {
     public static void handleServer(StopCastPacket payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
+            com.myhunterxh.hatsu.CastAnim.cancelCharge(player);
             INenCapability cap = NenCapabilityProvider.get(player);
             if (cap.getCastingHatsu().isEmpty()) return;
             HatsuCasting.release(player, cap);

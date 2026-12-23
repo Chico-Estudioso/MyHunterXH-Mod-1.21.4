@@ -1285,5 +1285,6 @@
   "training.myhunterxh.grade3": "Oro",
   "training.myhunterxh.card": "§dPrimer oro: %s, guardada en tu Libro.",
   "training.myhunterxh.already_today": "§7Hoy ya has cobrado este entrenamiento. Mañana vuelve a pagar.",
-  "training.myhunterxh.reward": "§a+%s Jenny §7· §f%s: %s → %s"
+  "training.myhunterxh.reward": "§a+%s Jenny §7· §f%s: %s → %s",
+  "hatsu.myhunterxh.no_target": "No hay nadie a tu alcance."
 }

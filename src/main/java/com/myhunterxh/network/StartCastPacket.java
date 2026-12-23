@@ -54,6 +54,8 @@ public record StartCastPacket(String techniqueId) implements CustomPacketPayload
 
             cap.setCastingHatsu(payload.techniqueId);
             cap.setCastProgress(0);
+            if (mode == HatsuCastMode.CHANNELED) com.myhunterxh.hatsu.CastAnim.channel(player, tech);
+            else com.myhunterxh.hatsu.CastAnim.cast(player, tech, tech.castTimeTicks());
         });
     }
 

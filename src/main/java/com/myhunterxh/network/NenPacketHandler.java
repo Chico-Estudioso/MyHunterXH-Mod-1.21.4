@@ -270,6 +270,16 @@ public final class NenPacketHandler {
                 RivalSheetsPacket.CODEC,
                 RivalSheetsPacket::handleClient);
 
+        // Postura del cuerpo al cargar, sostener y soltar energía.
+        registrar.playToServer(
+                StartChargePacket.TYPE,
+                StartChargePacket.CODEC,
+                StartChargePacket::handleServer);
+        registrar.playToClient(
+                CastPosePacket.TYPE,
+                CastPosePacket.CODEC,
+                CastPosePacket::handleClient);
+
         // Preguntas de la historia (arco 2).
         registrar.playToClient(
                 OpenStoryChoicePacket.TYPE,
