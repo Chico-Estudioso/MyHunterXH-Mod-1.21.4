@@ -76,7 +76,7 @@ public class NenGuideScreen extends NenScreen {
 
     private void buildSections() {
         List<Component> intro = new ArrayList<>();
-        intro.add(Component.literal("Bienvenido, aspirante a Cazador. Esta guía recoge lo esencial sobre el Nen."));
+        intro.add(Component.literal("Esta guía recoge lo esencial sobre el Nen."));
         intro.add(Component.literal("Tu tipo de Nen: §e" + type.getDisplayName().toUpperCase()));
         intro.add(Component.literal(type.getFlavor()));
         if (type == NenType.TRANSMUTER) {

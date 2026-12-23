@@ -107,7 +107,7 @@ public class MafiaMissionScreen extends NenScreen {
             g.fill(l + 6, y, l + 8, y + 10, MAFIA_RED);
             s(g, "§7Objetivo: §r" + targetPreview(repMafia), l + 12, y, 0xFFCCCCCC); y += 18;
             s(g, "Paga: oro + jenny, sin XP de Cazador.", l + 10, y, 0xFF888899); y += 12;
-            s(g, "Más reputación con la mafia = mejor paga.", l + 10, y, 0xFF777788);
+            s(g, "Cuanta más reputación con la mafia, mejor paga.", l + 10, y, 0xFF777788);
         }
 
         drawActions(g, mouseX, mouseY);
@@ -115,9 +115,9 @@ public class MafiaMissionScreen extends NenScreen {
 
     private static String targetPreview(int repMafia) {
         NenConfig c = NenConfig.COMMON;
-        if (repMafia > c.mafiaRepThresholdHigh.get()) return "cazador_elite x2";
-        if (repMafia > c.mafiaRepThresholdMid.get()) return "cazador_experimentado x3";
-        return "cazador_novel / delincuente_nen x4";
+        if (repMafia > c.mafiaRepThresholdHigh.get()) return MissionBoardScreen.foe("cazador_elite") + " x2";
+        if (repMafia > c.mafiaRepThresholdMid.get()) return MissionBoardScreen.foe("cazador_experimentado") + " x3";
+        return MissionBoardScreen.foe("cazador_novel") + " o " + MissionBoardScreen.foe("delincuente_nen") + " x4";
     }
 
     private void drawActions(GuiGraphics g, int mouseX, int mouseY) {

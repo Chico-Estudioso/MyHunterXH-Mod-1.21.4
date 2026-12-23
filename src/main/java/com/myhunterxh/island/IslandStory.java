@@ -24,7 +24,7 @@ public final class IslandStory {
         // Se guarda antes de hablar: si se desconecta a media escena, no se repite.
         cap.setIslandAnswer(eye ? "?" : "nada");
         NenCapabilityProvider.sync(p);
-        String welcome = VOICE + "Bienvenido a Greed Island. Aquí todo se gana, todo se pierde y todo cabe en un libro.";
+        String welcome = VOICE + "Le damos la bienvenida a Greed Island. Aquí todo se gana, todo se pierde y todo cabe en un libro.";
         if (!eye) {
             StoryDialogue.play(p, List.of(welcome, VOICE + "Que disfrute de su estancia."), IslandStory::firstSteps);
             return;

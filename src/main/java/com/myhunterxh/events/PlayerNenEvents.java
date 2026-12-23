@@ -113,6 +113,7 @@ public final class PlayerNenEvents {
             // Atributos: lo que se entrena con el tiempo, puntos nuevos y aviso de espalda.
             com.myhunterxh.nen.system.AttributeBonuses.tickSecond(serverPlayer, cap);
             com.myhunterxh.nen.skills.SkillNews.check(serverPlayer, cap);
+            com.myhunterxh.story.StoryGuide.check(serverPlayer, cap);
             // Logros de Nen: comprobacion de hitos una vez por segundo.
             changed |= com.myhunterxh.nen.system.NenAchievements.check(serverPlayer, cap);
             // Desbloqueo de Maus nuevas (gancho; gating real por eventos, pendiente de afinar).

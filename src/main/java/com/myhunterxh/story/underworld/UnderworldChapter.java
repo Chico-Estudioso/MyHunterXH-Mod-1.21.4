@@ -16,10 +16,10 @@ public enum UnderworldChapter {
     CUERPO_VACIO("El cuerpo vacío", HunterRank.STAR_1, "Entra en la guarida que te marca el Corredor."),
     SOREDE("La Familia Sorède", HunterRank.STAR_1, "Llama al Corredor: Kurapika quiere hablar contigo."),
     CARAVANA("La caravana", HunterRank.STAR_1, "Llama a la Familia Sorède a cielo abierto y protege el convoy."),
-    VENA("La Vena", HunterRank.STAR_2, "Llama al Corredor cuando estés listo para un duelo."),
+    VENA("La Vena", HunterRank.STAR_2, "Llama al Corredor cuando quieras un duelo."),
     TALLER("El taller", HunterRank.STAR_2, "Entra en el taller que te marca el Corredor y rompe las máquinas."),
     SUBASTA("La subasta", HunterRank.STAR_2, "Ve a la casa de subastas que te marca el Corredor."),
-    NODOS("Nodos abiertos", HunterRank.STAR_3, "Llama al Corredor. Ven descansado y con el Ojo de Aura."),
+    NODOS("Nodos abiertos", HunterRank.STAR_3, "Llama al Corredor. Ven con el aura llena y con el Ojo encima."),
     CORAZON("El corazón deja de latir", HunterRank.STAR_3, "Vuelve a la casa de subastas y acaba con el Corazón Escarlata."),
     FIN("Fin del arco", HunterRank.STAR_3, "Llama al Corredor y decide qué hacer con el Ojo de Aura.");
 

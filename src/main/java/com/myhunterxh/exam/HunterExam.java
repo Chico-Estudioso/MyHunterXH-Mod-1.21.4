@@ -9,6 +9,8 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.story.BlockKeeper;
+import com.myhunterxh.story.StoryDialogue;
 import com.myhunterxh.network.OpenExamQuizPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -45,20 +47,20 @@ public final class HunterExam {
     /** Frases de Netero al entregar la tarjeta (10), elegidas al azar en la fase final. */
     public static final String[] NETERO_LINES = {
             "Has superado la prueba. El verdadero camino del Nen empieza ahora.",
-            "Interesante. Tienes el corazon de un Cazador.",
-            "El poder sin disciplina no es nada. Recuerdalo.",
-            "Pocos llegan tan lejos. No me decepciones.",
-            "El Nen reflejara quien eres en realidad.",
-            "La gratitud y el esfuerzo te han traido hasta aqui.",
-            "Un Cazador busca lo que mas desea, cueste lo que cueste.",
-            "Tu viaje no ha hecho mas que comenzar, jovencito.",
-            "Que tu aura te guie hacia tu objetivo.",
-            "Bienvenido a la Asociacion de Cazadores."
+            "Interesante. Hay corazón de Cazador ahí dentro.",
+            "El poder sin disciplina no es nada. Recuérdalo.",
+            "Poca gente llega tan lejos. No me decepciones.",
+            "El Nen reflejará quién eres en realidad.",
+            "La gratitud y el esfuerzo te han traído hasta aquí.",
+            "Cazar es buscar lo que más deseas, cueste lo que cueste.",
+            "Tu viaje no ha hecho más que comenzar.",
+            "Que tu aura te guíe hacia tu objetivo.",
+            "La Asociación de Cazadores te abre sus puertas."
     };
 
     /** Posibles items objetivo de la Fase 3 (Ingenio). */
     private static final Item[] CRAFT_TARGETS = {
-            Items.TORCH, Items.WOODEN_PICKAXE, Items.STONE_AXE, Items.CRAFTING_TABLE,
+            Items.TORCH, Items.WOODEN_PICKAXE, Items.STONE_AXE,
             Items.LADDER, Items.CHEST, Items.SHIELD, Items.BOW, Items.BREAD, Items.STONE_SWORD
     };
 
@@ -80,7 +82,8 @@ public final class HunterExam {
         BlockPos arenaCenter;
         Item craftTarget;
         UUID neteroId;
-        List<ExamArena.BlockSnapshot> arenaBlocks;
+        ServerLevel level;
+        BlockKeeper arena;
         final List<UUID> spawnedMobs = new ArrayList<>();
     }
 
@@ -112,7 +115,7 @@ public final class HunterExam {
             return false;
         }
         if (sessions.containsKey(player.getUUID())) {
-            player.sendSystemMessage(Component.literal("Ya estas haciendo el examen."));
+            player.sendSystemMessage(Component.literal("Ya estás haciendo el examen."));
             return false;
         }
 
@@ -127,11 +130,11 @@ public final class HunterExam {
         // Confirmacion de registro: el aspirante queda inscrito y se explica el examen.
         player.sendSystemMessage(Component.literal("§6§l✦ Registro confirmado ✦"));
         player.sendSystemMessage(Component.literal(
-                "§e[Examinador] §fEstas inscrito en el Examen de Cazador. Consta de 4 fases:"));
+                "§e[Examinador] §fTe apunto al Examen de Cazador. Son cuatro fases:"));
         player.sendSystemMessage(Component.literal(
                 "§7 1) Conocimiento  §7· 2) Arena de Resistencia  §7· 3) Ingenio  §7· 4) Duelo Final"));
         player.sendSystemMessage(Component.literal(
-                "§e[Examinador] §fSi caes o agotas el tiempo, suspendes. ¡Comienza el Test de Conocimiento!"));
+                "§e[Examinador] §fSi caes o agotas el tiempo, suspendes, pero de aquí sales con vida y con tus cosas."));
         PacketDistributor.sendToPlayer(player, new OpenExamQuizPacket(session.quizIds));
         return true;
     }
@@ -178,11 +181,12 @@ public final class HunterExam {
         session.waveTimeoutTicks = 0;
 
         if (player.level() instanceof ServerLevel level) {
-            session.arenaBlocks = ExamArena.build(level, session.arenaCenter);
+            session.level = level;
+            session.arena = ExamArena.build(level, session.arenaCenter);
         }
         setPhase(player, ExamPhase.ENDURANCE);
         player.sendSystemMessage(Component.literal(
-                "§cArena de Resistencia: derrota " + totalWaves() + " oleadas. ¡Cada una es mas dura!"));
+                "§cArena de Resistencia: derrota " + totalWaves() + " oleadas. ¡Cada una es más dura!"));
     }
 
     /**
@@ -223,7 +227,7 @@ public final class HunterExam {
         // Pausa breve entre oleadas.
         if (session.waveGraceTicks <= 0) {
             session.waveGraceTicks = WAVE_GRACE_TICKS;
-            player.sendSystemMessage(Component.literal("§a¡Oleada despejada! Prepárate para la siguiente..."));
+            player.sendSystemMessage(Component.literal("§a¡Oleada despejada! Respira: viene otra."));
             return;
         }
         session.waveGraceTicks--;
@@ -265,13 +269,17 @@ public final class HunterExam {
     private void startIngenuity(ServerPlayer player, Session session) {
         session.phase = ExamPhase.INGENUITY;
         session.ticksRemaining = NenConfig.COMMON.examCraftingSeconds.get() * 20;
-        session.craftTarget = CRAFT_TARGETS[player.getRandom().nextInt(CRAFT_TARGETS.length)];
+        // Nunca algo que ya lleve encima: aprobaba sin hacer nada.
+        List<Item> targets = new ArrayList<>(List.of(CRAFT_TARGETS));
+        targets.removeIf(item -> hasItem(player, item));
+        if (targets.isEmpty()) targets = List.of(CRAFT_TARGETS);
+        session.craftTarget = targets.get(player.getRandom().nextInt(targets.size()));
 
         // Materiales y mesa de crafteo para que el objetivo sea alcanzable.
         giveKit(player);
         setPhase(player, ExamPhase.INGENUITY);
         player.sendSystemMessage(Component.literal(
-                "Ingenio: fabrica y porta " + new ItemStack(session.craftTarget).getHoverName().getString()
+                "§6Ingenio: §ffabrica y lleva encima " + new ItemStack(session.craftTarget).getHoverName().getString()
                         + " en " + (session.ticksRemaining / 20) + " s."));
     }
 
@@ -283,7 +291,7 @@ public final class HunterExam {
         }
         session.ticksRemaining--;
         if (session.ticksRemaining <= 0) {
-            fail(player, "Se acabo el tiempo de Ingenio.");
+            fail(player, "Se acabó el tiempo de Ingenio.");
         }
     }
 
@@ -348,17 +356,20 @@ public final class HunterExam {
             netero.setTarget(null);
             netero.triggerAnim("greet");
             finishFinal(player, session, level,
-                    "[Isaac Netero] Has resistido sin rendirte. Eso me basta, jovencito.");
+                    "[Isaac Netero] Has resistido sin rendirte. Eso me basta.");
         }
     }
 
     /** Cierra el duelo final: limpia entidades y arena, entrega la tarjeta y cierra la sesion. */
     private void finishFinal(ServerPlayer player, Session session, ServerLevel level, String neteroLine) {
         player.sendSystemMessage(Component.literal("§5" + neteroLine));
-        removeSpawnedMobs(level, session);
-        ExamArena.restore(level, session.arenaBlocks);
-        completeFinal(player);
         sessions.remove(player.getUUID());
+        close(session);
+        completeFinal(player);
+        // Siembra del arco 4.
+        StoryDialogue.play(player, List.of(
+                "§6[Netero] §fToma tu Tarjeta. Y un consejo que a mí me costó cien años:",
+                "§6[Netero] §fsiempre hay alguien por encima. Reza por no conocerlo pronto."));
     }
 
     /** Desbloquea el Nen, asigna tipo y entrega tarjeta + copa. */
@@ -371,10 +382,10 @@ public final class HunterExam {
         NenProgression.recalculate(cap);
         cap.setCurrentAura(cap.getMaxAura());
 
-        player.getInventory().add(new ItemStack(ModItems.HUNTER_CARD.get()));
-        player.getInventory().add(new ItemStack(ModItems.SILVER_CUP_LEAF.get()));
+        give(player, new ItemStack(ModItems.HUNTER_CARD.get()));
+        give(player, new ItemStack(ModItems.SILVER_CUP_LEAF.get()));
         // Teléfono de Cazador, vinculado a este jugador (Fase 10.4).
-        player.getInventory().add(com.myhunterxh.phone.HunterPhone.createFor(player));
+        give(player, com.myhunterxh.phone.HunterPhone.createFor(player));
 
         NenCapabilityProvider.sync(player);
         player.sendSystemMessage(Component.literal(
@@ -393,6 +404,11 @@ public final class HunterExam {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
             if (player == null) continue;
             if (!(player.level() instanceof ServerLevel level)) continue;
+            if (session.arenaCenter != null && (level != session.level
+                    || !player.blockPosition().closerThan(session.arenaCenter, ExamArena.ARENA_SIZE * 1.5))) {
+                fail(player, "Has abandonado la arena.");
+                continue;
+            }
 
             switch (session.phase) {
                 case ENDURANCE -> tickEndurance(player, session, level);
@@ -403,30 +419,55 @@ public final class HunterExam {
         }
     }
 
-    /** Llamado cuando un jugador muere: si esta en examen, lo suspende. */
-    public void onDeath(ServerPlayer player) {
-        if (sessions.containsKey(player.getUUID())) {
-            fail(player, "Has caido durante el examen.");
-        }
+    /**
+     * Golpe mortal durante el examen: te sacan de la arena y suspendes. No mueres ni pierdes lo que llevas.
+     *
+     * @return true si el examen se ha hecho cargo y la muerte no debe seguir.
+     */
+    public boolean saves(ServerPlayer player) {
+        if (!sessions.containsKey(player.getUUID())) return false;
+        player.setHealth(player.getMaxHealth() / 2.0F);
+        player.clearFire();
+        fail(player, "Has caído durante el examen.");
+        return true;
     }
 
-    public void onLogout(UUID playerId) {
-        sessions.remove(playerId);
+    /** Se va a media prueba: el terreno se devuelve ya, porque la sesión se pierde. */
+    public void onLogout(ServerPlayer player) {
+        Session session = sessions.remove(player.getUUID());
+        if (session == null) return;
+        close(session);
+        NenCapabilityProvider.get(player).setExamPhase(ExamPhase.REGISTRATION.getIndex());
+    }
+
+    /** El servidor se apaga: ninguna arena se queda en el mundo. */
+    public void endAll() {
+        for (Session session : sessions.values()) close(session);
+        sessions.clear();
+    }
+
+    private static void close(Session session) {
+        if (session.level != null) {
+            for (UUID id : session.spawnedMobs) {
+                Entity e = session.level.getEntity(id);
+                if (e != null) e.discard();
+            }
+        }
+        session.spawnedMobs.clear();
+        if (session.arena != null) session.arena.restore();
     }
 
     public void fail(ServerPlayer player, String reason) {
         Session session = sessions.remove(player.getUUID());
-        if (session != null && player.level() instanceof ServerLevel level) {
-            removeSpawnedMobs(level, session);
-            ExamArena.restore(level, session.arenaBlocks);
-        }
+        if (session != null) close(session);
         long delay = NenConfig.COMMON.examRetryMinutes.get() * 60000L;
         retryAvailableAt.put(player.getUUID(), System.currentTimeMillis() + delay);
 
         INenCapability cap = NenCapabilityProvider.get(player);
         cap.setExamPhase(ExamPhase.REGISTRATION.getIndex());
         NenCapabilityProvider.sync(player);
-        player.sendSystemMessage(Component.literal(reason + " Reintenta mas tarde."));
+        player.sendSystemMessage(Component.literal(reason + " Podrás repetirlo dentro de "
+                + NenConfig.COMMON.examRetryMinutes.get() + " min."));
     }
 
     // ---------------------------------------------------------------------
@@ -448,7 +489,11 @@ public final class HunterExam {
     }
 
     private static void addItem(ServerPlayer player, Item item, int count) {
-        ItemStack stack = new ItemStack(item, count);
+        give(player, new ItemStack(item, count));
+    }
+
+    /** Con el inventario lleno cae al suelo: la Tarjeta y el Teléfono se perdían para siempre. */
+    private static void give(ServerPlayer player, ItemStack stack) {
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false);
         }

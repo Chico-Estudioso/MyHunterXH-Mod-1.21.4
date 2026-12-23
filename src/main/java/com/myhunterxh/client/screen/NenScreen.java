@@ -2,6 +2,7 @@ package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ui.NenUI;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -38,6 +39,14 @@ public abstract class NenScreen extends Screen {
         widgetsOnly = true;
         super.render(g, mouseX, mouseY, partialTick);
         widgetsOnly = false;
+        // Los botones de piedra de vanilla desentonaban: aquí se repintan todos con el estilo del mod.
+        for (var child : children()) {
+            if (child.getClass() == Button.class && ((Button) child).visible) {
+                Button b = (Button) child;
+                NenUI.button(g, this.font, b.getMessage(), b.getX(), b.getY(), b.getWidth(), b.getHeight(), b.active,
+                        b.isHoveredOrFocused());
+            }
+        }
     }
 
     @Override

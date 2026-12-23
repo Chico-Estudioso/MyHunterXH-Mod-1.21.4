@@ -48,7 +48,8 @@ public class HunterPhoneItem extends Item {
             String mentors = mb.toString();
             String bestiary = String.join(",", cap.getBestiaryDiscovered());
             PacketDistributor.sendToPlayer(sp, new OpenHunterPhonePacket(
-                    PhoneContacts.unlockedCsv(cap), contacts, mentors, bestiary));
+                    PhoneContacts.unlockedCsv(cap), contacts, mentors, bestiary,
+                    com.myhunterxh.story.StoryGuide.encode(cap)));
         }
         return InteractionResult.SUCCESS;
     }

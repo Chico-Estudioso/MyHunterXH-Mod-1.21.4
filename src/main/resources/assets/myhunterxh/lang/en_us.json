@@ -127,7 +127,7 @@
   "boss.myhunterxh.all_done": "§6You have defeated every Greed Island boss!",
   "boss.myhunterxh.start": "§cBoss fight: %s. Survive and win!",
   "boss.myhunterxh.win": "§a¡You defeated %s! §6+%s Jenny §7+%s XP",
-  "boss.myhunterxh.lose": "§cYou were defeated by %s.",
+  "boss.myhunterxh.lose": "§cYou lost to %s. The card returns to your Book.",
   "item.myhunterxh.porpora_key": "Pórpora Key",
   "item.myhunterxh.porpora_key.desc": "Outside the island, it takes you there. Inside, it opens the map.",
   "porpora.myhunterxh.no_dim": "§cThe Pórpora Dimension is not available right now.",

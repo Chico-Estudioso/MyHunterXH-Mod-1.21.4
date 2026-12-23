@@ -278,7 +278,8 @@ public final class ClientCheck {
         screen(mc, "arbol", HatsuTreeScreen::new);
         screen(mc, "creador", HatsuCreatorScreen::new);
         screen(mc, "logros", AchievementsScreen::new);
-        screen(mc, "telefono", () -> new HunterPhoneScreen("", "", "killua", "gon,killua,hisoka"));
+        screen(mc, "telefono", () -> new HunterPhoneScreen("", "", "killua", "gon,killua,hisoka",
+                "FF6FCF6FEl Examen del Cazador\nAprende tu primer Hatsu con un mentor. El GPS te lleva al Puesto de Cazadores."));
         screen(mc, "mapa", () -> new IslandMapScreen(new OpenIslandMapPacket(0x1F, 1, 0b10, "", 200)));
         screen(mc, "pregunta", () -> new StoryChoiceScreen(new OpenStoryChoicePacket(1, "kurapika", "Kurapika",
                 "¿Qué haces con el Ojo de Aura?", List.of(Component.literal("Sellarlo"), Component.literal("Conservarlo")),
@@ -315,12 +316,16 @@ public final class ClientCheck {
     }
 
     private static void inside(Minecraft mc) {
+        mc.options.hideGui = false; // con la interfaz oculta no se dibujan las manos
+        mc.getToastManager().clear();
         mc.options.setCameraType(CameraType.FIRST_PERSON);
         mc.setCameraEntity(mc.player);
     }
 
     /** Mira al jugador desde un punto a su alrededor, con una cámara puesta en un soporte que no existe en el mundo. */
     private static void outside(Minecraft mc, double dx, double dy, double dz) {
+        mc.options.hideGui = true;
+        mc.getToastManager().clear();
         Vec3 at = mc.player.position().add(dx, dy - camera.getEyeHeight(), dz);
         Vec3 look = mc.player.position().add(0, 1.0, 0).subtract(at.add(0, camera.getEyeHeight(), 0));
         float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));

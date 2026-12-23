@@ -1,0 +1,123 @@
+package com.myhunterxh.story;
+
+import com.myhunterxh.boss.BossDef;
+import com.myhunterxh.boss.Bosses;
+import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.nen.HunterRank;
+import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.phone.GonStory;
+import com.myhunterxh.story.underworld.UnderworldChapter;
+import com.myhunterxh.story.underworld.UnderworldEnding;
+import com.myhunterxh.story.underworld.UnderworldStory;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+
+import java.util.Locale;
+
+/**
+ * Qué toca hacer ahora, en cualquier punto de la historia. Lo enseña el Teléfono y, cuando cambia, se avisa por chat:
+ * antes solo lo sabía quien se acordara de llamar a Gon.
+ */
+public final class StoryGuide {
+
+    /** Paso actual. La clave cambia cuando cambia lo que hay que hacer; el texto puede llevar cuentas. */
+    public record Step(String key, int color, String title, String text) {}
+
+    private static final int EXAM = 0xFF6FCF6F, UNDERWORLD = 0xFFE0263C, ISLAND = 0xFF44D6A8;
+    private static final String WAITING = "_rango";
+    private static final String SEEN = "myhunterxh_story_step";
+
+    private StoryGuide() {}
+
+    public static Step current(INenCapability cap) {
+        UnderworldChapter chapter = UnderworldChapter.of(cap);
+        if (chapter == null) return firstArc(cap);
+        if (chapter != UnderworldChapter.FIN) {
+            return new Step("a2_" + chapter.id() + (chapter.rankReached(cap) ? "" : WAITING), UNDERWORLD,
+                    "Capítulo " + chapter.number() + "/" + UnderworldChapter.COUNT + " · " + chapter.title, chapter.objective(cap));
+        }
+        if (UnderworldEnding.of(cap) == null) {
+            return new Step("a2_final", UNDERWORLD, "Las mafias y el talismán · la decisión", chapter.objective(cap));
+        }
+        return island(cap);
+    }
+
+    private static Step firstArc(INenCapability cap) {
+        if (!cap.isNenUnlocked()) return first("examen", "Busca un Puesto del Examinador y habla con él.");
+        if (cap.getNenType() == NenType.UNKNOWN) {
+            return first("copa", "Usa la Copa con Hoja: el agua te dirá cuál es tu tipo de Nen.");
+        }
+        if (cap.getStoryStage() >= NenConfig.COMMON.phoneNeteroStoryStage.get()) {
+            int needed = HunterRank.STAR_1.getXpThreshold();
+            return cap.getHunterRank().ordinal() < HunterRank.STAR_1.ordinal()
+                    ? first("estrella", "Netero espera a que seas " + HunterRank.STAR_1.getDisplayName() + ": "
+                            + cap.getHunterXP() + "/" + needed + " XP.")
+                    : first("netero", "Llama a Netero: tiene un trabajo de verdad para ti.");
+        }
+        if (cap.getLearnedHatsu().isEmpty()) {
+            return first("hatsu", "Aprende tu primer Hatsu con un mentor. El GPS te lleva al Puesto de Cazadores.");
+        }
+        if (cap.getMissionsCompleted() == 0) {
+            return first("mision", "Cumple un encargo del tablón o del Ordenador de Cazador.");
+        }
+        int level = GonStory.neteroReadyLevel();
+        if (cap.getHunterLevel() < level) {
+            return first("nivel", "Llega al nivel " + level + " (tienes " + cap.getHunterLevel()
+                    + "). Hisoka acepta duelos por teléfono.");
+        }
+        return first("gon", "Llama a Gon: quiere presentarte a alguien.");
+    }
+
+    private static Step first(String key, String text) {
+        return new Step("a1_" + key, EXAM, "El Examen del Cazador", text);
+    }
+
+    private static Step island(INenCapability cap) {
+        if (cap.getIslandAnswer().isEmpty() && Bosses.ordered().stream().noneMatch(b -> cap.hasDefeatedBoss(b.id()))) {
+            return new Step("a3_llave", ISLAND, "Greed Island", "Usa la Llave de la Pórpora para entrar en la isla.");
+        }
+        BossDef boss = Bosses.firstUndefeated(cap);
+        int done = (int) Bosses.ordered().stream().filter(b -> cap.hasDefeatedBoss(b.id())).count();
+        String title = "Greed Island · " + done + "/" + Bosses.ordered().size() + " jefes";
+        if (boss == null) {
+            return new Step("a3_fin", ISLAND, title, "El centro de la isla sigue cerrado. Lo que hay dentro ya sabe que existes.");
+        }
+        return new Step("a3_" + boss.id(), ISLAND, title, "Entrena en las zonas abiertas y vence a "
+                + boss.type().get().getDescription().getString()
+                + ": fabrica su carta, guárdala en el Libro de Cartas y úsala desde él.");
+    }
+
+    /** Una vez por segundo: avisa si toca algo nuevo. Quien eligió ir por su cuenta no recibe avisos del primer arco. */
+    public static void check(ServerPlayer p, INenCapability cap) {
+        if (!cap.isNenUnlocked() || StoryDialogue.isPlaying(p) || StoryEncounters.isFighting(p)) return;
+        Step now = current(cap);
+        var saved = p.getPersistentData().getCompound(ServerPlayer.PERSISTED_NBT_TAG);
+        String before = saved.getString(SEEN);
+        if (now.key.equals(before)) return;
+        saved.putString(SEEN, now.key);
+        p.getPersistentData().put(ServerPlayer.PERSISTED_NBT_TAG, saved);
+        if (now.key.startsWith("a1_") && cap.getStoryStage() < 1) return;
+        boolean call = now.key.equals("a1_gon") || now.key.equals("a1_netero");
+        // El arco 2 ya anuncia sus capítulos: aquí solo falta avisar de que has llegado al rango que pedía uno.
+        if (now.key.startsWith("a2_") && !before.equals(now.key + WAITING)) return;
+        call |= now.key.startsWith("a2_");
+        p.sendSystemMessage(Component.literal((call ? "§b[Teléfono] §f" : "§8[Objetivo] §f") + now.text));
+        p.playNotifySound(call ? SoundEvents.NOTE_BLOCK_BELL.value() : SoundEvents.AMETHYST_BLOCK_CHIME,
+                SoundSource.PLAYERS, 0.7F, call ? 1.6F : 1.0F);
+    }
+
+    /** Para mandarlo al Teléfono en una sola cadena. */
+    public static String encode(INenCapability cap) {
+        Step s = current(cap);
+        return String.format(Locale.ROOT, "%08X", s.color) + s.title + "\n" + s.text;
+    }
+
+    public static Step decode(String line) {
+        int cut = line.indexOf('\n');
+        if (cut < 8) return null;
+        return new Step("", (int) Long.parseLong(line.substring(0, 8), 16), line.substring(8, cut), line.substring(cut + 1));
+    }
+}

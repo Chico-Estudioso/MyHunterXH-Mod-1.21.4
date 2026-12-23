@@ -290,6 +290,25 @@ public final class NenUI {
                 Math.max(10, (int) (scale * 0.85F)), faceX, faceY, player);
     }
 
+    /** Botón del mod: placa oscura con filo dorado, que se enciende con el ratón o el teclado encima. */
+    public static void button(GuiGraphics g, net.minecraft.client.gui.Font font, net.minecraft.network.chat.Component label,
+                              int x, int y, int w, int h, boolean active, boolean lit) {
+        g.fill(x, y, x + w, y + h, !active ? 0xFF121219 : lit ? 0xFF2F2A1A : 0xFF1C1C28);
+        int edge = !active ? 0xFF2A2A34 : lit ? 0xFFFFD23C : GOLD_DARK;
+        g.fill(x, y, x + w, y + 1, edge);
+        g.fill(x, y + h - 1, x + w, y + h, edge);
+        g.fill(x, y, x + 1, y + h, edge);
+        g.fill(x + w - 1, y, x + w, y + h, edge);
+        int color = !active ? 0xFF6A6A76 : lit ? 0xFFFFE9A0 : 0xFFE4E4EE;
+        // Un texto largo se encoge antes que cortarse: puede ser la respuesta de un examen.
+        float scale = Math.min(1.0F, (w - 6.0F) / Math.max(1, font.width(label)));
+        g.pose().pushPose();
+        g.pose().translate(x + w / 2.0F, y + h / 2.0F, 0);
+        g.pose().scale(scale, scale, 1);
+        g.drawString(font, label, -font.width(label) / 2, -4, color, false);
+        g.pose().popPose();
+    }
+
     /**
      * Cualquier entidad que <b>no</b> sea {@code mc.player}, en 3D y a cualquier tamaño: se ajusta sola para
      * caber en la caja (x1, y1)-(x2, y2) y mira al ratón. Es la forma de poner PNJ y rivales en una pantalla.

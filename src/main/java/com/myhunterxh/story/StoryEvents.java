@@ -66,11 +66,13 @@ public final class StoryEvents {
         if (event.getEntity() instanceof ServerPlayer p) StoryEncounters.onPlayerDeath(p);
     }
 
-    /** Un PNJ de historia que viene del disco es resto de una partida cerrada a medias: no debe volver. */
+    /** Un PNJ de historia, o que vino por una llamada, y que viene del disco es resto de una partida cerrada a medias: no debe volver. */
     @SubscribeEvent
     public static void onEntityJoin(final EntityJoinLevelEvent event) {
         if (!event.getLevel().isClientSide() && event.loadedFromDisk()
-                && StoryEncounters.belongsToStory(event.getEntity())) {
+                && (StoryEncounters.belongsToStory(event.getEntity())
+                || event.getEntity().getPersistentData().getBoolean("PhoneSummon")
+                || event.getEntity().getPersistentData().getBoolean("PhoneDuel"))) {
             event.setCanceled(true);
         }
     }
@@ -87,6 +89,7 @@ public final class StoryEvents {
 
     @SubscribeEvent
     public static void onServerStopping(final ServerStoppingEvent event) {
+        IntroSequence.endAll();
         StoryEncounters.endAll();
         StoryDialogue.clearAll();
         StoryChoices.clearAll();

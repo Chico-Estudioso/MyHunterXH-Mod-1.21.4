@@ -8,7 +8,7 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.PhoneActionPacket;
 import com.myhunterxh.phone.Bestiary;
 import com.myhunterxh.phone.PhoneContacts;
-import com.myhunterxh.story.underworld.UnderworldChapter;
+import com.myhunterxh.story.StoryGuide;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -58,19 +58,16 @@ public class HunterPhoneScreen extends NenScreen {
     // Desplazamiento de la lista de mentores en Contactos (evita el overflow).
     private int contactScroll = 0;
 
-    // Contactos fijos en dos columnas, con la tira de la historia encima si el arco 2 ha empezado.
+    // Contactos fijos en dos columnas, con la tira de la historia encima.
     private static final int CONTACT_W = 146;
     private static final int CONTACT_H = 20;
     private static final int CALL_W = 48;
     private static final int STORY_H = 38;
 
-    /** Capítulo del arco 2 en curso, o null. */
-    private static UnderworldChapter chapter() {
-        INenCapability cap = ClientNenData.localPlayer();
-        return cap == null ? null : UnderworldChapter.of(cap);
-    }
+    /** Por dónde vas en la historia; null si el servidor no lo ha dicho. */
+    private final StoryGuide.Step story;
 
-    private int contactsTop() { return top() + 46 + (chapter() == null ? 0 : STORY_H + 4); }
+    private int contactsTop() { return top() + 46 + (story == null ? 0 : STORY_H + 4); }
     private int contactX(int i) { return left() + 10 + (i % 2) * (CONTACT_W + 8); }
     private int contactY(int i) { return contactsTop() + (i / 2) * (CONTACT_H + 4); }
     private int mentorsTop() { return contactY(PhoneContacts.Contact.values().length + 1) + 2; }
@@ -80,8 +77,9 @@ public class HunterPhoneScreen extends NenScreen {
         return Math.max(1, (top() + H - 36 - mentorsTop()) / 20);
     }
 
-    public HunterPhoneScreen(String unlockedCsv, String playerCsv, String mentorCsv, String bestiaryCsv) {
+    public HunterPhoneScreen(String unlockedCsv, String playerCsv, String mentorCsv, String bestiaryCsv, String story) {
         super(Component.literal("Teléfono de Cazador"));
+        this.story = StoryGuide.decode(story);
         addAll(unlockedCsv, unlocked);
         addAllList(playerCsv, playerContacts);
         addAllList(mentorCsv, mentorContacts);
@@ -308,17 +306,14 @@ public class HunterPhoneScreen extends NenScreen {
         g.drawCenteredString(font, label, x + w / 2, y + 4, !enabled ? DIM : (hov ? accent : TEXT));
     }
 
-    /** Por dónde vas en el arco 2 y qué toca hacer. */
-    private void renderStory(GuiGraphics g, int l, UnderworldChapter chapter) {
-        INenCapability cap = ClientNenData.localPlayer();
+    /** Por dónde vas en la historia y qué toca hacer. */
+    private void renderStory(GuiGraphics g, int l) {
         int x = l + 10, y = top() + 46, w = W - 20;
-        g.fill(x, y, x + w, y + STORY_H, 0xFF1A0E16);
-        g.fill(x, y, x + 2, y + STORY_H, 0xFFE0263C);
-        String title = chapter == UnderworldChapter.FIN ? "Las mafias y el talismán · completado"
-                : "Capítulo " + chapter.number() + "/" + UnderworldChapter.COUNT + " · " + chapter.title;
-        s(g, title, x + 8, y + 5, GOLD);
+        g.fill(x, y, x + w, y + STORY_H, 0xFF14121C);
+        g.fill(x, y, x + 2, y + STORY_H, story.color());
+        s(g, story.title(), x + 8, y + 5, GOLD);
         int ly = y + 16;
-        List<FormattedCharSequence> lines = this.font.split(Component.literal(chapter.objective(cap)), w - 14);
+        List<FormattedCharSequence> lines = this.font.split(Component.literal(story.text()), w - 14);
         for (int i = 0; i < Math.min(2, lines.size()); i++) {
             g.drawString(this.font, lines.get(i), x + 8, ly, TEXT, false);
             ly += 10;
@@ -326,8 +321,7 @@ public class HunterPhoneScreen extends NenScreen {
     }
 
     private void renderContacts(GuiGraphics g, int l, int mouseX, int mouseY) {
-        UnderworldChapter chapter = chapter();
-        if (chapter != null) renderStory(g, l, chapter);
+        if (story != null) renderStory(g, l);
         PhoneContacts.Contact[] all = PhoneContacts.Contact.values();
         for (int i = 0; i < all.length; i++) {
             PhoneContacts.Contact c = all[i];
