@@ -31,7 +31,7 @@ Que la CI salga verde solo significa que **compila**. Nada pasa a ✅ sin que el
 
 El detalle de cada código está en [`PLAN-NUEVA-ERA.md`](PLAN-NUEVA-ERA.md).
 
-### Preparación
+### Preparación (#293)
 
 | Código | Qué | Estado |
 |---|---|---|
@@ -135,7 +135,7 @@ Todo esto está en `main` y compila, pero no consta que se haya jugado. Si ya pr
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
 
-### 2026-12-23 — Preparar la Nueva Era
+### 2026-12-23 — Preparar la Nueva Era (#293)
 
 - **Hecho:** guion de los 4 arcos y el renacer, plan de trabajo con códigos, diseño de la ficha con boceto y este
   seguimiento.
