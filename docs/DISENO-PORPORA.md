@@ -27,6 +27,11 @@ Entrar en una zona cerrada te devuelve al último sitio abierto, con un aviso de
 
 ![Campos de entrenamiento, dibujados desde los planos](img/porpora-entrenamientos.png)
 
+![Los diez lugares vistos desde arriba](img/porpora-servidor.png)
+
+*Esto ya no es un boceto: son los diez lugares tal como los genera el servidor, vistos desde arriba. Los colores son los de un
+mapa de Minecraft.*
+
 ## Cómo se juega
 
 1. Al cerrar el arco 2 recibes la **Llave de la Pórpora**. Úsala: llegas al Santuario.
