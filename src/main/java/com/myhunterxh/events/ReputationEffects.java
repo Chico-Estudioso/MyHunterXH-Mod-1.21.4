@@ -53,6 +53,14 @@ public final class ReputationEffects {
             return;
         }
 
+        // Avalado por el Corredor: las familias no te atacan... mientras no les pegues tú primero.
+        if ((MAFIOSO_BASIC_IDS.contains(npcId) || "guardia_mafia".equals(npcId) || "jefe_mafioso".equals(npcId))
+                && npc.getLastHurtByMob() != player
+                && com.myhunterxh.mission.MafiaMissions.welcomes(cap)) {
+            event.setCanceled(true);
+            return;
+        }
+
         // Matones y mafiosos armados ignoran al jugador con rep mafia suficiente
         if (MAFIOSO_BASIC_IDS.contains(npcId)
                 && cap.getReputationMafia() > c.repMafiaIgnoreBasic.get()) {

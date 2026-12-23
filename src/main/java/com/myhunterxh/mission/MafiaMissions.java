@@ -21,6 +21,16 @@ public final class MafiaMissions {
 
     private MafiaMissions() {}
 
+    /**
+     * ¿Aceptan las familias trabajar contigo? Por reputación, o porque <b>el Corredor te avala</b> mientras
+     * dura el arco del Inframundo. Sin el aval era imposible empezar: los trabajos pedían una reputación
+     * que solo se gana haciendo esos mismos trabajos.
+     */
+    public static boolean welcomes(INenCapability cap) {
+        if (cap.getReputationMafia() > NenConfig.COMMON.repMafiaMissionsUnlock.get()) return true;
+        return com.myhunterxh.phone.UnderworldStory.isVouched(cap);
+    }
+
     /** Interacción con el Jefe Mafioso: abre la pantalla de trabajos de la mafia. */
     public static void interact(ServerPlayer player) {
         PacketDistributor.sendToPlayer(player, new OpenMafiaMissionPacket());
@@ -30,7 +40,7 @@ public final class MafiaMissions {
     public static void handleAction(ServerPlayer player, String action) {
         INenCapability cap = NenCapabilityProvider.get(player);
         // Solo si el Jefe ofrece trabajos (misma puerta que el mob interact).
-        if (cap.getReputationMafia() <= NenConfig.COMMON.repMafiaMissionsUnlock.get()) return;
+        if (!welcomes(cap)) return;
         switch (action) {
             case "accept" -> { if (!cap.hasMission()) assign(player, cap); }
             case "cancel" -> { if ("mafia_caza".equals(cap.getMissionType())) cancel(player, cap); }
