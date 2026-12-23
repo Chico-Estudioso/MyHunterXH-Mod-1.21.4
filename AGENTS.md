@@ -20,7 +20,9 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 6. **Primero se prepara, luego se construye.** Los modelos 3D y las pantallas se enseñan en imagen antes de cablear.
 7. **Los pull requests van sin pie de Claude** (`.claude/settings.json`). No añadirlo a mano.
 8. **Técnicas de dos toques**: el estado vive en `hatsu/TwoStep`. No deducirlo nunca de efectos en el objetivo.
-9. **Icono por técnica**: cada `HatsuTechnique` nueva necesita `textures/gui/hatsu/<id>.png` o la CI falla.
+9. **Nada de clases de cliente fuera de `client/`** (ni `Minecraft` ni `net.minecraft.client.*`): rompe el servidor
+   dedicado aunque en un jugador vaya bien. Desde un objeto o paquete se llama a un método de `client/`.
+10. **Icono por técnica**: cada `HatsuTechnique` nueva necesita `textures/gui/hatsu/<id>.png` o la CI falla.
 
 ## Estado del proyecto (traspaso de sesión)
 

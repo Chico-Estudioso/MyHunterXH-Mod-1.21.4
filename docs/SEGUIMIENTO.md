@@ -50,6 +50,7 @@ El detalle de cada código está en [`PLAN-NUEVA-ERA.md`](PLAN-NUEVA-ERA.md).
 | F4 | Que la CI valide terreno y datos | 🔨 | #294 |
 | F5 | El Corazón Escarlata cae de un golpe | 🔨 | #294 |
 | F6 | El segundo toque del Bungee Gum no llega | 🔨 | #294 |
+| F7 | El mod no arranca en un servidor dedicado | 🔨 | #294 |
 
 ### Bloque 1 — Ficha y atributos
 
@@ -143,9 +144,12 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 
 ### 2026-12-23 — Bungee Gum, iconos y arreglos del arco 2 (#294)
 
-- **Hecho:** F1–F6 y U5. El segundo toque fallaba porque "pegado" se deducía del Veneno, y los no-muertos y las arañas
+- **Hecho:** F1–F7 y U5. El segundo toque fallaba porque "pegado" se deducía del Veneno, y los no-muertos y las arañas
   son inmunes. Ahora se recuerda a quién se enganchó, hay 10 s, no hay que volver a apuntar y no cobra dos veces.
 - **Encontrado de paso:** Copia de Nen nunca habría rematado un Bungee Gum copiado. Arreglado.
+- **Encontrado por la prueba nueva:** el mod **no cargaba en un servidor dedicado** (F7), por dos clases que mencionaban
+  código de cliente. En un jugador no se notaba. Además, Gradle daba por bueno un servidor que no arrancaba: ahora la
+  CI exige ver las pruebas pasadas.
 - **Decidido por el autor:** D1. El mundo del arco 3 y el Palacio están los dos en Pórpora. Guion y plan adaptados.
 - **La CI vuelve a funcionar:** el repositorio es público. Ahora también arranca un servidor de Minecraft.
 - **Sin probar en juego:** T11 (rehecho) y T13–T15.

@@ -28,6 +28,10 @@ implementación definido en el mega-prompt del Sistema de Nen.
 - Volver a llamar ya no repite el jefe si la emboscada sigue en pie. Los enemigos aparecen donde caben y se retiran a
   los 10 minutos.
 
+**Servidor dedicado**
+
+- El mod vuelve a cargar en un servidor dedicado. La Tarjeta de Cazador y el aviso de desbloqueo épico lo impedían.
+
 **CI**
 
 - Arranca un servidor de Minecraft de verdad en cada PR: valida dimensiones, biomas y estructuras, y ejecuta las

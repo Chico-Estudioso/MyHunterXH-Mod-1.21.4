@@ -34,6 +34,8 @@ arco del Inframundo.
 | **F3** | Llamar varias veces al Corredor genera **jefes repetidos** | Una emboscada activa por jugador |
 | **F4** | **Nadie valida el terreno.** La CI solo compila Java: un JSON mal escrito en Pórpora no se detecta hasta abrir el juego | Paso de CI que arranque el servidor de pruebas (`gameTestServer`, ya definido en `build.gradle`) |
 | **F5** | El Corazón Escarlata cae de **1 golpe de Ko** a ★3 | Se resuelve con F1; comprobar en juego |
+| **F6** | El segundo toque del Bungee Gum no llega con no-muertos ni arañas, y solo hay 3 s | `TwoStep` recuerda a quién se enganchó; 10 s |
+| **F7** | El mod **no arranca en un servidor dedicado**: la Tarjeta y el aviso de desbloqueo mencionan clases de cliente | Todo lo de cliente, detrás de clases del paquete `client` |
 
 ### Dificultad del arco 2, con números
 
