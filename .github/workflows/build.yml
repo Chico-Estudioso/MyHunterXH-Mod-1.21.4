@@ -49,7 +49,9 @@ jobs:
 
       # El servidor de pruebas arranca sin las dimensiones del mod. Este es un servidor dedicado normal, con Pórpora:
       # genera la isla, juega los entrenamientos y escribe «ISLA OK» (com.myhunterxh.gametest.IslandCheck).
+      # Solo en el PR y en main, para no hacerlo dos veces por commit.
       - name: Isla de Pórpora
+        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         timeout-minutes: 15
         run: |
           set -o pipefail

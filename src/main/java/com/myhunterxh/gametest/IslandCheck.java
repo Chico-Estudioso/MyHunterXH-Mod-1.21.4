@@ -10,6 +10,7 @@ import com.myhunterxh.dimension.island.IslandSite;
 import com.myhunterxh.dimension.island.IslandZone;
 import com.myhunterxh.dimension.island.RaceTrack;
 import com.myhunterxh.dimension.island.SitePlan;
+import com.myhunterxh.entity.NenProjectile;
 import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.island.IslandFoes;
 import com.myhunterxh.island.IslandFolk;
@@ -66,6 +67,8 @@ public final class IslandCheck {
     private static ServerPlayer player;
     private static int step;
     private static int waited;
+    private static double angle;
+    private static int turn = 1;
 
     private IslandCheck() {}
 
@@ -371,8 +374,12 @@ public final class IslandCheck {
             case COSTA -> {
                 cap.setActiveTechnique(NenTechnique.KEN);
                 cap.setCurrentAura(cap.getMaxAura());
-                double a = t * 0.09;
-                place(site.x + 0.5 + Math.cos(a) * 4.5, site.floor, site.z + 0.5 + Math.sin(a) * 4.5);
+                // Da vueltas y cambia de sentido un tercio de segundo después de cada lanzamiento.
+                boolean thrown = !player.serverLevel().getEntitiesOfClass(NenProjectile.class,
+                        player.getBoundingBox().inflate(30), ball -> ball.tickCount == 6).isEmpty();
+                if (thrown) turn = -turn;
+                angle += turn * 0.065;
+                place(site.x + 0.5 + Math.cos(angle) * 4, site.floor, site.z + 0.5 + Math.sin(angle) * 4);
             }
             case PANTANO -> {
                 cap.setActiveTechnique(NenTechnique.TEN);
@@ -413,7 +420,8 @@ public final class IslandCheck {
                     e -> IslandFoes.isFoe(e.getType().toShortString()));
             MyHunterXH.LOGGER.info("ISLA: {} enemigos a 130 bloques tras 2 minutos", foes.size());
             expect(!foes.isEmpty(), "No aparece ningún enemigo en la pradera");
-            expect(foes.size() <= NenConfig.COMMON.islandMaxFoes.get() * 5, "Demasiados enemigos: " + foes.size());
+            // En esa superficie caben cuatro veces el límite; el doble, porque los huecos se solapan.
+            expect(foes.size() <= NenConfig.COMMON.islandMaxFoes.get() * 8, "Demasiados enemigos: " + foes.size());
             for (WorldNpcEntity foe : foes) {
                 int level = foe.getData(ModCapabilities.NEN).getHunterLevel();
                 int want = NenConfig.COMMON.islandFoeLevel[IslandFoes.zoneOf(foe).ordinal()].get();

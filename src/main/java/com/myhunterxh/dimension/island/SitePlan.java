@@ -400,7 +400,7 @@ public final class SitePlan {
             c.set(s * 16, 0, z, "oak_planks");
             c.set(s * 16, 1, z, "oak_stairs[facing=" + (s > 0 ? "east" : "west") + "]");
         }
-        c.npc(0, 0, -9, "razor", "maestro", "", 0);
+        c.npc(0, 0, -13, "razor", "maestro", "", 0);
     }
 
     private static void swamp(Canvas c) {

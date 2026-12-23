@@ -24,7 +24,7 @@ import java.util.List;
 /** Los enemigos de Pórpora: son los mismos en toda la isla, pero cada zona les da su nivel, su vida y su botín. */
 public final class IslandFoes {
 
-    private static final double NEARBY = 48;
+    private static final double NEARBY = 64;
     /** Ninguno aparece a menos de esto de una población o de un campo. */
     private static final int SITE_MARGIN = 14;
 

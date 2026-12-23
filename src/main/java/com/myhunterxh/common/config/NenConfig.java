@@ -1333,8 +1333,8 @@ public final class NenConfig {
         islandFoeJenny = ints(b, "jenny", "Jenny al vencer a uno.", 0, 1000000, 40, 60, 85, 115, 150, 200);
         islandCardChance = b.comment("Probabilidad de que suelte la carta de su zona.")
                 .defineInRange("card_chance", 0.04, 0.0, 1.0);
-        islandMaxFoes = b.comment("No aparecen mas si ya hay estos cerca (48 bloques).")
-                .defineInRange("max_nearby", 6, 0, 200);
+        islandMaxFoes = b.comment("No aparecen mas si ya hay estos cerca (64 bloques).")
+                .defineInRange("max_nearby", 5, 0, 200);
         b.pop();
         b.push("economy");
         islandContractKills = b.comment("Enemigos que pide un contrato de caza aceptado en la isla.")
@@ -1363,7 +1363,7 @@ public final class NenConfig {
         beachPosture = ints(b, "beach_posture", "Playa: aguante que te queda al final (%).", 1, 100, 1, 35, 65);
         beachSeconds = b.defineInRange("beach_time", 60, 5, 3600);
         beachHit = b.comment("Playa: aguante que quita un balonazo sin Ten ni Resistencia (%).")
-                .defineInRange("beach_hit", 24.0, 0.0, 100.0);
+                .defineInRange("beach_hit", 20.0, 0.0, 100.0);
         swampAura = ints(b, "swamp_aura", "Cienaga: aura que te queda al encender el ultimo farol (%).", 1, 100, 1, 25, 45);
         swampSeconds = b.defineInRange("swamp_time", 120, 5, 3600);
         swampDrain = b.comment("Cienaga: aura que se escapa por segundo (%).")

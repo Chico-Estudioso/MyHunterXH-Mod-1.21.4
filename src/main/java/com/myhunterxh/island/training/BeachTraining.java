@@ -22,12 +22,15 @@ import java.util.List;
 final class BeachTraining extends Training {
 
     /** Desde dónde lanza: donde está Razor en el plano. */
-    private static final Vec3 THROW_FROM = new Vec3(0, 1.4, -8);
-    private static final double HIT_RADIUS = 1.35;
+    private static final Vec3 THROW_FROM = new Vec3(0, 1.4, -12);
+    private static final double HIT_RADIUS = 0.95;
 
     private final List<NenProjectile> balls = new ArrayList<>();
     private double posture = 100;
     private int nextThrow = 20;
+    /** Hacia dónde se mueve el jugador, en bloques por tick. xOld no sirve: aquí ya vale lo mismo que x. */
+    private Vec3 moving = Vec3.ZERO;
+    private Vec3 last;
 
     BeachTraining(ServerPlayer player, IslandSite site) {
         super(player, site);
@@ -41,10 +44,13 @@ final class BeachTraining extends Training {
     @Override
     protected boolean step() {
         int total = NenConfig.COMMON.beachSeconds.get();
+        Vec3 now = player.position();
+        if (last != null) moving = moving.scale(0.5).add(now.subtract(last).multiply(0.5, 0, 0.5));
+        last = now;
         if (ticks >= nextThrow && secondsLeft(total) > 1) {
             throwBall();
-            // Cada vez más seguidos: de dos segundos a menos de uno.
-            nextThrow = ticks + 40 - 24 * ticks / (total * 20);
+            // Cada vez más seguidos: de dos segundos y medio a uno y medio.
+            nextThrow = ticks + 50 - 22 * ticks / (total * 20);
         }
         Vec3 body = player.position().add(0, 0.9, 0);
         for (int i = balls.size() - 1; i >= 0; i--) {
@@ -67,10 +73,10 @@ final class BeachTraining extends Training {
 
     private void throwBall() {
         Vec3 from = center().add(THROW_FROM);
-        // Apunta a donde vas a estar, no a donde estás.
-        Vec3 lead = new Vec3(player.getX() - player.xOld, 0, player.getZ() - player.zOld).scale(6);
+        double speed = 0.5 + 0.25 * ticks / (NenConfig.COMMON.beachSeconds.get() * 20.0);
+        // Apunta a donde vas a estar: quieto o en línea recta te da siempre. Se esquiva cambiando de dirección.
+        Vec3 lead = moving.scale(from.distanceTo(player.position()) / speed);
         Vec3 aim = player.position().add(lead).add(0, 0.9, 0);
-        double speed = 0.8 + 0.5 * ticks / (NenConfig.COMMON.beachSeconds.get() * 20.0);
         balls.add(NenProjectile.trainingBall(level(), from, aim.subtract(from).normalize().scale(speed), 0xFF5A3C, 2.2F));
         sound(SoundEvents.SNOWBALL_THROW, 0.5F);
     }
