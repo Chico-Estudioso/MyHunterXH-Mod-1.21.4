@@ -34,6 +34,19 @@ jobs:
       - name: Build
         run: ./gradlew build --no-daemon --stacktrace
 
+      # Arranca un servidor de Minecraft de verdad: valida dimensiones, biomas y estructuras, que la
+      # compilación no mira, y ejecuta las pruebas de com.myhunterxh.gametest.
+      # Gradle da por bueno un servidor que no llega a arrancar, así que se exige ver el resultado.
+      - name: Pruebas en servidor
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          ./gradlew runGameTestServer --no-daemon --stacktrace 2>&1 | tee servidor.log
+          if ! grep -qE "All [0-9]+ required tests passed" servidor.log; then
+            echo "::error::El servidor no ejecutó las pruebas. Mira el registro de este paso."
+            exit 1
+          fi
+
       - name: Upload build artifacts
         if: success()
         # No fatal: si la subida falla (p. ej. cuota de almacenamiento de artefactos llena), NO debe

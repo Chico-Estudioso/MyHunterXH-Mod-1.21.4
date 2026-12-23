@@ -3,6 +3,7 @@ package com.myhunterxh.client.hud;
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.NenCombatBar;
 import com.myhunterxh.client.NenKeyMappings;
+import com.myhunterxh.client.ui.HatsuIcons;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
@@ -125,6 +126,35 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
         if (NenCombatBar.isActive()) {
             drawCombatBar(g, font, cap, type);
         }
+        if (NenCombatBar.isArmed()) {
+            drawArmedHint(g, font, cap);
+        }
+    }
+
+    /** Marco de 1 píxel. */
+    private static void frame(GuiGraphics g, int x, int y, int w, int h, int color) {
+        g.fill(x, y, x + w, y + 1, color);
+        g.fill(x, y + h - 1, x + w, y + h, color);
+        g.fill(x, y + 1, x + 1, y + h - 1, color);
+        g.fill(x + w - 1, y + 1, x + w, y + h - 1, color);
+    }
+
+    /**
+     * Aviso junto a la mira mientras una técnica de dos toques espera el segundo: icono y tiempo restante.
+     * Va aquí y no en la barra de acción porque en combate se mira al centro de la pantalla.
+     */
+    private void drawArmedHint(GuiGraphics g, Font font, INenCapability cap) {
+        HatsuTechnique tech = com.myhunterxh.hatsu.custom.HatsuLookup.resolve(cap, NenCombatBar.armedId());
+        if (tech == null) return;
+        int x = g.guiWidth() / 2 + 12, y = g.guiHeight() / 2 + 6;
+        float left = NenCombatBar.armedPct();
+        int col = left > 0.3F ? 0xFFFF4FB0 : 0xFFFF5050;
+        g.fill(x - 1, y - 1, x + 17, y + 21, 0x99000000);
+        HatsuIcons.draw(g, tech, x, y);
+        g.fill(x, y + 17, x + 16, y + 20, 0xFF241420);
+        g.fill(x, y + 17, x + Math.round(16 * left), y + 20, col);
+        int slot = cap.getEquippedHatsus().indexOf(tech.id());
+        if (slot >= 0) g.drawString(font, String.valueOf(slot + 1), x + 20, y + 5, NenUI.GOLD, true);
     }
 
     /** Barra de 8 ranuras de Hatsu equipados, dibujada encima de la hotbar en modo Nen. */
@@ -159,21 +189,28 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
             float cost = tech.costFor(type);
             boolean ready = cd <= 0 && aura >= cost;
 
-            // franja superior del color de la categoría + borde
-            g.fill(x, y0, x + cw, y0 + 2, catColor);
-            NenUI.ring(g, x + cw / 2, y0 + chh / 2, cw / 2, 1, ready ? NenUI.GOLD : 0xFF44444E);
+            // icono + marco del color de la categoría (apagado si no se puede lanzar)
+            boolean armed = NenCombatBar.isArmed(id);
+            HatsuIcons.draw(g, tech, x + 2, y0 + 3);
+            if (!ready && cd <= 0 && !armed) g.fill(x, y0, x + cw, y0 + chh, 0x99200008); // sin aura
+            frame(g, x, y0, cw, chh, ready ? catColor : 0xFF44444E);
 
-            // abreviatura del nombre (3 letras)
-            String nm = net.minecraft.network.chat.Component.translatable(tech.nameKey()).getString();
-            String abbr = (nm.length() > 3 ? nm.substring(0, 3) : nm).toUpperCase(java.util.Locale.ROOT);
-            g.drawString(font, abbr, x + cw / 2 - font.width(abbr) / 2, y0 + 6,
-                    ready ? 0xFFFFFFFF : 0xFF8A8A98, false);
+            // número de ranura y coste, con sombra para leerse encima del dibujo
+            g.drawString(font, String.valueOf(i + 1), x + 2, y0 + 1, NenUI.GOLD, true);
+            String costText = armed ? "0" : String.valueOf((int) cost);
+            g.drawString(font, costText, x + cw - font.width(costText) - 1,
+                    y0 + chh - 9, armed || aura >= cost ? 0xFF9CD2FF : 0xFFFF6060, true);
 
-            // número de ranura
-            g.drawString(font, String.valueOf(i + 1), x + 2, y0 + 2, NenUI.GOLD, false);
-            // coste de aura
-            g.drawString(font, String.valueOf((int) cost), x + cw - font.width(String.valueOf((int) cost)) - 1,
-                    y0 + chh - 9, aura >= cost ? 0xFF9CD2FF : 0xFFFF6060, false);
+            // dos toques: preparada, marco que late y tiempo restante bajando
+            if (armed) {
+                float left = NenCombatBar.armedPct();
+                boolean beat = (NenCombatBar.armedTicks() / 4) % 2 == 0;
+                frame(g, x, y0, cw, chh, beat ? 0xFFFFFFFF : 0xFFFF4FB0);
+                frame(g, x - 1, y0 - 1, cw + 2, chh + 2, 0xFFFF4FB0);
+                // El tiempo se vacía dentro de la ranura: encima está el rótulo "MODO NEN".
+                int h = Math.round((chh - 2) * left);
+                g.fill(x + 1, y0 + chh - 1 - h, x + cw - 1, y0 + chh - 1, left > 0.3F ? 0x66FF4FB0 : 0x66FF5050);
+            }
 
             // cooldown: oscurece y muestra segundos
             if (cd > 0) {

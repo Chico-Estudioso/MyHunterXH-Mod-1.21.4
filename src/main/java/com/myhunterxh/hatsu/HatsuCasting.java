@@ -94,7 +94,7 @@ public final class HatsuCasting {
             HatsuTechnique.beginCast(HatsuMastery.damageMult(mastery)
                     * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, tech.id())
                     * HatsuTechnique.auraScale(cap.getMaxAura()));
-            HatsuTechnique.beginPrimeCheck();
+            HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, tech.id()));
             try {
                 executed = tech.execute(player, cap);
             } finally {
@@ -105,10 +105,9 @@ public final class HatsuCasting {
                 // Técnicas en dos tiempos ("en espera"): el toque de armado no aplica cooldown todavía.
                 boolean primed = HatsuTechnique.consumePrimed() || tech.isPrimedAfterCast(player, cap);
                 if (primed) {
-                    cap.setPrimedHatsu(tech.id());
-                    cap.setPrimedUntilTick(player.tickCount + HatsuTechnique.PRIMED_WINDOW_TICKS);
+                    TwoStep.arm(player, cap, tech, HatsuTechnique.consumePrimedTarget());
                 } else {
-                    if (tech.id().equals(cap.getPrimedHatsu())) cap.setPrimedHatsu("");
+                    if (tech.id().equals(cap.getPrimedHatsu())) TwoStep.disarm(player, cap);
                     applyCooldown(cap, tech, mastery);
                 }
                 reward(player, cap, tech, usesBefore);

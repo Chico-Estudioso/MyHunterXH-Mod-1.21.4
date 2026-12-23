@@ -10,10 +10,10 @@ Blockbench. **Primero se prepara, luego se construye.**
 
 | Bloque | Qué | Por qué en este orden |
 |---|---|---|
-| **0. Arreglos** | F1–F5 | Sin esto el arco 2 no se puede jugar bien ni equilibrar |
+| **0. Arreglos** | F1–F7 | Sin esto el arco 2 no se puede jugar bien ni equilibrar |
 | **1. Ficha y atributos** | A1–A6 | Marca la dificultad de todo lo que viene detrás |
 | **2. Arco 2 completo** | H1–H6 | La base ya está; se alarga con la dificultad ya fijada |
-| **3. Mundo de Greed Island** | M1–M6 | Lo más grande. Necesita los atributos para que entrenar sirva |
+| **3. Ampliar Pórpora** (mundo del arco 3) | M1–M6 | Lo más grande. Necesita los atributos para que entrenar sirva |
 | **4. Palacio y renacer** | P1–P6 | Necesita que haya algo que perder |
 | **5. Parte 2** | Por definir | Se elabora entre los dos |
 | **En paralelo** | E1–E6 (Blockbench) y U1–U4 (pantallas) | Avanzan a la vez que el bloque que las usa |
@@ -21,6 +21,8 @@ Blockbench. **Primero se prepara, luego se construye.**
 ---
 
 ## Bloque 0 — Arreglos
+
+> ✅ **Hechos en #294**, a falta de probarlos en juego. Se deja la tabla como registro.
 
 Salieron al repasar el código para escribir este plan. F1 y F2 son **errores que di por buenos** al entregar el
 arco del Inframundo.
@@ -32,12 +34,14 @@ arco del Inframundo.
 | **F3** | Llamar varias veces al Corredor genera **jefes repetidos** | Una emboscada activa por jugador |
 | **F4** | **Nadie valida el terreno.** La CI solo compila Java: un JSON mal escrito en Pórpora no se detecta hasta abrir el juego | Paso de CI que arranque el servidor de pruebas (`gameTestServer`, ya definido en `build.gradle`) |
 | **F5** | El Corazón Escarlata cae de **1 golpe de Ko** a ★3 | Se resuelve con F1; comprobar en juego |
+| **F6** | El segundo toque del Bungee Gum no llega con no-muertos ni arañas, y solo hay 3 s | `TwoStep` recuerda a quién se enganchó; 10 s |
+| **F7** | El mod **no arranca en un servidor dedicado**: la Tarjeta y el aviso de desbloqueo mencionan clases de cliente | Todo lo de cliente, detrás de clases del paquete `client` |
 
 ### Dificultad del arco 2, con números
 
 Fórmulas del código, config por defecto, jugador a su rango y con Ten, sin armadura. No probado en juego.
 
-| Enemigo | Hoy: golpes de Ko / de espada | Con F1: golpes de Ko / de espada |
+| Enemigo | Antes: golpes de Ko / de espada | Ahora: golpes de Ko / de espada |
 |---|---|---|
 | Miembro Púrpura (★1, nivel 8) | 2 / 3 | 3 / 4 |
 | Arteria Carmesí (★2, nivel 23) | 2 / 4 | 4 / 11 |
@@ -67,12 +71,15 @@ Fórmulas del código, config por defecto, jugador a su rango y con Ten, sin arm
 | **H5** | Capítulos 8 a 10: subasta como lugar real, uso forzado, fase 2 del jefe |
 | **H6** | Decisión final elegida por el jugador y sus 3 consecuencias |
 
-## Bloque 3 — Mundo de Greed Island
+## Bloque 3 — Ampliar Pórpora, el mundo del arco 3
+
+Decidido por el autor (D1): el mundo donde se pasa mucho tiempo y el Palacio están **los dos en Pórpora**. No hace
+falta una dimensión nueva: se amplía la que ya hay.
 
 | Código | Qué |
 |---|---|
-| **M1** | Dimensión nueva para el mundo. Las arenas se quedan donde están, para no romper partidas |
-| **M2** | Terreno y biomas: llanura, bosque, montaña, costa, ciénaga y altiplano |
+| **M1** | Entrar en Pórpora al empezar el arco 3, no después de los 7 jefes. Las arenas se quedan donde están y se llega a ellas desde Pórpora |
+| **M2** | Zonas distintas dentro de Pórpora: llanura, bosque, montaña, costa, ciénaga y altiplano. Hoy es un solo bioma |
 | **M3** | Tres poblaciones: mercado, contratos y puerto |
 | **M4** | Un entrenamiento por zona, ligado a su atributo |
 | **M5** | Enemigos y cartas por zona; zonas que se abren al vencer jefes |
@@ -149,8 +156,8 @@ Con cada una va lo que haré si no dices nada.
 
 | # | Pregunta | Por defecto |
 |---|---|---|
-| **D1** | ¿El mundo donde se pasa mucho tiempo es Greed Island, y el Palacio está en Pórpora? | Sí a las dos |
-| **D2** | ¿Vale la tabla de qué se pierde y qué se queda al renacer? | La del guion |
+| ~~D1~~ | ¿Dónde está el mundo del arco 3 y dónde el Palacio? | ✅ **Decidido: los dos en Pórpora** |
+| **D2** | ¿Vale la tabla de qué se pierde y qué se queda al renacer? | 🟨 **Provisional: la del guion.** Se puede cambiar hasta que se programe P3 |
 | **D3** | La habilidad nata, ¿se elige de una lista, se crea, o mezcla? | Mezcla: núcleo + ajustes |
 | **D4** | ¿Te valen los 6 atributos? | Fuerza, Resistencia, Agilidad, Aura, Control, Percepción |
 | **D5** | Nombre del enemigo del Palacio | "El Primero", provisional |

@@ -50,7 +50,9 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
             }
             int usesBefore = cap.getAbilityUsage(payload.techniqueId);
             int mastery = com.myhunterxh.hatsu.HatsuMastery.level(usesBefore);
-            float cost = tech.costFor(cap.getNenType())
+            // El segundo toque no se cobra: el aura ya se pagó en el primero.
+            boolean secondTap = com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, payload.techniqueId);
+            float cost = secondTap ? 0.0F : tech.costFor(cap.getNenType())
                     * com.myhunterxh.hatsu.HatsuMastery.costMult(mastery)
                     * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, payload.techniqueId);
             if (cap.getCurrentAura() < cost) {
@@ -62,7 +64,7 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
             HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
                     * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, payload.techniqueId)
                     * HatsuTechnique.auraScale(cap.getMaxAura()));
-            HatsuTechnique.beginPrimeCheck();
+            HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, payload.techniqueId));
             try {
                 executed = tech.execute(player, cap);
             } finally {
@@ -74,13 +76,11 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
                 // (así el segundo toque no choca contra "En recarga"); solo el lanzamiento final lo hace.
                 boolean primed = HatsuTechnique.consumePrimed() || tech.isPrimedAfterCast(player, cap);
                 if (primed) {
-                    // Armado: ventana LIMITADA para el 2º toque. Si expira sin lanzar, PlayerNenEvents
-                    // aplicará el cooldown (no se puede rearmar infinitamente).
-                    cap.setPrimedHatsu(payload.techniqueId);
-                    cap.setPrimedUntilTick(player.tickCount + HatsuTechnique.PRIMED_WINDOW_TICKS);
+                    // Preparada: ventana limitada para el 2º toque (ver TwoStep).
+                    com.myhunterxh.hatsu.TwoStep.arm(player, cap, tech, HatsuTechnique.consumePrimedTarget());
                 } else {
-                    // 2º toque (o técnica de un solo tiempo): se libera el "en espera" y entra en cooldown.
-                    if (payload.techniqueId.equals(cap.getPrimedHatsu())) cap.setPrimedHatsu("");
+                    // 2º toque (o técnica de un solo tiempo): se libera la espera y entra en cooldown.
+                    if (payload.techniqueId.equals(cap.getPrimedHatsu())) com.myhunterxh.hatsu.TwoStep.disarm(player, cap);
                     if (tech.cooldownTicks() > 0) {
                         int cd = Math.max(1, Math.round(tech.cooldownTicks()
                                 * com.myhunterxh.hatsu.HatsuMastery.cooldownMult(mastery)

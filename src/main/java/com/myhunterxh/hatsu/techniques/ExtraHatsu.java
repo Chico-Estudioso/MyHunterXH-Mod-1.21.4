@@ -27,6 +27,9 @@ import java.util.Optional;
  */
 public final class ExtraHatsu {
 
+    /** Rosa del Bungee Gum. */
+    private static final int GUM_COLOR = 0xFF1493;
+
     private ExtraHatsu() {}
 
     public static void register() {
@@ -350,27 +353,51 @@ public final class ExtraHatsu {
         // Hisoka (TRANSMUTER) — Bungee Gum: atrae al enemigo hacia el jugador.
         HatsuRegistry.register(new HatsuTechnique("bungee_pull", NenType.TRANSMUTER, MentorRank.AVANZADO, 25F, 120, 75F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Rework — Bungee Gum en dos tiempos: el primer lanzamiento pega el chicle (Veneno I,
-                // 3s). Volver a lanzar mientras el chicle sigue pegado (envenenado) tira del enemigo
-                // hacia ti.
-                LivingEntity t = targetInFront(p, 16.0);
-                if (t == null) return false;
-                cast(p, aura(0xFF1493), 6);
-                com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, t, new DustParticleOptions(0xFF1493, 1.2F));
-                if (t.hasEffect(MobEffects.POISON)) {
-                    // Segundo tiempo: tira del enemigo hacia el jugador.
-                    Vec3 dir = p.position().subtract(t.position()).normalize();
-                    t.push(dir.x * 2.4, 0.35, dir.z * 2.4);
-                    t.hurtMarked = true;
-                    burst(p, t.position(), 0xFF1493, 24);
-                } else {
-                    // Primer tiempo: pega el chicle y envenena. Solo ARMA: sin cooldown todavía.
-                    t.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0)); // Veneno I, 4s
-                    p.displayClientMessage(Component.literal("§dChicle pegado: vuelve a lanzar para tirar."), true);
-                    burst(p, t.position(), 0xFF1493, 16);
-                    markPrimed();
+                // Bungee Gum en dos toques: el primero pega el chicle; el segundo tira del enemigo hacia ti,
+                // sin volver a apuntar. Quién lleva el chicle lo recuerda TwoStep: no depende del veneno,
+                // al que son inmunes los no-muertos y las arañas.
+                DustParticleOptions gum = new DustParticleOptions(GUM_COLOR, 1.2F);
+                if (isSecondTap()) {
+                    LivingEntity glued = com.myhunterxh.hatsu.TwoStep.target(p, cap);
+                    if (glued == null) return true; // murió en este mismo tick: se suelta y recarga
+                    Vec3 to = p.position().subtract(glued.position());
+                    double flat = Math.max(0.1, Math.sqrt(to.x * to.x + to.z * to.z));
+                    // Más lejos, más tirón: que llegue hasta ti sin pasarse de largo cuando está cerca.
+                    double pull = Math.min(3.2, 0.7 + flat * 0.14);
+                    double lift = Math.min(1.2, 0.38 + Math.max(0.0, to.y) * 0.09);
+                    glued.setDeltaMovement(to.x / flat * pull, lift, to.z / flat * pull);
+                    glued.hasImpulse = true;
+                    glued.hurtMarked = true;
+                    glued.fallDistance = 0.0F;
+                    cast(p, aura(GUM_COLOR), 8);
+                    com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, glued, gum);
+                    burst(p, glued.position(), GUM_COLOR, 28);
+                    p.level().playSound(null, glued.blockPosition(),
+                            com.myhunterxh.common.registry.ModSounds.vanilla("entity.slime.jump"),
+                            net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 0.7F);
+                    return true;
                 }
+                LivingEntity t = targetInFront(p, 16.0);
+                if (t == null) {
+                    p.displayClientMessage(Component.translatable("hatsu.myhunterxh.two_step.no_target"), true);
+                    return false;
+                }
+                t.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0)); // Veneno I, 4s (daño, no estado)
+                cast(p, aura(GUM_COLOR), 6);
+                com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, t, gum);
+                burst(p, t.position(), GUM_COLOR, 16);
+                p.level().playSound(null, t.blockPosition(),
+                        com.myhunterxh.common.registry.ModSounds.vanilla("entity.slime.squish"),
+                        net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.2F);
+                markPrimed(t);
                 return true;
+            }
+
+            /** Mientras está pegado se ve la goma tensa entre tu mano y el enemigo. */
+            @Override public void onArmedTick(ServerPlayer p, INenCapability cap, LivingEntity target) {
+                if (target == null || p.tickCount % 4 != 0) return;
+                com.myhunterxh.hatsu.NenFlavor.tether(p.serverLevel(), com.myhunterxh.hatsu.NenFlavor.handPos(p),
+                        target.getBoundingBox().getCenter(), new DustParticleOptions(GUM_COLOR, 0.8F), 0.9);
             }
         });
 
@@ -473,10 +500,9 @@ public final class ExtraHatsu {
         // Pouf (MANIPULATOR) — Nube de Esporas: veneno y lentitud en area.
         HatsuRegistry.register(new HatsuTechnique("spore_cloud", NenType.MANIPULATOR, MentorRank.AVANZADO, 50F, 180, 80F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Rework — en dos tiempos: el primer lanzamiento impulsa al jugador ~5 bloques hacia
-                // arriba y lo suspende (caída lenta 2s). Volver a lanzar mientras estás suspendido
-                // arroja la nube de esporas venenosa donde apuntas.
-                if (p.hasEffect(MobEffects.SLOW_FALLING)) {
+                // En dos toques: el primero te impulsa ~5 bloques hacia arriba y te suspende (caída lenta 3s);
+                // el segundo arroja la nube de esporas donde apuntas, aunque ya hayas aterrizado.
+                if (isSecondTap()) {
                     com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.WITCH, 6);
                     Vec3 at = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 18.0);
                     com.myhunterxh.hatsu.NenZone.spawn(p.serverLevel(), at, 4.0, 120, 20, type(), p,
@@ -491,7 +517,6 @@ public final class ExtraHatsu {
                 p.fallDistance = 0.0F;
                 p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(p));
                 p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60, 0)); // suspensión 3s
-                p.displayClientMessage(Component.literal("§aSuspendido: vuelve a lanzar para arrojar las esporas."), true);
                 markPrimed(); // solo se ARMA: sin cooldown hasta el segundo toque
                 return true;
             }

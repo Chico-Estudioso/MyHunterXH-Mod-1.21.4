@@ -1,6 +1,5 @@
 package com.myhunterxh.entity;
 
-import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.mission.MafiaMissions;
@@ -54,8 +53,7 @@ public class MafiaBossEntity extends WorldNpcEntity {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!level().isClientSide() && player instanceof ServerPlayer sp) {
-            int repMafia = sp.getData(ModCapabilities.NEN).getReputationMafia();
-            if (repMafia > NenConfig.COMMON.repMafiaMissionsUnlock.get()) {
+            if (MafiaMissions.welcomes(sp.getData(ModCapabilities.NEN))) {
                 MafiaMissions.interact(sp);
                 return InteractionResult.SUCCESS;
             }

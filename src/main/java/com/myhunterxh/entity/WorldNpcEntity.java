@@ -88,7 +88,8 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
                     this.getData(com.myhunterxh.common.registry.ModCapabilities.NEN);
             cap.setNenUnlocked(true);
             cap.setNenType(def.nenType());
-            cap.setHunterLevel(10);
+            // El nivel se deriva SIEMPRE de la XP: poner solo el nivel no sirve, recalculate() lo pisaría.
+            cap.setHunterXP(com.myhunterxh.nen.system.NenProgression.xpForLevel(def.nenLevel()));
             com.myhunterxh.nen.system.NenProgression.recalculate(cap);
             cap.setNenActivated(true);
             cap.setActiveTechnique(com.myhunterxh.nen.NenTechnique.TEN);

@@ -254,8 +254,9 @@ public class HatsuLoadoutScreen extends NenScreen {
             boolean isEq = findEquipped(tech.id()) >= 0;
             g.fill(l + 8, ry, l + W - 8, ry + ROW_H - 1, hover ? CELL_SEL : CELL_BG);
             String name = Component.translatable(tech.nameKey()).getString();
-            g.drawString(this.font, trim((isEq ? "§a✔ " : "") + name, W - 86),
-                    l + 12, ry + 4, isEq ? 0xFF9CE6A0 : TEXT, false);
+            com.myhunterxh.client.ui.HatsuIcons.draw(g, tech, l + 10, ry);
+            g.drawString(this.font, trim((isEq ? "§a✔ " : "") + name, W - 102),
+                    l + 30, ry + 4, isEq ? 0xFF9CE6A0 : TEXT, false);
             int mastery = cap != null
                     ? com.myhunterxh.hatsu.HatsuMastery.level(cap.getAbilityUsage(tech.id())) : 0;
             if (mastery > 0) {
@@ -297,9 +298,17 @@ public class HatsuLoadoutScreen extends NenScreen {
             String id = equipped[i];
             if (id != null && !id.isEmpty()) {
                 HatsuTechnique tech = com.myhunterxh.hatsu.custom.HatsuLookup.resolve(ClientNenData.localPlayer(), id);
-                String nm = tech != null ? Component.translatable(tech.nameKey()).getString() : id;
-                g.drawString(this.font, trim(nm, slotW - 6), sx + 2, slotY + 14,
-                        tech != null ? (0xFF000000 | (tech.category().getColor() & 0xFFFFFF)) : TEXT, false);
+                if (tech != null) {
+                    com.myhunterxh.client.ui.HatsuIcons.draw(g, tech, sx + (slotW - 2 - 16) / 2, slotY + 6);
+                    g.fill(sx, slotY + 25, sx + slotW - 2, slotY + 26,
+                            0xFF000000 | (tech.category().getColor() & 0xFFFFFF));
+                    // Con iconos hace falta poder leer el nombre: sale al pasar el ratón.
+                    if (mouseX >= sx && mouseX < sx + slotW - 2 && mouseY >= slotY && mouseY < slotY + 26) {
+                        g.renderTooltip(this.font, Component.translatable(tech.nameKey()), mouseX, mouseY);
+                    }
+                } else {
+                    g.drawString(this.font, trim(id, slotW - 6), sx + 2, slotY + 14, TEXT, false);
+                }
             } else {
                 g.drawString(this.font, "—", sx + slotW / 2 - 3, slotY + 12, DIM, false);
             }

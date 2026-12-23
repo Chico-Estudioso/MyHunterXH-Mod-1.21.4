@@ -112,6 +112,8 @@ public final class NenConfig {
 
     // --- Hatsu (tecnicas aprendidas de mentores) ---
     public final ModConfigSpec.DoubleValue hatsuDamageMultiplier; // sube el dano de TODAS las Hatsu
+    public final ModConfigSpec.IntValue hatsuTwoStepWindowTicks; // tiempo para el segundo toque
+    public final ModConfigSpec.DoubleValue hatsuTwoStepLeash;    // distancia a la que se suelta el objetivo
 
     // --- Mentores (combate y recompensa) ---
     public final ModConfigSpec.DoubleValue mentorBaseMaxHealth;
@@ -150,6 +152,7 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue arenaCooldownTicks;
 
     // --- Combate ---
+    public final ModConfigSpec.IntValue npcNenPowerMax;
     public final ModConfigSpec.DoubleValue combatDamageNoNen;
     public final ModConfigSpec.DoubleValue combatDamageTen;
     public final ModConfigSpec.DoubleValue combatDamageRen;
@@ -206,6 +209,7 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue phoneHisokaUnlockLevel;
     public final ModConfigSpec.IntValue phoneKurapikaBountyMissions;
     public final ModConfigSpec.IntValue phoneNeteroStoryStage;
+    public final ModConfigSpec.IntValue phoneAmbushDespawnSeconds;
     public final ModConfigSpec.IntValue phoneDuelDespawnSeconds;
     public final ModConfigSpec.IntValue gpsVillageCooldownSeconds;
     public final ModConfigSpec.IntValue gpsHomeCooldownSeconds;
@@ -526,6 +530,10 @@ public final class NenConfig {
         b.push("hatsu");
         hatsuDamageMultiplier = b.comment("Multiplicador global del dano de TODAS las tecnicas Hatsu (mas destructivas)")
                 .defineInRange("damage_multiplier", 1.75, 0.1, 100.0);
+        hatsuTwoStepWindowTicks = b.comment("Tecnicas de dos toques: ticks para dar el segundo toque (200 = 10s)")
+                .defineInRange("two_step_window_ticks", 200, 20, 1200);
+        hatsuTwoStepLeash = b.comment("Tecnicas de dos toques: distancia en bloques a la que se suelta el objetivo")
+                .defineInRange("two_step_leash", 40.0, 4.0, 128.0);
         b.pop();
 
         b.push("mentor");
@@ -601,6 +609,8 @@ public final class NenConfig {
         b.pop();
 
         b.push("combat");
+        npcNenPowerMax = b.comment("Potencia maxima de las tecnicas de los NPC con Nen (0 = Fuerza II, 1 = Fuerza III...)")
+                .defineInRange("npc_nen_power_max", 1, 0, 4);
         combatDamageNoNen = b.comment("Multiplicador de dano a objetivo sin Nen")
                 .defineInRange("damage_no_nen", 2.5, 0.0, 100.0);
         combatDamageTen = b.comment("Multiplicador de dano a objetivo con Ten activo")
@@ -941,6 +951,8 @@ public final class NenConfig {
         phoneHisokaUnlockLevel = b.defineInRange("hisoka_unlock_level", 5, 1, 100);
         phoneKurapikaBountyMissions = b.defineInRange("kurapika_bounty_missions", 3, 0, 1000);
         phoneNeteroStoryStage = b.defineInRange("netero_story_stage", 4, 0, 100);
+        phoneAmbushDespawnSeconds = b.comment("Emboscadas del arco del Inframundo: segundos hasta que los enemigos se retiran si no los vences.")
+                .defineInRange("ambush_despawn_seconds", 600, 30, 7200);
         phoneDuelDespawnSeconds = b.comment("Tras un duelo convocado, el NPC desaparece pasados estos segundos.")
                 .defineInRange("duel_despawn_seconds", 90, 10, 3600);
         gpsVillageCooldownSeconds = b.defineInRange("gps_village_cooldown_seconds", 390, 0, 100000);

@@ -322,6 +322,13 @@ public final class MaestroHatsu {
                 burst(p, p.position(), 0xFF69B4, 40);
                 return copied.execute(p, cap);
             }
+
+            /** Si copia una técnica de dos toques, también se ve su espera (la goma del Bungee Gum). */
+            @Override public void onArmedTick(ServerPlayer p, INenCapability cap, LivingEntity target) {
+                com.myhunterxh.hatsu.HatsuTechnique copied =
+                        com.myhunterxh.hatsu.HatsuRegistry.get(cap.getLastHatsu());
+                if (copied != null && copied != this) copied.onArmedTick(p, cap, target);
+            }
         });
         HatsuRegistry.register(new HatsuTechnique("aura_reading", NenType.SPECIALIST, MentorRank.MAESTRO, 10F, 100, 150F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {

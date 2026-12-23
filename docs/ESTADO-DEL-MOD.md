@@ -32,6 +32,8 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
 
 - **62 técnicas** (`techniques/`: Principiante 11, Avanzado 13, Maestro 12, Extra 26) + **19 umbrellas** (árboles por mentor).
 - Modelo string-id: `HatsuRegistry`/`HatsuTechnique` (modos INSTANT/CHARGE/CHANNELED/CAST_TIME), maestría, cooldowns, `HatsuCasting`, upgrades (`umbrella/`).
+- **Dos toques** (`TwoStep`): `bungee_pull`, `dowsing_chain`, `spore_cloud`. El jugador guarda la técnica preparada y a quién enganchó; `HatsuArmedPacket` avisa al HUD.
+- **Iconos** (`client/ui/HatsuIcons`): `textures/gui/hatsu/<id>.png`, con `type_<tipo>.png` de reserva para los Hatsus creados.
 - **Primitivas de efecto**: `NenProjectile` (GeoEntity 3D), `NenBeam`, `NenChain`, `NenZone`, `NenControl`, `NenImpact`, `NenDash`, `HatsuImpact`, `NenFlavor`.
 - **Creador de Hatsus** ✅ (`hatsu/custom/`): el jugador diseña su Hatsu (efectos, parámetros, contrapartes, balance por puntos, export/import, vista previa 3D). Doc: `DISENO-CREADOR-HATSUS.md`.
 

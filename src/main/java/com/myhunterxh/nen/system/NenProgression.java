@@ -23,6 +23,12 @@ public final class NenProgression {
         return Math.max(1, Math.min(100, level));
     }
 
+    /** XP minima para estar en {@code level}. Es la inversa de {@link #levelFromXp}. */
+    public static int xpForLevel(int level) {
+        int below = Math.max(1, Math.min(100, level)) - 1;
+        return below * below * 4;
+    }
+
     /**
      * maxAura base segun el nivel (1-100), curva <b>continua</b> sin saltos por tramo:
      * {@code base + (nivel-1) * por_nivel}. Con los valores por defecto va de ~100 (nivel 1)

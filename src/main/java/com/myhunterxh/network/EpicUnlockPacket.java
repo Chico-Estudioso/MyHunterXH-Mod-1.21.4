@@ -1,14 +1,10 @@
 package com.myhunterxh.network;
 
 import com.myhunterxh.MyHunterXH;
-import com.myhunterxh.client.hud.NenFeedback;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.sounds.SoundEvents;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
@@ -32,12 +28,7 @@ public record EpicUnlockPacket(String umbrellaId, int color) implements CustomPa
         context.enqueueWork(() -> {
             String name = net.minecraft.network.chat.Component
                     .translatable("hatsu_umbrella.myhunterxh." + payload.umbrellaId()).getString();
-            NenFeedback.epic(name, payload.color());
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.player != null) {
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(
-                        SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
-            }
+            com.myhunterxh.client.hud.NenFeedback.epicUnlock(name, payload.color());
         });
     }
 

@@ -67,6 +67,16 @@ public final class NenFeedback {
     public static int epicAge = 0;
     public static final int EPIC_LIFE = 90;
 
+    /** Banner épico con sonido de logro. */
+    public static void epicUnlock(String name, int color) {
+        epic(name, color);
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.player != null) {
+            mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                    net.minecraft.sounds.SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
+        }
+    }
+
     /** Dispara el banner épico central con el nombre del paraguas y su color de acento. */
     public static void epic(String text, int color) {
         epicText = text;

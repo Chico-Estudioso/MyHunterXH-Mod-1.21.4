@@ -113,6 +113,12 @@ public final class NenPacketHandler {
                 GachaResultPacket.CODEC,
                 GachaResultPacket::handleClient);
 
+        // Técnicas de dos toques: aviso de "preparada" para el HUD.
+        registrar.playToClient(
+                HatsuArmedPacket.TYPE,
+                HatsuArmedPacket.CODEC,
+                HatsuArmedPacket::handleClient);
+
         registrar.playToServer(
                 SelectShuAppPacket.TYPE,
                 SelectShuAppPacket.CODEC,

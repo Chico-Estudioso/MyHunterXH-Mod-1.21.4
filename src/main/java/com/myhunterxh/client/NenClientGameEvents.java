@@ -56,8 +56,11 @@ public final class NenClientGameEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) {
             NenCombatBar.stopCharge();
+            NenCombatBar.clearArmed();
             return;
         }
+        if (mc.player.isAlive()) NenCombatBar.tickArmed();
+        else NenCombatBar.clearArmed();
         INenCapability cap = mc.player.getData(ModCapabilities.NEN);
         boolean usable = mc.screen == null && NenCombatBar.isActive()
                 && cap != null && cap.isNenUnlocked();

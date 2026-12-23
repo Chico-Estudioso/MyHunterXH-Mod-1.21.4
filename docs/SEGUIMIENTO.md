@@ -8,10 +8,9 @@
 
 | | |
 |---|---|
-| **En curso** | Preparar la Nueva Era: guion, plan y diseño de la ficha |
-| **⛔ Bloqueo** | **La CI no arranca.** GitHub la rechaza por un pago fallido o por el límite de gasto (Settings → Billing & plans). Sin ella no se puede compilar ni comprobar código |
-| **Siguiente** | Bloque 0, arreglos F1–F5 |
-| **Esperando al autor** | Decisiones D1–D7 · acceso a Blockbench · probar en juego lo de la tabla T |
+| **En curso** | Bloque 0: Bungee Gum, iconos y arreglos del arco 2 (#294) |
+| **Siguiente** | Bloque 1: ficha y atributos (A1–A6) |
+| **Esperando al autor** | Decisiones D2–D7 · acceso a Blockbench · probar T11 y T13–T15 |
 
 ## Cómo se lee
 
@@ -22,9 +21,10 @@
 | 🔨 | En marcha |
 | 🔀 | En `main` y compila, **sin confirmar en juego** |
 | ✅ | Probado en juego por el autor |
+| ❌ | Probado y falla |
 | ⛔ | Bloqueado |
 
-Que la CI salga verde solo significa que **compila**. Nada pasa a ✅ sin que el autor lo confirme.
+Que la CI salga verde solo significa que **compila y el servidor arranca**. Nada pasa a ✅ sin que el autor lo confirme.
 
 ---
 
@@ -44,11 +44,13 @@ El detalle de cada código está en [`PLAN-NUEVA-ERA.md`](PLAN-NUEVA-ERA.md).
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| F1 | Los enemigos con Nen salen a nivel 1 | ⬜ | |
-| F2 | El bando mafia es inalcanzable | ⬜ | |
-| F3 | Jefes repetidos al llamar al Corredor | ⬜ | |
-| F4 | Que la CI valide terreno y datos | ⬜ | |
-| F5 | El Corazón Escarlata cae de un golpe | ⬜ | |
+| F1 | Los enemigos con Nen salen a nivel 1 | 🔀 | #294 |
+| F2 | El bando mafia es inalcanzable | 🔀 | #294 |
+| F3 | Jefes repetidos al llamar al Corredor | 🔀 | #294 |
+| F4 | Que la CI valide terreno y datos | 🔀 | #294 |
+| F5 | El Corazón Escarlata cae de un golpe | 🔀 | #294 |
+| F6 | El segundo toque del Bungee Gum no llega | 🔀 | #294 |
+| F7 | El mod no arranca en un servidor dedicado | 🔀 | #294 |
 
 ### Bloque 1 — Ficha y atributos
 
@@ -72,12 +74,12 @@ El detalle de cada código está en [`PLAN-NUEVA-ERA.md`](PLAN-NUEVA-ERA.md).
 | H5 | Capítulos 8–10 | 🎨 | |
 | H6 | Decisión final | 🎨 | |
 
-### Bloque 3 — Mundo de Greed Island
+### Bloque 3 — Ampliar Pórpora
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| M1 | Dimensión nueva | ⬜ | |
-| M2 | Terreno y biomas | ⬜ | |
+| M1 | Entrar en Pórpora al empezar el arco 3 | ⬜ | |
+| M2 | Zonas distintas dentro de Pórpora | ⬜ | |
 | M3 | Poblaciones | ⬜ | |
 | M4 | Entrenamientos por zona | 🎨 | |
 | M5 | Enemigos, cartas y apertura de zonas | ⬜ | |
@@ -108,33 +110,52 @@ El detalle de cada código está en [`PLAN-NUEVA-ERA.md`](PLAN-NUEVA-ERA.md).
 | U2 | Pantallas de personaje | ⬜ |
 | U3 | Pantallas de técnicas | ⬜ |
 | U4 | Pantallas de mundo | ⬜ |
+| U5 | Icono para cada técnica (62) y uno por tipo de Nen | 🔀 #294 |
 
 ---
 
-## T — Hecho y pendiente de probar en juego
+## T — Pruebas en juego
 
-Todo esto está en `main` y compila, pero no consta que se haya jugado. Si ya probaste algo, dímelo y lo marco.
+El autor confirmó el 2026-12-23 que había probado prácticamente todo y que iba bien, **salvo el Bungee Gum** (T11).
 
 | Código | Qué probar | PR | Estado | Qué mirar |
 |---|---|---|---|---|
-| T1 | ¿Se crea un mundo nuevo y se entra en Pórpora? | #283–#285 | 🔀 | Lo primero: si el terreno tiene un error, puede impedir cargar el mundo |
-| T2 | Relieve, árboles y mena de Pórpora | #284 | 🔀 | Montañas, cuevas raras, árboles flotando |
-| T3 | Campamentos y minas | #285 | 🔀 | Que salgan sobre el suelo y con enemigos |
-| T4 | Santuario de aparición | #286 | 🔀 | Que no quede enterrado ni aparezcas atascado |
-| T5 | 9 cartas de bestia y cosméticas | #287 | 🔀 | Uso desde el Libro |
-| T6 | Arco 2: de Netero al Corazón Escarlata | #288–#290 | 🔀 | Con F1–F3 abiertos sale demasiado fácil |
-| T7 | Ko nuevo: 40–60 % del aura máxima | #291 | 🔀 | ¿Se nota la decisión o molesta? |
-| T8 | Gacha con premios variados | #280, #292 | 🔀 | Que la ficha se gaste y llegue el premio |
-| T9 | Los Maus: rarezas, extras y Quimera | #276–#282 | 🔀 | Coste y recarga por rareza |
-| T10 | Árbol de Hatsus al subir de nivel | #269 | 🔀 | Que se abra |
-| T11 | Técnicas en dos toques | #272, #274 | 🔀 | Cuenta atrás de 3 s |
-| T12 | Creador de Hatsus con el Examinador en 3D | #275 | 🔀 | Que no salga en negro |
+| T1 | ¿Se crea un mundo nuevo y se entra en Pórpora? | #283–#285 | ✅ | Lo primero: si el terreno tiene un error, puede impedir cargar el mundo |
+| T2 | Relieve, árboles y mena de Pórpora | #284 | ✅ | Montañas, cuevas raras, árboles flotando |
+| T3 | Campamentos y minas | #285 | ✅ | Que salgan sobre el suelo y con enemigos |
+| T4 | Santuario de aparición | #286 | ✅ | Que no quede enterrado ni aparezcas atascado |
+| T5 | 9 cartas de bestia y cosméticas | #287 | ✅ | Uso desde el Libro |
+| T6 | Arco 2: de Netero al Corazón Escarlata | #288–#290 | ✅ | Con F1–F3 abiertos sale demasiado fácil |
+| T7 | Ko nuevo: 40–60 % del aura máxima | #291 | ✅ | ¿Se nota la decisión o molesta? |
+| T8 | Gacha con premios variados | #280, #292 | ✅ | Que la ficha se gaste y llegue el premio |
+| T9 | Los Maus: rarezas, extras y Quimera | #276–#282 | ✅ | Coste y recarga por rareza |
+| T10 | Árbol de Hatsus al subir de nivel | #269 | ✅ | Que se abra |
+| T11 | Técnicas en dos toques | #272, #274 | ❌ | Fallaba el segundo toque. Rehecho en #294: volver a probar |
+| T12 | Creador de Hatsus con el Examinador en 3D | #275 | ✅ | Que no salga en negro |
+| T13 | Iconos de las técnicas | #294 | 🔀 | Que se vean en la barra, el loadout y los dos árboles |
+| T14 | Trabajos de la mafia en el arco 2 | #294 | 🔀 | Habla con el Corredor y ve a una Guarida: no te atacan y hay trabajos |
+| T15 | Dificultad del Corazón Carmesí | #294 | 🔀 | ¿Miembros fáciles, Arteria seria y Corazón duro? |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-23 — Bungee Gum, iconos y arreglos del arco 2 (#294)
+
+- **Hecho:** F1–F7 y U5. El segundo toque fallaba porque "pegado" se deducía del Veneno, y los no-muertos y las arañas
+  son inmunes. Ahora se recuerda a quién se enganchó, hay 10 s, no hay que volver a apuntar y no cobra dos veces.
+- **Encontrado de paso:** Copia de Nen nunca habría rematado un Bungee Gum copiado. Arreglado.
+- **Encontrado por la prueba nueva:** el mod **no cargaba en un servidor dedicado** (F7), por dos clases que mencionaban
+  código de cliente. En un jugador no se notaba. Además, Gradle daba por bueno un servidor que no arrancaba: ahora la
+  CI exige ver las pruebas pasadas.
+- **Decidido por el autor:** D1. El mundo del arco 3 y el Palacio están los dos en Pórpora. Guion y plan adaptados.
+- **Provisional:** D2, lo que se pierde y se queda al renacer. Se sigue con la tabla del guion hasta hablarlo.
+- **La CI vuelve a funcionar:** el repositorio es público. Ahora también arranca un servidor de Minecraft.
+- **Comprobado en servidor (CI):** arranca, las estructuras se generan, los enemigos salen a su nivel, hay trabajos de
+  la mafia desde el principio del arco 2 y cada técnica tiene icono.
+- **Sin probar en juego:** T11 (rehecho) y T13–T15.
 
 ### 2026-12-23 — Preparar la Nueva Era (#293)
 

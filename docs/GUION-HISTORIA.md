@@ -13,7 +13,7 @@ Estado de cada pieza: [`SEGUIMIENTO.md`](SEGUIMIENTO.md). Trabajo que implica: [
 |---|---|---|---|---|
 | 1 | **1. El Examen** | Te haces Cazador y despiertas el Nen | ★0 → ★1 | 🟦 Se queda como está |
 | 1 | **2. Las mafias y el talismán** | Las mafias buscan un talismán que abre los nodos del cuerpo | ★1 → ★3 | 🟦 Idea fijada · base jugable, falta alargarlo |
-| 1 | **3. Greed Island** | El mundo de las cartas: entrenar, ganar dinero, vencer a los 7 jefes | ★3 → ★5 | 🟦 Jefes y cartas hechos · falta el mundo |
+| 1 | **3. Greed Island** | El mundo de las cartas: entrenar, ganar dinero, vencer a los 7 jefes | ★3 → ★5 | 🟦 Jefes y cartas hechos · el mundo es Pórpora, falta ampliarlo |
 | 1 | **4. El Palacio** | Un enemigo con un Nen nunca visto te derrota y te hace empezar de cero | ★5 | 🟦 Idea fijada · por hacer |
 | 2 | **5. Acto 2 de la Nueva Era** | Vuelves a empezar, con una habilidad nata y enemigos nuevos | Prestigio 1 | 🟦 Idea fijada · se elabora más adelante |
 
@@ -171,9 +171,11 @@ En los tres casos **acabas llevándolo encima**, porque la historia lo necesita 
 🟦 Es el arco de las cartas. El jugador va a pasar **mucho tiempo** aquí, para entrenar y para ganar dinero.
 Necesita un mundo de verdad: montañas, bosques, etc.
 
-**Lo que hay hoy:** 7 jefes, sus cartas, el Libro y las arenas. **Lo que no hay:** mundo. Greed Island es un vacío
-donde aparecen arenas. El terreno con relieve que ya hicimos está en **Pórpora**, que solo se abre al vencer a los
-7 jefes.
+🟦 **Ese mundo es Pórpora**, y el Palacio del arco 4 está en el mismo sitio.
+
+**Lo que hay hoy:** 7 jefes con sus cartas, el Libro y las arenas; y Pórpora, con relieve, árboles, mena,
+campamentos, minas y santuario. **Lo que falta:** que Pórpora se abra **al empezar** el arco 3 (hoy pide haber vencido
+a los 7 jefes) y que tenga zonas distintas, poblaciones y entrenamientos.
 
 ### Entrada
 
@@ -186,7 +188,7 @@ donde aparecen arenas. El terreno con relieve que ya hicimos está en **Pórpora
 >
 > *(Da igual lo que respondas.)* **Voz de la isla:** ...Entendido. Que disfrute de su estancia.
 
-### Seis zonas, seis formas de entrenar 🟨
+### Seis zonas de Pórpora, seis formas de entrenar 🟨
 
 Cada zona entrena un atributo de la ficha ([diseño](DISENO-ATRIBUTOS-FICHA.md)). Así explorar, entrenar y ganar
 dinero son lo mismo.
@@ -200,7 +202,7 @@ dinero son lo mismo.
 | **Pantano de Aura** | Ciénaga que drena aura | Control | Llegar al centro sin quedarte a cero | Pouf |
 | **Altiplano del Vacío** | Meseta y viento | Aura | Mantener Ren contra la corriente | Uvogin |
 
-Los jefes siguen siendo 7 y en el mismo orden. Neferpitou y Meruem abren el camino a Pórpora.
+Los jefes siguen siendo 7 y en el mismo orden. Neferpitou y Meruem abren el camino al Palacio, en el centro de Pórpora.
 
 **Ciudades** 🟨: una de mercado (comprar y vender cartas), una de contratos (dinero) y un puerto (volver a casa).
 
@@ -219,12 +221,12 @@ Los jefes siguen siendo 7 y en el mismo orden. Neferpitou y Meruem abren el cami
 🟦 Llegas a un palacio donde hay un enemigo con una cantidad de Nen **que no se ha visto nunca**. Es el primer
 enemigo de la nueva era de enemigos. Te hace **volver a empezar de cero**.
 
-🟨 El Palacio está en **Pórpora**, que ya tiene montañas, campamentos, minas, 6 Guardianes y santuario, y a la que
-le falta justo su reto final. 🟨 Al enemigo lo llamo **el Primero** hasta que elijas nombre.
+🟦 El Palacio está en **Pórpora**, el mismo mundo donde llevas todo el arco 3 entrenando. Lo has visto de lejos desde
+el principio, cerrado, hasta que cae Meruem. 🟨 Al enemigo lo llamo **el Primero** hasta que elijas nombre.
 
 | # | Escena | Qué pasa |
 |---|---|---|
-| 1 | **El latido** | En Pórpora el talismán deja de obedecerte. Tira de ti hacia un punto del mapa |
+| 1 | **El latido** | Al caer Meruem, el talismán deja de obedecerte. Tira de ti hacia un punto del mapa |
 | 2 | **Los que esperan** | Los Guardianes no te atacan. Se apartan y se arrodillan. No es por ti |
 | 3 | **La puerta** | Gyo no muestra un color: muestra la pantalla entera blanca |
 | 4 | **El trono** | Conversación. Se abre la comparación de hexágonos: el suyo se sale de la ficha |
@@ -304,6 +306,9 @@ Creador de Hatsus. Así no hay dos iguales y ninguna sale gratis.
 
 ### Qué se pierde y qué se queda 🟨
 
+**Provisional (D2, 2026-12-23).** Es la propuesta con la que se sigue mientras el autor no diga otra cosa. No hay
+nada programado todavía, así que cambiarla no cuesta nada.
+
 | Se reinicia | Se queda |
 |---|---|
 | Nivel, XP y rango de estrellas | Nombre, clan y Tarjeta (con marca de prestigio) |
@@ -311,7 +316,7 @@ Creador de Hatsus. Así no hay dos iguales y ninguna sale gratis.
 | Hatsus, mejoras, árbol y mentores | **Un** Hatsu creado por ti, dormido hasta ★2 |
 | Maus y maestría de Shu | Colección de cartas (los jefes se pueden repetir) |
 | Reputaciones y contratos | Objetos, casa y mundo |
-| Talismán, talismanes sintonizados y reliquias | Jenny: se conserva una parte |
+| Talismán, talismanes sintonizados y reliquias | La mitad del Jenny |
 
 Los objetos no se tocan. Lo que se limita es **usarlos**: las armas y viales potentes piden rango. Si no, bastaría
 con guardarlo todo en un cofre antes de entrar.

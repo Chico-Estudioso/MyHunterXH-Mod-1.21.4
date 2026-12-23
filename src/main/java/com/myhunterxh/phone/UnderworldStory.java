@@ -46,6 +46,26 @@ public final class UnderworldStory {
     /** Reputación Mafia de partida (por defecto en la capability); "> base" = ya tocaste el bajo mundo. */
     private static final int MAFIA_BASELINE = -50;
 
+    /** Marca en los enemigos de una emboscada: de qué jugador son. */
+    private static final String AMBUSH_OWNER = "UnderworldAmbushOwner";
+    /** Radio en el que se busca una emboscada en curso antes de crear otra. */
+    private static final double AMBUSH_RADIUS = 96.0;
+
+    /** El Corredor te avala ante las familias durante el arco; después, solo si te ganaste su confianza. */
+    public static boolean isVouched(INenCapability cap) {
+        int stage = cap.getStoryStage();
+        return stage >= START_STAGE && (stage < STAGE_RESOLVED || sidesWithFamilies(cap));
+    }
+
+    /**
+     * ¿De qué lado estás? Con las familias si su reputación contigo es positiva: se empieza en -50, así que
+     * hay que haber hecho varios trabajos suyos. Comparar con la de la Asociación no valía, porque esa ya
+     * viene subida de las misiones anteriores al arco.
+     */
+    private static boolean sidesWithFamilies(INenCapability cap) {
+        return cap.getReputationMafia() > 0;
+    }
+
     public static void call(ServerPlayer sp) {
         INenCapability cap = NenCapabilityProvider.get(sp);
         int stage = cap.getStoryStage();
@@ -69,7 +89,8 @@ public final class UnderworldStory {
         say(sp, "Es §fel Corazón Carmesí§7: su núcleo late escarlata, sus miembros visten púrpura. No roban "
                 + "oro... roban §baura§7, vaciando a usuarios de Nen.");
         say(sp, "§7Primero, gánate un nombre aquí abajo. Acepta trabajos de la mafia o repórtalos a la Asociación:");
-        say(sp, "§7• Habla con el §fJefe Mafioso§7 en una Guarida para trabajos sucios (reputación Mafia).");
+        say(sp, "§7• Habla con el §fJefe Mafioso§7 en una Guarida. Le he dicho que vienes de mi parte: te dará "
+                + "trabajo y sus hombres no te tocarán, si tú no les tocas a ellos.");
         say(sp, "§7• O cumple §fcontratos de la Asociación§7 y limpia el bajo mundo (reputación Asociación).");
         if (engagedUnderworld(cap)) {
             advance(sp, cap, STAGE_KURAPIKA);
@@ -100,6 +121,10 @@ public final class UnderworldStory {
             say(sp, "§8[Objetivo] Gánatelos: rango §fCazador ★2§8 o §freputación Mafia ≥ 25§8.");
             return;
         }
+        if (ambushActive(sp)) {
+            say(sp, "¿Me llamas ahora? ¡La tienes encima! Acaba con §5la Arteria Carmesí§f.");
+            return;
+        }
         say(sp, "Te he colado en el §fmercado negro§7. En cuanto te hueles la trampa, saltan: §fla Arteria "
                 + "Carmesí§7 y su escolta púrpura. Acaba con ella y sabremos dónde late el Corazón.");
         spawnEnemy(sp, ModWorldNpcs.CARMESI_ARTERIA, "§5la Arteria Carmesí");
@@ -114,6 +139,10 @@ public final class UnderworldStory {
             say(sp, "§8[Objetivo] Alcanza rango §fCazador ★3§8 antes del enfrentamiento final.");
             return;
         }
+        if (ambushActive(sp)) {
+            say(sp, "¡No cuelgues, pelea! §4El Corazón Escarlata§f sigue en pie.");
+            return;
+        }
         say(sp, "Es la hora. La subasta del §bOjo de Aura§7 es la carnada: §4el Corazón Escarlata§7 asalta el "
                 + "mercado negro a por ella, con la Arteria y sus miembros. Acábalo y el sindicato caerá con él.");
         sp.sendSystemMessage(Component.literal("§4§l⚠ ¡El Corazón Carmesí asalta el mercado negro!"));
@@ -124,7 +153,7 @@ public final class UnderworldStory {
     }
 
     private static void epilogue(ServerPlayer sp, INenCapability cap) {
-        boolean mafiaSide = cap.getReputationMafia() > cap.getReputationAssociation();
+        boolean mafiaSide = sidesWithFamilies(cap);
         if (mafiaSide) {
             say(sp, "El puerto bajo es tuyo. Si necesitas trabajo sucio, ya sabes dónde encontrarme.");
         } else {
@@ -151,7 +180,7 @@ public final class UnderworldStory {
         INenCapability cap = NenCapabilityProvider.get(sp);
         if (cap.getStoryStage() != STAGE_CLIMAX) return;
         advance(sp, cap, STAGE_RESOLVED);
-        boolean mafiaSide = cap.getReputationMafia() > cap.getReputationAssociation();
+        boolean mafiaSide = sidesWithFamilies(cap);
         if (mafiaSide) {
             say(sp, "Lo hiciste a la manera de las familias: caos, sangre y un trono vacío que ahora es tuyo por derecho.");
             line(sp, "§e[Kurapika] §fNo apruebo tus métodos... pero el Corazón Carmesí ha caído y el Ojo de Aura está a salvo.");
@@ -172,19 +201,55 @@ public final class UnderworldStory {
         return cap.getReputationMafia() > MAFIA_BASELINE || cap.getReputationAssociation() > 0;
     }
 
-    /** Genera un enemigo del sindicato delante del jugador y lo pone a atacarle (emboscada de historia). */
+    /** ¿Sigue viva cerca una emboscada de este jugador? Evita jefes repetidos al volver a llamar. */
+    private static boolean ambushActive(ServerPlayer sp) {
+        String owner = sp.getUUID().toString();
+        return !sp.serverLevel().getEntitiesOfClass(WorldNpcEntity.class,
+                sp.getBoundingBox().inflate(AMBUSH_RADIUS),
+                e -> e.isAlive() && isBoss(e.getType())
+                        && owner.equals(e.getPersistentData().getString(AMBUSH_OWNER))).isEmpty();
+    }
+
+    private static boolean isBoss(EntityType<?> type) {
+        return type == ModWorldNpcs.CARMESI_ARTERIA.get() || type == ModWorldNpcs.CARMESI_CORAZON.get();
+    }
+
+    /** Genera un jefe del sindicato delante del jugador y lo pone a atacarle (emboscada de historia). */
     private static void spawnEnemy(ServerPlayer sp, Supplier<EntityType<WorldNpcEntity>> type, String name) {
-        ServerLevel level = sp.serverLevel();
-        BlockPos pos = sp.blockPosition().relative(sp.getDirection(), 4);
-        Mob e = type.get().spawn(level, pos, EntitySpawnReason.EVENT);
+        Mob e = ambusher(sp, type, sp.blockPosition().relative(sp.getDirection(), 4));
         if (e == null) return;
-        e.setPersistenceRequired();
         e.setCustomName(Component.literal(name));
         e.setCustomNameVisible(true);
-        e.setTarget(sp);
-        level.playSound(null, sp.blockPosition(),
+        sp.serverLevel().playSound(null, sp.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("entity.wither.spawn"),
                 net.minecraft.sounds.SoundSource.HOSTILE, 0.7F, 1.3F);
+    }
+
+    /** Crea un enemigo de la emboscada: marcado como tuyo, atacándote y con fecha de caducidad. */
+    private static Mob ambusher(ServerPlayer sp, Supplier<EntityType<WorldNpcEntity>> type, BlockPos wanted) {
+        ServerLevel level = sp.serverLevel();
+        Mob e = type.get().spawn(level, freeSpot(level, type.get(), wanted, sp.blockPosition()),
+                EntitySpawnReason.EVENT);
+        if (e == null) return null;
+        e.setPersistenceRequired();
+        e.getPersistentData().putString(AMBUSH_OWNER, sp.getUUID().toString());
+        e.setTarget(sp);
+        // Si huyes, no se quedan para siempre: desaparecen y puedes volver a llamar.
+        PhoneDuels.track(e.getUUID(), level.dimension().location().toString(), level.getGameTime()
+                + com.myhunterxh.common.config.NenConfig.COMMON.phoneAmbushDespawnSeconds.get() * 20L);
+        return e;
+    }
+
+    /** Sitio donde quepa, cerca del pedido: ni dentro de una pared ni en el aire. Si no hay, junto al jugador. */
+    private static BlockPos freeSpot(ServerLevel level, EntityType<?> type, BlockPos wanted, BlockPos fallback) {
+        for (int dy : new int[]{0, 1, -1, 2, -2, 3}) {
+            BlockPos p = wanted.above(dy);
+            if (!level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty()
+                    && level.noCollision(type.getSpawnAABB(p.getX() + 0.5, p.getY(), p.getZ() + 0.5))) {
+                return p;
+            }
+        }
+        return fallback;
     }
 
     private static void grantReward(ServerPlayer sp, INenCapability cap, boolean mafiaSide) {
@@ -207,15 +272,8 @@ public final class UnderworldStory {
 
     /** Genera una escolta de rasos alrededor del jugador (asalto del mercado negro). */
     private static void spawnGrunts(ServerPlayer sp, Supplier<EntityType<WorldNpcEntity>> type, int count) {
-        ServerLevel level = sp.serverLevel();
         for (int i = 0; i < count; i++) {
-            int dx = (i % 2 == 0) ? 3 : -3;
-            int dz = 3 + i;
-            BlockPos pos = sp.blockPosition().offset(dx, 0, dz);
-            Mob e = type.get().spawn(level, pos, EntitySpawnReason.EVENT);
-            if (e == null) continue;
-            e.setPersistenceRequired();
-            e.setTarget(sp);
+            ambusher(sp, type, sp.blockPosition().offset((i % 2 == 0) ? 3 : -3, 0, 3 + i));
         }
     }
 
