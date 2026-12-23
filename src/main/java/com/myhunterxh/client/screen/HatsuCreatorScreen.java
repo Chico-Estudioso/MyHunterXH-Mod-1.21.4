@@ -1,5 +1,6 @@
 package com.myhunterxh.client.screen;
 
+import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.entity.ExaminerEntity;
@@ -15,7 +16,6 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.SaveCustomHatsuPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -77,7 +77,6 @@ public class HatsuCreatorScreen extends NenScreen {
     private int paramScroll = 0;
 
     private static final int PARAM_COUNT = 17;
-    private static final int PARAM_VISIBLE = 7;
 
     private EditBox nameBox;
     private int cpScroll = 0;
@@ -95,7 +94,7 @@ public class HatsuCreatorScreen extends NenScreen {
 
     @Override
     protected void init() {
-        nameBox = new EditBox(this.font, left() + 20, top() + H() - 34, 220, 16,
+        nameBox = new EditBox(this.font, left() + PAD, footY(), 150, 16,
                 Component.translatable("screen.myhunterxh.hatsu_creator.name"));
         nameBox.setMaxLength(28);
         nameBox.setValue("Hatsu propio");
@@ -103,11 +102,37 @@ public class HatsuCreatorScreen extends NenScreen {
         loadSlot(slot);
     }
 
-    // ── Geometría (layout a pantalla completa con márgenes) ──
-    private int left() { return 20; }
-    private int top() { return 20; }
-    private int W() { return this.width - 40; }
-    private int H() { return this.height - 40; }
+    // ── Geometría: todo sale de aquí, tanto lo que se pinta como lo que se pulsa. Tiene que caber en 480×270, que es lo
+    // que queda en una pantalla de 1080p con la escala automática. ──
+    private static final int PAD = 12;
+    private static final int GAP = 8;
+    private static final int ROW = 14;
+    /** Reparto del ancho: efectos, parámetros, vista previa y contrapartes. */
+    private static final int[] SHARES = {78, 138, 98, 102};
+
+    private int left() { return 8; }
+    private int top() { return 8; }
+    private int W() { return this.width - 16; }
+    private int H() { return this.height - 16; }
+    private int bodyY() { return top() + 26; }
+    private int bodyH() { return H() - 26 - 28; }
+    private int footY() { return top() + H() - 22; }
+    private int buttonX(int i) { return left() + W() - PAD - 196 + i * 66; }
+    private int slotX(int i) { return left() + W() - PAD - 56 + i * 20; }
+
+    private int colW(int col) {
+        return (W() - 2 * PAD - 3 * GAP) * SHARES[col] / 416;
+    }
+    private int colX(int col) {
+        int x = left() + PAD;
+        for (int i = 0; i < col; i++) x += colW(i) + GAP;
+        return x;
+    }
+    private int paramRows() { return Math.min(PARAM_COUNT, (bodyH() - ROW - 22) / ROW); }
+    private int castY() { return bodyY() + ROW + paramRows() * ROW + 6; }
+    private int previewH() { return bodyH() - 12 - 46; }
+    private int checkRows() { return (bodyH() - ROW) / ROW; }
+    private int effectConfigY() { return bodyY() + ROW + CustomEffect.values().length * ROW + 4; }
 
     private void loadSlot(int s) {
         slot = s;
@@ -168,42 +193,29 @@ public class HatsuCreatorScreen extends NenScreen {
                 l + w / 2, t + 6, GOLD);
         drawBackChip(g, l + 4, t + 3, mouseX, mouseY, "‹ Volver");
 
-        int colW = (w - 40) / 4;
-        int c0 = l + 16;                 // efectos
-        int c1 = c0 + colW;              // parámetros
-        int c2 = c1 + colW;              // preview + balance
-        int c3 = c2 + colW + 8;          // checklist
-        int gy = t + 40;
-
-        renderEffects(g, c0, gy, colW - 16, mouseX, mouseY);
-        renderParams(g, c1, gy, colW - 16, mouseX, mouseY);
-        renderPreviewAndBalance(g, c2, gy, colW - 8, h - 120, mouseX, mouseY);
-        renderChecklist(g, c3, gy, l + w - c3 - 12, mouseX, mouseY);
-        renderCastingMode(g, c1, t + h - 60, colW - 16, mouseX, mouseY);
-        renderSlotsAndButtons(g, l + w - 200, t + h - 34, mouseX, mouseY);
-
-        g.drawString(this.font, Component.translatable("screen.myhunterxh.hatsu_creator.name"),
-                l + 20, t + h - 46, DIM, false);
+        renderEffects(g, colX(0), bodyY(), colW(0), mouseX, mouseY);
+        renderParams(g, colX(1), bodyY(), colW(1), mouseX, mouseY);
+        renderPreviewAndBalance(g, colX(2), bodyY(), colW(2), previewH(), mouseX, mouseY);
+        renderChecklist(g, colX(3), bodyY(), colW(3), mouseX, mouseY);
+        renderCastingMode(g, colX(1), castY(), colW(1), mouseX, mouseY);
+        renderSlotsAndButtons(g, mouseX, mouseY);
         super.render(g, mouseX, mouseY, partial); // EditBox
     }
 
     private void renderEffects(GuiGraphics g, int x, int y, int w, int mx, int my) {
         g.drawString(this.font, "❖ Efectos", x, y, GOLD, false);
         CustomEffect[] all = CustomEffect.values();
-        int cell = 22, gap = 4, cols = 2;
-        int cw = (w - gap) / cols;
         for (int i = 0; i < all.length; i++) {
-            int cx = x + (i % cols) * (cw + gap);
-            int cyy = y + 14 + (i / cols) * (cell + gap);
+            int cy = y + ROW + i * ROW;
             boolean sel = effects.contains(all[i]);
-            boolean hov = mx >= cx && mx < cx + cw && my >= cyy && my < cyy + cell;
-            g.fill(cx, cyy, cx + cw, cyy + cell, sel ? CELL_SEL : (hov ? 0xFF243056 : CELL));
-            if (sel) g.fill(cx, cyy, cx + cw, cyy + 1, GOLD);
-            g.drawString(this.font, Component.translatable(all[i].displayKey()),
-                    cx + 4, cyy + 7, sel ? GOLD : TEXT, false);
+            boolean hov = mx >= x && mx < x + w && my >= cy && my < cy + ROW - 1;
+            g.fill(x, cy, x + w, cy + ROW - 1, sel ? CELL_SEL : (hov ? 0xFF243056 : CELL));
+            if (sel) g.fill(x, cy, x + 2, cy + ROW - 1, GOLD);
+            g.drawString(this.font, trim(Component.translatable(all[i].displayKey()).getString(), w - 8),
+                    x + 6, cy + 3, sel ? GOLD : TEXT, false);
         }
         // Ajustes por efecto: solo aparecen si su efecto está seleccionado.
-        int cfgY = y + 14 + ((all.length + 1) / cols) * (cell + gap) + 2;
+        int cfgY = effectConfigY();
         if (effects.contains(CustomEffect.ZONE)) {
             String zn = Component.translatable(zoneKindKey()).getString();
             g.drawString(this.font, "Zona: §e" + zn + " §7‹ ›", x, cfgY, TEXT, false);
@@ -236,12 +248,13 @@ public class HatsuCreatorScreen extends NenScreen {
 
     private void renderParams(GuiGraphics g, int x, int y, int w, int mx, int my) {
         g.drawString(this.font, "⚙ Parámetros", x, y, GOLD, false);
-        paramScroll = Math.max(0, Math.min(paramScroll, PARAM_COUNT - PARAM_VISIBLE));
+        int rows = paramRows();
+        paramScroll = Math.max(0, Math.min(paramScroll, PARAM_COUNT - rows));
         CustomHatsuData data = build();
-        for (int r = 0; r < PARAM_VISIBLE; r++) {
+        for (int r = 0; r < rows; r++) {
             int i = paramScroll + r;
             if (i >= PARAM_COUNT) break;
-            int ry = y + 15 + r * 15;
+            int ry = y + ROW + 2 + r * ROW;
             double cost = HatsuBalance.dimCost(paramDim(i), data, type);
             String costStr = cost > 0.01 ? " §c-" + fmt((float) cost) : "";
             g.drawString(this.font, trim(paramLabel(i) + ": §e" + paramValue(i) + costStr, w - 26), x, ry, TEXT, false);
@@ -250,8 +263,8 @@ public class HatsuCreatorScreen extends NenScreen {
             g.fill(x + w - 10, ry - 1, x + w, ry + 9, CELL);
             g.drawString(this.font, "+", x + w - 7, ry, GOLD, false);
         }
-        if (PARAM_COUNT > PARAM_VISIBLE) {
-            g.drawString(this.font, "§8▲▼ rueda", x, y + 15 + PARAM_VISIBLE * 15, DIM, false);
+        if (PARAM_COUNT > rows) {
+            g.drawString(this.font, "▲▼", x + w - 16, y, DIM, false);
         }
     }
 
@@ -301,15 +314,15 @@ public class HatsuCreatorScreen extends NenScreen {
     }
 
     private void renderCastingMode(GuiGraphics g, int x, int y, int w, int mx, int my) {
-        g.drawString(this.font, "Modo de casteo", x, y, GOLD, false);
-        HatsuCastMode[] modes = {HatsuCastMode.INSTANT, HatsuCastMode.CHARGE, HatsuCastMode.CHANNELED};
-        String[] nm = {"Instantáneo", "Cargado", "Canalizado"};
-        for (int i = 0; i < 3; i++) {
-            int cx = x + i * (w / 3);
-            boolean sel = castMode == modes[i];
-            g.fill(cx, y + 12, cx + w / 3 - 4, y + 26, sel ? CELL_SEL : CELL);
-            g.drawString(this.font, nm[i], cx + 3, y + 16, sel ? GOLD : DIM, false);
-        }
+        boolean hov = mx >= x && mx < x + w && my >= y && my < y + ROW;
+        g.fill(x, y, x + w, y + ROW, hov ? 0xFF243056 : CELL);
+        String mode = switch (castMode) {
+            case CHARGE -> "Cargado";
+            case CHANNELED -> "Canalizado";
+            default -> "Instantáneo";
+        };
+        g.drawString(this.font, "Casteo: §e" + mode, x + 4, y + 3, TEXT, false);
+        g.drawString(this.font, "›", x + w - 8, y + 3, GOLD, false);
     }
 
     private void renderPreviewAndBalance(GuiGraphics g, int x, int y, int w, int h, int mouseX, int mouseY) {
@@ -327,29 +340,28 @@ public class HatsuCreatorScreen extends NenScreen {
         // Lanzador 3D (modelo GeckoLib del Examinador, una ENTIDAD APARTE). No se usa mc.player: renderizar
         // la entidad-jugador local a escala grande en la GUI rompía el render (todo negro). Si el 3D falla,
         // se cae al muñeco 2D de reserva.
-        int casterX = x + 16, casterFeet = py + h - 12;
-        boolean caster3D = renderCaster3D(g, casterX, casterFeet, Math.max(14, h / 3), shown);
+        boolean caster3D = renderCaster3D(g, x + 2, py + 14, x + w / 2, py + h - 13, shown);
         renderEffectScene(g, x, py, w, h, col, caster3D, shown);
         // Selector de estilo (clic en el preview: izquierda anterior / derecha siguiente).
         String an = Component.translatable(animStyle.displayKey()).getString();
         g.drawCenteredString(this.font, "‹ " + an + " ›", x + w / 2, py + h - 11, GOLD);
         // Balance meter
-        int by = py + h + 10;
+        int by = py + h + 5;
         g.drawCenteredString(this.font, "Balance", x + w / 2, by, GOLD);
         CustomHatsuData data = build();
         double adv = HatsuBalance.advantageCost(data, type);
         double credit = HatsuBalance.counterpartCredit(data);
         double bal = adv - credit;
-        int barY = by + 12;
+        int barY = by + 11;
         g.fill(x, barY, x + w / 2, barY + 8, 0xFF2A5A32);
         g.fill(x + w / 2, barY, x + w, barY + 8, 0xFF5A2A2A);
         // marcador: centro = 0; se desplaza a la derecha si sobra poder
         double span = Math.max(6.0, adv + credit + 6.0);
         int hx = x + w / 2 + (int) (Math.max(-1, Math.min(1, bal / span)) * (w / 2 - 4));
         g.fill(hx - 2, barY - 2, hx + 2, barY + 10, bal <= 0.01 ? GREEN : RED);
-        g.drawCenteredString(this.font, (bal <= 0.01 ? "§aBalanceada" : "§cSobran +" + fmt((float) bal))
-                + " §7(ventaja " + fmt((float) adv) + "/" + fmt((float) HatsuBalance.maxBudget(hunterLevel())) + ")",
-                x + w / 2, barY + 12, TEXT);
+        g.drawCenteredString(this.font, bal <= 0.01 ? "§aBalanceada" : "§cSobran +" + fmt((float) bal), x + w / 2, barY + 11, TEXT);
+        g.drawCenteredString(this.font, trim("Ventaja " + fmt((float) adv) + "/" + fmt((float) HatsuBalance.maxBudget(hunterLevel())), w),
+                x + w / 2, barY + 21, DIM);
     }
 
     /** Vista previa 2D animada del estilo elegido (coloreada por tu tipo). */
@@ -452,7 +464,7 @@ public class HatsuCreatorScreen extends NenScreen {
      * hacia el efecto (a la derecha) y sincroniza la animación con el efecto mostrado. Si algo falla, marca
      * el fallo y devuelve {@code false} para caer al muñeco 2D (nunca crashea el GUI).
      */
-    private boolean renderCaster3D(GuiGraphics g, int cx, int feetY, int scale, CustomEffect shown) {
+    private boolean renderCaster3D(GuiGraphics g, int x1, int y1, int x2, int y2, CustomEffect shown) {
         if (casterFailed) return false;
         try {
             Minecraft mc = Minecraft.getInstance();
@@ -466,16 +478,8 @@ public class HatsuCreatorScreen extends NenScreen {
                 lastCastLoop = loop;
                 casterNpc.triggerAnim(animForEffect(shown));
             }
-            int half = Math.max(10, scale / 2);
-            // Orientación fija en 3/4 mirando a la derecha (hacia el efecto): pseudo-ratón desplazado.
-            float rectCx = cx, rectCy = feetY - scale * 0.75F;
-            float faceX = rectCx - scale * 1.5F; // a la izquierda del centro → el modelo gira a la derecha
-            float faceY = rectCy - scale * 0.4F; // ligeramente arriba → se le ve la cara
-            // Vacía el lote 2D pendiente ANTES de la entidad para que las columnas no se recorten a su caja.
-            g.flush();
-            InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx - half, feetY - scale, cx + half, feetY,
-                    scale, 0.0625F, faceX, faceY, casterNpc);
-            return true;
+            // Orientación fija en 3/4 mirando a la derecha, hacia el efecto. La caja se ajusta sola a su altura.
+            return NenUI.entityModel(g, x1, y1, x2, y2, x1 - 30, y1 + (y2 - y1) * 0.25F, casterNpc);
         } catch (Throwable t) {
             casterFailed = true;
             return false;
@@ -602,53 +606,55 @@ public class HatsuCreatorScreen extends NenScreen {
     private void renderChecklist(GuiGraphics g, int x, int y, int w, int mx, int my) {
         g.drawString(this.font, "✔ Contrapartes", x, y, GOLD, false);
         Counterpart[] all = Counterpart.values();
-        int rows = 11;
+        int rows = checkRows();
+        String full = null;
         cpScroll = Math.max(0, Math.min(cpScroll, Math.max(0, all.length - rows)));
         for (int r = 0; r < rows; r++) {
             int i = cpScroll + r;
             if (i >= all.length) break;
-            int ry = y + 14 + r * 15;
+            int ry = y + ROW + r * ROW;
             boolean on = counterparts.contains(all[i]);
             boolean hov = mx >= x && mx < x + w && my >= ry && my < ry + 14;
             g.fill(x, ry, x + 10, ry + 10, on ? RED : CELL);
             if (on) g.drawString(this.font, "✔", x + 1, ry + 1, 0xFFFFFFFF, false);
             String nm = Component.translatable(all[i].displayKey()).getString() + " §8+" + all[i].credit();
-            g.drawString(this.font, trim(nm, w - 16), x + 14, ry + 1, hov ? GOLD : TEXT, false);
+            g.drawString(this.font, trim(nm, w - 14), x + 14, ry + 1, hov ? GOLD : TEXT, false);
+            if (hov && this.font.width(nm) > w - 14) full = nm;
         }
+        if (all.length > rows) g.drawString(this.font, "▲▼", x + w - 12, y, DIM, false);
+        if (full != null) g.renderTooltip(this.font, Component.literal(full), mx, my);
     }
 
-    private void renderSlotsAndButtons(GuiGraphics g, int x, int y, int mx, int my) {
+    private void renderSlotsAndButtons(GuiGraphics g, int mx, int my) {
         for (int i = 0; i < 3; i++) {
-            int sx = x + i * 20;
+            int sx = slotX(i), y = top() + 4;
             boolean sel = i == slot;
             boolean avail = i < slots;
-            g.fill(sx, y - 22, sx + 16, y - 6, sel ? CELL_SEL : CELL);
-            g.drawString(this.font, String.valueOf(i + 1), sx + 5, y - 18, avail ? (sel ? GOLD : TEXT) : DIM, false);
+            g.fill(sx, y, sx + 16, y + 14, sel ? CELL_SEL : CELL);
+            g.drawString(this.font, String.valueOf(i + 1), sx + 5, y + 3, avail ? (sel ? GOLD : TEXT) : DIM, false);
         }
         String[] btn = {"GUARDAR", "EXPORTAR", "IMPORTAR"};
         for (int i = 0; i < 3; i++) {
-            int bx = x + i * 66;
-            g.fill(bx, y, bx + 62, y + 16, CELL);
-            g.fill(bx, y, bx + 62, y + 1, BORDER);
-            g.drawCenteredString(this.font, btn[i], bx + 31, y + 4, GOLD);
+            int bx = buttonX(i), y = footY();
+            boolean hov = mx >= bx && mx < bx + 62 && my >= y && my < y + 16;
+            NenUI.button(g, this.font, Component.literal(btn[i]), bx, y, 62, 16, true, hov);
         }
     }
 
     @Override
     public boolean mouseClicked(double mxD, double myD, int button) {
         int mx = (int) mxD, my = (int) myD;
-        int l = left(), t = top(), w = W(), h = H();
+        int l = left(), t = top();
         // Volver al Árbol de Hatsu (padre desde el que se abre el Creador).
         if (inBackChip(mx, my, l + 4, t + 3, "‹ Volver")) {
             net.minecraft.client.Minecraft.getInstance().setScreen(new UmbrellaTreeScreen());
             return true;
         }
-        int colW = (w - 40) / 4;
-        int c0 = l + 16, c1 = c0 + colW, c2 = c1 + colW, c3 = c1 + colW + colW + 8;
-        int gy = t + 40;
+        int c0 = colX(0), c1 = colX(1), c2 = colX(2), c3 = colX(3);
+        int gy = bodyY();
 
         // Preview: clic izquierda = estilo anterior, derecha = siguiente
-        int pvW = colW - 8, pvPy = gy + 12, pvH = h - 120;
+        int pvW = colW(2), pvPy = gy + 12, pvH = previewH();
         if (mx >= c2 && mx < c2 + pvW && my >= pvPy && my < pvPy + pvH) {
             cycleStyle(mx < c2 + pvW / 2 ? -1 : 1);
             return true;
@@ -656,18 +662,16 @@ public class HatsuCreatorScreen extends NenScreen {
 
         // Efectos
         CustomEffect[] fx = CustomEffect.values();
-        int cw = (colW - 16 - 4) / 2;
         for (int i = 0; i < fx.length; i++) {
-            int cx = c0 + (i % 2) * (cw + 4);
-            int cyy = gy + 14 + (i / 2) * 26;
-            if (mx >= cx && mx < cx + cw && my >= cyy && my < cyy + 22) {
+            int cy = gy + ROW + i * ROW;
+            if (mx >= c0 && mx < c0 + colW(0) && my >= cy && my < cy + ROW - 1) {
                 if (!effects.add(fx[i])) effects.remove(fx[i]);
                 return true;
             }
         }
         // Ajustes por efecto (cíclicos): zona, cono del rayo, salto de la cadena.
-        int cfgY = gy + 14 + ((fx.length + 1) / 2) * 26 + 2;
-        int cfgW = colW - 16;
+        int cfgY = effectConfigY();
+        int cfgW = colW(0);
         if (effects.contains(CustomEffect.ZONE)) {
             if (my >= cfgY && my < cfgY + 10 && mx >= c0 && mx < c0 + cfgW) {
                 NenZone.Kind[] ks = NenZone.Kind.values();
@@ -691,48 +695,45 @@ public class HatsuCreatorScreen extends NenScreen {
             cfgY += 11;
         }
         // Params -/+ (lista con scroll)
-        int px = c1, pw = colW - 16;
-        for (int r = 0; r < PARAM_VISIBLE; r++) {
+        int px = c1, pw = colW(1);
+        for (int r = 0; r < paramRows(); r++) {
             int i = paramScroll + r;
             if (i >= PARAM_COUNT) break;
-            int ry = gy + 15 + r * 15;
+            int ry = gy + ROW + 2 + r * ROW;
             if (my >= ry - 1 && my < ry + 9) {
                 if (mx >= px + pw - 22 && mx < px + pw - 12) { adjust(i, -1); return true; }
                 if (mx >= px + pw - 10 && mx < px + pw) { adjust(i, +1); return true; }
             }
         }
         // Modo de casteo
-        int cmY = t + h - 60;
-        HatsuCastMode[] modes = {HatsuCastMode.INSTANT, HatsuCastMode.CHARGE, HatsuCastMode.CHANNELED};
-        for (int i = 0; i < 3; i++) {
-            int cx = c1 + i * ((colW - 16) / 3);
-            if (mx >= cx && mx < cx + (colW - 16) / 3 - 4 && my >= cmY + 12 && my < cmY + 26) {
-                castMode = modes[i]; return true;
-            }
+        if (mx >= c1 && mx < c1 + colW(1) && my >= castY() && my < castY() + ROW) {
+            castMode = switch (castMode) {
+                case INSTANT -> HatsuCastMode.CHARGE;
+                case CHARGE -> HatsuCastMode.CHANNELED;
+                default -> HatsuCastMode.INSTANT;
+            };
+            return true;
         }
         // Contrapartes
         Counterpart[] cps = Counterpart.values();
-        int chW = l + w - c3 - 12;
-        for (int r = 0; r < 11; r++) {
+        int chW = colW(3);
+        for (int r = 0; r < checkRows(); r++) {
             int i = cpScroll + r;
             if (i >= cps.length) break;
-            int ry = gy + 14 + r * 15;
+            int ry = gy + ROW + r * ROW;
             if (mx >= c3 && mx < c3 + chW && my >= ry && my < ry + 14) {
                 if (!counterparts.add(cps[i])) counterparts.remove(cps[i]);
                 return true;
             }
         }
         // Slots + botones
-        int bx0 = l + w - 200, by = t + h - 34;
         for (int i = 0; i < 3; i++) {
-            int sx = bx0 + i * 20;
-            if (i < slots && mx >= sx && mx < sx + 16 && my >= by - 22 && my < by - 6) {
+            if (i < slots && mx >= slotX(i) && mx < slotX(i) + 16 && my >= t + 4 && my < t + 18) {
                 loadSlot(i); return true;
             }
         }
         for (int i = 0; i < 3; i++) {
-            int bx = bx0 + i * 66;
-            if (mx >= bx && mx < bx + 62 && my >= by && my < by + 16) {
+            if (mx >= buttonX(i) && mx < buttonX(i) + 62 && my >= footY() && my < footY() + 16) {
                 if (i == 0) doSave();
                 else if (i == 1) doExport();
                 else doImport();
@@ -745,10 +746,9 @@ public class HatsuCreatorScreen extends NenScreen {
     @Override
     public boolean mouseScrolled(double mx, double my, double dx, double dy) {
         int step = (int) Math.signum(dy);
-        int colW = (W() - 40) / 4;
-        int c1 = left() + 16 + colW; // columna de parámetros
-        if (mx >= c1 && mx < c1 + colW) {
-            paramScroll = Math.max(0, Math.min(PARAM_COUNT - PARAM_VISIBLE, paramScroll - step));
+        int c1 = colX(1); // columna de parámetros
+        if (mx >= c1 && mx < c1 + colW(1)) {
+            paramScroll = Math.max(0, Math.min(PARAM_COUNT - paramRows(), paramScroll - step));
         } else {
             cpScroll = Math.max(0, cpScroll - step);
         }

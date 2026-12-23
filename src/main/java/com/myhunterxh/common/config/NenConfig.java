@@ -19,15 +19,18 @@ public final class NenConfig {
     }
 
     // --- Regeneracion ---
-    public final ModConfigSpec.DoubleValue regenBasePassive;
-    public final ModConfigSpec.DoubleValue regenRenActive;
-    public final ModConfigSpec.DoubleValue regenTenCost;
-    public final ModConfigSpec.DoubleValue regenAuraActiveCost;
+    public final ModConfigSpec.IntValue regenRefillSeconds;
+    public final ModConfigSpec.DoubleValue regenOutOfCombat;
+    public final ModConfigSpec.DoubleValue regenZetsu;
+    public final ModConfigSpec.DoubleValue regenAuraOff;
 
     // --- Ren (estado sostenido) ---
     public final ModConfigSpec.DoubleValue renBoostMultiplier;
     public final ModConfigSpec.IntValue renDurationTicks;
     public final ModConfigSpec.IntValue renCooldownTicks;
+    public final ModConfigSpec.IntValue renCooldownMinTicks;
+    public final ModConfigSpec.DoubleValue renCooldownPerHeld;
+    public final ModConfigSpec.DoubleValue renStrikeMultiplier;
     public final ModConfigSpec.DoubleValue renDrainPerSecond;
 
     // --- XP por combate y dominio del aura (Fase 8) ---
@@ -49,7 +52,8 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue renTestAuraPerMilestone;
 
     // --- Ko (golpe concentrado) ---
-    public final ModConfigSpec.DoubleValue koDamageMultiplier;
+    public final ModConfigSpec.IntValue koWindowTicks;
+    public final ModConfigSpec.DoubleValue koRefund;
     /** Coste de Ko (fracción del aura MÁXIMA) escalado por tier — decisión táctica, no DPS sostenido. */
     public final ModConfigSpec.DoubleValue koCostPrincipiante;
     public final ModConfigSpec.DoubleValue koCostAvanzado;
@@ -63,11 +67,10 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue koTierElite;
 
     // --- Ken (defensa total) ---
-    public final ModConfigSpec.DoubleValue kenDamageReduction;
     public final ModConfigSpec.DoubleValue kenCostPerSecond;
 
     // --- Ryu (redistribucion de aura: ataque + defensa equilibrados) ---
-    public final ModConfigSpec.DoubleValue ryuOffenseMultiplier;
+    public final ModConfigSpec.DoubleValue ryuStrikeMultiplier;
     public final ModConfigSpec.DoubleValue ryuDrainPerSecond;
 
     // --- Ten (el aura defensiva tambien refuerza levemente los golpes) ---
@@ -108,7 +111,8 @@ public final class NenConfig {
     // --- Efectos 3D (GeckoLib) — opcionales; con false solo se ven las particulas vanilla ---
     public final ModConfigSpec.BooleanValue enable3dModels;    // interruptor maestro
     public final ModConfigSpec.BooleanValue enable3dAura;      // aura de llama 3D del jugador
-    public final ModConfigSpec.BooleanValue enable3dChargeOrb; // orbe de carga en la mano
+    public final ModConfigSpec.BooleanValue enable3dChargeOrb; // energía que se junta en la mano
+    public final ModConfigSpec.BooleanValue castAnimations;    // postura del cuerpo al cargar y lanzar
 
     // Atributos del Cazador (Ficha)
     public final ModConfigSpec.IntValue attrTrainedMax;
@@ -190,6 +194,7 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue attrDodgeCrit;
     public final ModConfigSpec.IntValue attrDodgeCritTicks;
     public final ModConfigSpec.DoubleValue attrIdleRegen;
+    public final ModConfigSpec.DoubleValue attrEnduranceFloorKen;
     public final ModConfigSpec.DoubleValue attrCollapseFactor;
     public final ModConfigSpec.IntValue attrCheapEvery;
     public final ModConfigSpec.DoubleValue attrCheapFactor;
@@ -255,7 +260,7 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue npcNenPowerMax;
     public final ModConfigSpec.DoubleValue combatDamageNoNen;
     public final ModConfigSpec.DoubleValue combatDamageTen;
-    public final ModConfigSpec.DoubleValue combatDamageRen;
+    public final ModConfigSpec.DoubleValue combatDamageKen;
     public final ModConfigSpec.DoubleValue combatDamageAuraOnly;
     // Resistencia de TEN por tier (reducción de daño entrante, 0–1)
     public final ModConfigSpec.DoubleValue tenResistPrincipiante;
@@ -502,14 +507,14 @@ public final class NenConfig {
 
     private NenConfig(ModConfigSpec.Builder b) {
         b.comment("MyHunterXH - configuracion del sistema de Nen").push("regen");
-        regenBasePassive = b.comment("Regeneracion pasiva base (aura/segundo) con aura activa sin tecnica")
-                .defineInRange("base_passive", 0.5, 0.0, 100.0);
-        regenRenActive = b.comment("Carga de aura con Ren activo y quieto (aura/segundo)")
-                .defineInRange("ren_active", 1.2, 0.0, 100.0);
-        regenTenCost = b.comment("Coste de mantener Ten (aura/segundo)")
-                .defineInRange("ten_cost", 0.1, 0.0, 100.0);
-        regenAuraActiveCost = b.comment("Coste pasivo de mantener el aura activa (aura/segundo)")
-                .defineInRange("aura_active_cost", 0.08, 0.0, 100.0);
+        regenRefillSeconds = b.comment("Segundos que tarda el aura en llenarse desde cero, en Ten y peleando")
+                .defineInRange("refill_seconds", 240, 1, 100000);
+        regenOutOfCombat = b.comment("Cuanto mas rapido vuelve el aura fuera de combate (10 s sin dar ni recibir)")
+                .defineInRange("out_of_combat", 3.0, 0.0, 100.0);
+        regenZetsu = b.comment("Cuanto mas rapido vuelve el aura en Zetsu")
+                .defineInRange("zetsu", 2.0, 0.0, 100.0);
+        regenAuraOff = b.comment("Parte de la regeneracion que conservas con el aura apagada")
+                .defineInRange("aura_off", 0.5, 0.0, 10.0);
         b.pop();
 
         b.push("ren");
@@ -518,8 +523,14 @@ public final class NenConfig {
         renDurationTicks = b.comment(
                 "Tope de seguridad de sostenimiento del Ren en ticks (normalmente se agota antes el aura)")
                 .defineInRange("duration_ticks", 1200, 1, 72000);
-        renCooldownTicks = b.comment("Cooldown del Ren en ticks tras soltarlo (60s = 1200)")
+        renCooldownTicks = b.comment("Recarga maxima del Ren en ticks tras soltarlo (60s = 1200)")
                 .defineInRange("cooldown_ticks", 1200, 0, 72000);
+        renCooldownMinTicks = b.comment("Recarga minima del Ren, aunque lo sueltes enseguida (10s = 200)")
+                .defineInRange("cooldown_min_ticks", 200, 0, 72000);
+        renCooldownPerHeld = b.comment("Recarga por cada tick aguantado, hasta cooldown_ticks")
+                .defineInRange("cooldown_per_held", 1.5, 0.0, 100.0);
+        renStrikeMultiplier = b.comment("Multiplicador de dano de los golpes en Ren")
+                .defineInRange("strike_multiplier", 1.6, 1.0, 10.0);
         renDrainPerSecond = b.comment("Aura drenada por segundo mientras el Ren esta sostenido")
                 .defineInRange("drain_per_second", 4.0, 0.0, 1000.0);
         b.pop();
@@ -563,8 +574,10 @@ public final class NenConfig {
         b.pop();
 
         b.push("ko");
-        koDamageMultiplier = b.comment("Multiplicador de dano del golpe de Ko")
-                .defineInRange("damage_multiplier", 3.0, 1.0, 100.0);
+        koWindowTicks = b.comment("Ticks que aguanta armado el golpe de Ko antes de deshacerse (200 = 10s)")
+                .defineInRange("window_ticks", 200, 1, 72000);
+        koRefund = b.comment("Parte del coste que vuelve si el Ko se deshace sin pegar")
+                .defineInRange("refund", 0.5, 0.0, 1.0);
         koCostPrincipiante = b.comment("Coste de Ko: fraccion del aura MAXIMA en tier Principiante (0-1)")
                 .defineInRange("cost_principiante", 0.40, 0.0, 1.0);
         koCostAvanzado = b.comment("Coste de Ko: fraccion del aura MAXIMA en tier Avanzado (0-1)")
@@ -586,17 +599,14 @@ public final class NenConfig {
         b.pop();
 
         b.push("ken");
-        kenDamageReduction = b.comment("Reduccion de dano recibido con Ken activo (0-1)")
-                .defineInRange("damage_reduction", 0.4, 0.0, 1.0);
-        kenCostPerSecond = b.comment("Coste de mantener Ken (aura/segundo)")
-                .defineInRange("cost_per_second", 0.3, 0.0, 100.0);
+        kenCostPerSecond = b.comment("Aura drenada por segundo mientras Ken esta activo")
+                .defineInRange("drain_per_second", 1.0, 0.0, 100.0);
         b.pop();
 
-        b.comment("Ryu: redistribucion del aura en tiempo real (bonus ofensivo + defensa de Ten)")
+        b.comment("Ryu: redistribucion del aura en tiempo real (entre Ren y Ken)")
                 .push("ryu");
-        ryuOffenseMultiplier = b.comment(
-                "Multiplicador de dano de los golpes mientras Ryu esta activo (menor que Ren)")
-                .defineInRange("offense_multiplier", 1.3, 1.0, 10.0);
+        ryuStrikeMultiplier = b.comment("Multiplicador de dano de los golpes en Ryu (entre Ten y Ren)")
+                .defineInRange("strike_multiplier", 1.4, 1.0, 10.0);
         ryuDrainPerSecond = b.comment("Aura drenada por segundo mientras Ryu esta activo")
                 .defineInRange("drain_per_second", 1.5, 0.0, 1000.0);
         b.pop();
@@ -750,10 +760,10 @@ public final class NenConfig {
                 .defineInRange("npc_nen_power_max", 1, 0, 4);
         combatDamageNoNen = b.comment("Multiplicador de dano a objetivo sin Nen")
                 .defineInRange("damage_no_nen", 2.5, 0.0, 100.0);
-        combatDamageTen = b.comment("Multiplicador de dano a objetivo con Ten activo")
+        combatDamageTen = b.comment("Multiplicador de dano a objetivo con Ten o Ren activo")
                 .defineInRange("damage_ten", 1.5, 0.0, 100.0);
-        combatDamageRen = b.comment("Multiplicador de dano a objetivo con Ren activo")
-                .defineInRange("damage_ren", 1.0, 0.0, 100.0);
+        combatDamageKen = b.comment("Multiplicador de dano a objetivo con Ken activo (Ryu queda entre este y el de Ten)")
+                .defineInRange("damage_ken", 1.0, 0.0, 100.0);
         combatDamageAuraOnly = b.comment("Multiplicador de dano a objetivo con aura activa sin tecnica")
                 .defineInRange("damage_aura_only", 1.8, 0.0, 100.0);
         tenResistPrincipiante = b.comment("Resistencia TEN tier Principiante (0-1)")
@@ -764,13 +774,13 @@ public final class NenConfig {
                 .defineInRange("ten_resist_experto", 0.75, 0.0, 1.0);
         tenResistElite = b.comment("Resistencia TEN tier Elite (0-1)")
                 .defineInRange("ten_resist_elite", 0.90, 0.0, 1.0);
-        kenResistPrincipiante = b.comment("Resistencia KEN/REN tier Principiante (0-1)")
+        kenResistPrincipiante = b.comment("Resistencia KEN tier Principiante (0-1)")
                 .defineInRange("ken_resist_principiante", 0.50, 0.0, 1.0);
-        kenResistAvanzado = b.comment("Resistencia KEN/REN tier Avanzado (0-1)")
+        kenResistAvanzado = b.comment("Resistencia KEN tier Avanzado (0-1)")
                 .defineInRange("ken_resist_avanzado", 0.75, 0.0, 1.0);
-        kenResistExperto = b.comment("Resistencia KEN/REN tier Experto (0-1)")
+        kenResistExperto = b.comment("Resistencia KEN tier Experto (0-1)")
                 .defineInRange("ken_resist_experto", 0.90, 0.0, 1.0);
-        kenResistElite = b.comment("Resistencia KEN/REN tier Elite (0-1)")
+        kenResistElite = b.comment("Resistencia KEN tier Elite (0-1)")
                 .defineInRange("ken_resist_elite", 0.97, 0.0, 1.0);
         b.pop();
 
@@ -1155,6 +1165,8 @@ public final class NenConfig {
                 .defineInRange("endurance_health", 10.0, 0.0, 1000.0);
         attrEnduranceFloor = b.comment("Resistencia: parte de la defensa de Ten/Ken que aprovechas con 0 (con 100, toda). Solo jugadores.")
                 .defineInRange("endurance_aura_floor", 0.55, 0.0, 1.0);
+        attrEnduranceFloorKen = b.comment("Resistencia: lo mismo en Ken (Ryu queda en medio).")
+                .defineInRange("endurance_floor_ken", 0.75, 0.0, 1.0);
         attrAgilitySpeed = b.comment("Agilidad: velocidad al moverte.")
                 .defineInRange("agility_speed", 0.2, 0.0, 10.0);
         attrAgilityAttackSpeed = b.comment("Agilidad: velocidad al golpear.")
@@ -1204,7 +1216,7 @@ public final class NenConfig {
         attrDodgeCritTicks = b.comment("Agilidad 90: ticks para dar ese golpe.")
                 .defineInRange("dodge_crit_ticks", 40, 1, 72000);
         attrIdleRegen = b.comment("Aura 30: parte de la regeneracion que conservas con el aura apagada.")
-                .defineInRange("idle_regen", 0.35, 0.0, 10.0);
+                .defineInRange("idle_regen_factor", 1.0, 0.0, 10.0);
         attrCollapseFactor = b.comment("Aura 60: duracion del colapso.")
                 .defineInRange("collapse_factor", 0.5, 0.0, 1.0);
         attrCheapEvery = b.comment("Control 60: una de cada tantas tecnicas sale rebajada.")
@@ -1388,6 +1400,8 @@ public final class NenConfig {
                 .define("enable_3d_aura", true);
         enable3dChargeOrb = b.comment("Orbe de aura 3D que crece en la mano al cargar/canalizar.")
                 .define("enable_3d_charge_orb", true);
+        castAnimations = b.comment("El cuerpo adopta una postura al cargar y lanzar tecnicas (tercera y primera persona).")
+                .define("cast_animations", true);
         b.pop();
     }
 

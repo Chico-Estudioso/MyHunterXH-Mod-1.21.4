@@ -129,7 +129,7 @@ public class UmbrellaTreeScreen extends NenScreen {
             g.fill(x, t + 20, x + tw - 2, t + 34, sel ? CELL_SEL : CELL_BG);
             // Subrayado del color del tipo (marcado en la pestaña activa).
             g.fill(x, t + 33, x + tw - 2, t + 34, sel ? typeCol : (typeCol & 0x66FFFFFF));
-            String name = tabs.get(i).name();
+            String name = tabs.get(i).getDisplayName();
             g.drawString(this.font, Component.literal(name), x + 4, t + 24, sel ? typeCol : DIM, false);
         }
     }
@@ -188,8 +188,8 @@ public class UmbrellaTreeScreen extends NenScreen {
             int learned = 0;
             for (HatsuUmbrellas.Node n : u.nodes()) if (cap != null && cap.hasLearnedHatsu(n.techniqueId())) learned++;
             String sub = unlocked
-                    ? ("Mentor: " + u.mentorId() + "  ·  " + learned + "/" + u.nodes().size() + " técnicas  ·  abrir »")
-                    : ("Bloqueado — habla con " + u.mentorId() + " para desbloquearlo");
+                    ? ("Mentor: " + MissionBoardScreen.foe(u.mentorId()) + "  ·  " + learned + "/" + u.nodes().size() + " técnicas  ·  abrir »")
+                    : ("Bloqueado — habla con " + MissionBoardScreen.foe(u.mentorId()) + " para desbloquearlo");
             g.drawString(this.font, Component.literal(sub), l + 16, y + 17,
                     unlocked ? TEXT : RED, false);
             y += OVERVIEW_STRIDE;

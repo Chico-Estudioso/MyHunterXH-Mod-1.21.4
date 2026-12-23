@@ -25,7 +25,7 @@ public final class NeteroStory {
     public static void call(ServerPlayer sp) {
         INenCapability cap = NenCapabilityProvider.get(sp);
         if (cap.getStoryStage() < NenConfig.COMMON.phoneNeteroStoryStage.get()) {
-            say(sp, "Aún no estás listo. Sigue progresando y vuelve a llamarme.");
+            say(sp, "Todavía no. Sigue progresando y vuelve a llamarme.");
             return;
         }
         NenType type = cap.getNenType();

@@ -1,0 +1,380 @@
+package com.myhunterxh.client.dev;
+
+import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.client.pose.CastPoses;
+import com.myhunterxh.client.screen.AchievementsScreen;
+import com.myhunterxh.client.screen.AlchemyTableScreen;
+import com.myhunterxh.client.screen.BankScreen;
+import com.myhunterxh.client.screen.CardBookScreen;
+import com.myhunterxh.client.screen.ExamQuizScreen;
+import com.myhunterxh.client.screen.HunterComputerScreen;
+import com.myhunterxh.client.screen.MafiaMissionScreen;
+import com.myhunterxh.client.screen.MauSelectScreen;
+import com.myhunterxh.client.screen.NenGuideScreen;
+import com.myhunterxh.client.screen.NenRevealScreen;
+import com.myhunterxh.client.screen.ShopScreen;
+import com.myhunterxh.client.screen.ShuSelectScreen;
+import com.myhunterxh.client.screen.TrainingScreen;
+import com.myhunterxh.client.screen.UmbrellaTreeScreen;
+import com.myhunterxh.common.registry.ModEntities;
+import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.exam.QuestionBank;
+import com.myhunterxh.nen.NenTechnique;
+import com.myhunterxh.nen.technique.RenHandler;
+import com.myhunterxh.nen.technique.Stances;
+import com.myhunterxh.nen.technique.ZetsuHandler;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.item.ItemStack;
+import com.myhunterxh.client.screen.CharacterCreationScreen;
+import com.myhunterxh.client.screen.GachaScreen;
+import com.myhunterxh.client.screen.HatsuCreatorScreen;
+import com.myhunterxh.client.screen.HatsuLoadoutScreen;
+import com.myhunterxh.client.screen.HatsuTreeScreen;
+import com.myhunterxh.client.screen.HunterCardScreen;
+import com.myhunterxh.client.screen.HunterPhoneScreen;
+import com.myhunterxh.client.screen.IslandMapScreen;
+import com.myhunterxh.client.screen.MissionBoardScreen;
+import com.myhunterxh.client.screen.RoleSelectScreen;
+import com.myhunterxh.client.screen.StoryChoiceScreen;
+import com.myhunterxh.hatsu.CastFocus;
+import com.myhunterxh.hatsu.HatsuRegistry;
+import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.network.CastPosePacket;
+import com.myhunterxh.network.CastPosePacket.Phase;
+import com.myhunterxh.network.ChargedHatsuPacket;
+import com.myhunterxh.network.OpenIslandMapPacket;
+import com.myhunterxh.network.OpenStoryChoicePacket;
+import com.myhunterxh.network.StartChargePacket;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import javax.imageio.ImageIO;
+import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+/**
+ * Arranca el cliente de verdad en la CI y le hace fotos ({@code -Dmyhunterxh.clientCheck=true}): las posturas de cada
+ * técnica en tercera y primera persona y las pantallas del mod. Escribe las fotos en el registro ({@code CLIENTE_JPG}) y
+ * «CLIENTE OK» si nada ha fallado. En una partida normal no hace nada.
+ */
+@EventBusSubscriber(modid = MyHunterXH.MOD_ID, value = Dist.CLIENT)
+public final class ClientCheck {
+
+    private static final boolean ON = Boolean.getBoolean("myhunterxh.clientCheck");
+    private static final int MAX_TICKS = 20 * 60 * 9;
+
+    private record Step(int delay, Runnable action) {}
+
+    private static final List<Step> STEPS = new ArrayList<>();
+    private static final List<String> ERRORS = new ArrayList<>();
+    private static boolean creating;
+    private static boolean planned;
+    private static int step;
+    private static int waited;
+    private static int total;
+    private static ArmorStand camera;
+
+    private ClientCheck() {}
+
+    private static void error(String text) {
+        ERRORS.add(text);
+        MyHunterXH.LOGGER.error("CLIENTE ERROR: {}", text);
+    }
+
+    @SubscribeEvent
+    public static void onTick(final ClientTickEvent.Post event) {
+        if (!ON) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (++total > MAX_TICKS) {
+            error("No ha terminado a tiempo (paso " + step + " de " + STEPS.size() + ")");
+            finish(mc);
+            return;
+        }
+        if (mc.level == null || mc.player == null) {
+            if (!creating && mc.getOverlay() == null && mc.screen != null && total > 40) {
+                creating = true;
+                createWorld(mc);
+            }
+            return;
+        }
+        if (!planned) {
+            planned = true;
+            plan(mc);
+        }
+        if (step >= STEPS.size()) return;
+        Step now = STEPS.get(step);
+        if (waited++ < now.delay) return;
+        waited = 0;
+        step++;
+        try {
+            now.action.run();
+        } catch (RuntimeException e) {
+            MyHunterXH.LOGGER.error("CLIENTE", e);
+            error("Paso " + step + ": " + e);
+        }
+    }
+
+    private static void createWorld(Minecraft mc) {
+        WorldDataConfiguration data = WorldDataConfiguration.DEFAULT;
+        LevelSettings settings = new LevelSettings("prueba", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
+                new GameRules(data.enabledFeatures()), data);
+        mc.createWorldOpenFlows().createFreshLevel("prueba", settings, new WorldOptions(287L, false, false),
+                registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value()
+                        .createWorldDimensions(), mc.screen);
+    }
+
+    // ── Guion ─────────────────────────────────────────────────────────────────
+
+    private static void then(int delay, Runnable action) { STEPS.add(new Step(delay, action)); }
+
+    private static void server(Consumer<ServerPlayer> action) {
+        Minecraft mc = Minecraft.getInstance();
+        var server = mc.getSingleplayerServer();
+        if (server == null || mc.player == null) return;
+        server.execute(() -> {
+            ServerPlayer p = server.getPlayerList().getPlayer(mc.player.getUUID());
+            if (p != null) action.accept(p);
+        });
+    }
+
+    private static void plan(Minecraft mc) {
+        then(40, () -> {
+            mc.setScreen(null);
+            server(p -> {
+                p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSuppressedOutput(),
+                        "time set 4000");
+                p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSuppressedOutput(),
+                        "gamerule doDaylightCycle false");
+                INenCapability cap = NenCapabilityProvider.get(p);
+                cap.setCharacterCreated(true);
+                cap.setNenUnlocked(true);
+                cap.setExamCompleted(true);
+                cap.setNenType(NenType.ENHANCER);
+                cap.setHunterXP(NenProgression.xpForLevel(60));
+                cap.setJenny(25_000);
+                NenProgression.recalculate(cap);
+                cap.setCurrentAura(cap.getMaxAura());
+                List<String> known = new ArrayList<>();
+                HatsuRegistry.all().forEach(t -> known.add(t.id()));
+                known.forEach(cap::learnHatsu);
+                cap.setEquippedHatsus(known.subList(0, 8));
+                NenCapabilityProvider.sync(p);
+            });
+        });
+        then(60, () -> {
+            mc.setScreen(null);
+            Vec3 at = mc.player.position();
+            mc.player.setYRot(0.0F);
+            mc.player.setXRot(0.0F);
+            mc.player.yBodyRot = mc.player.yHeadRot = 0.0F;
+            camera = new ArmorStand(mc.level, at.x, at.y, at.z);
+        });
+
+        // Cada postura: cargada del todo y soltándose, desde fuera y desde los ojos.
+        NenType[] types = {NenType.ENHANCER, NenType.EMITTER, NenType.TRANSMUTER, NenType.CONJURER, NenType.MANIPULATOR,
+                NenType.SPECIALIST};
+        int n = 0;
+        for (CastFocus focus : CastFocus.values()) {
+            NenType type = types[n++ % types.length];
+            then(6, () -> { outside(mc, 1.7, 1.5, 2.0); pose(mc, Phase.CHARGE, focus, type, 24); });
+            then(45, () -> photo(mc, "fuera-carga-" + focus.id));
+            then(1, () -> pose(mc, Phase.RELEASE, focus, type, 0));
+            then(3, () -> photo(mc, "fuera-suelta-" + focus.id));
+            then(16, () -> { inside(mc); pose(mc, Phase.CHARGE, focus, type, 24); });
+            then(45, () -> photo(mc, "ojos-carga-" + focus.id));
+            then(1, () -> pose(mc, Phase.RELEASE, focus, type, 0));
+            then(3, () -> photo(mc, "ojos-suelta-" + focus.id));
+            then(16, () -> { });
+        }
+        then(5, () -> { inside(mc); pose(mc, Phase.ARM, CastFocus.FIST, NenType.ENHANCER, 0); });
+        then(8, () -> photo(mc, "ojos-ko"));
+        then(1, () -> outside(mc, 1.7, 1.5, 2.0));
+        then(8, () -> photo(mc, "fuera-ko"));
+        then(1, () -> pose(mc, Phase.DISARM, CastFocus.FIST, NenType.ENHANCER, 0));
+
+        // Por la red de verdad: el jugador carga un golpe, el servidor lo cuenta y lo suelta.
+        then(10, () -> {
+            outside(mc, -1.7, 1.5, 2.0);
+            PacketDistributor.sendToServer(new StartChargePacket("nen_ball"));
+        });
+        then(20, () -> {
+            CastPoses.Frame f = CastPoses.frame(mc.player, 0.0F);
+            if (f == null || f.phase() != Phase.CHARGE || f.focus() != CastFocus.PALMS) error("El servidor no anuncia la carga");
+            photo(mc, "red-carga");
+            PacketDistributor.sendToServer(new ChargedHatsuPacket("nen_ball", 20));
+        });
+        then(4, () -> {
+            CastPoses.Frame f = CastPoses.frame(mc.player, 0.0F);
+            if (f == null || f.phase() != Phase.RELEASE) error("El servidor no anuncia el lanzamiento");
+            photo(mc, "red-suelta");
+        });
+        then(40, () -> {
+            if (CastPoses.frame(mc.player, 0.0F) != null) error("La postura no se quita después de lanzar");
+        });
+
+        // Pantallas.
+        for (NenTechnique stance : new NenTechnique[] {NenTechnique.TEN, NenTechnique.REN, NenTechnique.KEN,
+                NenTechnique.RYU, NenTechnique.ZETSU}) {
+            then(2, () -> {
+                outside(mc, 1.7, 1.5, 2.0);
+                server(p -> {
+                    INenCapability cap = NenCapabilityProvider.get(p);
+                    if (stance == NenTechnique.REN) RenHandler.activate(p, cap);
+                    else if (stance == NenTechnique.ZETSU) ZetsuHandler.activate(p, cap);
+                    else Stances.enter(p, cap, stance);
+                    NenCapabilityProvider.sync(p);
+                });
+            });
+            then(30, () -> photo(mc, "postura-" + stance.getSerialName()));
+        }
+        then(1, () -> { inside(mc); server(p -> Stances.rest(p, NenCapabilityProvider.get(p))); });
+        then(10, () -> photo(mc, "hud"));
+        then(1, () -> server(p -> {
+            p.getInventory().clearContent();
+            int slot = 0;
+            for (var item : ModItems.ITEMS.getEntries()) {
+                String id = item.getId().getPath();
+                if (slot < 36 && !id.contains("spawn_egg") && !id.startsWith("essence_") && !id.startsWith("boss_card")
+                        && !id.startsWith("talisman_")) {
+                    p.getInventory().setItem(slot++, new ItemStack(item.get()));
+                }
+            }
+        }));
+        then(10, () -> mc.setScreen(new InventoryScreen(mc.player)));
+        then(10, () -> photo(mc, "gui-inventario"));
+        then(1, () -> mc.setScreen(null));
+        screen(mc, "tarjeta", HunterCardScreen::new);
+        screen(mc, "equipar", HatsuLoadoutScreen::new);
+        screen(mc, "arbol", HatsuTreeScreen::new);
+        screen(mc, "creador", HatsuCreatorScreen::new);
+        screen(mc, "logros", AchievementsScreen::new);
+        screen(mc, "telefono", () -> new HunterPhoneScreen("", "", "killua", "gon,killua,hisoka",
+                "FF6FCF6FEl Examen del Cazador\nAprende tu primer Hatsu con un mentor. El GPS te lleva al Puesto de Cazadores."));
+        screen(mc, "mapa", () -> new IslandMapScreen(new OpenIslandMapPacket(0x1F, 1, 0b10, "", 200)));
+        screen(mc, "pregunta", () -> new StoryChoiceScreen(new OpenStoryChoicePacket(1, "kurapika", "Kurapika",
+                "¿Qué haces con el Ojo de Aura?", List.of(Component.literal("Sellarlo"), Component.literal("Conservarlo")),
+                List.of(Component.literal("Más seguro, menos poder."), Component.literal("Más poder, y tú pagas.")))));
+        screen(mc, "gacha", GachaScreen::new);
+        screen(mc, "contratos", MissionBoardScreen::new);
+        screen(mc, "roles", RoleSelectScreen::new);
+        screen(mc, "personaje", CharacterCreationScreen::new);
+        screen(mc, "libro", CardBookScreen::new);
+        screen(mc, "guia", () -> new NenGuideScreen(NenType.ENHANCER));
+        screen(mc, "revelacion", () -> new NenRevealScreen(NenType.TRANSMUTER));
+        screen(mc, "banco", BankScreen::new);
+        screen(mc, "tienda", () -> new ShopScreen("mercado_negro"));
+        screen(mc, "ordenador", HunterComputerScreen::new);
+        screen(mc, "mafia", MafiaMissionScreen::new);
+        screen(mc, "mau", MauSelectScreen::new);
+        screen(mc, "shu", ShuSelectScreen::new);
+        screen(mc, "alquimia", AlchemyTableScreen::new);
+        screen(mc, "paraguas", UmbrellaTreeScreen::new);
+        screen(mc, "mentor", () -> new TrainingScreen(
+                ModEntities.mentorType("killua").get().create(mc.level, EntitySpawnReason.LOAD), true));
+        screen(mc, "examen", () -> new ExamQuizScreen(List.of(0, 1), List.of(QuestionBank.get(0), QuestionBank.get(1))));
+        then(10, () -> finish(mc));
+    }
+
+    private static void screen(Minecraft mc, String name, Supplier<Screen> open) {
+        then(4, () -> mc.setScreen(open.get()));
+        then(14, () -> photo(mc, "gui-" + name));
+        then(1, () -> mc.setScreen(null));
+    }
+
+    private static void pose(Minecraft mc, Phase phase, CastFocus focus, NenType type, int ticks) {
+        CastPoses.receive(new CastPosePacket(mc.player.getId(), phase, focus, type, type.getColor(), ticks));
+    }
+
+    private static void inside(Minecraft mc) {
+        mc.options.hideGui = false; // con la interfaz oculta no se dibujan las manos
+        mc.getToastManager().clear();
+        mc.options.setCameraType(CameraType.FIRST_PERSON);
+        mc.setCameraEntity(mc.player);
+    }
+
+    /** Mira al jugador desde un punto a su alrededor, con una cámara puesta en un soporte que no existe en el mundo. */
+    private static void outside(Minecraft mc, double dx, double dy, double dz) {
+        mc.options.hideGui = true;
+        mc.getToastManager().clear();
+        Vec3 at = mc.player.position().add(dx, dy - camera.getEyeHeight(), dz);
+        Vec3 look = mc.player.position().add(0, 1.0, 0).subtract(at.add(0, camera.getEyeHeight(), 0));
+        float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(look.y, Math.hypot(look.x, look.z)));
+        camera.absMoveTo(at.x, at.y, at.z, yaw, pitch);
+        camera.yHeadRot = camera.yHeadRotO = yaw;
+        camera.yBodyRot = camera.yBodyRotO = yaw;
+        mc.options.setCameraType(CameraType.FIRST_PERSON);
+        mc.setCameraEntity(camera);
+    }
+
+    // ── Fotos ─────────────────────────────────────────────────────────────────
+
+    private static void photo(Minecraft mc, String name) {
+        File file = new File(mc.gameDirectory, "foto.png");
+        try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            image.writeToFile(file);
+            BufferedImage png = ImageIO.read(file);
+            BufferedImage rgb = new BufferedImage(png.getWidth(), png.getHeight(), BufferedImage.TYPE_INT_RGB);
+            rgb.createGraphics().drawImage(png, 0, 0, Color.BLACK, null);
+            if (isBlank(rgb)) error("La foto " + name + " sale de un solo color");
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            ImageIO.write(rgb, "jpg", bytes);
+            String text = Base64.getEncoder().encodeToString(bytes.toByteArray());
+            for (int i = 0; i < text.length(); i += 4000) {
+                MyHunterXH.LOGGER.info("CLIENTE_JPG:{}:{}", name, text.substring(i, Math.min(text.length(), i + 4000)));
+            }
+        } catch (Exception e) {
+            error("Sin foto de " + name + ": " + e);
+        }
+    }
+
+    /** Una pantalla negra o de un color liso es un fallo, no una foto. */
+    private static boolean isBlank(BufferedImage image) {
+        int min = 255, max = 0;
+        for (int y = 8; y < image.getHeight(); y += 16) {
+            for (int x = 8; x < image.getWidth(); x += 16) {
+                int c = image.getRGB(x, y), l = ((c >> 16 & 255) + (c >> 8 & 255) + (c & 255)) / 3;
+                min = Math.min(min, l);
+                max = Math.max(max, l);
+            }
+        }
+        return max - min < 12;
+    }
+
+    private static void finish(Minecraft mc) {
+        if (ERRORS.isEmpty()) MyHunterXH.LOGGER.info("CLIENTE OK");
+        else MyHunterXH.LOGGER.error("CLIENTE con {} fallos", ERRORS.size());
+        STEPS.clear();
+        mc.stop();
+    }
+}

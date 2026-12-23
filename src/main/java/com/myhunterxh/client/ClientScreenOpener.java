@@ -116,9 +116,9 @@ public final class ClientScreenOpener {
 
     /** Abre el Teléfono de Cazador con contactos desbloqueados, de jugador, de mentor y bestiario. */
     public static void openPhone(String unlockedContacts, String playerContacts,
-                                 String mentorContacts, String bestiary) {
+                                 String mentorContacts, String bestiary, String story) {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.HunterPhoneScreen(
-                unlockedContacts, playerContacts, mentorContacts, bestiary));
+                unlockedContacts, playerContacts, mentorContacts, bestiary, story));
     }
 
     /** Abre el test resolviendo los indices del banco a sus preguntas. */

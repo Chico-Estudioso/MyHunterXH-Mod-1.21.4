@@ -12,7 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 /**
  * Ryu: "flujo". Redistribucion del aura en tiempo real. Es la aplicacion avanzada que
  * combina ataque y defensa en una sola postura sostenida: mientras esta activa los golpes
- * pegan mas fuerte (menos que Ren) y el cuerpo conserva la resistencia base de Ten, a costa
+ * pegan mas fuerte (menos que Ren) y el cuerpo aguanta a medio camino entre Ten y Ken, a costa
  * de un drenaje de aura por segundo. Deliberadamente simple: una sola tecla, sin microgestion.
  * Funciona como toggle y es mutuamente excluyente con las demas posturas (Ten/Ren/Zetsu/Ken).
  */
@@ -31,8 +31,7 @@ public final class RyuHandler {
         if (NenCombat.isLockedOut(cap)) return false;
         if (cap.getCurrentAura() <= 0.0F) return false;
 
-        cap.setNenActivated(true);
-        cap.setActiveTechnique(NenTechnique.RYU);
+        Stances.enter(entity, cap, NenTechnique.RYU);
 
         entity.level().playSound(null, entity.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("item.trident.riptide_1"),
@@ -42,17 +41,11 @@ public final class RyuHandler {
 
     public static boolean deactivate(LivingEntity entity, INenCapability cap) {
         if (cap.getActiveTechnique() != NenTechnique.RYU) return false;
-        cap.setActiveTechnique(NenTechnique.NONE);
-        cap.setNenActivated(false);
+        Stances.rest(entity, cap);
 
         entity.level().playSound(null, entity.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("item.trident.riptide_1"),
                 SoundSource.PLAYERS, 0.3F, 0.8F);
         return true;
-    }
-
-    /** Multiplicador de dano ofensivo de los golpes mientras Ryu esta activo. */
-    public static float offenseMultiplier() {
-        return NenConfig.COMMON.ryuOffenseMultiplier.get().floatValue();
     }
 }

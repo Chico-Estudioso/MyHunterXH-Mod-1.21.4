@@ -1,5 +1,21 @@
 package com.myhunterxh.gametest;
 
+import com.google.gson.JsonParser;
+import com.myhunterxh.hatsu.CastFocus;
+import com.myhunterxh.hatsu.HatsuRegistry;
+import com.myhunterxh.hatsu.HatsuTechnique;
+import com.myhunterxh.nen.system.NenRegeneration;
+import com.myhunterxh.nen.technique.EnHandler;
+import com.myhunterxh.nen.technique.KenHandler;
+import com.myhunterxh.nen.technique.KoHandler;
+import com.myhunterxh.nen.technique.RenHandler;
+import com.myhunterxh.nen.technique.Stances;
+import com.myhunterxh.nen.technique.TenHandler;
+import com.myhunterxh.nen.technique.ZetsuHandler;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.HunterAttribute;
@@ -121,6 +137,106 @@ public final class AttributeTests {
         // Nivel 39: Ten frena el 90 %. Sin entrenar se aprovecha el 55 % de eso.
         close(helper, "Resistencia 0", weak, 10.0F * (1.0F - 0.90F * 0.55F));
         close(helper, "Resistencia 100", trained, 10.0F * (1.0F - 0.90F));
+        helper.succeed();
+    }
+
+    /** Las posturas: Ken aguanta más que Ryu y Ryu más que Ten; Ren defiende como Ten y es la que más pega. */
+    @GameTest(template = FLOOR)
+    public static void everyStanceHasItsPlace(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        INenCapability cap = NenCapabilityProvider.get(player);
+        cap.setNenUnlocked(true);
+        cap.setHunterXP(NenProgression.xpForLevel(50));
+        NenProgression.recalculate(cap);
+        cap.setCurrentAura(cap.getMaxAura());
+        float maxAura = cap.getMaxAura();
+        float[] defense = new float[NenTechnique.values().length], offense = new float[defense.length];
+        for (NenTechnique t : NenTechnique.values()) {
+            if (t == NenTechnique.NONE || t == NenTechnique.ZETSU) continue;
+            Stances.enter(player, cap, t);
+            defense[t.ordinal()] = Stances.defense(player, cap);
+            offense[t.ordinal()] = Stances.offense(cap);
+        }
+        int ten = NenTechnique.TEN.ordinal(), ren = NenTechnique.REN.ordinal(), ken = NenTechnique.KEN.ordinal(),
+                ryu = NenTechnique.RYU.ordinal();
+        if (!(defense[ken] > defense[ryu] && defense[ryu] > defense[ten] && defense[ren] == defense[ten])) {
+            helper.fail("Defensas fuera de orden: " + Arrays.toString(defense));
+        }
+        if (!(offense[ren] > offense[ryu] && offense[ryu] > offense[ten] && offense[ten] > 1 && offense[ken] == 0)) {
+            helper.fail("Golpes fuera de orden: " + Arrays.toString(offense));
+        }
+
+        // Cambiar de postura con el Ren puesto lo termina de verdad: antes seguía ampliando el aura sin gastar.
+        if (!RenHandler.activate(player, cap)) helper.fail("El Ren no se activa a nivel 50");
+        for (int i = 0; i < 100; i++) RenHandler.tick(player, cap);
+        if (cap.getMaxAura() <= maxAura) helper.fail("El Ren no amplía el aura");
+        KenHandler.activate(player, cap);
+        if (cap.getRenActiveTicks() != 0 || cap.getMaxAura() > maxAura + 0.01F) helper.fail("El Ren sigue contando en Ken");
+        if (cap.getRenCooldownTicks() != RenHandler.cooldownFor(101)) {
+            helper.fail("Recarga del Ren: " + cap.getRenCooldownTicks());
+        }
+        if (RenHandler.cooldownFor(20) >= RenHandler.cooldownFor(600)) helper.fail("La recarga no depende de lo aguantado");
+
+        // El Zetsu suelta su velocidad al cambiar de postura y recupera más que el Ten.
+        double speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        float inTen;
+        TenHandler.activate(player, cap);
+        cap.setCurrentAura(10.0F);
+        inTen = NenRegeneration.computeAuraDeltaPerTick(player, cap);
+        ZetsuHandler.activate(player, cap);
+        if (NenRegeneration.computeAuraDeltaPerTick(player, cap) <= inTen || inTen <= 0) helper.fail("Zetsu no recupera más que Ten");
+        KenHandler.activate(player, cap);
+        if (Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed) > 1.0E-6) {
+            helper.fail("La velocidad del Zetsu se queda puesta");
+        }
+
+        // El nivel manda en todas, también en En.
+        cap.setHunterXP(0);
+        NenProgression.recalculate(cap);
+        if (EnHandler.activate(player, cap)) helper.fail("En se puede usar a nivel 1");
+        helper.succeed();
+    }
+
+    /** Ko: el golpe armado se deshace a los 10 segundos y devuelve la mitad del aura. */
+    @GameTest(template = FLOOR)
+    public static void koFadesAndPaysBack(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        INenCapability cap = NenCapabilityProvider.get(player);
+        cap.setNenUnlocked(true);
+        cap.setHunterXP(NenProgression.xpForLevel(40));
+        NenProgression.recalculate(cap);
+        cap.setCurrentAura(cap.getMaxAura());
+        if (!KoHandler.activate(player, cap)) helper.fail("El Ko no se activa a nivel 40");
+        float spent = cap.getMaxAura() - cap.getCurrentAura();
+        KoHandler.tick(player, cap);
+        if (!cap.isKoArmed()) helper.fail("El Ko se deshace en el acto");
+        cap.getHatsuCooldowns().clear(); // pasan los diez segundos
+        KoHandler.tick(player, cap);
+        if (cap.isKoArmed()) helper.fail("El Ko no se deshace nunca");
+        close(helper, "Aura tras deshacerse el Ko", cap.getMaxAura() - cap.getCurrentAura(), spent / 2);
+        helper.succeed();
+    }
+
+    /** Toda técnica tiene su postura, y toda postura su animación en tercera y en primera persona. */
+    @GameTest(template = FLOOR)
+    public static void everyTechniqueHasAPose(GameTestHelper helper) {
+        for (HatsuTechnique t : HatsuRegistry.all()) {
+            if (!CastFocus.isMapped(t.id())) helper.fail("Técnica sin postura en CastFocus: " + t.id());
+        }
+        for (String file : new String[] {"nen_cast", "nen_cast_fp"}) {
+            String path = "/assets/myhunterxh/player_animations/" + file + ".animation.json";
+            try (var in = AttributeTests.class.getResourceAsStream(path)) {
+                var clips = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject()
+                        .getAsJsonObject("animations");
+                for (CastFocus f : CastFocus.values()) {
+                    for (String part : new String[] {".charge", ".release"}) {
+                        if (!clips.has(f.id + part)) helper.fail(file + " no tiene " + f.id + part);
+                    }
+                }
+            } catch (IOException | RuntimeException e) {
+                helper.fail("No se puede leer " + path + ": " + e);
+            }
+        }
         helper.succeed();
     }
 

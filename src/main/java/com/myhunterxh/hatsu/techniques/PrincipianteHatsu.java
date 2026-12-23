@@ -46,8 +46,6 @@ public final class PrincipianteHatsu {
                 // Aura del Potenciador concentrándose en el puño antes del golpe.
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p,
                         new com.myhunterxh.particle.AuraParticleOptions(type().getColor()), 6 + (int) (pct * 6));
-                // Orbe de poder reunido en el puño, más intenso cuanto más se cargó el golpe.
-                com.myhunterxh.hatsu.NenFlavor.concentrationOrb(p, type().getColor(), pct);
                 float dmg = scaledCharged(4.0F * (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE), pct);
                 t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), dmg);
                 // Firma de impacto del Potenciador (empuje + cráter + chispa), por NenImpact.

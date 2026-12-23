@@ -16,7 +16,10 @@ import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.network.ActivateHatsuPacket;
 import com.myhunterxh.network.ChargedHatsuPacket;
 import com.myhunterxh.network.NenTechniquePacket;
+import com.myhunterxh.client.pose.CastPoses;
+import com.myhunterxh.network.CastPosePacket.Phase;
 import com.myhunterxh.network.StartCastPacket;
+import com.myhunterxh.network.StartChargePacket;
 import com.myhunterxh.network.StopCastPacket;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -75,6 +78,10 @@ public final class NenClientGameEvents {
                 int ticks = NenCombatBar.stopCharge();
                 if (usable && id != null && !id.isEmpty()) {
                     PacketDistributor.sendToServer(new ChargedHatsuPacket(id, ticks));
+                    CastPoses.awaitServer(mc.player);
+                } else {
+                    PacketDistributor.sendToServer(new StopCastPacket());
+                    CastPoses.stopLocal(mc.player);
                 }
             } else {
                 NenCombatBar.tickCharge();
@@ -90,10 +97,12 @@ public final class NenClientGameEvents {
             if (NenCombatBar.castReachedFull()) {
                 // CAST_TIME completada: el servidor la dispara sola; dejamos de reflejarla.
                 NenCombatBar.stopCast();
+                CastPoses.awaitServer(mc.player);
             } else if (!keyDown || id == null || id.isEmpty()) {
                 // Soltar: termina la canalizacion o cancela el conjuro.
                 NenCombatBar.stopCast();
                 PacketDistributor.sendToServer(new StopCastPacket());
+                CastPoses.stopLocal(mc.player);
             } else {
                 NenCombatBar.tickCast();
             }
@@ -128,12 +137,15 @@ public final class NenClientGameEvents {
                 case CHARGE -> {
                     NenCombatBar.startCharge(i, tech.maxChargeTicks());
                     charging = true;
+                    PacketDistributor.sendToServer(new StartChargePacket(id));
+                    CastPoses.startLocal(mc.player, cap, tech, Phase.CHARGE, tech.maxChargeTicks());
                 }
                 case CHANNELED -> {
                     int max = tech.maxChannelTicks() > 0
                             ? tech.maxChannelTicks() : NenConfig.COMMON.hatsuChannelMaxTicks.get();
                     NenCombatBar.startCast(i, max, true);
                     casting = true;
+                    CastPoses.startLocal(mc.player, cap, tech, Phase.CHANNEL, max);
                     PacketDistributor.sendToServer(new StartCastPacket(id));
                 }
                 case CAST_TIME -> {
@@ -141,6 +153,7 @@ public final class NenClientGameEvents {
                             ? tech.castTimeTicks() : NenConfig.COMMON.hatsuCastTimeTicks.get();
                     NenCombatBar.startCast(i, max, false);
                     casting = true;
+                    CastPoses.startLocal(mc.player, cap, tech, Phase.CHARGE, max);
                     PacketDistributor.sendToServer(new StartCastPacket(id));
                 }
                 default -> PacketDistributor.sendToServer(new ActivateHatsuPacket(id));
@@ -177,6 +190,7 @@ public final class NenClientGameEvents {
     @SubscribeEvent
     public static void onClientTick(final ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
+        CastPoses.tick(mc);
         if (mc.player == null || mc.level == null) return;
 
         // Agilidad 60: doble toque lateral o atrás para esquivar.

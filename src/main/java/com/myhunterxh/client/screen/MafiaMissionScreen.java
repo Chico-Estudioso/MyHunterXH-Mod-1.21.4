@@ -97,7 +97,7 @@ public class MafiaMissionScreen extends NenScreen {
             int progress = cap.getMissionProgress(), required = cap.getMissionRequired();
             s(g, "Trabajo activo:", l + 10, y, 0xFFFFFFFF); y += 14;
             g.fill(l + 6, y, l + 8, y + 10, MAFIA_RED);
-            s(g, "Eliminar " + required + "x " + cap.getMissionTarget(), l + 12, y, MAFIA_RED); y += 18;
+            s(g, "Eliminar " + required + "x " + MissionBoardScreen.foe(cap.getMissionTarget()), l + 12, y, MAFIA_RED); y += 18;
             s(g, "Progreso: " + progress + " / " + required, l + 10, y, 0xFFFFFFFF); y += 12;
             int barW = W - 40, filled = required > 0 ? (int) ((float) progress / required * barW) : 0;
             g.fill(l + 20, y, l + 20 + barW, y + 8, 0xFF1A1A1A);
@@ -107,7 +107,7 @@ public class MafiaMissionScreen extends NenScreen {
             g.fill(l + 6, y, l + 8, y + 10, MAFIA_RED);
             s(g, "§7Objetivo: §r" + targetPreview(repMafia), l + 12, y, 0xFFCCCCCC); y += 18;
             s(g, "Paga: oro + jenny, sin XP de Cazador.", l + 10, y, 0xFF888899); y += 12;
-            s(g, "Más reputación con la mafia = mejor paga.", l + 10, y, 0xFF777788);
+            s(g, "Cuanta más reputación con la mafia, mejor paga.", l + 10, y, 0xFF777788);
         }
 
         drawActions(g, mouseX, mouseY);
@@ -115,9 +115,9 @@ public class MafiaMissionScreen extends NenScreen {
 
     private static String targetPreview(int repMafia) {
         NenConfig c = NenConfig.COMMON;
-        if (repMafia > c.mafiaRepThresholdHigh.get()) return "cazador_elite x2";
-        if (repMafia > c.mafiaRepThresholdMid.get()) return "cazador_experimentado x3";
-        return "cazador_novel / delincuente_nen x4";
+        if (repMafia > c.mafiaRepThresholdHigh.get()) return MissionBoardScreen.foe("cazador_elite") + " x2";
+        if (repMafia > c.mafiaRepThresholdMid.get()) return MissionBoardScreen.foe("cazador_experimentado") + " x3";
+        return MissionBoardScreen.foe("cazador_novel") + " o " + MissionBoardScreen.foe("delincuente_nen") + " x4";
     }
 
     private void drawActions(GuiGraphics g, int mouseX, int mouseY) {

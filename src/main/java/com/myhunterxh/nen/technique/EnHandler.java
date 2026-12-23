@@ -3,6 +3,7 @@ package com.myhunterxh.nen.technique;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.system.NenCombat;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,7 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 /**
  * En: percepcion de aura. Toggle que permite sentir el Nen de las entidades cercanas
  * dentro de un radio que escala con el nivel. Drena aura por segundo mientras esta
- * activo (mas que Ten). El resaltado se renderiza solo en el cliente del que activa En.
+ * activo y no deja recuperar. El resaltado se renderiza solo en el cliente del que activa En.
  */
 public final class EnHandler {
 
@@ -21,18 +22,14 @@ public final class EnHandler {
     }
 
     public static boolean activate(LivingEntity entity, INenCapability cap) {
-        if (!cap.isNenUnlocked()) return false;
+        if (!SkillTree.EN.isUnlocked(cap)) return false;
         if (NenCombat.isLockedOut(cap)) return false;
         if (cap.getCurrentAura() <= 0.0F) return false;
 
         // Solo un overlay de percepcion a la vez: activar En cancela Gyo (En XOR Gyo).
         GyoHandler.deactivate(entity, cap);
         // No se puede percibir aura estando en supresion total: En levanta el Zetsu.
-        if (cap.getActiveTechnique() == com.myhunterxh.nen.NenTechnique.ZETSU) {
-            ZetsuHandler.deactivate(entity, cap);
-        }
-
-        cap.setNenActivated(true);
+        Stances.wake(entity, cap);
         cap.setEnActive(true);
 
         entity.level().playSound(null, entity.blockPosition(),

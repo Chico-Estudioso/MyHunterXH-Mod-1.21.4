@@ -8,6 +8,7 @@ import com.myhunterxh.entity.MentorEntity;
 import com.myhunterxh.dimension.island.IslandZone;
 import com.myhunterxh.island.IslandAccess;
 import com.myhunterxh.island.IslandStory;
+import com.myhunterxh.card.Cards;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenProgression;
@@ -180,7 +181,17 @@ public final class BossArena {
         teleportTo(player, fight.returnDim, fight.returnPos, fight.returnYaw, fight.returnPitch);
     }
 
+    /** Perder no cuesta la carta: se vuelve a intentar sin tener que fabricarla otra vez. */
+    private static void giveBackCard(ServerPlayer player, BossFight fight) {
+        if (fight.mode != BossMode.NORMAL) return;
+        INenCapability cap = NenCapabilityProvider.get(player);
+        String card = Cards.bossCardId(fight.def.id());
+        if (cap.getCardCount(card) == 0) cap.addCard(card, 1);
+        NenCapabilityProvider.sync(player);
+    }
+
     private static void lose(ServerPlayer player, BossFight fight) {
+        giveBackCard(player, fight);
         if (fight.boss.isAlive()) fight.boss.discard();
         fight.bar.removeAllPlayers();
         ACTIVE.remove(player.getUUID());
@@ -196,6 +207,7 @@ public final class BossArena {
     public static void forfeit(ServerPlayer player) {
         BossFight fight = ACTIVE.remove(player.getUUID());
         if (fight == null) return;
+        giveBackCard(player, fight);
         if (fight.boss.isAlive()) fight.boss.discard();
         fight.bar.removeAllPlayers();
         player.setHealth(player.getMaxHealth());

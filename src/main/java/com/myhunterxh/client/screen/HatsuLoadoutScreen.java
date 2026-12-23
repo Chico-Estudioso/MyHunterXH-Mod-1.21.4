@@ -273,7 +273,7 @@ public class HatsuLoadoutScreen extends NenScreen {
 
         g.drawCenteredString(this.font,
                 Component.translatable("screen.myhunterxh.hatsu_loadout.hint"),
-                l + W / 2, t + H - 6, DIM);
+                l + W / 2, t + H + 4, DIM);
     }
 
     /** Enlace de cabecera dibujado como "chip" pulsable (fondo + subrayado + resaltado al pasar el ratón). */

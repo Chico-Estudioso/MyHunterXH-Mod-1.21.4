@@ -4,6 +4,8 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.story.StoryGuide;
+import com.myhunterxh.story.underworld.UnderworldChapter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -17,7 +19,7 @@ public final class GonStory {
     private GonStory() {}
 
     /** Nivel a partir del cual Gon te considera listo para hablar con Netero. */
-    private static int neteroReadyLevel() {
+    public static int neteroReadyLevel() {
         return NenConfig.COMMON.phoneHisokaUnlockLevel.get() * 2;
     }
 
@@ -35,7 +37,7 @@ public final class GonStory {
             say(sp, "§7• Activa el aura (V) y derrota enemigos: con aura das §fx3 XP§7, y aguantando Ren (R) §fx5§7.");
             say(sp, "§7• Mantener Ren/Ken/Ryu/En y batir tu récord en la Prueba de Ren dan XP.");
             say(sp, "§7• Medita agachado junto a una Piedra de Meditación: da XP y recarga aura rápido.");
-            say(sp, "§7• Ojo: el aura SOLO se recarga con el aura activa (V); apagada no regenera.");
+            say(sp, "§7• El aura vuelve sola: más deprisa si no estás peleando, y el doble en Zetsu (Z).");
             say(sp, "Cuando puedas, busca un mentor cerca de un Puesto de Cazadores para tu primer Hatsu.");
             advance(sp, cap, 1, null);
             return;
@@ -46,13 +48,38 @@ public final class GonStory {
             advance(sp, cap, 2, null);
             return;
         }
-        if (cap.getHunterLevel() < neteroReadyLevel()) {
-            say(sp, "Vas fuerte. Hay alguien que quiere ponerte a prueba: te paso el contacto de Hisoka.");
-            advance(sp, cap, 3, "Hisoka");
+        int netero = NenConfig.COMMON.phoneNeteroStoryStage.get();
+        if (cap.getStoryStage() < netero && cap.getHunterLevel() < neteroReadyLevel()) {
+            if (cap.getStoryStage() < 3) {
+                say(sp, "Vas fuerte. Hay alguien que quiere ponerte a prueba: te paso el contacto de Hisoka.");
+                advance(sp, cap, 3, "Hisoka");
+            } else {
+                say(sp, "Sigue así. Al nivel " + neteroReadyLevel() + " te presento a alguien importante (vas por el "
+                        + cap.getHunterLevel() + ").");
+            }
             return;
         }
-        say(sp, "Ya estás listo para hablar con Netero. Te he enviado su contacto.");
-        advance(sp, cap, NenConfig.COMMON.phoneNeteroStoryStage.get(), "Netero");
+        if (cap.getStoryStage() < netero) {
+            say(sp, "Ya es hora de que hables con Netero. Te he enviado su contacto.");
+            advance(sp, cap, netero, "Netero");
+            return;
+        }
+        chat(sp, cap);
+    }
+
+    /** Con Netero ya presentado, Gon sigue pendiente de ti: comenta por dónde vas y recuerda qué toca. */
+    private static void chat(ServerPlayer sp, INenCapability cap) {
+        StoryGuide.Step step = StoryGuide.current(cap);
+        if (step.key().startsWith("a1_")) {
+            say(sp, "Netero no lo dice, pero le has caído bien.");
+        } else if (step.key().startsWith("a2_")) {
+            say(sp, UnderworldChapter.reached(cap, UnderworldChapter.VENA)
+                    ? "Killua dice que ese talismán huele a problema. Killua suele tener razón."
+                    : "¿El puerto bajo? Ten cuidado. Allí hasta los que te ayudan te están mirando los bolsillos.");
+        } else {
+            say(sp, "¡Greed Island! Mi padre hizo ese juego. Disfrútalo, y no dejes de entrenar.");
+        }
+        say(sp, "§7" + step.text());
     }
 
     private static void say(ServerPlayer sp, String s) {

@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **En curso** | Bloque 3: ampliar Pórpora (#297) |
+| **En curso** | Bloque C: cargar, balance y repaso (#298) |
 | **Siguiente** | Bloque 4: Palacio y renacer (P1–P6) |
-| **Esperando al autor** | Decisiones D2–D7 · acceso a Blockbench · probar T11 y T13–T34 |
+| **Esperando al autor** | Acceso a Blockbench · probar T11 y T13–T42 |
 
 ## Cómo se lee
 
@@ -85,6 +85,19 @@ El detalle de cada código está en [`PLAN-NUEVA-ERA.md`](PLAN-NUEVA-ERA.md).
 | M5 | Enemigos, cartas y apertura de zonas | 🔀 | #297 |
 | M6 | Economía | 🔀 | #297 |
 
+### Bloque C — Combate y repaso
+
+Pedido por el autor antes del arco 4.
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| C1 | Animaciones al cargar y soltar, en primera y tercera persona | 🔀 | #298 |
+| C2 | Balance de las posturas, el Ko y la recuperación de aura | 🔀 | #298 |
+| C3 | Repaso de la historia de los arcos 1 a 3 | 🔀 | #298 |
+| C4 | Pantallas en negro o que no caben | 🔀 | #298 |
+| C5 | Iconos de los objetos sin textura (provisionales) | 🔀 | #298 |
+| C6 | La CI abre el juego y hace fotos | 🔀 | #298 |
+
 ### Bloque 4 — Palacio y renacer
 
 | Código | Qué | Estado | PR |
@@ -154,12 +167,33 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T32 | Mapa de la isla | #297 | 🔀 | Usa la llave dentro. Que quepa con tu escala de GUI y que el personaje no salga en negro |
 | T33 | Enemigos por zona | #297 | 🔀 | ¿La pradera es floja y el altiplano duro? ¿Hay demasiados? |
 | T34 | Dinero | #297 | 🔀 | ¿Se gana a buen ritmo? ¿Apetece comprar cartas? |
+| T35 | Cargar técnicas | #298 | 🔀 | **Lo más importante.** ¿Se nota la fuerza? Prueba Jajanken (R), Palma del Rayo y Nen Ball, en primera y tercera persona |
+| T36 | Cada postura para lo suyo | #298 | 🔀 | ¿Eliges Ren para atacar y Ken para aguantar, o te quedas siempre en una? |
+| T37 | Recuperar aura | #298 | 🔀 | ¿Vuelve a buen ritmo? ¿Sirve de algo ponerse en Zetsu? |
+| T38 | Ko con 10 segundos | #298 | 🔀 | ¿Da tiempo a acercarse? |
+| T39 | Examen entero | #298 | 🔀 | Cae a propósito una vez: no debes perder nada y el terreno debe quedar igual |
+| T40 | El Teléfono dice qué toca | #298 | 🔀 | ¿En algún momento no sabes qué hacer? |
+| T41 | Creador, tienda y mentor | #298 | 🔀 | Que quepan con tu escala de GUI |
+| T42 | Objetos con icono nuevo | #298 | 🔀 | Si alguno no te convence, dímelo o cámbialo: están en `textures/item/` |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-24 — Cargar de verdad y repaso (#298)
+
+- **Pedido:** mejores animaciones al cargar, revisar el balance y la historia, y seguir con el arco 4. Este PR es lo primero;
+  el arco 4 va en el siguiente.
+- **Hecho:** C1–C6.
+- **Sin bibliotecas externas:** nadie tiene que instalar otro mod. Las animaciones son archivos de Blockbench y se retocan
+  siguiendo [`blockbench/LEEME.md`](blockbench/LEEME.md).
+- **La CI ahora abre el juego de verdad** y hace unas 75 fotos: las diez posturas, el HUD y 25 pantallas. Así salieron el fondo
+  pintado dos veces (la causa del «Creador en negro»), los objetos sin icono y las pantallas que no cabían.
+- **Decidido por el autor:** qué se pierde y qué se conserva al renacer (D2).
+- **Cambia cómo se juega:** el Ren ya no defiende más que el Ten. Quien lo usara de escudo tiene ahora el Ken.
+- **Sin probar en juego:** T35–T42. Las fotos no dicen si el golpe se siente bien ni si el ritmo es bueno.
 
 ### 2026-12-23 — Ampliar Pórpora (#297)
 

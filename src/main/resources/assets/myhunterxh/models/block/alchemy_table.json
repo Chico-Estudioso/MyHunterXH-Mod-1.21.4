@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "myhunterxh:block/placeholder"
+    "top": "myhunterxh:block/alchemy_table_top",
+    "side": "myhunterxh:block/alchemy_table",
+    "bottom": "minecraft:block/dark_oak_planks"
   }
 }

@@ -48,6 +48,39 @@ public final class NenClientModEvents {
                 com.myhunterxh.client.particle.WaveParticle.Provider::new);
     }
 
+    /** Animaciones del jugador: se leen al arrancar y al recargar recursos. */
+    @SubscribeEvent
+    public static void onReloadListeners(final net.neoforged.neoforge.client.event.AddClientReloadListenersEvent event) {
+        event.addListener(MyHunterXH.id("player_animations"),
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener)
+                        com.myhunterxh.client.pose.CastPoses::reload);
+    }
+
+    /** Lo que el jugador hace con el aura viaja con sus datos de dibujo, y de ahí lo cogen el modelo y la capa de energía. */
+    @SubscribeEvent
+    public static void onRenderStates(final net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent event) {
+        event.registerEntityModifier(net.minecraft.client.renderer.entity.player.PlayerRenderer.class,
+                (net.minecraft.client.player.AbstractClientPlayer player,
+                 net.minecraft.client.renderer.entity.state.PlayerRenderState state) -> {
+                    com.myhunterxh.client.pose.CastPoses.Frame f =
+                            com.myhunterxh.client.pose.CastPoses.frame(player, state.partialTick);
+                    if (f == null) return;
+                    state.setRenderData(com.myhunterxh.client.pose.PlayerPoser.FRAME, f);
+                    if (f.bodyPose() != null) { // la energía va en las manos: lo que llevara no se ve mientras tanto
+                        state.rightHandItem.clear();
+                        state.leftHandItem.clear();
+                    }
+                });
+    }
+
+    @SubscribeEvent
+    public static void onAddLayers(final net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers event) {
+        for (net.minecraft.client.resources.PlayerSkin.Model skin : event.getSkins()) {
+            net.minecraft.client.renderer.entity.player.PlayerRenderer renderer = event.getSkin(skin);
+            if (renderer != null) renderer.addLayer(new com.myhunterxh.client.pose.CastEnergyLayer(renderer));
+        }
+    }
+
     @SubscribeEvent
     public static void onRegisterKeys(final RegisterKeyMappingsEvent event) {
         event.register(NenKeyMappings.TOGGLE_AURA);

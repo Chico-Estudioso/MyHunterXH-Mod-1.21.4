@@ -36,85 +36,98 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
             INenCapability cap = NenCapabilityProvider.get(player);
             if (!cap.isNenUnlocked()) return;
 
-            HatsuTechnique tech = com.myhunterxh.hatsu.custom.HatsuLookup.resolve(cap, payload.techniqueId);
-            if (tech == null || !cap.hasLearnedHatsu(payload.techniqueId)) return;
-            if (NenCombat.isLockedOut(cap)) {
-                player.displayClientMessage(Component.literal("Nen bloqueado (colapso)"), true);
-                return;
-            }
-            if (cap.getHatsuCooldown(payload.techniqueId) > 0) return;
-
-            if (tech instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique cht) {
-                String blk = com.myhunterxh.hatsu.custom.CustomHatsuCast.canCast(player, cap, cht);
-                if (blk != null) { player.displayClientMessage(Component.translatable(blk), true); return; }
-            }
-
-            NenType type = cap.getNenType();
-            int maxTicks = tech.maxChargeTicks();
-            float pct = maxTicks > 0
-                    ? Math.max(0.0F, Math.min(1.0F, payload.chargeTicks / (float) maxTicks))
-                    : 0.0F;
-
-            int usesBefore = cap.getAbilityUsage(payload.techniqueId);
-            int mastery = com.myhunterxh.hatsu.HatsuMastery.level(usesBefore);
-            float cm = com.myhunterxh.hatsu.HatsuMastery.costMult(mastery)
-                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, payload.techniqueId)
-                    * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap);
-
-            float base = tech.costFor(type) * cm;
-            float aura = cap.getCurrentAura();
-            if (aura < base) {
-                player.displayClientMessage(Component.literal("Nen insuficiente"), true);
-                return;
-            }
-            // Recorta la carga a lo que el aura permita pagar.
-            float cost = tech.chargedCostFor(type, pct) * cm;
-            if (cost > aura) {
-                float mult = NenConfig.COMMON.hatsuChargeCostMult.get().floatValue();
-                if (mult > 0.0F && base > 0.0F) {
-                    pct = Math.max(0.0F, Math.min(pct, (aura / base - 1.0F) / mult));
-                } else {
-                    pct = 0.0F;
-                }
-                cost = tech.chargedCostFor(type, pct) * cm;
-            }
-
-            boolean executed;
-            HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
-                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, payload.techniqueId)
-                    * HatsuTechnique.auraScale(cap.getMaxAura()));
-            HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, payload.techniqueId));
-            try {
-                executed = tech.executeCharged(player, cap, pct);
-            } finally {
-                HatsuTechnique.endCast();
-            }
-            if (executed) {
-                cap.consumeAura(cost, false);
-                // Técnicas en dos tiempos ("en espera"): el toque de armado no aplica cooldown todavía.
-                boolean primed = HatsuTechnique.consumePrimed() || tech.isPrimedAfterCast(player, cap);
-                if (primed) {
-                    com.myhunterxh.hatsu.TwoStep.arm(player, cap, tech, HatsuTechnique.consumePrimedTarget());
-                } else {
-                    if (payload.techniqueId.equals(cap.getPrimedHatsu())) com.myhunterxh.hatsu.TwoStep.disarm(player, cap);
-                    if (tech.cooldownTicks() > 0) {
-                        int cd = Math.max(1, Math.round(tech.cooldownTicks()
-                                * com.myhunterxh.hatsu.HatsuMastery.cooldownMult(mastery)
-                                * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.cooldownMult(cap, payload.techniqueId)));
-                        cap.setHatsuCooldown(payload.techniqueId, cd);
-                    }
-                }
-                cap.incrementAbilityUsage(payload.techniqueId);
-                if (!primed) com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap, cost);
-                cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());
-                if (!"nen_copy".equals(payload.techniqueId)) cap.setLastHatsu(payload.techniqueId);
-                com.myhunterxh.hatsu.HatsuMastery.notifyIfLeveledUp(player, tech, usesBefore);
-                if (tech instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique cht2) {
-                    com.myhunterxh.hatsu.custom.CustomHatsuCast.onCast(player, cap, cht2);
-                }
-                NenCapabilityProvider.sync(player);
-            }
+            // Se cierra la carga pase lo que pase: si algo de lo de abajo la rechaza, el cuerpo vuelve a su sitio.
+            int charged = com.myhunterxh.hatsu.CastAnim.endCharge(player, payload.techniqueId, payload.chargeTicks);
+            if (!launch(player, cap, payload.techniqueId, charged)) com.myhunterxh.hatsu.CastAnim.stop(player);
         });
+    }
+
+    /** True si se intentó: false cuando algo impide siquiera lanzarla. */
+    private static boolean launch(ServerPlayer player, INenCapability cap, String techniqueId, int chargeTicks) {
+        HatsuTechnique tech = com.myhunterxh.hatsu.custom.HatsuLookup.resolve(cap, techniqueId);
+        if (tech == null || !cap.hasLearnedHatsu(techniqueId)) return false;
+        if (NenCombat.isLockedOut(cap)) {
+            player.displayClientMessage(Component.translatable("nen.myhunterxh.fail.collapse", (cap.getCollapseLockout() + 19) / 20), true);
+            return false;
+        }
+        if (cap.getHatsuCooldown(techniqueId) > 0) return false;
+
+        if (tech instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique cht) {
+            String blk = com.myhunterxh.hatsu.custom.CustomHatsuCast.canCast(player, cap, cht);
+            if (blk != null) { player.displayClientMessage(Component.translatable(blk), true); return false; }
+        }
+
+        NenType type = cap.getNenType();
+        int maxTicks = tech.maxChargeTicks();
+        float pct = maxTicks > 0
+                ? Math.max(0.0F, Math.min(1.0F, chargeTicks / (float) maxTicks))
+                : 0.0F;
+
+        int usesBefore = cap.getAbilityUsage(techniqueId);
+        int mastery = com.myhunterxh.hatsu.HatsuMastery.level(usesBefore);
+        float cm = com.myhunterxh.hatsu.HatsuMastery.costMult(mastery)
+                * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, techniqueId)
+                * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap);
+
+        float base = tech.costFor(type) * cm;
+        float aura = cap.getCurrentAura();
+        if (aura < base) {
+            player.displayClientMessage(Component.translatable("nen.myhunterxh.fail.aura"), true);
+            return false;
+        }
+        // Recorta la carga a lo que el aura permita pagar.
+        float cost = tech.chargedCostFor(type, pct) * cm;
+        if (cost > aura) {
+            float mult = NenConfig.COMMON.hatsuChargeCostMult.get().floatValue();
+            if (mult > 0.0F && base > 0.0F) {
+                pct = Math.max(0.0F, Math.min(pct, (aura / base - 1.0F) / mult));
+            } else {
+                pct = 0.0F;
+            }
+            cost = tech.chargedCostFor(type, pct) * cm;
+        }
+
+        com.myhunterxh.nen.technique.Stances.wake(player, cap);
+        boolean executed;
+        HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
+                * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, techniqueId)
+                * HatsuTechnique.auraScale(cap.getMaxAura()));
+        HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, techniqueId));
+        try {
+            executed = tech.executeCharged(player, cap, pct);
+        } finally {
+            HatsuTechnique.endCast();
+        }
+        if (executed) {
+            cap.consumeAura(cost, false);
+            // Técnicas en dos tiempos ("en espera"): el toque de armado no aplica cooldown todavía.
+            boolean primed = HatsuTechnique.consumePrimed() || tech.isPrimedAfterCast(player, cap);
+            if (primed) {
+                com.myhunterxh.hatsu.TwoStep.arm(player, cap, tech, HatsuTechnique.consumePrimedTarget());
+            } else {
+                if (techniqueId.equals(cap.getPrimedHatsu())) com.myhunterxh.hatsu.TwoStep.disarm(player, cap);
+                if (tech.cooldownTicks() > 0) {
+                    int cd = Math.max(1, Math.round(tech.cooldownTicks()
+                            * com.myhunterxh.hatsu.HatsuMastery.cooldownMult(mastery)
+                            * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.cooldownMult(cap, techniqueId)));
+                    cap.setHatsuCooldown(techniqueId, cd);
+                }
+            }
+            cap.incrementAbilityUsage(techniqueId);
+            if (!primed) com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap, cost);
+            cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());
+            if (!"nen_copy".equals(techniqueId)) cap.setLastHatsu(techniqueId);
+            com.myhunterxh.hatsu.HatsuMastery.notifyIfLeveledUp(player, tech, usesBefore);
+            if (tech instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique cht2) {
+                com.myhunterxh.hatsu.custom.CustomHatsuCast.onCast(player, cap, cht2);
+            }
+            NenCapabilityProvider.sync(player);
+        } else {
+            player.displayClientMessage(Component.translatable("hatsu.myhunterxh.no_target"), true);
+        }
+        // Al aire también se ve el gesto: sin objetivo no cuesta aura, pero no se queda en nada.
+        com.myhunterxh.hatsu.CastAnim.release(player, tech);
+        return true;
     }
 
     @Override

@@ -49,7 +49,7 @@ public final class ReputationStanding {
         Standing after = of(newRep);
         if (after.ordinal() > before.ordinal()) {
             player.displayClientMessage(Component.literal(
-                    "§6La Asociacion de Cazadores ahora te considera: §f" + label(after)), false);
+                    "§6La Asociación de Cazadores ahora te considera: §f" + label(after)), false);
         }
     }
 }

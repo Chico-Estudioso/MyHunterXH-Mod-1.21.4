@@ -155,7 +155,7 @@ public class ShuSelectScreen extends NenScreen {
         }
 
         g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.shu_select.hint"),
-                l + W / 2, t + H - 12, DIM);
+                l + W / 2, t + H + 4, DIM);
     }
 
     private String trim(String s, int maxW) {

@@ -138,7 +138,7 @@ public class MauSelectScreen extends NenScreen {
         }
 
         g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.mau_select.hint"),
-                l + W / 2, t + H - 12, DIM);
+                l + W / 2, t + H + 4, DIM);
     }
 
     /** Orbe de aura de la Mau equipada: relleno del aura del tipo, halo de la rareza y destello orbitando. */

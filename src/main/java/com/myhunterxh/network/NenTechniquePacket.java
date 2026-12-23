@@ -5,6 +5,7 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.skills.AuraActivation;
 import com.myhunterxh.nen.skills.SkillTree;
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.system.NenCombat;
 import com.myhunterxh.nen.technique.EnHandler;
 import com.myhunterxh.nen.technique.GyoHandler;
@@ -65,8 +66,9 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
                 case KO -> {
                     boolean armed = KoHandler.activate(player, cap);
                     if (armed) {
-                        player.displayClientMessage(Component.literal("§6¡Ko activado! Próximo golpe x" +
-                                (int) KoHandler.damageMultiplier()), true);
+                        player.displayClientMessage(Component.translatable("combat.myhunterxh.ko_armed",
+                                (int) com.myhunterxh.nen.NenTier.fromLevel(cap.getHunterLevel()).koMultiplier(),
+                                NenConfig.COMMON.koWindowTicks.get() / 20), true);
                     }
                     yield armed;
                 }
@@ -75,7 +77,7 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
                 case GYO -> GyoHandler.toggle(player, cap);
                 case RYU -> RyuHandler.toggle(player, cap);
                 case OFF -> {
-                    cap.setActiveTechnique(com.myhunterxh.nen.NenTechnique.NONE);
+                    com.myhunterxh.nen.technique.Stances.off(player, cap);
                     yield true;
                 }
             };
@@ -88,12 +90,8 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
         });
     }
 
-    /** Mensaje en la action bar cuando una tecnica no se pudo activar. */
+    /** Mensaje en la action bar cuando una tecnica no se pudo activar: siempre dice por qué. */
     private static void sendFailureFeedback(ServerPlayer player, Action action, INenCapability cap) {
-        if (NenCombat.isLockedOut(cap)) {
-            player.displayClientMessage(Component.literal("Nen bloqueado (colapso)"), true);
-            return;
-        }
         SkillTree skill = switch (action) {
             case TEN -> SkillTree.TEN;
             case REN -> SkillTree.REN;
@@ -105,20 +103,24 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
             case RYU -> SkillTree.RYU;
             default -> null;
         };
-        if (skill != null && !skill.isUnlocked(cap)) {
-            player.displayClientMessage(Component.literal("Nen insuficiente"), true);
-            return;
+        int cooldown = switch (action) {
+            case REN -> cap.getRenCooldownTicks();
+            case KO -> cap.getKoCooldownTicks();
+            case GYO -> cap.getGyoCooldownTicks();
+            default -> 0;
+        };
+        Component why;
+        if (NenCombat.isLockedOut(cap)) {
+            why = Component.translatable("nen.myhunterxh.fail.collapse", (cap.getCollapseLockout() + 19) / 20);
+        } else if (skill != null && !skill.isUnlocked(cap)) {
+            why = Component.translatable("nen.myhunterxh.fail.level", Component.translatable(skill.nameKey()),
+                    skill.getRequiredLevel(), cap.getHunterLevel());
+        } else if (cooldown > 0) {
+            why = Component.translatable("nen.myhunterxh.fail.cooldown", (cooldown + 19) / 20);
+        } else {
+            why = Component.translatable("nen.myhunterxh.fail.aura");
         }
-        if (action == Action.REN && cap.getRenCooldownTicks() > 0) {
-            int secs = (cap.getRenCooldownTicks() + 19) / 20;
-            player.displayClientMessage(Component.literal("En recarga... (" + secs + "s)"), true);
-        } else if (action == Action.KO && cap.getKoCooldownTicks() > 0) {
-            int secs = (cap.getKoCooldownTicks() + 19) / 20;
-            player.displayClientMessage(Component.literal("En recarga... (" + secs + "s)"), true);
-        } else if (action == Action.GYO && cap.getGyoCooldownTicks() > 0) {
-            int secs = (cap.getGyoCooldownTicks() + 19) / 20;
-            player.displayClientMessage(Component.literal("En recarga... (" + secs + "s)"), true);
-        }
+        player.displayClientMessage(why, true);
     }
 
     @Override

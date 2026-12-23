@@ -15,7 +15,7 @@ public final class PhoneContacts {
     private PhoneContacts() {}
 
     public enum Contact {
-        GON("gon", "Gon (futuro)", false),
+        GON("gon", "Gon", false),
         HISOKA("hisoka", "Hisoka", true),
         KURAPIKA("kurapika", "Kurapika", true),
         NETERO("netero", "Netero", false),

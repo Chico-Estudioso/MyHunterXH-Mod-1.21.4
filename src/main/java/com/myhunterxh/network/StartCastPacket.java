@@ -41,19 +41,22 @@ public record StartCastPacket(String techniqueId) implements CustomPacketPayload
             if (mode != HatsuCastMode.CHANNELED && mode != HatsuCastMode.CAST_TIME) return;
 
             if (NenCombat.isLockedOut(cap)) {
-                player.displayClientMessage(Component.literal("Nen bloqueado (colapso)"), true);
+                player.displayClientMessage(Component.translatable("nen.myhunterxh.fail.collapse", (cap.getCollapseLockout() + 19) / 20), true);
                 return;
             }
             if (cap.getHatsuCooldown(payload.techniqueId) > 0) return;
             if (cap.getCurrentAura() <= 0.0F) {
-                player.displayClientMessage(Component.literal("Nen insuficiente"), true);
+                player.displayClientMessage(Component.translatable("nen.myhunterxh.fail.aura"), true);
                 return;
             }
             // Ya casteando algo: ignora (el cliente envia un unico inicio por pulsacion).
             if (!cap.getCastingHatsu().isEmpty()) return;
 
+            com.myhunterxh.nen.technique.Stances.wake(player, cap);
             cap.setCastingHatsu(payload.techniqueId);
             cap.setCastProgress(0);
+            if (mode == HatsuCastMode.CHANNELED) com.myhunterxh.hatsu.CastAnim.channel(player, tech);
+            else com.myhunterxh.hatsu.CastAnim.cast(player, tech, tech.castTimeTicks());
         });
     }
 

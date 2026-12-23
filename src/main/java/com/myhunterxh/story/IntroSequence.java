@@ -41,7 +41,6 @@ public final class IntroSequence {
     private IntroSequence() {}
 
     private static final int START_DELAY = 40;   // ~2s antes de la 1ª línea
-    private static final int LINE_DELAY = 60;    // ~3s entre líneas
     private static final int HALF = 4;           // semianchura de la sala (interior 7x7)
     private static final int CEIL = 5;           // altura del techo sobre el suelo del jugador
 
@@ -54,9 +53,9 @@ public final class IntroSequence {
     private static final class Session {
         ServerLevel level;
         BlockPos origin;
-        final Map<BlockPos, BlockState> saved = new HashMap<>();
+        BlockKeeper room;
         UUID gon, netero;
-        Component[] lines;
+        String[] lines;
         int index = -1;
         int timer = START_DELAY;
     }
@@ -70,9 +69,12 @@ public final class IntroSequence {
     public static void begin(ServerPlayer player) {
         if (ACTIVE.containsKey(player.getUUID())) return;
         if (!(player.level() instanceof ServerLevel level)) return;
+        // Solo una vez: rehacer el perfil no repite la presentación.
+        if (NenCapabilityProvider.get(player).getStoryStage() >= 1) return;
 
         Session s = new Session();
         s.level = level;
+        s.room = new BlockKeeper(level);
         s.origin = player.blockPosition();
         buildRoom(s);
         spawnActors(s, player);
@@ -84,7 +86,6 @@ public final class IntroSequence {
 
     private static void buildRoom(Session s) {
         BlockPos o = s.origin;
-        ServerLevel lvl = s.level;
         BlockState wall = Blocks.STONE_BRICKS.defaultBlockState();
         BlockState floor = Blocks.POLISHED_ANDESITE.defaultBlockState();
         BlockState light = Blocks.SEA_LANTERN.defaultBlockState();
@@ -94,15 +95,14 @@ public final class IntroSequence {
                 for (int z = -HALF; z <= HALF; z++) {
                     BlockPos p = o.offset(x, y, z).immutable();
                     boolean shell = (x == -HALF || x == HALF || z == -HALF || z == HALF || y == -1 || y == CEIL);
-                    s.saved.put(p, lvl.getBlockState(p));
-                    lvl.setBlock(p, shell ? (y == -1 ? floor : wall) : Blocks.AIR.defaultBlockState(), 2);
+                    s.room.set(p, shell ? (y == -1 ? floor : wall) : Blocks.AIR.defaultBlockState());
                 }
             }
         }
-        // Iluminación del techo (ya guardado el estado original arriba).
-        lvl.setBlock(o.offset(0, CEIL, 0), light, 2);
-        lvl.setBlock(o.offset(HALF - 1, CEIL, HALF - 1), light, 2);
-        lvl.setBlock(o.offset(-(HALF - 1), CEIL, -(HALF - 1)), light, 2);
+        // Iluminación del techo .
+        s.room.set(o.offset(0, CEIL, 0), light);
+        s.room.set(o.offset(HALF - 1, CEIL, HALF - 1), light);
+        s.room.set(o.offset(-(HALF - 1), CEIL, -(HALF - 1)), light);
     }
 
     private static void spawnActors(Session s, ServerPlayer player) {
@@ -139,11 +139,12 @@ public final class IntroSequence {
 
     private static void buildDialogue(Session s, ServerPlayer player) {
         String name = player.getGameProfile().getName();
-        s.lines = new Component[] {
-                Component.literal("§a[Gon] §fNetero-san, este es el que te mencioné. Siento en él un potencial diferente."),
-                Component.literal("§6[Netero] §fMmm... interesante. ¿Y si su destino lo lleva por un camino oscuro? ¿Y si decide unirse a la Brigada Fantasma o convertirse en alguien temido?"),
-                Component.literal("§a[Gon] §fSea cual sea el camino que elija... sé que su juicio lo guiará. Siempre lo hace."),
-                Component.literal("§6[Netero] §fBien. Entonces que demuestre de lo que es capaz. El Examen Hunter no espera a nadie. §e" + name + "§f, búscate un examinador.")
+        s.lines = new String[] {
+                "§a[Gon] §fNetero-san, es de quien te hablé. Hay algo distinto en su aura.",
+                "§6[Netero] §fMmm... ¿Y si acaba en un camino oscuro? La Brigada Fantasma también busca gente así.",
+                "§a[Gon] §fElija el camino que elija, me fío de su juicio.",
+                "§6[Netero] §fEntonces que demuestre de lo que es capaz. El Examen no espera a nadie. §e" + name
+                        + "§f, busca a quien te examine."
         };
     }
 
@@ -164,9 +165,9 @@ public final class IntroSequence {
             if (--s.timer > 0) continue;
             s.index++;
             if (s.index < s.lines.length) {
-                player.sendSystemMessage(s.lines[s.index]);
+                player.sendSystemMessage(Component.literal(s.lines[s.index]));
                 player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.7F, 1.0F);
-                s.timer = LINE_DELAY;
+                s.timer = StoryDialogue.readingTicks(s.lines[s.index]);
             } else {
                 finish(player, s);
                 it.remove();
@@ -210,11 +211,15 @@ public final class IntroSequence {
         }
     }
 
+    /** El servidor se apaga: la sala no puede quedarse en el mundo. */
+    static void endAll() {
+        for (Session s : ACTIVE.values()) cleanup(s);
+        ACTIVE.clear();
+    }
+
     /** Restaura los bloques originales de la sala y descarta a los actores. */
     private static void cleanup(Session s) {
-        for (Map.Entry<BlockPos, BlockState> entry : s.saved.entrySet()) {
-            s.level.setBlock(entry.getKey(), entry.getValue(), 2);
-        }
+        s.room.restore();
         discard(s.level, s.gon);
         discard(s.level, s.netero);
     }

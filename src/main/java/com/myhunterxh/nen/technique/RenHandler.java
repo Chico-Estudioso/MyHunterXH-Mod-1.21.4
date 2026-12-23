@@ -11,9 +11,9 @@ import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Ren: estallido de aura <b>sostenido</b>. Mientras se mantiene amplia el pool de aura
- * (×boost), potencia el daño y la defensa, pero <b>drena aura por segundo</b> y NO rellena
- * el pool al activarse: aguantarlo cuesta. Se suelta volviendo a pulsar la tecla, o se cae
- * solo cuando el aura se agota; al terminar entra en cooldown.
+ * (×boost) y es la postura que más pega, pero defiende como Ten, <b>drena aura por segundo</b> y NO
+ * rellena el pool al activarse: aguantarlo cuesta. Se suelta volviendo a pulsar la tecla, cambiando de
+ * postura, o se cae solo cuando el aura se agota. La recarga depende de lo que hayas aguantado.
  *
  * <p>{@code renActiveTicks} se reutiliza como "ticks sostenidos" (cuenta hacia arriba; 0 =
  * inactivo), de modo que {@code renActiveTicks > 0} sigue significando "Ren activo".</p>
@@ -25,7 +25,7 @@ public final class RenHandler {
     /** Alterna el Ren: lo activa si esta listo, o lo suelta si ya esta sostenido. */
     public static boolean toggle(LivingEntity entity, INenCapability cap) {
         if (cap.getRenActiveTicks() > 0) {
-            end(entity, cap, true);
+            Stances.rest(entity, cap);
             return true;
         }
         return activate(entity, cap);
@@ -43,8 +43,7 @@ public final class RenHandler {
             cap.setRenCooldownTicks(0);
         }
 
-        cap.setNenActivated(true);
-        cap.setActiveTechnique(NenTechnique.REN);
+        Stances.enter(entity, cap, NenTechnique.REN);
         cap.setRenActiveTicks(1);
         // Amplia el pool (boost) pero SIN rellenar: el porcentaje de aura baja al expandirse.
         NenProgression.recalculate(cap);
@@ -55,6 +54,7 @@ public final class RenHandler {
         // Estallido inicial de carga de Ki (visible para todos).
         if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
             com.myhunterxh.nen.system.NenAuraVfx.burst(player, cap);
+            com.myhunterxh.hatsu.CastAnim.release(player, com.myhunterxh.hatsu.CastFocus.BODY);
         }
         return true;
     }
@@ -69,7 +69,7 @@ public final class RenHandler {
             // Se cae el Ren al quedarse casi sin aura (deja un colchon para no colapsar por el Ren).
             if (cap.getCurrentAura() <= 1.0F
                     || cap.getRenActiveTicks() >= NenConfig.COMMON.renDurationTicks.get()) {
-                end(entity, cap, true);
+                Stances.rest(entity, cap);
                 return true;
             }
             cap.setRenActiveTicks(cap.getRenActiveTicks() + 1);
@@ -82,8 +82,8 @@ public final class RenHandler {
         return false;
     }
 
-    /** Termina el Ren: revierte el pool, opcionalmente arranca cooldown y cambia de tecnica. */
-    private static void end(LivingEntity entity, INenCapability cap, boolean startCooldown) {
+    /** Lo que deja el Ren al soltarse: marca de aguante, pool normal y recarga. Solo lo llama {@link Stances}. */
+    static void stop(LivingEntity entity, INenCapability cap) {
         int held = cap.getRenActiveTicks();
         cap.setRenActiveTicks(0);
         // Prueba de Ren: premia batir tu marca de Ren sostenido (solo jugadores en servidor).
@@ -91,11 +91,14 @@ public final class RenHandler {
             com.myhunterxh.nen.system.NenRenTest.reward(player, cap, held);
         }
         NenProgression.recalculate(cap); // revierte el boost del pool (clamp del aura actual)
-        if (startCooldown) {
-            cap.setRenCooldownTicks(NenConfig.COMMON.renCooldownTicks.get());
-        }
-        if (cap.getActiveTechnique() == NenTechnique.REN) {
-            cap.setActiveTechnique(cap.isNenActivated() ? NenTechnique.TEN : NenTechnique.NONE);
-        }
+        cap.setRenCooldownTicks(cooldownFor(held));
+    }
+
+    /** Recarga según lo aguantado: soltarlo enseguida no castiga con el minuto entero. */
+    public static int cooldownFor(int heldTicks) {
+        NenConfig cfg = NenConfig.COMMON;
+        int max = cfg.renCooldownTicks.get();
+        return Math.min(max, Math.max(Math.min(max, cfg.renCooldownMinTicks.get()),
+                Math.round(heldTicks * cfg.renCooldownPerHeld.get().floatValue())));
     }
 }

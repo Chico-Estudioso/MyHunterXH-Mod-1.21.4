@@ -1,66 +1,45 @@
 package com.myhunterxh.exam;
 
+import com.myhunterxh.story.BlockKeeper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
- * Generacion de la arena temporal de examen (Fase 2). Levanta un recinto cuadrado de
- * paredes alrededor de un centro y guarda el estado original de cada bloque modificado
- * para poder restaurar el terreno al terminar el examen (sin dejar la arena en el mundo).
+ * Arena temporal del examen: un recinto cuadrado, despejado y con luz, alrededor de un centro. Al terminar se devuelve el
+ * terreno tal y como estaba.
  */
 public final class ExamArena {
 
     public static final int ARENA_SIZE = 30;
     public static final int WALL_HEIGHT = 6;
+    /** Una luz en el suelo cada tantos bloques: a oscuras aparecían zombis en mitad del examen. */
+    private static final int LIGHT_EVERY = 5;
 
     private ExamArena() {}
 
-    /** Estado previo de un bloque que la arena sobreescribio, para su restauracion. */
-    public record BlockSnapshot(BlockPos pos, BlockState state) {}
-
-    /**
-     * Construye un recinto amurallado de {@link #ARENA_SIZE} bloques centrado en
-     * {@code center} y devuelve el listado de bloques originales modificados para que
-     * el llamador pueda restaurarlos despues con {@link #restore(ServerLevel, List)}.
-     */
-    public static List<BlockSnapshot> build(ServerLevel level, BlockPos center) {
-        List<BlockSnapshot> snapshot = new ArrayList<>();
+    /** Levanta la arena. Lo que devuelve sabe deshacerla. */
+    public static BlockKeeper build(ServerLevel level, BlockPos center) {
+        BlockKeeper keeper = new BlockKeeper(level);
         int half = ARENA_SIZE / 2;
         BlockState wall = Blocks.SMOOTH_STONE.defaultBlockState();
         BlockState floor = Blocks.POLISHED_ANDESITE.defaultBlockState();
+        BlockState light = Blocks.SEA_LANTERN.defaultBlockState();
+        BlockState air = Blocks.AIR.defaultBlockState();
 
-        for (int x = -half; x <= half; x++) {
-            for (int z = -half; z <= half; z++) {
-                BlockPos floorPos = center.offset(x, -1, z);
-                snapshot.add(new BlockSnapshot(floorPos.immutable(), level.getBlockState(floorPos)));
-                level.setBlockAndUpdate(floorPos, floor);
-
-                boolean edge = x == -half || x == half || z == -half || z == half;
-                if (edge) {
-                    for (int y = 0; y < WALL_HEIGHT; y++) {
-                        BlockPos wallPos = center.offset(x, y, z);
-                        snapshot.add(new BlockSnapshot(wallPos.immutable(), level.getBlockState(wallPos)));
-                        level.setBlockAndUpdate(wallPos, wall);
-                    }
+        // De arriba abajo: así no cae arena ni grava sobre lo ya despejado.
+        for (int y = WALL_HEIGHT - 1; y >= -1; y--) {
+            for (int x = -half; x <= half; x++) {
+                for (int z = -half; z <= half; z++) {
+                    boolean edge = Math.abs(x) == half || Math.abs(z) == half;
+                    BlockState state = y == -1 ? (x % LIGHT_EVERY == 0 && z % LIGHT_EVERY == 0 ? light : floor)
+                            : edge ? wall : air;
+                    keeper.set(center.offset(x, y, z), state);
                 }
             }
         }
-        return snapshot;
-    }
-
-    /** Restaura los bloques originales guardados en el snapshot (orden inverso). */
-    public static void restore(ServerLevel level, List<BlockSnapshot> snapshot) {
-        if (snapshot == null) return;
-        for (int i = snapshot.size() - 1; i >= 0; i--) {
-            BlockSnapshot s = snapshot.get(i);
-            level.setBlockAndUpdate(s.pos(), s.state());
-        }
-        snapshot.clear();
+        return keeper;
     }
 
     public static boolean isInside(BlockPos center, BlockPos pos) {

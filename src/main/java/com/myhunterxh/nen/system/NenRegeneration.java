@@ -7,7 +7,7 @@ import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Regeneracion/consumo de aura por tick. Las tasas de la config estan en aura/segundo;
+ * Regeneracion/consumo de aura por tick. Las tasas de la config son por segundo;
  * aqui se aplican por tick (1/20 s). Logica 100% de servidor.
  */
 public final class NenRegeneration {
@@ -40,81 +40,49 @@ public final class NenRegeneration {
         return changed;
     }
 
-    /**
-     * Calcula el delta de aura por tick combinando regeneracion, coste de tecnica y
-     * coste pasivo del aura activa, escalado por el multiplicador de nivel.
-     */
+    /** Aura que entra (positiva) o sale (negativa) en un tick. */
     public static float computeAuraDeltaPerTick(LivingEntity entity, INenCapability cap) {
         NenConfig cfg = NenConfig.COMMON;
-        NenTechnique tech = cap.getActiveTechnique();
-
-        // Zetsu: el aura esta suprimida, no regenera ni se consume pasivamente.
-        if (tech == NenTechnique.ZETSU) {
-            return 0.0F;
-        }
-
-        float delta;
-        // Atributo Control: las tecnicas sostenidas gastan menos y el aura vuelve antes.
+        // Atributo Control: las tecnicas sostenidas gastan menos.
         float upkeep = HunterAttributes.costMult(cap);
-        if (tech == NenTechnique.KEN && HunterAttributes.has(cap, HunterAttribute.RESISTENCIA, 3)) {
-            delta = 0.0F; // Resistencia 90: Ken ya no gasta aura
-        } else if (tech == NenTechnique.KEN) {
-            // Ken: defensa sostenida que drena aura (sin regen pasiva).
-            float drain = cfg.regenAuraActiveCost.get().floatValue() + cfg.kenCostPerSecond.get().floatValue();
-            delta = -drain * upkeep / TICKS_PER_SECOND;
-        } else if (tech == NenTechnique.REN) {
-            // Ren: estado sostenido que drena aura mientras se aguanta (sin regen pasiva).
-            delta = -cfg.renDrainPerSecond.get().floatValue() * upkeep / TICKS_PER_SECOND;
-        } else if (tech == NenTechnique.RYU) {
-            // Ryu: redistribucion sostenida (ataque + defensa) que drena aura sin regen pasiva.
-            delta = -cfg.ryuDrainPerSecond.get().floatValue() * upkeep / TICKS_PER_SECOND;
-        } else if (!cap.isNenActivated()) {
-            // Aura 30: con el aura apagada conservas parte de la regeneracion.
-            delta = HunterAttributes.has(cap, HunterAttribute.AURA, 1)
-                    ? passiveRegen(cap) * cfg.attrIdleRegen.get().floatValue() / TICKS_PER_SECOND : 0.0F;
-        } else {
-            // Aura activa (con o sin Ten): regen pasiva - coste del aura - coste de Ten.
-            float regenPerSecond = passiveRegen(cap);
-            float costPerSecond = cfg.regenAuraActiveCost.get().floatValue();
-            if (tech == NenTechnique.TEN) {
-                costPerSecond += cfg.regenTenCost.get().floatValue();
-            }
-            delta = (regenPerSecond - costPerSecond) / TICKS_PER_SECOND;
-        }
-
-        // En: coste adicional de percepcion mientras esta activo.
+        float perSecond = switch (cap.getActiveTechnique()) {
+            // Resistencia 90: Ken ya no gasta aura.
+            case KEN -> HunterAttributes.has(cap, HunterAttribute.RESISTENCIA, 3) ? 0.0F
+                    : -cfg.kenCostPerSecond.get().floatValue() * upkeep;
+            case REN -> -cfg.renDrainPerSecond.get().floatValue() * upkeep;
+            case RYU -> -cfg.ryuDrainPerSecond.get().floatValue() * upkeep;
+            default -> recovery(cap);
+        };
+        // En: gasta por su cuenta y, mientras percibes, no recuperas.
         if (cap.isEnActive()) {
-            delta -= cfg.enCostPerSecond.get().floatValue() * upkeep / TICKS_PER_SECOND;
+            perSecond = Math.min(0.0F, perSecond) - cfg.enCostPerSecond.get().floatValue() * upkeep;
         }
-
-        // Ayuno de Nen (contraparte de un Hatsu propio): no regeneras aura un rato.
-        if (delta > 0.0F && com.myhunterxh.hatsu.custom.CustomHatsuCast.isNenFast(cap)) {
-            delta = 0.0F;
+        if (perSecond > 0.0F) {
+            // Ayuno de Nen (contraparte de un Hatsu propio) y Ojo de Aura con los nodos cerrados: no vuelve nada.
+            if (com.myhunterxh.hatsu.custom.CustomHatsuCast.isNenFast(cap) || AuraEye.isClosed(cap)) return 0.0F;
+            perSecond *= com.myhunterxh.items.AuraAppleItem.regenBoost(cap);
         }
-
-        // Ojo de Aura: con los nodos cerrados no vuelve nada.
-        if (delta > 0.0F && AuraEye.isClosed(cap)) {
-            delta = 0.0F;
-        }
-
-        // Manzana de Nen: acelera la regeneracion de aura mientras el buff este activo.
-        if (delta > 0.0F) {
-            delta *= com.myhunterxh.items.AuraAppleItem.regenBoost(cap);
-        }
-        return delta;
+        return perSecond / TICKS_PER_SECOND;
     }
 
-    /** Regeneracion por segundo con el aura activa, antes de costes. */
-    private static float passiveRegen(INenCapability cap) {
-        // Netero (MARTIAL_FLOW): el aura fluye mas rapido, regen aumentada.
-        return NenConfig.COMMON.regenBasePassive.get().floatValue() * levelMult(cap)
+    /**
+     * Aura que vuelve por segundo en Ten, Zetsu o con el aura apagada. Es una parte del total, así que llenarse tarda lo
+     * mismo a cualquier nivel: más deprisa fuera de combate, y en Zetsu más todavía, a cambio de no tener defensa.
+     */
+    private static float recovery(INenCapability cap) {
+        NenConfig cfg = NenConfig.COMMON;
+        float perSecond = cap.getMaxAura() / cfg.regenRefillSeconds.get()
                 * ClanPassives.auraRegenMultiplier(cap)
                 * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.regenMult(cap)
                 * HunterAttributes.regenMult(cap);
-    }
-
-    private static float levelMult(INenCapability cap) {
-        return NenProgression.regenMultiplierForLevel(cap.getHunterLevel());
+        if (!com.myhunterxh.hatsu.custom.CustomHatsuCast.isInCombat(cap)) {
+            perSecond *= cfg.regenOutOfCombat.get().floatValue();
+        }
+        if (cap.getActiveTechnique() == NenTechnique.ZETSU) return perSecond * cfg.regenZetsu.get().floatValue();
+        if (cap.isNenActivated()) return perSecond;
+        // Aura 30: con el aura apagada recuperas igual que encendida.
+        return perSecond * (HunterAttributes.has(cap, HunterAttribute.AURA, 1)
+                ? cfg.attrIdleRegen : cfg.regenAuraOff).get().floatValue();
     }
 
     /** Considera quieta a la entidad si su velocidad horizontal/vertical es despreciable. */

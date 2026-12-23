@@ -40,12 +40,12 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
             }
 
             if (NenCombat.isLockedOut(cap)) {
-                player.displayClientMessage(Component.literal("Nen bloqueado (colapso)"), true);
+                player.displayClientMessage(Component.translatable("nen.myhunterxh.fail.collapse", (cap.getCollapseLockout() + 19) / 20), true);
                 return;
             }
             if (cap.getHatsuCooldown(payload.techniqueId) > 0) {
                 int secs = (cap.getHatsuCooldown(payload.techniqueId) + 19) / 20;
-                player.displayClientMessage(Component.literal("En recarga... (" + secs + "s)"), true);
+                player.displayClientMessage(Component.translatable("nen.myhunterxh.fail.cooldown", secs), true);
                 return;
             }
             int usesBefore = cap.getAbilityUsage(payload.techniqueId);
@@ -54,10 +54,12 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
             boolean secondTap = com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, payload.techniqueId);
             float cost = secondTap ? 0.0F : tech.realCost(cap);
             if (cap.getCurrentAura() < cost) {
-                player.displayClientMessage(Component.literal("Nen insuficiente"), true);
+                player.displayClientMessage(Component.translatable("nen.myhunterxh.fail.aura"), true);
                 return;
             }
 
+            // Lanzar con el aura apagada o en Zetsu la enciende.
+            com.myhunterxh.nen.technique.Stances.wake(player, cap);
             boolean executed;
             HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
                     * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, payload.techniqueId)
@@ -95,6 +97,7 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
                     com.myhunterxh.hatsu.custom.CustomHatsuCast.onCast(player, cap, cht2);
                 }
                 NenCapabilityProvider.sync(player);
+                com.myhunterxh.hatsu.CastAnim.release(player, tech);
             }
         });
     }

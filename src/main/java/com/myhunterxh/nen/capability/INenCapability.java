@@ -142,6 +142,9 @@ public interface INenCapability {
     /** True si el proximo golpe esta potenciado por Ko. */
     boolean isKoArmed();
     void setKoArmed(boolean armed);
+    /** Aura que vuelve si el Ko armado se deshace sin pegar. Transitorio: no se guarda ni se sincroniza. */
+    float getKoRefund();
+    void setKoRefund(float aura);
 
     /** True si el jugador ya desbloqueo el Arbol de Hatsus (tras el examen + progreso). */
     boolean isHatsuTreeUnlocked();

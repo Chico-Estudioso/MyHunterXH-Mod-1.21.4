@@ -85,16 +85,17 @@ public final class CombatNenEvents {
             boolean melee = com.myhunterxh.nen.system.AttributeBonuses.isMelee(attacker, target, event.getSource());
             boolean koHit = false;
 
-            // Ko: concentra el aura en el golpe.
+            // Ko: concentra el aura en el golpe. Solo cuerpo a cuerpo: ni una flecha ni un proyectil lo gastan.
             // El puño (mano vacía) canaliza a pleno; armas vanilla apenas canalizan.
             // Resultado: max(dañoKo·canalización, dañoArma) → el puño supera armas vanilla
             // a partir del tier Avanzado.
-            if (attackerCap != null && attackerCap.isKoArmed()) {
+            if (attackerCap != null && attackerCap.isKoArmed()
+                    && event.getSource().getDirectEntity() == attacker) {
                 NenTier tier = NenTier.fromLevel(attackerCap.getHunterLevel());
                 float channeling = NenImbuedItem.channelingFactor(weapon, gameTime);
                 float koDmg = tier.koMultiplier() * channeling;
                 amount = Math.max(koDmg, amount);
-                attackerCap.setKoArmed(false);
+                com.myhunterxh.nen.technique.KoHandler.strike(attacker, attackerCap);
                 nenHit = true;
                 koHit = true;
                 if (attacker instanceof ServerPlayer sp) {
@@ -120,22 +121,11 @@ public final class CombatNenEvents {
                 if (melee) amount *= com.myhunterxh.nen.system.AttributeBonuses.consumeDodgeCrit(striker);
             }
 
-            // Ren: el aura desbordada potencia el cuerpo físico.
-            if (attackerCap != null && attackerCap.getActiveTechnique() == NenTechnique.REN) {
-                amount *= NenConfig.COMMON.renBoostMultiplier.get().floatValue();
-                nenHit = true;
-            }
-
-            // Ryu: el flujo de aura potencia los golpes (menos que Ren) sin sacrificar defensa.
-            if (attackerCap != null && attackerCap.getActiveTechnique() == NenTechnique.RYU) {
-                amount *= NenConfig.COMMON.ryuOffenseMultiplier.get().floatValue();
-                nenHit = true;
-            }
-
-            // Ten: el aura defensiva también refuerza el golpe (leve), para que el combate
-            // aura-vs-aura no dependa solo de Ko/Ren/Ryu y "tener aura" siempre se note.
-            if (attackerCap != null && attackerCap.getActiveTechnique() == NenTechnique.TEN) {
-                amount *= NenConfig.COMMON.tenOffenseMultiplier.get().floatValue();
+            // La postura: Ren es la que más pega, luego Ryu y Ten. En Ken los golpes no llevan aura.
+            float stance = attackerCap != null && attackerCap.isNenActivated()
+                    ? com.myhunterxh.nen.technique.Stances.offense(attackerCap) : 0.0F;
+            if (stance > 0.0F) {
+                amount *= stance;
                 nenHit = true;
             }
 
@@ -225,20 +215,12 @@ public final class CombatNenEvents {
             }
         }
 
-        // Defensa del objetivo: Ten y Ken/Ren escalan con el tier del portador del aura.
-        // Reemplaza los valores planos anteriores con progresión real (×0.30→0.90 para Ten,
-        // ×0.50→0.97 para Ken/Ren según hunterLevel).
+        // Defensa del objetivo: Ken es la que más aguanta, luego Ryu, y al final Ten y Ren. Crece con el tier del
+        // portador y con su Resistencia (ver Stances.defense).
         INenCapability targetCap = NenCapabilityProvider.getOrNull(target);
         if (targetCap != null && targetCap.isNenActivated()) {
-            NenTier targetTier = NenTier.fromLevel(targetCap.getHunterLevel());
-            float resist = switch (targetCap.getActiveTechnique()) {
-                case TEN, RYU -> targetTier.tenResistance();
-                case KEN, REN -> targetTier.kenResistance();
-                default       -> 0.0f;
-            };
+            float resist = com.myhunterxh.nen.technique.Stances.defense(target, targetCap);
             if (resist > 0.0f) {
-                // Resistencia decide cuánto de esa defensa aprovecha el jugador (55 % sin entrenar).
-                resist *= com.myhunterxh.nen.system.HunterAttributes.auraDefense(target, targetCap);
                 if (target instanceof ServerPlayer guard && amount >= 1.0F && target.invulnerableTime <= 10
                         && event.getSource().getEntity() instanceof LivingEntity foe && foe != target) {
                     com.myhunterxh.nen.system.HunterAttributes.train(guard, targetCap,

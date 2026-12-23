@@ -44,7 +44,7 @@ public final class PlayerNenEvents {
         changed |= RenHandler.tick(serverPlayer, cap);
 
         // Cooldown de Ko.
-        changed |= KoHandler.tick(cap);
+        changed |= KoHandler.tick(serverPlayer, cap);
 
         // Duracion/cooldown de Gyo.
         changed |= GyoHandler.tick(cap);
@@ -68,7 +68,7 @@ public final class PlayerNenEvents {
         com.myhunterxh.hatsu.HatsuCasting.serverTick(serverPlayer, cap);
 
         // Regeneracion/consumo de aura.
-        changed |= NenRegeneration.tick(serverPlayer, cap);
+        boolean auraMoved = NenRegeneration.tick(serverPlayer, cap);
 
         // Colapso de aura si el aura activa cae a 0.
         if (cap.isNenActivated() && cap.getCurrentAura() <= 0.0F) {
@@ -112,6 +112,8 @@ public final class PlayerNenEvents {
             changed |= com.myhunterxh.nen.system.NenXp.tickRefill(cap);
             // Atributos: lo que se entrena con el tiempo, puntos nuevos y aviso de espalda.
             com.myhunterxh.nen.system.AttributeBonuses.tickSecond(serverPlayer, cap);
+            com.myhunterxh.nen.skills.SkillNews.check(serverPlayer, cap);
+            com.myhunterxh.story.StoryGuide.check(serverPlayer, cap);
             // Logros de Nen: comprobacion de hitos una vez por segundo.
             changed |= com.myhunterxh.nen.system.NenAchievements.check(serverPlayer, cap);
             // Desbloqueo de Maus nuevas (gancho; gating real por eventos, pendiente de afinar).
@@ -163,7 +165,8 @@ public final class PlayerNenEvents {
         com.myhunterxh.quimera.AuraVialCharging.tick(serverPlayer, cap);
 
         // Sincroniza periodicamente o cuando hay cambios relevantes.
-        if (changed || serverPlayer.tickCount % 20 == 0) {
+        // El aura se mueve casi siempre: cinco veces por segundo bastan para verla subir sin mandar todo cada tick.
+        if (changed || auraMoved && serverPlayer.tickCount % 4 == 0 || serverPlayer.tickCount % 20 == 0) {
             NenCapabilityProvider.sync(serverPlayer);
         }
     }
@@ -237,6 +240,7 @@ public final class PlayerNenEvents {
     public static void onLogout(final PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             com.myhunterxh.nen.system.NenAuraGlow.clear(player);
+            com.myhunterxh.hatsu.CastAnim.forget(player);
         }
     }
 

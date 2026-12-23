@@ -72,7 +72,7 @@ final class QuarryTraining extends Training {
         lastHit = ticks;
         double damage = arm * arm * HunterAttributes.meleeMult(cap);
         if (cap.isKoArmed()) {
-            cap.setKoArmed(false);
+            com.myhunterxh.nen.technique.KoHandler.strike(player, cap);
             NenCapabilityProvider.sync(player);
             damage = health[i];
             sound(SoundEvents.GENERIC_EXPLODE.value(), 1.4F);
