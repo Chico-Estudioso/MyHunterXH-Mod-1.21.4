@@ -6,6 +6,7 @@ import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.story.underworld.UnderworldStory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 

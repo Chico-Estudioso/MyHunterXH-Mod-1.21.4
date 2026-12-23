@@ -62,7 +62,7 @@ public class ShopScreen extends NenScreen {
             for (int i = 0; i < catalog.size(); i++) {
                 ShopEntry entry = catalog.get(i);
                 int rowY = top + ROWS_TOP_OFFSET + i * ROW_H;
-                boolean unlocked  = cap == null || entry.isUnlocked(cap.getReputationAssociation());
+                boolean unlocked  = cap == null || ShopCatalog.isUnlocked(vendorId, entry, cap);
                 int price         = cap == null ? entry.basePriceJenny() : entry.finalPrice(cap.getReputationAssociation());
                 boolean canAfford = cap != null && cap.getJenny() >= price;
 
@@ -140,7 +140,7 @@ public class ShopScreen extends NenScreen {
             for (int i = 0; i < catalog.size(); i++) {
                 ShopEntry entry = catalog.get(i);
                 int rowY = top + ROWS_TOP_OFFSET + i * ROW_H;
-                boolean unlocked  = entry.isUnlocked(repAssoc);
+                boolean unlocked  = cap == null || ShopCatalog.isUnlocked(vendorId, entry, cap);
                 int price         = entry.finalPrice(repAssoc);
                 boolean canAfford = jenny >= price;
                 boolean discounted = price < entry.basePriceJenny();

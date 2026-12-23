@@ -54,6 +54,11 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new MafiaMissionScreen());
     }
 
+    /** Abre una pregunta de la historia, con quien habla en 3D. */
+    public static void openStoryChoice(com.myhunterxh.network.OpenStoryChoicePacket question) {
+        Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.StoryChoiceScreen(question));
+    }
+
     /** Abre la pantalla detallada de la Tarjeta de Cazador. */
     public static void openHunterCard() {
         Minecraft.getInstance().setScreen(new HunterCardScreen());

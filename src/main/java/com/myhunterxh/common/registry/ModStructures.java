@@ -3,6 +3,8 @@ package com.myhunterxh.common.registry;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.worldgen.AssociationHqPiece;
 import com.myhunterxh.worldgen.AssociationHqStructure;
+import com.myhunterxh.worldgen.AuctionHousePiece;
+import com.myhunterxh.worldgen.AuctionHouseStructure;
 import com.myhunterxh.worldgen.ExamPostPiece;
 import com.myhunterxh.worldgen.ExamPostStructure;
 import com.myhunterxh.worldgen.HunterPostPiece;
@@ -142,6 +144,15 @@ public final class ModStructures {
 
     public static final Supplier<StructurePieceType> REINFORCED_MAFIA_PIECE =
             STRUCTURE_PIECES.register("reinforced_mafia", () -> (StructurePieceType.ContextlessType) ReinforcedMafiaPiece::new);
+
+    public static final Supplier<StructureType<AuctionHouseStructure>> AUCTION_HOUSE =
+            STRUCTURE_TYPES.register("auction_house", () -> {
+                StructureType<AuctionHouseStructure> type = () -> AuctionHouseStructure.CODEC;
+                return type;
+            });
+
+    public static final Supplier<StructurePieceType> AUCTION_HOUSE_PIECE =
+            STRUCTURE_PIECES.register("auction_house", () -> (StructurePieceType.ContextlessType) AuctionHousePiece::new);
 
     private ModStructures() {}
 

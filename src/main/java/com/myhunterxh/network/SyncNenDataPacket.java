@@ -77,7 +77,11 @@ public record SyncNenDataPacket(
         boolean characterCreated,
         String equippedMau,
         List<String> unlockedMaus,
-        List<Integer> attributes
+        List<Integer> attributes,
+        int storyStage,
+        String storyChapter,
+        int storyProgress,
+        String storyChoice
 ) implements CustomPacketPayload {
 
     public static final Type<SyncNenDataPacket> TYPE =
@@ -144,7 +148,11 @@ public record SyncNenDataPacket(
                 cap.isCharacterCreated(),
                 cap.getEquippedMau(),
                 new ArrayList<>(cap.getUnlockedMaus()),
-                com.myhunterxh.nen.system.HunterAttributes.pack(cap));
+                com.myhunterxh.nen.system.HunterAttributes.pack(cap),
+                cap.getStoryStage(),
+                cap.getStoryChapter(),
+                cap.getStoryProgress(),
+                cap.getStoryChoice());
     }
 
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
@@ -215,6 +223,10 @@ public record SyncNenDataPacket(
         cap.getUnlockedMaus().clear();
         cap.getUnlockedMaus().addAll(unlockedMaus);
         com.myhunterxh.nen.system.HunterAttributes.unpack(cap, attributes);
+        cap.setStoryStage(storyStage);
+        cap.setStoryChapter(storyChapter);
+        cap.setStoryProgress(storyProgress);
+        cap.setStoryChoice(storyChoice);
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, SyncNenDataPacket p) {
@@ -311,6 +323,10 @@ public record SyncNenDataPacket(
         for (int v : p.attributes) {
             buf.writeVarInt(v);
         }
+        buf.writeVarInt(p.storyStage);
+        buf.writeUtf(p.storyChapter);
+        buf.writeVarInt(p.storyProgress);
+        buf.writeUtf(p.storyChoice);
     }
 
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
@@ -371,7 +387,11 @@ public record SyncNenDataPacket(
                 buf.readBoolean(),
                 buf.readUtf(),
                 readStringList(buf),
-                readIntList(buf));
+                readIntList(buf),
+                buf.readVarInt(),
+                buf.readUtf(),
+                buf.readVarInt(),
+                buf.readUtf());
     }
 
     private static List<Integer> readIntList(RegistryFriendlyByteBuf buf) {

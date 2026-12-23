@@ -7,6 +7,8 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.network.OpenMissionBoardPacket;
+import com.myhunterxh.story.underworld.UnderworldEnding;
+import com.myhunterxh.story.underworld.UnderworldStory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -70,6 +72,12 @@ public final class Missions {
 
     // ---- lógica interna -------------------------------------------------------
 
+    /** Contratos de élite: por reputación, o siempre si le entregaste el Ojo de Aura a la Asociación. */
+    public static boolean eliteUnlocked(INenCapability cap) {
+        return cap.getReputationAssociation() >= NenConfig.COMMON.missionEliteRepRequirement.get()
+                || UnderworldEnding.of(cap) == UnderworldEnding.ASOCIACION;
+    }
+
     /**
      * Asigna una misión. {@code requested} vacío = aleatoria (compat); en otro caso es el
      * tipo elegido por el jugador en el tablón ("caza"/"entrega"/"exploracion"/"caza_elite").
@@ -83,7 +91,7 @@ public final class Missions {
         String type = requested == null ? "" : requested;
         if (type.isEmpty()) {
             // Aleatoria: con reputación suficiente, opción de misión de élite.
-            if (repAssoc >= c.missionEliteRepRequirement.get() && rng.nextInt(c.missionEliteChanceOneIn.get()) == 0) {
+            if (eliteUnlocked(cap) && rng.nextInt(c.missionEliteChanceOneIn.get()) == 0) {
                 type = "caza_elite";
             } else {
                 type = switch (rng.nextInt(3)) {
@@ -95,7 +103,7 @@ public final class Missions {
         }
 
         if ("caza_elite".equals(type)) {
-            if (repAssoc < c.missionEliteRepRequirement.get()) {
+            if (!eliteUnlocked(cap)) {
                 player.displayClientMessage(Component.translatable("mission.myhunterxh.elite_rep_required",
                         c.missionEliteRepRequirement.get()), false);
                 return;
@@ -262,12 +270,15 @@ public final class Missions {
         // TODOS los contratos (board, ordenador o mafia, via su propio complete()).
         int baseXp = elite ? c.missionEliteXpBase.get() + t * c.missionEliteXpPerTier.get()
                            : c.missionXpBase.get() + t * c.missionXpPerTier.get();
-        cap.addHunterXP(Math.round(baseXp
+        UnderworldEnding ending = UnderworldEnding.of(cap);
+        float xpMult = ending == UnderworldEnding.ASOCIACION ? c.endingAssocXp.get().floatValue() : 1.0F;
+        float jennyMult = ending == UnderworldEnding.FAMILIAS ? c.endingFamilyJenny.get().floatValue() : 1.0F;
+        cap.addHunterXP(Math.round(baseXp * xpMult
                 * com.myhunterxh.nen.system.RoleAttributes.contractBonus(cap)));
         cap.addReputationAssociation(elite ? c.missionEliteRepBase.get() + t * c.missionEliteRepPerTier.get()
                                            : c.missionRepBase.get() + t * c.missionRepPerTier.get());
-        cap.addJenny(elite ? c.missionEliteJennyBase.get() + t * c.missionEliteJennyPerTier.get()
-                           : c.missionJennyBase.get() + t * c.missionJennyPerTier.get());
+        cap.addJenny(Math.round(jennyMult * (elite ? c.missionEliteJennyBase.get() + t * c.missionEliteJennyPerTier.get()
+                           : c.missionJennyBase.get() + t * c.missionJennyPerTier.get())));
         cap.addMissionsCompleted(1);
         giveItem(player, new ItemStack(Items.GOLD_INGOT, c.missionGoldBase.get() + t * c.missionGoldPerTier.get()));
         giveItem(player, new ItemStack(t >= 2 ? Items.DIAMOND : Items.IRON_INGOT,
@@ -296,6 +307,7 @@ public final class Missions {
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(player);
         ReputationStanding.announceIfChanged(player, oldRep, cap.getReputationAssociation());
+        UnderworldStory.onJobDone(player, cap);
         player.level().playSound(null, player.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("entity.player.levelup"), SoundSource.PLAYERS, 0.6F, 1.2F);
         player.displayClientMessage(Component.translatable("mission.myhunterxh.completed"), false);

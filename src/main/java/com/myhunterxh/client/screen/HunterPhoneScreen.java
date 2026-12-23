@@ -8,6 +8,7 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.PhoneActionPacket;
 import com.myhunterxh.phone.Bestiary;
 import com.myhunterxh.phone.PhoneContacts;
+import com.myhunterxh.story.underworld.UnderworldChapter;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -57,12 +58,26 @@ public class HunterPhoneScreen extends NenScreen {
     // Desplazamiento de la lista de mentores en Contactos (evita el overflow).
     private int contactScroll = 0;
 
+    // Contactos fijos en dos columnas, con la tira de la historia encima si el arco 2 ha empezado.
+    private static final int CONTACT_W = 146;
+    private static final int CONTACT_H = 20;
+    private static final int CALL_W = 48;
+    private static final int STORY_H = 38;
+
+    /** Capítulo del arco 2 en curso, o null. */
+    private static UnderworldChapter chapter() {
+        INenCapability cap = ClientNenData.localPlayer();
+        return cap == null ? null : UnderworldChapter.of(cap);
+    }
+
+    private int contactsTop() { return top() + 46 + (chapter() == null ? 0 : STORY_H + 4); }
+    private int contactX(int i) { return left() + 10 + (i % 2) * (CONTACT_W + 8); }
+    private int contactY(int i) { return contactsTop() + (i / 2) * (CONTACT_H + 4); }
+    private int mentorsTop() { return contactY(PhoneContacts.Contact.values().length + 1) + 2; }
+
     /** Filas de mentor visibles a la vez bajo los contactos fijos. */
     private int mentorVisibleRows() {
-        int fixed = PhoneContacts.Contact.values().length;
-        int mentorTop = 46 + fixed * 26;
-        int avail = (H - 24) - mentorTop;
-        return Math.max(1, avail / 22);
+        return Math.max(1, (top() + H - 36 - mentorsTop()) / 20);
     }
 
     public HunterPhoneScreen(String unlockedCsv, String playerCsv, String mentorCsv, String bestiaryCsv) {
@@ -130,18 +145,19 @@ public class HunterPhoneScreen extends NenScreen {
         int bx = l + 12, by = t + 46;
         switch (tab) {
             case 0 -> { // Contactos
-                for (PhoneContacts.Contact c : PhoneContacts.Contact.values()) {
-                    boolean on = unlocked.contains(c.id);
-                    out.add(new Hit("send:" + (c.duel ? "duel:" : "call:") + c.id, l + W - 90, by, 78, 16, on));
-                    by += 26;
+                PhoneContacts.Contact[] all = PhoneContacts.Contact.values();
+                for (int i = 0; i < all.length; i++) {
+                    out.add(new Hit("send:" + (all[i].duel ? "duel:" : "call:") + all[i].id,
+                            contactX(i) + CONTACT_W - CALL_W - 2, contactY(i) + 2, CALL_W, 16, unlocked.contains(all[i].id)));
                 }
+                by = mentorsTop();
                 int vis = mentorVisibleRows();
                 int from = Math.min(contactScroll, Math.max(0, mentorContacts.size() - vis));
                 for (int mi = from; mi < mentorContacts.size() && mi < from + vis; mi++) {
                     String id = mentorId(mentorContacts.get(mi));
                     out.add(new Hit("send:mentor_call:" + id, l + W - 150, by, 70, 16, true));
                     out.add(new Hit("send:mentor_intro:" + id, l + W - 76, by, 70, 16, true));
-                    by += 22;
+                    by += 20;
                 }
             }
             case 1 -> { // GPS
@@ -263,7 +279,7 @@ public class HunterPhoneScreen extends NenScreen {
         INenCapability cap = ClientNenData.localPlayer();
         int bx = l + 12, by = t + 46;
         switch (tab) {
-            case 0 -> renderContacts(g, l, by, mouseX, mouseY);
+            case 0 -> renderContacts(g, l, mouseX, mouseY);
             case 1 -> renderGps(g, l, bx, by, mouseX, mouseY);
             case 2 -> renderContracts(g, bx, by, cap);
             case 3 -> renderCard(g, bx, by, cap);
@@ -292,19 +308,39 @@ public class HunterPhoneScreen extends NenScreen {
         g.drawCenteredString(font, label, x + w / 2, y + 4, !enabled ? DIM : (hov ? accent : TEXT));
     }
 
-    private void renderContacts(GuiGraphics g, int l, int by, int mouseX, int mouseY) {
-        for (PhoneContacts.Contact c : PhoneContacts.Contact.values()) {
-            boolean on = unlocked.contains(c.id);
-            s(g, (on ? "§f" : "§8🔒 ") + c.displayName, l + 12, by + 2, on ? TEXT : DIM);
-            if (!on) {
-                s(g, "Bloqueado", l + 24, by + 12, DIM);
-            } else {
-                int x = l + W - 90;
-                boolean hov = mouseX >= x && mouseX < x + 78 && mouseY >= by && mouseY < by + 16;
-                cellButton(g, c.duel ? "Convocar duelo" : "Llamar", x, by, 78, true, hov, c.duel ? RED : GREEN);
-            }
-            by += 26;
+    /** Por dónde vas en el arco 2 y qué toca hacer. */
+    private void renderStory(GuiGraphics g, int l, UnderworldChapter chapter) {
+        INenCapability cap = ClientNenData.localPlayer();
+        int x = l + 10, y = top() + 46, w = W - 20;
+        g.fill(x, y, x + w, y + STORY_H, 0xFF1A0E16);
+        g.fill(x, y, x + 2, y + STORY_H, 0xFFE0263C);
+        String title = chapter == UnderworldChapter.FIN ? "Las mafias y el talismán · completado"
+                : "Capítulo " + chapter.number() + "/" + UnderworldChapter.COUNT + " · " + chapter.title;
+        s(g, title, x + 8, y + 5, GOLD);
+        int ly = y + 16;
+        List<FormattedCharSequence> lines = this.font.split(Component.literal(chapter.objective(cap)), w - 14);
+        for (int i = 0; i < Math.min(2, lines.size()); i++) {
+            g.drawString(this.font, lines.get(i), x + 8, ly, TEXT, false);
+            ly += 10;
         }
+    }
+
+    private void renderContacts(GuiGraphics g, int l, int mouseX, int mouseY) {
+        UnderworldChapter chapter = chapter();
+        if (chapter != null) renderStory(g, l, chapter);
+        PhoneContacts.Contact[] all = PhoneContacts.Contact.values();
+        for (int i = 0; i < all.length; i++) {
+            PhoneContacts.Contact c = all[i];
+            boolean on = unlocked.contains(c.id);
+            int x = contactX(i), y = contactY(i);
+            g.fill(x, y, x + CONTACT_W, y + CONTACT_H, CELL_BG);
+            s(g, on ? c.displayName : "🔒 " + c.displayName, x + 6, y + 6, on ? TEXT : DIM);
+            if (!on) continue;
+            int bx = x + CONTACT_W - CALL_W - 2;
+            boolean hov = mouseX >= bx && mouseX < bx + CALL_W && mouseY >= y + 2 && mouseY < y + 18;
+            cellButton(g, c.duel ? "Duelo" : "Llamar", bx, y + 2, CALL_W, true, hov, c.duel ? RED : GREEN);
+        }
+        int by = mentorsTop();
         int vis = mentorVisibleRows();
         int from = Math.min(contactScroll, Math.max(0, mentorContacts.size() - vis));
         for (int mi = from; mi < mentorContacts.size() && mi < from + vis; mi++) {
@@ -315,7 +351,7 @@ public class HunterPhoneScreen extends NenScreen {
             boolean h2 = mouseX >= x2 && mouseX < x2 + 70 && mouseY >= by && mouseY < by + 16;
             cellButton(g, "Llamar", x1, by, 70, true, h1, 0xFF66CCFF);
             cellButton(g, "Presentar", x2, by, 70, true, h2, GOLD);
-            by += 22;
+            by += 20;
         }
         // Aviso de scroll si hay más mentores de los que caben.
         if (mentorContacts.size() > vis) {

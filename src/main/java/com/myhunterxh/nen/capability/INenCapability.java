@@ -371,6 +371,18 @@ public interface INenCapability {
     int getStoryStage();
     void setStoryStage(int stage);
 
+    /** Capítulo del arco 2 (id de {@code UnderworldChapter}). Vacío = partida anterior a los capítulos. */
+    String getStoryChapter();
+    void setStoryChapter(String chapter);
+
+    /** Contador propio del capítulo (encargos hechos, premio pendiente...). Vuelve a 0 al cambiar de capítulo. */
+    int getStoryProgress();
+    void setStoryProgress(int value);
+
+    /** Con quién acabó el talismán: id de {@code UnderworldEnding}, o vacío si aún no se ha elegido. */
+    String getStoryChoice();
+    void setStoryChoice(String choice);
+
     // --- Atributos del Cazador ---
     /** Esfuerzo acumulado entrenando el atributo. Lo entrenado (0-60) se deriva de aquí. */
     int getAttributeEffort(com.myhunterxh.nen.HunterAttribute attribute);

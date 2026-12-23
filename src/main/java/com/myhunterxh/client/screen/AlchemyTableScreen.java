@@ -54,7 +54,9 @@ public class AlchemyTableScreen extends NenScreen {
         for (int i = 0; i < recipes.size(); i++) {
             int ry = gy + i * ROW_H;
             if (mx >= l + 10 && mx < l + W - 10 && my >= ry && my < ry + ROW_H - 2) {
-                if (p != null && AlchemyRecipes.hasIngredients(p, recipes.get(i))) {
+                INenCapability cap = ClientNenData.localPlayer();
+                if (p != null && cap != null && AlchemyRecipes.isKnown(cap, recipes.get(i))
+                        && AlchemyRecipes.hasIngredients(p, recipes.get(i))) {
                     PacketDistributor.sendToServer(new CraftAlchemyPacket(recipes.get(i).id()));
                 }
                 return true;
@@ -88,6 +90,12 @@ public class AlchemyTableScreen extends NenScreen {
         for (int i = 0; i < recipes.size(); i++) {
             AlchemyRecipe recipe = recipes.get(i);
             int ry = gy + i * ROW_H;
+            if (cap != null && !AlchemyRecipes.isKnown(cap, recipe)) {
+                g.fill(l + 10, ry, l + W - 10, ry + ROW_H - 2, CELL_BG);
+                g.drawString(this.font, "???", l + 14, ry + 4, DIM, false);
+                g.drawString(this.font, "§7Está en un taller del Corazón Carmesí.", l + 14, ry + 16, DIM, false);
+                continue;
+            }
             boolean craftable = p != null && AlchemyRecipes.hasIngredients(p, recipe);
             boolean hover = mouseX >= l + 10 && mouseX < l + W - 10 && mouseY >= ry && mouseY < ry + ROW_H - 2;
             g.fill(l + 10, ry, l + W - 10, ry + ROW_H - 2, (hover && craftable) ? CELL_SEL : CELL_BG);

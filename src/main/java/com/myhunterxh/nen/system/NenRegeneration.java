@@ -92,6 +92,11 @@ public final class NenRegeneration {
             delta = 0.0F;
         }
 
+        // Ojo de Aura: con los nodos cerrados no vuelve nada.
+        if (delta > 0.0F && AuraEye.isClosed(cap)) {
+            delta = 0.0F;
+        }
+
         // Manzana de Nen: acelera la regeneracion de aura mientras el buff este activo.
         if (delta > 0.0F) {
             delta *= com.myhunterxh.items.AuraAppleItem.regenBoost(cap);

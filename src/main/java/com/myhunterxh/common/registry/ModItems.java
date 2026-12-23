@@ -111,9 +111,9 @@ public final class ModItems {
                     new Item.Properties().stacksTo(1)
                             .rarity(net.minecraft.world.item.Rarity.EPIC));
 
-    /** Reliquia del arco del Inframundo: el Ojo de Aura, botín codiciado del Corazón Carmesí (trofeo). */
-    public static final DeferredHolder<Item, Item> OJO_DE_AURA =
-            ITEMS.registerItem("ojo_de_aura", Item::new,
+    /** Ojo de Aura: el talismán del arco 2. Abre los nodos un rato y luego pasa factura. */
+    public static final DeferredHolder<Item, com.myhunterxh.items.AuraEyeItem> OJO_DE_AURA =
+            ITEMS.registerItem("ojo_de_aura", com.myhunterxh.items.AuraEyeItem::new,
                     new Item.Properties().stacksTo(1).fireResistant()
                             .rarity(net.minecraft.world.item.Rarity.EPIC));
 
@@ -461,6 +461,12 @@ public final class ModItems {
             "carmesi_arteria_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.CARMESI_ARTERIA.get(), props));
     public static final DeferredItem<SpawnEggItem> CARMESI_CORAZON_EGG = ITEMS.registerItem(
             "carmesi_corazon_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.CARMESI_CORAZON.get(), props));
+    public static final DeferredItem<SpawnEggItem> FORZADO_EGG = ITEMS.registerItem(
+            "forzado_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.FORZADO.get(), props));
+    public static final DeferredItem<SpawnEggItem> CARMESI_VENA_EGG = ITEMS.registerItem(
+            "carmesi_vena_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.CARMESI_VENA.get(), props));
+    public static final DeferredItem<SpawnEggItem> CARMESI_SANGRADOR_EGG = ITEMS.registerItem(
+            "carmesi_sangrador_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.CARMESI_SANGRADOR.get(), props));
 
     public static final Supplier<CreativeModeTab> NEN_TAB = TABS.register("nen_tab",
             () -> CreativeModeTab.builder()
@@ -624,6 +630,9 @@ public final class ModItems {
                         output.accept(CARMESI_VERDUGO_EGG.get());
                         output.accept(CARMESI_ARTERIA_EGG.get());
                         output.accept(CARMESI_CORAZON_EGG.get());
+                        output.accept(FORZADO_EGG.get());
+                        output.accept(CARMESI_VENA_EGG.get());
+                        output.accept(CARMESI_SANGRADOR_EGG.get());
                     })
                     .build());
 

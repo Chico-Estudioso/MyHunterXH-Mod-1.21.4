@@ -9,7 +9,7 @@ import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.mission.MafiaMissions;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapability;
-import com.myhunterxh.phone.UnderworldStory;
+import com.myhunterxh.story.underworld.UnderworldStory;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -46,6 +46,9 @@ public final class ServerSmokeTests {
         checkLevel(helper, ModWorldNpcs.CARMESI_VERDUGO, 8);
         checkLevel(helper, ModWorldNpcs.CARMESI_ARTERIA, 23);
         checkLevel(helper, ModWorldNpcs.CARMESI_CORAZON, 39);
+        checkLevel(helper, ModWorldNpcs.FORZADO, 5);
+        checkLevel(helper, ModWorldNpcs.CARMESI_VENA, 20);
+        checkLevel(helper, ModWorldNpcs.CARMESI_SANGRADOR, 22);
         helper.succeed();
     }
 

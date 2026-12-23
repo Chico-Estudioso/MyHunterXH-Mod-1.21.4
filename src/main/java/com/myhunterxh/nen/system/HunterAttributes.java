@@ -219,9 +219,10 @@ public final class HunterAttributes {
         return 1.0F + cfg().attrAuraMax.get().floatValue() * frac(cap, HunterAttribute.AURA);
     }
 
-    /** Control: multiplicador del coste de cualquier técnica. */
+    /** Multiplicador del coste de cualquier técnica: Control y, con los nodos abiertos, el Ojo de Aura. */
     public static float costMult(INenCapability cap) {
-        return 1.0F - cfg().attrControlCost.get().floatValue() * frac(cap, HunterAttribute.CONTROL);
+        return (1.0F - cfg().attrControlCost.get().floatValue() * frac(cap, HunterAttribute.CONTROL))
+                * AuraEye.costMult(cap);
     }
 
     /** Control para un Hatsu: además, con el segundo tramo, uno de cada cinco sale a mitad de precio. */

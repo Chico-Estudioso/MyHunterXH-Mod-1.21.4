@@ -1,11 +1,10 @@
 package com.myhunterxh.client.screen;
 
-import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ClientScreenOpener;
+import com.myhunterxh.client.ui.GuiActor;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.config.NenConfig;
-import com.myhunterxh.entity.AbstractNenNpc;
 import com.myhunterxh.hatsu.HatsuMastery;
 import com.myhunterxh.mission.Missions;
 import com.myhunterxh.nen.ElementAffinity;
@@ -22,11 +21,8 @@ import com.myhunterxh.network.AttributeActionPacket;
 import com.myhunterxh.phone.Bestiary;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.List;
@@ -71,9 +67,7 @@ public class HunterCardScreen extends NenScreen {
     private static int rival = 0;
 
     /** Rival que se ve en 3D en Comparar. Es una entidad aparte, solo de esta pantalla. */
-    private LivingEntity model;
-    private String modelId = "";
-    private boolean modelFailed;
+    private final GuiActor rivalActor = new GuiActor();
 
     public HunterCardScreen() {
         super(Component.translatable("screen.myhunterxh.card.title"));
@@ -533,33 +527,9 @@ public class HunterCardScreen extends NenScreen {
         g.fill(x, y, x + w, y + h, 0xFF0E1120);
         g.fillGradient(x, y + h / 2, x + w, y + h, NenUI.withAlpha(color, 0), NenUI.withAlpha(color, 70));
         g.fill(x, y + h - 1, x + w, y + h, color);
-        LivingEntity shown = rivalModel(foe.entity());
-        if (shown == null || !NenUI.entityModel(g, x, y + 4, x + w, y + h - 4, mouseX, mouseY, shown)) {
+        if (!rivalActor.render(g, foe.entity(), x, y + 4, x + w, y + h - 4, mouseX, mouseY)) {
             NenUI.glow(g, x + w / 2, y + h / 2, 22, color, 90, 4);
         }
-    }
-
-    private LivingEntity rivalModel(String id) {
-        Minecraft mc = Minecraft.getInstance();
-        if (!id.equals(modelId)) {
-            modelId = id;
-            model = null;
-            modelFailed = false;
-        }
-        if (model == null && !modelFailed && mc.level != null) {
-            try {
-                var entity = BuiltInRegistries.ENTITY_TYPE.getValue(MyHunterXH.id(id))
-                        .create(mc.level, EntitySpawnReason.LOAD);
-                if (entity instanceof LivingEntity living) model = living;
-                if (model instanceof AbstractNenNpc npc) npc.triggerAnim("attack"); // se presenta con un golpe
-            } catch (RuntimeException e) {
-                MyHunterXH.LOGGER.warn("No se puede mostrar en 3D a {}", id, e);
-            }
-            modelFailed = model == null;
-        }
-        // No está en el mundo, así que nadie le hace avanzar el tiempo: sin esto se queda congelado.
-        if (model != null && mc.player != null) model.tickCount = mc.player.tickCount;
-        return model;
     }
 
     private static String formatJenny(int jenny) {

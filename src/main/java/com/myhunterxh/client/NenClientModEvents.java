@@ -32,6 +32,9 @@ public final class NenClientModEvents {
         // Lectura del rival con Gyo.
         event.registerAbove(MyHunterXH.id("phone_compass"),
                 MyHunterXH.id("gyo_reading"), new com.myhunterxh.client.hud.GyoReadingOverlay());
+        // Nodos abiertos o cerrados por el Ojo de Aura.
+        event.registerAbove(MyHunterXH.id("gyo_reading"),
+                MyHunterXH.id("aura_eye"), new com.myhunterxh.client.hud.AuraEyeOverlay());
     }
 
     @SubscribeEvent
