@@ -44,13 +44,13 @@ El detalle de cada código está en [`PLAN-NUEVA-ERA.md`](PLAN-NUEVA-ERA.md).
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| F1 | Los enemigos con Nen salen a nivel 1 | 🔨 | #294 |
-| F2 | El bando mafia es inalcanzable | 🔨 | #294 |
-| F3 | Jefes repetidos al llamar al Corredor | 🔨 | #294 |
-| F4 | Que la CI valide terreno y datos | 🔨 | #294 |
-| F5 | El Corazón Escarlata cae de un golpe | 🔨 | #294 |
-| F6 | El segundo toque del Bungee Gum no llega | 🔨 | #294 |
-| F7 | El mod no arranca en un servidor dedicado | 🔨 | #294 |
+| F1 | Los enemigos con Nen salen a nivel 1 | 🔀 | #294 |
+| F2 | El bando mafia es inalcanzable | 🔀 | #294 |
+| F3 | Jefes repetidos al llamar al Corredor | 🔀 | #294 |
+| F4 | Que la CI valide terreno y datos | 🔀 | #294 |
+| F5 | El Corazón Escarlata cae de un golpe | 🔀 | #294 |
+| F6 | El segundo toque del Bungee Gum no llega | 🔀 | #294 |
+| F7 | El mod no arranca en un servidor dedicado | 🔀 | #294 |
 
 ### Bloque 1 — Ficha y atributos
 
@@ -110,7 +110,7 @@ El detalle de cada código está en [`PLAN-NUEVA-ERA.md`](PLAN-NUEVA-ERA.md).
 | U2 | Pantallas de personaje | ⬜ |
 | U3 | Pantallas de técnicas | ⬜ |
 | U4 | Pantallas de mundo | ⬜ |
-| U5 | Icono para cada técnica (62) y uno por tipo de Nen | 🔨 #294 |
+| U5 | Icono para cada técnica (62) y uno por tipo de Nen | 🔀 #294 |
 
 ---
 
@@ -153,6 +153,8 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Decidido por el autor:** D1. El mundo del arco 3 y el Palacio están los dos en Pórpora. Guion y plan adaptados.
 - **Provisional:** D2, lo que se pierde y se queda al renacer. Se sigue con la tabla del guion hasta hablarlo.
 - **La CI vuelve a funcionar:** el repositorio es público. Ahora también arranca un servidor de Minecraft.
+- **Comprobado en servidor (CI):** arranca, las estructuras se generan, los enemigos salen a su nivel, hay trabajos de
+  la mafia desde el principio del arco 2 y cada técnica tiene icono.
 - **Sin probar en juego:** T11 (rehecho) y T13–T15.
 
 ### 2026-12-23 — Preparar la Nueva Era (#293)
