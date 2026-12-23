@@ -306,6 +306,9 @@ Creador de Hatsus. Así no hay dos iguales y ninguna sale gratis.
 
 ### Qué se pierde y qué se queda 🟨
 
+**Provisional (D2, 2026-12-23).** Es la propuesta con la que se sigue mientras el autor no diga otra cosa. No hay
+nada programado todavía, así que cambiarla no cuesta nada.
+
 | Se reinicia | Se queda |
 |---|---|
 | Nivel, XP y rango de estrellas | Nombre, clan y Tarjeta (con marca de prestigio) |
@@ -313,7 +316,7 @@ Creador de Hatsus. Así no hay dos iguales y ninguna sale gratis.
 | Hatsus, mejoras, árbol y mentores | **Un** Hatsu creado por ti, dormido hasta ★2 |
 | Maus y maestría de Shu | Colección de cartas (los jefes se pueden repetir) |
 | Reputaciones y contratos | Objetos, casa y mundo |
-| Talismán, talismanes sintonizados y reliquias | Jenny: se conserva una parte |
+| Talismán, talismanes sintonizados y reliquias | La mitad del Jenny |
 
 Los objetos no se tocan. Lo que se limita es **usarlos**: las armas y viales potentes piden rango. Si no, bastaría
 con guardarlo todo en un cofre antes de entrar.

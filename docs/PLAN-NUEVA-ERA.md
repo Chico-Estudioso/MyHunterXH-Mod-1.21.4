@@ -157,7 +157,7 @@ Con cada una va lo que haré si no dices nada.
 | # | Pregunta | Por defecto |
 |---|---|---|
 | ~~D1~~ | ¿Dónde está el mundo del arco 3 y dónde el Palacio? | ✅ **Decidido: los dos en Pórpora** |
-| **D2** | ¿Vale la tabla de qué se pierde y qué se queda al renacer? | La del guion |
+| **D2** | ¿Vale la tabla de qué se pierde y qué se queda al renacer? | 🟨 **Provisional: la del guion.** Se puede cambiar hasta que se programe P3 |
 | **D3** | La habilidad nata, ¿se elige de una lista, se crea, o mezcla? | Mezcla: núcleo + ajustes |
 | **D4** | ¿Te valen los 6 atributos? | Fuerza, Resistencia, Agilidad, Aura, Control, Percepción |
 | **D5** | Nombre del enemigo del Palacio | "El Primero", provisional |

@@ -151,6 +151,7 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
   código de cliente. En un jugador no se notaba. Además, Gradle daba por bueno un servidor que no arrancaba: ahora la
   CI exige ver las pruebas pasadas.
 - **Decidido por el autor:** D1. El mundo del arco 3 y el Palacio están los dos en Pórpora. Guion y plan adaptados.
+- **Provisional:** D2, lo que se pierde y se queda al renacer. Se sigue con la tabla del guion hasta hablarlo.
 - **La CI vuelve a funcionar:** el repositorio es público. Ahora también arranca un servidor de Minecraft.
 - **Sin probar en juego:** T11 (rehecho) y T13–T15.
 
