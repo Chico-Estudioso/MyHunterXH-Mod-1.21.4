@@ -94,7 +94,7 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
             // El nivel se deriva SIEMPRE de la XP: poner solo el nivel no sirve, recalculate() lo pisaría.
             cap.setHunterXP(com.myhunterxh.nen.system.NenProgression.xpForLevel(def.nenLevel()));
             // En Pórpora manda la zona: nivel, vida y daño.
-            if (com.myhunterxh.island.IslandFoes.onIsland(level) && com.myhunterxh.island.IslandFoes.isFoe(getType().toShortString())) {
+            if (com.myhunterxh.island.IslandFoes.onIsland(level.getLevel()) && com.myhunterxh.island.IslandFoes.isFoe(getType().toShortString())) {
                 com.myhunterxh.island.IslandFoes.tune(this, cap);
             }
             com.myhunterxh.nen.system.NenProgression.recalculate(cap);

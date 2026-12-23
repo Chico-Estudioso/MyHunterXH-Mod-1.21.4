@@ -10,7 +10,6 @@ import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.island.training.IslandTraining;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.system.NenProgression;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
@@ -83,11 +82,5 @@ public final class IslandFoes {
 
     public static boolean onIsland(Level level) {
         return level.dimension() == Porpora.DIM;
-    }
-
-    /** El mismo dato durante la generación, cuando la entidad aún no está en el mundo. */
-    public static boolean onIsland(net.minecraft.world.level.ServerLevelAccessor level) {
-        ServerLevel server = level.getLevel();
-        return onIsland((Level) server);
     }
 }
