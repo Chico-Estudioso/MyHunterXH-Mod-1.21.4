@@ -1,8 +1,7 @@
-# Texturas pendientes (placeholder negro/rosa)
+# Texturas provisionales
 
-Todo lo nuevo usa de momento un **placeholder negro/rosa** (`textures/item/placeholder.png` y
-`textures/block/placeholder.png`). Cuando me pases una textura real, la coloco en la ruta indicada
-(16×16 para items; el bloque puede llevar sus caras) y quito el placeholder de ese elemento.
+Ya no queda ningún cubo negro y rosa: todo tiene un icono de 32×32 **provisional**, hecho en #298. Para cambiar uno basta con
+sustituir el PNG de la ruta indicada por otro del mismo tamaño.
 
 ## Corazón Carmesí (skins 64×64, provisionales: recoloreadas de otras del mod)
 - `textures/entity/forzado.png` — Forzado
@@ -13,7 +12,7 @@ Todo lo nuevo usa de momento un **placeholder negro/rosa** (`textures/item/place
 ## Bloque
 - `textures/block/aura_rock.png` — Roca de aura, de la cantera de Pórpora (hecha a mano, se puede mejorar)
 - `textures/block/aura_extractor.png` — Extractor de Aura (hecha a mano, se puede mejorar)
-- `textures/block/alchemy_table.png` — Mesa de Alquimia (Ciencia Quimera)
+- `textures/block/alchemy_table.png` y `alchemy_table_top.png` — Mesa de Alquimia, lados y tapa
 
 ## Items de la Ciencia Quimera
 - `textures/item/crystal_vial.png` — Vial de Cristal
@@ -68,6 +67,11 @@ Todo lo nuevo usa de momento un **placeholder negro/rosa** (`textures/item/place
 - `textures/item/essence_statue_specialist.png` — Estatua de Esencia de Especialista
 - `textures/item/essence_statue_specialist_advanced.png` — Estatua de Esencia de Especialista Avanzado
 - `textures/item/essence_statue_specialist_master.png` — Estatua de Esencia de Especialista Maestro
+
+## Varios
+- `textures/item/gacha_token.png`, `ojo_de_aura.png`, `nen_apple.png`, `blood_vial.png`
+- `textures/item/shu_emblem.png`, `shu_seal.png`, `ore_fragment.png`, `ore_seed.png`, `planting_seed.png`, `seed_essence.png`
+- `textures/item/card_emblem_*.png` — dibujo de las cartas de bestia y cosméticas; el marco es `boss_card_frame.png`
 
 ## Pendiente de definir (no registrado aún — necesito nombres)
 - **Ojos del ser ciego** y algún item de calamidad extra (hojas del árbol de la serpiente de dos colas, ladrillos de la calamidad esfera): confírmame si los quieres y con qué nombre.

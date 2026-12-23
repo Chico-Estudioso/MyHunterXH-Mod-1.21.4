@@ -3,22 +3,56 @@
 > Documento de referencia para afinar el balance. Valores extraídos del código (`NenConfig`,
 > `NenTier`, `NenAttributes`, `NenProgression`, `Bosses`, registro de Hatsus). Actualizar al cambiar.
 
-## 1. Tiers y resistencias (`NenTier`)
-| Tier | Nivel Cazador | Ko (puño) | Resist. TEN | Resist. KEN/REN |
-|---|---|---|---|---|
-| Principiante | 0–4 | ×6 | 30% | 50% |
-| Avanzado | 5–14 | ×12 | 55% | 75% |
-| Experto | 15–29 | ×20 | 75% | 90% |
-| Élite | 30+ | ×40 | 90% | 97% |
+## 1. Posturas de aura (`nen/technique/Stances`)
+Solo una a la vez. Al soltar Ren, Ken o Ryu se vuelve a Ten.
 
-## 2. Multiplicadores de daño en combate (`NenConfig` / `CombatNenEvents`)
-- Daño saliente según defensa del objetivo: sin Nen **×2.5** · Ten ×1.5 · Ren ×1.0 · solo aura ×1.8.
-- **Ten ofensivo ×1.2** (nuevo), **Ryu ×1.3**, **Ren ×1.5** — y cuentan como "golpe de Nen" (aplican el
-  multiplicador vs-objetivo + escalado por nivel + escalado por aura).
-- Ko: daño = tier (×6/12/20/40), cd 20s. **Coste = fracción del aura MÁXIMA escalada por tier**
-  (40/45/50/60% Princ→Élite); requiere tener esa aura para activarlo. Antes era 40% del aura *actual*
-  (fijo), que decaía a trivial: ahora es tensión de recurso real y creciente con el poder.
-- Ken: −40% daño, 0.3 aura/s. Ryu drena 1.5/s. Ren drena 4/s.
+| Postura | Nivel | Tu golpe | Defensa | Golpe con aura que te entra | Aura |
+|---|---|---|---|---|---|
+| **Ten** | 5 | ×1,2 | base | ×1,5 | recupera |
+| **Ren** | 10 | **×1,6** | como Ten | ×1,5 | −4/s |
+| **Zetsu** | 20 | sin aura | ninguna | ×2,5 | **recupera ×2** |
+| **Ken** | 25 | sin aura | **la mejor** | ×1,0 | −1/s |
+| **Ryu** | 50 | ×1,4 | a medias entre Ten y Ken | ×1,25 | −1,5/s |
+
+Aura encendida sin postura: ×1,8. Sin Nen o con el aura apagada: ×2,5.
+
+**Cuánto pasa de un golpe de 10** a nivel 30 o más, sin armadura (fórmulas del código):
+
+| | Resistencia 0 | Resistencia 100 |
+|---|---|---|
+| Ten o Ren | 5,1 | 1,0 |
+| Ryu | 3,9 | 0,7 |
+| Ken | 2,7 | 0,3 |
+
+Si el golpe lleva aura, se multiplica además por la columna de arriba.
+
+**Ren.** Recarga = 1,5 × lo que lo hayas aguantado, entre 10 y 60 s. Antes era fija: usarlo dos segundos costaba lo mismo que
+agotarlo.
+
+**Ko** (nivel 30). Coste: 40 / 45 / 50 / 60 % del aura **máxima** según el tramo. Hay 10 s para dar el golpe; si no, devuelve la
+mitad. Solo lo gastan los golpes a puño.
+
+**En** (nivel 35). −0,25/s y, mientras está puesto, no recuperas aura.
+
+| Tramo | Nivel | Ko | Defensa Ten | Defensa Ken |
+|---|---|---|---|---|
+| Principiante | 0–4 | ×6 | 30 % | 50 % |
+| Avanzado | 5–14 | ×12 | 55 % | 75 % |
+| Experto | 15–29 | ×20 | 75 % | 90 % |
+| Élite | 30+ | ×40 | 90 % | 97 % |
+
+La Resistencia decide qué parte de esa defensa usas: del 55 % (Ten) o el 75 % (Ken) al 100 %.
+
+## 2. Recuperar aura (`NenRegeneration`)
+Es una parte del total, así que llenarse tarda lo mismo a cualquier nivel.
+
+| | En combate | Fuera de combate |
+|---|---|---|
+| Ten, o aura encendida | 4 min | 80 s |
+| Zetsu | 2 min | 40 s |
+| Aura apagada | 8 min | 2 min 40 s |
+
+El Control, el clan, las mejoras de Hatsu y la Manzana de Nen lo aceleran. Con Aura 30, apagada recupera como encendida.
 
 ## 3. Aura y progresión (`NenProgression`)
 | Dato | Valor |
@@ -27,8 +61,9 @@
 | Aura por nivel | +4.3 (≈311 nv50, ≈527 nv100) |
 | Nivel desde XP | `floor(√(xp/4))+1` |
 | Daño Nen por nivel | +2%/nivel, máx **+200%** (×3) |
-| Regen pasiva | 0.5/s · Ren 1.2/s · meditación 6/tick |
-| Mult. regen por tramo | nv1-10 ×1 · 11-25 ×1.2 · 26-50 ×1.5 · 51-75 ×1.8 · 76-100 ×2.2 |
+| Nivel por rango | ★1 = 12 · ★2 = 23 · ★3 = 39 · ★4 = 62 |
+
+Con esos niveles, los arcos 2 y 3 van abriendo Zetsu, Ken, Ko y En. El juego avisa al llegar, con su tecla.
 
 ## 4. Bonos pasivos al desbloquear Nen (`NenAttributes`)
 Escala con `0.30 + 0.70 × (aura/auraMáx)` (salvo vida). Tier = 1–4.

@@ -31,6 +31,14 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 13. **Isla de Pórpora**: su forma y sus planos viven en `dimension/island/`, sin clases de Minecraft. Se cambian ahí, no en el
     generador. Los habitantes de una estructura se colocan con `worldgen/StructureNpcs`, nunca con `addFreshEntity` directo.
 
+14. **Posturas de aura**: se entra y se sale solo por `nen/technique/Stances`. No llamar a `setActiveTechnique` desde otro sitio:
+    deja el Ren contando o la velocidad del Zetsu puesta.
+15. **Postura al cargar**: cada `HatsuTechnique` nueva se añade a `hatsu/CastFocus` o la CI falla.
+16. **Pantallas**: `renderBackground` al principio, `super.render` al final, y todo dentro de 480×270. Una pantalla nueva se añade
+    a `client/dev/ClientCheck`, que la fotografía en la CI (trabajo `cliente`). Mirar la foto antes de darla por buena.
+17. **Bloques de quita y pon** (salas, arenas): con `story/BlockKeeper`, que devuelve también lo que guardaran los cofres.
+18. **Qué toca ahora**: `story/StoryGuide` es la única fuente. Un arco nuevo añade ahí sus pasos.
+
 ## Estado del proyecto (traspaso de sesión)
 
 > **📍 Mapa maestro al día:** ver **[`docs/ESTADO-DEL-MOD.md`](docs/ESTADO-DEL-MOD.md)** — estado de TODOS los
@@ -416,16 +424,16 @@ animations, sounds.json, patchouli_books/nen_guide).
 ## Sistema de Nen — referencia rápida
 
 ### Técnicas y keybinds (definitivas, sin conflicto con Minecraft vanilla)
-| Técnica | Tecla | Tipo | Efecto |
-|---------|-------|------|--------|
-| Ten | X | toggle | enciende/apaga el aura; coste mínimo/seg; resistencia base |
-| Ren | R | buff temporal | +50% pool de aura 30s, cooldown 60s |
-| Zetsu | Z | toggle | suprime el aura; indetectable para mobs hostiles; no regenera |
-| Ko | G | golpe | próximo golpe con daño por tier (×6/12/20/40); cuesta 40–60% del aura **máxima** según tier; cooldown 20s |
-| Ken | K | toggle | −40% daño recibido, drena aura/seg |
-| En | N | toggle | percepción de aura cercana (radio escala con nivel) |
-| Gyo | C | activable | revela auras ocultas/tipo, 15s, cooldown 30s |
-| Ryu | Y | toggle | flujo: golpes ×1.3 (cuenta como golpe de Nen) + defensa de Ten; drena aura/seg; nivel 70 |
+| Técnica | Tecla | Nivel | Tipo | Efecto |
+|---------|-------|-------|------|--------|
+| Ten | X | 5 | postura | defensa base, no gasta y deja recuperar; golpes ×1,2 |
+| Ren | R | 10 | postura | la que más pega (×1,6) y +50 % de aura máxima; −4/s; recarga según lo aguantado |
+| Gyo | C | 15 | activable | revela auras ocultas y lee al rival, 15 s |
+| Zetsu | Z | 20 | postura | indetectable, más velocidad, aura ×2; sin defensa |
+| Ken | K | 25 | postura | la que más aguanta; −1/s; los golpes no llevan aura |
+| Ko | G | 30 | golpe | próximo golpe a puño ×6/12/20/40; 40–60 % del aura **máxima**; 10 s para darlo |
+| En | N | 35 | overlay | percepción (radio según nivel); mientras, no recupera aura |
+| Ryu | Y | 50 | postura | entre Ren y Ken: golpes ×1,4 y más defensa que Ten; −1,5/s |
 
 **Exclusividad del aura** (modelo postura + overlay): solo una **postura** activa a la vez
 (Ten/Ren/Zetsu/Ken/Ryu, vía el único campo `activeTechnique`) **más** un único **overlay**

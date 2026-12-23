@@ -21,7 +21,9 @@ Capability `INenCapability`/`NenCapability` (Data Attachment NBT, autoritativa e
 aura, técnica activa, En/Gyo/Ko/Ren, colapso, XP/nivel/rango/rol/clan, talismán/reliquia/**Mau**, Shu,
 Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, logros, arena.
 
-- **Técnicas de aura** ✅: Ten, Zetsu, Ren, Gyo, En, Ko, Ryu, Ken (`nen/technique/*Handler`), gated por `SkillTree`.
+- **Técnicas de aura** ✅ (balance nuevo sin confirmar en juego): Ten, Zetsu, Ren, Gyo, En, Ko, Ryu, Ken
+  (`nen/technique/*Handler`), por nivel según `SkillTree`. Las posturas entran y salen **solo** por `Stances`, que también dice
+  cuánto pega y aguanta cada una. `SkillNews` avisa de las que se abren. Números: `BALANCE.md` §1–2.
 - **Progresión** ✅: `NenProgression` (nivel 1-100, curva √), `NenXp`, `HunterRank` (→ ★5 Élite), `SkillTree`.
 - **Combate** ✅: `NenCombat` (multiplicadores por cobertura + **Colapso de Aura**), `NenRegeneration`.
 - **Clanes/roles/tipos** ✅: `HunterClan`+`ClanPassives`, `HunterRole`+`RoleAttributes`, `NenType` (6+UNKNOWN, hexágono).
@@ -39,6 +41,10 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
 - **Dos toques** (`TwoStep`): `bungee_pull`, `dowsing_chain`, `spore_cloud`. El jugador guarda la técnica preparada y a quién enganchó; `HatsuArmedPacket` avisa al HUD.
 - **Iconos** (`client/ui/HatsuIcons`): `textures/gui/hatsu/<id>.png`, con `type_<tipo>.png` de reserva para los Hatsus creados.
 - **Primitivas de efecto**: `NenProjectile` (GeoEntity 3D), `NenBeam`, `NenChain`, `NenZone`, `NenControl`, `NenImpact`, `NenDash`, `HatsuImpact`, `NenFlavor`.
+- **Animaciones de carga** ✅ (sin confirmar en juego): `CastFocus` dice dónde junta la energía cada técnica y
+  `client/pose/` la anima. `CastPoses` guarda quién está en qué postura, `PlayerPoser` mueve el cuerpo (vía `PlayerModelMixin`),
+  `FirstPersonCast` las manos y `EnergyRenderer` la energía. Clips en `assets/myhunterxh/player_animations/`; se retocan con
+  `docs/blockbench/LEEME.md`.
 - **Creador de Hatsus** ✅ (`hatsu/custom/`): el jugador diseña su Hatsu (efectos, parámetros, contrapartes, balance por puntos, export/import, vista previa 3D). Doc: `DISENO-CREADOR-HATSUS.md`.
 
 ## 3. Shu (周) ✅
@@ -108,8 +114,12 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   Shop, Bank, MissionBoard, MafiaMission, AlchemyTable, CardBook, HunterCard, HunterComputer, HunterPhone,
   Exam/Quiz, Achievements, Training, NenGuide, NenReveal, RoleSelect, CharacterCreation, Gacha, StoryChoice, IslandMap.
   Para poner un personaje en 3D en una pantalla: `client/ui/GuiActor`.
+  Regla: `renderBackground` al principio y `super.render` al final; `NenScreen` ya no repinta el fondo ahí. Todo debe caber en
+  **480×270**, que es lo que queda en 1080p con la escala automática. Los `Button` normales salen con el estilo del mod.
+- **Comprobación con el juego abierto**: `client/dev/ClientCheck` (`./gradlew runClientCheck`, trabajo `cliente` de la CI) crea un
+  mundo, pone cada postura, abre cada pantalla y deja las fotos en el registro. Una pantalla nueva se añade ahí.
 - **Renderers GeckoLib**: `NenNpcRenderer` (NPCs), `NenProjectileRenderer` (formas+tinte+escala), `SmokeSoldierRenderer`, `NenBeastRenderer`.
-- **Auras/efectos 3D**: `NenAuraRenderer` (aura de llama), `NenChargeOrbRenderer` (orbe de carga). Con **config `visuals_3d`** (opt-out purista).
+- **Auras/efectos 3D**: `NenAuraRenderer` (aura de llama), `client/pose/EnergyRenderer` (energía al cargar). Con **config `visuals_3d`** (opt-out purista).
 - **Red**: 56 paquetes. **Config** (`NenConfig`): regen, ren, xp, meditación, ko, combate, impacto, hatsu, talismán, teléfono, clan, beast, nen_items, ore_reveal, **visuals_3d**, etc.
 
 ---

@@ -3,6 +3,52 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.67.0] — 2026-12-24 — Cargar de verdad
+
+**Cargar una técnica es una animación.** El cuerpo entero toma postura y la energía se junta donde toca: en el puño, entre las
+palmas, en la punta del dedo, en la sien, en el suelo… **diez posturas** repartidas entre todas las técnicas. Al soltar, el
+golpe sale con su gesto. Se ve en **primera persona** y la ven los demás. Cada tipo de Nen tiene su energía: brasas, rayos,
+destellos, cadenas. El Ko también carga el puño.
+
+- Son archivos de Blockbench: se retocan sin tocar código ([cómo](docs/blockbench/LEEME.md)).
+- Se apagan con `cast_animations` en la configuración.
+
+**Cada postura de aura tiene su sitio** ([números](BALANCE.md))
+
+- **Ren** es la que más pega y ya no defiende más que Ten. Su recarga depende de cuánto lo aguantes: de 10 a 60 s.
+- **Ken** es la que más aguanta. **Ryu** queda en medio. **Zetsu** recupera el doble.
+- **El aura vuelve mucho antes**: llena en 80 s fuera de combate y en 4 min peleando, a cualquier nivel. Antes, a nivel alto,
+  tardaba siete u ocho, pelearas o no.
+- **Ko**: tienes 10 s para dar el golpe. Si no, recuperas la mitad. Una flecha ya no lo gasta.
+- **En** pide nivel 35 y, mientras percibes, no recuperas aura.
+- Al llegar al nivel de una técnica, el juego te lo dice, con su tecla. Si algo no se puede usar, dice por qué.
+- El anillo de técnicas enseña las ocho. Las que aún no tienes salen apagadas.
+
+**Historia, arcos 1 a 3**
+
+- El Teléfono dice **siempre** qué toca hacer, desde el examen hasta la isla. Antes solo en el arco 2.
+- **Caer en el examen ya no mata**: suspendes, pero conservas tus cosas.
+- La arena del examen sale despejada y con luz, y deja el terreno como estaba, cofres incluidos.
+- Perder contra un jefe de Greed Island **te devuelve su carta**.
+- Netero deja un consejo al darte la Tarjeta.
+
+**Pantallas**
+
+- **El Creador vuelve a verse.** El fondo se pintaba dos veces y tapaba todo. Pasaba también en otras siete pantallas.
+- Creador, tienda y mentor, rehechos: ahora caben con la escala automática de una pantalla de 1080p.
+- Todos los botones tienen el estilo del mod.
+- Iconos para más de 60 objetos que salían como un cubo morado. Son provisionales.
+
+**Arreglado**
+
+- Pasar de Zetsu a otra postura dejaba puesta la velocidad extra para siempre.
+- Cambiar de postura con el Ren puesto lo dejaba contando, sin gastar aura.
+- Con el inventario lleno se perdían la Tarjeta, la Copa y el Teléfono al aprobar.
+- Desconectarse en mitad del examen dejaba la arena en el mundo.
+- La sala de la introducción podía vaciar los cofres que hubiera cerca.
+- El Teléfono podía echarte de la partida con muchas fichas descubiertas.
+- Quien venía por una llamada se quedaba para siempre si se reiniciaba el servidor.
+
 ## [0.66.0] — 2026-12-23 — La isla de Pórpora
 
 **El mundo del arco 3.** Pórpora deja de ser un paisaje sin fin: es una **isla** de dos kilómetros con seis zonas. Se entra
