@@ -45,6 +45,10 @@ vanilla de siempre (nada se rompe: los efectos siguen funcionando, solo cambia l
 El mod está en desarrollo activo. El **mapa completo y el estado al día** de todos los subsistemas está en
 **[`docs/ESTADO-DEL-MOD.md`](docs/ESTADO-DEL-MOD.md)** (se actualiza periódicamente). Otros documentos de diseño:
 
+- [`docs/SEGUIMIENTO.md`](docs/SEGUIMIENTO.md) — **empieza aquí**: hecho, en curso y por probar.
+- [`docs/GUION-HISTORIA.md`](docs/GUION-HISTORIA.md) — la historia completa.
+- [`docs/PLAN-NUEVA-ERA.md`](docs/PLAN-NUEVA-ERA.md) — el trabajo que viene.
+- [`docs/DISENO-ATRIBUTOS-FICHA.md`](docs/DISENO-ATRIBUTOS-FICHA.md) — ficha, hexágono y comparación.
 - [`docs/DISENO-CREADOR-HATSUS.md`](docs/DISENO-CREADOR-HATSUS.md) — Creador de Hatsus.
 - [`docs/DISENO-MAU.md`](docs/DISENO-MAU.md) — sistema de Mau.
 - [`docs/DISENO-CIENCIA-QUIMERA.md`](docs/DISENO-CIENCIA-QUIMERA.md) — alquimia + roadmap general.
