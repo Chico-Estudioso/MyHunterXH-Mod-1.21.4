@@ -26,7 +26,8 @@ public enum IslandTraining {
                     + "cargas un Ko, una menos."),
     COSTA(IslandZone.COSTA, HunterAttribute.RESISTENCIA, "razor", "Razor", "second_wind", BeachTraining::new,
             () -> NenConfig.COMMON.beachPosture, "%d %% de aguante",
-            "Yo lanzo. Tú no sales del círculo. Puedes esquivar, pero encajar con Ten o con Ken también es aguantar."),
+            "Tú no sales del círculo. Yo tiro a donde vas a estar, así que cambia de dirección cuando lance. Y si te doy, "
+                    + "que te pille con Ten o con Ken."),
     PANTANO(IslandZone.PANTANO, HunterAttribute.CONTROL, "morel", "Morel", "cosmetic_hero", SwampTraining::new,
             () -> NenConfig.COMMON.swampAura, "%d %% de aura",
             "Seis faroles y una ciénaga que se bebe tu aura. En Zetsu bebe menos, pero en Zetsu no enciendes nada. "
