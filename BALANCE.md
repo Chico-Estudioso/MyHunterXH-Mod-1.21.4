@@ -149,6 +149,39 @@ La CI comprueba en servidor los extremos a nivel 39: un golpe de 10 se queda en 
 **Veredicto** = tiempo en matarlo ÷ tiempo en que te mata, los dos con Ten, contando arma y armadura. Menos de 0,25 Pan
 comido · 0,75 Favorable · 2 Reñido · 6 Peligroso · más, Huye. No cuenta tus Hatsus ni las curas: peca de prudente.
 
+## 11. Isla de Pórpora (`island` en `NenConfig`)
+Los enemigos son los mismos en toda la isla; la zona les pone nivel, vida, daño y Jenny.
+
+| Zona | Nivel | Vida | Daño | Jenny | Ko para tumbarlo | Golpe con Ten: Resistencia 0 / 40 / 80 |
+|---|---|---|---|---|---|---|
+| Pradera | 30 | ×0,6 | ×0,45 | 40 | 3–5 | 9,0 / 6,1 / 3,2 |
+| Bosque | 34 | ×0,7 | ×0,5 | 60 | 4–5 | 10,6 / 7,2 / 3,8 |
+| Sierra | 38 | ×0,8 | ×0,55 | 85 | 4–5 | 12,2 / 8,3 / 4,4 |
+| Costa | 42 | ×0,9 | ×0,62 | 115 | 4–6 | 14,4 / 9,8 / 5,1 |
+| Pantano | 46 | ×1 | ×0,7 | 150 | 4–6 | 16,9 / 11,5 / 6,1 |
+| Altiplano | 50 | ×1,1 | ×0,8 | 200 | 4–6 | 20,2 / 13,7 / 7,2 |
+
+Calculado con las fórmulas del código (**no medido en juego**) para un jugador de nivel 45 a 84 sin armadura, con 28 de vida
+más la de su Resistencia. El golpe es el del Centinela, el que más pega; el Ko, de Espectro a Centinela con Fuerza 30.
+
+**Entrenamientos** (bronce / plata / oro): 50 / 100 / 150 de esfuerzo fuera del tope diario, y 200 / 400 / 700 Jenny, un 25 %
+más por cada zona. Las marcas:
+
+| | Bronce | Plata | Oro |
+|---|---|---|---|
+| Carrera (337 bloques) | 90 s | 72 s | 58 s |
+| Ecos (100 s) | 4 | 6 | 8 |
+| Rocas (60 s) | 6 | 9 | 12 |
+| Balonazos (60 s), aguante que queda | 1 % | 35 % | 65 % |
+| Faroles (120 s), aura que queda | 1 % | 25 % | 45 % |
+| Viento (40 s), segundos con Ren | 12 | 20 | 27 |
+
+El oro de la carrera pide ir a saltos: corriendo sin saltar son unos 60 s.
+
+**Dinero.** Entra por enemigos (40–200), entrenamientos (hasta 700–1.575 por zona y día) y contratos de la isla (los del
+tablón ×1,25: 3.437 Jenny a ★3 por seis enemigos). Sale por cartas (150–2.000), viajes (200) y las tiendas de siempre. Naipe
+recompra las cartas a una cuarta parte, así que nunca se gana dinero comprando y vendiendo; la CI lo comprueba.
+
 ## Pendientes de balance (ideas)
 - Dar nivel de Nen a soldados, mercenarios, Guardia Real y Guardianes de Pórpora: siguen a nivel 1.
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).

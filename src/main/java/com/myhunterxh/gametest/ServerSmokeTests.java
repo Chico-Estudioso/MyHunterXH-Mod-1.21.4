@@ -1,5 +1,7 @@
 package com.myhunterxh.gametest;
 
+import com.myhunterxh.dimension.island.IslandSite;
+import com.myhunterxh.dimension.island.IslandShape;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.common.registry.ModWorldNpcs;
@@ -100,19 +102,48 @@ public final class ServerSmokeTests {
         List<String> failed = new ArrayList<>();
         int x = 4000;
         for (ResourceLocation id : ids) {
-            // Lejos unas de otras y con el terreno ya cargado, como exige /place.
-            for (int cx = -6; cx <= 6; cx++) {
-                for (int cz = -6; cz <= 6; cz++) level.getChunk((x >> 4) + cx, cz);
+            switch (id.getPath()) {
+                // Las de la isla de Pórpora solo se generan en su sitio.
+                case "island_site" -> {
+                    for (IslandSite site : IslandSite.values()) {
+                        if (!place(level, id, site.x, site.floor, site.z)) failed.add(id.getPath() + " " + site.id);
+                    }
+                }
+                case "porpora_camp", "porpora_mine" -> {
+                    BlockPos wild = wildSpot(id.getPath().equals("porpora_camp") ? 60 : 120);
+                    if (!place(level, id, wild.getX(), wild.getY(), wild.getZ())) failed.add(id.getPath());
+                }
+                default -> {
+                    if (!place(level, id, x, level.getSeaLevel(), 0)) failed.add(id.getPath());
+                    x += 512;
+                }
             }
-            boolean[] ok = {false};
-            CommandSourceStack source = level.getServer().createCommandSourceStack().withLevel(level)
-                    .withCallback((success, result) -> ok[0] = success);
-            level.getServer().getCommands().performPrefixedCommand(source,
-                    "place structure " + id + " " + x + " " + level.getSeaLevel() + " 0");
-            if (!ok[0]) failed.add(id.getPath());
-            x += 512;
         }
         if (!failed.isEmpty()) helper.fail("No se generan: " + failed);
         helper.succeed();
+    }
+
+    /** Coloca una estructura con el terreno ya cargado, como exige /place. */
+    private static boolean place(ServerLevel level, ResourceLocation id, int x, int y, int z) {
+        for (int cx = -6; cx <= 6; cx++) {
+            for (int cz = -6; cz <= 6; cz++) level.getChunk((x >> 4) + cx, (z >> 4) + cz);
+        }
+        boolean[] ok = {false};
+        CommandSourceStack source = level.getServer().createCommandSourceStack().withLevel(level)
+                .withCallback((success, result) -> ok[0] = success);
+        level.getServer().getCommands().performPrefixedCommand(source,
+                "place structure " + id + " " + x + " " + y + " " + z);
+        return ok[0];
+    }
+
+    /** Un sitio salvaje de la isla en esa dirección, donde pueden salir campamentos y minas. */
+    private static BlockPos wildSpot(int angle) {
+        for (int r = 400; r < 900; r += 10) {
+            int x = IslandShape.CENTER_X + (int) (Math.cos(Math.toRadians(angle)) * r);
+            int z = IslandShape.CENTER_Z + (int) (Math.sin(Math.toRadians(angle)) * r);
+            int mx = (x >> 4 << 4) + 8, mz = (z >> 4 << 4) + 8;
+            if (IslandShape.isWild(mx, mz)) return new BlockPos(mx, (int) IslandShape.height(mx, mz), mz);
+        }
+        throw new IllegalStateException("No hay sitio salvaje a " + angle + " grados");
     }
 }

@@ -28,6 +28,9 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 12. **Historia**: un combate de capítulo hereda de `story/StoryEncounter`, que crea, vigila y recoge a sus enemigos. Lo que
     se gana se guarda **antes** de hablar. Para probar un capítulo: `/hxh capitulo <n>`.
 
+13. **Isla de Pórpora**: su forma y sus planos viven en `dimension/island/`, sin clases de Minecraft. Se cambian ahí, no en el
+    generador. Los habitantes de una estructura se colocan con `worldgen/StructureNpcs`, nunca con `addFreshEntity` directo.
+
 ## Estado del proyecto (traspaso de sesión)
 
 > **📍 Mapa maestro al día:** ver **[`docs/ESTADO-DEL-MOD.md`](docs/ESTADO-DEL-MOD.md)** — estado de TODOS los

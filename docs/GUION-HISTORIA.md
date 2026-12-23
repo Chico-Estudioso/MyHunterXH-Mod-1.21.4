@@ -173,9 +173,8 @@ Necesita un mundo de verdad: montañas, bosques, etc.
 
 🟦 **Ese mundo es Pórpora**, y el Palacio del arco 4 está en el mismo sitio.
 
-**Lo que hay hoy:** 7 jefes con sus cartas, el Libro y las arenas; y Pórpora, con relieve, árboles, mena,
-campamentos, minas y santuario. **Lo que falta:** que Pórpora se abra **al empezar** el arco 3 (hoy pide haber vencido
-a los 7 jefes) y que tenga zonas distintas, poblaciones y entrenamientos.
+**Hecho en #297, sin confirmar en juego:** la entrada, las seis zonas con sus entrenamientos, las tres poblaciones y el
+cierre. Detalle en [`DISENO-PORPORA.md`](DISENO-PORPORA.md).
 
 ### Entrada
 

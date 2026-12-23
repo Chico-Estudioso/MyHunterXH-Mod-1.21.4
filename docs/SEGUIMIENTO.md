@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **En curso** | Bloque 2: arco 2 completo (#296) |
-| **Siguiente** | Bloque 3: ampliar Pórpora (M1–M6) |
-| **Esperando al autor** | Decisiones D2–D7 · acceso a Blockbench · probar T11 y T13–T27 |
+| **En curso** | Bloque 3: ampliar Pórpora (#297) |
+| **Siguiente** | Bloque 4: Palacio y renacer (P1–P6) |
+| **Esperando al autor** | Decisiones D2–D7 · acceso a Blockbench · probar T11 y T13–T34 |
 
 ## Cómo se lee
 
@@ -78,12 +78,12 @@ El detalle de cada código está en [`PLAN-NUEVA-ERA.md`](PLAN-NUEVA-ERA.md).
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| M1 | Entrar en Pórpora al empezar el arco 3 | ⬜ | |
-| M2 | Zonas distintas dentro de Pórpora | ⬜ | |
-| M3 | Poblaciones | ⬜ | |
-| M4 | Entrenamientos por zona | 🎨 | |
-| M5 | Enemigos, cartas y apertura de zonas | ⬜ | |
-| M6 | Economía | ⬜ | |
+| M1 | Entrar en Pórpora al empezar el arco 3 | 🔀 | #297 |
+| M2 | Zonas distintas dentro de Pórpora | 🔀 | #297 |
+| M3 | Poblaciones | 🔀 | #297 |
+| M4 | Entrenamientos por zona | 🔀 | #297 |
+| M5 | Enemigos, cartas y apertura de zonas | 🔀 | #297 |
+| M6 | Economía | 🔀 | #297 |
 
 ### Bloque 4 — Palacio y renacer
 
@@ -147,12 +147,35 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T25 | Ojo de Aura | #296 | 🔀 | ¿Merece la pena? ¿Molesta el latido rojo de la pantalla? |
 | T26 | Preguntas con el personaje en 3D | #296 | 🔀 | Que no salga en negro y que quepa todo con tu escala de GUI |
 | T27 | Elegir cada final | #296 | 🔀 | Que se note el premio de cada uno |
+| T28 | Entrar en la isla nueva | #297 | 🔀 | `/hxh isla`. También con una partida que ya tuviera Pórpora: la isla está lejos de lo que había |
+| T29 | Las seis zonas | #297 | 🔀 | ¿Se distinguen? ¿Bonitas o raras? `/hxh isla <lugar>` lleva a cada una |
+| T30 | Las poblaciones | #297 | 🔀 | Mercado, Villa Pacto y Puerto Bruma: hablar con todos |
+| T31 | Los seis entrenamientos | #297 | 🔀 | **Lo más importante.** ¿Divierten? ¿Bronce fácil y oro difícil? |
+| T32 | Mapa de la isla | #297 | 🔀 | Usa la llave dentro. Que quepa con tu escala de GUI y que el personaje no salga en negro |
+| T33 | Enemigos por zona | #297 | 🔀 | ¿La pradera es floja y el altiplano duro? ¿Hay demasiados? |
+| T34 | Dinero | #297 | 🔀 | ¿Se gana a buen ritmo? ¿Apetece comprar cartas? |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-23 — Ampliar Pórpora (#297)
+
+- **Hecho:** M1–M6 en un solo PR. La dimensión pasa a ser una isla fija con seis zonas, tres poblaciones, seis
+  entrenamientos, mapa propio y enemigos que cambian de nivel según la zona.
+- **Partidas con Pórpora ya visitada:** lo viejo sigue donde estaba, pero la isla se genera en otro sitio y la llave lleva
+  a ella. Quien ya hubiera vencido a algún jefe entra sin tener que cerrar el arco 2.
+- **Se entra antes:** la llave llega al cerrar el arco 2. Solo los retos a máximo poder siguen pidiendo los siete jefes.
+- **La CI genera la isla de verdad:** un servidor dedicado levanta los diez lugares, mira que estén todos los vecinos, juega
+  los seis entrenamientos con un jugador simulado, lo mata, comprueba que despierta en el santuario y lo manda a casa.
+  No dice si es bonito ni si divierte.
+- **Encontrado de paso:** los guardias de las estructuras aparecían desde un hilo que no era seguro y se borraban al
+  alejarse. Ahora se quedan en su estructura.
+- **Enemigos de Pórpora:** estaban a nivel 1. Ahora van del 30 al 50 según la zona, con menos vida y daño para compensar.
+- **Aspecto provisional:** los maestros y vecinos usan los modelos que ya había.
+- **Sin probar en juego:** T28–T34.
 
 ### 2026-12-23 — Arco 2 completo (#296)
 
