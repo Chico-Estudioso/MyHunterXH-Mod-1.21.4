@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | **En curso** | Preparar la Nueva Era: guion, plan y diseño de la ficha |
+| **⛔ Bloqueo** | **La CI no arranca.** GitHub la rechaza por un pago fallido o por el límite de gasto (Settings → Billing & plans). Sin ella no se puede compilar ni comprobar código |
 | **Siguiente** | Bloque 0, arreglos F1–F5 |
 | **Esperando al autor** | Decisiones D1–D7 · acceso a Blockbench · probar en juego lo de la tabla T |
 
@@ -143,6 +144,8 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
   `BALANCE.md` §9.
 - **Cambia la forma de trabajar:** commits a nombre del autor y seguimiento en cada PR.
 - **Sin tocar:** no hay código del juego en este cambio.
+- **Bloqueo:** la CI de #293 sale en rojo sin llegar a ejecutarse, por la facturación de GitHub. La última que corrió
+  bien fue la de `main` el 2026-07-19.
 
 ### 2026-07-20 — Bestias de Nen en 3D
 
