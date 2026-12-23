@@ -3,6 +3,28 @@ package com.myhunterxh.client.dev;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.pose.CastPoses;
 import com.myhunterxh.client.screen.AchievementsScreen;
+import com.myhunterxh.client.screen.AlchemyTableScreen;
+import com.myhunterxh.client.screen.BankScreen;
+import com.myhunterxh.client.screen.CardBookScreen;
+import com.myhunterxh.client.screen.ExamQuizScreen;
+import com.myhunterxh.client.screen.HunterComputerScreen;
+import com.myhunterxh.client.screen.MafiaMissionScreen;
+import com.myhunterxh.client.screen.MauSelectScreen;
+import com.myhunterxh.client.screen.NenGuideScreen;
+import com.myhunterxh.client.screen.NenRevealScreen;
+import com.myhunterxh.client.screen.ShopScreen;
+import com.myhunterxh.client.screen.ShuSelectScreen;
+import com.myhunterxh.client.screen.TrainingScreen;
+import com.myhunterxh.client.screen.UmbrellaTreeScreen;
+import com.myhunterxh.common.registry.ModEntities;
+import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.exam.QuestionBank;
+import com.myhunterxh.nen.NenTechnique;
+import com.myhunterxh.nen.technique.RenHandler;
+import com.myhunterxh.nen.technique.Stances;
+import com.myhunterxh.nen.technique.ZetsuHandler;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.item.ItemStack;
 import com.myhunterxh.client.screen.CharacterCreationScreen;
 import com.myhunterxh.client.screen.GachaScreen;
 import com.myhunterxh.client.screen.HatsuCreatorScreen;
@@ -34,8 +56,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -151,7 +172,7 @@ public final class ClientCheck {
             mc.setScreen(null);
             server(p -> {
                 p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSuppressedOutput(),
-                        "time set 12600");
+                        "time set 4000");
                 p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSuppressedOutput(),
                         "gamerule doDaylightCycle false");
                 INenCapability cap = NenCapabilityProvider.get(p);
@@ -172,7 +193,6 @@ public final class ClientCheck {
         });
         then(60, () -> {
             mc.setScreen(null);
-            mc.options.hideGui = true;
             Vec3 at = mc.player.position();
             mc.player.setYRot(0.0F);
             mc.player.setXRot(0.0F);
@@ -186,7 +206,7 @@ public final class ClientCheck {
         int n = 0;
         for (CastFocus focus : CastFocus.values()) {
             NenType type = types[n++ % types.length];
-            then(6, () -> { outside(mc, 2.6, 1.3, 3.0); pose(mc, Phase.CHARGE, focus, type, 24); });
+            then(6, () -> { outside(mc, 1.7, 1.5, 2.0); pose(mc, Phase.CHARGE, focus, type, 24); });
             then(45, () -> photo(mc, "fuera-carga-" + focus.id));
             then(1, () -> pose(mc, Phase.RELEASE, focus, type, 0));
             then(3, () -> photo(mc, "fuera-suelta-" + focus.id));
@@ -198,13 +218,13 @@ public final class ClientCheck {
         }
         then(5, () -> { inside(mc); pose(mc, Phase.ARM, CastFocus.FIST, NenType.ENHANCER, 0); });
         then(8, () -> photo(mc, "ojos-ko"));
-        then(1, () -> outside(mc, 2.6, 1.3, 3.0));
+        then(1, () -> outside(mc, 1.7, 1.5, 2.0));
         then(8, () -> photo(mc, "fuera-ko"));
         then(1, () -> pose(mc, Phase.DISARM, CastFocus.FIST, NenType.ENHANCER, 0));
 
         // Por la red de verdad: el jugador carga un golpe, el servidor lo cuenta y lo suelta.
         then(10, () -> {
-            outside(mc, -2.6, 1.3, 3.0);
+            outside(mc, -1.7, 1.5, 2.0);
             PacketDistributor.sendToServer(new StartChargePacket("nen_ball"));
         });
         then(20, () -> {
@@ -223,8 +243,36 @@ public final class ClientCheck {
         });
 
         // Pantallas.
-        then(1, () -> { inside(mc); mc.options.hideGui = false; });
+        for (NenTechnique stance : new NenTechnique[] {NenTechnique.TEN, NenTechnique.REN, NenTechnique.KEN,
+                NenTechnique.RYU, NenTechnique.ZETSU}) {
+            then(2, () -> {
+                outside(mc, 1.7, 1.5, 2.0);
+                server(p -> {
+                    INenCapability cap = NenCapabilityProvider.get(p);
+                    if (stance == NenTechnique.REN) RenHandler.activate(p, cap);
+                    else if (stance == NenTechnique.ZETSU) ZetsuHandler.activate(p, cap);
+                    else Stances.enter(p, cap, stance);
+                    NenCapabilityProvider.sync(p);
+                });
+            });
+            then(30, () -> photo(mc, "postura-" + stance.getSerialName()));
+        }
+        then(1, () -> { inside(mc); server(p -> Stances.rest(p, NenCapabilityProvider.get(p))); });
         then(10, () -> photo(mc, "hud"));
+        then(1, () -> server(p -> {
+            p.getInventory().clearContent();
+            int slot = 0;
+            for (var item : ModItems.ITEMS.getEntries()) {
+                String id = item.getId().getPath();
+                if (slot < 36 && !id.contains("spawn_egg") && !id.startsWith("essence_") && !id.startsWith("boss_card")
+                        && !id.startsWith("talisman_")) {
+                    p.getInventory().setItem(slot++, new ItemStack(item.get()));
+                }
+            }
+        }));
+        then(10, () -> mc.setScreen(new InventoryScreen(mc.player)));
+        then(10, () -> photo(mc, "gui-inventario"));
+        then(1, () -> mc.setScreen(null));
         screen(mc, "tarjeta", HunterCardScreen::new);
         screen(mc, "equipar", HatsuLoadoutScreen::new);
         screen(mc, "arbol", HatsuTreeScreen::new);
@@ -239,6 +287,20 @@ public final class ClientCheck {
         screen(mc, "contratos", MissionBoardScreen::new);
         screen(mc, "roles", RoleSelectScreen::new);
         screen(mc, "personaje", CharacterCreationScreen::new);
+        screen(mc, "libro", CardBookScreen::new);
+        screen(mc, "guia", () -> new NenGuideScreen(NenType.ENHANCER));
+        screen(mc, "revelacion", () -> new NenRevealScreen(NenType.TRANSMUTER));
+        screen(mc, "banco", BankScreen::new);
+        screen(mc, "tienda", () -> new ShopScreen("mercado_negro"));
+        screen(mc, "ordenador", HunterComputerScreen::new);
+        screen(mc, "mafia", MafiaMissionScreen::new);
+        screen(mc, "mau", MauSelectScreen::new);
+        screen(mc, "shu", ShuSelectScreen::new);
+        screen(mc, "alquimia", AlchemyTableScreen::new);
+        screen(mc, "paraguas", UmbrellaTreeScreen::new);
+        screen(mc, "mentor", () -> new TrainingScreen(
+                ModEntities.mentorType("killua").get().create(mc.level, EntitySpawnReason.LOAD), true));
+        screen(mc, "examen", () -> new ExamQuizScreen(List.of(0, 1), List.of(QuestionBank.get(0), QuestionBank.get(1))));
         then(10, () -> finish(mc));
     }
 

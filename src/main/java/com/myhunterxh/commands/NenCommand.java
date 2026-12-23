@@ -443,7 +443,7 @@ public final class NenCommand {
         INenCapability cap = NenCapabilityProvider.get(player);
         cap.setNenUnlocked(false);
         cap.setExamCompleted(false);
-        cap.setNenActivated(false);
+        com.myhunterxh.nen.technique.Stances.off(player, cap);
         cap.setHunterXP(0);
         cap.setHunterSpecialization(0);
         for (com.myhunterxh.nen.HunterAttribute a : com.myhunterxh.nen.HunterAttribute.values()) {
@@ -456,7 +456,6 @@ public final class NenCommand {
         cap.setStoryChapter("");
         cap.setStoryProgress(0);
         cap.setStoryChoice("");
-        cap.setActiveTechnique(com.myhunterxh.nen.NenTechnique.NONE);
         cap.setCurrentAura(0);
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(player);

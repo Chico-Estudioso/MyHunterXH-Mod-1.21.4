@@ -1,4 +1,6 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": { "layer0": "myhunterxh:item/aura_core" }
+  "textures": {
+    "layer0": "myhunterxh:item/ojo_de_aura"
+  }
 }

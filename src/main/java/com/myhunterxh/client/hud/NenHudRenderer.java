@@ -10,6 +10,7 @@ import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenTechnique;
+import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.NenTier;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -276,31 +277,24 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
     private void drawTechniqueRing(GuiGraphics g, Font font, INenCapability cap,
                                    int cx, int cy, int tick, int typeColor) {
         NenTechnique tech = cap.getActiveTechnique();
-        // 6 chips repartidos: arriba, y en sentido horario. La etiqueta de cada chip es la
-        // tecla realmente asignada (se actualiza si el jugador la reconfigura en Controles).
-        chip(g, font, cx, cy, 0, keyLabel(NenKeyMappings.TEN), tech == NenTechnique.TEN, false,
-                cap.getActiveTechnique() == NenTechnique.TEN ? 1f : 0f, typeColor, tick);
-
-        boolean renActive = cap.getRenActiveTicks() > 0;
-        float renCd = cap.getRenCooldownTicks() > 0
-                ? cap.getRenCooldownTicks() / (float) NenConfig.COMMON.renCooldownTicks.get() : 0f;
-        chip(g, font, cx, cy, 1, keyLabel(NenKeyMappings.REN), renActive, renCd > 0, renCd, typeColor, tick);
-
-        boolean koArmed = cap.isKoArmed();
-        float koCd = cap.getKoCooldownTicks() > 0
-                ? cap.getKoCooldownTicks() / (float) NenConfig.COMMON.koCooldownTicks.get() : 0f;
-        chip(g, font, cx, cy, 2, keyLabel(NenKeyMappings.KO), koArmed, koCd > 0, koCd,
-                koArmed ? 0xFFD23C : typeColor, tick);
-
-        chip(g, font, cx, cy, 3, keyLabel(NenKeyMappings.KEN), tech == NenTechnique.KEN, false, 0f, 0xFF44AAFF, tick);
-
-        boolean gyoActive = cap.getGyoActiveTicks() > 0;
-        float gyoCd = cap.getGyoCooldownTicks() > 0
-                ? cap.getGyoCooldownTicks() / (float) NenConfig.COMMON.gyoCooldownTicks.get() : 0f;
-        chip(g, font, cx, cy, 4, keyLabel(NenKeyMappings.GYO), gyoActive, gyoCd > 0, gyoCd, typeColor, tick);
-
-        chip(g, font, cx, cy, 5, keyLabel(NenKeyMappings.EN), cap.isEnActive(), false, 0f, typeColor, tick);
+        // Ocho chips en sentido horario desde arriba: primero las posturas, luego Ko y las de percibir. La etiqueta es
+        // la tecla asignada de verdad. Lo que aún no se puede usar por nivel sale apagado.
+        chip(g, font, cx, cy, 0, NenKeyMappings.TEN, SkillTree.TEN.isUnlocked(cap), tech == NenTechnique.TEN, 0f, typeColor, tick);
+        renPeak = cap.getRenCooldownTicks() > 0 ? Math.max(renPeak, cap.getRenCooldownTicks()) : 0;
+        chip(g, font, cx, cy, 1, NenKeyMappings.REN, SkillTree.REN.isUnlocked(cap), cap.getRenActiveTicks() > 0,
+                renPeak > 0 ? cap.getRenCooldownTicks() / (float) renPeak : 0f, 0xFFFF7A2A, tick);
+        chip(g, font, cx, cy, 2, NenKeyMappings.KEN, SkillTree.KEN.isUnlocked(cap), tech == NenTechnique.KEN, 0f, 0xFF44AAFF, tick);
+        chip(g, font, cx, cy, 3, NenKeyMappings.RYU, SkillTree.RYU.isUnlocked(cap), tech == NenTechnique.RYU, 0f, 0xFF40D8C0, tick);
+        chip(g, font, cx, cy, 4, NenKeyMappings.ZETSU, SkillTree.ZETSU.isUnlocked(cap), tech == NenTechnique.ZETSU, 0f, 0xFF9098B0, tick);
+        chip(g, font, cx, cy, 5, NenKeyMappings.KO, SkillTree.KO.isUnlocked(cap), cap.isKoArmed(),
+                cap.getKoCooldownTicks() / (float) Math.max(1, NenConfig.COMMON.koCooldownTicks.get()), 0xFFFFD23C, tick);
+        chip(g, font, cx, cy, 6, NenKeyMappings.GYO, SkillTree.GYO.isUnlocked(cap), cap.getGyoActiveTicks() > 0,
+                cap.getGyoCooldownTicks() / (float) Math.max(1, NenConfig.COMMON.gyoCooldownTicks.get()), typeColor, tick);
+        chip(g, font, cx, cy, 7, NenKeyMappings.EN, SkillTree.EN.isUnlocked(cap), cap.isEnActive(), 0f, typeColor, tick);
     }
+
+    /** Recarga más larga vista desde que empezó la del Ren: ya no es fija, depende de lo aguantado. */
+    private static int renPeak;
 
     /** Etiqueta corta de la tecla asignada a una técnica (mayúscula, p. ej. "X", "N"). */
     private static String keyLabel(net.minecraft.client.KeyMapping mapping) {
@@ -308,13 +302,14 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
     }
 
     /**
-     * Dibuja un chip de técnica en la posición {@code slot} (0–5) del anillo.
-     * Estado: activo (glow + relleno color), cooldown (barrido gris), listo (tenue).
+     * Dibuja un chip de técnica en la posición {@code slot} (0–7) del anillo.
+     * Estado: activo (glow + relleno color), recarga (barrido gris), listo (tenue) o aún cerrado (casi invisible).
      */
-    private void chip(GuiGraphics g, Font font, int cx, int cy, int slot, String label,
-                      boolean activeState, boolean onCooldown, float cdFrac,
-                      int color, int tick) {
-        double ang = -Math.PI / 2 + slot * (Math.PI / 3); // empieza arriba, paso 60°
+    private void chip(GuiGraphics g, Font font, int cx, int cy, int slot, net.minecraft.client.KeyMapping key,
+                      boolean unlocked, boolean activeState, float cdFrac, int color, int tick) {
+        String label = keyLabel(key);
+        boolean onCooldown = cdFrac > 0f;
+        double ang = -Math.PI / 2 + slot * (Math.PI / 4); // empieza arriba, paso 45°
         int px = cx + (int) Math.round(Math.cos(ang) * RING_R);
         int py = cy + (int) Math.round(Math.sin(ang) * RING_R);
 
@@ -324,14 +319,14 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
             NenUI.disc(g, px, py, CHIP_R, NenUI.withAlpha(color & 0xFFFFFF, 0xCC));
             NenUI.ring(g, px, py, CHIP_R, 1, NenUI.GOLD);
         } else {
-            NenUI.disc(g, px, py, CHIP_R, 0xCC141418);
-            NenUI.ring(g, px, py, CHIP_R, 1, 0xFF3A3A40);
+            NenUI.disc(g, px, py, CHIP_R, unlocked ? 0xCC141418 : 0x66141418);
+            NenUI.ring(g, px, py, CHIP_R, 1, unlocked ? 0xFF3A3A40 : 0x553A3A40);
         }
         if (onCooldown) {
             // barrido gris que se vacía: rellena la fracción restante del cooldown
             NenUI.arc(g, px, py, CHIP_R, 2, 0f, Math.min(1f, cdFrac), 0xCCAAAAAA);
         }
-        int textColor = activeState ? 0xFFFFFFFF : (onCooldown ? 0xFF888888 : 0xFFCFCFD6);
+        int textColor = activeState ? 0xFFFFFFFF : !unlocked ? 0x66888890 : (onCooldown ? 0xFF888888 : 0xFFCFCFD6);
         g.drawString(font, label, px - font.width(label) / 2, py - 4, textColor, true);
     }
 

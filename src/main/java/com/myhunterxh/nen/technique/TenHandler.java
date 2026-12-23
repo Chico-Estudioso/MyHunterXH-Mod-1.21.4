@@ -28,9 +28,7 @@ public final class TenHandler {
         if (!SkillTree.TEN.isUnlocked(cap)) return false;
         if (NenCombat.isLockedOut(cap)) return false;
 
-        // Ten requiere el aura encendida.
-        cap.setNenActivated(true);
-        cap.setActiveTechnique(NenTechnique.TEN);
+        Stances.enter(entity, cap, NenTechnique.TEN);
 
         entity.level().playSound(null, entity.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("ambient.cave"), SoundSource.PLAYERS, 0.4F, 1.6F);
@@ -40,16 +38,10 @@ public final class TenHandler {
     /** Apaga Ten y el aura base. */
     public static boolean deactivate(LivingEntity entity, INenCapability cap) {
         if (cap.getActiveTechnique() != NenTechnique.TEN && !cap.isNenActivated()) return false;
-        cap.setActiveTechnique(NenTechnique.NONE);
-        cap.setNenActivated(false);
+        Stances.off(entity, cap);
 
         entity.level().playSound(null, entity.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("ambient.cave"), SoundSource.PLAYERS, 0.3F, 0.9F);
         return true;
-    }
-
-    /** Resistencia (0-1) a dano de Nen mientras Ten esta activo. */
-    public static float damageResistance(INenCapability cap) {
-        return cap.getActiveTechnique() == NenTechnique.TEN ? 0.30F : 0.0F;
     }
 }

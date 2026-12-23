@@ -11,7 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Ken: defensa total. Cubre el cuerpo con aura reduciendo el dano recibido, a costa
- * de un consumo de aura por segundo mientras esta activo. Funciona como toggle.
+ * de un consumo de aura por segundo. Los golpes no llevan aura: es para aguantar. Al soltarlo vuelve Ten.
  */
 public final class KenHandler {
 
@@ -28,8 +28,7 @@ public final class KenHandler {
         if (NenCombat.isLockedOut(cap)) return false;
         if (cap.getCurrentAura() <= 0.0F) return false;
 
-        cap.setNenActivated(true);
-        cap.setActiveTechnique(NenTechnique.KEN);
+        Stances.enter(entity, cap, NenTechnique.KEN);
 
         entity.level().playSound(null, entity.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("item.shield.block"), SoundSource.PLAYERS, 0.7F, 0.7F);
@@ -38,18 +37,10 @@ public final class KenHandler {
 
     public static boolean deactivate(LivingEntity entity, INenCapability cap) {
         if (cap.getActiveTechnique() != NenTechnique.KEN) return false;
-        cap.setActiveTechnique(NenTechnique.NONE);
-        cap.setNenActivated(false);
+        Stances.rest(entity, cap);
 
         entity.level().playSound(null, entity.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("item.shield.block"), SoundSource.PLAYERS, 0.4F, 0.6F);
         return true;
-    }
-
-    /** Reduccion (0-1) de dano recibido mientras Ken esta activo. */
-    public static float damageReduction(INenCapability cap) {
-        return cap.getActiveTechnique() == NenTechnique.KEN
-                ? NenConfig.COMMON.kenDamageReduction.get().floatValue()
-                : 0.0F;
     }
 }

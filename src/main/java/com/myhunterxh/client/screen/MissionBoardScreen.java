@@ -160,7 +160,8 @@ public class MissionBoardScreen extends NenScreen {
 
     private static String missionPreview(String type, int t) {
         return switch (type) {
-            case "caza" -> "Eliminar " + (t >= 2 ? "cazador_renegado x3 ★" : t == 1 ? "delincuente_nen x4" : "maton_callejero x5");
+            case "caza" -> "Eliminar " + (t >= 2 ? foe("cazador_renegado") + " x3 ★" : t == 1 ? foe("delincuente_nen") + " x4"
+                    : foe("maton_callejero") + " x5");
             case "caza_elite" -> "mercenario_elite x3 (o guardia_real x2 si rep≥"
                     + NenConfig.COMMON.missionEliteRepRequirementHigh.get() + ")";
             case "entrega" -> (8 + t * 4) + "x lingote de hierro";
@@ -182,4 +183,9 @@ public class MissionBoardScreen extends NenScreen {
 
     @Override
     public boolean isPauseScreen() { return false; }
+
+    /** Nombre visible de un enemigo del mod. */
+    static String foe(String id) {
+        return Component.translatable("entity.myhunterxh." + id).getString();
+    }
 }

@@ -101,10 +101,7 @@ public final class AvanzadoHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 // Rework — activa la técnica de Ko: concentra el aura y deja "armado" el próximo golpe
                 // cuerpo a cuerpo con Ko (multiplicador de daño del Ko). El Hatsu la concede directamente.
-                cap.setKoArmed(true);
-                p.serverLevel().playSound(null, p.blockPosition(),
-                        com.myhunterxh.common.registry.ModSounds.vanilla("block.anvil.land"),
-                        net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.8F);
+                com.myhunterxh.nen.technique.KoHandler.arm(p, cap, 0.0F);
                 cast(p, aura(0xFFD700), 8);
                 com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 1.2, aura(0xFFD700), 20);
                 burst(p, p.position(), 0xFFD700, 24);

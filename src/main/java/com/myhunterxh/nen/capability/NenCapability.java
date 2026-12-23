@@ -242,6 +242,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
 
     @Override public boolean isKoArmed() { return koArmed; }
     @Override public void setKoArmed(boolean armed) { this.koArmed = armed; }
+
+    private float koRefund;
+    @Override public float getKoRefund() { return koRefund; }
+    @Override public void setKoRefund(float aura) { this.koRefund = Math.max(0.0F, aura); }
     @Override public boolean isHatsuTreeUnlocked() { return hatsuTreeUnlocked; }
     @Override public void setHatsuTreeUnlocked(boolean v) { this.hatsuTreeUnlocked = v; }
 

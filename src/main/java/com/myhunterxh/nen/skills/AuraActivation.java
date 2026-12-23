@@ -1,7 +1,7 @@
 package com.myhunterxh.nen.skills;
 
 import com.myhunterxh.common.registry.ModSounds;
-import com.myhunterxh.nen.NenTechnique;
+import com.myhunterxh.nen.technique.Stances;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.system.NenCombat;
 import net.minecraft.sounds.SoundSource;
@@ -21,12 +21,8 @@ public final class AuraActivation {
         if (NenCombat.isLockedOut(cap)) return false;
 
         boolean newState = !cap.isNenActivated();
-        cap.setNenActivated(newState);
-
-        if (!newState) {
-            // Al apagar el aura se cancela cualquier tecnica activa.
-            cap.setActiveTechnique(NenTechnique.NONE);
-        }
+        if (newState) Stances.rest(entity, cap);
+        else Stances.off(entity, cap);
 
         entity.level().playSound(null, entity.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"), SoundSource.PLAYERS, 0.7F, newState ? 1.0F : 0.8F);

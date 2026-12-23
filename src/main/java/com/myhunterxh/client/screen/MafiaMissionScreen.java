@@ -97,7 +97,7 @@ public class MafiaMissionScreen extends NenScreen {
             int progress = cap.getMissionProgress(), required = cap.getMissionRequired();
             s(g, "Trabajo activo:", l + 10, y, 0xFFFFFFFF); y += 14;
             g.fill(l + 6, y, l + 8, y + 10, MAFIA_RED);
-            s(g, "Eliminar " + required + "x " + cap.getMissionTarget(), l + 12, y, MAFIA_RED); y += 18;
+            s(g, "Eliminar " + required + "x " + MissionBoardScreen.foe(cap.getMissionTarget()), l + 12, y, MAFIA_RED); y += 18;
             s(g, "Progreso: " + progress + " / " + required, l + 10, y, 0xFFFFFFFF); y += 12;
             int barW = W - 40, filled = required > 0 ? (int) ((float) progress / required * barW) : 0;
             g.fill(l + 20, y, l + 20 + barW, y + 8, 0xFF1A1A1A);

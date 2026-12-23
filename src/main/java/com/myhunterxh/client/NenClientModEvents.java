@@ -64,7 +64,12 @@ public final class NenClientModEvents {
                  net.minecraft.client.renderer.entity.state.PlayerRenderState state) -> {
                     com.myhunterxh.client.pose.CastPoses.Frame f =
                             com.myhunterxh.client.pose.CastPoses.frame(player, state.partialTick);
-                    if (f != null) state.setRenderData(com.myhunterxh.client.pose.PlayerPoser.FRAME, f);
+                    if (f == null) return;
+                    state.setRenderData(com.myhunterxh.client.pose.PlayerPoser.FRAME, f);
+                    if (f.bodyPose() != null) { // la energía va en las manos: lo que llevara no se ve mientras tanto
+                        state.rightHandItem.clear();
+                        state.leftHandItem.clear();
+                    }
                 });
     }
 

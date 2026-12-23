@@ -35,7 +35,7 @@ public final class GonStory {
             say(sp, "§7• Activa el aura (V) y derrota enemigos: con aura das §fx3 XP§7, y aguantando Ren (R) §fx5§7.");
             say(sp, "§7• Mantener Ren/Ken/Ryu/En y batir tu récord en la Prueba de Ren dan XP.");
             say(sp, "§7• Medita agachado junto a una Piedra de Meditación: da XP y recarga aura rápido.");
-            say(sp, "§7• Ojo: el aura SOLO se recarga con el aura activa (V); apagada no regenera.");
+            say(sp, "§7• El aura vuelve sola: más deprisa si no estás peleando, y el doble en Zetsu (Z).");
             say(sp, "Cuando puedas, busca un mentor cerca de un Puesto de Cazadores para tu primer Hatsu.");
             advance(sp, cap, 1, null);
             return;

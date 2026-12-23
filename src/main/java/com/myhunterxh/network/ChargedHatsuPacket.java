@@ -47,7 +47,7 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
         HatsuTechnique tech = com.myhunterxh.hatsu.custom.HatsuLookup.resolve(cap, techniqueId);
         if (tech == null || !cap.hasLearnedHatsu(techniqueId)) return false;
         if (NenCombat.isLockedOut(cap)) {
-            player.displayClientMessage(Component.literal("Nen bloqueado (colapso)"), true);
+            player.displayClientMessage(Component.translatable("nen.myhunterxh.fail.collapse", (cap.getCollapseLockout() + 19) / 20), true);
             return false;
         }
         if (cap.getHatsuCooldown(techniqueId) > 0) return false;
@@ -72,7 +72,7 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
         float base = tech.costFor(type) * cm;
         float aura = cap.getCurrentAura();
         if (aura < base) {
-            player.displayClientMessage(Component.literal("Nen insuficiente"), true);
+            player.displayClientMessage(Component.translatable("nen.myhunterxh.fail.aura"), true);
             return false;
         }
         // Recorta la carga a lo que el aura permita pagar.
@@ -87,6 +87,7 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
             cost = tech.chargedCostFor(type, pct) * cm;
         }
 
+        com.myhunterxh.nen.technique.Stances.wake(player, cap);
         boolean executed;
         HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
                 * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, techniqueId)

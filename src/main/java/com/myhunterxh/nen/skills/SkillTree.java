@@ -14,11 +14,11 @@ public enum SkillTree {
     GYO("gyo", 15),
     ZETSU("zetsu", 20),
     IN("in", 25),
-    KEN("ken", 30),
-    KO("ko", 40),
-    SHU("shu", 50),
-    EN("en", 60),
-    RYU("ryu", 70),
+    KEN("ken", 25),
+    KO("ko", 30),
+    EN("en", 35),
+    SHU("shu", 40),
+    RYU("ryu", 50),
     HATSU("hatsu", 75),
     HATSU_ADVANCED("hatsu_advanced", 100);
 
@@ -32,6 +32,10 @@ public enum SkillTree {
 
     public String getSerialName() {
         return serialName;
+    }
+
+    public String nameKey() {
+        return "skill.myhunterxh." + serialName;
     }
 
     public int getRequiredLevel() {

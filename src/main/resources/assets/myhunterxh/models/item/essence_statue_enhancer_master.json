@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "myhunterxh:item/placeholder"
+    "layer0": "myhunterxh:item/essence_statue_enhancer_master"
   }
 }

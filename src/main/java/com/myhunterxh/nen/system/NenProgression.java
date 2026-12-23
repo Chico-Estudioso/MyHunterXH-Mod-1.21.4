@@ -41,15 +41,6 @@ public final class NenProgression {
                 + (lvl - 1) * cfg.progressionMaxAuraPerLevel.get().floatValue();
     }
 
-    /** Multiplicador de regeneracion base segun el tramo de nivel. */
-    public static float regenMultiplierForLevel(int level) {
-        if (level <= 10) return 1.0F;
-        if (level <= 25) return 1.2F;
-        if (level <= 50) return 1.5F;
-        if (level <= 75) return 1.8F;
-        return 2.2F;
-    }
-
     /**
      * Multiplicador de coste por memoria muscular segun los usos acumulados:
      * 1-50 -> 1.0, 51-200 -> 0.85, 201-500 -> 0.70, 500+ -> 0.60.

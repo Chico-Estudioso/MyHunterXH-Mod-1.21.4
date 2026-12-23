@@ -89,15 +89,20 @@ public class NenGuideScreen extends NenScreen {
         sections.add(new Section("Guía del Nen — " + type.getDisplayName(), intro));
         sections.add(new Section("¿Qué es el Nen?", List.of(
                 Component.literal("El Nen es la capacidad de controlar el aura, la energía vital que emana de todo ser vivo. Quien lo domina puede reforzar su cuerpo, proyectar su voluntad y desatar habilidades únicas."),
-                Component.literal("Tu aura se regenera con el tiempo mientras el Nen está activo y se consume al usar técnicas. Si llega a cero en combate, sufrirás un Colapso de Aura."))));
+                Component.literal("El aura vuelve sola. Fuera de combate se llena en poco más de un minuto; peleando tarda unos cuatro. En Zetsu vuelve el doble de rápido. Si llega a cero con el aura encendida, sufres un Colapso."))));
         sections.add(new Section("Los seis tipos", List.of(
                 Component.literal("Reforzador: fuerza y resistencia. Transmutador: altera el aura. Emisor: aura a distancia."),
                 Component.literal("Conjurador: crea objetos y contratos. Manipulador: controla entidades. Especialista: habilidades únicas e impredecibles."),
                 Component.literal("Los tipos adyacentes en el hexágono son compatibles; los opuestos, costosos."))));
         sections.add(new Section("Técnicas fundamentales", List.of(
-                Component.literal("Ten: mantén tu aura cubriendo el cuerpo; otorga resistencia base."),
-                Component.literal("Ren: sostén el aura desbordada para pegar y aguantar más, pero drena tu aura mientras lo mantienes; suéltalo o se caerá al agotarse."),
-                Component.literal("Zetsu: suprime toda tu aura; te vuelves invisible al Nen, pero pierdes resistencia."))));
+                Component.literal("Solo puedes estar en una postura a la vez. Al soltar Ren, Ken o Ryu vuelves a Ten."),
+                Component.literal("Ten (nivel 5): te cubre sin gastar aura y te deja recuperarla."),
+                Component.literal("Ren (nivel 10): la que más pega, ×1,6. Defiende como Ten y gasta mucha aura. Cuanto más lo aguantes, más tarda en recargarse."),
+                Component.literal("Zetsu (nivel 20): apagas el aura. No te detectan, corres más y la recuperas el doble de rápido, pero no tienes defensa."),
+                Component.literal("Ken (nivel 25): la que más aguanta. Tus golpes no llevan aura."),
+                Component.literal("Ryu (nivel 50): a medio camino, ×1,4 y más defensa que Ten."),
+                Component.literal("Ko (nivel 30): toda el aura en un golpe. Tienes 10 segundos para darlo; si no, recuperas la mitad de lo que costó."),
+                Component.literal("Gyo (nivel 15) ve auras ocultas y lee a tu rival. En (nivel 35) percibe a todos los que hay cerca, pero mientras no recuperas aura."))));
         sections.add(new Section("El Examen de Cazador", List.of(
                 Component.literal("Habla con el Examinador en las Ruinas de la Asociación para iniciar el examen: test de conocimiento, arena de resistencia e ingenio."),
                 Component.literal("Al superarlo, Isaac Netero te entrega la Tarjeta de Cazador y despierta tu Nen. Usa la Copa con Hoja para revelar tu tipo."))));

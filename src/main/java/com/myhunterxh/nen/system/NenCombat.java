@@ -3,7 +3,6 @@ package com.myhunterxh.nen.system;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModEffects;
 import com.myhunterxh.common.registry.ModSounds;
-import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.sounds.SoundSource;
@@ -19,29 +18,11 @@ public final class NenCombat {
 
     private NenCombat() {}
 
-    /**
-     * Multiplicador de dano que recibe {@code target} segun su cobertura de aura:
-     * <ul>
-     *   <li>Sin Nen / sin aura activa: x{@code damage_no_nen}</li>
-     *   <li>Ten activo: x{@code damage_ten}</li>
-     *   <li>Ren activo: x{@code damage_ren}</li>
-     *   <li>Aura activa sin tecnica: x{@code damage_aura_only}</li>
-     * </ul>
-     */
+    /** Multiplicador de dano de un golpe con aura segun la postura de {@code target}. Sin Nen es el mas alto. */
     public static float targetDamageMultiplier(LivingEntity target) {
-        NenConfig cfg = NenConfig.COMMON;
         INenCapability cap = NenCapabilityProvider.getOrNull(target);
-        if (cap == null || !cap.isNenUnlocked() || !cap.isNenActivated()) {
-            return cfg.combatDamageNoNen.get().floatValue();
-        }
-        NenTechnique tech = cap.getActiveTechnique();
-        return switch (tech) {
-            case TEN -> cfg.combatDamageTen.get().floatValue();
-            case REN, KEN -> cfg.combatDamageRen.get().floatValue(); // maxima cobertura defensiva
-            case RYU -> cfg.combatDamageTen.get().floatValue(); // defensa equilibrada (nivel Ten)
-            case ZETSU -> cfg.combatDamageNoNen.get().floatValue(); // sin aura = vulnerable
-            case NONE -> cfg.combatDamageAuraOnly.get().floatValue();
-        };
+        return cap == null ? NenConfig.COMMON.combatDamageNoNen.get().floatValue()
+                : com.myhunterxh.nen.technique.Stances.exposure(cap);
     }
 
     /**
@@ -67,8 +48,7 @@ public final class NenCombat {
         NenConfig cfg = NenConfig.COMMON;
 
         // Apaga toda actividad de Nen.
-        cap.setNenActivated(false);
-        cap.setActiveTechnique(NenTechnique.NONE);
+        com.myhunterxh.nen.technique.Stances.off(entity, cap);
         // Aura 60: el colapso dura menos.
         float shorter = HunterAttributes.has(cap, com.myhunterxh.nen.HunterAttribute.AURA, 2)
                 ? cfg.attrCollapseFactor.get().floatValue() : 1.0F;

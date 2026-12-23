@@ -1,4 +1,6 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": { "layer0": "myhunterxh:item/placeholder" }
+  "textures": {
+    "layer0": "myhunterxh:item/crystal_vial"
+  }
 }

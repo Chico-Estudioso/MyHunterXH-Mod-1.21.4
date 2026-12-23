@@ -93,22 +93,20 @@ public class AchievementsScreen extends NenScreen {
         boolean completed = cap != null && cap.isAchievementCompleted(a.id);
         if (completed) s(g, "✦", x, y, GOLD);
         s(g, a.title, x + 12, y, completed ? GOLD : TEXT);
-        String xp = "+" + a.xpReward + " XP";
-        s(g, xp, x + colW - this.font.width(xp), y, 0xFF9AA0FF);
+        // El progreso va arriba, junto al premio: debajo se montaba con la descripción.
+        String xp = (completed ? "✔ " : "") + "+" + a.xpReward + " XP";
+        int xpX = x + colW - this.font.width(xp);
+        s(g, xp, xpX, y, completed ? 0xFF66CC66 : 0xFF9AA0FF);
         s(g, a.description, x + 12, y + 10, DIM);
 
-        if (completed) {
-            String c = "Completado";
-            s(g, c, x + colW - this.font.width(c), y + 10, 0xFF66CC66);
-        } else if (cap != null) {
+        if (!completed && cap != null) {
             int p = a.progress(cap);
             float frac = a.threshold > 0 ? Math.min(1f, p / (float) a.threshold) : 0f;
             String pr = a.format(p) + "/" + a.format(a.threshold);
-            int prW = this.font.width(pr);
-            int barX = x + 12, barY = y + 21, barW = colW - 12 - prW - 6;
+            int barX = x + 12, barY = y + 21, barW = colW - 12;
             g.fill(barX, barY, barX + barW, barY + 2, 0xFF2A2A33);
             g.fill(barX, barY, barX + (int) (barW * frac), barY + 2, GOLD);
-            s(g, pr, barX + barW + 6, y + 17, DIM);
+            s(g, pr, xpX - this.font.width(pr) - 6, y, DIM);
         }
     }
 

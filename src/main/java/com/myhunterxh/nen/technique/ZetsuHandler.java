@@ -16,8 +16,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 
 /**
- * Zetsu: supresion total del aura. Apaga el aura (no regenera), elimina la resistencia
- * de Ten y vuelve al usuario indetectable para los mobs hostiles. Funciona como toggle.
+ * Zetsu: supresion total del aura. Con los nodos cerrados el cuerpo descansa: es como antes vuelve
+ * el aura, pero sin ninguna defensa. Vuelve al usuario indetectable para los mobs hostiles. Toggle.
  */
 public final class ZetsuHandler {
 
@@ -38,9 +38,8 @@ public final class ZetsuHandler {
         if (NenCombat.isLockedOut(cap)) return false;
 
         // El aura queda suprimida: tecnica Zetsu, aura base apagada, percepcion En/Gyo off.
+        Stances.off(entity, cap);
         cap.setActiveTechnique(NenTechnique.ZETSU);
-        cap.setNenActivated(false);
-        cap.setEnActive(false);
         GyoHandler.deactivate(entity, cap);
 
         // Los mobs hostiles que ya nos perseguian pierden el objetivo.
@@ -70,18 +69,17 @@ public final class ZetsuHandler {
         return true;
     }
 
-    public static boolean deactivate(INenCapability cap) {
-        return deactivate(null, cap);
-    }
-
+    /** Al salir de Zetsu el aura vuelve a rodear el cuerpo. */
     public static boolean deactivate(LivingEntity entity, INenCapability cap) {
         if (cap.getActiveTechnique() != NenTechnique.ZETSU) return false;
-        cap.setActiveTechnique(NenTechnique.NONE);
-        if (entity != null) {
-            var speedAttr = entity.getAttribute(Attributes.MOVEMENT_SPEED);
-            if (speedAttr != null) speedAttr.removeModifier(SPEED_MOD_ID);
-        }
+        Stances.rest(entity, cap);
         return true;
+    }
+
+    /** Quita la ligereza del Zetsu. Solo lo llama {@link Stances}. */
+    static void release(LivingEntity entity) {
+        var speed = entity.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) speed.removeModifier(SPEED_MOD_ID);
     }
 
     /** True si la entidad esta en Zetsu (indetectable / invisible al Gyo). */

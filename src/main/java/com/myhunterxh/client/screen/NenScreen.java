@@ -25,10 +25,25 @@ public abstract class NenScreen extends Screen {
         super(title);
     }
 
+    /** True mientras se dibujan los botones: ahí el fondo ya no toca. */
+    private boolean widgetsOnly;
+
+    /**
+     * Solo los botones y campos. Vanilla volvería a pintar aquí el fondo, y como el nuestro es opaco taparía todo lo
+     * dibujado antes: la pantalla se quedaba en negro con cuatro textos sueltos. El fondo lo pone cada pantalla al
+     * principio de su {@code render}.
+     */
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        widgetsOnly = true;
+        super.render(g, mouseX, mouseY, partialTick);
+        widgetsOnly = false;
+    }
+
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         // Fondo opaco propio, SIN el desenfoque de menú de vanilla (ver javadoc de la clase).
-        NenUI.screenBackdrop(g, this.width, this.height);
+        if (!widgetsOnly) NenUI.screenBackdrop(g, this.width, this.height);
     }
 
     // ── Botón de "volver / atrás" reutilizable ─────────────────────────────────
