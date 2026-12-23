@@ -106,7 +106,8 @@ Reglas que ya fijaste y se respetan:
 - Nada estático: fuera reputaciones fijas, chips de roles y texto de "Subir XP". Quedaban los **fragmentos de
   estrella**, que también pediste quitar: se van a la pantalla de misiones, donde ya aparecen.
 - Extiende `NenScreen` (sin desenfoque) y lleva botón de volver.
-- El retrato 3D del jugador, **siempre en pequeño**: en grande deja la pantalla en negro (pasó en el Creador).
+- 3D donde aporta: en Comparar el rival sale en grande y sigue al ratón (`NenUI.entityModel`). La única excepción es el
+  **jugador**, que va en pequeño: `mc.player` a gran tamaño deja la pantalla en negro (pasó en el Creador).
 
 ## Por qué hace falta tocar el balance a la vez
 

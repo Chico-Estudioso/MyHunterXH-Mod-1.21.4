@@ -284,18 +284,32 @@ public final class NenUI {
      * @param scale tamaño del modelo (px aprox. de alto)
      */
     public static boolean playerModel(GuiGraphics g, int cx, int feetY, int scale, float faceX, float faceY) {
+        net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+        int half = Math.max(10, (int) (scale * 0.6F));
+        return player != null && model(g, cx - half, feetY - (int) (scale * 1.9F), cx + half, feetY,
+                Math.max(10, (int) (scale * 0.85F)), faceX, faceY, player);
+    }
+
+    /**
+     * Cualquier entidad que <b>no</b> sea {@code mc.player}, en 3D y a cualquier tamaño: se ajusta sola para
+     * caber en la caja (x1, y1)-(x2, y2) y mira al ratón. Es la forma de poner PNJ y rivales en una pantalla.
+     */
+    public static boolean entityModel(GuiGraphics g, int x1, int y1, int x2, int y2,
+                                      float faceX, float faceY, net.minecraft.world.entity.LivingEntity entity) {
+        float tall = (y2 - y1) * 0.88F / Math.max(0.5F, entity.getBbHeight());
+        float wide = (x2 - x1) * 0.55F / Math.max(0.4F, entity.getBbWidth());
+        return model(g, x1, y1, x2, y2, Math.max(8, (int) Math.min(tall, wide)), faceX, faceY, entity);
+    }
+
+    private static boolean model(GuiGraphics g, int x1, int y1, int x2, int y2, int scale,
+                                 float faceX, float faceY, net.minecraft.world.entity.LivingEntity entity) {
         try {
-            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc.player == null) return false;
-            int half = Math.max(10, (int) (scale * 0.6F));
-            int top = feetY - (int) (scale * 1.9F);
-            int entScale = Math.max(10, (int) (scale * 0.85F));
             // IMPORTANTE: vaciar el lote 2D pendiente ANTES de dibujar la entidad. El helper de vanilla
             // activa un scissor a la caja de la entidad y hace flush dentro; sin este flush previo, todo
             // lo dibujado antes en el frame se recortaría a esa caja (y desaparecería).
             g.flush();
             net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(
-                    g, cx - half, top, cx + half, feetY, entScale, 0.0625F, faceX, faceY, mc.player);
+                    g, x1, y1, x2, y2, scale, 0.0625F, faceX, faceY, entity);
             return true;
         } catch (Throwable t) {
             return false;

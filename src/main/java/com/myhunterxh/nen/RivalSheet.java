@@ -9,11 +9,12 @@ import net.minecraft.network.codec.StreamCodec;
  * Lo que el jugador sabe de un rival: su hexágono, su vida y cómo saldría la pelea. Lo calcula siempre el servidor
  * ({@link com.myhunterxh.nen.system.RivalSheets}); el cliente solo lo dibuja.
  *
+ * @param entity    id de la entidad (sin el prefijo del mod), para dibujarlo en 3D
  * @param values    los seis atributos en el orden de {@link HunterAttribute}; -1 = no lo lees («?»)
  * @param health    vida actual, o -1 si no la lees
  * @param worst     atributo (índice) en el que más te gana de los que lees, o -1 si no te gana en ninguno
  */
-public record RivalSheet(Component name, NenType type, int[] values, float health, float maxHealth,
+public record RivalSheet(String entity, Component name, NenType type, int[] values, float health, float maxHealth,
                          Verdict verdict, int worst) {
 
     /** Cómo saldría la pelea, de mejor a peor para el jugador. */
@@ -40,6 +41,7 @@ public record RivalSheet(Component name, NenType type, int[] values, float healt
             StreamCodec.of(RivalSheet::write, RivalSheet::read);
 
     private static void write(RegistryFriendlyByteBuf buf, RivalSheet s) {
+        buf.writeUtf(s.entity);
         ComponentSerialization.STREAM_CODEC.encode(buf, s.name);
         buf.writeVarInt(s.type == null ? -1 : s.type.ordinal());
         for (int v : s.values) buf.writeByte(v);
@@ -50,11 +52,12 @@ public record RivalSheet(Component name, NenType type, int[] values, float healt
     }
 
     private static RivalSheet read(RegistryFriendlyByteBuf buf) {
+        String entity = buf.readUtf();
         Component name = ComponentSerialization.STREAM_CODEC.decode(buf);
         int t = buf.readVarInt();
         int[] values = new int[HunterAttribute.COUNT];
         for (int i = 0; i < values.length; i++) values[i] = buf.readByte();
-        return new RivalSheet(name, t >= 0 && t < NenType.values().length ? NenType.values()[t] : null, values,
+        return new RivalSheet(entity, name, t >= 0 && t < NenType.values().length ? NenType.values()[t] : null, values,
                 buf.readFloat(), buf.readFloat(), buf.readEnum(Verdict.class), buf.readByte());
     }
 }

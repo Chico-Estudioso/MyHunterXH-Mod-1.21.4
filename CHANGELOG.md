@@ -23,7 +23,7 @@ implementación definido en el mega-prompt del Sistema de Nen.
 - **Ficha**: retrato, identidad, hexágono y qué te conviene entrenar.
 - **Atributos**: repartir puntos, efecto actual y bonificaciones.
 - **Hazañas**: lo que has hecho.
-- **Comparar**: tu hexágono contra el de cualquier rival de tu Bestiario, con veredicto y consejo.
+- **Comparar**: el rival en 3D, tu hexágono contra el suyo, un veredicto y un consejo. Con cualquiera de tu Bestiario.
 - Los fragmentos de estrella pasan al tablón de misiones.
 
 **Gyo lee al rival**: su hexágono con el tuyo encima, y el veredicto, junto a la mira. Con poca Percepción verás «?».

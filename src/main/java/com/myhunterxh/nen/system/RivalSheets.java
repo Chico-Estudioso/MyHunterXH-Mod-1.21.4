@@ -192,7 +192,7 @@ public final class RivalSheets {
 
     // ── Ficha completa ────────────────────────────────────────────────────────
 
-    private static RivalSheet sheet(Player me, INenCapability cap, Component name, NenType type,
+    private static RivalSheet sheet(Player me, INenCapability cap, String entity, Component name, NenType type,
                                     Stats foe, int[] hexagon, float foeDefense) {
         int[] mine = HunterAttributes.values(cap);
         int[] seen = hide(cap, hexagon);
@@ -205,7 +205,7 @@ public final class RivalSheets {
             }
         }
         boolean readsHealth = HunterAttributes.has(cap, HunterAttribute.PERCEPCION, 1);
-        return new RivalSheet(name, type, seen, readsHealth ? (float) foe.health : -1.0F, (float) foe.maxHealth,
+        return new RivalSheet(entity, name, type, seen, readsHealth ? (float) foe.health : -1.0F, (float) foe.maxHealth,
                 verdictFor(ratio(me, cap, foe, foeDefense)), worst);
     }
 
@@ -228,7 +228,7 @@ public final class RivalSheets {
         boolean player = foe instanceof Player && foeCap != null;
         NenType type = foe instanceof NenMentor m ? m.getMentorType()
                 : foeCap != null && foeCap.isNenUnlocked() ? foeCap.getNenType() : null;
-        return sheet(me, cap, foe.getDisplayName(), type, stats,
+        return sheet(me, cap, BuiltInRegistries.ENTITY_TYPE.getKey(foe.getType()).getPath(), foe.getDisplayName(), type, stats,
                 player ? HunterAttributes.values(foeCap) : hexagon(stats),
                 player ? HunterAttributes.auraDefense(foe, foeCap) : 1.0F);
     }
@@ -237,7 +237,7 @@ public final class RivalSheets {
     public static RivalSheet read(Player me, Bestiary.Entry entry) {
         INenCapability cap = NenCapabilityProvider.get(me);
         Stats stats = ofEntry(cap.getHunterLevel(), entry);
-        return sheet(me, cap, Component.literal(entry.display()), entry.type(), stats, hexagon(stats), 1.0F);
+        return sheet(me, cap, entry.id(), Component.literal(entry.display()), entry.type(), stats, hexagon(stats), 1.0F);
     }
 
     /** Todos los rivales que conoce, en el orden del Bestiario. */

@@ -1,9 +1,11 @@
 package com.myhunterxh.client.screen;
 
+import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ClientScreenOpener;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.entity.AbstractNenNpc;
 import com.myhunterxh.hatsu.HatsuMastery;
 import com.myhunterxh.mission.Missions;
 import com.myhunterxh.nen.ElementAffinity;
@@ -20,8 +22,11 @@ import com.myhunterxh.network.AttributeActionPacket;
 import com.myhunterxh.phone.Bestiary;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.List;
@@ -64,6 +69,11 @@ public class HunterCardScreen extends NenScreen {
     private static int tab = TAB_FICHA;
     private static int selected = 0;
     private static int rival = 0;
+
+    /** Rival que se ve en 3D en Comparar. Es una entidad aparte, solo de esta pantalla. */
+    private LivingEntity model;
+    private String modelId = "";
+    private boolean modelFailed;
 
     public HunterCardScreen() {
         super(Component.translatable("screen.myhunterxh.card.title"));
@@ -239,22 +249,34 @@ public class HunterCardScreen extends NenScreen {
         return 0xFF000000 | (cap.getNenType().getColor() & 0xFFFFFF);
     }
 
-    /** Nombres (y valores, si se pasan) en los vértices. Siempre escritos: así no se confunde con el de tipos. */
+    /** Solo la sigla en cada vértice, para cuando la tabla de al lado ya da los nombres en el mismo orden. */
+    private void shortLabels(GuiGraphics g, int cx, int cy, int r) {
+        for (HunterAttribute a : HunterAttribute.values()) {
+            int i = a.ordinal();
+            int x = NenUI.radarVertexX(cx, i, r + 5);
+            int y = NenUI.radarVertexY(cy, i, r + 5);
+            String label = Component.translatable(a.key() + ".short").getString();
+            if (i == 0 || i == 3) center(g, label, x, i == 0 ? y - 8 : y + 1, TEXT);
+            else if (i < 3) s(g, label, x, y - 4, TEXT);
+            else right(g, label, x, y - 4, TEXT);
+        }
+    }
+
+    /** Nombre y valor en cada vértice. Siempre escritos: así no se confunde con el hexágono de tipos. */
     private void labels(GuiGraphics g, int cx, int cy, int r, int[] values) {
         for (HunterAttribute a : HunterAttribute.values()) {
             int i = a.ordinal();
             int x = NenUI.radarVertexX(cx, i, r + 5);
             int y = NenUI.radarVertexY(cy, i, r + 5);
-            String label = name(a);
             if (i == 0 || i == 3) {
-                center(g, values == null ? label : label + " §e" + values[i], x, i == 0 ? y - 8 : y + 1, TEXT);
-                continue;
+                center(g, name(a) + " §e" + values[i], x, i == 0 ? y - 8 : y + 1, TEXT);
+            } else if (i < 3) {
+                s(g, name(a), x, y - 9, TEXT);
+                s(g, String.valueOf(values[i]), x, y + 1, GOLD);
+            } else {
+                right(g, name(a), x, y - 9, TEXT);
+                right(g, String.valueOf(values[i]), x, y + 1, GOLD);
             }
-            int top = values == null ? y - 4 : y - 9;
-            if (i < 3) s(g, label, x, top, TEXT); else right(g, label, x, top, TEXT);
-            if (values == null) continue;
-            String v = String.valueOf(values[i]);
-            if (i < 3) s(g, v, x, top + 10, GOLD); else right(g, v, x, top + 10, GOLD);
         }
     }
 
@@ -266,7 +288,7 @@ public class HunterCardScreen extends NenScreen {
         // Retrato: siempre pequeño (en grande, el modelo del jugador deja la pantalla en negro).
         g.fill(l + 6, t + 41, l + 134, t + 94, 0xFF0E1120);
         g.fill(l + 6, t + 94, l + 134, t + 95, color);
-        if (!NenUI.playerModel(g, l + 27, t + 90, 20, (float) mouseX, (float) mouseY)) {
+        if (!NenUI.playerModel(g, l + 27, t + 93, 27, (float) mouseX, (float) mouseY)) {
             NenUI.glow(g, l + 27, t + 68, 14, type.getColor(), 90, 4);
         }
         int stars = Math.max(0, cap.getHunterRank().ordinal() - 2);
@@ -470,11 +492,13 @@ public class HunterCardScreen extends NenScreen {
         center(g, foe.name().getString(), l + 114, t + 44, BAD);
         center(g, (rival + 1) + "/" + rivals.size(), l + 114, t + 209, DIM);
 
-        int cx = l + 114, cy = t + 130, r = 44;
+        renderRival(g, foe, l + 6, t + 58, 82, 147, mouseX, mouseY);
+
+        int cx = l + 157, cy = t + 130, r = 38;
         NenUI.radarGrid(g, cx, cy, r, 4, GRID, AXIS);
         NenUI.radarShape(g, cx, cy, r, foe.values(), 0x5AFF4650, BAD);
         NenUI.radarShape(g, cx, cy, r, mine, NenUI.withAlpha(me, 90), me);
-        labels(g, cx, cy, r, null);
+        shortLabels(g, cx, cy, r);
 
         int x = l + 232;
         right(g, tr("you"), l + 314, t + 44, me);
@@ -501,6 +525,41 @@ public class HunterCardScreen extends NenScreen {
                 : foe.verdict().ordinal() <= RivalSheet.Verdict.FAVORABLE.ordinal() ? tr("advice_ready") : tr("advice_level");
         box(g, x, y + 19, 122, 64, foe.verdict().getColor());
         wrapped(g, advice, x + 5, y + 23, 114, 6, TEXT);
+    }
+
+    /** El rival en 3D, sobre una peana del color de su tipo de Nen. */
+    private void renderRival(GuiGraphics g, RivalSheet foe, int x, int y, int w, int h, int mouseX, int mouseY) {
+        int color = foe.type() == null ? 0xFF7A7A8E : 0xFF000000 | (foe.type().getColor() & 0xFFFFFF);
+        g.fill(x, y, x + w, y + h, 0xFF0E1120);
+        g.fillGradient(x, y + h / 2, x + w, y + h, NenUI.withAlpha(color, 0), NenUI.withAlpha(color, 70));
+        g.fill(x, y + h - 1, x + w, y + h, color);
+        LivingEntity shown = rivalModel(foe.entity());
+        if (shown == null || !NenUI.entityModel(g, x, y + 4, x + w, y + h - 4, mouseX, mouseY, shown)) {
+            NenUI.glow(g, x + w / 2, y + h / 2, 22, color, 90, 4);
+        }
+    }
+
+    private LivingEntity rivalModel(String id) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!id.equals(modelId)) {
+            modelId = id;
+            model = null;
+            modelFailed = false;
+        }
+        if (model == null && !modelFailed && mc.level != null) {
+            try {
+                var entity = BuiltInRegistries.ENTITY_TYPE.getValue(MyHunterXH.id(id))
+                        .create(mc.level, EntitySpawnReason.LOAD);
+                if (entity instanceof LivingEntity living) model = living;
+                if (model instanceof AbstractNenNpc npc) npc.triggerAnim("attack"); // se presenta con un golpe
+            } catch (RuntimeException e) {
+                MyHunterXH.LOGGER.warn("No se puede mostrar en 3D a {}", id, e);
+            }
+            modelFailed = model == null;
+        }
+        // No está en el mundo, así que nadie le hace avanzar el tiempo: sin esto se queda congelado.
+        if (model != null && mc.player != null) model.tickCount = mc.player.tickCount;
+        return model;
     }
 
     private static String formatJenny(int jenny) {

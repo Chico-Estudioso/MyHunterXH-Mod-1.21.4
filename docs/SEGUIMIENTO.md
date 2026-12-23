@@ -135,7 +135,7 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T13 | Iconos de las técnicas | #294 | 🔀 | Que se vean en la barra, el loadout y los dos árboles |
 | T14 | Trabajos de la mafia en el arco 2 | #294 | 🔀 | Habla con el Corredor y ve a una Guarida: no te atacan y hay trabajos |
 | T15 | Dificultad del Corazón Carmesí | #294 | 🔀 | ¿Miembros fáciles, Arteria seria y Corazón duro? Con #295 depende de tu Resistencia |
-| T16 | Tarjeta nueva: las cuatro pestañas | #295 | 🔀 | Que nada se corte ni se pise, con tu escala de GUI |
+| T16 | Tarjeta nueva: las cuatro pestañas | #295 | 🔀 | Que nada se corte ni se pise, con tu escala de GUI, y que el rival en 3D se vea bien en Comparar |
 | T17 | Entrenar y repartir puntos | #295 | 🔀 | ¿Se sube a buen ritmo? ¿Se nota cada atributo? |
 | T18 | Defensa según Resistencia | #295 | 🔀 | **Lo más importante.** Con Resistencia baja recibes bastante más daño que antes, también de mentores y jefes |
 | T19 | Gyo leyendo al rival | #295 | 🔀 | Que el panel no estorbe y que el veredicto no engañe |
