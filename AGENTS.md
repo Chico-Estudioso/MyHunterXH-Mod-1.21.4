@@ -23,6 +23,8 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 9. **Nada de clases de cliente fuera de `client/`** (ni `Minecraft` ni `net.minecraft.client.*`): rompe el servidor
    dedicado aunque en un jugador vaya bien. Desde un objeto o paquete se llama a un método de `client/`.
 10. **Icono por técnica**: cada `HatsuTechnique` nueva necesita `textures/gui/hatsu/<id>.png` o la CI falla.
+11. **Atributos del Cazador**: todas sus reglas viven en `nen/system/HunterAttributes`. Los rivales no tienen números a
+    mano: su hexágono sale de `RivalSheets`. Un enemigo nuevo se añade a `phone/Bestiary` para poder compararse con él.
 
 ## Estado del proyecto (traspaso de sesión)
 

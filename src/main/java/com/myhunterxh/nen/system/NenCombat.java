@@ -69,14 +69,18 @@ public final class NenCombat {
         // Apaga toda actividad de Nen.
         cap.setNenActivated(false);
         cap.setActiveTechnique(NenTechnique.NONE);
-        cap.setCollapseLockout(cfg.collapseLockoutDuration.get());
+        // Aura 60: el colapso dura menos.
+        float shorter = HunterAttributes.has(cap, com.myhunterxh.nen.HunterAttribute.AURA, 2)
+                ? cfg.attrCollapseFactor.get().floatValue() : 1.0F;
+        int lockout = Math.round(cfg.collapseLockoutDuration.get() * shorter);
+        cap.setCollapseLockout(lockout);
 
         entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,
-                cfg.collapseWeaknessDuration.get(), 2, false, true));
+                Math.round(cfg.collapseWeaknessDuration.get() * shorter), 2, false, true));
         entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
-                cfg.collapseSlownessDuration.get(), 1, false, true));
+                Math.round(cfg.collapseSlownessDuration.get() * shorter), 1, false, true));
         entity.addEffect(new MobEffectInstance(ModEffects.AURA_COLLAPSE,
-                cfg.collapseLockoutDuration.get(), 0, false, false));
+                lockout, 0, false, false));
 
         entity.level().playSound(null, entity.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("entity.wither.shoot"), SoundSource.PLAYERS, 1.0F, 1.0F);

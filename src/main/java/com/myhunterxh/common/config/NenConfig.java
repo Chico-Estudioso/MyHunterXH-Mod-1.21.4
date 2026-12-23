@@ -110,6 +110,73 @@ public final class NenConfig {
     public final ModConfigSpec.BooleanValue enable3dAura;      // aura de llama 3D del jugador
     public final ModConfigSpec.BooleanValue enable3dChargeOrb; // orbe de carga en la mano
 
+    // Atributos del Cazador (Ficha)
+    public final ModConfigSpec.IntValue attrTrainedMax;
+    public final ModConfigSpec.IntValue attrPointsMax;
+    public final ModConfigSpec.IntValue attrEffortCost;
+    public final ModConfigSpec.IntValue attrEffortDailyCap;
+    public final ModConfigSpec.IntValue attrLevelsPerPoint;
+    public final ModConfigSpec.IntValue attrTrainedPerPoint;
+    public final ModConfigSpec.IntValue attrEffortHit;
+    public final ModConfigSpec.IntValue attrEffortKo;
+    public final ModConfigSpec.IntValue attrEffortSpar;
+    public final ModConfigSpec.IntValue attrEffortGuard;
+    public final ModConfigSpec.IntValue attrEffortArena;
+    public final ModConfigSpec.IntValue attrEffortRun;
+    public final ModConfigSpec.IntValue attrEffortDodge;
+    public final ModConfigSpec.IntValue attrEffortRen;
+    public final ModConfigSpec.DoubleValue attrEffortAuraSpent;
+    public final ModConfigSpec.IntValue attrEffortHatsu;
+    public final ModConfigSpec.IntValue attrEffortMeditation;
+    public final ModConfigSpec.IntValue attrEffortPerceive;
+    public final ModConfigSpec.IntValue attrEffortBestiary;
+    public final ModConfigSpec.DoubleValue attrStrengthDamage;
+    public final ModConfigSpec.DoubleValue attrEnduranceHealth;
+    public final ModConfigSpec.DoubleValue attrEnduranceFloor;
+    public final ModConfigSpec.DoubleValue attrAgilitySpeed;
+    public final ModConfigSpec.DoubleValue attrAgilityAttackSpeed;
+    public final ModConfigSpec.DoubleValue attrAuraMax;
+    public final ModConfigSpec.DoubleValue attrControlCost;
+    public final ModConfigSpec.DoubleValue attrControlRegen;
+    public final ModConfigSpec.DoubleValue attrPerceptionRange;
+    public final ModConfigSpec.IntValue attrTier1;
+    public final ModConfigSpec.IntValue attrTier2;
+    public final ModConfigSpec.IntValue attrTier3;
+    public final ModConfigSpec.DoubleValue attrPunchPush;
+    public final ModConfigSpec.DoubleValue attrKoCrackDamage;
+    public final ModConfigSpec.DoubleValue attrKoCrackRadius;
+    public final ModConfigSpec.DoubleValue attrFirstStrike;
+    public final ModConfigSpec.DoubleValue attrSteady;
+    public final ModConfigSpec.IntValue attrLastBreathTicks;
+    public final ModConfigSpec.DoubleValue attrSafeFall;
+    public final ModConfigSpec.BooleanValue attrDodgeEnabled;
+    public final ModConfigSpec.DoubleValue attrDodgeSpeed;
+    public final ModConfigSpec.IntValue attrDodgeWindow;
+    public final ModConfigSpec.IntValue attrDodgeCooldown;
+    public final ModConfigSpec.DoubleValue attrDodgeAura;
+    public final ModConfigSpec.DoubleValue attrDodgeCrit;
+    public final ModConfigSpec.IntValue attrDodgeCritTicks;
+    public final ModConfigSpec.DoubleValue attrIdleRegen;
+    public final ModConfigSpec.DoubleValue attrCollapseFactor;
+    public final ModConfigSpec.IntValue attrCheapEvery;
+    public final ModConfigSpec.DoubleValue attrCheapFactor;
+    public final ModConfigSpec.DoubleValue attrBackAlertRadius;
+    public final ModConfigSpec.DoubleValue cmpRefDamage;
+    public final ModConfigSpec.DoubleValue cmpRefHealth;
+    public final ModConfigSpec.DoubleValue cmpRefSpeedMin;
+    public final ModConfigSpec.DoubleValue cmpRefSpeedMax;
+    public final ModConfigSpec.DoubleValue cmpRefAura;
+    public final ModConfigSpec.DoubleValue cmpAuraPerHatsu;
+    public final ModConfigSpec.DoubleValue cmpRefCast;
+    public final ModConfigSpec.DoubleValue cmpRefFollow;
+    public final ModConfigSpec.DoubleValue cmpFoeHits;
+    public final ModConfigSpec.DoubleValue cmpMyHits;
+    public final ModConfigSpec.DoubleValue cmpEasy;
+    public final ModConfigSpec.DoubleValue cmpGood;
+    public final ModConfigSpec.DoubleValue cmpEven;
+    public final ModConfigSpec.DoubleValue cmpHard;
+    public final ModConfigSpec.IntValue cmpHiddenBelow;
+
     // --- Hatsu (tecnicas aprendidas de mentores) ---
     public final ModConfigSpec.DoubleValue hatsuDamageMultiplier; // sube el dano de TODAS las Hatsu
     public final ModConfigSpec.IntValue hatsuTwoStepWindowTicks; // tiempo para el segundo toque
@@ -969,6 +1036,148 @@ public final class NenConfig {
                 .defineInRange("mentor_loyalty_per_gift", 1, 0, 1000);
         mentorLoyaltyForIntro = b.comment("Lealtad necesaria para que un mentor te presente a uno de tipo adyacente.")
                 .defineInRange("mentor_loyalty_for_intro", 3, 1, 1000);
+        b.pop();
+
+        b.comment("Atributos del Cazador: Fuerza, Resistencia, Agilidad, Aura, Control y Percepcion.")
+                .push("attributes");
+        b.comment("Entrenar: esfuerzo que da cada cosa. Subir el punto n cuesta n * effort_cost.").push("train");
+        attrTrainedMax = b.comment("Tope de lo que se sube entrenando en cada atributo.")
+                .defineInRange("trained_max", 60, 0, 100);
+        attrPointsMax = b.comment("Tope de puntos repartidos en cada atributo.")
+                .defineInRange("points_max", 40, 0, 100);
+        attrEffortCost = b.comment("Coste base: pasar de n-1 a n entrenado cuesta n veces esto.")
+                .defineInRange("effort_cost", 4, 1, 10000);
+        attrEffortDailyCap = b.comment("Esfuerzo maximo por atributo y dia de juego (anti-farmeo).")
+                .defineInRange("daily_cap", 240, 1, 1000000);
+        attrLevelsPerPoint = b.comment("Niveles de Cazador por cada punto para repartir.")
+                .defineInRange("levels_per_point", 2, 1, 100);
+        attrTrainedPerPoint = b.comment("Entrenado necesario en un atributo por cada punto para repartir.")
+                .defineInRange("trained_per_point", 10, 1, 100);
+        attrEffortHit = b.comment("Fuerza: golpe cargado a puno con el aura encendida.")
+                .defineInRange("fist_hit", 1, 0, 1000);
+        attrEffortKo = b.comment("Fuerza: golpe de Ko.")
+                .defineInRange("ko_hit", 6, 0, 1000);
+        attrEffortSpar = b.comment("Fuerza: ganar un sparring.")
+                .defineInRange("spar_win", 40, 0, 1000);
+        attrEffortGuard = b.comment("Resistencia: recibir un golpe con Ten, Ken, Ren o Ryu.")
+                .defineInRange("guarded_hit", 3, 0, 1000);
+        attrEffortArena = b.comment("Resistencia: ganar en el Coliseo.")
+                .defineInRange("arena_win", 40, 0, 1000);
+        attrEffortRun = b.comment("Agilidad: segundo corriendo con el aura encendida.")
+                .defineInRange("run_second", 1, 0, 1000);
+        attrEffortDodge = b.comment("Agilidad: esquivar un golpe.")
+                .defineInRange("dodge", 4, 0, 1000);
+        attrEffortRen = b.comment("Aura: segundo aguantando Ren.")
+                .defineInRange("ren_second", 1, 0, 1000);
+        attrEffortAuraSpent = b.comment("Aura: esfuerzo por punto de aura gastado en un Hatsu.")
+                .defineInRange("aura_spent", 0.1, 0.0, 100.0);
+        attrEffortHatsu = b.comment("Control: lanzar un Hatsu.")
+                .defineInRange("hatsu", 4, 0, 1000);
+        attrEffortMeditation = b.comment("Control: cada intervalo de meditacion.")
+                .defineInRange("meditation", 2, 0, 1000);
+        attrEffortPerceive = b.comment("Percepcion: segundo con En o Gyo.")
+                .defineInRange("perceive_second", 1, 0, 1000);
+        attrEffortBestiary = b.comment("Percepcion: descubrir una ficha del Bestiario.")
+                .defineInRange("bestiary", 25, 0, 1000);
+        b.pop();
+        b.comment("Lo que da cada atributo al llegar a 100. Por debajo es proporcional.").push("effect");
+        attrStrengthDamage = b.comment("Fuerza: dano cuerpo a cuerpo y Ko.")
+                .defineInRange("strength_damage", 0.3, 0.0, 10.0);
+        attrEnduranceHealth = b.comment("Resistencia: vida maxima.")
+                .defineInRange("endurance_health", 10.0, 0.0, 1000.0);
+        attrEnduranceFloor = b.comment("Resistencia: parte de la defensa de Ten/Ken que aprovechas con 0 (con 100, toda). Solo jugadores.")
+                .defineInRange("endurance_aura_floor", 0.55, 0.0, 1.0);
+        attrAgilitySpeed = b.comment("Agilidad: velocidad al moverte.")
+                .defineInRange("agility_speed", 0.2, 0.0, 10.0);
+        attrAgilityAttackSpeed = b.comment("Agilidad: velocidad al golpear.")
+                .defineInRange("agility_attack_speed", 0.15, 0.0, 10.0);
+        attrAuraMax = b.comment("Aura: aura maxima.")
+                .defineInRange("aura_max", 0.3, 0.0, 10.0);
+        attrControlCost = b.comment("Control: rebaja del coste de las tecnicas.")
+                .defineInRange("control_cost", 0.2, 0.0, 0.95);
+        attrControlRegen = b.comment("Control: regeneracion de aura.")
+                .defineInRange("control_regen", 0.3, 0.0, 10.0);
+        attrPerceptionRange = b.comment("Percepcion: radio de En y duracion de Gyo.")
+                .defineInRange("perception_range", 0.5, 0.0, 10.0);
+        b.pop();
+        b.comment("Mini bonificaciones a 30, 60 y 90.").push("bonus");
+        attrTier1 = b.comment("Valor del primer tramo.")
+                .defineInRange("tier_1", 30, 1, 100);
+        attrTier2 = b.comment("Valor del segundo tramo.")
+                .defineInRange("tier_2", 60, 1, 100);
+        attrTier3 = b.comment("Valor del tercer tramo.")
+                .defineInRange("tier_3", 90, 1, 100);
+        attrPunchPush = b.comment("Fuerza 30: empuje extra de los punos.")
+                .defineInRange("punch_push", 0.35, 0.0, 10.0);
+        attrKoCrackDamage = b.comment("Fuerza 60: dano alrededor cuando el Ko agrieta el suelo.")
+                .defineInRange("ko_crack_damage", 4.0, 0.0, 1000.0);
+        attrKoCrackRadius = b.comment("Fuerza 60: radio de ese dano.")
+                .defineInRange("ko_crack_radius", 3.0, 0.0, 32.0);
+        attrFirstStrike = b.comment("Fuerza 90: parte de un Ko que pega el primer golpe del combate.")
+                .defineInRange("first_strike", 0.5, 0.0, 1.0);
+        attrSteady = b.comment("Resistencia 30: resistencia al retroceso.")
+                .defineInRange("knockback_resistance", 0.2, 0.0, 1.0);
+        attrLastBreathTicks = b.comment("Resistencia 60: recarga de sobrevivir a un golpe mortal.")
+                .defineInRange("last_breath_cooldown_ticks", 12000, 20, 1728000);
+        attrSafeFall = b.comment("Agilidad 30: bloques extra de caida sin dano.")
+                .defineInRange("safe_fall_blocks", 3.0, 0.0, 1000.0);
+        attrDodgeEnabled = b.comment("Agilidad 60: esquiva con doble toque lateral o atras. Con false no se activa.")
+                .define("dodge_double_tap", true);
+        attrDodgeSpeed = b.comment("Impulso de la esquiva.")
+                .defineInRange("dodge_speed", 0.9, 0.0, 5.0);
+        attrDodgeWindow = b.comment("Ticks en los que un golpe falla.")
+                .defineInRange("dodge_window_ticks", 8, 1, 100);
+        attrDodgeCooldown = b.comment("Recarga de la esquiva.")
+                .defineInRange("dodge_cooldown_ticks", 40, 1, 72000);
+        attrDodgeAura = b.comment("Aura que cuesta esquivar.")
+                .defineInRange("dodge_aura_cost", 6.0, 0.0, 1000.0);
+        attrDodgeCrit = b.comment("Agilidad 90: multiplicador del golpe tras esquivar.")
+                .defineInRange("dodge_crit", 1.5, 1.0, 100.0);
+        attrDodgeCritTicks = b.comment("Agilidad 90: ticks para dar ese golpe.")
+                .defineInRange("dodge_crit_ticks", 40, 1, 72000);
+        attrIdleRegen = b.comment("Aura 30: parte de la regeneracion que conservas con el aura apagada.")
+                .defineInRange("idle_regen", 0.35, 0.0, 10.0);
+        attrCollapseFactor = b.comment("Aura 60: duracion del colapso.")
+                .defineInRange("collapse_factor", 0.5, 0.0, 1.0);
+        attrCheapEvery = b.comment("Control 60: una de cada tantas tecnicas sale rebajada.")
+                .defineInRange("cheap_technique_every", 5, 2, 1000);
+        attrCheapFactor = b.comment("Control 60: coste de esa tecnica.")
+                .defineInRange("cheap_technique_factor", 0.5, 0.0, 1.0);
+        attrBackAlertRadius = b.comment("Percepcion 90: distancia a la que avisa de quien te ataca por la espalda.")
+                .defineInRange("back_alert_radius", 10.0, 1.0, 64.0);
+        b.pop();
+        b.comment("Comparacion con el enemigo. Los ref_ son el valor que cuenta como 100 en el hexagono del rival.").push("compare");
+        cmpRefDamage = b.comment("Dano por golpe (con su escala de Nen).")
+                .defineInRange("ref_damage", 32.0, 1.0, 100000.0);
+        cmpRefHealth = b.comment("Vida contando lo que frena su aura.")
+                .defineInRange("ref_effective_health", 1500.0, 1.0, 1000000.0);
+        cmpRefSpeedMin = b.comment("Velocidad que cuenta como 0.")
+                .defineInRange("ref_speed_min", 0.2, 0.0, 10.0);
+        cmpRefSpeedMax = b.comment("Velocidad que cuenta como 100.")
+                .defineInRange("ref_speed_max", 0.8, 0.01, 10.0);
+        cmpRefAura = b.comment("Aura maxima.")
+                .defineInRange("ref_aura", 680.0, 1.0, 100000.0);
+        cmpAuraPerHatsu = b.comment("Los mentores no gastan aura: su Aura sale del dano de su Hatsu por esto.")
+                .defineInRange("aura_per_hatsu_damage", 4.0, 0.0, 1000.0);
+        cmpRefCast = b.comment("Ticks entre tecnicas que cuentan como 100 de Control.")
+                .defineInRange("ref_cast_ticks", 30.0, 1.0, 72000.0);
+        cmpRefFollow = b.comment("Distancia a la que te detecta.")
+                .defineInRange("ref_follow", 64.0, 1.0, 2048.0);
+        cmpFoeHits = b.comment("Golpes por segundo que se le suponen al rival.")
+                .defineInRange("foe_hits_per_second", 1.0, 0.0, 20.0);
+        cmpMyHits = b.comment("Golpes por segundo que se te suponen a ti.")
+                .defineInRange("player_hits_per_second", 1.5, 0.0, 20.0);
+        cmpEasy = b.comment("(tiempo en matarlo / tiempo en que te mata) por debajo de esto: Pan comido.")
+                .defineInRange("easy_below", 0.25, 0.0, 1000.0);
+        cmpGood = b.comment("Por debajo de esto: Favorable.")
+                .defineInRange("good_below", 0.75, 0.0, 1000.0);
+        cmpEven = b.comment("Por debajo de esto: Renido.")
+                .defineInRange("even_below", 2.0, 0.0, 1000.0);
+        cmpHard = b.comment("Por debajo de esto: Peligroso. Por encima: Huye.")
+                .defineInRange("hard_below", 6.0, 0.0, 1000.0);
+        cmpHiddenBelow = b.comment("Con menos Percepcion que esto no lees todos sus vertices.")
+                .defineInRange("hidden_below", 60, 0, 100);
+        b.pop();
         b.pop();
 
         b.comment("Efectos 3D (GeckoLib) — opcionales. Con false solo se ven las particulas vanilla (modo purista).")

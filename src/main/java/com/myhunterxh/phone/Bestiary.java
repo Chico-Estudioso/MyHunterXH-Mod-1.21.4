@@ -83,7 +83,42 @@ public final class Bestiary {
             new Entry("examiner", "Examinador", Category.ALIADO, null,
                     "Examinador oficial. Evalúa a los aspirantes en las fases del examen."),
             new Entry("nen_beast", "Bestia de Nen", Category.ALIADO, null,
-                    "Familiar conjurado con tu aura. Su poder escala contigo."));
+                    "Familiar conjurado con tu aura. Su poder escala contigo."),
+            // ── Enemigos del mundo ───────────────────────────────────────────────
+            new Entry("delincuente_nen", "Delincuente con Nen", Category.AMENAZA, NenType.ENHANCER,
+                    "Aprendió a encender el aura en la calle, sin maestro. Pega fuerte y piensa poco."),
+            new Entry("asesino_sueldo", "Asesino a Sueldo", Category.AMENAZA, NenType.TRANSMUTER,
+                    "Rápido y callado. Si lo ves venir, ya va por el segundo encargo."),
+            new Entry("cazador_renegado", "Cazador Renegado", Category.AMENAZA, NenType.SPECIALIST,
+                    "Tuvo licencia y la vendió. Conoce los trucos de la Asociación."),
+            new Entry("jefe_mafioso", "Jefe Mafioso", Category.AMENAZA, null,
+                    "Manda sobre una familia entera. No usa Nen: usa a los demás."),
+            new Entry("carmesi_purpura", "Miembro Púrpura", Category.AMENAZA, NenType.ENHANCER,
+                    "La sangre del Corazón Carmesí. Uno cansa; lo malo es que nunca viene solo."),
+            new Entry("carmesi_verdugo", "Verdugo Púrpura", Category.AMENAZA, NenType.EMITTER,
+                    "Cobra las deudas del sindicato desde lejos."),
+            new Entry("carmesi_arteria", "Arteria Carmesí", Category.AMENAZA, NenType.MANIPULATOR,
+                    "Teniente del sindicato: por ella pasan las órdenes. Te debilita antes de rematar."),
+            new Entry("carmesi_corazon", "Corazón Escarlata", Category.AMENAZA, NenType.SPECIALIST,
+                    "La cabeza del Corazón Carmesí. Su Ten frena casi todo: hay que llegar entrenado."),
+            new Entry("soldado_peligroso", "Soldado Peligroso", Category.AMENAZA, NenType.MANIPULATOR,
+                    "Mercenario de campamento con instrucción de Nen. Dispara y se cubre."),
+            new Entry("mercenario_elite", "Mercenario de Élite", Category.AMENAZA, NenType.ENHANCER,
+                    "Cobra caro y rápido. De los golpes más duros que hay sin subir a un maestro."),
+            new Entry("guardia_real", "Guardia Real", Category.AMENAZA, NenType.SPECIALIST,
+                    "Escolta de reyes. Mucha vida y peor genio."),
+            new Entry("porpora_centinela", "Centinela de Pórpora", Category.AMENAZA, NenType.ENHANCER,
+                    "Guardián de la Pórpora. Lleva siglos sin moverse de su puesto."),
+            new Entry("porpora_alquimista", "Alquimista de Pórpora", Category.AMENAZA, NenType.TRANSMUTER,
+                    "Cambia su aura a mitad de pelea y la lanza de lejos."),
+            new Entry("porpora_espectro", "Espectro de Pórpora", Category.AMENAZA, NenType.EMITTER,
+                    "Aura sin cuerpo que la retenga."),
+            new Entry("porpora_conjurador", "Conjurador de Pórpora", Category.AMENAZA, NenType.CONJURER,
+                    "Materializa lo que necesita, justo cuando lo necesita."),
+            new Entry("porpora_titiritero", "Titiritero de Pórpora", Category.AMENAZA, NenType.MANIPULATOR,
+                    "Te frena primero y te golpea después."),
+            new Entry("porpora_vidente", "Vidente de Pórpora", Category.AMENAZA, NenType.SPECIALIST,
+                    "Sabe por dónde vas a atacar. La más fuerte de los guardianes."));
 
     public static List<Entry> all() {
         return ENTRIES;
@@ -109,6 +144,8 @@ public final class Bestiary {
         if (entry == null) return;
         INenCapability cap = NenCapabilityProvider.get(sp);
         if (cap.discoverBestiary(entry.id())) {
+            com.myhunterxh.nen.system.HunterAttributes.train(sp, cap, com.myhunterxh.nen.HunterAttribute.PERCEPCION,
+                    com.myhunterxh.common.config.NenConfig.COMMON.attrEffortBestiary.get());
             NenCapabilityProvider.sync(sp);
             sp.displayClientMessage(Component.literal("§b[Intel] §fNueva ficha de bestiario: §e"
                     + entry.display()), true);

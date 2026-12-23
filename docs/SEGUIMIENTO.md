@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **En curso** | Bloque 0: Bungee Gum, iconos y arreglos del arco 2 (#294) |
-| **Siguiente** | Bloque 1: ficha y atributos (A1–A6) |
-| **Esperando al autor** | Decisiones D2–D7 · acceso a Blockbench · probar T11 y T13–T15 |
+| **En curso** | Bloque 1: ficha y atributos (#295) |
+| **Siguiente** | Bloque 2: arco 2 completo (H1–H6) |
+| **Esperando al autor** | Decisiones D2–D7 · acceso a Blockbench · probar T11 y T13–T20 |
 
 ## Cómo se lee
 
@@ -56,12 +56,12 @@ El detalle de cada código está en [`PLAN-NUEVA-ERA.md`](PLAN-NUEVA-ERA.md).
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| A1 | Datos, guardado y sincronización | 🎨 | |
-| A2 | Entrenamiento | 🎨 | |
-| A3 | Efectos en combate | 🎨 | |
-| A4 | Tarjeta nueva | 🎨 | |
-| A5 | Comparar con enemigos | 🎨 | |
-| A6 | Lectura con Gyo y mini bonificaciones | 🎨 | |
+| A1 | Datos, guardado y sincronización | 🔀 | #295 |
+| A2 | Entrenamiento | 🔀 | #295 |
+| A3 | Efectos en combate | 🔀 | #295 |
+| A4 | Tarjeta nueva | 🔀 | #295 |
+| A5 | Comparar con enemigos | 🔀 | #295 |
+| A6 | Lectura con Gyo y mini bonificaciones | 🔀 | #295 |
 
 ### Bloque 2 — Arco 2 completo
 
@@ -134,13 +134,30 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T12 | Creador de Hatsus con el Examinador en 3D | #275 | ✅ | Que no salga en negro |
 | T13 | Iconos de las técnicas | #294 | 🔀 | Que se vean en la barra, el loadout y los dos árboles |
 | T14 | Trabajos de la mafia en el arco 2 | #294 | 🔀 | Habla con el Corredor y ve a una Guarida: no te atacan y hay trabajos |
-| T15 | Dificultad del Corazón Carmesí | #294 | 🔀 | ¿Miembros fáciles, Arteria seria y Corazón duro? |
+| T15 | Dificultad del Corazón Carmesí | #294 | 🔀 | ¿Miembros fáciles, Arteria seria y Corazón duro? Con #295 depende de tu Resistencia |
+| T16 | Tarjeta nueva: las cuatro pestañas | #295 | 🔀 | Que nada se corte ni se pise, con tu escala de GUI |
+| T17 | Entrenar y repartir puntos | #295 | 🔀 | ¿Se sube a buen ritmo? ¿Se nota cada atributo? |
+| T18 | Defensa según Resistencia | #295 | 🔀 | **Lo más importante.** Con Resistencia baja recibes bastante más daño que antes, también de mentores y jefes |
+| T19 | Gyo leyendo al rival | #295 | 🔀 | Que el panel no estorbe y que el veredicto no engañe |
+| T20 | Mini bonificaciones | #295 | 🔀 | `/hxh atributo todos 100` y probar esquiva, golpe mortal, Ko y Ren |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-23 — Ficha y atributos (#295)
+
+- **Hecho:** A1–A6 en un solo PR. Atributos, entrenamiento, puntos, 18 mini bonificaciones, Tarjeta de cuatro pestañas,
+  comparación con rivales y lectura con Gyo.
+- **Cambia el balance:** la Resistencia decide cuánta defensa de aura aprovechas (D6, con las cifras del diseño). Los
+  jugadores con poca Resistencia reciben más daño. Cifras en `BALANCE.md` §10.
+- **Los rivales no tienen números a mano:** su hexágono sale de la vida, el daño y el nivel con los que pelean.
+- **Encontrado de paso:** la barra de Hatsus comparaba tu aura con el coste base y no con el real. Arreglado.
+- **Pendiente:** soldados, mercenarios, Guardia Real y Guardianes de Pórpora siguen a nivel 1 de Nen. No tienen nivel
+  asignado; se decide al ampliar Pórpora (M5).
+- **Sin probar en juego:** T16–T20.
 
 ### 2026-12-23 — Bungee Gum, iconos y arreglos del arco 2 (#294)
 

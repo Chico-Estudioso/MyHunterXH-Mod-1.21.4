@@ -100,7 +100,36 @@ Los golpes salen de las fórmulas del código con la config por defecto, jugador
 La potencia de sus técnicas tiene tope (`npc_nen_power_max`, por defecto Fuerza III). Sin él, a nivel 39 la cuenta daba
 Fuerza VIII.
 
+## 10. Atributos del Cazador (`HunterAttributes`)
+Valor = entrenado (máx. 60) + puntos (máx. 40). El efecto es proporcional al valor; la tabla da el de 100.
+
+| Atributo | Efecto a 100 |
+|---|---|
+| Fuerza | +30 % de daño cuerpo a cuerpo y Ko (no Hatsus) |
+| Resistencia | +10 de vida · defensa de aura del 55 % al 100 % |
+| Agilidad | +20 % de velocidad · +15 % de velocidad de golpe |
+| Aura | +30 % de aura máxima |
+| Control | −20 % de coste · +30 % de regeneración |
+| Percepción | +50 % de alcance de En y duración de Gyo |
+
+**Entrenar.** El punto n cuesta 4·n de esfuerzo: 60 puntos son 7.320. Con el tope de 240 por día de juego son 31 días como
+mínimo por atributo; los primeros 10 puntos (220) caben en uno.
+
+**Daño por golpe con Ten**, jugador a su rango y sin armadura (fórmulas del código, **no medido en juego**):
+
+| Enemigo | Antes | Resistencia 0 | 50 | 100 |
+|---|---|---|---|---|
+| Miembro Púrpura (★1) | 4,6 | 7,2 | 5,9 | 4,6 |
+| Arteria Carmesí (★2) | 4,5 | 10,7 | 7,6 | 4,5 |
+| Corazón Escarlata (★3) | 2,9 | 14,4 | 8,6 | 2,9 |
+
+La CI comprueba en servidor los extremos a nivel 39: un golpe de 10 se queda en 5,05 con Resistencia 0 y en 1 con 100.
+
+**Veredicto** = tiempo en matarlo ÷ tiempo en que te mata, los dos con Ten, contando arma y armadura. Menos de 0,25 Pan
+comido · 0,75 Favorable · 2 Reñido · 6 Peligroso · más, Huye. No cuenta tus Hatsus ni las curas: peca de prudente.
+
 ## Pendientes de balance (ideas)
+- Dar nivel de Nen a soldados, mercenarios, Guardia Real y Guardianes de Pórpora: siguen a nivel 1.
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).
 - Revisar coste/daño de Hatsus poco usados.

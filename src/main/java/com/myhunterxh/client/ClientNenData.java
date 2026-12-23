@@ -36,6 +36,33 @@ public final class ClientNenData {
         return mc.player.getData(ModCapabilities.NEN);
     }
 
+    // --- Fichas de rivales (Tarjeta y Gyo) ---
+    private static java.util.List<com.myhunterxh.nen.RivalSheet> rivals = java.util.List.of();
+    @Nullable
+    private static com.myhunterxh.nen.RivalSheet reading;
+    private static int readingEntity = -1;
+    private static long readingUntil;
+
+    public static void applyRivals(com.myhunterxh.network.RivalSheetsPacket payload) {
+        if (payload.entityId() == com.myhunterxh.network.RivalSheetsPacket.BOOK) {
+            rivals = payload.sheets();
+        } else if (!payload.sheets().isEmpty() && Minecraft.getInstance().level != null) {
+            reading = payload.sheets().get(0);
+            readingEntity = payload.entityId();
+            readingUntil = Minecraft.getInstance().level.getGameTime() + 25; // el servidor refresca cada 10
+        }
+    }
+
+    public static java.util.List<com.myhunterxh.nen.RivalSheet> rivals() { return rivals; }
+
+    /** Rival que Gyo está leyendo ahora mismo, o null. */
+    @Nullable
+    public static com.myhunterxh.nen.RivalSheet reading() {
+        Minecraft mc = Minecraft.getInstance();
+        if (reading == null || mc.level == null || mc.level.getGameTime() > readingUntil) return null;
+        return mc.level.getEntity(readingEntity) == null ? null : reading;
+    }
+
     // --- GPS del Teléfono de Cazador (Fase 10.4): objetivo activo de la brújula del HUD ---
     @Nullable
     private static net.minecraft.core.BlockPos gpsTarget;

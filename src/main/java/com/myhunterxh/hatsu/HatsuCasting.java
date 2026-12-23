@@ -34,11 +34,15 @@ public final class HatsuCasting {
         int elapsed = cap.getCastProgress();
 
         // Francotirador: te clava en el sitio mientras apuntas (canalizas / conjuras).
-        rootIfSniper(player, tech);
+        // Control 90: ya puede moverse mientras tanto.
+        if (!com.myhunterxh.nen.system.HunterAttributes.has(cap, com.myhunterxh.nen.HunterAttribute.CONTROL, 3)) {
+            rootIfSniper(player, tech);
+        }
 
         switch (tech.castMode()) {
             case CHANNELED -> {
-                float cost = Math.max(0.0F, tech.channelCostPerTick(type));
+                float cost = Math.max(0.0F, tech.channelCostPerTick(type))
+                        * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap);
                 if (cap.getCurrentAura() < cost) { endChannel(player, cap, tech, elapsed); return; }
                 if (cost > 0.0F) cap.consumeAura(cost, false);
                 boolean keepGoing = tech.onChannelTick(player, cap, elapsed);
@@ -86,8 +90,7 @@ public final class HatsuCasting {
         NenType type = cap.getNenType();
         int usesBefore = cap.getAbilityUsage(tech.id());
         int mastery = HatsuMastery.level(usesBefore);
-        float cost = tech.costFor(type) * HatsuMastery.costMult(mastery)
-                * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, tech.id());
+        float cost = tech.realCost(cap);
 
         if (cap.getCurrentAura() >= cost) {
             boolean executed;
@@ -111,6 +114,7 @@ public final class HatsuCasting {
                     applyCooldown(cap, tech, mastery);
                 }
                 reward(player, cap, tech, usesBefore);
+                if (!primed) com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap, cost);
             }
         }
         clear(cap);
@@ -122,6 +126,8 @@ public final class HatsuCasting {
         tech.onChannelEnd(player, cap, total);
         if (total > 0) {
             applyCooldown(cap, tech, HatsuMastery.level(cap.getAbilityUsage(tech.id())));
+            com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap,
+                    tech.channelCostPerTick(cap.getNenType()) * total);
             reward(player, cap, tech, cap.getAbilityUsage(tech.id()));
         }
         clear(cap);

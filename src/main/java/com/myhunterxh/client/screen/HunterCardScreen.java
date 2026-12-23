@@ -3,279 +3,504 @@ package com.myhunterxh.client.screen;
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ClientScreenOpener;
 import com.myhunterxh.client.ui.NenUI;
+import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.hatsu.HatsuMastery;
 import com.myhunterxh.mission.Missions;
 import com.myhunterxh.nen.ElementAffinity;
+import com.myhunterxh.nen.HunterAttribute;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.HunterRole;
-import com.myhunterxh.nen.NenTier;
 import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.RivalSheet;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.system.HunterAttributes;
+import com.myhunterxh.nen.system.NenAchievements;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.network.AttributeActionPacket;
+import com.myhunterxh.phone.Bestiary;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Tarjeta de Cazador. Construida a partir de {@link HatsuTreeScreen} (misma técnica de dibujo:
- * {@code renderBackground} + panel con {@code g.fill} + texto sin sombra + clics por zona con
- * {@code mouseClicked}, SIN widgets {@code Button}). El contenido son las estadísticas del jugador
- * en dos columnas, con tres "celdas" de acción al pie (Logros, Rol, Cerrar).
+ * Tarjeta de Cazador en cuatro pestañas: <b>Ficha</b> (retrato, identidad y hexágono), <b>Atributos</b> (repartir
+ * puntos y ver bonificaciones), <b>Hazañas</b> (lo que has hecho) y <b>Comparar</b> (tu hexágono contra el de
+ * cualquier rival del Bestiario). Todo es código, sin texturas ni widgets, con las medidas de
+ * {@code docs/img/boceto-ficha.png}.
  */
 public class HunterCardScreen extends NenScreen {
 
     private static final int W = 360;
-    private static final int H = 270;
-    /** Y (relativo a top()) donde empieza el cuerpo de dos columnas, bajo la banda 3D de héroe. */
-    private static final int BODY_TOP = 60;
+    private static final int H = 226;
 
-    private static final int PANEL_BG = 0xF20C0A12;
+    private static final int PANEL_BG = 0xFF0C0A12;
     private static final int PANEL_BORDER = 0xFFB8860B;
     private static final int HEADER_BG = 0xFF181020;
     private static final int CELL_BG = 0xFF181423;
     private static final int CELL_SEL = 0xFF332811;
+    private static final int BOX_BG = 0xFF141824;
     private static final int GOLD = 0xFFFFD23C;
     private static final int TEXT = 0xFFCED0DE;
-    private static final int DIM = 0xFF6E6E80;
+    private static final int DIM = 0xFF7A7A8E;
+    private static final int GOOD = 0xFF78DC8C;
+    private static final int BAD = 0xFFFF4650;
+    private static final int GRID = 0xFF46425C;
+    private static final int AXIS = 0xFF322F44;
 
-    private boolean showRol;
-    private boolean showLogros;
+    private static final int TAB_FICHA = 0;
+    private static final int TAB_ATRIBUTOS = 1;
+    private static final int TAB_HAZANAS = 2;
+    private static final int TAB_COMPARAR = 3;
+    private static final String[] TABS = {"ficha", "atributos", "hazanas", "comparar"};
+
+    private static final int ROW_TOP = 42;
+    private static final int ROW_H = 17;
+
+    // Se recuerdan entre aperturas: repartir puntos o consultar un rival suele hacerse a ratos.
+    private static int tab = TAB_FICHA;
+    private static int selected = 0;
+    private static int rival = 0;
 
     public HunterCardScreen() {
-        super(Component.literal("Tarjeta de Cazador"));
+        super(Component.translatable("screen.myhunterxh.card.title"));
     }
 
     private int left() { return (this.width - W) / 2; }
-    // Clamp para que, en pantallas cortas / GUI grande, la tarjeta no se salga por arriba.
     private int top() { return Math.max(2, (this.height - H) / 2); }
 
-    /** Texto del cuerpo SIN sombra, igual que el Árbol de Hatsu. */
-    private void s(GuiGraphics g, String text, int x, int y, int color) {
-        g.drawString(this.font, text, x, y, color, false);
+    private static String tr(String key, Object... args) {
+        return Component.translatable("screen.myhunterxh.card." + key, args).getString();
     }
 
-    @Override
-    protected void init() {
-        showRol = false;
-        showLogros = false;
-        INenCapability cap = ClientNenData.localPlayer();
-        if (cap != null && cap.isNenUnlocked()) {
-            showLogros = true;
-            showRol = cap.getHunterRole() == HunterRole.NONE;
-        }
+    private static String name(HunterAttribute a) {
+        return Component.translatable(a.key()).getString();
     }
 
-    private record Btn(String label, int id, int x, int y, int w, int h) {} // id: 0=logros 1=rol 2=cerrar
+    private String back() { return "« " + Component.translatable("gui.back").getString(); }
 
-    private List<Btn> actions() {
-        List<Btn> out = new ArrayList<>();
-        int l = left(), t = top();
-        int bh = 16, bw = 104, gap = 8, by = t + H - 22;
-        List<Object[]> defs = new ArrayList<>();
-        if (showLogros) defs.add(new Object[]{"Logros de Nen", 0});
-        if (showRol) defs.add(new Object[]{"Elegir rol", 1});
-        defs.add(new Object[]{"Cerrar", 2});
-        int total = defs.size() * bw + (defs.size() - 1) * gap;
-        int sx = l + (W - total) / 2;
-        for (int i = 0; i < defs.size(); i++) {
-            out.add(new Btn((String) defs.get(i)[0], (int) defs.get(i)[1], sx + i * (bw + gap), by, bw, bh));
-        }
-        return out;
+    private static boolean in(double mx, double my, int x, int y, int w, int h) {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
     }
+
+    // ── Entrada ───────────────────────────────────────────────────────────────
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        for (Btn b : actions()) {
-            if (mx >= b.x() && mx < b.x() + b.w() && my >= b.y() && my < b.y() + b.h()) {
-                switch (b.id()) {
-                    case 0 -> ClientScreenOpener.openAchievements();
-                    case 1 -> ClientScreenOpener.openRoleSelect();
-                    default -> onClose();
-                }
+        int l = left(), t = top();
+        if (inBackChip(mx, my, l + 4, t + 3, back())) {
+            onClose();
+            return true;
+        }
+        INenCapability cap = ClientNenData.localPlayer();
+        if (cap == null || !cap.isNenUnlocked()) return super.mouseClicked(mx, my, button);
+        for (int i = 0; i < TABS.length; i++) {
+            if (in(mx, my, tabX(l, i), t + 22, 83, 15)) {
+                tab = i;
                 return true;
+            }
+        }
+        switch (tab) {
+            case TAB_FICHA -> {
+                if (HunterAttributes.pointsFree(cap) > 0 && in(mx, my, l + 6, t + 210, 128, 12)) {
+                    tab = TAB_ATRIBUTOS;
+                    return true;
+                }
+            }
+            case TAB_ATRIBUTOS -> {
+                for (HunterAttribute a : HunterAttribute.values()) {
+                    int y = t + ROW_TOP + a.ordinal() * ROW_H;
+                    if (!in(mx, my, l + 6, y, W - 12, ROW_H - 1)) continue;
+                    selected = a.ordinal();
+                    if (canSpend(cap, a) && in(mx, my, l + 306, y + 1, 14, 13)) {
+                        PacketDistributor.sendToServer(
+                                new AttributeActionPacket(AttributeActionPacket.Action.SPEND, a.ordinal()));
+                    }
+                    return true;
+                }
+            }
+            case TAB_HAZANAS -> {
+                if (in(mx, my, l + 6, t + 206, 112, 15)) {
+                    ClientScreenOpener.openAchievements();
+                    return true;
+                }
+                if (cap.getHunterRole() == HunterRole.NONE && in(mx, my, l + 124, t + 206, 112, 15)) {
+                    ClientScreenOpener.openRoleSelect();
+                    return true;
+                }
+            }
+            default -> {
+                if (in(mx, my, l + 6, t + 41, 14, 13)) { stepRival(-1); return true; }
+                if (in(mx, my, l + 208, t + 41, 14, 13)) { stepRival(1); return true; }
             }
         }
         return super.mouseClicked(mx, my, button);
     }
 
     @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (tab == TAB_COMPARAR && dy != 0) {
+            stepRival(dy > 0 ? -1 : 1);
+            return true;
+        }
+        return super.mouseScrolled(mx, my, dx, dy);
+    }
+
+    private static void stepRival(int by) {
+        int n = ClientNenData.rivals().size();
+        if (n > 0) rival = Math.floorMod(rival + by, n);
+    }
+
+    private static boolean canSpend(INenCapability cap, HunterAttribute a) {
+        return HunterAttributes.pointsFree(cap) > 0
+                && cap.getAttributePoints(a) < NenConfig.COMMON.attrPointsMax.get();
+    }
+
+    // ── Dibujo ────────────────────────────────────────────────────────────────
+
+    private static int tabX(int l, int i) { return l + 6 + i * 87; }
+
+    private void s(GuiGraphics g, String text, int x, int y, int color) {
+        g.drawString(this.font, text, x, y, color, false);
+    }
+
+    private void right(GuiGraphics g, String text, int x, int y, int color) {
+        s(g, text, x - this.font.width(text), y, color);
+    }
+
+    private void center(GuiGraphics g, String text, int x, int y, int color) {
+        s(g, text, x - this.font.width(text) / 2, y, color);
+    }
+
+    /** Dos tonos en la misma línea: la etiqueta apagada y el dato destacado. */
+    private int pair(GuiGraphics g, String label, String value, int x, int y, int color) {
+        s(g, label, x, y, DIM);
+        s(g, value, x + this.font.width(label + " "), y, color);
+        return y + 12;
+    }
+
+    private void box(GuiGraphics g, int x, int y, int w, int h, int accent) {
+        g.fill(x, y, x + w, y + h, BOX_BG);
+        g.fill(x, y, x + 1, y + h, accent);
+    }
+
+    private int wrapped(GuiGraphics g, String text, int x, int y, int w, int maxLines, int color) {
+        int n = 0;
+        for (FormattedCharSequence line : this.font.split(Component.literal(text), w)) {
+            if (n++ >= maxLines) break;
+            g.drawString(this.font, line, x, y, color, false);
+            y += 10;
+        }
+        return y;
+    }
+
+    private boolean chip(GuiGraphics g, String text, int x, int y, int w, int mx, int my) {
+        boolean hover = in(mx, my, x, y, w, 15);
+        g.fill(x, y, x + w, y + 15, hover ? CELL_SEL : CELL_BG);
+        g.fill(x, y, x + w, y + 1, hover ? GOLD : PANEL_BORDER);
+        center(g, text, x + w / 2, y + 4, hover ? GOLD : TEXT);
+        return hover;
+    }
+
+    @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(g, mouseX, mouseY, partialTick);
-        int l = left(), t = top(), r = l + W;
+        int l = left(), t = top();
+        g.fill(l - 1, t - 1, l + W + 1, t + H + 1, PANEL_BORDER);
+        g.fill(l, t, l + W, t + H, PANEL_BG);
+        g.fill(l, t, l + W, t + 19, HEADER_BG);
+        center(g, this.title.getString(), l + W / 2, t + 6, GOLD);
+        drawBackChip(g, l + 4, t + 3, mouseX, mouseY, back());
 
         INenCapability cap = ClientNenData.localPlayer();
-        int themeCol = cap != null ? (0xFF000000 | (cap.getNenType().getColor() & 0xFFFFFF)) : GOLD;
-
-        // Panel + cabecera (idéntico al Árbol).
-        g.fill(l - 1, t - 1, r + 1, t + H + 1, PANEL_BORDER);
-        g.fill(l, t, r, t + H, PANEL_BG);
-        g.fill(l, t, r, t + 19, HEADER_BG);
-        g.fill(l, t + 19, r, t + 20, themeCol);
-        g.drawCenteredString(this.font, "✦ TARJETA DE CAZADOR ✦", l + W / 2, t + 6, GOLD);
-
         if (cap == null || !cap.isNenUnlocked()) {
-            g.drawCenteredString(this.font, "Sin licencia de Cazador", l + W / 2, t + H / 2, 0xFFFF5555);
-            drawActions(g, mouseX, mouseY);
+            center(g, tr("no_licence"), l + W / 2, t + H / 2, BAD);
             return;
         }
-
-        // ===== Banda de héroe 3D (retrato del jugador + orbe de aura de su tipo) =====
-        renderCardHero(g, cap, l, t, mouseX, mouseY);
-
-        Language lang = Language.getInstance();
-        int nenColor = 0xFF000000 | cap.getNenType().getColor();
-        int colW = (W - 30) / 2;
-        int lx = l + 12;
-        int rx = l + W / 2 + 6;
-        g.fill(l + W / 2, t + BODY_TOP, l + W / 2 + 1, t + H - 26, 0x22FFFFFF); // separador central (hasta el pie)
-
-        // ===== Columna izquierda: identidad =====
-        HunterRole role = cap.getHunterRole();
-        int prest = cap.getActiveRolePrestige();
-        // Emblema del rol junto al nombre (sustituye al icono genérico cuando tienes rol).
-        String emblem = role != HunterRole.NONE ? "  " + role.getPrestigeIcon() : "";
-        int y = t + BODY_TOP;
-        s(g, "Nombre: §e" + Minecraft.getInstance().player.getGameProfile().getName() + emblem, lx, y, TEXT); y += 12;
-
-        int stars = Math.max(0, cap.getHunterRank().ordinal() - 2);
-        String starStr = "★".repeat(stars) + "☆".repeat(Math.max(0, 3 - stars));
-        s(g, "Rango: §6" + cap.getHunterRank().getDisplayName() + " §e" + starStr, lx, y, TEXT); y += 12;
-
-        if (role != HunterRole.NONE) {
-            int roleColor = 0xFF000000 | role.getColor();
-            String roleName = lang.getOrDefault(role.getTranslationKey(), role.getDisplayName());
-            // Marcador de prestigio del rol = su propia insignia repetida (no estrellas).
-            String badge = role.getPrestigeIcon().repeat(Math.min(Math.max(prest, 0), 5));
-            s(g, "Rol: ", lx, y, TEXT);
-            s(g, roleName + " " + badge + " §7(" + prest + ")", lx + font.width("Rol: "), y, roleColor);
-            y += 12;
+        for (int i = 0; i < TABS.length; i++) {
+            boolean on = i == tab;
+            boolean hover = in(mouseX, mouseY, tabX(l, i), t + 22, 83, 15);
+            g.fill(tabX(l, i), t + 22, tabX(l, i) + 83, t + 37, on ? CELL_SEL : CELL_BG);
+            g.fill(tabX(l, i), t + 22, tabX(l, i) + 83, t + 23, on || hover ? GOLD : PANEL_BORDER);
+            center(g, tr("tab." + TABS[i]), tabX(l, i) + 41, t + 26, on || hover ? GOLD : TEXT);
         }
-
-        NenTier tier = NenTier.fromLevel(cap.getHunterLevel());
-        String tierLabel = switch (tier) {
-            case PRINCIPIANTE -> "Principiante";
-            case AVANZADO -> "Avanzado";
-            case EXPERTO -> "Experto";
-            case ELITE -> "§6Élite";
-        };
-        s(g, "Nivel: §b" + cap.getHunterLevel() + "§7/100 §f[" + tierLabel + "§f]", lx, y, TEXT); y += 11;
-
-        int xp = cap.getHunterXP();
-        int lvl = cap.getHunterLevel();
-        int xpForCur = lvl > 1 ? (lvl - 1) * (lvl - 1) * 4 : 0;
-        int xpForNext = lvl < 100 ? lvl * lvl * 4 : xp;
-        int inLvl = xp - xpForCur, need = xpForNext - xpForCur;
-        int filled = need > 0 ? (int) ((float) inLvl / need * colW) : colW;
-        filled = Math.max(0, Math.min(colW, filled));
-        s(g, "XP: §f" + inLvl + "§7/" + need, lx, y, DIM); y += 10;
-        g.fill(lx, y, lx + colW, y + 5, 0xFF1A1A33);
-        g.fill(lx, y, lx + filled, y + 5, themeCol); y += 9;
-
-        int toNext = NenProgression.xpToNextRank(cap);
-        if (toNext >= 0) {
-            HunterRank next = HunterRank.values()[cap.getHunterRank().ordinal() + 1];
-            s(g, "Sig. rango: §6" + next.getDisplayName() + " §7(+" + toNext + ")", lx, y, DIM);
-        } else {
-            s(g, "§6Rango máximo", lx, y, DIM);
+        switch (tab) {
+            case TAB_FICHA -> renderFicha(g, cap, l, t, mouseX, mouseY);
+            case TAB_ATRIBUTOS -> renderAtributos(g, cap, l, t, mouseX, mouseY);
+            case TAB_HAZANAS -> renderHazanas(g, cap, l, t, mouseX, mouseY);
+            default -> renderComparar(g, cap, l, t, mouseX, mouseY);
         }
-        y += 12;
+    }
 
-        String nenName = lang.getOrDefault("nen.myhunterxh.type." + cap.getNenType().name().toLowerCase(),
-                cap.getNenType().getDisplayName());
-        s(g, "Tipo: ", lx, y, TEXT);
-        s(g, nenName, lx + font.width("Tipo: "), y, nenColor); y += 12;
+    private static int typeColor(INenCapability cap) {
+        return 0xFF000000 | (cap.getNenType().getColor() & 0xFFFFFF);
+    }
 
-        if (cap.getNenType() == NenType.TRANSMUTER) {
-            ElementAffinity ea = cap.getElementAffinity();
-            if (ea != null && ea != ElementAffinity.NONE) {
-                int eaColor = 0xFF000000 | ea.getColor();
-                s(g, "Afinidad: ", lx, y, TEXT);
-                s(g, "⚡ " + lang.getOrDefault(ea.getTranslationKey(), ea.getDisplayName()),
-                        lx + font.width("Afinidad: "), y, eaColor); y += 12;
+    /** Nombres (y valores, si se pasan) en los vértices. Siempre escritos: así no se confunde con el de tipos. */
+    private void labels(GuiGraphics g, int cx, int cy, int r, int[] values) {
+        for (HunterAttribute a : HunterAttribute.values()) {
+            int i = a.ordinal();
+            int x = NenUI.radarVertexX(cx, i, r + 5);
+            int y = NenUI.radarVertexY(cy, i, r + 5);
+            String label = name(a);
+            if (i == 0 || i == 3) {
+                center(g, values == null ? label : label + " §e" + values[i], x, i == 0 ? y - 8 : y + 1, TEXT);
+                continue;
             }
+            int top = values == null ? y - 4 : y - 9;
+            if (i < 3) s(g, label, x, top, TEXT); else right(g, label, x, top, TEXT);
+            if (values == null) continue;
+            String v = String.valueOf(values[i]);
+            if (i < 3) s(g, v, x, top + 10, GOLD); else right(g, v, x, top + 10, GOLD);
         }
-        if (cap.isDefeatedMeruem()) s(g, "§4✦ §cMeruem Vencido", lx, y, 0xFFFF4444);
+    }
 
-        // ===== Columna derecha: estadísticas y HAZAÑAS (todo dinámico, se mueve con el juego) =====
-        int ry = t + BODY_TOP;
+    // ── Ficha ─────────────────────────────────────────────────────────────────
+
+    private void renderFicha(GuiGraphics g, INenCapability cap, int l, int t, int mouseX, int mouseY) {
+        int color = typeColor(cap);
+        NenType type = cap.getNenType();
+        // Retrato: siempre pequeño (en grande, el modelo del jugador deja la pantalla en negro).
+        g.fill(l + 6, t + 41, l + 134, t + 94, 0xFF0E1120);
+        g.fill(l + 6, t + 94, l + 134, t + 95, color);
+        if (!NenUI.playerModel(g, l + 27, t + 90, 20, (float) mouseX, (float) mouseY)) {
+            NenUI.glow(g, l + 27, t + 68, 14, type.getColor(), 90, 4);
+        }
+        int stars = Math.max(0, cap.getHunterRank().ordinal() - 2);
+        String player = Minecraft.getInstance().player.getGameProfile().getName();
+        s(g, this.font.plainSubstrByWidth(player, 84), l + 48, t + 46, GOLD);
+        s(g, Component.translatable("nen.myhunterxh.type." + type.getSerialName()).getString(), l + 48, t + 58, color);
+        s(g, stars > 0 ? "★".repeat(stars) : cap.getHunterRank().getDisplayName(), l + 48, t + 70, TEXT);
+        s(g, tr("level", cap.getHunterLevel()), l + 48, t + 82, DIM);
+
+        int level = cap.getHunterLevel();
+        int from = NenProgression.xpForLevel(level);
+        int need = Math.max(1, NenProgression.xpForLevel(level + 1) - from);
+        int have = Math.max(0, cap.getHunterXP() - from);
+        boolean max = level >= 100;
+        s(g, max ? tr("xp_max") : tr("xp", have, need), l + 6, t + 100, DIM);
+        g.fill(l + 6, t + 111, l + 134, t + 116, 0xFF1A1A33);
+        g.fill(l + 6, t + 111, l + 6 + (max ? 128 : Math.min(128, 128 * have / need)), t + 116, color);
+
+        int[] total = HunterAttributes.values(cap);
+        int best = 0;
+        int worst = 0;
+        for (int i = 1; i < total.length; i++) {
+            if (total[i] > total[best]) best = i;
+            if (total[i] < total[worst]) worst = i;
+        }
+        HunterAttribute weak = HunterAttribute.byIndex(worst);
+        pair(g, tr("power"), String.valueOf(HunterAttributes.power(cap)), l + 6, t + 122, GOLD);
+        pair(g, tr("best"), name(HunterAttribute.byIndex(best)), l + 6, t + 134, GOOD);
+        pair(g, tr("weak"), name(weak), l + 6, t + 146, BAD);
+
+        box(g, l + 6, t + 160, 128, 46, GOOD);
+        s(g, tr("improve"), l + 11, t + 163, GOOD);
+        right(g, today(cap, weak), l + 131, t + 163, DIM);
+        wrapped(g, Component.translatable(weak.trainKey()).getString(), l + 11, t + 174, 120, 3, TEXT);
+
+        int free = HunterAttributes.pointsFree(cap);
+        boolean hover = free > 0 && in(mouseX, mouseY, l + 6, t + 210, 128, 12);
+        s(g, tr("points_free", free) + (free > 0 ? " »" : ""), l + 6, t + 212, hover ? 0xFFFFFFFF : free > 0 ? GOLD : DIM);
+
+        int cx = l + 249, cy = t + 118, r = 46;
+        int[] trained = new int[total.length];
+        for (HunterAttribute a : HunterAttribute.values()) trained[a.ordinal()] = HunterAttributes.trained(cap, a);
+        int light = NenUI.lerp(color, 0xFFFFFFFF, 0.45F);
+        NenUI.radarGrid(g, cx, cy, r, 4, GRID, AXIS);
+        NenUI.radarShape(g, cx, cy, r, total, NenUI.withAlpha(light, 60), light);
+        NenUI.radarShape(g, cx, cy, r, trained, NenUI.withAlpha(color, 130), color);
+        labels(g, cx, cy, r, total);
+        g.fill(l + 188, t + 209, l + 195, t + 216, color);
+        s(g, tr("trained"), l + 199, t + 209, DIM);
+        g.fill(l + 270, t + 209, l + 277, t + 216, light);
+        s(g, tr("points"), l + 281, t + 209, DIM);
+    }
+
+    private static String today(INenCapability cap, HunterAttribute a) {
+        return cap.getAttributeEffortToday(a) + "/" + NenConfig.COMMON.attrEffortDailyCap.get();
+    }
+
+    // ── Atributos ─────────────────────────────────────────────────────────────
+
+    private void renderAtributos(GuiGraphics g, INenCapability cap, int l, int t, int mouseX, int mouseY) {
+        int color = typeColor(cap);
+        int light = NenUI.lerp(color, 0xFFFFFFFF, 0.45F);
+        int shown = selected;
+        for (HunterAttribute a : HunterAttribute.values()) {
+            int y = t + ROW_TOP + a.ordinal() * ROW_H;
+            if (in(mouseX, mouseY, l + 6, y, W - 12, ROW_H - 1)) shown = a.ordinal();
+        }
+        for (HunterAttribute a : HunterAttribute.values()) {
+            int y = t + ROW_TOP + a.ordinal() * ROW_H;
+            g.fill(l + 6, y, l + W - 6, y + ROW_H - 1, a.ordinal() == shown ? CELL_SEL : CELL_BG);
+            s(g, name(a), l + 10, y + 4, TEXT);
+            int trained = HunterAttributes.trained(cap, a);
+            int value = HunterAttributes.value(cap, a);
+            int bx = l + 74, by = y + 5;
+            g.fill(bx, by, bx + 200, by + 6, 0xFF1A1A33);
+            g.fill(bx, by, bx + trained * 2, by + 6, color);
+            g.fill(bx + trained * 2, by, bx + value * 2, by + 6, light);
+            for (int tier = 1; tier <= 3; tier++) {
+                int need = HunterAttributes.tierValue(tier);
+                g.fill(bx + need * 2 - 1, by - 2, bx + need * 2, by + 8, value >= need ? GOLD : 0xFF5A566E);
+            }
+            right(g, String.valueOf(value), l + 298, y + 4, GOLD);
+            if (canSpend(cap, a)) {
+                boolean hover = in(mouseX, mouseY, l + 306, y + 1, 14, 13);
+                g.fill(l + 306, y + 1, l + 320, y + 14, hover ? GOLD : PANEL_BORDER);
+                center(g, "+", l + 313, y + 4, 0xFF0C0A12);
+            }
+            // Lo entrenado hoy, para saber cuándo dejarlo.
+            int cap24 = NenConfig.COMMON.attrEffortDailyCap.get();
+            int w = Math.min(28, 28 * cap.getAttributeEffortToday(a) / Math.max(1, cap24));
+            g.fill(l + 324, y + 7, l + 352, y + 9, 0xFF1A1A33);
+            g.fill(l + 324, y + 7, l + 324 + w, y + 9, w >= 28 ? BAD : GOOD);
+        }
+
+        HunterAttribute a = HunterAttribute.byIndex(shown);
+        box(g, l + 6, t + 147, W - 12, 60, color);
+        s(g, effect(cap, a), l + 11, t + 151, GOOD);
+        s(g, this.font.plainSubstrByWidth(Component.translatable(a.trainKey()).getString(), 340), l + 11, t + 162, TEXT);
+        right(g, tr("today", today(cap, a)), l + W - 10, t + 151, DIM);
+        for (int tier = 1; tier <= 3; tier++) {
+            boolean has = HunterAttributes.has(cap, a, tier);
+            int y = t + 162 + tier * 11;
+            s(g, String.valueOf(HunterAttributes.tierValue(tier)), l + 11, y, has ? GOLD : DIM);
+            s(g, Component.translatable(a.bonusKey(tier)).getString(), l + 27, y, has ? TEXT : DIM);
+        }
+        int free = HunterAttributes.pointsFree(cap);
+        s(g, tr("points_free", free), l + 6, t + 212, free > 0 ? GOLD : DIM);
+        right(g, tr("points_permanent"), l + W - 6, t + 212, DIM);
+    }
+
+    /** Lo que da ahora mismo, con los números de verdad. */
+    private static String effect(INenCapability cap, HunterAttribute a) {
+        NenConfig cfg = NenConfig.COMMON;
+        float v = HunterAttributes.value(cap, a) / 100.0F;
+        Object[] args = switch (a) {
+            case FUERZA -> new Object[]{pct(cfg.attrStrengthDamage.get() * v)};
+            case RESISTENCIA -> new Object[]{String.format("%.1f", cfg.attrEnduranceHealth.get() * v),
+                    pct(cfg.attrEnduranceFloor.get() + (1.0 - cfg.attrEnduranceFloor.get()) * v)};
+            case AGILIDAD -> new Object[]{pct(cfg.attrAgilitySpeed.get() * v), pct(cfg.attrAgilityAttackSpeed.get() * v)};
+            case AURA -> new Object[]{pct(cfg.attrAuraMax.get() * v)};
+            case CONTROL -> new Object[]{pct(cfg.attrControlCost.get() * v), pct(cfg.attrControlRegen.get() * v)};
+            case PERCEPCION -> new Object[]{pct(cfg.attrPerceptionRange.get() * v)};
+        };
+        return Component.translatable(a.effectKey(), args).getString();
+    }
+
+    private static int pct(double fraction) { return (int) Math.round(fraction * 100.0); }
+
+    // ── Hazañas ───────────────────────────────────────────────────────────────
+
+    private void renderHazanas(GuiGraphics g, INenCapability cap, int l, int t, int mouseX, int mouseY) {
+        int x = l + 10, y = t + 44;
+        s(g, tr("career"), x, y, GOLD); y += 14;
+        HunterRole role = cap.getHunterRole();
+        if (role != HunterRole.NONE) {
+            y = pair(g, tr("role"), Component.translatable(role.getTranslationKey()).getString() + " "
+                    + role.getPrestigeIcon() + " " + cap.getActiveRolePrestige(), x, y, 0xFF000000 | role.getColor());
+        }
+        y = pair(g, tr("rank"), cap.getHunterRank().getDisplayName(), x, y, TEXT);
+        int toNext = NenProgression.xpToNextRank(cap);
+        y = toNext < 0 ? pair(g, tr("next_rank"), tr("rank_max"), x, y, GOLD)
+                : pair(g, tr("next_rank"), HunterRank.values()[cap.getHunterRank().ordinal() + 1].getDisplayName()
+                + " (" + toNext + ")", x, y, TEXT);
+        ElementAffinity element = cap.getElementAffinity();
+        if (cap.getNenType() == NenType.TRANSMUTER && element != null && element != ElementAffinity.NONE) {
+            y = pair(g, tr("element"), Component.translatable(element.getTranslationKey()).getString(), x, y,
+                    0xFF000000 | element.getColor());
+        }
+        y = pair(g, tr("max_aura"), String.valueOf((int) cap.getMaxAura()), x, y, TEXT);
+        y = pair(g, tr("jenny"), formatJenny(cap.getJenny()), x, y, GOLD);
+        if (cap.hasMission()) {
+            s(g, tr("mission"), x, y, DIM);
+            wrapped(g, Missions.describeActive(cap).getString(), x, y + 11, 160, 3, 0xFFFFAA00);
+        }
+
+        x = l + W / 2 + 6;
+        y = t + 44;
+        g.fill(l + W / 2, t + 44, l + W / 2 + 1, t + 200, 0x22FFFFFF);
+        s(g, tr("tab.hazanas"), x, y, GOLD); y += 14;
         int mastered = 0;
         for (String id : cap.getLearnedHatsu()) {
-            if (com.myhunterxh.hatsu.HatsuMastery.level(cap.getAbilityUsage(id)) >= 2) mastered++;
+            if (HatsuMastery.level(cap.getAbilityUsage(id)) >= 2) mastered++;
         }
-        s(g, "Misiones: §f" + cap.getMissionsCompleted(), rx, ry, DIM); ry += 12;
-        s(g, "Hatsu: §f" + cap.getLearnedHatsu().size() + " §7(dominados " + mastered + ")", rx, ry, DIM); ry += 12;
-        s(g, "Aura máx: §b" + (int) cap.getMaxAura(), rx, ry, TEXT); ry += 12;
-        s(g, "Jenny: §e" + formatJenny(cap.getJenny()), rx, ry, TEXT); ry += 14;
+        y = pair(g, tr("missions"), String.valueOf(cap.getMissionsCompleted()), x, y, TEXT);
+        y = pair(g, tr("hatsus"), tr("hatsus_value", cap.getLearnedHatsu().size(), mastered), x, y, TEXT);
+        y = pair(g, tr("ren"), String.format("%.1f s", cap.getRenRecordTicks() / 20.0F), x, y, TEXT);
+        y = pair(g, tr("spar"), String.valueOf(cap.getSparWins()), x, y, TEXT);
+        y = pair(g, tr("arena"), cap.getArenaFloor() > 0 ? tr("floor", cap.getArenaFloor()) : "—", x, y, TEXT);
+        y = pair(g, tr("achievements"), cap.getCompletedAchievements().size() + "/" + NenAchievements.values().length,
+                x, y, TEXT);
+        y = pair(g, tr("bestiary"), ClientNenData.rivals().size() + "/" + Bestiary.all().size(), x, y, TEXT);
+        if (cap.isDefeatedMeruem()) s(g, tr("meruem"), x, y, BAD);
 
-        // Hazañas: datos que suben con lo que haces (sustituyen a la vieja reputación estática).
-        s(g, "§7── Hazañas ──", rx, ry, GOLD); ry += 12;
-        s(g, "Mejor Ren: §b" + String.format("%.1fs", cap.getRenRecordTicks() / 20.0F), rx, ry, TEXT); ry += 12;
-        s(g, "Sparring: §f" + cap.getSparWins() + " §7victorias", rx, ry, TEXT); ry += 12;
-        s(g, "Coliseo: §f" + (cap.getArenaFloor() > 0 ? "piso " + cap.getArenaFloor() : "—"), rx, ry, TEXT); ry += 12;
-        int achDone = cap.getCompletedAchievements().size();
-        int achTotal = com.myhunterxh.nen.system.NenAchievements.values().length;
-        s(g, "Logros: §f" + achDone + "§7/" + achTotal, rx, ry, TEXT); ry += 12;
-        int frags = cap.getStarFragments();
-        s(g, "Fragmentos: §e" + "★".repeat(frags) + "§8" + "☆".repeat(Math.max(0, 5 - frags))
-                + " §7(" + frags + "/5)", rx, ry, TEXT); ry += 14;
-
-        if (cap.hasMission()) {
-            int mc = switch (cap.getMissionType()) {
-                case "caza", "mafia_caza" -> 0xFFFFAA00;
-                case "entrega" -> 0xFF55FFFF;
-                default -> 0xFF55FF55;
-            };
-            String desc = Missions.describeActive(cap).getString();
-            if (font.width(desc) > colW) desc = font.plainSubstrByWidth(desc, colW - 6) + "…";
-            s(g, "Misión:", rx, ry, TEXT); ry += 10;
-            s(g, desc, rx, ry, mc);
-        } else {
-            s(g, "§8Sin misión activa", rx, ry, DIM);
-        }
-
-        drawActions(g, mouseX, mouseY);
+        chip(g, tr("open_achievements"), l + 6, t + 206, 112, mouseX, mouseY);
+        if (role == HunterRole.NONE) chip(g, tr("choose_role"), l + 124, t + 206, 112, mouseX, mouseY);
     }
 
-    /**
-     * Banda superior "3D": retrato del propio jugador (su skin, sigue al ratón) + orbe de aura del
-     * color de su tipo de Nen + identidad (nombre, tipo, rango, aura). Se apoya en el fondo opaco de
-     * {@link NenScreen}. Si el 3D falla, cae a un halo 2D del color del tipo (nunca crashea).
-     */
-    private void renderCardHero(GuiGraphics g, INenCapability cap, int l, int t, int mouseX, int mouseY) {
-        int bandTop = t + 21, bandBot = t + BODY_TOP - 4;
-        NenType type = cap.getNenType();
-        int typeCol = 0xFF000000 | (type.getColor() & 0xFFFFFF);
-        g.fill(l + 6, bandTop, l + W - 6, bandBot, 0xFF0E1120);
-        g.fill(l + 6, bandBot - 1, l + W - 6, bandBot, typeCol);
-        // Retrato 3D del jugador (sigue al ratón); escala contenida para caber en la banda. Reserva 2D si falla.
-        int portraitX = l + 38, feetY = bandBot - 3;
-        boolean ok = NenUI.playerModel(g, portraitX, feetY, 17, (float) mouseX, (float) mouseY);
-        if (!ok) NenUI.glow(g, portraitX, (bandTop + bandBot) / 2, 14, type.getColor(), 90, 4);
-        // Orbe de aura del tipo (nivel actual/máximo).
-        int orbX = l + 74, orbY = (bandTop + bandBot) / 2;
-        float ratio = cap.getMaxAura() > 0 ? Math.min(1f, cap.getCurrentAura() / cap.getMaxAura()) : 1f;
-        NenUI.glow(g, orbX, orbY, 12, type.getColor(), 70, 3);
-        NenUI.orbGauge(g, orbX, orbY, 9, ratio, NenUI.auraGradient(type), 0xFF14141F);
-        // Identidad a la derecha del retrato (2 líneas para caber en la banda).
-        int tx = l + 92, ty = bandTop + 5;
-        String name = Minecraft.getInstance().player.getGameProfile().getName();
-        int stars = Math.max(0, cap.getHunterRank().ordinal() - 2);
-        g.drawString(this.font, Component.literal("§l" + name), tx, ty, GOLD, false); ty += 13;
-        g.drawString(this.font, Component.literal(type.getDisplayName() + " · §6" + cap.getHunterRank().getDisplayName()
-                + " §e" + "★".repeat(stars)), tx, ty, typeCol, false);
-    }
+    // ── Comparar ──────────────────────────────────────────────────────────────
 
-    private void drawActions(GuiGraphics g, int mouseX, int mouseY) {
-        for (Btn b : actions()) {
-            boolean hover = mouseX >= b.x() && mouseX < b.x() + b.w() && mouseY >= b.y() && mouseY < b.y() + b.h();
-            g.fill(b.x(), b.y(), b.x() + b.w(), b.y() + b.h(), hover ? CELL_SEL : CELL_BG);
-            g.fill(b.x(), b.y(), b.x() + b.w(), b.y() + 1, hover ? GOLD : PANEL_BORDER);
-            g.drawCenteredString(this.font, b.label(), b.x() + b.w() / 2, b.y() + 4, hover ? GOLD : TEXT);
+    private void renderComparar(GuiGraphics g, INenCapability cap, int l, int t, int mouseX, int mouseY) {
+        List<RivalSheet> rivals = ClientNenData.rivals();
+        if (rivals.isEmpty()) {
+            int y = t + 100;
+            for (FormattedCharSequence line : this.font.split(Component.literal(tr("no_rivals")), 260)) {
+                g.drawString(this.font, line, l + (W - this.font.width(line)) / 2, y, DIM, false);
+                y += 11;
+            }
+            return;
         }
+        rival = Math.floorMod(rival, rivals.size());
+        RivalSheet foe = rivals.get(rival);
+        int[] mine = HunterAttributes.values(cap);
+        int me = typeColor(cap);
+
+        for (int side = 0; side < 2; side++) {
+            int x = side == 0 ? l + 6 : l + 208;
+            boolean hover = in(mouseX, mouseY, x, t + 41, 14, 13);
+            g.fill(x, t + 41, x + 14, t + 54, hover ? CELL_SEL : CELL_BG);
+            center(g, side == 0 ? "«" : "»", x + 7, t + 44, hover ? GOLD : TEXT);
+        }
+        center(g, foe.name().getString(), l + 114, t + 44, BAD);
+        center(g, (rival + 1) + "/" + rivals.size(), l + 114, t + 209, DIM);
+
+        int cx = l + 114, cy = t + 130, r = 44;
+        NenUI.radarGrid(g, cx, cy, r, 4, GRID, AXIS);
+        NenUI.radarShape(g, cx, cy, r, foe.values(), 0x5AFF4650, BAD);
+        NenUI.radarShape(g, cx, cy, r, mine, NenUI.withAlpha(me, 90), me);
+        labels(g, cx, cy, r, null);
+
+        int x = l + 232;
+        right(g, tr("you"), l + 314, t + 44, me);
+        right(g, tr("foe"), l + 343, t + 44, BAD);
+        int y = t + 57;
+        for (HunterAttribute a : HunterAttribute.values()) {
+            int i = a.ordinal();
+            int theirs = foe.values()[i];
+            s(g, name(a), x, y, TEXT);
+            right(g, String.valueOf(mine[i]), l + 314, y, me);
+            right(g, theirs < 0 ? "?" : String.valueOf(theirs), l + 333, y, theirs < 0 ? DIM : BAD);
+            if (theirs >= 0) {
+                int d = mine[i] - theirs;
+                right(g, (d > 0 ? "+" : "") + d, l + 354, y, d >= 0 ? GOOD : BAD);
+            }
+            y += 13;
+        }
+        g.fill(x, y + 1, l + 354, y + 2, 0xFF3C3850);
+        pair(g, tr("verdict"), Component.translatable(foe.verdict().key()).getString(), x, y + 6, foe.verdict().getColor());
+
+        HunterAttribute gap = HunterAttribute.byIndex(foe.worst());
+        String advice = gap != null
+                ? tr("advice_gap", name(gap), Component.translatable(gap.trainKey()).getString())
+                : foe.verdict().ordinal() <= RivalSheet.Verdict.FAVORABLE.ordinal() ? tr("advice_ready") : tr("advice_level");
+        box(g, x, y + 19, 122, 64, foe.verdict().getColor());
+        wrapped(g, advice, x + 5, y + 23, 114, 6, TEXT);
     }
 
     private static String formatJenny(int jenny) {

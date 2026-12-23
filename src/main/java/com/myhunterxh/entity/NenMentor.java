@@ -158,6 +158,31 @@ public abstract class NenMentor extends AbstractNenNpc {
         return ModEntities.CombatProfile.DEFAULT;
     }
 
+    /** Ticks entre dos Hatsus suyos, con la cadencia de su perfil actual. */
+    public int hatsuIntervalTicks() {
+        return Math.max(1, (int) (NenConfig.COMMON.mentorHatsuIntervalTicks.get() * hatsuIntervalMult));
+    }
+
+    /** Vida, daño por golpe y velocidad con los que pelea un mentor. */
+    public record BaseStats(double health, double attack, double speed) {}
+
+    /** Única fórmula de sus estadísticas: la usan el combate y la comparación de la Tarjeta. */
+    public static BaseStats baseStats(com.myhunterxh.hatsu.MentorRank rank, int playerLevel,
+                                      ModEntities.CombatProfile prof) {
+        NenConfig cfg = NenConfig.COMMON;
+        int rankBonus = rank.ordinal();
+        return new BaseStats(
+                (cfg.mentorBaseMaxHealth.get()
+                        + rankBonus * cfg.mentorMaxHealthPerRank.get()
+                        + playerLevel * cfg.mentorHealthPerPlayerLevel.get()) * prof.hpMult(),
+                (cfg.mentorBaseAttackDamage.get()
+                        + rankBonus * cfg.mentorAttackPerRank.get()
+                        + playerLevel * cfg.mentorAttackPerPlayerLevel.get()) * prof.dmgMult(),
+                (cfg.mentorBaseMovementSpeed.get()
+                        + rankBonus * cfg.mentorSpeedPerRank.get()
+                        + playerLevel * cfg.mentorSpeedPerPlayerLevel.get()) * prof.speedMult());
+    }
+
     /**
      * Ajusta vida, daño y velocidad del mentor. Escala con su rango y, si se le pasa el
      * jugador que lo enfrenta, también con su nivel de Cazador (cuanto más fuerte el
@@ -169,23 +194,14 @@ public abstract class NenMentor extends AbstractNenNpc {
      */
     private void applyStats(ServerPlayer scaleWith, boolean hostile) {
         rankStatsApplied = true;
-        int rankBonus = getMentorRank().ordinal();
         int playerLevel = scaleWith == null ? 0
                 : NenCapabilityProvider.get(scaleWith).getHunterLevel();
-        NenConfig cfg = NenConfig.COMMON;
 
         ModEntities.CombatProfile prof = hostile ? getCombatProfile() : ModEntities.CombatProfile.DEFAULT;
         hatsuIntervalMult = prof.hatsuIntervalMult();
 
-        double hp = (cfg.mentorBaseMaxHealth.get()
-                + rankBonus * cfg.mentorMaxHealthPerRank.get()
-                + playerLevel * cfg.mentorHealthPerPlayerLevel.get()) * prof.hpMult();
-        double atk = (cfg.mentorBaseAttackDamage.get()
-                + rankBonus * cfg.mentorAttackPerRank.get()
-                + playerLevel * cfg.mentorAttackPerPlayerLevel.get()) * prof.dmgMult();
-        double speed = (cfg.mentorBaseMovementSpeed.get()
-                + rankBonus * cfg.mentorSpeedPerRank.get()
-                + playerLevel * cfg.mentorSpeedPerPlayerLevel.get()) * prof.speedMult();
+        BaseStats stats = baseStats(getMentorRank(), playerLevel, prof);
+        double hp = stats.health(), atk = stats.attack(), speed = stats.speed();
 
         var hpAttr = getAttribute(Attributes.MAX_HEALTH);
         if (hpAttr != null) hpAttr.setBaseValue(hp);
@@ -479,6 +495,8 @@ public abstract class NenMentor extends AbstractNenNpc {
             case WIN -> {
                 xp += NenConfig.COMMON.sparWinXp.get() * (1 + getMentorRank().ordinal());
                 cap.addSparWins(1); // metrica de logros de Nen
+                com.myhunterxh.nen.system.HunterAttributes.train(player, cap,
+                        com.myhunterxh.nen.HunterAttribute.FUERZA, NenConfig.COMMON.attrEffortSpar.get());
                 // Misión de confianza: si la del mentor es de sparring, vencerle la completa.
                 String tmid = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
                         .getKey(getType()).getPath();

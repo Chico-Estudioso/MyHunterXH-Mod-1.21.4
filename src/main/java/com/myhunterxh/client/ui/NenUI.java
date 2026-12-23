@@ -122,6 +122,87 @@ public final class NenUI {
         }
     }
 
+    // ── radar (hexágono de atributos) ─────────────────────────────────────────
+
+    private static double radarX(int i, double r) { return r * Math.sin(i * Math.PI / 3.0); }
+    private static double radarY(int i, double r) { return -r * Math.cos(i * Math.PI / 3.0); }
+
+    /** Posición en pantalla del vértice {@code i} (0 arriba, sentido horario) a distancia {@code r} del centro. */
+    public static int radarVertexX(int cx, int i, double r) { return cx + (int) Math.round(radarX(i, r)); }
+    public static int radarVertexY(int cy, int i, double r) { return cy + (int) Math.round(radarY(i, r)); }
+
+    /** Rejilla del hexágono: anillos concéntricos y los seis ejes. */
+    public static void radarGrid(GuiGraphics g, int cx, int cy, int r, int rings, int ringColor, int axisColor) {
+        for (int i = 0; i < 6; i++) {
+            line(g, cx, cy, radarVertexX(cx, i, r), radarVertexY(cy, i, r), axisColor);
+        }
+        for (int k = 1; k <= rings; k++) {
+            double rr = r * k / (double) rings;
+            for (int i = 0; i < 6; i++) {
+                line(g, radarVertexX(cx, i, rr), radarVertexY(cy, i, rr),
+                        radarVertexX(cx, i + 1, rr), radarVertexY(cy, i + 1, rr), ringColor);
+            }
+        }
+    }
+
+    /** Silueta rellena de seis valores de 0 a 100. Un valor negativo (no se conoce) se dibuja en el centro. */
+    public static void radarShape(GuiGraphics g, int cx, int cy, int r, int[] values, int fill, int outline) {
+        double[] xs = new double[6];
+        double[] ys = new double[6];
+        for (int i = 0; i < 6; i++) {
+            double d = r * Math.max(0, Math.min(100, values[i])) / 100.0;
+            xs[i] = cx + 0.5 + radarX(i, d);
+            ys[i] = cy + 0.5 + radarY(i, d);
+        }
+        // Relleno por filas: en cada una, los cortes con los lados van por parejas (entra, sale).
+        double[] cuts = new double[6];
+        for (int y = cy - r; y <= cy + r; y++) {
+            double line = y + 0.5;
+            int n = 0;
+            for (int i = 0; i < 6; i++) {
+                int j = (i + 1) % 6;
+                if ((ys[i] <= line) == (ys[j] <= line)) continue;
+                cuts[n++] = xs[i] + (line - ys[i]) / (ys[j] - ys[i]) * (xs[j] - xs[i]);
+            }
+            java.util.Arrays.sort(cuts, 0, n);
+            for (int k = 0; k + 1 < n; k += 2) {
+                int x1 = (int) Math.round(cuts[k]);
+                int x2 = (int) Math.round(cuts[k + 1]);
+                if (x2 > x1) g.fill(x1, y, x2, y + 1, fill);
+            }
+        }
+        for (int i = 0; i < 6; i++) {
+            int j = (i + 1) % 6;
+            line(g, (int) Math.floor(xs[i]), (int) Math.floor(ys[i]),
+                    (int) Math.floor(xs[j]), (int) Math.floor(ys[j]), outline);
+        }
+    }
+
+    /** Línea de 1 px (Bresenham), juntando los tramos horizontales en un solo rectángulo. */
+    public static void line(GuiGraphics g, int x0, int y0, int x1, int y1, int color) {
+        if (x1 < x0) {
+            int t = x0; x0 = x1; x1 = t;
+            t = y0; y0 = y1; y1 = t;
+        }
+        int dx = x1 - x0;
+        int dy = -Math.abs(y1 - y0);
+        int sy = y0 < y1 ? 1 : -1;
+        int err = dx + dy;
+        int runStart = x0;
+        while (x0 != x1 || y0 != y1) {
+            int e2 = 2 * err;
+            int px = x0;
+            if (e2 >= dy) { err += dy; x0++; }
+            if (e2 <= dx) {
+                g.fill(runStart, y0, px + 1, y0 + 1, color);
+                err += dx;
+                y0 += sy;
+                runStart = x0;
+            }
+        }
+        g.fill(runStart, y0, x0 + 1, y0 + 1, color);
+    }
+
     // ── paneles ────────────────────────────────────────────────────────────────
 
     /** Panel redondeado (esquinas recortadas) con relleno y borde. */

@@ -4,7 +4,12 @@
 los atributos se entrenen; que entrenar dé también unos pocos puntos para repartir; mini bonificaciones; que se vea
 el esfuerzo, y poder **compararte con el enemigo** para saber qué mejorar y no perder siempre.
 
-Lo que va marcado con 🟨 es propuesta. Todas las cifras irán a `NenConfig`.
+Lo que va marcado con 🟨 es propuesta. **Construido en #295**, sin confirmar en juego. Todas las cifras están en
+`NenConfig`, sección `attributes`.
+
+![Las cuatro pestañas](img/ficha-pestanas.png)
+
+*Las cuatro pestañas con las medidas del código. Es un dibujo, no una captura del juego.*
 
 ![Boceto de la ficha](img/boceto-ficha.png)
 
@@ -35,10 +40,10 @@ Cada atributo va de 0 a 100 y suma dos partes. En el hexágono se ven con dos to
 |---|---|---|
 | Fuerza | Golpes de Ko y a puño, ganar sparrings | `CombatNenEvents`, `NenMentor` (sparring) |
 | Resistencia | Recibir golpes con Ten o Ken, ganar en el Coliseo | `CombatNenEvents`, `HeavensArena` |
-| Agilidad | Correr con el aura activa, esquivar, carreras de Greed Island | Nuevo, en `PlayerNenEvents` |
-| Aura | Aguantar Ren, gastar mucha aura | `NenRenTest`, `NenRegeneration` |
-| Control | Lanzar Hatsus con acierto, meditar | `ActivateHatsuPacket`, `NenMeditation` |
-| Percepción | Mantener En y Gyo, descubrir fichas del bestiario | `PlayerNenEvents`, `Bestiary` |
+| Agilidad | Correr con el aura activa, esquivar (carreras de Greed Island, pendiente) | `AttributeBonuses` |
+| Aura | Aguantar Ren, gastar aura en Hatsus | `AttributeBonuses`, `HunterAttributes.onHatsuCast` |
+| Control | Lanzar Hatsus, meditar | `ActivateHatsuPacket`, `NenMeditation` |
+| Percepción | Mantener En y Gyo, descubrir fichas del bestiario | `AttributeBonuses`, `Bestiary` |
 
 **Contra el farmeo:** tope diario por atributo, como ya hace la meditación, y cuanto más alto está uno, más cuesta.
 
@@ -78,15 +83,18 @@ Debajo, un veredicto y **un consejo concreto**, no solo números:
 > **Arteria Carmesí** — *Reñido.* Te gana en **Control** (+18) y **Percepción** (+9).
 > Consejo: aguanta 3 combates con Ken o medita 5 minutos antes de volver.
 
-| Diferencia de poder total | Veredicto |
-|---|---|
-| Le sacas mucho | Pan comido |
-| Le sacas algo | Favorable |
-| Igualados | Reñido |
-| Te saca algo | Peligroso |
-| Te saca mucho | Huye |
+El veredicto compara cuánto tardarías en matarlo con cuánto tardaría él, contando tu arma y tu armadura. No sale de
+restar hexágonos: se puede tener más de casi todo y perder.
 
-Percepción baja = lectura incompleta: con menos de 60 algunos vértices salen como «?».
+| Cómo saldría la pelea | Veredicto |
+|---|---|
+| Ganas de sobra | Pan comido |
+| Ganas | Favorable |
+| Igualada | Reñido |
+| Pierdes si no usas bien tus Hatsus | Peligroso |
+| Pierdes seguro | Huye |
+
+Percepción baja = lectura incompleta: con menos de 60 no lees Control ni Percepción, y con menos de 30 tampoco Aura.
 
 ## La Tarjeta nueva
 
@@ -122,9 +130,11 @@ Así entrenar se nota de verdad. "Con enemigos a su nivel" se refiere al arreglo
 
 ## Notas técnicas
 
-- Datos nuevos en `INenCapability`: `attributeTrained`, `attributePoints` (mapas por id) y `attributePointsFree`.
-  NBT, `copyFrom` y `SyncNenDataPacket`, **siempre al final** para no romper el orden del paquete.
+- `INenCapability` guarda por atributo el **esfuerzo**, los puntos puestos y el esfuerzo de hoy. Lo entrenado sale del
+  esfuerzo, y los puntos ganados se **calculan** de nivel, entrenamiento, logros y jefes: así no se cobran dos veces.
+- Los enemigos no tienen atributos. Con valor 0 todos los efectos son neutros y su dificultad no cambia.
+- Muchos Hatsus pegan con la misma fuente de daño que un puñetazo. `AttributeBonuses.isMelee` los distingue.
 - Aplicación en un único `HunterAttributes`, hermano de `ClanAttributes`, con ids de modificador estables.
 - El perfil del enemigo sale de `NpcDef` / `CombatProfile` más su nivel de Nen. No se escribe a mano.
-- `NenUI` ya dibuja discos, arcos y anillos; falta un `radar()` para el hexágono relleno.
+- El hexágono se dibuja con `NenUI.radarGrid` y `NenUI.radarShape`.
 - Al renacer (arco 4) los atributos vuelven a 0 y los récords se quedan.

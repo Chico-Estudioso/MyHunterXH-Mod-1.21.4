@@ -29,6 +29,9 @@ public class HunterCard extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide()) {
             com.myhunterxh.client.ClientScreenOpener.openHunterCard();
+        } else if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            // La pestaña Comparar necesita los números de los rivales, que solo conoce el servidor.
+            com.myhunterxh.nen.system.RivalSheets.sendBook(sp);
         }
         return InteractionResult.SUCCESS;
     }

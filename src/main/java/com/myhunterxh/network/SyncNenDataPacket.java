@@ -76,7 +76,8 @@ public record SyncNenDataPacket(
         boolean hatsuTreeUnlocked,
         boolean characterCreated,
         String equippedMau,
-        List<String> unlockedMaus
+        List<String> unlockedMaus,
+        List<Integer> attributes
 ) implements CustomPacketPayload {
 
     public static final Type<SyncNenDataPacket> TYPE =
@@ -142,7 +143,8 @@ public record SyncNenDataPacket(
                 cap.isHatsuTreeUnlocked(),
                 cap.isCharacterCreated(),
                 cap.getEquippedMau(),
-                new ArrayList<>(cap.getUnlockedMaus()));
+                new ArrayList<>(cap.getUnlockedMaus()),
+                com.myhunterxh.nen.system.HunterAttributes.pack(cap));
     }
 
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
@@ -212,6 +214,7 @@ public record SyncNenDataPacket(
         cap.setEquippedMau(equippedMau);
         cap.getUnlockedMaus().clear();
         cap.getUnlockedMaus().addAll(unlockedMaus);
+        com.myhunterxh.nen.system.HunterAttributes.unpack(cap, attributes);
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, SyncNenDataPacket p) {
@@ -304,6 +307,10 @@ public record SyncNenDataPacket(
         for (String id : p.unlockedMaus) {
             buf.writeUtf(id);
         }
+        buf.writeVarInt(p.attributes.size());
+        for (int v : p.attributes) {
+            buf.writeVarInt(v);
+        }
     }
 
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
@@ -363,7 +370,17 @@ public record SyncNenDataPacket(
                 buf.readBoolean(),
                 buf.readBoolean(),
                 buf.readUtf(),
-                readStringList(buf));
+                readStringList(buf),
+                readIntList(buf));
+    }
+
+    private static List<Integer> readIntList(RegistryFriendlyByteBuf buf) {
+        int size = buf.readVarInt();
+        List<Integer> list = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            list.add(buf.readVarInt());
+        }
+        return list;
     }
 
     private static List<String> readStringList(RegistryFriendlyByteBuf buf) {

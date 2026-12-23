@@ -82,7 +82,7 @@ public final class PlayerNenEvents {
         // En: aplica Glowing a entidades cercanas cada segundo para que el jugador las vea
         // a través de paredes/oscuridad. También visible para otros con Gyo activo.
         if (serverPlayer.tickCount % 20 == 0 && cap.isEnActive()) {
-            double enRadius = EnHandler.perceptionRadius(cap.getHunterLevel());
+            double enRadius = EnHandler.perceptionRadius(cap);
             for (LivingEntity nearby : serverPlayer.serverLevel().getEntitiesOfClass(
                     LivingEntity.class, serverPlayer.getBoundingBox().inflate(enRadius),
                     e -> e != serverPlayer)) {
@@ -96,6 +96,9 @@ public final class PlayerNenEvents {
         // Bonus pasivo de combate por ser usuario de Nen (escala con tier y fracción de aura).
         if (serverPlayer.tickCount % 10 == 0) {
             com.myhunterxh.nen.system.NenAttributes.update(serverPlayer, cap);
+            com.myhunterxh.nen.system.HunterAttributes.apply(serverPlayer, cap);
+            // Gyo: lee al rival que tienes delante (su hexágono y su veredicto) y se lo manda al HUD.
+            if (cap.getGyoActiveTicks() > 0) com.myhunterxh.nen.system.RivalSheets.sendReading(serverPlayer, cap);
         }
 
         // Clan: pasivas tematicas por tick (Zoldyck purga veneno, Biscuit cura, Nostrade percibe).
@@ -104,6 +107,8 @@ public final class PlayerNenEvents {
         // XP por dominio del aura: rellena el presupuesto de XP-por-dano y premia el mantener tecnicas.
         if (serverPlayer.tickCount % 20 == 0) {
             changed |= com.myhunterxh.nen.system.NenXp.tickRefill(cap);
+            // Atributos: lo que se entrena con el tiempo, puntos nuevos y aviso de espalda.
+            com.myhunterxh.nen.system.AttributeBonuses.tickSecond(serverPlayer, cap);
             // Logros de Nen: comprobacion de hitos una vez por segundo.
             changed |= com.myhunterxh.nen.system.NenAchievements.check(serverPlayer, cap);
             // Desbloqueo de Maus nuevas (gancho; gating real por eventos, pendiente de afinar).
@@ -192,6 +197,7 @@ public final class PlayerNenEvents {
             com.myhunterxh.nen.system.TalismanAttributes.apply(player, cap);
             com.myhunterxh.nen.system.RelicAttributes.apply(player, cap);
             com.myhunterxh.nen.system.NenAttributes.update(player, cap);
+            com.myhunterxh.nen.system.HunterAttributes.apply(player, cap);
             NenCapabilityProvider.sync(player);
 
             // Mundo nuevo / personaje sin crear: abre la creación de personaje automáticamente.
@@ -219,6 +225,7 @@ public final class PlayerNenEvents {
             com.myhunterxh.nen.system.TalismanAttributes.apply(player, cap);
             com.myhunterxh.nen.system.RelicAttributes.apply(player, cap);
             com.myhunterxh.nen.system.NenAttributes.update(player, cap);
+            com.myhunterxh.nen.system.HunterAttributes.apply(player, cap);
             NenCapabilityProvider.sync(player);
         }
     }
