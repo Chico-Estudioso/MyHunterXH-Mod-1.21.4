@@ -1,11 +1,14 @@
 {
-    "structures": [
-        { "structure": "myhunterxh:porpora_camp", "weight": 1 }
-    ],
-    "placement": {
-        "type": "minecraft:random_spread",
-        "spacing": 44,
-        "separation": 12,
-        "salt": 471120087
+  "structures": [
+    {
+      "structure": "myhunterxh:porpora_camp",
+      "weight": 1
     }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 22,
+    "separation": 9,
+    "salt": 471120087
+  }
 }

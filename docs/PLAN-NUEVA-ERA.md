@@ -79,7 +79,7 @@ falta una dimensión nueva: se amplía la que ya hay.
 | Código | Qué |
 |---|---|
 | **M1** | Entrar en Pórpora al empezar el arco 3, no después de los 7 jefes. Las arenas se quedan donde están y se llega a ellas desde Pórpora |
-| **M2** | Zonas distintas dentro de Pórpora: llanura, bosque, montaña, costa, ciénaga y altiplano. Hoy es un solo bioma |
+| **M2** | Zonas distintas dentro de Pórpora: llanura, bosque, montaña, costa, ciénaga y altiplano |
 | **M3** | Tres poblaciones: mercado, contratos y puerto |
 | **M4** | Un entrenamiento por zona, ligado a su atributo |
 | **M5** | Enemigos y cartas por zona; zonas que se abren al vencer jefes |

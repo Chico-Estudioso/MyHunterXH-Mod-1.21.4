@@ -1,7 +1,14 @@
 {
-    "type": "myhunterxh:porpora_camp",
-    "biomes": ["myhunterxh:porpora"],
-    "step": "surface_structures",
-    "spawn_overrides": {},
-    "terrain_adaptation": "beard_thin"
+  "type": "myhunterxh:porpora_camp",
+  "biomes": [
+    "myhunterxh:porpora",
+    "myhunterxh:porpora_bosque",
+    "myhunterxh:porpora_sierra",
+    "myhunterxh:porpora_costa",
+    "myhunterxh:porpora_pantano",
+    "myhunterxh:porpora_altiplano"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
 }

@@ -108,11 +108,42 @@ public final class ShopCatalog {
         new ShopEntry(new ItemStack(ModItems.CALAMITY_BREATH_HELLBELL.get(), 1), 6000, 250)
     );
 
+    /** Naipe, en el mercado de Pórpora: cartas del Libro. Se gastan al usarlas, así que siempre hacen falta. */
+    public static final List<ShopEntry> NAIPE = List.of(
+        card("night_vision", 1, 150),
+        card("water_breathing", 1, 150),
+        card("swiftness", 1, 250),
+        card("beast_wolf", 1, 400),
+        card("beast_falcon", 1, 400),
+        card("beast_ox", 1, 600),
+        card("return", 1, 500),
+        card("second_wind", 1, 900),
+        card("beast_bear", 1, 900),
+        card("beast_chimera", 1, 2000),
+        card("cosmetic_hero", 1, 350),
+        card("cosmetic_radiance", 1, 350)
+    );
+
+    /** Lo que Naipe compra: las cartas que sueltan los enemigos de la isla, a una cuarta parte. */
+    private static final List<ShopEntry> NAIPE_VENTA = List.of(
+        card("return", 1, 125),
+        card("second_wind", 1, 225),
+        card("beast_bear", 1, 225),
+        card("beast_chimera", 1, 500),
+        card("cosmetic_hero", 1, 90),
+        card("cosmetic_radiance", 1, 90)
+    );
+
+    private static ShopEntry card(String id, int count, int price) {
+        return new ShopEntry(new ItemStack(ModItems.UTILITY_CARDS.get(id).get(), count), price, Integer.MIN_VALUE);
+    }
+
     public static List<ShopEntry> forVendor(String vendorId) {
         return switch (vendorId == null ? "" : vendorId) {
             case "comerciante", "ambulante" -> COMERCIANTE;
             case "tematico" -> TEMATICO;
             case "mercado_negro" -> MERCADO_NEGRO;
+            case "naipe" -> NAIPE;
             default -> List.of();
         };
     }
@@ -126,6 +157,7 @@ public final class ShopCatalog {
     public static List<ShopEntry> sellListFor(String vendorId) {
         return switch (vendorId == null ? "" : vendorId) {
             case "comerciante", "ambulante", "tematico", "mercado_negro" -> VENTA;
+            case "naipe" -> NAIPE_VENTA;
             default -> List.of();
         };
     }

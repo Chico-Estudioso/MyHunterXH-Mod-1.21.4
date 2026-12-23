@@ -445,7 +445,7 @@ public final class ExtraHatsu {
                 p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 240, 0));
                 // Muro de roca detrás (dirección opuesta a la mirada): 3 de ancho × 3 de alto.
                 if (com.myhunterxh.hatsu.HatsuImpact.blockDamageEnabled()
-                        && !com.myhunterxh.dimension.ArenaProtection.protectedDim(level)) {
+                        && !com.myhunterxh.dimension.ArenaProtection.isProtected(level, p.blockPosition())) {
                     Vec3 look = p.getLookAngle();
                     Vec3 backDir = new Vec3(-look.x, 0, -look.z).normalize();
                     Vec3 side = new Vec3(-backDir.z, 0, backDir.x); // perpendicular horizontal
@@ -652,7 +652,7 @@ public final class ExtraHatsu {
                 net.minecraft.core.BlockPos center = net.minecraft.core.BlockPos.containing(hit.x, hit.y - 0.1, hit.z);
                 int gilded = 0;
                 if (com.myhunterxh.hatsu.HatsuImpact.blockDamageEnabled()
-                        && !com.myhunterxh.dimension.ArenaProtection.protectedDim(level)) {
+                        && !com.myhunterxh.dimension.ArenaProtection.isProtected(level, center)) {
                     double maxH = com.myhunterxh.common.config.NenConfig.COMMON.impactMaxBlockHardness.get();
                     for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
                         net.minecraft.core.BlockPos pos = center.offset(dx, 0, dz);

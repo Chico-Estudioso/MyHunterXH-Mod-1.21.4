@@ -1,0 +1,69 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.6,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 15178356,
+    "fog_color": 15778980,
+    "water_color": 6261952,
+    "water_fog_color": 2767450,
+    "grass_color": 12614232,
+    "foliage_color": 12614232,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "myhunterxh:porpora_conjurador",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "myhunterxh:porpora_centinela",
+        "weight": 9,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "myhunterxh:porpora_vidente",
+        "weight": 7,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "creature": [],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [],
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "myhunterxh:porpora_ore_rica"
+    ],
+    [],
+    [],
+    [
+      "myhunterxh:porpora_tree_suelto",
+      "minecraft:patch_dead_bush_badlands",
+      "minecraft:patch_cactus_decorated"
+    ],
+    []
+  ]
+}

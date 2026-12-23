@@ -8,9 +8,7 @@ import com.myhunterxh.entity.MentorEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -116,13 +114,12 @@ public class HunterPostPiece extends StructurePiece {
         // NPCs (solo si el chunk ya está siendo procesado)
         BlockPos center = new BlockPos(cx, floorY + 1, cz + 1);
         if (box.isInside(center)) {
-            ServerLevel server = level.getLevel();
             // Cazadores patrullando
-            ModWorldNpcs.CAZADOR_NOVEL.get().spawn(server, center.offset(2, 0, 0), EntitySpawnReason.STRUCTURE);
-            ModWorldNpcs.CAZADOR_EXPERIMENTADO.get().spawn(server, center.offset(-2, 0, 0), EntitySpawnReason.STRUCTURE);
+            StructureNpcs.guard(level, center.offset(2, 0, 0), ModWorldNpcs.CAZADOR_NOVEL.get());
+            StructureNpcs.guard(level, center.offset(-2, 0, 0), ModWorldNpcs.CAZADOR_EXPERIMENTADO.get());
             // Mentor principiante aleatorio
             int mentorIdx = rng.nextInt(MENTORS.size());
-            MENTORS.get(mentorIdx).get().spawn(server, center, EntitySpawnReason.STRUCTURE);
+            StructureNpcs.guard(level, center, MENTORS.get(mentorIdx).get());
         }
     }
 

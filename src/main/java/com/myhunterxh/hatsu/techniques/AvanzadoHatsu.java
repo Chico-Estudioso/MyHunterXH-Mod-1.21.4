@@ -395,7 +395,7 @@ public final class AvanzadoHatsu {
                     Vec3 impact = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 7.0);
                     net.minecraft.core.BlockPos center = net.minecraft.core.BlockPos.containing(impact);
                     if (com.myhunterxh.hatsu.HatsuImpact.blockDamageEnabled()
-                            && !com.myhunterxh.dimension.ArenaProtection.protectedDim(level)) {
+                            && !com.myhunterxh.dimension.ArenaProtection.isProtected(level, center)) {
                         double maxH = com.myhunterxh.common.config.NenConfig.COMMON.impactMaxBlockHardness.get();
                         for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
                             net.minecraft.core.BlockPos pos = center.offset(dx, dy, dz);

@@ -11,6 +11,7 @@ Todo lo nuevo usa de momento un **placeholder negro/rosa** (`textures/item/place
 - `textures/entity/carmesi_arteria.png` y `carmesi_corazon.png` — Arteria y Corazón (hoy, la misma skin)
 
 ## Bloque
+- `textures/block/aura_rock.png` — Roca de aura, de la cantera de Pórpora (hecha a mano, se puede mejorar)
 - `textures/block/aura_extractor.png` — Extractor de Aura (hecha a mano, se puede mejorar)
 - `textures/block/alchemy_table.png` — Mesa de Alquimia (Ciencia Quimera)
 

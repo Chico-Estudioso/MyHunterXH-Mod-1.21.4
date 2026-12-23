@@ -6,9 +6,7 @@ import com.myhunterxh.common.registry.ModStructures;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -108,11 +106,10 @@ public class ReinforcedMafiaPiece extends StructurePiece {
 
         BlockPos center = new BlockPos(cx, floorY + 1, cz);
         if (box.isInside(center)) {
-            ServerLevel server = level.getLevel();
-            ModWorldNpcs.JEFE_MAFIOSO.get().spawn(server, center, EntitySpawnReason.STRUCTURE);
-            ModWorldNpcs.MAFIA_GUARD.get().spawn(server, center.offset(3, 0, 2), EntitySpawnReason.STRUCTURE);
-            ModWorldNpcs.MAFIA_GUARD.get().spawn(server, center.offset(-3, 0, -2), EntitySpawnReason.STRUCTURE);
-            ModWorldNpcs.MAFIOSO_ARMADO.get().spawn(server, center.offset(2, 0, -2), EntitySpawnReason.STRUCTURE);
+            StructureNpcs.guard(level, center, ModWorldNpcs.JEFE_MAFIOSO.get());
+            StructureNpcs.guard(level, center.offset(3, 0, 2), ModWorldNpcs.MAFIA_GUARD.get());
+            StructureNpcs.guard(level, center.offset(-3, 0, -2), ModWorldNpcs.MAFIA_GUARD.get());
+            StructureNpcs.guard(level, center.offset(2, 0, -2), ModWorldNpcs.MAFIOSO_ARMADO.get());
         }
     }
 

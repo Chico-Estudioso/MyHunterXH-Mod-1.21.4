@@ -4,9 +4,7 @@ import com.myhunterxh.common.registry.ModStructures;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -66,10 +64,9 @@ public class MilitaryCampPiece extends StructurePiece {
         int cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
         BlockPos center = new BlockPos(cx, floorY + 1, cz);
         if (box.isInside(center)) {
-            ServerLevel server = level.getLevel();
-            ModWorldNpcs.SOLDADO_PELIGROSO.get().spawn(server, center, EntitySpawnReason.STRUCTURE);
-            ModWorldNpcs.SOLDADO_PELIGROSO.get().spawn(server, center.offset(3, 0, 0), EntitySpawnReason.STRUCTURE);
-            ModWorldNpcs.MERCENARIO_ELITE.get().spawn(server, center.offset(-3, 0, 0), EntitySpawnReason.STRUCTURE);
+            StructureNpcs.guard(level, center, ModWorldNpcs.SOLDADO_PELIGROSO.get());
+            StructureNpcs.guard(level, center.offset(3, 0, 0), ModWorldNpcs.SOLDADO_PELIGROSO.get());
+            StructureNpcs.guard(level, center.offset(-3, 0, 0), ModWorldNpcs.MERCENARIO_ELITE.get());
         }
     }
 

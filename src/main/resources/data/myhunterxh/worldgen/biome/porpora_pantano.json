@@ -1,0 +1,78 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.8,
+  "downfall": 0.9,
+  "effects": {
+    "sky_color": 7240312,
+    "fog_color": 6254176,
+    "water_color": 5005654,
+    "water_fog_color": 2305064,
+    "grass_color": 6187836,
+    "foliage_color": 6187836,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "particle": {
+      "options": {
+        "type": "minecraft:warped_spore"
+      },
+      "probability": 0.012
+    }
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "myhunterxh:porpora_titiritero",
+        "weight": 11,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "myhunterxh:porpora_vidente",
+        "weight": 7,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "myhunterxh:porpora_espectro",
+        "weight": 7,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "creature": [],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [],
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "myhunterxh:porpora_ore"
+    ],
+    [],
+    [],
+    [
+      "myhunterxh:porpora_tree_pantano",
+      "minecraft:patch_grass_forest",
+      "minecraft:brown_mushroom_swamp",
+      "minecraft:patch_sugar_cane_swamp",
+      "minecraft:patch_waterlily",
+      "minecraft:seagrass_swamp"
+    ],
+    []
+  ]
+}

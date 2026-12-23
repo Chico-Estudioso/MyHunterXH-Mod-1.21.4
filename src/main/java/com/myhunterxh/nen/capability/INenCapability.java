@@ -383,6 +383,18 @@ public interface INenCapability {
     String getStoryChoice();
     void setStoryChoice(String choice);
 
+    /** Lo que se le respondió a la Voz de la isla al entrar por primera vez en Pórpora, o "" si aún no se ha entrado. */
+    String getIslandAnswer();
+    void setIslandAnswer(String answer);
+
+    /** Mejor resultado en el entrenamiento de una zona de la isla: 0 ninguno, 1 bronce, 2 plata, 3 oro. */
+    int getTrainingBest(String zone);
+    void setTrainingBest(String zone, int grade);
+
+    /** Día de juego en que se cobró por última vez ese entrenamiento, o -1. */
+    long getTrainingDay(String zone);
+    void setTrainingDay(String zone, long day);
+
     // --- Atributos del Cazador ---
     /** Esfuerzo acumulado entrenando el atributo. Lo entrenado (0-60) se deriva de aquí. */
     int getAttributeEffort(com.myhunterxh.nen.HunterAttribute attribute);

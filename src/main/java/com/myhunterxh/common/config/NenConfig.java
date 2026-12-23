@@ -114,6 +114,39 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue attrTrainedMax;
     public final ModConfigSpec.IntValue attrPointsMax;
     public final ModConfigSpec.IntValue attrEffortCost;
+    // Isla de Pórpora (arco 3). Los vectores van en el orden de IslandZone.
+    public final ModConfigSpec.IntValue[] islandFoeLevel;
+    public final ModConfigSpec.DoubleValue[] islandFoeHealth;
+    public final ModConfigSpec.DoubleValue[] islandFoeDamage;
+    public final ModConfigSpec.IntValue[] islandFoeJenny;
+    public final ModConfigSpec.DoubleValue islandCardChance;
+    public final ModConfigSpec.IntValue islandMaxFoes;
+    public final ModConfigSpec.IntValue islandMaxFoesArea;
+    public final ModConfigSpec.IntValue islandContractKills;
+    public final ModConfigSpec.IntValue islandContractCrystals;
+    public final ModConfigSpec.DoubleValue islandContractMult;
+    public final ModConfigSpec.IntValue islandTravelCost;
+    public final ModConfigSpec.IntValue[] trainEffort;
+    public final ModConfigSpec.IntValue[] trainJenny;
+    public final ModConfigSpec.DoubleValue trainJennyPerZone;
+    public final ModConfigSpec.IntValue[] raceSeconds;
+    public final ModConfigSpec.IntValue[] huntEchoes;
+    public final ModConfigSpec.IntValue huntSeconds;
+    public final ModConfigSpec.IntValue[] quarryRocks;
+    public final ModConfigSpec.IntValue quarrySeconds;
+    public final ModConfigSpec.DoubleValue quarryRockHealth;
+    public final ModConfigSpec.DoubleValue quarryNoAura;
+    public final ModConfigSpec.IntValue[] beachPosture;
+    public final ModConfigSpec.IntValue beachSeconds;
+    public final ModConfigSpec.DoubleValue beachHit;
+    public final ModConfigSpec.IntValue[] swampAura;
+    public final ModConfigSpec.IntValue swampSeconds;
+    public final ModConfigSpec.DoubleValue swampDrain;
+    public final ModConfigSpec.DoubleValue swampLampCost;
+    public final ModConfigSpec.IntValue[] windSeconds;
+    public final ModConfigSpec.IntValue windTotalSeconds;
+    public final ModConfigSpec.DoubleValue windPush;
+
     public final ModConfigSpec.IntValue attrEffortDailyCap;
     public final ModConfigSpec.IntValue attrLevelsPerPoint;
     public final ModConfigSpec.IntValue attrTrainedPerPoint;
@@ -1292,6 +1325,61 @@ public final class NenConfig {
         b.pop();
         b.pop();
 
+        b.comment("Isla de Porpora (arco 3). Las listas _1 a _6 van por zona: pradera, bosque, sierra, costa, pantano y altiplano.")
+                .push("island");
+        b.push("foes");
+        islandFoeLevel = ints(b, "level", "Nivel de Cazador de los enemigos.", 1, 100, 30, 34, 38, 42, 46, 50);
+        islandFoeHealth = doubles(b, "health", "Multiplicador de su vida.", 0.6, 0.7, 0.8, 0.9, 1.0, 1.1);
+        islandFoeDamage = doubles(b, "damage", "Multiplicador de su dano.", 0.45, 0.5, 0.55, 0.62, 0.7, 0.8);
+        islandFoeJenny = ints(b, "jenny", "Jenny al vencer a uno.", 0, 1000000, 40, 60, 85, 115, 150, 200);
+        islandCardChance = b.comment("Probabilidad de que suelte la carta de su zona.")
+                .defineInRange("card_chance", 0.04, 0.0, 1.0);
+        islandMaxFoes = b.comment("No aparecen mas si ya hay estos cerca (48 bloques).")
+                .defineInRange("max_nearby", 4, 0, 200);
+        islandMaxFoesArea = b.comment("Ni si ya hay estos en la zona (128 bloques).")
+                .defineInRange("max_area", 16, 0, 1000);
+        b.pop();
+        b.push("economy");
+        islandContractKills = b.comment("Enemigos que pide un contrato de caza aceptado en la isla.")
+                .defineInRange("contract_kills", 6, 1, 100);
+        islandContractCrystals = b.comment("Cristales de Nen en bruto que pide una entrega aceptada en la isla.")
+                .defineInRange("contract_crystals", 12, 1, 64);
+        islandContractMult = b.comment("Multiplicador de XP y Jenny de esos contratos.")
+                .defineInRange("contract_reward", 1.25, 0.0, 100.0);
+        islandTravelCost = b.comment("Jenny por viajar desde una poblacion a otro lugar de la isla.")
+                .defineInRange("travel_cost", 200, 0, 1000000);
+        b.pop();
+        b.comment("Entrenamientos. Los valores _1, _2 y _3 son bronce, plata y oro.").push("training");
+        trainEffort = ints(b, "effort", "Esfuerzo del atributo. No cuenta para el tope diario.", 0, 100000, 50, 100, 150);
+        trainJenny = ints(b, "jenny", "Jenny del premio.", 0, 1000000, 200, 400, 700);
+        trainJennyPerZone = b.comment("Jenny extra por cada zona mas alla de la primera.")
+                .defineInRange("jenny_per_zone", 0.25, 0.0, 10.0);
+        raceSeconds = ints(b, "race_seconds", "Carrera: segundos para cada premio.", 1, 3600, 90, 72, 58);
+        huntEchoes = ints(b, "hunt_echoes", "Caceria: ecos encontrados.", 1, 100, 4, 6, 8);
+        huntSeconds = b.defineInRange("hunt_time", 100, 5, 3600);
+        quarryRocks = ints(b, "quarry_rocks", "Cantera: rocas rotas.", 1, 1000, 6, 9, 12);
+        quarrySeconds = b.defineInRange("quarry_time", 60, 5, 3600);
+        quarryRockHealth = b.comment("Cantera: golpes con todo el brazo y con aura que aguanta una roca.")
+                .defineInRange("quarry_rock_health", 14.0, 1.0, 1000.0);
+        quarryNoAura = b.comment("Cantera: lo que vale un golpe sin Ren ni Ryu.")
+                .defineInRange("quarry_no_aura", 0.35, 0.0, 1.0);
+        beachPosture = ints(b, "beach_posture", "Playa: aguante que te queda al final (%).", 1, 100, 1, 35, 65);
+        beachSeconds = b.defineInRange("beach_time", 60, 5, 3600);
+        beachHit = b.comment("Playa: aguante que quita un balonazo sin Ten ni Resistencia (%).")
+                .defineInRange("beach_hit", 20.0, 0.0, 100.0);
+        swampAura = ints(b, "swamp_aura", "Cienaga: aura que te queda al encender el ultimo farol (%).", 1, 100, 1, 25, 45);
+        swampSeconds = b.defineInRange("swamp_time", 120, 5, 3600);
+        swampDrain = b.comment("Cienaga: aura que se escapa por segundo (%).")
+                .defineInRange("swamp_drain", 1.0, 0.0, 100.0);
+        swampLampCost = b.comment("Cienaga: aura que cuesta encender un farol (%).")
+                .defineInRange("swamp_lamp", 6.0, 0.0, 100.0);
+        windSeconds = ints(b, "wind_seconds", "Corriente: segundos dentro del circulo con Ren.", 1, 3600, 12, 20, 27);
+        windTotalSeconds = b.defineInRange("wind_time", 40, 5, 3600);
+        windPush = b.comment("Corriente: fuerza del viento.")
+                .defineInRange("wind_push", 0.075, 0.0, 5.0);
+        b.pop();
+        b.pop();
+
         b.comment("Efectos 3D (GeckoLib) — opcionales. Con false solo se ven las particulas vanilla (modo purista).")
                 .push("visuals_3d");
         enable3dModels = b.comment("Interruptor MAESTRO de los efectos 3D (auras, orbe de carga...).")
@@ -1301,5 +1389,24 @@ public final class NenConfig {
         enable3dChargeOrb = b.comment("Orbe de aura 3D que crece en la mano al cargar/canalizar.")
                 .define("enable_3d_charge_orb", true);
         b.pop();
+    }
+
+    /** Un número por posición: {@code name_1}, {@code name_2}... */
+    private static ModConfigSpec.IntValue[] ints(ModConfigSpec.Builder b, String name, String comment, int min, int max, int... values) {
+        ModConfigSpec.IntValue[] out = new ModConfigSpec.IntValue[values.length];
+        for (int i = 0; i < values.length; i++) {
+            if (i == 0) b.comment(comment);
+            out[i] = b.defineInRange(name + "_" + (i + 1), values[i], min, max);
+        }
+        return out;
+    }
+
+    private static ModConfigSpec.DoubleValue[] doubles(ModConfigSpec.Builder b, String name, String comment, double... values) {
+        ModConfigSpec.DoubleValue[] out = new ModConfigSpec.DoubleValue[values.length];
+        for (int i = 0; i < values.length; i++) {
+            if (i == 0) b.comment(comment);
+            out[i] = b.defineInRange(name + "_" + (i + 1), values[i], 0.0, 100.0);
+        }
+        return out;
     }
 }

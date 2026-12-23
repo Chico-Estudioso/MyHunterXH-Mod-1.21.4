@@ -3,15 +3,21 @@
   "config": {
     "trunk_provider": {
       "type": "minecraft:simple_state_provider",
-      "state": { "Name": "myhunterxh:porpora_log" }
+      "state": {
+        "Name": "myhunterxh:porpora_log"
+      }
     },
     "foliage_provider": {
       "type": "minecraft:simple_state_provider",
-      "state": { "Name": "myhunterxh:porpora_leaves" }
+      "state": {
+        "Name": "myhunterxh:porpora_leaves"
+      }
     },
     "dirt_provider": {
       "type": "minecraft:simple_state_provider",
-      "state": { "Name": "myhunterxh:porpora_grass_block" }
+      "state": {
+        "Name": "myhunterxh:porpora_grass_block"
+      }
     },
     "minimum_size": {
       "type": "minecraft:two_layers_feature_size",

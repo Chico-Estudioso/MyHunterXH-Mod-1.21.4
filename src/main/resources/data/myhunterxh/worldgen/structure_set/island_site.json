@@ -1,0 +1,11 @@
+{
+  "structures": [
+    {
+      "structure": "myhunterxh:island_site",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "myhunterxh:island_site"
+  }
+}

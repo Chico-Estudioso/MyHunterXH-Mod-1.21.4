@@ -27,7 +27,9 @@ public record GpsTargetPacket(BlockPos target, boolean clear, String label) impl
     public static void handleClient(GpsTargetPacket payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (payload.clear) ClientNenData.clearGpsTarget();
-            else ClientNenData.setGpsTarget(payload.target, payload.label);
+            // Puede llegar un texto o una clave de traducción; un texto sin clave se queda igual.
+            else ClientNenData.setGpsTarget(payload.target,
+                    net.minecraft.network.chat.Component.translatable(payload.label).getString());
         });
     }
 

@@ -60,6 +60,14 @@ public final class NenCommand {
                         .then(Commands.argument("numero", IntegerArgumentType.integer(1, UnderworldChapter.values().length))
                                 .executes(ctx -> chapter(ctx.getSource(),
                                         IntegerArgumentType.getInteger(ctx, "numero")))))
+                // /hxh isla [zona|lugar]  → entra en Pórpora con todo abierto hasta esa zona
+                .then(Commands.literal("isla")
+                        .requires(s -> s.hasPermission(2))
+                        .executes(ctx -> island(ctx.getSource(), "santuario"))
+                        .then(Commands.argument("lugar", StringArgumentType.word())
+                                .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        java.util.Arrays.stream(com.myhunterxh.dimension.island.IslandSite.values()).map(s -> s.id), b))
+                                .executes(ctx -> island(ctx.getSource(), StringArgumentType.getString(ctx, "lugar")))))
                 // /hxh atributo <nombre|todos> <0-100>  → fija un atributo para probar sus bonificaciones
                 .then(Commands.literal("atributo")
                         .requires(s -> s.hasPermission(2))
@@ -108,6 +116,27 @@ public final class NenCommand {
                         // /hxh hatsu all  → aprende TODAS las técnicas (debug visual de todos los Hatsus)
                         .then(Commands.literal("all")
                                 .executes(ctx -> hatsuAll(ctx.getSource())))));
+    }
+
+    /** Lleva a un lugar de la isla; da la llave y abre lo que haga falta. Para probar. */
+    private static int island(CommandSourceStack source, String place) {
+        ServerPlayer player = source.getPlayer();
+        var site = com.myhunterxh.dimension.island.IslandSite.byId(place);
+        if (player == null || site == null) {
+            source.sendFailure(Component.literal("No existe ese lugar: " + place));
+            return 0;
+        }
+        INenCapability cap = NenCapabilityProvider.get(player);
+        if (!cap.isNenUnlocked()) debug(source);
+        for (var zone : com.myhunterxh.dimension.island.IslandZone.sectors()) {
+            if (!zone.boss.isEmpty() && zone.ordinal() <= site.zone.ordinal()) cap.markBossDefeated(zone.boss);
+        }
+        com.myhunterxh.island.IslandAccess.giveKey(player);
+        NenCapabilityProvider.sync(player);
+        if (!com.myhunterxh.dimension.Porpora.enter(player)) return 0;
+        com.myhunterxh.dimension.Porpora.travel(player, site);
+        source.sendSuccess(() -> Component.translatable(site.key()), true);
+        return 1;
     }
 
     /** Salta a un capítulo del arco 2. Sube la XP hasta el rango del capítulo si hace falta; nunca la baja. */

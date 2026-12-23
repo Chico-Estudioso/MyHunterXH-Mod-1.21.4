@@ -25,6 +25,8 @@ import com.myhunterxh.worldgen.ReinforcedMafiaPiece;
 import com.myhunterxh.worldgen.ReinforcedMafiaStructure;
 import com.myhunterxh.worldgen.TrainingGroundPiece;
 import com.myhunterxh.worldgen.TrainingGroundStructure;
+import com.myhunterxh.worldgen.island.IslandSitePiece;
+import com.myhunterxh.worldgen.island.IslandSiteStructure;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -107,6 +109,15 @@ public final class ModStructures {
             });
     public static final Supplier<StructurePieceType> PORPORA_MINE_PIECE =
             STRUCTURE_PIECES.register("porpora_mine", () -> (StructurePieceType.ContextlessType) PorporaMinePiece::new);
+
+    /** Santuario, poblaciones y campos de entrenamiento de la isla. */
+    public static final Supplier<StructureType<IslandSiteStructure>> ISLAND_SITE =
+            STRUCTURE_TYPES.register("island_site", () -> {
+                StructureType<IslandSiteStructure> type = () -> IslandSiteStructure.CODEC;
+                return type;
+            });
+    public static final Supplier<StructurePieceType> ISLAND_SITE_PIECE =
+            STRUCTURE_PIECES.register("island_site", () -> (StructurePieceType.ContextlessType) IslandSitePiece::new);
 
     // --- Estructuras de Fase 8 ---
     public static final Supplier<StructureType<NenDepositStructure>> NEN_DEPOSIT =

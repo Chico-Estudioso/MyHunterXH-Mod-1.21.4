@@ -44,6 +44,7 @@ public class MyHunterXH {
         ModEntities.register(modBus);
         com.myhunterxh.common.registry.ModWorldNpcs.register(modBus);
         com.myhunterxh.common.registry.ModStructures.register(modBus);
+        com.myhunterxh.common.registry.ModWorldgen.register(modBus);
 
         // Red (payloads de NeoForge).
         modBus.addListener(NenPacketHandler::register);

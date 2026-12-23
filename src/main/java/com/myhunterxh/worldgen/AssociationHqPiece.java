@@ -6,9 +6,7 @@ import com.myhunterxh.common.registry.ModStructures;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -103,11 +101,10 @@ public class AssociationHqPiece extends StructurePiece {
 
         BlockPos center = new BlockPos(cx, floorY + 1, cz);
         if (box.isInside(center)) {
-            ServerLevel server = level.getLevel();
-            ModEntities.EXAMINER.get().spawn(server, center, EntitySpawnReason.STRUCTURE);
-            ModWorldNpcs.CAZADOR_ELITE.get().spawn(server, center.offset(3, 0, 0), EntitySpawnReason.STRUCTURE);
-            ModWorldNpcs.CAZADOR_EXPERIMENTADO.get().spawn(server, center.offset(-3, 0, 0), EntitySpawnReason.STRUCTURE);
-            ModWorldNpcs.CAZADOR_NOVEL.get().spawn(server, center.offset(0, 0, 3), EntitySpawnReason.STRUCTURE);
+            StructureNpcs.guard(level, center, ModEntities.EXAMINER.get());
+            StructureNpcs.guard(level, center.offset(3, 0, 0), ModWorldNpcs.CAZADOR_ELITE.get());
+            StructureNpcs.guard(level, center.offset(-3, 0, 0), ModWorldNpcs.CAZADOR_EXPERIMENTADO.get());
+            StructureNpcs.guard(level, center.offset(0, 0, 3), ModWorldNpcs.CAZADOR_NOVEL.get());
         }
     }
 

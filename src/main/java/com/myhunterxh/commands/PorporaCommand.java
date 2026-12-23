@@ -41,6 +41,10 @@ public final class PorporaCommand {
             ctx.getSource().sendFailure(Component.translatable("porpora.myhunterxh.not_inside"));
             return 0;
         }
+        if (!Bosses.allDefeated(com.myhunterxh.nen.capability.NenCapabilityProvider.get(player))) {
+            ctx.getSource().sendFailure(Component.translatable("porpora.myhunterxh.challenge_locked"));
+            return 0;
+        }
         String id = StringArgumentType.getString(ctx, "boss");
         BossDef def = Bosses.byId(id);
         if (def == null) {

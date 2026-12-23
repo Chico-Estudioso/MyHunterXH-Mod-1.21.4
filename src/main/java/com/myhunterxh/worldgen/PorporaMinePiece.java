@@ -5,9 +5,7 @@ import com.myhunterxh.common.registry.ModStructures;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -82,11 +80,10 @@ public class PorporaMinePiece extends StructurePiece {
         // Suelo del fondo iluminado.
         set(level, box, new BlockPos(cx, topY - DEPTH + 1, cz), lamp);
 
-        BlockPos guard = new BlockPos(cx, topY + 1, cz);
+        BlockPos guard = new BlockPos(cx - 1, topY - DEPTH + 2, cz);
         if (box.isInside(guard)) {
-            ServerLevel server = level.getLevel();
-            ModWorldNpcs.PORPORA_ALQUIMISTA.get().spawn(server, guard, EntitySpawnReason.STRUCTURE);
-            ModWorldNpcs.PORPORA_CENTINELA.get().spawn(server, guard.offset(2, 0, 0), EntitySpawnReason.STRUCTURE);
+            StructureNpcs.guard(level, guard, ModWorldNpcs.PORPORA_ALQUIMISTA.get());
+            StructureNpcs.guard(level, guard.offset(2, 0, 0), ModWorldNpcs.PORPORA_CENTINELA.get());
         }
     }
 

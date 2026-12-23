@@ -69,7 +69,7 @@ public final class HatsuImpact {
     /** Cratere fisico de radio explicito (usado por el casteo cargado para agrandarlo). */
     public static void crater(ServerLevel level, BlockPos center, int radius) {
         if (!blockDamageEnabled() || radius <= 0) return;
-        if (com.myhunterxh.dimension.ArenaProtection.protectedDim(level)) return;
+        if (com.myhunterxh.dimension.ArenaProtection.isProtected(level, center)) return;
         double maxHardness = NenConfig.COMMON.impactMaxBlockHardness.get();
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
@@ -92,7 +92,7 @@ public final class HatsuImpact {
      */
     public static void bigCrater(ServerLevel level, BlockPos center, int radius, int depth) {
         if (!blockDamageEnabled() || radius <= 0) return;
-        if (com.myhunterxh.dimension.ArenaProtection.protectedDim(level)) return;
+        if (com.myhunterxh.dimension.ArenaProtection.isProtected(level, center)) return;
         double maxHardness = NenConfig.COMMON.impactMaxBlockHardness.get();
         int r2 = radius * radius;
         for (int dx = -radius; dx <= radius; dx++) {
@@ -158,7 +158,7 @@ public final class HatsuImpact {
             case RAYO -> level.sendParticles(ParticleTypes.ELECTRIC_SPARK, impact.x, impact.y, impact.z, 30, 1.0, 0.8, 1.0, 0.2);
             case TIERRA -> {
                 level.sendParticles(ParticleTypes.CRIT, impact.x, impact.y, impact.z, 20, 1.0, 0.5, 1.0, 0.0);
-                if (!blockDamageEnabled()) return;
+                if (!blockDamageEnabled() || com.myhunterxh.dimension.ArenaProtection.isProtected(level, at)) return;
                 for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
                     BlockPos base = at.offset(dx, 0, dz);
                     if (level.getBlockState(base.above()).isAir()) {
@@ -168,7 +168,7 @@ public final class HatsuImpact {
             }
             case VIENTO -> {
                 level.sendParticles(ParticleTypes.SWEEP_ATTACK, impact.x, impact.y, impact.z, 8, 2.0, 1.0, 2.0, 0.0);
-                if (!blockDamageEnabled() || com.myhunterxh.dimension.ArenaProtection.protectedDim(level)) return;
+                if (!blockDamageEnabled() || com.myhunterxh.dimension.ArenaProtection.isProtected(level, at)) return;
                 for (int dx = -2; dx <= 2; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -2; dz <= 2; dz++) {
                     BlockPos pos = at.offset(dx, dy, dz);
                     BlockState st = level.getBlockState(pos);

@@ -3,6 +3,37 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.66.0] — 2026-12-23 — La isla de Pórpora
+
+**El mundo del arco 3.** Pórpora deja de ser un paisaje sin fin: es una **isla** de dos kilómetros con seis zonas. Se entra
+al cerrar el arco 2, con la Llave de la Pórpora. Dentro, la misma llave abre el **mapa**.
+
+| Zona | Paisaje | Se abre al vencer a | Entrena |
+|---|---|---|---|
+| Pradera de Salida | llanura y ríos | — | Agilidad: una vuelta contrarreloj con Killua |
+| Bosque Hueco | bosque cerrado y niebla | Illumi | Percepción: ecos que solo se ven con En o Gyo |
+| Sierra de Hierro | montañas con nieve | Hisoka | Fuerza: rocas de aura a puñetazos |
+| Costa de Razor | playa y acantilados | Razor | Resistencia: aguantar sus balonazos |
+| Pantano de Aura | ciénaga | Pouf | Control: seis faroles sin quedarte sin aura |
+| Altiplano del Vacío | mesetas y cañones | Uvogin | Aura: sostener el Ren contra el viento |
+
+**Entrenamientos**: bronce, plata u oro. Suben el atributo sin contar para el tope diario y pagan Jenny **una vez al día por
+zona**. El primer oro de cada zona da una carta que antes no se podía conseguir.
+
+**Poblaciones**: el **Santuario**, donde se llega y donde despiertas si mueres; el **Mercado de Naipe**, que compra y vende
+cartas; **Villa Pacto**, con contratos de la isla que pagan un 25 % más; y **Puerto Bruma**, para volver a casa.
+
+**Enemigos**: cada zona les da su nivel (de 30 a 50), su vida, su daño y su dinero. Pueden soltar la carta de la zona.
+
+**Cambios**
+
+- Con la primera carta de jefe se pelea en cualquier sitio; con las demás, solo dentro de la isla.
+- En la isla se puede picar y construir lejos de los pueblos y de los campos. Antes no se podía tocar nada.
+- Se vuelve al sitio desde el que entraste aunque se reinicie el servidor.
+- Los guardias de campamentos, minas y guaridas ya no desaparecen al alejarte.
+- La Llave de la Pórpora tiene su propio icono.
+- Para probar: `/hxh isla <lugar>`.
+
 ## [0.65.0] — 2026-12-23 — Las mafias y el talismán
 
 **El arco 2, entero: diez capítulos** (★1 → ★3). Antes eran cinco pasos y dos combates.

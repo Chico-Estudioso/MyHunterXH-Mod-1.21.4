@@ -84,15 +84,18 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 ## 9. Contenido de mundo ✅/🟡
 
 - **Worldgen** ✅: 17 estructuras: 6 de mentores, 9 más en el mundo normal (Sede, Puestos, Guaridas, Campamento
-  Militar, Yacimiento, Campo de entrenamiento, Casa de subastas) y 2 en Pórpora (campamento y mina).
-- **Greed Island** 🟡: un vacío con arenas para los 7 jefes. **No tiene mundo**: es el bloque M del plan.
-- **Pórpora** 🟡: relieve, bosque, mena, campamentos, minas, 6 Guardianes y santuario. Se abre al vencer a los 7 jefes.
-  Le falta su reto final (el Palacio) y **está sin confirmar en juego**.
+  Militar, Yacimiento, Campo de entrenamiento, Casa de subastas) y 3 en Pórpora (campamento, mina y los lugares de la isla).
+- **Greed Island** ✅: los 7 jefes en sus arenas. Su mundo es Pórpora.
+- **Pórpora** 🟡: una isla fija de seis zonas, diez lugares, seis entrenamientos y mapa propio. **Sin confirmar en juego.**
+  Le falta el Palacio, en el centro (P1–P2). Detalle: `DISENO-PORPORA.md`.
+  - `dimension/island/`: la forma de la isla, las zonas y los planos. Sin clases de Minecraft: se puede dibujar fuera del juego.
+  - `worldgen/island/`: lo que convierte eso en terreno, biomas y edificios.
+  - `island/`: reglas de juego (fronteras, vecinos, enemigos, mapa, historia) y `island/training/`, un archivo por entrenamiento.
 - **Examen de Cazador** ✅: `HunterExam`, `ExamPhase`, `ExamArena`, `PersonalityTest`, `QuestionBank`.
 - **Teléfono** ✅: `HunterPhone` + apps (Bestiary, GPS, misiones, contactos, duelos, historias Gon/Netero, roster de mentores).
 - **Misiones/Tienda/Cartas/Historia** ✅/🟡: `mission/`, `shop/`, `card/` (libro de cartas de Greed Island), `story/`.
 - **Historia** 🟡: arco 1 (Examen) completo. Arco 2 (mafias) completo en 10 capítulos, **sin confirmar en
-  juego**. Arcos 3 y 4 por hacer. Guion: `GUION-HISTORIA.md`.
+  juego**. Arco 3: mundo, entrada y cierre hechos, **sin confirmar en juego**. Arco 4 por hacer. Guion: `GUION-HISTORIA.md`.
   - Piezas para cualquier arco (`story/`): `StoryEncounter` (un combate de historia; cada capítulo hereda de aquí),
     `StoryDialogue` (diálogos por chat), `StoryChoices` (preguntas con respuesta), `StoryPlaces` (lugares y GPS).
   - Arco 2 (`story/underworld/`): `UnderworldChapter` (orden y objetivos), `UnderworldStory` (el hilo, los premios y el
@@ -101,20 +104,20 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 
 ## 10. Cliente / UI / red ✅
 
-- **24 pantallas** (`client/screen/`): HatsuCreator, HatsuTree, UmbrellaTree, HatsuLoadout, **MauSelect**, **ShuSelect**,
+- **25 pantallas** (`client/screen/`): HatsuCreator, HatsuTree, UmbrellaTree, HatsuLoadout, **MauSelect**, **ShuSelect**,
   Shop, Bank, MissionBoard, MafiaMission, AlchemyTable, CardBook, HunterCard, HunterComputer, HunterPhone,
-  Exam/Quiz, Achievements, Training, NenGuide, NenReveal, RoleSelect, CharacterCreation, Gacha, StoryChoice.
+  Exam/Quiz, Achievements, Training, NenGuide, NenReveal, RoleSelect, CharacterCreation, Gacha, StoryChoice, IslandMap.
   Para poner un personaje en 3D en una pantalla: `client/ui/GuiActor`.
 - **Renderers GeckoLib**: `NenNpcRenderer` (NPCs), `NenProjectileRenderer` (formas+tinte+escala), `SmokeSoldierRenderer`, `NenBeastRenderer`.
 - **Auras/efectos 3D**: `NenAuraRenderer` (aura de llama), `NenChargeOrbRenderer` (orbe de carga). Con **config `visuals_3d`** (opt-out purista).
-- **Red**: 53 paquetes. **Config** (`NenConfig`): regen, ren, xp, meditación, ko, combate, impacto, hatsu, talismán, teléfono, clan, beast, nen_items, ore_reveal, **visuals_3d**, etc.
+- **Red**: 56 paquetes. **Config** (`NenConfig`): regen, ren, xp, meditación, ko, combate, impacto, hatsu, talismán, teléfono, clan, beast, nen_items, ore_reveal, **visuals_3d**, etc.
 
 ---
 
 ## Pendientes / placeholders conocidos (por sistema)
 
 - **Ciencia Quimera** — solo 5 recetas; faltan las complejas (`AlchemyRecipes.java`). `AlchemyTableBlock` abre panel sin BlockEntity.
-- **Greed Island** — jefes, cartas y recompensas hechos; falta el mundo (M1–M6). **Pórpora** — falta el reto final (P1–P2).
+- **Pórpora** — falta el reto final (P1–P2); el centro de la isla está cerrado hasta entonces.
 - **Umbrellas (mentores)** — GUIs de mentor / árbol anidado / popup épico / misiones = "fases posteriores"; materiales (gemas/fragmentos) aún no se consumen (`HatsuUmbrellas.java:24,168`).
 - **Ítems placeholder** — ~40 ítems del lote Ciencia Quimera con textura provisional negro/rosa (`ModItems.java:203-296`); ítems de mercader también.
 - **Sonidos** — `SoundEvents` registrados sin audio real (placeholder, `ModSounds.java:14`).

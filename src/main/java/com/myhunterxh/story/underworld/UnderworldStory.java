@@ -5,6 +5,7 @@ import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.hatsu.HatsuCategory;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
+import com.myhunterxh.island.IslandAccess;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.mau.MauRarity;
@@ -43,7 +44,7 @@ public final class UnderworldStory {
     /** Paso de la historia con el que empieza el arco (lo pone {@code NeteroStory}). */
     public static final int START_STAGE = 5;
     /** Paso con el arco cerrado. */
-    private static final int STAGE_RESOLVED = 9;
+    public static final int STAGE_RESOLVED = 9;
     /** En {@code storyProgress} durante el taller y la subasta: falta elegir el premio de La Vena. */
     private static final int REWARD_PENDING = 1;
 
@@ -396,9 +397,11 @@ public final class UnderworldStory {
         }
         NenCapabilityProvider.sync(p);
         AuraEye.give(p);
+        IslandAccess.giveKey(p);
         lines.add(Voices.scene("Entre lo que llevaba encima hay una carta. La sostienes junto al Ojo."));
         lines.add(Voices.corredor("Qué raro. Al lado de esa carta... late más fuerte."));
-        lines.add("§8[Objetivo] §fConsigue la carta de un jefe y entra en §aGreed Island§f.");
+        lines.add(Voices.corredor("Y esta llave venía pegada a la carta. No abre ninguna puerta que yo conozca."));
+        lines.add("§8[Objetivo] §fUsa la §dLlave de la Pórpora§f para entrar en §aGreed Island§f.");
         StoryDialogue.play(p, lines);
     }
 
@@ -413,6 +416,10 @@ public final class UnderworldStory {
         if (!AuraEye.carries(p)) {
             AuraEye.give(p);
             line(p, Voices.corredor("¿Has perdido el Ojo? Él no te ha perdido a ti. Estaba en mi buzón."));
+            return;
+        }
+        if (IslandAccess.giveKey(p)) {
+            line(p, Voices.corredor("La llave tampoco se pierde, por lo que veo. Toma. Greed Island te espera."));
             return;
         }
         if (ending == UnderworldEnding.FAMILIAS) {

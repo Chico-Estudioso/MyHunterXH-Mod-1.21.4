@@ -47,6 +47,24 @@ jobs:
             exit 1
           fi
 
+      # El servidor de pruebas arranca sin las dimensiones del mod. Este es un servidor dedicado normal, con Pórpora:
+      # genera la isla, juega los entrenamientos y escribe «ISLA OK» (com.myhunterxh.gametest.IslandCheck).
+      # Solo en el PR y en main, para no hacerlo dos veces por commit.
+      - name: Isla de Pórpora
+        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          mkdir -p run-island
+          echo "eula=true" > run-island/eula.txt
+          printf 'online-mode=false\nmax-tick-time=-1\nlevel-type=minecraft\\:flat\nlevel-seed=287\nview-distance=8\n' > run-island/server.properties
+          ./gradlew runIslandCheck --no-daemon --stacktrace 2>&1 | tee isla.log | grep -v "ISLA_PNG" || true
+          if ! grep -q "ISLA OK" isla.log; then
+            echo "::error::La isla no pasa la comprobación. Busca «ISLA ERROR» en el registro de este paso."
+            exit 1
+          fi
+          grep -o "ISLA_PNG:.*" isla.log
+
       - name: Upload build artifacts
         if: success()
         # No fatal: si la subida falla (p. ej. cuota de almacenamiento de artefactos llena), NO debe

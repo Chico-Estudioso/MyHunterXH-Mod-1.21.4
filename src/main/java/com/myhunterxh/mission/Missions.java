@@ -1,6 +1,8 @@
 package com.myhunterxh.mission;
 
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.dimension.Porpora;
+import com.myhunterxh.island.IslandFoes;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.ReputationStanding;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -22,6 +24,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * (OpenMissionBoardPacket). Los botones de la GUI envían MissionActionPacket al servidor.
  */
 public final class Missions {
+
+    /** Lo que se entrega en los contratos de la isla. */
+    private static final String ISLAND_CRYSTAL = "myhunterxh:raw_nen_crystal";
 
     private Missions() {}
 
@@ -112,18 +117,20 @@ public final class Missions {
             return;
         }
 
+        boolean island = Porpora.isInside(player);
         String target;
         int required;
         boolean fragment = false;
         switch (type) {
             case "caza" -> {
-                if (t >= 2) { target = "cazador_renegado"; required = 3; fragment = true; }
+                if (island) { target = IslandFoes.contractTarget(cap, rng); required = c.islandContractKills.get(); }
+                else if (t >= 2) { target = "cazador_renegado"; required = 3; fragment = true; }
                 else if (t == 1) { target = "delincuente_nen"; required = 4; }
                 else { target = "maton_callejero"; required = 5; }
             }
             case "entrega" -> {
-                target = "minecraft:iron_ingot";
-                required = 8 + t * 4;
+                target = island ? ISLAND_CRYSTAL : "minecraft:iron_ingot";
+                required = island ? c.islandContractCrystals.get() : 8 + t * 4;
             }
             case "exploracion" -> {
                 // Guardar posición de origen como "X:Z" en target.
@@ -155,7 +162,10 @@ public final class Missions {
     private static void assignEliteMission(ServerPlayer player, INenCapability cap, int repAssoc) {
         String target;
         int required;
-        if (repAssoc >= NenConfig.COMMON.missionEliteRepRequirementHigh.get()) {
+        if (Porpora.isInside(player)) {
+            target   = IslandFoes.contractTarget(cap, player.getRandom());
+            required = NenConfig.COMMON.islandContractKills.get() * 2;
+        } else if (repAssoc >= NenConfig.COMMON.missionEliteRepRequirementHigh.get()) {
             target   = "guardia_real";
             required = 2;
         } else {
@@ -273,6 +283,11 @@ public final class Missions {
         UnderworldEnding ending = UnderworldEnding.of(cap);
         float xpMult = ending == UnderworldEnding.ASOCIACION ? c.endingAssocXp.get().floatValue() : 1.0F;
         float jennyMult = ending == UnderworldEnding.FAMILIAS ? c.endingFamilyJenny.get().floatValue() : 1.0F;
+        // Los contratos aceptados en la isla piden cosas de la isla y pagan mejor.
+        if (IslandFoes.isFoe(cap.getMissionTarget()) || ISLAND_CRYSTAL.equals(cap.getMissionTarget())) {
+            xpMult *= c.islandContractMult.get().floatValue();
+            jennyMult *= c.islandContractMult.get().floatValue();
+        }
         cap.addHunterXP(Math.round(baseXp * xpMult
                 * com.myhunterxh.nen.system.RoleAttributes.contractBonus(cap)));
         cap.addReputationAssociation(elite ? c.missionEliteRepBase.get() + t * c.missionEliteRepPerTier.get()

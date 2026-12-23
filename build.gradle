@@ -37,6 +37,13 @@ neoForge {
             type = "gameTestServer"
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
+        // Solo para la CI: genera la isla de Pórpora, la recorre con un jugador simulado y se apaga.
+        islandCheck {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-island')
+            systemProperty 'myhunterxh.islandCheck', 'true'
+        }
         data {
             data()
             programArguments.addAll '--mod', project.mod_id, '--all', '--output',
