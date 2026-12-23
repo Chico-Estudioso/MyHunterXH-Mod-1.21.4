@@ -7,6 +7,7 @@ build/
 run/
 runs/
 run-data/
+run-island/
 src/generated/
 
 # IDE
