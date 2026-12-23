@@ -1,9 +1,7 @@
 package com.myhunterxh.items;
 
-import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -40,9 +38,8 @@ public class HunterCard extends Item {
         tooltip.add(Component.literal("§7[Clic derecho para ver tu expediente]"));
         tooltip.add(Component.translatable("item.myhunterxh.hunter_card.desc"));
         if (FMLEnvironment.dist != Dist.CLIENT) return;
-        Player player = Minecraft.getInstance().player;
-        if (player == null) return;
-        INenCapability cap = player.getData(ModCapabilities.NEN);
+        // A través de ClientNenData: mencionar aquí clases de cliente impedía arrancar un servidor dedicado.
+        INenCapability cap = com.myhunterxh.client.ClientNenData.localPlayer();
         if (cap == null || !cap.isNenUnlocked()) {
             tooltip.add(Component.literal("§7Sin licencia de Cazador"));
             return;

@@ -207,8 +207,9 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
                 boolean beat = (NenCombatBar.armedTicks() / 4) % 2 == 0;
                 frame(g, x, y0, cw, chh, beat ? 0xFFFFFFFF : 0xFFFF4FB0);
                 frame(g, x - 1, y0 - 1, cw + 2, chh + 2, 0xFFFF4FB0);
-                g.fill(x, y0 - 4, x + cw, y0 - 2, 0xAA000000);
-                g.fill(x, y0 - 4, x + Math.round(cw * left), y0 - 2, left > 0.3F ? 0xFFFF4FB0 : 0xFFFF5050);
+                // El tiempo se vacía dentro de la ranura: encima está el rótulo "MODO NEN".
+                int h = Math.round((chh - 2) * left);
+                g.fill(x + 1, y0 + chh - 1 - h, x + cw - 1, y0 + chh - 1, left > 0.3F ? 0x66FF4FB0 : 0x66FF5050);
             }
 
             // cooldown: oscurece y muestra segundos
