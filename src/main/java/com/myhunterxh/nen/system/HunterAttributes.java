@@ -178,6 +178,17 @@ public final class HunterAttributes {
         return gain;
     }
 
+    /** Esfuerzo que se gana de una vez (entrenamientos de la isla). No cuenta para el tope diario. */
+    public static void award(ServerPlayer player, INenCapability cap, HunterAttribute a, int effort) {
+        int before = value(cap, a);
+        cap.setAttributeEffort(a, Math.max(cap.getAttributeEffort(a),
+                Math.min(effortFor(cfg().attrTrainedMax.get()), cap.getAttributeEffort(a) + effort)));
+        announceTiers(player, cap, a, before);
+        refreshPoints(player, cap);
+        NenProgression.recalculate(cap);
+        apply(player, cap);
+    }
+
     private static void announceTiers(ServerPlayer player, INenCapability cap, HunterAttribute a, int before) {
         int now = value(cap, a);
         for (int tier = 1; tier <= 3; tier++) {

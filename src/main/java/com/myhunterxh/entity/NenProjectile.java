@@ -73,6 +73,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
     private boolean gravity = false;
     private int pierce = 0; // golpes extra antes de disiparse
     private float lifesteal = 0.0F; // fraccion del dano que cura al dueno (0..1)
+    private boolean harmless = false; // ni daña ni deja huella
     private boolean powerSphere = false; // estilo "esfera de poder": nucleo grande + superficie orbital
     private net.minecraft.core.particles.ParticleOptions trailAccent = null; // acento tematico de la estela
     private final Set<UUID> hitEntities = new HashSet<>();
@@ -143,6 +144,19 @@ public class NenProjectile extends Projectile implements GeoEntity {
         return proj;
     }
 
+    /** Bola que no hace nada al tocar: quien la lanza decide si te ha dado (balonazos de Razor). */
+    public static NenProjectile trainingBall(ServerLevel level, Vec3 pos, Vec3 velocity, int color, float scale) {
+        NenProjectile proj = new NenProjectile(ModEntities.NEN_PROJECTILE.get(), level);
+        proj.harmless = true;
+        proj.damage = 0.0F;
+        proj.setColor(color);
+        proj.setRenderScale(scale);
+        proj.setPos(pos.x, pos.y, pos.z);
+        proj.setDeltaMovement(velocity);
+        level.addFreshEntity(proj);
+        return proj;
+    }
+
     /** Crea un proyectil en una posicion dada con velocidad inicial (p.ej. lluvia que cae). */
     public static NenProjectile spawnAt(ServerPlayer shooter, NenType type, float damage,
                                         Vec3 pos, Vec3 velocity, boolean impactCrater) {
@@ -198,7 +212,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
 
     @Override
     protected boolean canHitEntity(Entity entity) {
-        return super.canHitEntity(entity) && !hitEntities.contains(entity.getUUID());
+        return !harmless && super.canHitEntity(entity) && !hitEntities.contains(entity.getUUID());
     }
 
     @Override
@@ -379,7 +393,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
     protected void onHitBlock(net.minecraft.world.phys.BlockHitResult result) {
         super.onHitBlock(result);
         if (level().isClientSide) return;
-        impact(Vec3.atCenterOf(result.getBlockPos()));
+        if (!harmless) impact(Vec3.atCenterOf(result.getBlockPos()));
         discard();
     }
 
@@ -425,6 +439,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
         tag.putInt("Pierce", pierce);
         tag.putFloat("Lifesteal", lifesteal);
         tag.putBoolean("PowerSphere", powerSphere);
+        tag.putBoolean("Harmless", harmless);
     }
 
     @Override
@@ -448,6 +463,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
         pierce = tag.getInt("Pierce");
         lifesteal = tag.getFloat("Lifesteal");
         powerSphere = tag.getBoolean("PowerSphere");
+        harmless = tag.getBoolean("Harmless");
     }
 
     // ── GeckoLib ──────────────────────────────────────────────────────────────

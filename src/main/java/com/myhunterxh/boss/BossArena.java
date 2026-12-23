@@ -5,6 +5,9 @@ import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.dimension.GreedIsland;
 import com.myhunterxh.dimension.Porpora;
 import com.myhunterxh.entity.MentorEntity;
+import com.myhunterxh.dimension.island.IslandZone;
+import com.myhunterxh.island.IslandAccess;
+import com.myhunterxh.island.IslandStory;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenProgression;
@@ -158,9 +161,21 @@ public final class BossArena {
         }
         if (milestone) {
             // Hito: derrotar al último jefe nerfeado desbloquea y entrega la Llave de la Pórpora.
-            giveItem(player, new ItemStack(ModItems.PORPORA_KEY.get()));
             player.displayClientMessage(Component.translatable("boss.myhunterxh.all_done"), false);
-            player.displayClientMessage(Component.translatable("porpora.myhunterxh.unlocked"), false);
+            player.displayClientMessage(Component.translatable("porpora.myhunterxh.welcome"), false);
+            IslandStory.afterMeruem(player);
+        }
+        if (mode == BossMode.NORMAL) {
+            // Cada jefe abre una zona de la isla, y con el primero se tiene ya la llave.
+            for (IslandZone zone : IslandZone.sectors()) {
+                if (fight.def.id().equals(zone.boss)) {
+                    player.displayClientMessage(Component.translatable("island.myhunterxh.zone_opened",
+                            Component.translatable(zone.key())), false);
+                }
+            }
+            if (IslandAccess.giveKey(player)) {
+                player.displayClientMessage(Component.translatable("porpora.myhunterxh.unlocked"), false);
+            }
         }
         teleportTo(player, fight.returnDim, fight.returnPos, fight.returnYaw, fight.returnPitch);
     }

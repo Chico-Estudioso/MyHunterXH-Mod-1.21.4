@@ -4,6 +4,7 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.WorldNpcEntity;
+import com.myhunterxh.island.IslandFoes;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.story.underworld.UnderworldEnding;
@@ -44,6 +45,12 @@ public final class NenSpawnGate {
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(npc.getType()).getPath();
         ModWorldNpcs.NpcDef def = ModWorldNpcs.npcDef(id);
         if (def == null) return;
+
+        // En la isla no manda el rango: quien ha entrado ya sabe pelear.
+        if (IslandFoes.isFoe(id) && IslandFoes.onIsland(npc.level())) {
+            if (!IslandFoes.canAppear(npc, reason)) event.setSpawnCancelled(true);
+            return;
+        }
 
         NenConfig c = NenConfig.COMMON;
         Player nearest = npc.level().getNearestPlayer(npc, c.spawnCheckRadius.get().doubleValue());

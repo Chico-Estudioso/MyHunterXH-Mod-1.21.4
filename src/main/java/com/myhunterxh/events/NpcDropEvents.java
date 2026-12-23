@@ -2,6 +2,7 @@ package com.myhunterxh.events;
 
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.island.IslandFoes;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -47,7 +48,8 @@ public final class NpcDropEvents {
         ServerPlayer killer = event.getSource().getEntity() instanceof ServerPlayer sp ? sp : null;
 
         // Jenny a la cartera del matador (economia de la capability).
-        int jenny = jennyFor(name, rng);
+        boolean islander = IslandFoes.isFoe(name) && IslandFoes.onIsland(level);
+        int jenny = islander ? IslandFoes.jenny(ent) : jennyFor(name, rng);
         if (jenny > 0 && killer != null) {
             INenCapability cap = NenCapabilityProvider.get(killer);
             cap.addJenny(jenny);
@@ -55,6 +57,8 @@ public final class NpcDropEvents {
         }
 
         dropCollectibles(name, ent, level, rng);
+        ItemStack card = islander && killer != null ? IslandFoes.cardDrop(ent) : ItemStack.EMPTY;
+        if (!card.isEmpty()) ent.spawnAtLocation(level, card);
     }
 
     /** Jenny segun el tipo de NPC (0 = no suelta; mentores dan XP aparte). */

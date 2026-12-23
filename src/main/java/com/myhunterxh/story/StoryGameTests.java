@@ -1,11 +1,11 @@
 package com.myhunterxh.story;
 
-import com.mojang.authlib.GameProfile;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.entity.WorldNpcEntity;
+import com.myhunterxh.gametest.MockPlayers;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapability;
@@ -15,17 +15,13 @@ import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.story.underworld.UnderworldChapter;
 import com.myhunterxh.story.underworld.UnderworldEnding;
 import com.myhunterxh.story.underworld.UnderworldStory;
-import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.ChunkPos;
@@ -35,10 +31,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
 import java.util.List;
-import java.util.UUID;
 
 /** Pruebas del arco 2. Está en este paquete para poder mirar dentro de los combates. */
 @GameTestHolder(MyHunterXH.MOD_ID)
@@ -242,7 +236,7 @@ public final class StoryGameTests {
 
     /** Jugador de prueba en el centro del suelo, con Nen y ★3, y su alrededor cargado. */
     private static ServerPlayer player(GameTestHelper helper) {
-        ServerPlayer p = connect(helper.getLevel());
+        ServerPlayer p = MockPlayers.connect(helper.getLevel());
         p.setPos(helper.absoluteVec(new Vec3(3.5, 1, 3.5)));
         loadAround(p);
         INenCapability cap = NenCapabilityProvider.get(p);
@@ -251,17 +245,6 @@ public final class StoryGameTests {
         cap.setNenType(NenType.ENHANCER);
         cap.setHunterXP(UnderworldChapter.FIN.rank.getXpThreshold());
         NenProgression.recalculate(cap);
-        return p;
-    }
-
-    /** Como el jugador simulado de Minecraft, pero su conexión acepta los paquetes del mod. */
-    private static ServerPlayer connect(ServerLevel level) {
-        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "prueba"), false);
-        ServerPlayer p = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
-        Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
-        NetworkRegistry.configureMockConnection(connection);
-        level.getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
         return p;
     }
 

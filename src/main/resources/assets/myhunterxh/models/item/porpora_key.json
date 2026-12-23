@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "myhunterxh:item/star_fragment"
+    "layer0": "myhunterxh:item/porpora_key"
   }
 }

@@ -1,9 +1,12 @@
 package com.myhunterxh.items;
 
-import com.myhunterxh.boss.Bosses;
+import com.myhunterxh.boss.BossArena;
 import com.myhunterxh.dimension.Porpora;
+import com.myhunterxh.island.IslandAccess;
+import com.myhunterxh.island.IslandMap;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.story.StoryEncounters;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -13,9 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
 /**
- * Llave de la Pórpora Dimensión: solo funciona cuando el portador ha derrotado a todos los jefes de
- * Greed Island. Al usarla, entra al santuario de la Pórpora; usándola dentro, regresa al origen.
- * No se consume (es una llave reutilizable).
+ * Llave de la Pórpora: fuera, lleva a la isla (se consigue al cerrar el arco 2); dentro, abre el mapa. No se gasta.
  */
 public class PorporaKeyItem extends Item {
 
@@ -29,14 +30,18 @@ public class PorporaKeyItem extends Item {
             return InteractionResult.SUCCESS;
         }
         if (Porpora.isInside(sp)) {
-            Porpora.leave(sp);
+            IslandMap.open(sp);
             return InteractionResult.SUCCESS;
         }
         INenCapability cap = NenCapabilityProvider.get(sp);
-        if (cap == null || !Bosses.allDefeated(cap)) {
+        if (!IslandAccess.canEnter(cap)) {
             sp.displayClientMessage(Component.translatable("porpora.myhunterxh.locked"), true);
             return InteractionResult.FAIL;
         }
-        return Porpora.enter(sp) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+        if (BossArena.isInFight(sp.getUUID()) || StoryEncounters.isFighting(sp)) {
+            sp.displayClientMessage(Component.translatable("porpora.myhunterxh.busy"), true);
+            return InteractionResult.FAIL;
+        }
+        return IslandMap.enter(sp) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
     }
 }

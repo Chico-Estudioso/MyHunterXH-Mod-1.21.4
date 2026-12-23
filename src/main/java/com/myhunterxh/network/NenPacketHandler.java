@@ -20,6 +20,10 @@ public final class NenPacketHandler {
                 SyncNenDataPacket.CODEC,
                 SyncNenDataPacket::handleClient);
 
+        registrar.playToClient(WindPacket.TYPE, WindPacket.CODEC, WindPacket::handleClient);
+        registrar.playToClient(OpenIslandMapPacket.TYPE, OpenIslandMapPacket.CODEC, OpenIslandMapPacket::handleClient);
+        registrar.playToServer(IslandMapActionPacket.TYPE, IslandMapActionPacket.CODEC, IslandMapActionPacket::handleServer);
+
         registrar.playToServer(
                 NenTechniquePacket.TYPE,
                 NenTechniquePacket.CODEC,

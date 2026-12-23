@@ -118,6 +118,11 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(1.5F)
                     .noLootTable().sound(SoundType.COPPER).lightLevel(s -> 9));
 
+    /** Roca de la cantera de Pórpora: no se pica, se rompe a puñetazos durante el entrenamiento. */
+    public static final DeferredBlock<Block> AURA_ROCK = simple("aura_rock",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F)
+                    .noLootTable().sound(SoundType.AMETHYST).lightLevel(s -> 7));
+
     private ModBlocks() {}
 
     /** Registra un bloque simple junto con su BlockItem (en ModItems.ITEMS). */

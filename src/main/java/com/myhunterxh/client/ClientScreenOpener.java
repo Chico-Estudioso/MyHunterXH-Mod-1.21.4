@@ -59,6 +59,11 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.StoryChoiceScreen(question));
     }
 
+    /** Abre el mapa de la isla de Pórpora. */
+    public static void openIslandMap(com.myhunterxh.network.OpenIslandMapPacket data) {
+        Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.IslandMapScreen(data));
+    }
+
     /** Abre la pantalla detallada de la Tarjeta de Cazador. */
     public static void openHunterCard() {
         Minecraft.getInstance().setScreen(new HunterCardScreen());

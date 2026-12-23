@@ -1,5 +1,6 @@
 package com.myhunterxh.nen.capability;
 
+import com.myhunterxh.dimension.island.IslandZone;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
@@ -109,6 +110,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private String storyChapter = "";
     private int storyProgress = 0;
     private String storyChoice = "";
+    private String islandAnswer = "";
+    private final Map<String, Integer> trainingBest = new HashMap<>();
+    private final Map<String, Long> trainingDay = new HashMap<>();
 
     @Override public NenType getNenType() { return nenType; }
     @Override public void setNenType(NenType type) { this.nenType = type == null ? NenType.ENHANCER : type; }
@@ -443,6 +447,15 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public String getStoryChoice() { return storyChoice; }
     @Override public void setStoryChoice(String choice) { this.storyChoice = choice == null ? "" : choice; }
 
+    @Override public String getIslandAnswer() { return islandAnswer; }
+    @Override public void setIslandAnswer(String answer) { this.islandAnswer = answer == null ? "" : answer; }
+
+    @Override public int getTrainingBest(String zone) { return trainingBest.getOrDefault(zone, 0); }
+    @Override public void setTrainingBest(String zone, int grade) { trainingBest.put(zone, grade); }
+
+    @Override public long getTrainingDay(String zone) { return trainingDay.getOrDefault(zone, -1L); }
+    @Override public void setTrainingDay(String zone, long day) { trainingDay.put(zone, day); }
+
     @Override public int getAttributeEffort(com.myhunterxh.nen.HunterAttribute a) { return attributeEffort[a.ordinal()]; }
     @Override public void setAttributeEffort(com.myhunterxh.nen.HunterAttribute a, int v) { attributeEffort[a.ordinal()] = Math.max(0, v); }
     @Override public int getAttributeEffortToday(com.myhunterxh.nen.HunterAttribute a) { return attributeEffortToday[a.ordinal()]; }
@@ -571,6 +584,11 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.storyChapter = other.getStoryChapter();
         this.storyProgress = other.getStoryProgress();
         this.storyChoice = other.getStoryChoice();
+        this.islandAnswer = other.getIslandAnswer();
+        for (IslandZone zone : IslandZone.sectors()) {
+            this.trainingBest.put(zone.id, other.getTrainingBest(zone.id));
+            this.trainingDay.put(zone.id, other.getTrainingDay(zone.id));
+        }
         for (com.myhunterxh.nen.HunterAttribute a : com.myhunterxh.nen.HunterAttribute.values()) {
             setAttributeEffort(a, other.getAttributeEffort(a));
             setAttributeEffortToday(a, other.getAttributeEffortToday(a));
@@ -736,6 +754,13 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putString("storyChapter", storyChapter);
         tag.putInt("storyProgress", storyProgress);
         tag.putString("storyChoice", storyChoice);
+        tag.putString("islandAnswer", islandAnswer);
+        CompoundTag training = new CompoundTag();
+        for (IslandZone zone : IslandZone.sectors()) {
+            if (getTrainingBest(zone.id) > 0) training.putInt(zone.id, getTrainingBest(zone.id));
+            if (getTrainingDay(zone.id) >= 0) training.putLong(zone.id + "_day", getTrainingDay(zone.id));
+        }
+        tag.put("islandTraining", training);
         CompoundTag attributes = new CompoundTag();
         for (com.myhunterxh.nen.HunterAttribute a : com.myhunterxh.nen.HunterAttribute.values()) {
             // Por nombre, no por posición: así se puede reordenar el enum sin romper partidas.
@@ -917,6 +942,14 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         storyChapter = tag.getString("storyChapter");
         storyProgress = Math.max(0, tag.getInt("storyProgress"));
         storyChoice = tag.getString("storyChoice");
+        islandAnswer = tag.getString("islandAnswer");
+        CompoundTag training = tag.getCompound("islandTraining");
+        trainingBest.clear();
+        trainingDay.clear();
+        for (IslandZone zone : IslandZone.sectors()) {
+            if (training.contains(zone.id)) trainingBest.put(zone.id, training.getInt(zone.id));
+            if (training.contains(zone.id + "_day")) trainingDay.put(zone.id, training.getLong(zone.id + "_day"));
+        }
         CompoundTag attributes = tag.getCompound("attributes");
         for (com.myhunterxh.nen.HunterAttribute a : com.myhunterxh.nen.HunterAttribute.values()) {
             int[] v = attributes.getIntArray(a.getSerialName());

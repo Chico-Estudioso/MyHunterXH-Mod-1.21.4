@@ -4,6 +4,8 @@ import com.myhunterxh.boss.BossArena;
 import com.myhunterxh.boss.BossDef;
 import com.myhunterxh.boss.BossMode;
 import com.myhunterxh.boss.Bosses;
+import com.myhunterxh.dimension.Porpora;
+import com.myhunterxh.island.IslandAccess;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.network.chat.Component;
@@ -66,6 +68,12 @@ public final class CardUse {
         if (next == null || !next.id().equals(bossId)) {
             Component nextName = next == null ? Component.empty() : next.type().get().getDescription();
             player.displayClientMessage(Component.translatable("card.myhunterxh.not_yet", nextName), true);
+            return false;
+        }
+        // La primera carta funciona en cualquier sitio; las demás, solo dentro de la isla.
+        if (cap.hasDefeatedBoss(Bosses.ordered().getFirst().id()) && !Porpora.isInside(player)) {
+            IslandAccess.giveKey(player);
+            player.displayClientMessage(Component.translatable("card.myhunterxh.only_island"), false);
             return false;
         }
         return BossArena.start(player, def, BossMode.NORMAL);
