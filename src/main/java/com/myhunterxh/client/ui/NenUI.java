@@ -145,18 +145,20 @@ public final class NenUI {
         }
     }
 
-    /** Silueta rellena de seis valores de 0 a 100. Un valor negativo (no se conoce) se dibuja en el centro. */
+    /** Silueta rellena de seis valores: 0 el centro, 100 el borde de la rejilla; más de 100 se sale. Uno negativo (no se conoce) va al centro. */
     public static void radarShape(GuiGraphics g, int cx, int cy, int r, int[] values, int fill, int outline) {
         double[] xs = new double[6];
         double[] ys = new double[6];
+        int reach = r;
         for (int i = 0; i < 6; i++) {
-            double d = r * Math.max(0, Math.min(100, values[i])) / 100.0;
+            double d = r * Math.max(0, values[i]) / 100.0;
+            reach = Math.max(reach, (int) Math.ceil(d));
             xs[i] = cx + 0.5 + radarX(i, d);
             ys[i] = cy + 0.5 + radarY(i, d);
         }
         // Relleno por filas: en cada una, los cortes con los lados van por parejas (entra, sale).
         double[] cuts = new double[6];
-        for (int y = cy - r; y <= cy + r; y++) {
+        for (int y = cy - reach; y <= cy + reach; y++) {
             double line = y + 0.5;
             int n = 0;
             for (int i = 0; i < 6; i++) {

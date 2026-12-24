@@ -2,6 +2,7 @@ package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ClientScreenOpener;
+import com.myhunterxh.client.NenKeyMappings;
 import com.myhunterxh.client.ui.GuiActor;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.config.NenConfig;
@@ -14,17 +15,23 @@ import com.myhunterxh.nen.HunterRole;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.RivalSheet;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.innate.InnateAbility;
+import com.myhunterxh.nen.innate.InnateBuild;
+import com.myhunterxh.nen.innate.InnateOath;
+import com.myhunterxh.nen.innate.InnateState;
 import com.myhunterxh.nen.system.HunterAttributes;
 import com.myhunterxh.nen.system.NenAchievements;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.network.AttributeActionPacket;
 import com.myhunterxh.phone.Bestiary;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -60,6 +67,7 @@ public class HunterCardScreen extends NenScreen {
 
     private static final int ROW_TOP = 42;
     private static final int ROW_H = 17;
+    private static final int INNATE_W = 212;
 
     // Se recuerdan entre aperturas: repartir puntos o consultar un rival suele hacerse a ratos.
     private static int tab = TAB_FICHA;
@@ -109,6 +117,10 @@ public class HunterCardScreen extends NenScreen {
         }
         switch (tab) {
             case TAB_FICHA -> {
+                if (cap.innate().mustChoose() && in(mx, my, l + 142, t + 41, INNATE_W, 15)) {
+                    this.minecraft.setScreen(new InnateCreatorScreen());
+                    return true;
+                }
                 if (HunterAttributes.pointsFree(cap) > 0 && in(mx, my, l + 6, t + 210, 128, 12)) {
                     tab = TAB_ATRIBUTOS;
                     return true;
@@ -322,7 +334,8 @@ public class HunterCardScreen extends NenScreen {
         boolean hover = free > 0 && in(mouseX, mouseY, l + 6, t + 210, 128, 12);
         s(g, tr("points_free", free) + (free > 0 ? " »" : ""), l + 6, t + 212, hover ? 0xFFFFFFFF : free > 0 ? GOLD : DIM);
 
-        int cx = l + 249, cy = t + 118, r = 46;
+        innate(g, cap, l + 142, t + 41, mouseX, mouseY);
+        int cx = l + 249, cy = t + 122, r = 44;
         int[] trained = new int[total.length];
         for (HunterAttribute a : HunterAttribute.values()) trained[a.ordinal()] = HunterAttributes.trained(cap, a);
         int light = NenUI.lerp(color, 0xFFFFFFFF, 0.45F);
@@ -334,6 +347,36 @@ public class HunterCardScreen extends NenScreen {
         s(g, tr("trained"), l + 199, t + 209, DIM);
         g.fill(l + 270, t + 209, l + 277, t + 216, light);
         s(g, tr("points"), l + 281, t + 209, DIM);
+    }
+
+    /** Marca de prestigio y habilidad nata. Si aún no la ha elegido, se pulsa para hacerlo. */
+    private void innate(GuiGraphics g, INenCapability cap, int x, int y, int mouseX, int mouseY) {
+        InnateState state = cap.innate();
+        if (!state.isReborn()) return;
+        InnateBuild build = state.build();
+        int color = build == null ? GOLD : build.ability().color();
+        boolean hover = in(mouseX, mouseY, x, y, INNATE_W, 15);
+        g.fill(x, y, x + INNATE_W, y + 15, hover ? CELL_SEL : CELL_BG);
+        g.fill(x, y, x + 2, y + 15, color);
+        String mark = "✦".repeat(Math.min(5, state.rebirths()));
+        s(g, mark, x + 7, y + 4, color);
+        int tx = x + 12 + this.font.width(mark);
+        s(g, build == null ? tr("innate_choose") + " »" : Component.translatable(build.ability().key()).getString(), tx, y + 4,
+                build == null || hover ? GOLD : TEXT);
+        if (build == null) return;
+        String key = NenKeyMappings.INNATE.getTranslatedKeyMessage().getString();
+        right(g, "[" + key + "]", x + INNATE_W - 5, y + 4, DIM);
+        if (!hover) return;
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable(build.ability().key()).withColor(color & 0xFFFFFF));
+        if (build.ability() == InnateAbility.ELEMENTO) lines.add(Component.literal(build.element().getDisplayName()));
+        for (int i = 0; i < InnateAbility.DIALS; i++) lines.add(InnateCreatorScreen.dialText(build, i).copy().withStyle(ChatFormatting.GRAY));
+        for (InnateOath oath : build.oaths()) lines.add(Component.translatable(oath.key()).withStyle(ChatFormatting.RED));
+        if (!state.dormantHatsu().isEmpty() && cap.getCustomHatsu(state.dormantHatsu()) != null) {
+            lines.add(Component.translatable("innate.myhunterxh.dormant.sheet",
+                    cap.getCustomHatsu(state.dormantHatsu()).name()).withStyle(ChatFormatting.DARK_GRAY));
+        }
+        g.renderComponentTooltip(this.font, lines, mouseX, mouseY);
     }
 
     private static String today(INenCapability cap, HunterAttribute a) {
@@ -503,8 +546,9 @@ public class HunterCardScreen extends NenScreen {
             int theirs = foe.values()[i];
             s(g, name(a), x, y, TEXT);
             right(g, String.valueOf(mine[i]), l + 314, y, me);
-            right(g, theirs < 0 ? "?" : String.valueOf(theirs), l + 333, y, theirs < 0 ? DIM : BAD);
-            if (theirs >= 0) {
+            boolean beyond = theirs >= RivalSheet.BEYOND;
+            right(g, theirs < 0 ? "?" : beyond ? "∞" : String.valueOf(theirs), l + 333, y, theirs < 0 ? DIM : BAD);
+            if (theirs >= 0 && !beyond) {
                 int d = mine[i] - theirs;
                 right(g, (d > 0 ? "+" : "") + d, l + 354, y, d >= 0 ? GOOD : BAD);
             }
@@ -514,7 +558,7 @@ public class HunterCardScreen extends NenScreen {
         pair(g, tr("verdict"), Component.translatable(foe.verdict().key()).getString(), x, y + 6, foe.verdict().getColor());
 
         HunterAttribute gap = HunterAttribute.byIndex(foe.worst());
-        String advice = gap != null
+        String advice = foe.values()[0] >= RivalSheet.BEYOND ? tr("advice_beyond") : gap != null
                 ? tr("advice_gap", name(gap), Component.translatable(gap.trainKey()).getString())
                 : foe.verdict().ordinal() <= RivalSheet.Verdict.FAVORABLE.ordinal() ? tr("advice_ready") : tr("advice_level");
         box(g, x, y + 19, 122, 64, foe.verdict().getColor());

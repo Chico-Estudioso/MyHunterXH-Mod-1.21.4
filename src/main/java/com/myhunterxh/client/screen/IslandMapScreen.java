@@ -155,6 +155,7 @@ public class IslandMapScreen extends NenScreen {
             case MERCADO -> "mercader_tematico";
             case PUERTO -> "aldeano_cazador";
             case CONTRATOS -> "cazador_elite";
+            case PALACIO -> "porpora_centinela";
             default -> IslandTraining.of(selected.zone).teacher;
         };
     }

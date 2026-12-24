@@ -233,6 +233,13 @@ public final class NenClientGameEvents {
                             : com.myhunterxh.network.NenBeastPacket.Action.TOGGLE));
         }
 
+        // Habilidad nata: la usa o, si quedó por elegir, abre la elección.
+        while (NenKeyMappings.INNATE.consumeClick()) {
+            INenCapability innateCap = mc.player.getData(ModCapabilities.NEN);
+            if (mc.screen == null && innateCap.innate().mustChoose()) mc.setScreen(new com.myhunterxh.client.screen.InnateCreatorScreen());
+            else PacketDistributor.sendToServer(new com.myhunterxh.network.InnateUsePacket());
+        }
+
         // Teclas (consumiendo el click para evitar repeticiones).
         while (NenKeyMappings.TOGGLE_AURA.consumeClick()) {
             PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.TOGGLE_AURA));

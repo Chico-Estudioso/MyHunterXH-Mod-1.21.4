@@ -30,6 +30,9 @@ public final class NenKeyMappings {
     // atacar a lo que el dueno este mirando. Requiere el aura activada para conjurar.
     public static final KeyMapping NEN_BEAST = make("nen_beast", GLFW.GLFW_KEY_O);
 
+    /** Habilidad nata (arco 4): lo que hace depende de cuál se eligió al renacer. */
+    public static final KeyMapping INNATE = make("innate", GLFW.GLFW_KEY_J);
+
     private NenKeyMappings() {}
 
     private static KeyMapping make(String name, int key) {

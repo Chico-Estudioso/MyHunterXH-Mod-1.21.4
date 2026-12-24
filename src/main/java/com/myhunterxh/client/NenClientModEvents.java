@@ -35,6 +35,12 @@ public final class NenClientModEvents {
         // Nodos abiertos o cerrados por el Ojo de Aura.
         event.registerAbove(MyHunterXH.id("gyo_reading"),
                 MyHunterXH.id("aura_eye"), new com.myhunterxh.client.hud.AuraEyeOverlay());
+        // Habilidad nata: recarga y, con el Pulso, el aro de la mira.
+        event.registerAbove(MyHunterXH.id("aura_eye"),
+                MyHunterXH.id("innate"), new com.myhunterxh.client.hud.InnateOverlay());
+        // Gyo dentro del Palacio: todo blanco.
+        event.registerAbove(MyHunterXH.id("innate"),
+                MyHunterXH.id("palace"), new com.myhunterxh.client.hud.PalaceOverlay());
     }
 
     @SubscribeEvent
@@ -95,5 +101,6 @@ public final class NenClientModEvents {
         event.register(NenKeyMappings.HATSU_BAR);
         event.register(NenKeyMappings.HATSU_LOADOUT);
         event.register(NenKeyMappings.NEN_BEAST);
+        event.register(NenKeyMappings.INNATE);
     }
 }

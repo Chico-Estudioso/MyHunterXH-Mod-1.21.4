@@ -59,6 +59,12 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.StoryChoiceScreen(question));
     }
 
+    /** El renacer: primero lo que se va y después la elección de habilidad nata. */
+    public static void openReborn(com.myhunterxh.network.RebornPacket lost) {
+        Minecraft.getInstance().setScreen(lost.hexagon().length == 0 ? new com.myhunterxh.client.screen.InnateCreatorScreen()
+                : new com.myhunterxh.client.screen.ZeroScreen(lost));
+    }
+
     /** Abre el mapa de la isla de Pórpora. */
     public static void openIslandMap(com.myhunterxh.network.OpenIslandMapPacket data) {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.IslandMapScreen(data));
