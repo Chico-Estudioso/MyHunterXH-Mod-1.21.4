@@ -61,8 +61,7 @@ public final class NenImpact {
         level.sendParticles(new com.myhunterxh.particle.WaveParticleOptions(color, (float) (2.0 + radius)),
                 pos.x, pos.y, pos.z, 1, 0.0, 0.0, 0.0, 0.0);
 
-        List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                new AABB(pos, pos).inflate(radius), e -> e.isAlive() && e != source);
+        List<LivingEntity> targets = Aim.near(level, pos, radius, source);
 
         switch (type) {
             case ENHANCER -> {

@@ -11,9 +11,13 @@ import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.technique.ZetsuHandler;
+import com.myhunterxh.common.registry.ModEffects;
+import com.myhunterxh.hatsu.HatsuTechnique;
+import com.myhunterxh.hatsu.NenControl;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -90,7 +94,7 @@ public final class CombatNenEvents {
             // El puño (mano vacía) canaliza a pleno; armas vanilla apenas canalizan.
             // Resultado: max(dañoKo·canalización, dañoArma) → el puño supera armas vanilla
             // a partir del tier Avanzado.
-            if (attackerCap != null && attackerCap.isKoArmed()
+            if (attackerCap != null && attackerCap.isKoArmed() && !HatsuTechnique.isCasting()
                     && event.getSource().getDirectEntity() == attacker) {
                 NenTier tier = NenTier.fromLevel(attackerCap.getHunterLevel());
                 float channeling = NenImbuedItem.channelingFactor(weapon, gameTime);
@@ -211,6 +215,13 @@ public final class CombatNenEvents {
             paysXp = nenHit && attacker instanceof ServerPlayer && attacker != target && target.invulnerableTime <= 10;
         }
 
+        if (event.getSource().getEntity() instanceof ServerPlayer striker && striker != target) {
+            // Lectura de Aura: a quien le has leído el aura le entra todo mejor.
+            if (target.hasEffect(ModEffects.ANALYZED)) amount *= 1.0F + NenConfig.COMMON.hatsuAnalyzedBonus.get().floatValue();
+            // Golpear rompe la invisibilidad: es para llegar, no para pelear sin que te vean.
+            if (amount > 0.0F && striker.removeEffect(ModEffects.TRUE_INVISIBILITY)) striker.removeEffect(MobEffects.INVISIBILITY);
+        }
+
         // Señor del elemento: un Hatsu que acierta deja su huella.
         if (event.getSource().getEntity() instanceof ServerPlayer caster && openerCap != null) {
             com.myhunterxh.nen.innate.Innate.onHit(caster, openerCap, target, event.getSource());
@@ -221,6 +232,7 @@ public final class CombatNenEvents {
         INenCapability targetCap = NenCapabilityProvider.getOrNull(target);
         if (targetCap != null && targetCap.isNenActivated()) {
             float resist = com.myhunterxh.nen.technique.Stances.defense(target, targetCap);
+            if (NenControl.isSilenced(target)) resist *= NenConfig.COMMON.hatsuSilencedGuard.get().floatValue();
             if (resist > 0.0f) {
                 if (target instanceof ServerPlayer guard && amount >= 1.0F && target.invulnerableTime <= 10
                         && event.getSource().getEntity() instanceof LivingEntity foe && foe != target) {

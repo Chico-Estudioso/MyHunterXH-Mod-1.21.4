@@ -35,22 +35,26 @@ public final class NenBeam {
      */
     public static void cone(ServerLevel level, ServerPlayer source, NenType type,
                             double range, double halfAngleDeg, float damage, ParticleOptions accent) {
-        int color = type.getColor();
-        Vec3 eye = source.getEyePosition();
-        Vec3 look = source.getLookAngle();
-        double cosHalf = Math.cos(Math.toRadians(halfAngleDeg));
+        for (LivingEntity t : inCone(source, range, halfAngleDeg)) {
+            t.hurtServer(level, source.damageSources().playerAttack(source), damage);
+        }
+        spray(level, source, type.getColor(), range, halfAngleDeg, accent);
+    }
 
-        for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class,
-                source.getBoundingBox().inflate(range), e -> e.isAlive() && e != source)) {
+    /** Los que hay dentro del cono, sin contar a los que tapa una pared. */
+    public static List<LivingEntity> inCone(ServerPlayer source, double range, double halfAngleDeg) {
+        Vec3 eye = source.getEyePosition(), look = source.getLookAngle();
+        double cosHalf = Math.cos(Math.toRadians(halfAngleDeg));
+        return Aim.near(source, range).stream().filter(t -> {
             Vec3 to = t.getBoundingBox().getCenter().subtract(eye);
             double dist = to.length();
-            if (dist > range || dist < 1.0E-3) continue;
-            if (to.scale(1.0 / dist).dot(look) >= cosHalf) {
-                t.hurtServer(level, source.damageSources().playerAttack(source), damage);
-            }
-        }
+            return dist <= range && (dist < 1.0 || to.scale(1.0 / dist).dot(look) >= cosHalf) && source.hasLineOfSight(t);
+        }).toList();
+    }
 
-        // Chorro de particulas: se ensancha con la distancia (forma de cono).
+    /** Solo el chorro de partículas, que se ensancha con la distancia. */
+    public static void spray(ServerLevel level, ServerPlayer source, int color, double range, double halfAngleDeg, ParticleOptions accent) {
+        Vec3 eye = source.getEyePosition(), look = source.getLookAngle();
         int steps = 8;
         double spreadMax = Math.tan(Math.toRadians(halfAngleDeg)) * range;
         for (int i = 1; i <= steps; i++) {

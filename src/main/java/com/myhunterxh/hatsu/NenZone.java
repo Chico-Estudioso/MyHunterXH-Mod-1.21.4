@@ -84,32 +84,33 @@ public final class NenZone implements MauEffects.Active {
         Player ownerP = ownerId != null ? level.getPlayerByUUID(ownerId) : null;
         DamageSource src = ownerP != null
                 ? ownerP.damageSources().playerAttack(ownerP) : level.damageSources().magic();
-        for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class,
-                new AABB(center, center).inflate(radius), e -> e.isAlive() && e != ownerP)) {
-            switch (kind) {
-                case FIRE -> {
-                    t.hurtServer(level, src, damage);
-                    t.setRemainingFireTicks(60);
+        HatsuTechnique.asHatsu(() -> Aim.near(level, center, radius, ownerP).forEach(t -> touch(t, src)));
+    }
+
+    private void touch(LivingEntity t, DamageSource src) {
+        switch (kind) {
+            case FIRE -> {
+                t.hurtServer(level, src, damage);
+                t.setRemainingFireTicks(60);
+            }
+            case FROST -> {
+                t.hurtServer(level, src, damage * 0.5F);
+                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, interval + 20, 3));
+                t.setTicksFrozen(t.getTicksFrozen() + 80);
+            }
+            case POISON -> {
+                t.hurtServer(level, src, damage * 0.5F);
+                t.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 1));
+            }
+            case VOID -> {
+                Vec3 dir = center.subtract(t.position());
+                double d = dir.length();
+                if (d > 0.4) {
+                    Vec3 v = dir.scale(0.5 / d);
+                    t.push(v.x, 0.05, v.z);
+                    t.hurtMarked = true;
                 }
-                case FROST -> {
-                    t.hurtServer(level, src, damage * 0.5F);
-                    t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, interval + 20, 3));
-                    t.setTicksFrozen(t.getTicksFrozen() + 80);
-                }
-                case POISON -> {
-                    t.hurtServer(level, src, damage * 0.5F);
-                    t.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 1));
-                }
-                case VOID -> {
-                    Vec3 dir = center.subtract(t.position());
-                    double d = dir.length();
-                    if (d > 0.4) {
-                        Vec3 v = dir.scale(0.5 / d);
-                        t.push(v.x, 0.05, v.z);
-                        t.hurtMarked = true;
-                    }
-                    t.hurtServer(level, src, damage);
-                }
+                t.hurtServer(level, src, damage);
             }
         }
     }

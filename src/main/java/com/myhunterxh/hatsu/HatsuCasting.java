@@ -31,21 +31,25 @@ public final class HatsuCasting {
         if (tech == null) { clear(cap); return; }
         if (NenCombat.isLockedOut(cap)) { cancel(player, cap, tech); return; }
 
-        NenType type = cap.getNenType();
         int elapsed = cap.getCastProgress();
 
         switch (tech.castMode()) {
             case CHANNELED -> {
-                float cost = Math.max(0.0F, tech.channelCostPerTick(type))
-                        * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap)
-                        * com.myhunterxh.nen.innate.Innate.costMult(player, cap);
+                float cost = channelCost(cap, tech) * com.myhunterxh.nen.innate.Innate.costMult(player, cap);
                 if (cap.getCurrentAura() < cost) { endChannel(player, cap, tech, elapsed); return; }
                 if (cost > 0.0F) cap.consumeAura(cost, false);
-                boolean keepGoing = tech.onChannelTick(player, cap, elapsed);
+                boolean keepGoing;
+                HatsuTechnique.beginCast(HatsuTechnique.powerOf(cap, tech)); // canalizada pega con lo mismo que las demás
+                try {
+                    keepGoing = tech.onChannelTick(player, cap, elapsed);
+                } finally {
+                    HatsuTechnique.endCast();
+                }
                 int next = elapsed + 1;
                 cap.setCastProgress(next);
                 int max = tech.maxChannelTicks();
-                if (!keepGoing || (max > 0 && next >= max)) endChannel(player, cap, tech, next);
+                // Si no había nada que hacer al empezar (nadie a quien curar), no cuenta como usada.
+                if (!keepGoing || (max > 0 && next >= max)) endChannel(player, cap, tech, keepGoing || elapsed > 0 ? next : 0);
             }
             case CAST_TIME -> {
                 tech.onCastTick(player, cap, elapsed);
@@ -56,6 +60,14 @@ public final class HatsuCasting {
             }
             default -> clear(cap); // INSTANT/CHARGE no deberian estar aqui
         }
+    }
+
+    /** Aura por tick al canalizar, con la maestría, las mejoras del Árbol y el Control. */
+    private static float channelCost(INenCapability cap, HatsuTechnique tech) {
+        return Math.max(0.0F, tech.channelCostPerTick(cap.getNenType()))
+                * HatsuMastery.costMult(HatsuMastery.level(cap.getAbilityUsage(tech.id())))
+                * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, tech.id())
+                * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap);
     }
 
     /** El jugador suelta la tecla: termina la canalizacion o cancela el conjuro en curso. */
@@ -120,7 +132,7 @@ public final class HatsuCasting {
         if (total > 0) {
             applyCooldown(cap, tech, HatsuMastery.level(cap.getAbilityUsage(tech.id())));
             com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap,
-                    tech.channelCostPerTick(cap.getNenType()) * total);
+                    channelCost(cap, tech) * total);
             reward(player, cap, tech, cap.getAbilityUsage(tech.id()));
             if (total >= NenConfig.COMMON.customChannelPulse.get()) payOaths(player, cap, tech); // antes no ha salido nada
         }

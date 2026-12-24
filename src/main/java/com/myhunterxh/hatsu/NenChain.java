@@ -41,7 +41,7 @@ public final class NenChain {
             double best = jumpRange * jumpRange;
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class,
                     current.getBoundingBox().inflate(jumpRange),
-                    x -> x.isAlive() && x != owner && !hit.contains(x.getUUID()))) {
+                    x -> x.isAlive() && !Aim.friend(owner, x) && !hit.contains(x.getUUID()))) {
                 double d = e.distanceToSqr(current);
                 if (d < best) { best = d; next = e; }
             }

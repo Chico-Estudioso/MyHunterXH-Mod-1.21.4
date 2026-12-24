@@ -43,6 +43,9 @@ public class CustomHatsuTechnique extends HatsuTechnique {
     @Override public HatsuCastMode castMode() { return data.castMode(); }
     @Override public int maxChargeTicks() { return data.castMode() != HatsuCastMode.CHARGE ? 0
             : data.counterparts().contains(Counterpart.LONG_CHARGE) ? 80 : 40; }
+    @Override public float channelCostPerTick(NenType playerType) {
+        return costFor(playerType) * NenConfig.COMMON.customChannelCostMult.get().floatValue();
+    }
     @Override public int maxChannelTicks() { return data.castMode() == HatsuCastMode.CHANNELED ? 200 : 0; }
     @Override public int castTimeTicks() { return data.castMode() == HatsuCastMode.CAST_TIME ? 40 : 0; }
 
@@ -76,7 +79,7 @@ public class CustomHatsuTechnique extends HatsuTechnique {
         double effRange = cps.contains(Counterpart.SHORT_RANGE) ? data.range() * 0.5 : data.range();
         boolean imprecise = cps.contains(Counterpart.IMPRECISE);
         int effJumps = cps.contains(Counterpart.SINGLE_TARGET) ? 0 : Math.max(1, data.jumps());
-        Vec3 impact = HatsuImpact.lookImpact(p, effRange);
+        Vec3 impact = Aim.point(p, effRange), floor = Aim.ground(p, effRange);
         // Animación elegida (partículas del estilo) alrededor del lanzador.
         AnimStyleFx.play(level, data.animStyle(), p.position().add(0, 1, 0), data.accentColor());
         boolean did = false;
@@ -107,7 +110,7 @@ public class CustomHatsuTechnique extends HatsuTechnique {
                 }
                 case BEAM -> { NenBeam.cone(level, p, type, effRange, data.beamAngle(), dmg); did = true; }
                 case ZONE -> {
-                    NenZone.spawn(level, impact, data.radius(), data.durationTicks(), 10, type, p, data.zoneKind(), dmg);
+                    NenZone.spawn(level, floor, data.radius(), data.durationTicks(), 10, type, p, data.zoneKind(), dmg);
                     did = true;
                 }
                 case IMPACT -> { NenImpact.apply(level, impact, type, p, dmg); did = true; }
@@ -120,7 +123,7 @@ public class CustomHatsuTechnique extends HatsuTechnique {
                     did = true;
                 }
                 case CHAIN -> {
-                    LivingEntity first = nearestLookTarget(p, effRange);
+                    LivingEntity aimed = Aim.target(p, effRange), first = aimed != null ? aimed : nearestLookTarget(p, effRange);
                     if (first != null) {
                         NenChain.lightning(level, p, first, type.getColor(), dmg, effJumps, data.chainRange());
                         did = true;
@@ -136,8 +139,7 @@ public class CustomHatsuTechnique extends HatsuTechnique {
             p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0));
         }
         if (data.knockback() > 0) {
-            for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class,
-                    new AABB(impact, impact).inflate(Math.max(2.0, data.radius())), e -> e.isAlive() && e != p)) {
+            for (LivingEntity t : Aim.near(level, impact, Math.max(2.0, data.radius()), p)) {
                 Vec3 away = t.position().subtract(impact);
                 double d = away.length();
                 if (d > 0.2) {
@@ -156,12 +158,11 @@ public class CustomHatsuTechnique extends HatsuTechnique {
         Vec3 look = p.getLookAngle();
         LivingEntity best = null;
         double bestDist = range;
-        for (LivingEntity t : p.serverLevel().getEntitiesOfClass(LivingEntity.class,
-                p.getBoundingBox().inflate(range), e -> e.isAlive() && e != p)) {
+        for (LivingEntity t : Aim.near(p, range)) {
             Vec3 to = t.getBoundingBox().getCenter().subtract(eye);
             double dist = to.length();
             if (dist > range || dist < 0.01) continue;
-            if (to.normalize().dot(look) > 0.7 && dist < bestDist) {
+            if (to.normalize().dot(look) > 0.7 && dist < bestDist && p.hasLineOfSight(t)) {
                 bestDist = dist;
                 best = t;
             }

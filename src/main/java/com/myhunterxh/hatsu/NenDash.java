@@ -8,6 +8,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Desplazamiento instantáneo de aura (blink/parpadeo): teletransporta al lanzador en la dirección
@@ -28,16 +29,32 @@ public final class NenDash {
         Vec3 target = clip.getType() == HitResult.Type.MISS
                 ? end : clip.getLocation().subtract(look.scale(0.6));
 
-        double destY = target.y - player.getEyeHeight();
         ServerLevel level = player.serverLevel();
+        Vec3 feet = landing(player, target.subtract(0, player.getEyeHeight(), 0));
+        if (feet == null || feet.distanceToSqr(player.position()) < 1.0) return false;
         spark(level, player.position().add(0, player.getBbHeight() * 0.5, 0), color);
 
-        player.teleportTo(target.x, destY, target.z);
+        player.teleportTo(feet.x, feet.y, feet.z);
         player.fallDistance = 0.0F;
         player.resetFallDistance();
 
         spark(level, player.position().add(0, player.getBbHeight() * 0.5, 0), color);
         return true;
+    }
+
+    /** El primer hueco donde cabe, viniendo de más lejos a más cerca. Mirar al suelo o al techo ya no te mete dentro. */
+    @Nullable
+    private static Vec3 landing(ServerPlayer player, Vec3 wanted) {
+        Vec3 back = player.position().subtract(wanted);
+        int steps = Math.max(1, (int) Math.ceil(back.length() * 2));
+        for (int i = 0; i < steps; i++) {
+            Vec3 at = wanted.add(back.scale((double) i / steps));
+            for (double up = 0.0; up <= 2.0; up += 0.5) {
+                Vec3 feet = at.add(0, up, 0);
+                if (player.level().noCollision(player, player.getBoundingBox().move(feet.subtract(player.position())))) return feet;
+            }
+        }
+        return null;
     }
 
     private static void spark(ServerLevel level, Vec3 pos, int color) {

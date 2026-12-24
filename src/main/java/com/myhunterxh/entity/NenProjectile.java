@@ -2,7 +2,9 @@ package com.myhunterxh.entity;
 
 import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.common.registry.ModEntities;
+import com.myhunterxh.hatsu.Aim;
 import com.myhunterxh.hatsu.HatsuImpact;
+import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.NenImpact;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.particle.AuraParticleOptions;
@@ -79,6 +81,9 @@ public class NenProjectile extends Projectile implements GeoEntity {
     private boolean gravity = false;
     private int pierce = 0; // golpes extra antes de disiparse
     private float lifesteal = 0.0F; // fraccion del dano que cura al dueno (0..1)
+    private float splashDamage = 0.0F; // lo que reciben los de alrededor de donde da
+    private double splashRadius = 0.0;
+    private boolean volley = false; // parte de una ráfaga: cada bola cuenta aunque lleguen a la vez
     private boolean harmless = false; // ni daña ni deja huella
     private boolean fromBoss = false; // no deja huella en la arena ni toca a quien lo lanza
     private Consumer<LivingEntity> onStrike; // qué hace al dar, en vez de su daño
@@ -215,6 +220,19 @@ public class NenProjectile extends Projectile implements GeoEntity {
         this.hasImpulse = true;
     }
 
+    /** Una barrera se lo devuelve a quien lo lanzó. Los balones que hay que devolver a mano y las bolas de un entrenamiento, no. */
+    public void bounce(ServerPlayer by) {
+        if (harmless || isReturnable()) return;
+        if (onStrike != null || !(getOwner() instanceof LivingEntity from)) {
+            discard(); // lleva algo más que daño, o no hay a quién devolvérselo
+            return;
+        }
+        fromBoss = false;
+        impactCrater = false;
+        craterRadius = 0;
+        redirect(by, from.getBoundingBox().getCenter().subtract(position()).normalize().scale(Math.max(0.8, getDeltaMovement().length())));
+    }
+
     @Override
     public boolean isPickable() { return isReturnable() || super.isPickable(); }
 
@@ -235,6 +253,14 @@ public class NenProjectile extends Projectile implements GeoEntity {
     public NenProjectile setGravity(boolean value) { this.gravity = value; return this; }
     public NenProjectile setPierce(int hits) { this.pierce = Math.max(0, hits); return this; }
     public NenProjectile setLifesteal(float frac) { this.lifesteal = Math.max(0.0F, Math.min(1.0F, frac)); return this; }
+    /** También daña a los que haya alrededor de donde dé, en parte de su daño (1.0 = lo mismo que al primero). */
+    public NenProjectile setSplash(double radius, float share) {
+        this.splashRadius = Math.max(0.0, radius);
+        this.splashDamage = damage * Math.max(0.0F, share);
+        return this;
+    }
+    /** Es una de varias que salen a la vez: Minecraft ignoraría las que llegan juntas. */
+    public NenProjectile setVolley(boolean value) { this.volley = value; return this; }
     public NenProjectile setPowerSphere(boolean value) { this.powerSphere = value; return this; }
     /** Cratere de radio explicito al impactar (sustituye al blast de config). */
     public NenProjectile setCraterRadius(int radius) { this.craterRadius = Math.max(0, radius); return this; }
@@ -272,7 +298,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
     @Override
     protected boolean canHitEntity(Entity entity) {
         if (fromBoss && (entity == getOwner() || entity.getPersistentData().getBoolean(BossBrain.MINION))) return false;
-        return !harmless && super.canHitEntity(entity) && !hitEntities.contains(entity.getUUID());
+        return !harmless && super.canHitEntity(entity) && !hitEntities.contains(entity.getUUID()) && !Aim.friend(getOwner(), entity);
     }
 
     @Override
@@ -307,7 +333,8 @@ public class NenProjectile extends Projectile implements GeoEntity {
         double bestSq = homingRange * homingRange;
         Entity owner = getOwner();
         for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class,
-                getBoundingBox().inflate(homingRange), x -> x.isAlive() && x != owner && !hitEntities.contains(x.getUUID()))) {
+                getBoundingBox().inflate(homingRange), x -> x.isAlive() && !Aim.friend(owner, x)
+                        && !hitEntities.contains(x.getUUID()) && x.hasLineOfSight(this))) {
             double sq = e.distanceToSqr(this);
             Vec3 to = e.getBoundingBox().getCenter().subtract(position());
             if (to.dot(cur) <= 0) continue; // solo objetivos por delante
@@ -441,10 +468,11 @@ public class NenProjectile extends Projectile implements GeoEntity {
             return;
         }
         if (target instanceof LivingEntity living) {
-            living.hurtServer((ServerLevel) level(), damageSource(), damage);
-            if (lifesteal > 0.0F && getOwner() instanceof LivingEntity owner) {
-                owner.heal(damage * lifesteal);
-            }
+            float before = living.getHealth() + living.getAbsorptionAmount();
+            strike(living, damage);
+            float dealt = before - living.getHealth() - living.getAbsorptionAmount();
+            // Se roba lo que de verdad se quita: ni lo que frena una armadura ni lo que sobra al rematar.
+            if (lifesteal > 0.0F && dealt > 0.0F && getOwner() instanceof LivingEntity owner) owner.heal(dealt * lifesteal);
         }
         impact(target.position());
         if (pierce > 0) {
@@ -462,6 +490,12 @@ public class NenProjectile extends Projectile implements GeoEntity {
         discard();
     }
 
+    private void strike(LivingEntity target, float amount) {
+        if (amount <= 0.0F) return;
+        if (volley) target.invulnerableTime = 0;
+        HatsuTechnique.asHatsu(() -> target.hurtServer((ServerLevel) level(), damageSource(), amount));
+    }
+
     private DamageSource damageSource() {
         Entity owner = getOwner();
         if (owner instanceof ServerPlayer sp) return sp.damageSources().playerAttack(sp);
@@ -476,14 +510,16 @@ public class NenProjectile extends Projectile implements GeoEntity {
                 return;
             }
             ServerPlayer owner = getOwner() instanceof ServerPlayer sp ? sp : null;
+            if (splashRadius > 0.0) {
+                for (LivingEntity e : Aim.near(sl, pos, splashRadius, getOwner())) {
+                    if (hitEntities.add(e.getUUID())) strike(e, splashDamage);
+                }
+            }
             NenImpact.apply(sl, pos, nenType, owner, damage);
             if (craterRadius > 0) HatsuImpact.crater(sl, net.minecraft.core.BlockPos.containing(pos), craterRadius);
             else if (impactCrater) HatsuImpact.blast(sl, pos);
             if (impactWitherTicks > 0 && impactWitherRadius > 0.0) {
-                net.minecraft.world.phys.AABB area =
-                        new net.minecraft.world.phys.AABB(pos, pos).inflate(impactWitherRadius);
-                for (LivingEntity le : sl.getEntitiesOfClass(LivingEntity.class, area,
-                        e -> e.isAlive() && e != getOwner())) {
+                for (LivingEntity le : Aim.near(sl, pos, impactWitherRadius, getOwner())) {
                     le.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                             net.minecraft.world.effect.MobEffects.WITHER, impactWitherTicks, 1));
                 }
@@ -508,6 +544,9 @@ public class NenProjectile extends Projectile implements GeoEntity {
         tag.putBoolean("Gravity", gravity);
         tag.putInt("Pierce", pierce);
         tag.putFloat("Lifesteal", lifesteal);
+        tag.putFloat("SplashDamage", splashDamage);
+        tag.putDouble("SplashRadius", splashRadius);
+        tag.putBoolean("Volley", volley);
         tag.putBoolean("PowerSphere", powerSphere);
         tag.putBoolean("Harmless", harmless || fromBoss); // un proyectil de un combate a medias no vuelve a hacer daño
     }
@@ -532,6 +571,9 @@ public class NenProjectile extends Projectile implements GeoEntity {
         gravity = tag.getBoolean("Gravity");
         pierce = tag.getInt("Pierce");
         lifesteal = tag.getFloat("Lifesteal");
+        splashDamage = tag.getFloat("SplashDamage");
+        splashRadius = tag.getDouble("SplashRadius");
+        volley = tag.getBoolean("Volley");
         powerSphere = tag.getBoolean("PowerSphere");
         harmless = tag.getBoolean("Harmless");
     }
