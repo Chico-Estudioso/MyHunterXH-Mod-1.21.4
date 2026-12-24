@@ -29,6 +29,9 @@ vacío.
 **Perder ya no castiga.** No mueres ni pierdes cosas: vuelves a donde estabas, con la vida llena, tu carta de vuelta y un
 consejo contra ese jefe. Al ganar también vuelves solo. Si se va la luz a mitad de combate, al entrar estás en tu sitio.
 
+**En Pórpora**, lo que suelta un enemigo depende de la zona donde apareció. Antes podías llevarte a uno flojo hasta el centro y
+cobrarlo como si fuera de los fuertes.
+
 **El Creador de Hatsus** se abre al vencer a **Illumi, Hisoka o Razor**, el que quieras. Lo que ya tengas creado no se pierde.
 
 ## [0.69.0] — 2026-12-24 — El Creador de Hatsus, rehecho

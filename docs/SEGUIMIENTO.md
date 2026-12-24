@@ -223,6 +223,12 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Fallos que encontró jugando:** los animales de Pórpora aparecían dentro de las arenas; las explosiones dejaban objetos por el suelo;
   a Meruem a plena potencia no se le podía ganar, porque su drenaje te dejaba sin aura una y otra vez; la roca y el rugido de
   Uvogin, la cola de Neferpitou y el remate de Hisoka caían antes de poder salir corriendo. Corregidos.
+- **El más escondido:** a plena potencia los combates duraban cada vez una cosa. El jefe atacaba antes de que el terreno de alrededor
+  estuviera listo, y mientras tanto los golpes no le quitaban vida. Ahora el combate espera, y la vida a plena potencia está
+  reajustada: Illumi, el más corto, ronda el minuto y medio; Meruem, algo menos de cuatro minutos.
+- **De paso:** en Pórpora, las jennys y la carta de un enemigo salen de la zona donde apareció, no de donde muere.
+- **Por revisar:** Minecraft ignora los golpes que llegan a menos de medio segundo del anterior. Con espada, sumar Agilidad, clan
+  Netero y reliquia puede pasarse de rápido y perder golpes. Sin comprobar en juego.
 - **Arenas:** unos 4.200 bloques cada una y ninguno roto en los siete combates.
 - **Sin probar en juego:** T54–T60. El jugador de prueba no usa Hatsus: con los tuyos, los combates durarán menos.
 - **Por decidir:** repetir los jefes a plena potencia solo se puede con un comando, `/porpora challenge <jefe>`. Propongo que lo haga

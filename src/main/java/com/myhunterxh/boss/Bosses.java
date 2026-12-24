@@ -25,7 +25,7 @@ public final class Bosses {
         register(new BossDef("razor",      ModEntities.RAZOR,      1.40, 8.0,  400,  600,  2.70,  9.0, 1200, 1800));
         register(new BossDef("pouf",       ModEntities.POUF,       1.35, 7.5,  500,  750,  2.10,  8.5, 1500, 2250));
         register(new BossDef("uvogin",     ModEntities.UVOGIN,     0.80, 8.5,  600,  900,  1.30,  9.5, 1800, 2700));
-        register(new BossDef("neferpitou", ModEntities.NEFERPITOU, 0.95, 8.0,  800, 1200,  1.50,  9.0, 2400, 3600));
+        register(new BossDef("neferpitou", ModEntities.NEFERPITOU, 0.95, 8.0,  800, 1200,  1.35,  9.0, 2400, 3600));
         register(new BossDef("meruem",     ModEntities.MERUEM,     1.10, 8.0, 1200, 2000,  1.45,  9.5, 3600, 6000));
         ORDER = List.copyOf(BY_ID.values());
     }
