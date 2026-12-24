@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **En curso** | Veinte cartas, el Libro como álbum y el resto de pantallas (#302) |
-| **Siguiente** | Modelos en Blockbench y las nueve criaturas · las cinco habilidades natas que faltan |
-| **Esperando al autor** | Acceso a Blockbench · probar T11 y T13–T66 · qué hacer con los objetos de tienda sin uso |
+| **En curso** | Enemigos que crecen contigo, recarga de cartas y ritmo de la progresión (#303) |
+| **Siguiente** | Sondeo de los Hatsus, sobre todo los de utilidad · modelos en Blockbench y las nueve criaturas · las cinco habilidades natas que faltan |
+| **Esperando al autor** | Acceso a Blockbench · probar T11 y T13–T70 · qué hacer con los objetos de tienda sin uso |
 
 ## Cómo se lee
 
@@ -121,6 +121,16 @@ Pedido por el autor antes del arco 4.
 | J6 | Veinte cartas nuevas para Greed Island y Pórpora | 🔀 | #302 |
 | J7 | El Libro de cartas, como álbum | 🔀 | #302 |
 
+### Bloque 6 — Balance del mundo
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| B1 | Enemigos corrientes que crecen con el jugador | 🔀 | #303 |
+| B2 | Recarga por carta | 🔀 | #303 |
+| B3 | Ritmo de la progresión | 🔀 | #303 |
+| B4 | El balance nuevo llega a las partidas que ya existen | 🔀 | #303 |
+| B5 | Sondeo de Hatsus, sobre todo los de utilidad | 🔨 | — |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -211,12 +221,28 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T64 | El Libro como álbum | #302 | 🔀 | ¿Apetece llenarlo? ¿Se ve claro lo que te falta? |
 | T65 | Pantallas de técnicas y personaje | #302 | 🔀 | Árbol, equipar, Mau, Shu, mentor y rol. ¿Se entiende qué pide cada cosa? |
 | T66 | Pantallas de mundo | #302 | 🔀 | Teléfono, tablón, Ordenador, mafia, tienda, banco, Gacha, alquimia y Libro de Nen |
+| T67 | Enemigos corrientes | #303 | 🔀 | ¿Molestan lo justo? `/nen addxp <n>` sube de nivel (6.400 es nivel 41 y 40.000, el 100). Prueba el mismo Matón en los tres |
+| T68 | Recarga de cartas | #303 | 🔀 | ¿El Espejo cada 12 minutos es poco o mucho? ¿Se lee bien en el Libro cuánto falta? |
+| T69 | Ritmo de la progresión | #303 | 🔀 | **Lo más importante.** ¿A qué nivel llegas en una tarde? ¿Se disfruta o se hace largo? |
+| T70 | Tu partida de siempre | #303 | 🔀 | Los números nuevos entran solos. Si habías tocado la configuración, está al lado, terminada en `.anterior` |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-24 — Enemigos que crecen contigo y otro ritmo (#303)
+
+- **Hecho:** B1–B4.
+- **Los de la calle caen de un golpe a nivel 100**, como pediste; los que ya salen fuertes, no. La CI los pega de verdad en seis niveles
+  distintos y falla si eso se rompe. La tabla, en `BALANCE.md` §13.
+- **Encontrado de paso:** los cambios de balance de los últimos PR **no llegaban a una partida que ya existiera**, porque el archivo de
+  configuración se quedaba con los números viejos. Puede que lo que probaste hasta ahora fuera con el balance antiguo.
+- **También:** el Coliseo daba él solo ocho veces la experiencia que pide el nivel 100, y se podía subir lanzando Hatsus al aire.
+- **Decidido por mi cuenta, por confirmar:** un nivel de enemigo por cada cinco tuyos, y recargas de 15 segundos a 20 minutos según la rareza.
+- **Lo que no sé:** cuánto se tarda de verdad en subir. Los topes salen del código; el tiempo, jugando (T69).
+- **Sin probar en juego:** T67–T70.
 
 ### 2026-12-24 — Veinte cartas y todas las pantallas (#302)
 

@@ -54,6 +54,9 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     `InventoryScreen`: saldría con la postura de otro.
 23. **Cartas**: una carta nueva es una línea en `card/Cards`, su efecto en `CardEffects`, el emblema
     `textures/item/card_emblem_<id>.png`, su modelo y sus textos. `CardTests` falla si le falta algo. Si no serviría de nada, no se gasta.
+24. **Enemigos corrientes**: sus números en `ModWorldNpcs` son los que tienen a su nivel de salida; lo que crecen lo dice solo `FoeGrowth`. Al
+    tocar uno, mirar sus líneas `ENEMIGO` en la CI: los del principio caen de un golpe a nivel 100 y los fuertes no.
+25. **Cambiar un número de `NenConfig`** basta: `BalanceUpdate` lo lleva a las partidas que ya existen si nadie lo había tocado.
 
 ## Estado del proyecto (traspaso de sesión)
 
