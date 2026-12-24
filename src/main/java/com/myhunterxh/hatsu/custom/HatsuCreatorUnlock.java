@@ -29,15 +29,13 @@ public final class HatsuCreatorUnlock {
 
     /** Ajusta los slots según desbloqueo/nivel. Devuelve true si cambió (para sincronizar). */
     public static boolean update(ServerPlayer player, INenCapability cap) {
-        int want = slotsFor(cap);
+        // El primer hueco está siempre abierto. Sin este mínimo se avisaba al cliente en cada pasada, sin que cambiara nada.
+        int want = Math.max(1, slotsFor(cap));
         int have = cap.getCustomHatsuSlots();
         if (want == have) return false;
         cap.setCustomHatsuSlots(want);
         if (want > have) {
-            String key = have == 0
-                    ? "hatsu.myhunterxh.custom.unlocked"
-                    : "hatsu.myhunterxh.custom.slot_unlocked";
-            player.displayClientMessage(Component.translatable(key), false);
+            player.displayClientMessage(Component.translatable("hatsu.myhunterxh.custom.slot_unlocked"), false);
         }
         return true;
     }

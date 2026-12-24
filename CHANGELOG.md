@@ -3,6 +3,27 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.69.0] — 2026-12-24 — El Creador de Hatsus, rehecho
+
+**Ves lo que estás haciendo.** Tu personaje carga y lanza en bucle la técnica que estás montando contra un rival, con sus
+proyectiles, su zona, sus saltos y su empuje. Si cambias algo, cambia ahí mismo.
+
+**Más claro.** Tres pestañas: qué hace, con cuánta fuerza y a cambio de qué. Los ajustes son barras que se arrastran, con su
+valor en segundos, bloques o corazones y lo que cuestan en puntos. Solo salen los que tu técnica usa. Debajo ves lo que te
+va a gastar de verdad, cuánto tarda en recargarse y cuánto en cargarse. Cada cosa se explica al pasar el ratón.
+
+**Más justo:**
+
+- Las técnicas **canalizadas** se repetían enteras veinte veces por segundo: te curaban otras tantas y lo llenaban todo de
+  proyectiles y zonas. Ahora van a un golpe cada medio segundo y curan una vez. El daño de un rayo apenas cambia.
+- El **conjuro** pega el doble con la misma aura. Antes tardaba dos segundos para hacer lo mismo que un toque rápido.
+- Las canalizadas y las de conjuro ya **pagan todas sus contrapartes**. Antes se libraban de casi todas.
+- **Francotirador** te deja clavado también mientras cargas.
+- Los ajustes que no se usan ya no cuestan puntos, y las contrapartes que no te quitan nada ya no los dan.
+- Un código retocado a mano no puede traer valores imposibles.
+
+Tus Hatsus guardados siguen valiendo. Si sales con cambios sin guardar, te avisa.
+
 ## [0.68.0] — 2026-12-24 — El Palacio y el renacer
 
 **Arco 4: el final de la Parte 1.** Al caer Meruem, el talismán empieza a latir y el centro de la isla se abre. Dentro hay un

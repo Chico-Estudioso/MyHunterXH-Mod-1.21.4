@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **En curso** | Bloque 4: Palacio y renacer (#299) |
-| **Siguiente** | Rehacer la pantalla del Creador de Hatsus (U3) |
-| **Esperando al autor** | Acceso a Blockbench · probar T11 y T13–T49 |
+| **En curso** | Creador de Hatsus nuevo (#300) |
+| **Siguiente** | El resto de pantallas de técnicas (U3) |
+| **Esperando al autor** | Acceso a Blockbench · probar T11 y T13–T53 · decidir si el Creador se cierra hasta vencer a los tres jefes |
 
 ## Cómo se lee
 
@@ -121,7 +121,7 @@ Pedido por el autor antes del arco 4.
 | E6 | Modelos de mentores | ⛔ Falta Blockbench |
 | U1 | Estilo común de pantallas | ⬜ |
 | U2 | Pantallas de personaje | ⬜ |
-| U3 | Pantallas de técnicas | ⬜ |
+| U3 | Pantallas de técnicas | 🔨 Creador de Hatsus hecho (#300); faltan árbol, equipar, Mau y Shu |
 | U4 | Pantallas de mundo | ⬜ |
 | U5 | Icono para cada técnica (62) y uno por tipo de Nen | 🔀 #294 |
 
@@ -182,12 +182,32 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T47 | Pulso perfecto con retraso | #299 | 🔀 | En un servidor: ¿el aro y el golpe van a la vez? |
 | T48 | Volver a subir | #299 | 🔀 | ¿Se hace pesado hasta el nivel de antes? |
 | T49 | Objetos que piden rango | #299 | 🔀 | Recién renacido, con un talismán o una Esencia de Nen |
+| T50 | Creador de Hatsus nuevo | #300 | 🔀 | ¿Se entiende sin explicaciones? ¿Cabe con tu escala de GUI? ¿Se ve bien tu personaje? |
+| T51 | Lo que enseña el escenario | #300 | 🔀 | Guarda una técnica y lánzala: ¿se parece a lo que habías visto? |
+| T52 | Hatsus propios canalizados | #300 | 🔀 | Ahora van a un golpe cada medio segundo. Con daño 4 y coste 20 son 14 de daño y 60 de aura por segundo. ¿Se quedan cortos? |
+| T53 | Francotirador al cargar | #300 | 🔀 | Te tiene que dejar clavado mientras cargas |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-24 — El Creador de Hatsus, rehecho (#300)
+
+- **Hecho:** pantalla nueva con el estilo del resto del mod. A la izquierda, tu personaje carga y lanza en bucle lo que estás
+  montando; a la derecha, tres pestañas (qué hace, con cuánta fuerza, a cambio de qué); abajo, la balanza.
+- **Solo se enseña lo que cuenta:** los ajustes que tu técnica no usa no aparecen ni cuestan puntos, y una contraparte que no
+  le quita nada sale apagada y no da puntos.
+- **Fallos encontrados al escribir lo que hace cada cosa:** las técnicas canalizadas se repetían enteras veinte veces por segundo y se
+  libraban de casi todas las contrapartes; «Francotirador» no te clavaba al cargar; un código retocado a mano podía traer
+  valores imposibles. Corregidos y con prueba en la CI.
+- **El conjuro pega el doble** (`hatsu_cast.custom_cast_time_damage`): costaba lo mismo que un toque de la cargada, hacía lo
+  mismo y tardaba dos segundos.
+- **Los Hatsus ya guardados siguen valiendo.** Al volver a guardarlos se les aplican las cuentas nuevas.
+- **Por decidir:** el diseño dice que el Creador se abre al vencer a Illumi, Hisoka y Razor, pero el primer hueco ha estado
+  siempre abierto. Lo he dejado como estaba. Y «Al instante» cuesta 5 puntos por hacer lo mismo que un toque de la cargada.
+- **Sin probar en juego:** T50–T53.
 
 ### 2026-12-24 — El Palacio y el renacer (#299)
 

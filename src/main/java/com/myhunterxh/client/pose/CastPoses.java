@@ -221,8 +221,43 @@ public final class CastPoses {
 
     // ── Fotos ─────────────────────────────────────────────────────────────────
 
+    /** Mientras se dibuja al jugador dentro de una pantalla, su postura es esta y no la que lleve en el mundo. */
+    private static boolean posing;
+    private static Frame posed;
+
+    /** Dibuja con {@code draw} al jugador en la postura {@code frame} (null: la suya de reposo). */
+    public static void drawPosed(Frame frame, Runnable draw) {
+        posing = true;
+        posed = frame;
+        try {
+            draw.run();
+        } finally {
+            posing = false;
+            posed = null;
+        }
+    }
+
+    /** Cómo se vería {@code phase} a los {@code t} ticks de empezar, sin que nadie esté lanzando nada. Null si ya acabó. */
+    public static Frame sample(CastFocus focus, NenType type, int color, Phase phase, float t, float full) {
+        State s = new State();
+        s.phase = phase;
+        s.focus = focus;
+        s.type = type;
+        s.color = color;
+        s.full = full;
+        PoseClip charge = body.get(focus.id + ".charge"), chargeHands = hands.get(focus.id + ".charge");
+        if (phase == Phase.RELEASE && charge != null && chargeHands != null) {
+            s.fromBody = charge.sample(full / 20.0F);
+            s.fromHands = chargeHands.sample(full / 20.0F);
+            s.fromWeight = 1.0F;
+            s.fromEnergy = 1.0F;
+        }
+        return at(s, t, ticks + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+    }
+
     /** Lo que hace {@code player} ahora mismo, o null si nada. */
     public static Frame frame(Player player, float partial) {
+        if (posing) return posed;
         State s = STATES.get(player.getId());
         Frame f = s == null ? null : frame(s, partial);
         return f != null ? f : koFrame(player, partial);
@@ -237,7 +272,12 @@ public final class CastPoses {
     }
 
     private static Frame frame(State s, float partial) {
-        float t = Math.max(0.0F, ticks + partial - s.start), sec = t / 20.0F, age = ticks + partial;
+        return at(s, Math.max(0.0F, ticks + partial - s.start), ticks + partial);
+    }
+
+    /** A los {@code t} ticks de empezar la fase en la que está. {@code age} solo mueve los temblores y los brillos. */
+    private static Frame at(State s, float t, float age) {
+        float sec = t / 20.0F;
         if (s.phase == Phase.STOP) {
             float w = s.fromWeight * (1.0F - t / BLEND_OUT);
             if (w <= 0.0F || s.fromBody == null) return null;

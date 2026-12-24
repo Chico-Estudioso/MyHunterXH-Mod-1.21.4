@@ -23,6 +23,7 @@ public final class HatsuCasting {
 
     /** Avanza el casteo en curso del jugador (llamar cada tick del servidor). */
     public static void serverTick(ServerPlayer player, INenCapability cap) {
+        rootIfSniper(player, cap);
         String id = cap.getCastingHatsu();
         if (id.isEmpty()) return;
 
@@ -32,12 +33,6 @@ public final class HatsuCasting {
 
         NenType type = cap.getNenType();
         int elapsed = cap.getCastProgress();
-
-        // Francotirador: te clava en el sitio mientras apuntas (canalizas / conjuras).
-        // Control 90: ya puede moverse mientras tanto.
-        if (!com.myhunterxh.nen.system.HunterAttributes.has(cap, com.myhunterxh.nen.HunterAttribute.CONTROL, 3)) {
-            rootIfSniper(player, tech);
-        }
 
         switch (tech.castMode()) {
             case CHANNELED -> {
@@ -110,6 +105,7 @@ public final class HatsuCasting {
                 reward(player, cap, tech, usesBefore);
                 if (!primed) com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap, cost);
                 com.myhunterxh.nen.innate.Innate.afterCast(player, cap, innate);
+                payOaths(player, cap, tech);
             }
         }
         if (executed) CastAnim.release(player, tech);
@@ -126,10 +122,18 @@ public final class HatsuCasting {
             com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap,
                     tech.channelCostPerTick(cap.getNenType()) * total);
             reward(player, cap, tech, cap.getAbilityUsage(tech.id()));
+            if (total >= NenConfig.COMMON.customChannelPulse.get()) payOaths(player, cap, tech); // antes no ha salido nada
         }
         CastAnim.stop(player);
         clear(cap);
         NenCapabilityProvider.sync(player);
+    }
+
+    /** Las contrapartes de un Hatsu propio se pagan igual se lance como se lance. Después de poner la recarga. */
+    private static void payOaths(ServerPlayer player, INenCapability cap, HatsuTechnique tech) {
+        if (tech instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique own) {
+            com.myhunterxh.hatsu.custom.CustomHatsuCast.onCast(player, cap, own);
+        }
     }
 
     /** Cancela el casteo sin efecto ni cooldown (interrumpido). */
@@ -155,11 +159,13 @@ public final class HatsuCasting {
     }
 
     /**
-     * Si la tecnica en curso es un Hatsu propio con la contraparte <b>Francotirador</b>, inmoviliza al
-     * lanzador durante el apuntado: lentitud extrema y velocidad horizontal a cero cada tick.
+     * Si lo que prepara (cargando, conjurando o canalizando) es un Hatsu propio con la contraparte <b>Francotirador</b>, lo
+     * inmoviliza: lentitud extrema y velocidad horizontal a cero cada tick. Con Control 90 ya puede moverse.
      */
-    private static void rootIfSniper(ServerPlayer player, HatsuTechnique tech) {
-        if (tech instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique cht
+    private static void rootIfSniper(ServerPlayer player, INenCapability cap) {
+        String id = cap.getCastingHatsu().isEmpty() ? CastAnim.charging(player) : cap.getCastingHatsu();
+        if (id.isEmpty() || com.myhunterxh.nen.system.HunterAttributes.has(cap, com.myhunterxh.nen.HunterAttribute.CONTROL, 3)) return;
+        if (com.myhunterxh.hatsu.custom.HatsuLookup.resolve(cap, id) instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique cht
                 && cht.data().counterparts().contains(com.myhunterxh.hatsu.custom.Counterpart.SNIPER)) {
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 6, 10, false, false));
             Vec3 m = player.getDeltaMovement();

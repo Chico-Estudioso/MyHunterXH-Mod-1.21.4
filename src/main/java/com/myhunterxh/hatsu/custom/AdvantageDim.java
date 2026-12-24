@@ -20,7 +20,8 @@ public enum AdvantageDim {
     SPEED(1.0, 3.0, NenType.EMITTER, null, d -> d.speed()),
     DURATION(40.0, 0.05, NenType.CONJURER, null, d -> d.durationTicks()),
     PIERCE(0.0, 2.0, NenType.EMITTER, null, d -> d.pierce()),
-    JUMPS(0.0, 2.0, NenType.EMITTER, NenType.SPECIALIST, d -> d.jumps()),
+    /** El primer salto viene con la cadena. */
+    JUMPS(1.0, 2.0, NenType.EMITTER, NenType.SPECIALIST, d -> d.jumps()),
     HOMING(0.0, 4.0, NenType.EMITTER, NenType.MANIPULATOR, d -> d.homing() ? 1 : 0),
     LIFESTEAL(0.0, 10.0, NenType.ENHANCER, null, d -> d.lifesteal()),
     CRATER(0.0, 3.0, NenType.ENHANCER, NenType.TRANSMUTER, d -> d.craterRadius()),

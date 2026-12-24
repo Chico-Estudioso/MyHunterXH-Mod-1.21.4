@@ -42,6 +42,12 @@ public final class CastAnim {
         return (int) Math.max(0, Math.min(claimed, real));
     }
 
+    /** La técnica que está cargando, o vacío. */
+    public static String charging(ServerPlayer player) {
+        Charge c = CHARGING.get(player.getUUID());
+        return c == null ? "" : c.techniqueId;
+    }
+
     /** Deja la carga sin lanzar nada. */
     public static void cancelCharge(ServerPlayer player) {
         if (CHARGING.remove(player.getUUID()) != null) stop(player);

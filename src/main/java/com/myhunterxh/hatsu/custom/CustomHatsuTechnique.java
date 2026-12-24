@@ -1,5 +1,6 @@
 package com.myhunterxh.hatsu.custom;
 
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.entity.NenProjectile;
 import com.myhunterxh.hatsu.HatsuCastMode;
 import com.myhunterxh.hatsu.HatsuImpact;
@@ -40,21 +41,34 @@ public class CustomHatsuTechnique extends HatsuTechnique {
 
     @Override public String nameKey() { return data.name(); } // nombre libre del jugador (fallback literal)
     @Override public HatsuCastMode castMode() { return data.castMode(); }
-    @Override public int maxChargeTicks() { return data.castMode() == HatsuCastMode.CHARGE ? 40 : 0; }
+    @Override public int maxChargeTicks() { return data.castMode() != HatsuCastMode.CHARGE ? 0
+            : data.counterparts().contains(Counterpart.LONG_CHARGE) ? 80 : 40; }
     @Override public int maxChannelTicks() { return data.castMode() == HatsuCastMode.CHANNELED ? 200 : 0; }
     @Override public int castTimeTicks() { return data.castMode() == HatsuCastMode.CAST_TIME ? 40 : 0; }
 
     @Override
     public boolean execute(ServerPlayer player, INenCapability cap) {
-        return apply(player, scaled(data.damage()));
+        // Un conjuro tarda y se puede cortar: a cambio, pega más con la misma aura. Nunca tanto como una carga completa.
+        float power = data.castMode() == HatsuCastMode.CAST_TIME ? NenConfig.COMMON.customCastTimeDamage.get().floatValue() : 1.0F;
+        return apply(player, scaled(data.damage() * power), true);
     }
 
     @Override
     public boolean executeCharged(ServerPlayer player, INenCapability cap, float chargePct) {
-        return apply(player, scaledCharged(data.damage(), chargePct));
+        return apply(player, scaledCharged(data.damage(), chargePct), true);
     }
 
-    private boolean apply(ServerPlayer p, float dmg) {
+    /**
+     * Canalizada: un pulso cada cierto tiempo. El primero no sale hasta cumplir el plazo, para que un toque rápido no sea
+     * una técnica instantánea por una fracción del aura; y la curación, las mejoras y el salto son solo del primero.
+     */
+    @Override
+    public boolean onChannelTick(ServerPlayer player, INenCapability cap, int elapsed) {
+        int every = NenConfig.COMMON.customChannelPulse.get(), held = elapsed + 1;
+        return held % every != 0 || apply(player, scaled(data.damage()), held == every);
+    }
+
+    private boolean apply(ServerPlayer p, float dmg, boolean opening) {
         ServerLevel level = p.serverLevel();
         NenType type = type();
         var cps = data.counterparts();
@@ -112,12 +126,12 @@ public class CustomHatsuTechnique extends HatsuTechnique {
                         did = true;
                     }
                 }
-                case DASH -> { if (NenDash.blink(p, effRange, type.getColor())) did = true; }
+                case DASH -> { if (!opening || NenDash.blink(p, effRange, type.getColor())) did = true; }
             }
         }
         // Ventajas de utilidad al lanzar.
-        if (data.selfHeal() > 0) p.heal(data.selfHeal());
-        if (data.selfBuff()) {
+        if (opening && data.selfHeal() > 0) p.heal(data.selfHeal());
+        if (opening && data.selfBuff()) {
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 1));
             p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0));
         }

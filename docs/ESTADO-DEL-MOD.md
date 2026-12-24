@@ -45,7 +45,10 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
   `client/pose/` la anima. `CastPoses` guarda quién está en qué postura, `PlayerPoser` mueve el cuerpo (vía `PlayerModelMixin`),
   `FirstPersonCast` las manos y `EnergyRenderer` la energía. Clips en `assets/myhunterxh/player_animations/`; se retocan con
   `docs/blockbench/LEEME.md`.
-- **Creador de Hatsus** ✅ (`hatsu/custom/`): el jugador diseña su Hatsu (efectos, parámetros, contrapartes, balance por puntos, export/import, vista previa 3D). Doc: `DISENO-CREADOR-HATSUS.md`.
+- **Creador de Hatsus** ✅ (`hatsu/custom/`; pantalla nueva sin confirmar en juego): el jugador diseña su Hatsu (efectos, ajustes,
+  contrapartes, balance por puntos, copiar y pegar códigos). `HatsuDial` tiene los límites de cada ajuste y `HatsuDraft` limpia
+  todo lo que llega al servidor. La vista previa es `client/ui/HatsuStage`, con las posturas de carga del juego. Doc:
+  `DISENO-CREADOR-HATSUS.md`.
 
 ## 3. Shu (周) ✅
 
