@@ -1622,10 +1622,10 @@ public final class NenConfig {
         b.comment("Las seis bestias alfa de Porpora").push("alphas");
         alphaMargin = b.comment("Niveles por debajo del tuyo que tiene una alfa, sin bajar nunca del de su zona")
                 .defineInRange("level_margin", 10, 0, 100);
-        alphaHealth = b.comment("Vida de partida").defineInRange("health", 70.0, 1.0, 100000.0);
-        alphaHealthPerLevel = b.comment("Vida por nivel").defineInRange("health_per_level", 1.6, 0.0, 1000.0);
-        alphaDamage = b.comment("Golpe de partida").defineInRange("damage", 9.0, 0.0, 1000.0);
-        alphaDamagePerLevel = b.comment("Golpe por nivel").defineInRange("damage_per_level", 0.12, 0.0, 100.0);
+        alphaHealth = b.comment("Vida de partida").defineInRange("health", 45.0, 1.0, 100000.0);
+        alphaHealthPerLevel = b.comment("Vida por nivel").defineInRange("health_per_level", 1.05, 0.0, 1000.0);
+        alphaDamage = b.comment("Golpe de partida").defineInRange("damage", 10.0, 0.0, 1000.0);
+        alphaDamagePerLevel = b.comment("Golpe por nivel").defineInRange("damage_per_level", 0.14, 0.0, 100.0);
         alphaRest = b.comment("Ticks entre dos golpes (dos tercios por debajo de media vida)").defineInRange("rest_ticks", 26, 4, 400);
         alphaBackMinutes = b.comment("Minutos de juego hasta que vuelve una alfa vencida").defineInRange("back_minutes", 20, 0, 10000);
         alphaXpPerLevel = b.comment("XP de Cazador al vencer a una, por nivel suyo").defineInRange("xp_per_level", 1.5, 0.0, 1000.0);

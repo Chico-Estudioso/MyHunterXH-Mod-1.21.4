@@ -8,7 +8,8 @@
 - Que la caza mejore al personaje: habilidades, puntos, fuerza, prestigio, objetos y armaduras.
 - Que la calidad dependa de con qué cazas y de lo fuerte que sea la presa.
 
-Lo marcado con 🟨 es propuesta. **Nada de esto está construido todavía.** Las imágenes son dibujos, no capturas.
+Lo marcado con 🟨 es propuesta. **La caza (punto 1) ya está en el juego**; los minerales y la expansión, todavía no. Las imágenes son dibujos, no
+capturas. Los números de la caza están en `BALANCE.md` §15.
 
 ## Cómo encaja todo
 
@@ -27,10 +28,15 @@ Hoy solo se puede renacer **una vez**: el Palacio se queda vacío después. Hace
 
 ![Pantalla de despiece](img/caza-despiece.png)
 
-Al caer una presa, su cuerpo se queda unos minutos. Clic derecho con un cuchillo y se abre el despiece. Cada parte es un minijuego y
+Al caer una presa, su cuerpo se queda cuatro minutos. Clic derecho con un cuchillo y se abre el despiece. Cada parte es un minijuego y
 **solo se intenta una vez**. El botín normal de Minecraft sigue cayendo igual: esto se añade, no quita nada.
 
-### Los minijuegos 🟨
+- **Los animales y monstruos corrientes solo dejan cuerpo si llevas un cuchillo encima.** Si no, cualquier granja se llenaría. Gon te lo cuenta la
+  primera vez.
+- **Solo despieza quien cazó.** Es su presa.
+- No dejan cuerpo las crías, los enemigos de un capítulo ni los jefes de Greed Island, porque su arena se cierra.
+
+### Los minijuegos
 
 ![Los cinco minijuegos y el resultado](img/caza-minijuegos.png)
 
@@ -42,9 +48,11 @@ Al caer una presa, su cuerpo se queda unos minutos. Clic derecho con un cuchillo
 | **Latido** | Núcleos y corazones | Pulsas al ritmo, cuando el aro toca el centro |
 | **Nodos** | El aura que queda en alguien con Nen | Memorizas en qué orden se encienden y los cierras |
 
-Duran entre 3 y 8 segundos. En la configuración se podrán apagar: entonces cada parte sale a media nota.
+Duran unos segundos, y más cuanto mejor es la presa. En la configuración se pueden apagar (`hunt.minigames`): entonces cada parte sale a media nota.
 
-### La calidad 🟨
+**La nota la pone el servidor.** Tu pantalla solo le manda lo que has hecho con el ratón, y él repite la partida igual. Así nadie se inventa una SS.
+
+### La calidad
 
 Usa las mismas letras que las cartas: D, C, B, A, S y SS.
 
@@ -64,25 +72,28 @@ Usa las mismas letras que las cartas: D, C, B, A, S y SS.
 | Garras, cuernos, caparazón | Fuego y explosiones |
 | Colmillos y huesos | Puños, Ko y mazas |
 | Ojos, veneno, tinta | Flechas y fuego |
-| Núcleo y aura | Que te viera venir: sale mejor si empezaste en Zetsu |
+| Núcleo y aura | Los Hatsus que hieren solo con aura, y que te viera venir: sale mejor si empezaste en Zetsu |
 
-- **Tu pulso** en el minijuego. Un cuchillo mejor ensancha las zonas buenas, y la aplicación *Despellejar* del hacha con Shu también. Hoy
-  esa aplicación no hace nada; por fin tendría sentido.
+- **Tu pulso** en el minijuego. El Cuchillo de Nen ensancha las zonas buenas, y la aplicación *Despellejar* del hacha con Shu también, que hasta
+  ahora no hacía nada.
 
 Así elegir el Hatsu es parte de la caza: si quieres la piel, no uses fuego.
 
-### Las presas 🟨
+### Las presas
 
 | Grupo | Cuáles | Partes |
 |---|---|---|
-| **Menores** | Animales y monstruos de Minecraft | 1 a 3 |
+| **Menores** | 32 animales y monstruos de Minecraft | 1 a 3 |
 | **Alfas** | Una por zona de Pórpora. Crecen contigo casi a la par | 5 |
-| **Personas con Nen** | Cazadores, criminales, Guardianes | Aura, bolsa e insignia |
-| **Colosos** | Warden, Wither y dragón del End | 4 o 5 |
+| **Personas con Nen** | Cazadores, criminales, Guardianes. Diecinueve, y solo si ya han despertado el Nen | Aura, bolsa e insignia |
+| **Colosos** | Guardián anciano, Warden, Wither y dragón del End | 4 o 5 |
 | **Bestias de Nen** | Las nueve de Blockbench (E3) | 6 o más |
 
 **Las seis alfas no necesitan Blockbench para empezar.** Salen con modelos de Minecraft agrandados y con aura, y se cambian cuando haya modelo.
 Además dan uso a objetos que hoy se venden y no sirven para nada:
+
+Cada alfa tiene su guarida: aparece por su zona, avisa al llegar y vuelve veinte minutos después de caer. Sus ataques se ven venir en el suelo, como los de los
+jefes, y por debajo de media vida se enfurece. **Su objeto cae si le sacas bien su parte más conocida** (B o mejor), y hace falta uno para forjar de A en adelante.
 
 | Zona | Alfa | Pieza que ya existe | Instinto |
 |---|---|---|---|
@@ -93,25 +104,26 @@ Además dan uso a objetos que hoy se venden y no sirven para nada:
 | Pantano | Acechador | Mandíbula del Acechador | **Trepar**: subes paredes |
 | Altiplano | Gusano reptante | Diente del Gusano Reptante | **Temblor**: notas lo que se mueve bajo tierra |
 
-**A las personas no se les corta nada** 🟨. Se les registra: descoser la insignia, forzar la bolsa y cerrar los nodos antes de que se disipe el aura.
+**A las personas no se les corta nada** 🟨. Se les registra: descoser la insignia, forzar la bolsa y cerrar los nodos antes de que se disipe el aura. La bolsa
+da Jenny y la insignia se entrega con clic derecho a cambio de reputación.
 Pega con la historia, da minijuegos propios y evita que el mod se ponga macabro. Si lo prefieres más crudo, dímelo.
 
-### Qué ganas tú 🟨
+### Qué ganas tú
 
 ![La ofrenda y el estudio de una presa](img/caza-ofrenda-estudio.png)
 
 | Lo que pediste | Cómo |
 |---|---|
-| **Puntos** | Completar el *estudio* de una especie, con todas sus partes en A o en su techo, da 1 punto de ficha. Una vez por especie |
+| **Puntos** | Completar el *estudio* de una especie es sacar todas sus partes en A, o en su techo si no llega. Cada alfa y cada coloso dan 1 punto de ficha; las demás, 1 por cada tres |
 | **Habilidades** | El estudio de una alfa o una bestia da su **instinto**. Llevas uno; dos con prestigio 2 y tres con prestigio 4 |
 | **Fuerza** | Armas y armaduras hechas con las piezas |
-| **Prestigio** | Cada estudio sube el prestigio de tu rol, y las piezas raras son lo que pide el Primero |
+| **Prestigio** | Cada punto de estudio sube también el prestigio de tu rol, y las piezas raras serán lo que pida el Primero |
 
-**Lo estudiado se queda al renacer.** Es el progreso que no se pierde.
+**Lo estudiado se queda al renacer.** Es el progreso que no se pierde. Todo está en el **Cuaderno de Caza**: clic derecho al aire con el cuchillo.
 
-### El equipo de caza 🟨
+### El equipo de caza
 
-El equipo hereda **la letra más baja** de las piezas que uses.
+Se hace en la **Forja de Nen**. El equipo hereda **la letra más baja** de las piezas que uses.
 
 | Equipo | Se hace con | Su punto fuerte |
 |---|---|---|
@@ -119,11 +131,10 @@ El equipo hereda **la letra más baja** de las piezas que uses.
 | Armadura de escama | Escamas y caparazón | Defensa |
 | Armadura de seda | Seda y plumas | Agilidad |
 | Armadura de espectro | Núcleos y aura | Aura |
-| Cuchillos | Hierro, cristal de Nen y los cinco minerales | Mejor pulso |
+| Cuchillos | Hierro y cristal de Nen (los cinco minerales, más adelante) | Mejor pulso |
 | Armas de caza | Colmillos, garras y cuernos | Estropean menos la pieza |
 
 Dos reglas: un arma no puede hacer que sobren los Hatsus, y el equipo bueno **pide estrellas** después de renacer, como ya pasa con los viales.
-Los números se fijan al construirlo y van a `BALANCE.md`.
 
 ---
 

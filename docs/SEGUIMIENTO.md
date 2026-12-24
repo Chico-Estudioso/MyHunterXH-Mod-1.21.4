@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **En curso** | La caza interactiva: [diseño y pantallas](DISENO-CAZA-Y-PRESTIGIO.md) (#305) |
-| **Siguiente** | Construir la caza (K1–K6) y después los minerales de cada renacer (N1–N4) |
-| **Esperando al autor** | D8–D12 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T76 |
+| **Recién hecho** | La caza interactiva, entera (#305) |
+| **Siguiente** | Los minerales de cada renacer (N1–N4): [diseño](DISENO-CAZA-Y-PRESTIGIO.md) |
+| **Esperando al autor** | D8–D12 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T84 |
 
 ## Cómo se lee
 
@@ -137,12 +137,12 @@ Diseño y pantallas: [`DISENO-CAZA-Y-PRESTIGIO.md`](DISENO-CAZA-Y-PRESTIGIO.md).
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| K1 | El cuerpo de la presa | 🎨 | |
-| K2 | Pantalla de despiece y cinco minijuegos | 🎨 | |
-| K3 | Calidad de D a SS | 🎨 | |
-| K4 | Presas: Minecraft, seis alfas y personas con Nen | 🎨 | |
-| K5 | Estudio, puntos e instintos | 🎨 | |
-| K6 | Cuchillos, armas y armaduras de caza | 🎨 | |
+| K1 | El cuerpo de la presa | 🔀 | #305 |
+| K2 | Pantalla de despiece y cinco minijuegos | 🔀 | #305 |
+| K3 | Calidad de D a SS | 🔀 | #305 |
+| K4 | Presas: Minecraft, seis alfas y personas con Nen | 🔀 | #305 |
+| K5 | Estudio, puntos e instintos | 🔀 | #305 |
+| K6 | Cuchillos, armas y armaduras de caza | 🔀 | #305 |
 
 ### Bloque 8 — Los minerales de cada renacer
 
@@ -262,12 +262,33 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T74 | Desaparecer | #304 | 🔀 | Clon de Humo, Doble Falso y Texture Surprise. ¿Te dejan en paz de verdad? ¿Demasiado? |
 | T75 | Copias | #304 | 🔀 | Copiar Objeto y Gallery Fake. ¿De 3 a 6 minutos es poco? ¿Echas de menos algo que no deje copiar? |
 | T76 | El Cristal y la Lectura de Aura | #304 | 🔀 | Déjalo en un pasillo y espera. Y lee a un jefe antes de pegarle |
+| T77 | Despiezar una vaca | #305 | 🔀 | Hierro, pedernal y palo: el cuchillo. Con él encima, mata una vaca y haz clic derecho en el cuerpo. ¿Se entiende sin explicarlo? |
+| T78 | Los cinco minijuegos | #305 | 🔀 | **Lo más importante.** ¿Divierten a la décima vez? ¿Alguno es demasiado fácil o injusto? |
+| T79 | Con qué matas | #305 | 🔀 | La misma presa a espada, a puño y con fuego. ¿Se nota y se entiende en la pantalla qué has estropeado? |
+| T80 | Las seis alfas | #305 | 🔀 | Una por zona de Pórpora; o `/summon myhunterxh:alpha_tiger`. ¿Duran lo justo? ¿Da tiempo a ver venir los golpes? |
+| T81 | El Cuaderno y los instintos | #305 | 🔀 | Clic derecho al aire con el cuchillo. ¿Apetece completarlo? |
+| T82 | La forja | #305 | 🔀 | Clic derecho en la Forja de Nen. ¿Compensa frente a la netherita? |
+| T83 | Registrar a una persona | #305 | 🔀 | Un Cazador Renegado, por ejemplo. ¿Se queda corto, está bien o es raro? |
+| T84 | Cuerpos por todas partes | #305 | 🔀 | Caza un rato seguido. ¿Molestan? ¿Va peor el juego? |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-24 — La caza, construida (#305)
+
+- **Hecho:** K1–K6. Cuerpos, cinco minijuegos, calidad de D a SS, 61 presas, cuaderno con estudios e instintos, seis alfas y la forja.
+- **La nota la pone el servidor**, repitiendo la partida que has jugado. Nadie puede inventarse una pieza SS.
+- **Los minijuegos están medidos con un robot**: quien juega perfecto saca siempre más de 90 y quien no toca nada, casi cero. Si divierten, solo
+  lo sabes tú (T78).
+- **Decidido por mi cuenta, por confirmar:** los animales corrientes solo dejan cuerpo si llevas un cuchillo; solo despieza quien cazó; y de la A en
+  adelante la forja pide el objeto único de una alfa.
+- **Cambia respecto al papel:** el punto de ficha es uno por alfa o coloso y uno por cada tres especies corrientes. A uno por especie salían 61
+  puntos gratis.
+- **Las alfas son animales de Minecraft agrandados** hasta que estén los modelos de Blockbench.
+- **Sin probar en juego:** T77–T84.
 
 ### 2026-12-24 — La caza, los minerales y el Continente Oscuro, en papel (#305)
 

@@ -110,6 +110,13 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   - `dimension/island/`: la forma de la isla, las zonas y los planos. Sin clases de Minecraft: se puede dibujar fuera del juego.
   - `worldgen/island/`: lo que convierte eso en terreno, biomas y edificios.
   - `island/`: reglas de juego (fronteras, vecinos, enemigos, mapa, historia) y `island/training/`, un archivo por entrenamiento.
+- **La caza** 🟡 (`hunt/`), **sin confirmar en juego**. Diseño: `DISENO-CAZA-Y-PRESTIGIO.md`; cifras: `BALANCE.md` §15.
+  - `PreyBook` lista las presas (una línea cada una) y `PartKind` qué se saca, con qué minijuego y qué lo estropea.
+  - `Wounds` apunta en la propia presa con qué se le va quitando la vida; al morir, `HuntEvents` deja un `CarcassEntity`.
+  - `hunt/game/`: los cinco minijuegos, sin clases de Minecraft. El cliente graba el ratón (`Recording`) y `Harvest` los repite en el servidor.
+  - `HuntState` (en la capability, se conserva al renacer): la mejor letra de cada parte, los estudios y los instintos puestos.
+  - `hunt/alpha/`: las seis alfas (`AlphaKind` sus datos, `AlphaEntity` cómo pelean, `AlphaDen` cuándo salen).
+  - `HuntForge` (recetas) y `HuntGear` (lo que da el equipo). Pantallas: `HarvestScreen`, `HuntBookScreen` y `ForgeScreen`.
 - **Examen de Cazador** ✅: `HunterExam`, `ExamPhase`, `ExamArena`, `PersonalityTest`, `QuestionBank`.
 - **Teléfono** ✅: `HunterPhone` + apps (Bestiary, GPS, misiones, contactos, duelos, historias Gon/Netero, roster de mentores).
 - **Misiones/Tienda/Cartas/Historia** ✅/🟡: `mission/`, `shop/`, `card/`, `story/`.
@@ -132,9 +139,10 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 
 ## 10. Cliente / UI / red ✅
 
-- **27 pantallas** (`client/screen/`): HatsuCreator, HatsuTree, UmbrellaTree, HatsuLoadout, **MauSelect**, **ShuSelect**,
+- **30 pantallas** (`client/screen/`): HatsuCreator, HatsuTree, UmbrellaTree, HatsuLoadout, **MauSelect**, **ShuSelect**,
   Shop, Bank, MissionBoard, MafiaMission, AlchemyTable, CardBook, HunterCard, HunterComputer, HunterPhone,
-  Exam/Quiz, Achievements, Training, NenGuide, NenReveal, RoleSelect, CharacterCreation, Gacha, StoryChoice, IslandMap, Zero, InnateCreator.
+  Exam/Quiz, Achievements, Training, NenGuide, NenReveal, RoleSelect, CharacterCreation, Gacha, StoryChoice, IslandMap, Zero, InnateCreator,
+  Harvest, HuntBook, Forge.
   Todas se montan con las piezas de `NenScreen` (marco, casillas, pestañas, botones, barras). Las de lista y detalle heredan de
   `PickScreen`, y las de encargos, de `ContractScreen`. `HatsuTreeScreen` es el árbol antiguo: ya no se abre desde ningún sitio.
   Para poner un personaje en 3D en una pantalla: `client/ui/GuiActor`.
@@ -144,7 +152,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   mundo, pone cada postura, abre cada pantalla y deja las fotos en el registro. Una pantalla nueva se añade ahí.
 - **Renderers GeckoLib**: `NenNpcRenderer` (NPCs), `NenProjectileRenderer` (formas+tinte+escala), `SmokeSoldierRenderer`, `NenBeastRenderer`.
 - **Auras/efectos 3D**: `NenAuraRenderer` (aura de llama), `client/pose/EnergyRenderer` (energía al cargar). Con **config `visuals_3d`** (opt-out purista).
-- **Red**: 59 paquetes. **Config** (`NenConfig`): regen, ren, xp, meditación, ko, combate, impacto, hatsu, talismán, teléfono, clan, beast, nen_items, ore_reveal, **visuals_3d**, etc.
+- **Red**: 67 paquetes. **Config** (`NenConfig`): regen, ren, xp, meditación, ko, combate, impacto, hatsu, talismán, teléfono, clan, beast, nen_items, ore_reveal, **visuals_3d**, etc.
 - **Balance nuevo en partidas viejas**: `BalanceUpdate` compara el archivo de configuración con los valores de fábrica con los que se escribió y
   sube los que nadie haya tocado. Cambiar un número en `NenConfig` basta: no hay que apuntarlo en ningún otro sitio.
 
@@ -157,7 +165,6 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - **Umbrellas (mentores)** — GUIs de mentor / árbol anidado / popup épico / misiones = "fases posteriores"; materiales (gemas/fragmentos) aún no se consumen (`HatsuUmbrellas.java:24,168`).
 - **Ítems placeholder** — ~40 ítems del lote Ciencia Quimera con textura provisional negro/rosa (`ModItems.java:203-296`); ítems de mercader también.
 - **Sonidos** — `SoundEvents` registrados sin audio real (placeholder, `ModSounds.java:14`).
-- **Shu** — "despellejar" sin implementar (`ShuAxe.java:89`); comentario obsoleto en `ShuCategory.java:12`.
 - **Criaturas 3D** — 9 bestias diseñadas fuera del repo (E3); falta animación de patas y variantes por tipo.
 - **Enganche** — `PlayerNenEvents.java:106` desbloqueo de Maus/entrega de mesa por afinar.
 
@@ -167,7 +174,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - `PLAN-NUEVA-ERA.md` — todo el trabajo que viene, con códigos.
 - `GUION-HISTORIA.md` — la historia completa.
 - `DISENO-ATRIBUTOS-FICHA.md` — ficha, hexágono y comparación.
-- `DISENO-CAZA-Y-PRESTIGIO.md` — la caza, los minerales de cada renacer y el Continente Oscuro. Solo diseño.
+- `DISENO-CAZA-Y-PRESTIGIO.md` — la caza, los minerales de cada renacer y el Continente Oscuro. La caza está hecha; lo demás, solo diseño.
 - `ESTADO-DEL-MOD.md` — **este**: qué hay y cómo funciona.
 - `DISENO-ARCO-INFRAMUNDO.md`, `DISENO-PORPORA.md`, `DISENO-GACHA.md` — sistemas recientes.
 - `PLAN-3D-GECKOLIB.md` — modelos/efectos 3D + criaturas.

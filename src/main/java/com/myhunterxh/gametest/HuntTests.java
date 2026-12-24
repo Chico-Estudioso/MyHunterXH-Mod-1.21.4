@@ -364,7 +364,7 @@ public final class HuntTests {
                     blows++;
                 }
                 line.append(String.format(Locale.ROOT, " | con %d: nivel %d, %.0f de vida, %d golpes, quita %.1f %%", level, alpha.alphaLevel(), alpha.getMaxHealth(), blows, 100 * bite));
-                if (blows < 12 || blows > 60) wrong.add(kind + " aguanta " + blows + " golpes a nivel " + level);
+                if (blows < 18 || blows > 50) wrong.add(kind + " aguanta " + blows + " golpes a nivel " + level);
                 if (bite < 0.06 || bite > 0.40) wrong.add(String.format(Locale.ROOT, "%s quita %.1f %% a nivel %d", kind, 100 * bite, level));
                 alpha.discard();
                 bodies(helper).forEach(Entity::discard);
@@ -388,7 +388,8 @@ public final class HuntTests {
             if (alpha.isAlive()) alpha.setTarget(p);
         });
         helper.succeedWhen(() -> {
-            if (alpha.alphaLevel() != AlphaEntity.levelAgainst(AlphaKind.TIGER, 60)) helper.fail("No se mide con quien la caza: nivel " + alpha.alphaLevel());
+            int fair = AlphaEntity.levelAgainst(AlphaKind.TIGER, 60); // quien pelea gana experiencia y puede subir alguno
+            if (alpha.alphaLevel() < fair || alpha.alphaLevel() > fair + 3) helper.fail("No se mide con quien la caza: nivel " + alpha.alphaLevel());
             if (p.getHealth() > p.getMaxHealth() * 0.8F) helper.fail("No llega a dar ningún golpe serio");
             p.server.getPlayerList().remove(p);
         });
