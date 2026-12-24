@@ -92,9 +92,9 @@ public final class RivalSheets {
                 nen && cap.isNenActivated(), nen ? cap.getMaxAura() : 0, 0, cast, nen ? cap.getHunterLevel() : 0);
     }
 
-    /** Un rival del Bestiario que no está delante. Los mentores se calculan ya enfadados, como al pegarles. */
+    /** Un rival del Bestiario que no está delante, como sería hoy para quien lo mira. Los mentores, ya enfadados. */
     @SuppressWarnings("unchecked")
-    private static Stats ofEntry(int playerLevel, Bestiary.Entry entry) {
+    private static Stats ofEntry(INenCapability me, Bestiary.Entry entry) {
         ModEntities.MentorDef mentor = ModEntities.mentorDef(entry.id());
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(MyHunterXH.id(entry.id()));
         AttributeSupplier base = DefaultAttributes.hasSupplier(type)
@@ -102,17 +102,18 @@ public final class RivalSheets {
         double follow = attr(base, Attributes.FOLLOW_RANGE);
         if (mentor != null) {
             ModEntities.CombatProfile prof = ModEntities.combatProfile(entry.id());
-            NenMentor.BaseStats s = NenMentor.baseStats(mentor.rank(), playerLevel, prof);
+            NenMentor.BaseStats s = NenMentor.baseStats(mentor.rank(), me.getHunterLevel(), prof);
             return new Stats(s.health(), s.health(), s.attack(), s.speed(), follow, 0, false, 0,
                     s.attack() * NenConfig.COMMON.mentorHatsuDamageFactor.get(),
                     (int) (NenConfig.COMMON.mentorHatsuIntervalTicks.get() * prof.hatsuIntervalMult()),
                     rankSenses(mentor.rank()));
         }
         ModWorldNpcs.NpcDef def = ModWorldNpcs.npcDef(entry.id());
-        boolean nen = def != null && def.hasNen();
-        int level = nen ? def.nenLevel() : 0;
-        double hp = attr(base, Attributes.MAX_HEALTH);
-        return new Stats(hp, hp, attr(base, Attributes.ATTACK_DAMAGE), attr(base, Attributes.MOVEMENT_SPEED), follow,
+        FoeGrowth.Grown now = def != null ? FoeGrowth.preview(entry.id(), def, me) : new FoeGrowth.Grown(0, false, 1.0, 1.0);
+        boolean nen = now.nen();
+        int level = nen ? now.level() : 0;
+        double hp = attr(base, Attributes.MAX_HEALTH) * now.health();
+        return new Stats(hp, hp, attr(base, Attributes.ATTACK_DAMAGE) * now.attack(), attr(base, Attributes.MOVEMENT_SPEED), follow,
                 level, nen, nen ? NenProgression.maxAuraForLevel(level) : 0, 0,
                 nen ? NenCombatGoal.AVERAGE_INTERVAL : 0, level);
     }
@@ -248,6 +249,7 @@ public final class RivalSheets {
     public static RivalSheet read(Player me, LivingEntity foe) {
         if (foe.getType() == ModWorldNpcs.EL_PRIMERO.get()) return beyond("el_primero", foe.getDisplayName());
         INenCapability cap = NenCapabilityProvider.get(me);
+        if (foe instanceof WorldNpcEntity npc) FoeGrowth.meet(npc, me); // se lee como va a pelear
         INenCapability foeCap = NenCapabilityProvider.getOrNull(foe);
         Stats stats = ofEntity(foe);
         boolean player = foe instanceof Player && foeCap != null;
@@ -263,7 +265,7 @@ public final class RivalSheets {
     public static RivalSheet read(Player me, Bestiary.Entry entry) {
         if ("el_primero".equals(entry.id())) return beyond(entry.id(), Component.literal(entry.display()));
         INenCapability cap = NenCapabilityProvider.get(me);
-        Stats stats = ofEntry(cap.getHunterLevel(), entry);
+        Stats stats = ofEntry(cap, entry);
         return sheet(me, cap, entry.id(), Component.literal(entry.display()), entry.type(), stats, hexagon(stats), 1.0F);
     }
 

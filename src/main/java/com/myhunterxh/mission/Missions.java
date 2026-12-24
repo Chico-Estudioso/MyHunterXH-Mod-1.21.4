@@ -77,6 +77,27 @@ public final class Missions {
         return describe(cap);
     }
 
+    /** Segundos que faltan para que vuelva a salir un encargo de los que se hacen sin pelear; 0 si ya se puede. */
+    public static int resting(INenCapability cap, String type) {
+        return (cap.getHatsuCooldown("rest_" + type) + 19) / 20;
+    }
+
+    /** Si todavía no toca, lo dice y devuelve true. */
+    static boolean refuseResting(ServerPlayer player, INenCapability cap, String type) {
+        int left = resting(cap, type);
+        if (left <= 0) return false;
+        player.displayClientMessage(Component.translatable("mission.myhunterxh.resting", com.myhunterxh.card.CardUse.clock(left * 20)), true);
+        return true;
+    }
+
+    /** XP extra al reunir una estrella: una parte de lo que falta de un rango a otro, para no saltarse ninguno. */
+    public static int starBonus(INenCapability cap) {
+        HunterRank[] ranks = HunterRank.values();
+        int next = Math.min(ranks.length - 1, cap.getHunterRank().ordinal() + 1);
+        int gap = ranks[next].getXpThreshold() - ranks[next - 1].getXpThreshold();
+        return (int) Math.min(NenConfig.COMMON.missionStarBonusXp.get(), gap * NenConfig.COMMON.missionStarBonus.get());
+    }
+
     // ---- lógica interna -------------------------------------------------------
 
     /** Contratos de élite: por reputación, o siempre si le entregaste el Ojo de Aura a la Asociación. */
@@ -169,6 +190,7 @@ public final class Missions {
             return;
         }
 
+        if (refuseResting(player, cap, type)) return;
         Terms terms = terms(cap, type, Porpora.isInside(player), rng);
         if (terms == null) return;
         // La exploración guarda de dónde sales, como "X:Z".
@@ -302,6 +324,9 @@ public final class Missions {
         cap.addReputationAssociation(pay.reputation());
         cap.addJenny(pay.jenny());
         cap.addMissionsCompleted(1);
+        if ("entrega".equals(cap.getMissionType()) || "exploracion".equals(cap.getMissionType())) {
+            cap.setHatsuCooldown("rest_" + cap.getMissionType(), c.missionRestSeconds.get() * 20);
+        }
         for (ItemStack stack : pay.items()) giveItem(player, stack);
 
         if (cap.isMissionGivesFragment()) {
@@ -309,7 +334,7 @@ public final class Missions {
             int perStar = c.missionFragmentsPerStar.get();
             if (cap.getStarFragments() >= perStar) {
                 cap.setStarFragments(cap.getStarFragments() - perStar);
-                cap.addHunterXP(c.missionStarBonusXp.get());
+                cap.addHunterXP(starBonus(cap));
                 player.displayClientMessage(Component.translatable("mission.myhunterxh.star_earned"), false);
             } else {
                 player.displayClientMessage(Component.translatable("mission.myhunterxh.fragment",

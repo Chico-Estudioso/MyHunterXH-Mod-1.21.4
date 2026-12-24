@@ -18,6 +18,18 @@ public final class NenConfig {
         SPEC = pair.getRight();
     }
 
+    // --- Enemigos corrientes que crecen con el jugador (FoeGrowth) ---
+    public final ModConfigSpec.DoubleValue foePerPlayerLevel;
+    public final ModConfigSpec.IntValue foeAwakenLevel;
+    public final ModConfigSpec.DoubleValue foeHealthGrowth;
+    public final ModConfigSpec.DoubleValue foeDamagePerLevel;
+    public final ModConfigSpec.IntValue foeIslandMargin;
+    public final ModConfigSpec.DoubleValue foeXpPerLevel;
+    public final ModConfigSpec.DoubleValue foeFuryEnhancer;
+    public final ModConfigSpec.DoubleValue foeFuryTransmuter;
+    public final ModConfigSpec.DoubleValue foeFurySpecialist;
+    public final ModConfigSpec.DoubleValue foeBlast;
+
     // --- Regeneracion ---
     public final ModConfigSpec.IntValue regenRefillSeconds;
     public final ModConfigSpec.DoubleValue regenOutOfCombat;
@@ -122,6 +134,13 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue cardLesson;
     public final ModConfigSpec.IntValue cardBossLimit;
     public final ModConfigSpec.IntValue cardBossReward;
+    private final java.util.Map<com.myhunterxh.card.CardRarity, ModConfigSpec.IntValue> cardRecharge =
+            new java.util.EnumMap<>(com.myhunterxh.card.CardRarity.class);
+
+    /** Segundos hasta poder repetir una carta de esta rareza. */
+    public int cardRechargeSeconds(com.myhunterxh.card.CardRarity rarity) {
+        return cardRecharge.get(rarity).get();
+    }
 
     /** Segundos que dura lo que hace una carta. */
     public int cardSeconds(String cardId) {
@@ -488,7 +507,9 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue missionEliteJennyBase;
     public final ModConfigSpec.IntValue missionEliteJennyPerTier;
     public final ModConfigSpec.IntValue missionFragmentsPerStar;
+    public final ModConfigSpec.DoubleValue missionStarBonus;
     public final ModConfigSpec.IntValue missionStarBonusXp;
+    public final ModConfigSpec.IntValue missionRestSeconds;
     public final ModConfigSpec.IntValue missionEliteRepRequirement;
     public final ModConfigSpec.IntValue missionEliteRepRequirementHigh;
     public final ModConfigSpec.IntValue missionEliteChanceOneIn;
@@ -598,7 +619,7 @@ public final class NenConfig {
                 "Tope del presupuesto de XP por dano de Nen (reserva que se gasta y se rellena)")
                 .defineInRange("nen_damage_cap", 40, 0, 100000);
         xpNenDamageRefillPerSecond = b.comment("XP de presupuesto por dano que se rellena cada segundo")
-                .defineInRange("nen_damage_refill_per_second", 8, 0, 100000);
+                .defineInRange("nen_damage_refill_per_second", 2, 0, 100000);
         xpSustainPerInterval = b.comment("XP de Cazador por intervalo manteniendo Ren/Ken/En")
                 .defineInRange("sustain_per_interval", 1, 0, 100000);
         xpSustainIntervalTicks = b.comment("Intervalo (ticks) entre premios de XP por mantener tecnicas (100 = 5s)")
@@ -770,8 +791,8 @@ public final class NenConfig {
                 .defineInRange("max_range_blocks", 24.0, 4.0, 256.0);
         sparMaxDurationTicks = b.comment("Duracion maxima del sparring en ticks antes de terminar por tiempo (6000 = 5min)")
                 .defineInRange("max_duration_ticks", 6000, 100, 72000);
-        sparCooldownTicks = b.comment("Cooldown entre sparrings en ticks tras terminar uno (600 = 30s)")
-                .defineInRange("cooldown_ticks", 600, 0, 72000);
+        sparCooldownTicks = b.comment("Cooldown entre sparrings en ticks tras terminar uno (1200 = 1 min)")
+                .defineInRange("cooldown_ticks", 1200, 0, 72000);
         b.pop();
 
         b.comment("Coliseo del Cielo: combates por pisos contra retadores. Ganar sube de piso y paga Jenny")
@@ -792,15 +813,15 @@ public final class NenConfig {
         arenaJennyPerFloor = b.comment("Jenny adicional por piso alcanzado")
                 .defineInRange("jenny_per_floor", 25, 0, 1000000);
         arenaXpBase = b.comment("XP de Cazador base por ganar un combate de arena")
-                .defineInRange("xp_base", 30, 0, 1000000);
+                .defineInRange("xp_base", 20, 0, 1000000);
         arenaXpPerFloor = b.comment("XP de Cazador adicional por piso alcanzado")
-                .defineInRange("xp_per_floor", 10, 0, 1000000);
+                .defineInRange("xp_per_floor", 1, 0, 1000000);
         arenaCooldownTicks = b.comment("Cooldown entre combates de arena en ticks (200 = 10s)")
                 .defineInRange("cooldown_ticks", 200, 0, 72000);
         b.pop();
 
         b.push("combat");
-        npcNenPowerMax = b.comment("Potencia maxima de las tecnicas de los NPC con Nen (0 = Fuerza II, 1 = Fuerza III...)")
+        npcNenPowerMax = b.comment("Potencia maxima de las tecnicas de los NPC con Nen: cuanto duran y cuanto frenan o protegen")
                 .defineInRange("npc_nen_power_max", 1, 0, 4);
         combatDamageNoNen = b.comment("Multiplicador de dano a objetivo sin Nen")
                 .defineInRange("damage_no_nen", 2.5, 0.0, 100.0);
@@ -917,7 +938,11 @@ public final class NenConfig {
         missionEliteJennyBase = b.defineInRange("elite_jenny_base", 2000, 0, 1000000);
         missionEliteJennyPerTier = b.defineInRange("elite_jenny_per_tier", 1500, 0, 1000000);
         missionFragmentsPerStar = b.comment("Fragmentos de estrella para ganar una estrella de Cazador").defineInRange("fragments_per_star", 5, 1, 100);
-        missionStarBonusXp = b.comment("XP extra al reunir una estrella").defineInRange("star_bonus_xp", 2000, 0, 100000);
+        missionStarBonus = b.comment("XP extra al reunir una estrella: parte de lo que separa tu rango del siguiente")
+                .defineInRange("star_bonus", 0.25, 0.0, 10.0);
+        missionStarBonusXp = b.comment("Tope de la XP extra al reunir una estrella").defineInRange("star_bonus_xp", 2000, 0, 100000);
+        missionRestSeconds = b.comment("Lo que tarda en volver a salir un encargo de los que se hacen sin pelear (entrega y exploracion)")
+                .defineInRange("rest_seconds", 600, 0, 72000);
         missionEliteRepRequirement = b.comment("Rep. Asociacion minima para misiones de elite").defineInRange("elite_rep_requirement", 100, 0, 100000);
         missionEliteRepRequirementHigh = b.comment("Rep. Asociacion para el objetivo de elite mas duro (guardia_real)").defineInRange("elite_rep_requirement_high", 200, 0, 100000);
         missionEliteChanceOneIn = b.comment("Probabilidad (1 entre N) de mision de elite al pedir una aleatoria").defineInRange("elite_chance_one_in", 10, 1, 1000);
@@ -1487,6 +1512,28 @@ public final class NenConfig {
         b.pop();
         b.pop();
 
+        b.comment("Los enemigos corrientes suben de nivel con quien se enfrenta a ellos, mucho mas despacio que el").push("foe_growth");
+        foePerPlayerLevel = b.comment("Niveles que suben por cada nivel del jugador, desde que empiezan a salir (0 = no crecen)")
+                .defineInRange("per_player_level", 0.2, 0.0, 1.0);
+        foeAwakenLevel = b.comment("Nivel al que despiertan el Nen los que empezaron sin el")
+                .defineInRange("awaken_level", 12, 1, 101);
+        foeHealthGrowth = b.comment("Cuanto aguantan segun su nivel: nivel elevado a este numero. Sube deprisa al principio y luego casi nada",
+                        "(0.4 = a nivel 21 aguantan 3,4 veces lo que a nivel 1). Subirlo hace que ni a nivel 100 caigan de un golpe")
+                .defineInRange("health_growth", 0.4, 0.0, 3.0);
+        foeDamagePerLevel = b.comment("Cuanto mas pegan por nivel, aparte de lo que ya anade el Nen")
+                .defineInRange("damage_per_level", 0.15, 0.0, 10.0);
+        foeIslandMargin = b.comment("Porpora: niveles que hay que sacarle a una zona para que sus enemigos empiecen a crecer")
+                .defineInRange("island_margin", 20, 0, 100);
+        foeXpPerLevel = b.comment("XP de Cazador extra al vencer a un enemigo del mod, por cada nivel suyo")
+                .defineInRange("xp_per_level", 0.5, 0.0, 100.0);
+        b.comment("Cuanto sube su golpe cuando usan su tecnica (1.0 = el doble)").push("fury");
+        foeFuryEnhancer = b.defineInRange("enhancer", 1.0, 0.0, 10.0);
+        foeFuryTransmuter = b.defineInRange("transmuter", 0.8, 0.0, 10.0);
+        foeFurySpecialist = b.defineInRange("specialist", 1.0, 0.0, 10.0);
+        b.pop();
+        foeBlast = b.comment("Dano de la explosion de un Emisor, en partes de su golpe").defineInRange("emitter_blast", 1.0, 0.0, 10.0);
+        b.pop();
+
         b.comment("Cartas del Libro: cuanto duran y cuanto hacen").push("cards");
         b.comment("Segundos que dura cada carta").push("seconds");
         Object[][] seconds = {{"ward", 60}, {"mirror", 10}, {"lesson", 300}, {"insight", 20}, {"beast_guardian", 60},
@@ -1501,6 +1548,12 @@ public final class NenConfig {
         cardLesson = b.comment("Por cuanto se multiplica la experiencia de Cazador con la Leccion").defineInRange("lesson_xp", 1.5, 1.0, 10.0);
         cardBossLimit = b.comment("Cartas que se pueden usar en un combate con un jefe").defineInRange("per_boss_fight", 2, 0, 20);
         cardBossReward = b.comment("Cartas que da vencer a un jefe").defineInRange("boss_reward", 2, 0, 10);
+        b.comment("Segundos desde que se usa una carta hasta poder repetir la misma, segun su rareza").push("recharge");
+        int[] recharge = {15, 60, 120, 180, 300, 480, 720, 900, 1200};
+        for (com.myhunterxh.card.CardRarity r : com.myhunterxh.card.CardRarity.values()) {
+            cardRecharge.put(r, b.defineInRange(r.name().toLowerCase(java.util.Locale.ROOT), recharge[r.ordinal()], 0, 72000));
+        }
+        b.pop();
         b.pop();
 
         b.comment("Jefes de Greed Island y Porpora: aura, ritmo y avisos").push("boss_fight");

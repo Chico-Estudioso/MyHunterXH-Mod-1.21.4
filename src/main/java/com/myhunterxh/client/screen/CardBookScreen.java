@@ -6,6 +6,7 @@ import com.myhunterxh.boss.BossDef;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.card.CardCategory;
 import com.myhunterxh.card.CardDef;
+import com.myhunterxh.card.CardUse;
 import com.myhunterxh.card.Cards;
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ui.GuiActor;
@@ -161,6 +162,17 @@ public class CardBookScreen extends NenScreen {
         g.fill(x + CELL - 4, y, x + CELL - 3, y + CELL - 3, edge);
         card(g, c, x + 2, y + 2, ICON, n > 0);
         tag(g, c.rarity().name(), x + 2, y + 2, n > 0 ? rgb : DIM);
+        int wait = n > 0 ? waiting(c) : 0;
+        if (wait > 0) {
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 30);
+            // El velo baja según se recarga.
+            int veil = Mth.ceil((CELL - 5) * Math.min(1.0F, wait / (float) Math.max(1, CardUse.rechargeTicks(c))));
+            g.fill(x + 1, y + CELL - 4 - veil, x + CELL - 4, y + CELL - 4, 0xB0100E18);
+            g.pose().popPose();
+            String left = CardUse.clock(wait);
+            tag(g, left, x + (CELL - 3 - this.font.width(left)) / 2, y + 14, GOLD);
+        }
         if (n > 1) tag(g, "x" + n, x + CELL - 5 - this.font.width("x" + n), y + CELL - 13, 0xFFFFFFFF);
     }
 
@@ -211,12 +223,17 @@ public class CardBookScreen extends NenScreen {
         g.drawString(this.font, rank, x + SIDE - this.font.width(rank), y, rgb, false);
         Component state = beaten ? tr("beaten") : n > 0 ? tr("have", n) : tr("missing");
         g.drawString(this.font, state, x, y + 11, beaten ? GREEN : n > 0 ? TEXT : DIM, false);
+        if (n > 0 && CardUse.rechargeTicks(c) > 0) {
+            Component every = tr("recharge", CardUse.clock(CardUse.rechargeTicks(c)));
+            g.drawString(this.font, every, x + SIDE - this.font.width(every), y + 11, DIM, false);
+        }
         int ly = wrap(g, Component.translatable("card.desc.myhunterxh." + c.id()), x, y + 25, SIDE, 5);
         if (n == 0 && !beaten) wrap(g, tr(c.category() == CardCategory.BOSS ? "where_boss" : "where"), x, ly + 3, SIDE, 9 - (ly - y - 25) / 10);
         if (n > 0 && !beaten) {
             int by = t + H - 24;
-            NenUI.button(g, this.font, tr(c.category() == CardCategory.BOSS ? "challenge" : "use"), x, by, SIDE, 17, true,
-                    in(mouseX, mouseY, x, by, SIDE, 17));
+            int wait = waiting(c);
+            NenUI.button(g, this.font, wait > 0 ? tr("ready_in", CardUse.clock(wait)) : tr(c.category() == CardCategory.BOSS ? "challenge" : "use"),
+                    x, by, SIDE, 17, wait == 0, wait == 0 && in(mouseX, mouseY, x, by, SIDE, 17));
         }
     }
 
@@ -239,6 +256,11 @@ public class CardBookScreen extends NenScreen {
         int n = Math.min(max, lines.size());
         for (int i = 0; i < n; i++) g.drawString(this.font, lines.get(i), x, y + i * 10, DIM, false);
         return y + Math.max(0, n) * 10;
+    }
+
+    private static int waiting(CardDef c) {
+        INenCapability cap = ClientNenData.localPlayer();
+        return cap == null ? 0 : CardUse.recharging(cap, c);
     }
 
     private static boolean beaten(CardDef c) {
@@ -274,7 +296,7 @@ public class CardBookScreen extends NenScreen {
             pick(shown.get(row * COLS + i));
             return true;
         }
-        if (picked != null && count(picked) > 0 && !beaten(picked) && in(mx, my, sideX(), top() + H - 24, SIDE, 17)) {
+        if (picked != null && count(picked) > 0 && !beaten(picked) && waiting(picked) == 0 && in(mx, my, sideX(), top() + H - 24, SIDE, 17)) {
             click();
             PacketDistributor.sendToServer(new UseCardPacket(picked.id()));
             onClose();

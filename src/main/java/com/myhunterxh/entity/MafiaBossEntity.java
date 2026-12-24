@@ -18,7 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /**
- * Jefe Mafioso: mini-boss sin Nen. Mucha vida, golpea fuerte y llama refuerzos
+ * Jefe Mafioso: mini-boss, al principio sin Nen. Mucha vida, golpea fuerte y llama refuerzos
  * (Guardias de la Mafia) al recibir dano.
  */
 public class MafiaBossEntity extends WorldNpcEntity {
@@ -31,10 +31,11 @@ public class MafiaBossEntity extends WorldNpcEntity {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
+        ModWorldNpcs.NpcDef def = ModWorldNpcs.npcDef("jefe_mafioso");
         return PathfinderMob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 120.0)
-                .add(Attributes.MOVEMENT_SPEED, 0.25)
-                .add(Attributes.ATTACK_DAMAGE, 10.0)
+                .add(Attributes.MAX_HEALTH, def.health())
+                .add(Attributes.MOVEMENT_SPEED, def.speed())
+                .add(Attributes.ATTACK_DAMAGE, def.damage())
                 .add(Attributes.FOLLOW_RANGE, 40.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.6);
     }

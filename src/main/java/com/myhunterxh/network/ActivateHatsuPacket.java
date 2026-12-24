@@ -1,7 +1,6 @@
 package com.myhunterxh.network;
 
 import com.myhunterxh.MyHunterXH;
-import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -92,7 +91,7 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
                 cap.incrementAbilityUsage(payload.techniqueId);
                 if (!primed) com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap, cost);
                 com.myhunterxh.nen.innate.Innate.afterCast(player, cap, innate);
-                cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());
+                com.myhunterxh.nen.system.NenXp.grantFromHatsu(cap);
                 if (!"nen_copy".equals(payload.techniqueId)) cap.setLastHatsu(payload.techniqueId);
                 com.myhunterxh.hatsu.HatsuMastery.notifyIfLeveledUp(player, tech, usesBefore);
                 if (tech instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique cht2) {

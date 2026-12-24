@@ -153,7 +153,7 @@ public final class HatsuCasting {
 
     private static void reward(ServerPlayer player, INenCapability cap, HatsuTechnique tech, int usesBefore) {
         cap.incrementAbilityUsage(tech.id());
-        cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());
+        com.myhunterxh.nen.system.NenXp.grantFromHatsu(cap);
         if (!"nen_copy".equals(tech.id())) cap.setLastHatsu(tech.id());
         HatsuMastery.notifyIfLeveledUp(player, tech, usesBefore);
     }

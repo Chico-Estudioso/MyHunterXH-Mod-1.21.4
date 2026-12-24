@@ -45,6 +45,11 @@ public final class NenXp {
         return grant;
     }
 
+    /** XP por lanzar un Hatsu: solo peleando. Soltarlos al aire no enseña nada. */
+    public static void grantFromHatsu(INenCapability cap) {
+        if (com.myhunterxh.hatsu.custom.CustomHatsuCast.isInCombat(cap)) cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());
+    }
+
     /** Rellena el presupuesto consumido (llamar una vez por segundo). True si cambio. */
     public static boolean tickRefill(INenCapability cap) {
         if (cap.getNenXpSpent() <= 0) return false;

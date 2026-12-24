@@ -21,7 +21,7 @@ public class MafiaMissionScreen extends ContractScreen {
         List<String> foes = MafiaMissions.targets(cap);
         int n = MafiaMissions.required(cap);
         Component what = foes.size() > 1 ? tr("kill_either", n, foe(foes.get(0)), foe(foes.get(1))) : tr("kill", n, foe(foes.getFirst()));
-        return List.of(new Offer("accept", tr("mafia_job"), what, color("mafia_caza"), foes, ItemStack.EMPTY,
+        return List.of(new Offer("accept", "mafia_caza", tr("mafia_job"), what, color("mafia_caza"), foes, ItemStack.EMPTY,
                 MafiaMissions.pay(cap), false, null));
     }
 

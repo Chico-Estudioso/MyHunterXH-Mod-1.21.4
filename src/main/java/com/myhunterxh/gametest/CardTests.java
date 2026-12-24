@@ -9,11 +9,13 @@ import com.myhunterxh.card.CardEvents;
 import com.myhunterxh.card.CardRarity;
 import com.myhunterxh.card.CardUse;
 import com.myhunterxh.card.Cards;
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModEffects;
 import com.myhunterxh.entity.NenBeastEntity;
 import com.myhunterxh.entity.SmokeSoldierEntity;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.capability.NenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -189,6 +191,34 @@ public final class CardTests {
         if (!p.isAlive() || p.getHealth() < p.getMaxHealth() * 0.45F) helper.fail("El Fénix no levanta: " + p.getHealth());
         if (p.hasEffect(ModEffects.CARD_PHOENIX)) helper.fail("El Fénix sirve más de una vez");
         foe.discard();
+        p.server.getPlayerList().remove(p);
+        helper.succeed();
+    }
+
+    /** La misma carta no se repite hasta que recarga, aunque queden copias. Otra distinta sí se puede usar. */
+    @GameTest(template = FLOOR)
+    public static void cardsRecharge(GameTestHelper helper) {
+        ServerPlayer p = player(helper, 2);
+        INenCapability cap = NenCapabilityProvider.get(p);
+        use(helper, p, "mirror", true);
+        p.removeEffect(ModEffects.CARD_MIRROR);
+        use(helper, p, "mirror", false);
+        use(helper, p, "ward", true);
+
+        int left = CardUse.recharging(cap, Cards.byId("mirror"));
+        if (left <= NenConfig.COMMON.cardSeconds("mirror") * 20 * 5) helper.fail("El Espejo se recarga en " + left + " ticks");
+        // Salir y volver a entrar no la salta.
+        NenCapability loaded = new NenCapability();
+        loaded.deserializeNBT(p.registryAccess(), cap.serializeNBT(p.registryAccess()));
+        if (CardUse.recharging(loaded, Cards.byId("mirror")) != left) helper.fail("La recarga no se guarda");
+        // Cuanto más rara, más tarda.
+        for (int i = 1; i < CardRarity.values().length; i++) {
+            if (NenConfig.COMMON.cardRechargeSeconds(CardRarity.values()[i]) < NenConfig.COMMON.cardRechargeSeconds(CardRarity.values()[i - 1])) {
+                helper.fail("Una carta " + CardRarity.values()[i] + " se recarga antes que una más común");
+            }
+        }
+        cap.setHatsuCooldown(CardUse.rechargeKey("mirror"), 0);
+        use(helper, p, "mirror", true);
         p.server.getPlayerList().remove(p);
         helper.succeed();
     }

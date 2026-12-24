@@ -67,8 +67,8 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
         if (def.hostile()) {
             this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
         }
-        // NPCs con Nen: activan técnicas de combate por tipo cada 4-7 segundos.
-        if (def.hasNen()) {
+        // Técnicas de combate por tipo cada 4-7 segundos. Quien no tiene Nen no las usa hasta que lo despierta.
+        if (def.hostile() || def.retaliates()) {
             this.goalSelector.addGoal(2, new NenCombatGoal(this));
         }
         // Cazadores de Élite con rep > 100: aliados activos que atacan amenazas cercanas.
@@ -150,6 +150,8 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
     @Override
     public void performRangedAttack(LivingEntity target, float velocity) {
         Arrow arrow = new Arrow(level(), this, new ItemStack(Items.ARROW), null);
+        // Una flecha quita su daño por su velocidad (1,6): así pega lo mismo que su golpe, y crece con él.
+        arrow.setBaseDamage(getAttributeValue(Attributes.ATTACK_DAMAGE) / 1.6);
         double dx = target.getX() - this.getX();
         double dy = target.getY(0.3333) - arrow.getY();
         double dz = target.getZ() - this.getZ();

@@ -118,7 +118,7 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
             cap.incrementAbilityUsage(techniqueId);
             if (!primed) com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap, cost);
             com.myhunterxh.nen.innate.Innate.afterCast(player, cap, innate);
-            cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());
+            com.myhunterxh.nen.system.NenXp.grantFromHatsu(cap);
             if (!"nen_copy".equals(techniqueId)) cap.setLastHatsu(techniqueId);
             com.myhunterxh.hatsu.HatsuMastery.notifyIfLeveledUp(player, tech, usesBefore);
             if (tech instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique cht2) {

@@ -10,6 +10,7 @@ import com.myhunterxh.client.screen.AchievementsScreen;
 import com.myhunterxh.client.screen.AlchemyTableScreen;
 import com.myhunterxh.client.screen.BankScreen;
 import com.myhunterxh.card.CardDef;
+import com.myhunterxh.card.CardUse;
 import com.myhunterxh.card.Cards;
 import com.myhunterxh.client.screen.CardBookScreen;
 import com.myhunterxh.client.screen.CharacterCreationScreen;
@@ -382,6 +383,14 @@ public final class ClientCheck {
         screen(mc, "personaje-resumen", () -> new CharacterCreationScreen().step(2, 1));
         screen(mc, "personaje-camino", () -> new CharacterCreationScreen().step(3, 1));
         screen(mc, "libro", () -> new CardBookScreen(0, "mirror"));
+        then(1, () -> server(p -> {
+            INenCapability cap = NenCapabilityProvider.get(p);
+            cap.setHatsuCooldown(CardUse.rechargeKey("mirror"), 7000);
+            cap.setHatsuCooldown(CardUse.rechargeKey("swiftness"), 700);
+            NenCapabilityProvider.sync(p);
+        }));
+        then(6, () -> { });
+        screen(mc, "libro-recarga", () -> new CardBookScreen(0, "mirror"));
         screen(mc, "libro-jefe", () -> new CardBookScreen(1, "boss_hisoka"));
         screen(mc, "libro-falta", () -> new CardBookScreen(3, "beast_guardian"));
         for (String page : List.of("you", "types", "techniques", "keys", "bosses", "nen_ball")) {
