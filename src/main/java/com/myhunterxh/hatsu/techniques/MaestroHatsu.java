@@ -246,7 +246,7 @@ public final class MaestroHatsu {
 
         // ── MANIPULATOR (Morel) ──
         HatsuRegistry.register(new HatsuTechnique("deep_purple", NenType.MANIPULATOR, MentorRank.MAESTRO, 70F, 900, 120F) {
-            // Siete soldados de humo que pelean por ti medio minuto. Son tan duros como tú nivel tengas, y llamar a otros disipa a
+            // Siete soldados de humo que pelean por ti medio minuto. Son más duros cuanto más nivel tengas, y llamar a otros disipa a
             // los que quedaran.
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 SmokeSoldierEntity.dismiss(p);
@@ -254,7 +254,7 @@ public final class MaestroHatsu {
                 for (int i = 0; i < 7; i++) {
                     double ang = (Math.PI * 2.0 / 7) * i;
                     SmokeSoldierEntity.summon(p, p.position().add(Math.cos(ang) * 2.5, 0.2, Math.sin(ang) * 2.5), type().getColor(),
-                            12.0 + level * 0.3, 3.0 + level * 0.07, 600);
+                            12.0 + level * 0.3, 4.0 + level * 0.12, 600);
                 }
                 cast(p, aura(type().getColor()), 8);
                 burst(p, p.position(), type().getColor(), 40);

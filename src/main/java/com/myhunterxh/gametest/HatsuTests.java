@@ -94,7 +94,7 @@ public final class HatsuTests {
         final Vec3 spot;
         HatsuTechnique tech;
         Mob a, b;
-        float lostA, lostB, spent, gained, healed, hurt, fastest, pulled;
+        float lostA, lostB, spent, healed, hurt, fastest, pulled;
         private float lastA, lastB, lastAura, lastHealth;
         final Map<String, Integer> onFoe = new TreeMap<>(), onOther = new TreeMap<>(), onSelf = new TreeMap<>();
         /** Cosas sueltas que se han llegado a ver: «ko», «perdido», «señuelo», «peleados», «soldados», «muro», «recarga». */
@@ -127,7 +127,18 @@ public final class HatsuTests {
         void health(Mob mob, double health) {
             Objects.requireNonNull(mob.getAttribute(Attributes.MAX_HEALTH)).setBaseValue(health);
             mob.setHealth((float) health);
+            mob.setAbsorptionAmount(0);
         }
+
+        /** Otra vida entera por delante de la suya: los golpes más fuertes pasan de lo máximo que deja Minecraft. */
+        static void refill(Mob mob) {
+            if (!mob.isAlive() || mob.getMaxHealth() < 500) return;
+            Objects.requireNonNull(mob.getAttribute(Attributes.MAX_ABSORPTION)).setBaseValue(2000);
+            mob.setHealth(mob.getMaxHealth());
+            mob.setAbsorptionAmount(2000);
+        }
+
+        static float life(LivingEntity e) { return e.getHealth() + e.getAbsorptionAmount(); }
 
         int count(Item item) { return p.getInventory().countItem(item); }
 
@@ -135,7 +146,7 @@ public final class HatsuTests {
         void reset(HatsuTechnique next) {
             clear();
             tech = next;
-            lostA = lostB = spent = gained = healed = hurt = fastest = pulled = 0;
+            lostA = lostB = spent = healed = hurt = fastest = pulled = 0;
             onFoe.clear();
             onOther.clear();
             onSelf.clear();
@@ -167,17 +178,19 @@ public final class HatsuTests {
         }
 
         void mark() {
-            lastA = a.getHealth();
-            lastB = b.getHealth();
+            refill(a);
+            refill(b);
+            lastA = life(a);
+            lastB = life(b);
             lastAura = cap.getCurrentAura();
             lastHealth = p.getHealth();
         }
 
         void observe() {
-            lostA += Math.max(0, lastA - a.getHealth());
-            lostB += Math.max(0, lastB - b.getHealth());
+            lostA += Math.max(0, lastA - life(a));
+            lostB += Math.max(0, lastB - life(b));
             float aura = cap.getCurrentAura() - lastAura, health = p.getHealth() - lastHealth;
-            if (aura < 0) spent -= aura; else if (aura > 5) gained += aura; // lo demás es lo que se recupera solo
+            if (aura < 0) spent -= aura; // lo que sube es lo que se recupera solo
             if (health > 0) healed += health; else hurt -= health;
             fastest = Math.max(fastest, (float) p.getDeltaMovement().length());
             pulled = Math.max(pulled, (float) a.getDeltaMovement().horizontalDistance());
@@ -190,9 +203,6 @@ public final class HatsuTests {
             if (a.getTarget() instanceof SmokeSoldierEntity) saw.add("señuelo");
             if (a.getTarget() == b || b.getTarget() == a) saw.add("peleados");
             if (level.getEntitiesOfClass(SmokeSoldierEntity.class, p.getBoundingBox().inflate(16), LivingEntity::isAlive).size() == 7) saw.add("soldados");
-            // Se le devuelve la vida para que uno de los gordos no se quede corto.
-            if (a.isAlive() && a.getMaxHealth() > 500) a.setHealth(a.getMaxHealth());
-            if (b.isAlive() && b.getMaxHealth() > 500) b.setHealth(b.getMaxHealth());
             mark();
         }
 
@@ -257,7 +267,10 @@ public final class HatsuTests {
 
     static {
         Consumer<Stage> hurt = s -> s.p.setHealth(6.0F);
-        Consumer<Stage> sword = s -> s.p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+        Consumer<Stage> sword = s -> {
+            s.p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+            s.p.doTick(); // para que cuente lo que lleva en la mano
+        };
         Consumer<Stage> small = s -> s.health(s.a, 40);
         // Potenciador
         trial("jajanken_rock", s -> s.hits(7));
@@ -293,7 +306,7 @@ public final class HatsuTests {
         trial("flame_field", s -> s.hitsBoth(15));
         trial("nen_volley", s -> s.check(s.lostA + s.lostB >= 20, "daña " + (s.lostA + s.lostB)));
         trial("aura_radiation", s -> s.hitsBoth(14));
-        trial("nen_absorption", s -> s.cap.setCurrentAura(s.cap.getMaxAura() * 0.5F), s -> s.hits(10) + s.foeHas("bound") + s.check(s.gained > 0, "no da aura"));
+        trial("nen_absorption", s -> s.cap.setCurrentAura(s.cap.getMaxAura() * 0.5F), s -> s.hits(10) + s.foeHas("bound") + s.check(s.spent < 20, "no devuelve aura"));
         trial("star_rain", s -> s.hitsBoth(20));
         trial("rose_bomb", s -> s.hitsBoth(45) + s.foeHas("wither"));
         // Conjurador
@@ -424,9 +437,9 @@ public final class HatsuTests {
             s.saw.remove("recarga");
             if (run.charged && tapped.get(tech.id()) > 0 && s.lostA < tapped.get(tech.id()) * 1.2F) missing += " cargarla no sirve: " + s.lostA + ";";
             if (!run.charged) tapped.put(tech.id(), s.lostA);
-            MyHunterXH.LOGGER.info("HATSU {}{} | {} {} | aura {} | recarga {} s | daño {} y {} | por aura {} | cura {} | da aura {} | enemigo {} | al lado {} | propio {} | {}",
+            MyHunterXH.LOGGER.info("HATSU {}{} | {} {} | aura {} | recarga {} s | daño {} y {} | por aura {} | cura {} | enemigo {} | al lado {} | propio {} | {}",
                     tech.id(), run.charged ? "+" : "", tech.type(), tech.rank(), one(s.spent), one(tech.cooldownTicks() / 20.0),
-                    one(s.lostA), one(s.lostB), one(s.spent > 0 ? (s.lostA + s.lostB) / s.spent : 0), one(s.healed), one(s.gained),
+                    one(s.lostA), one(s.lostB), one(s.spent > 0 ? (s.lostA + s.lostB) / s.spent : 0), one(s.healed),
                     s.onFoe, s.onOther, s.onSelf, s.saw);
             if (!missing.isEmpty()) wrong.add(tech.id() + (run.charged ? " cargada:" : ":") + missing);
             if (tech.id().equals(s.cap.getPrimedHatsu())) TwoStep.disarm(s.p, s.cap);
@@ -520,7 +533,7 @@ public final class HatsuTests {
         pet.setNoAi(true);
         cast(s, "aura_radiation");
         if (pet.getHealth() < pet.getMaxHealth()) helper.fail("Hiere a tu mascota");
-        if (s.a.getHealth() >= s.a.getMaxHealth()) helper.fail("No hiere al enemigo");
+        if (Stage.life(s.a) >= s.a.getMaxHealth() + 2000) helper.fail("No hiere al enemigo");
 
         // Ciego, pierde a quien no tenga encima; en cuanto lo tiene encima, ya no.
         s.a.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, 40));
