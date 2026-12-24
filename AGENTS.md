@@ -41,6 +41,8 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 
 19. **Renacer**: un campo nuevo del jugador se pierde al renacer salvo que se apunte en `nen/innate/Rebirth.KEPT`. Las reglas de las
     habilidades natas viven solo en `nen/innate/Innate`; quien lanza una técnica pregunta `boost` antes y avisa con `afterCast`.
+20. **Creador de Hatsus**: un ajuste nuevo es una línea en `hatsu/custom/HatsuDial` y otra en `AdvantageDim`. Lo que llega del
+    cliente pasa siempre por `HatsuDraft`. Una contraparte dice en `Counterpart.appliesTo` a qué técnicas les quita algo.
 
 ## Estado del proyecto (traspaso de sesión)
 

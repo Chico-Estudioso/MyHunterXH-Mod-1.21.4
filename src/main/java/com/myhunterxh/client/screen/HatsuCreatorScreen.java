@@ -379,7 +379,7 @@ public class HatsuCreatorScreen extends NenScreen {
         if (dim.homeB() != null) {
             homes = Component.empty().append(homes).append(", ").append(Component.translatable(dim.homeB().getTranslationKey()));
         }
-        return tr("affinity", homes, number(HatsuBalance.affinityMult(type, dim.homeA(), dim.homeB())));
+        return tr("affinity", homes, String.valueOf(HatsuBalance.affinityMult(type, dim.homeA(), dim.homeB()))); // ×1.15 no es ×1.2
     }
 
     private static Component valueText(HatsuDial dial, double v) {
