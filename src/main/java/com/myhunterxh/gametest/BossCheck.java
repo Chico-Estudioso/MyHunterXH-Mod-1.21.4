@@ -80,6 +80,8 @@ final class BossCheck {
     private static final Map<String, int[]> tally = new java.util.TreeMap<>();
     private static BossBrain.Threat lastSeen;
     private static int spent;
+    /** Último tick propio del jefe y cuántos lleva peleando sin que Minecraft lo mueva: sus golpes no contarían. */
+    private static int bossTick, frozen;
 
     private BossCheck() {}
 
@@ -91,6 +93,7 @@ final class BossCheck {
             BossDef def = defs.get(i);
             int level = LEVELS[i];
             steps.add(once(() -> { dress(level, false); begin(def, BossMode.NORMAL); }));
+            steps.add(BossCheck::ready);
             steps.add(once(() -> solid(def)));
             steps.add(wait(30));
             steps.add(once(() -> whole(def)));
@@ -100,6 +103,7 @@ final class BossCheck {
             steps.add(wait(5));
             steps.add(once(() -> back(def, false)));
             steps.add(once(() -> { dress(level, false); begin(def, BossMode.NORMAL); }));
+            steps.add(BossCheck::ready);
             steps.add(() -> fight(def, BossMode.NORMAL));
             steps.add(wait(70));
             steps.add(once(() -> back(def, true)));
@@ -108,6 +112,7 @@ final class BossCheck {
             BossDef def = defs.get(i);
             int level = EMPOWERED_LEVELS[i];
             steps.add(once(() -> { dress(level, true); begin(def, BossMode.EMPOWERED); }));
+            steps.add(BossCheck::ready);
             steps.add(() -> fight(def, BossMode.EMPOWERED));
             steps.add(wait(70));
         }
@@ -171,10 +176,22 @@ final class BossCheck {
         tally.clear();
         blows.clear();
         lastSeen = null;
-        spent = 0;
+        spent = frozen = 0;
+        bossTick = -1;
         before = State.INTRO;
         BossBrain brain = brain();
         moves = brain == null ? List.of() : List.copyOf(brain.kit.moves());
+    }
+
+    /** El combate espera al terreno, y aquí el tiempo va tan deprisa que hay que darle un respiro para generarlo. */
+    private static boolean ready() {
+        if (brain() == null || BossArena.isRunning(p().getUUID())) return true;
+        try {
+            Thread.sleep(20);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return false;
     }
 
     private static BossBrain brain() { return BossArena.brainOf(p().getUUID()); }
@@ -288,6 +305,10 @@ final class BossCheck {
         ServerPlayer p = p();
         BossBrain b = brain();
         ticks++;
+        if (b != null) {
+            if (b.boss.tickCount == bossTick) frozen++;
+            bossTick = b.boss.tickCount;
+        }
         if (b != null && ticks % 40 == 0) {
             // Nadie más pinta nada ahí: en Pórpora se colaban centinelas en mitad del combate.
             for (Mob mob : b.level.getEntitiesOfClass(Mob.class, new AABB(b.arena.center(), b.arena.center()).inflate(15))) {
@@ -297,6 +318,7 @@ final class BossCheck {
         if (b == null || !b.boss.isAlive() || ticks >= LIMIT) {
             expect.that(strangers.isEmpty(), def.id() + " " + mode + ": se cuelan en la arena " + strangers);
             strangers.clear();
+            expect.that(frozen == 0, def.id() + " " + mode + ": pelea " + frozen + " ticks sin que Minecraft lo mueva");
             MyHunterXH.LOGGER.info("JEFE {} {} jugado a nivel {}: {} s, {} golpes suyos, {} recibidos, el mayor {} %, vidas {}, aturdido {} veces, {}",
                     def.id(), mode, NenCapabilityProvider.get(p).getHunterLevel(), ticks / 20, swings, hits, percent(worst),
                     String.format(Locale.ROOT, "%.2f", total / p.getMaxHealth()), staggers,
