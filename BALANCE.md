@@ -296,4 +296,3 @@ cambiado a mano se respeta. La primera vez no hay con qué comparar: se ponen to
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).
-- Revisar coste/daño de Hatsus poco usados.
