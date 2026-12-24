@@ -64,6 +64,9 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 27. **Caza**: una presa nueva es una línea en `hunt/PreyBook`; una parte nueva, en `PartKind` (minijuego y qué la estropea) con su objeto, dibujo y textos. Un
     Hatsu que corte, pinche, golpee o queme se apunta en `Wounds.TECHNIQUES`; si no, cuenta como aura. Los minijuegos de `hunt/game/` van sin clases de
     Minecraft y sin azar fuera de su semilla: el servidor los repite para poner la nota. Las alfas se calibran con sus líneas `ALFA` de la CI.
+28. **Minerales y Equipo del Cazador**: un objeto nuevo es una línea en `prestige/PrestigeTool` y sus textos; lo que se le pide va en `PrestigeGear.act`, y lo que
+    hace solo, en `PrestigeEvents`. Quien cuente o gaste piezas o minerales lo hace con `Pouch`, que mira también el zurrón. Son comodidad, no fuerza: la
+    fuerza va en el temple. Para probar: `/hxh prestigio <n> equipo`.
 
 ## Estado del proyecto (traspaso de sesión)
 

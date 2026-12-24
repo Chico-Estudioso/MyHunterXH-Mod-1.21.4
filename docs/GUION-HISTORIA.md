@@ -305,6 +305,29 @@ Hechas en #299: **Devorador**, **Señor del elemento** y **Pulso perfecto**. El 
 Cómo se elige: **un núcleo** de esta lista + **ajuste con puntos y contrapartes**, con las mismas reglas que el
 Creador de Hatsus. Así no hay dos iguales y ninguna sale gratis.
 
+### Escena 8 — Volver con algo 🟨
+
+*(Hecha en #306. El Primero vuelve a su escalón cuando has vencido otra vez a los jefes. Se repite hasta el quinto renacer.)*
+
+> *(Está sentado en el mismo escalón. Esta vez levanta la vista antes de que llegues.)*
+>
+> **El Primero:** Dijiste que me traerías algo que no hubiera visto. Enséñamelo.
+
+Lo que dice al recibirlo cambia cada vez:
+
+| Renacer | El Primero |
+|---|---|
+| Segundo | «La primera vez te lo quité yo. Ahora lo sueltas tú. Conocí reyes que murieron sin aprender a hacerlo.» |
+| Tercero | «No miras lo que pierdes. Me miras las manos, para ver cómo lo hago. No hago nada: eres tú quien deja de sujetarlo.» |
+| Cuarto | «Los que vinieron antes que tú querían llegar a alguna parte. Tú ya no preguntas adónde.» |
+| Quinto | «Cuando el mar se retire, ve tú delante. Yo ya sé cómo acaba lo que empieza en cero.» |
+
+La última frase es la puerta de la Parte 2: el mar que se retira es el del Continente Oscuro.
+
+Y Netero, al volver a la vida:
+
+> **Netero:** Hola. No nos conocemos, creo... Qué raro. Juraría que esta frase ya la he dicho.
+
 ### Qué se pierde y qué se queda 🟨
 
 **Aprobada por el autor (D2, 2026-12-23) y hecha en #299.** Un dato nuevo del jugador se pierde salvo que se apunte en

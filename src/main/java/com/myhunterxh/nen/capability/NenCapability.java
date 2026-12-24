@@ -760,9 +760,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putInt("jenny", jenny);
         tag.putInt("missionsCompleted", missionsCompleted);
         tag.putString("hunterRole", hunterRole.getSerialName());
-        CompoundTag prestige = new CompoundTag();
-        rolePrestige.forEach(prestige::putInt);
-        tag.put("rolePrestige", prestige);
+        CompoundTag roles = new CompoundTag();
+        rolePrestige.forEach(roles::putInt);
+        tag.put("rolePrestige", roles);
         tag.putInt("outlawBounty", outlawBounty);
         tag.putInt("nenXpSpent", nenXpSpent);
         tag.putLong("meditationDay", meditationDay);
@@ -950,9 +950,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         missionsCompleted = Math.max(0, tag.getInt("missionsCompleted"));
         hunterRole = com.myhunterxh.nen.HunterRole.byName(tag.getString("hunterRole"));
         rolePrestige.clear();
-        CompoundTag prestige = tag.getCompound("rolePrestige");
-        for (String key : prestige.getAllKeys()) {
-            rolePrestige.put(key, prestige.getInt(key));
+        CompoundTag roles = tag.getCompound("rolePrestige");
+        for (String key : roles.getAllKeys()) {
+            rolePrestige.put(key, roles.getInt(key));
         }
         outlawBounty = Math.max(0, tag.getInt("outlawBounty"));
         nenXpSpent = Math.max(0, tag.getInt("nenXpSpent"));
