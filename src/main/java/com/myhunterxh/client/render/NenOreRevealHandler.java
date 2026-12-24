@@ -1,8 +1,10 @@
 package com.myhunterxh.client.render;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.block.MineralOreBlock;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.common.registry.ModCapabilities;
@@ -42,6 +44,9 @@ public final class NenOreRevealHandler {
 
     private NenOreRevealHandler() {}
 
+    /** Cuántos bloques se están marcando ahora. */
+    public static int marked() { return CACHE.size(); }
+
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
@@ -62,11 +67,12 @@ public final class NenOreRevealHandler {
         }
 
         long now = mc.level.getGameTime();
-        if (lastScan == Long.MIN_VALUE || now - lastScan >= 20L) {
+        if (lastScan == Long.MIN_VALUE || Math.abs(now - lastScan) >= 20L) { // al cambiar de mundo la hora puede ir hacia atrás
             lastScan = now;
             CACHE.clear();
             if (active) scan(mc, NenConfig.COMMON.oreRevealRadius.get(),
-                    s -> s.is(ModBlocks.NEN_ORE.get()) ? cap.getNenType().getColor() : -1);
+                    s -> s.is(ModBlocks.NEN_ORE.get()) ? cap.getNenType().getColor()
+                            : s.getBlock() instanceof MineralOreBlock ore && ore.mineral().isKnownWith(cap.innate().rebirths()) ? ore.mineral().color : -1);
             if (minerals) scan(mc, MINERAL_RADIUS, NenOreRevealHandler::mineral);
         }
         if (CACHE.isEmpty()) return;
@@ -89,7 +95,10 @@ public final class NenOreRevealHandler {
                     r, g, b, 0.85F);
         }
         pose.popPose();
+        // En este momento la profundidad sigue encendida, y NO_DEPTH_TEST no la apaga: solo da por hecho que lo está.
+        RenderSystem.disableDepthTest();
         buffers.endBatch(NenRenderTypes.ORE_REVEAL_LINES);
+        RenderSystem.enableDepthTest();
     }
 
     private static int mineral(BlockState s) {

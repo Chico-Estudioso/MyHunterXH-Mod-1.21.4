@@ -13,7 +13,7 @@ import java.util.Set;
 public final class InnateState {
 
     /** Escenas del Palacio que ya ha visto. */
-    public static final int SEEN_PULSE = 1, SEEN_GUARDIANS = 2, SEEN_DOOR = 4, SEEN_EMPTY = 8;
+    public static final int SEEN_PULSE = 1, SEEN_GUARDIANS = 2, SEEN_DOOR = 4, SEEN_EMPTY = 8, SEEN_RETURN = 16;
 
     private InnateBuild build;
     private int rebirths;
@@ -27,7 +27,9 @@ public final class InnateState {
     private int scenes;
 
     public InnateBuild build() { return build; }
-    public void setBuild(InnateBuild value) { build = value != null && value.isValid() ? value : null; }
+    public void setBuild(InnateBuild value) { build = value != null && value.isValid(extraPoints()) ? value : null; }
+    /** Puntos de más para montar la habilidad nata, por las veces que ha renacido. */
+    public int extraPoints() { return InnateBuild.extra(rebirths); }
     public InnateAbility ability() { return build == null ? null : build.ability(); }
     public boolean is(InnateAbility ability) { return build != null && build.ability() == ability; }
     public boolean has(InnateOath oath) { return build != null && build.oaths().contains(oath); }
@@ -53,6 +55,7 @@ public final class InnateState {
 
     public boolean hasSeen(int scene) { return (scenes & scene) != 0; }
     public void see(int scene) { scenes |= scene; }
+    public void forget(int scene) { scenes &= ~scene; }
 
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();

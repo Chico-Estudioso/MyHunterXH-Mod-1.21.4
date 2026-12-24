@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Recién hecho** | La caza interactiva, entera (#305) |
-| **Siguiente** | Los minerales de cada renacer (N1–N4): [diseño](DISENO-CAZA-Y-PRESTIGIO.md) |
-| **Esperando al autor** | D8–D12 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T84 |
+| **Recién hecho** | Los minerales de cada renacer (#306), después de la caza (#305) |
+| **Siguiente** | La expansión de Pórpora (X1–X4): [diseño](DISENO-CAZA-Y-PRESTIGIO.md). Las bestias necesitan Blockbench (E3) |
+| **Esperando al autor** | D8–D12 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T93 |
 
 ## Cómo se lee
 
@@ -148,10 +148,10 @@ Diseño y pantallas: [`DISENO-CAZA-Y-PRESTIGIO.md`](DISENO-CAZA-Y-PRESTIGIO.md).
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| N1 | Renacer más de una vez, con ofrenda | 🎨 | |
-| N2 | Cinco minerales | 🎨 | |
-| N3 | Diez objetos de comodidad y Equipo del Cazador | 🎨 | |
-| N4 | Temple del equipo de caza | 🎨 | |
+| N1 | Renacer más de una vez, con ofrenda | 🔀 | #306 |
+| N2 | Cinco minerales | 🔀 | #306 |
+| N3 | Diez objetos de comodidad y Equipo del Cazador | 🔀 | #306 |
+| N4 | Temple del equipo de caza | 🔀 | #306 |
 
 ### Bloque 9 — De la isla al Continente Oscuro
 
@@ -270,12 +270,35 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T82 | La forja | #305 | 🔀 | Clic derecho en la Forja de Nen. ¿Compensa frente a la netherita? |
 | T83 | Registrar a una persona | #305 | 🔀 | Un Cazador Renegado, por ejemplo. ¿Se queda corto, está bien o es raro? |
 | T84 | Cuerpos por todas partes | #305 | 🔀 | Caza un rato seguido. ¿Molestan? ¿Va peor el juego? |
+| T85 | Encontrar un mineral | #306 | 🔀 | `/hxh prestigio 1` y busca Ecolita muy hondo, con Gyo. ¿Cuesta lo justo? ¿Se ve bien? |
+| T86 | El disfraz | #306 | 🔀 | Con dos jugadores: que el que no ha renacido vea piedra corriente donde el otro ve la mena |
+| T87 | Equipo del Cazador | #306 | 🔀 | Tecla U, o la banda de tu habilidad nata en la Tarjeta. ¿Se entiende? ¿Cabe con tu escala de GUI? |
+| T88 | Los diez objetos | #306 | 🔀 | **Lo más importante.** `/hxh prestigio 5 equipo` te los da todos. ¿Cuáles usas de verdad y cuál sobra? |
+| T89 | Doble salto | #306 | 🔀 | Botas ingrávidas. ¿Sale con naturalidad? ¿Molesta con los élitros? |
+| T90 | El Ojo rastreador | #306 | 🔀 | ¿Ayuda o estorba en la pantalla? Se apaga desde su ficha |
+| T91 | Morir con el Sello | #306 | 🔀 | Que vuelva cada cosa a su hueco, también con otros mods de inventario |
+| T92 | Templar | #306 | 🔀 | Cuarta pestaña de la forja. ¿Se nota un +5? |
+| T93 | La ofrenda | #306 | 🔀 | Con ★5, los jefes vencidos y una pieza A, vuelve al Palacio. ¿Apetece renacer otra vez? |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-24 — Los minerales de cada renacer (#306)
+
+- **Hecho:** N1–N4. Se renace hasta cinco veces, cada una con su mineral, dos objetos y un grado más de temple.
+- **El Primero vuelve al Palacio** cuando te espera, sentado en su escalón. Te pide una pieza que no haya visto; nunca es a la fuerza.
+- **Las vetas salen también en mundos que ya existían**: las pone el mod alrededor de quien reconoce el mineral, no el generador.
+- **Los demás ven piedra**, y piedra es lo que sacan si la pican. La mena es igual de dura que la roca que la rodea.
+- **Encontrado de paso:** la cabeza de la vaca salía cortada en la pantalla de despiece. Corregido.
+- **Y algo más viejo:** con Gyo o En, la mena de Nen no se veía a través de la roca, aunque el mod lo prometía. Lo enseñó la foto de la CI. Corregido, y
+  ahora la CI falla si vuelve a pasar.
+- **Decidido por mi cuenta, por confirmar:** los objetos de comodidad no dan fuerza, que va toda en el temple (un 5 % por grado). Y dentro de la montaña
+  del Palacio se puede picar por debajo de la altura 90, porque ahí está la Alborita.
+- **Lo que no sé:** si buscar cada mineral se hace corto o largo. Los números salen del código, no de jugarlo (T85).
+- **Sin probar en juego:** T85–T93.
 
 ### 2026-12-24 — La caza, construida (#305)
 

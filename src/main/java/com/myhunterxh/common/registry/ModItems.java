@@ -534,6 +534,16 @@ public final class ModItems {
         return net.minecraft.tags.TagKey.create(Registries.ITEM, MyHunterXH.id("hunt_repair_" + id));
     }
 
+    /** Los minerales de cada prestigio. */
+    public static final java.util.Map<com.myhunterxh.prestige.Mineral, DeferredItem<Item>> MINERALS =
+            new java.util.EnumMap<>(com.myhunterxh.prestige.Mineral.class);
+
+    static {
+        for (com.myhunterxh.prestige.Mineral m : com.myhunterxh.prestige.Mineral.values()) {
+            MINERALS.put(m, ITEMS.registerItem(m.id, Item::new, new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
+        }
+    }
+
     /** La caza tiene su propia pestaña: con todas las letras no cabría en la otra. */
     public static final Supplier<CreativeModeTab> HUNT_TAB = TABS.register("hunt_tab",
             () -> CreativeModeTab.builder()
@@ -545,6 +555,10 @@ public final class ModItems {
                         output.accept(NEN_KNIFE.get());
                         output.accept(ModBlocks.NEN_FORGE.get());
                         for (DeferredItem<SpawnEggItem> egg : ALPHA_EGGS.values()) output.accept(egg.get());
+                        for (com.myhunterxh.prestige.Mineral m : com.myhunterxh.prestige.Mineral.values()) {
+                            output.accept(m.item());
+                            output.accept(m.ore());
+                        }
                         for (com.myhunterxh.hunt.HuntForge.Recipe r : com.myhunterxh.hunt.HuntForge.recipes()) {
                             for (com.myhunterxh.hunt.Grade grade : com.myhunterxh.hunt.Grade.values()) output.accept(r.preview(grade));
                         }

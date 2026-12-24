@@ -8,7 +8,7 @@
 - Que la caza mejore al personaje: habilidades, puntos, fuerza, prestigio, objetos y armaduras.
 - Que la calidad dependa de con qué cazas y de lo fuerte que sea la presa.
 
-Lo marcado con 🟨 es propuesta. **La caza (punto 1) ya está en el juego**; los minerales y la expansión, todavía no. Las imágenes son dibujos, no
+Lo marcado con 🟨 es propuesta. **La caza (punto 1) y los minerales (punto 2) ya están en el juego**; la expansión, todavía no. Las imágenes son dibujos, no
 capturas. Los números de la caza están en `BALANCE.md` §15.
 
 ## Cómo encaja todo
@@ -20,7 +20,7 @@ El Primero ya lo dice en el guion: *«Empieza otra vez. Y esta vez, tráeme algo
 3. Tu aura **reconoce un mineral nuevo** y se abre una región más del Continente.
 4. Con ese mineral y las piezas te haces **mejor equipo**, y puedes con presas que antes no.
 
-Hoy solo se puede renacer **una vez**: el Palacio se queda vacío después. Hacerlo repetible es lo primero de los minerales (N1).
+Desde #306 se puede renacer cinco veces: el Primero vuelve a su sitio cuando te espera.
 
 ---
 
@@ -173,6 +173,14 @@ hay que cazar y renacer: con una sola de las dos cosas no basta.
 - Se pierde y se queda lo mismo que ahora, según la tabla del guion.
 - Vuelves a elegir habilidad nata, con más puntos para montarla cada vez.
 - Minerales, piezas y objetos no se tocan.
+
+### Cómo ha quedado (#306)
+
+- Además de ★5 hay que haber vencido otra vez a los siete jefes, porque son los que abren el Palacio.
+- Las vetas no las pone el generador del mundo: aparecen alrededor de quien reconoce el mineral. Así salen también en mundos que ya existían.
+- Ningún objeto pide cosas del Gacha: solo mineral y piezas de caza.
+- La Baliza no funciona en Greed Island, para no saltarse el camino de las cartas.
+- La Alborita está dentro de la montaña del Palacio. Por eso ahí se puede picar por debajo de la altura 90.
 
 ---
 

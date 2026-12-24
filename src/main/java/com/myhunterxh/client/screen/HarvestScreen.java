@@ -276,7 +276,7 @@ public class HarvestScreen extends NenScreen {
         int color = prey.alpha() != null ? prey.alpha().color : 0x78A0F0;
         stage(g, x, y, STAGE_W, STAGE_H, color);
         actor.render(g, BuiltInRegistries.ENTITY_TYPE.getKey(prey.type()).toString(), x + 6, y + 30, x + STAGE_W - 6, y + STAGE_H - 6,
-                x + STAGE_W * 4, y + STAGE_H / 2 - 20); // mirando lejos a la derecha: de medio lado se le ve el cuerpo entero
+                x + STAGE_W * 4, y + STAGE_H / 2 - 20, 6); // mirando lejos a la derecha: de medio lado se le ve el cuerpo entero
         g.pose().pushPose();
         g.pose().translate(0, 0, 400); // los números, por delante de la figura
         // El mismo tamaño que le da NenUI.entityModel a la figura.

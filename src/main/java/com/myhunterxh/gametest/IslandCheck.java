@@ -5,6 +5,7 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.common.registry.ModWorldNpcs;
+import com.myhunterxh.dimension.ArenaProtection;
 import com.myhunterxh.dimension.Porpora;
 import com.myhunterxh.dimension.island.IslandShape;
 import com.myhunterxh.dimension.island.IslandSite;
@@ -35,6 +36,8 @@ import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.nen.technique.KenHandler;
 import com.myhunterxh.nen.technique.RenHandler;
 import com.myhunterxh.nen.technique.TenHandler;
+import com.myhunterxh.prestige.Mineral;
+import com.myhunterxh.prestige.MineralVeins;
 import com.myhunterxh.story.StoryEncounters;
 import com.myhunterxh.story.palace.PalaceStory;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -48,6 +51,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -123,6 +127,7 @@ public final class IslandCheck {
         STEPS.add(() -> pause(60));
         for (IslandSite site : IslandSite.values()) STEPS.add(once(() -> checkSite(island, site)));
         STEPS.add(once(() -> checkWild(island, wild)));
+        STEPS.add(once(() -> checkVeins(island, wild)));
         STEPS.add(once(() -> picture(island)));
         STEPS.add(once(() -> checkEntry(server, island)));
         STEPS.add(() -> pause(25));
@@ -297,6 +302,34 @@ public final class IslandCheck {
         expect(ore > 0, "No hay mena de Nen en la isla");
         expect(logs > 0, "No hay árboles en la isla");
         MyHunterXH.LOGGER.info("ISLA: {} menas y {} troncos en {} zonas de 41x41", ore, logs, spots.size());
+    }
+
+    /** Que en la isla de verdad quepan vetas: en la montaña del Palacio y en las dos zonas altas. */
+    private static void checkVeins(ServerLevel level, List<BlockPos> wild) {
+        List<BlockPos> high = new ArrayList<>(wild);
+        high.removeIf(at -> IslandShape.zoneAt(at.getX(), at.getZ()) != IslandZone.SIERRA && IslandShape.zoneAt(at.getX(), at.getZ()) != IslandZone.ALTIPLANO);
+        checkVeins(level, Mineral.PURPURITA, high, WILD_CHUNKS);
+        checkVeins(level, Mineral.ALBORITA, List.of(new BlockPos(IslandSite.PALACIO.x, 0, IslandSite.PALACIO.z)), 3);
+    }
+
+    private static void checkVeins(ServerLevel level, Mineral mineral, List<BlockPos> around, int radius) {
+        int chunks = 0, veins = 0, blocks = 0;
+        for (BlockPos at : around) {
+            ChunkPos c = new ChunkPos(at);
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    LevelChunk chunk = level.getChunkSource().getChunkNow(c.x + dx, c.z + dz);
+                    if (chunk == null) continue;
+                    chunks++;
+                    List<BlockPos> vein = MineralVeins.seed(level, chunk, mineral, 1);
+                    if (!vein.isEmpty()) veins++;
+                    blocks += vein.size();
+                    for (BlockPos pos : vein) expect(!ArenaProtection.isProtected(level, pos), mineral + " en " + pos.toShortString() + " no se puede picar");
+                }
+            }
+        }
+        MyHunterXH.LOGGER.info("ISLA: MINERAL {}: {} vetas y {} bloques en {} trozos", mineral, veins, blocks, chunks);
+        expect(veins * 2 >= chunks && chunks > 0, "Apenas hay sitio para " + mineral + ": " + veins + " vetas en " + chunks + " trozos");
     }
 
     /** Vista desde arriba de los lugares, en el registro como PNG en base64. */

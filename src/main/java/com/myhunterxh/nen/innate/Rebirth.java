@@ -49,7 +49,7 @@ public final class Rebirth {
             "hunterClan", "personalityLeaning", "characterCreated", "hunterRole", "rolePrestige",
             // Lo que ha visto y conseguido
             "bestiaryDiscovered", "completedAchievements", "renRecordTicks", "sparWins", "meditationXpTotal",
-            "arenaFloor", "missionsCompleted", "ownedCards", "phoneContacts", "islandTraining", "hunt",
+            "arenaFloor", "missionsCompleted", "ownedCards", "phoneContacts", "islandTraining", "hunt", "prestige",
             // Por dónde va la historia
             "storyStage", "storyChapter", "storyProgress", "storyChoice", "islandAnswer");
 
@@ -77,6 +77,7 @@ public final class Rebirth {
         state.setRebirths(state.rebirths() + 1);
         state.setFormerLevel(Math.max(state.formerLevel(), before.getInt("hunterLevel")));
         state.setDormantHatsu("");
+        state.forget(InnateState.SEEN_RETURN);
 
         CompoundTag own = before.getCompound("customHatsus");
         if (own.contains(survivor)) {
@@ -136,6 +137,7 @@ public final class Rebirth {
         p.setHealth(p.getMaxHealth());
         NenCapabilityProvider.sync(p);
         com.myhunterxh.network.HuntSyncPacket.send(p);
+        com.myhunterxh.network.PrestigeSyncPacket.send(p);
     }
 
     // ── Copia de seguridad ────────────────────────────────────────────────────

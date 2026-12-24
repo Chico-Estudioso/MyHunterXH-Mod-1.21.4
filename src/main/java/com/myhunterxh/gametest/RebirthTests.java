@@ -165,7 +165,7 @@ public final class RebirthTests {
     }
 
     private static void valid(GameTestHelper helper, InnateBuild build, boolean want) {
-        if (build.isValid() != want) helper.fail(build + (want ? " no se acepta" : " se acepta"));
+        if (build.isValid(0) != want) helper.fail(build + (want ? " no se acepta" : " se acepta"));
     }
 
     private static void near(GameTestHelper helper, String what, float got, float want) {

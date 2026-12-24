@@ -73,6 +73,13 @@ public final class NenCommand {
                         .requires(s -> s.hasPermission(2))
                         .executes(ctx -> rebirth(ctx.getSource(), false))
                         .then(Commands.literal("restaurar").executes(ctx -> rebirth(ctx.getSource(), true))))
+                // /hxh prestigio <0-5>  → como si hubieras renacido esas veces; con «equipo», también los objetos que se abren
+                .then(Commands.literal("prestigio")
+                        .requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("veces", IntegerArgumentType.integer(0, com.myhunterxh.prestige.Mineral.values().length))
+                                .executes(ctx -> prestige(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "veces"), false))
+                                .then(Commands.literal("equipo")
+                                        .executes(ctx -> prestige(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "veces"), true)))))
                 // /hxh nata  → abre otra vez la elección de habilidad nata
                 .then(Commands.literal("nata")
                         .requires(s -> s.hasPermission(2))
@@ -164,6 +171,28 @@ public final class NenCommand {
         }
         if (!NenCapabilityProvider.get(player).isNenUnlocked()) debug(source);
         com.myhunterxh.story.palace.PalaceStory.fall(player, "");
+        return 1;
+    }
+
+    private static int prestige(CommandSourceStack source, int times, boolean gear) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
+            return 0;
+        }
+        INenCapability cap = NenCapabilityProvider.get(player);
+        if (!cap.isNenUnlocked()) debug(source);
+        cap.innate().setRebirths(times);
+        cap.innate().setBuild(cap.innate().build()); // con menos renaceres puede que ya no le lleguen los puntos
+        if (gear) {
+            for (var tool : com.myhunterxh.prestige.PrestigeTool.values()) if (tool.mineral.isKnownWith(times)) cap.prestige().add(tool);
+        }
+        NenCapabilityProvider.sync(player);
+        com.myhunterxh.network.PrestigeSyncPacket.send(player);
+        source.sendSuccess(() -> Component.literal("Prestigio " + times + "."), true);
+        if (cap.innate().mustChoose()) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, com.myhunterxh.network.RebornPacket.CHOOSE);
+        }
         return 1;
     }
 

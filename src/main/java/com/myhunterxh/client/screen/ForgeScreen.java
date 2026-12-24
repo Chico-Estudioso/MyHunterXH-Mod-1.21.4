@@ -1,13 +1,18 @@
 package com.myhunterxh.client.screen;
 
+import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ui.NenUI;
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.hunt.Grade;
 import com.myhunterxh.hunt.Harvest;
 import com.myhunterxh.hunt.HuntForge;
 import com.myhunterxh.hunt.HuntSet;
 import com.myhunterxh.items.HuntArmorItem;
 import com.myhunterxh.items.HuntGrade;
+import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.HuntActionPacket;
+import com.myhunterxh.prestige.Mineral;
+import com.myhunterxh.prestige.PrestigeGear;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.component.DataComponents;
@@ -24,6 +29,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /** La forja de caza: se elige qué hacer y con qué letra, y se ve cómo saldrá antes de gastar nada. */
 public class ForgeScreen extends PickScreen {
@@ -52,7 +58,23 @@ public class ForgeScreen extends PickScreen {
         List<Component> out = new ArrayList<>();
         out.add(Component.translatable("huntset.myhunterxh.weapons"));
         for (HuntSet set : HuntSet.values()) out.add(Component.translatable(set.key() + ".short"));
+        out.add(Component.translatable("hunt.myhunterxh.temper"));
         return out;
+    }
+
+    /** La última pestaña no hace piezas: mejora las que ya llevas. */
+    private boolean tempering() { return tab > HuntSet.values().length; }
+
+    /** Huecos del inventario con equipo de caza, puesto o guardado. */
+    private static List<Integer> gear() {
+        Inventory inv = me().getInventory();
+        return IntStream.range(0, inv.getContainerSize()).filter(i -> HuntForge.isGear(inv.getItem(i))).boxed().toList();
+    }
+
+    /** El que está elegido, o vacío si no lleva ninguno. */
+    private ItemStack tempered() {
+        List<Integer> gear = gear();
+        return gear.isEmpty() ? ItemStack.EMPTY : me().getInventory().getItem(gear.get(Math.min(sel, gear.size() - 1)));
     }
 
     private List<HuntForge.Recipe> shown() {
@@ -70,7 +92,7 @@ public class ForgeScreen extends PickScreen {
 
     private Grade grade() { return chosen ? grade : bestFor(picked()); }
 
-    @Override protected int count() { return shown().size(); }
+    @Override protected int count() { return tempering() ? Math.max(1, gear().size()) : shown().size(); }
     @Override protected int headH() { return HEAD + 20; }
     @Override protected int rowH() { return 34; }
     @Override protected int listW() { return 172; }
@@ -88,7 +110,7 @@ public class ForgeScreen extends PickScreen {
             chosen = false;
             return true;
         }
-        for (int k = 0; k < Grade.values().length; k++) {
+        for (int k = 0; !tempering() && k < Grade.values().length; k++) {
             if (!hit(mx, my, gradeX(k), gradeY(), gradeW(), 15)) continue;
             click();
             grade = Grade.of(k);
@@ -107,6 +129,10 @@ public class ForgeScreen extends PickScreen {
 
     @Override
     protected void row(GuiGraphics g, int i, int x, int y, int w, int h, boolean on, boolean hover) {
+        if (tempering()) {
+            temperRow(g, i, x, y, w, h, on, hover);
+            return;
+        }
         HuntForge.Recipe r = shown().get(i);
         Grade best = bestFor(r);
         boolean can = HuntForge.canMake(me(), r, best);
@@ -120,6 +146,10 @@ public class ForgeScreen extends PickScreen {
 
     @Override
     protected void detail(GuiGraphics g, int i, int x, int y, int w, int h, int mouseX, int mouseY) {
+        if (tempering()) {
+            temperDetail(g, x, y, w);
+            return;
+        }
         HuntForge.Recipe r = picked();
         Grade grade = grade();
         ItemStack out = r.preview(grade);
@@ -140,14 +170,73 @@ public class ForgeScreen extends PickScreen {
         }
         ty = gradeY() + 22;
         g.drawString(this.font, Component.translatable("hunt.myhunterxh.forge.needs", Component.literal(grade.name()).withColor(grade.color)), x, ty, DIM, false);
-        Inventory inv = me().getInventory();
-        need(g, Harvest.icon(r.main()), Component.translatable(r.main().key()), HuntForge.count(inv, r.main(), grade), r.mainCount(), x, ty + 12, w);
-        need(g, Harvest.icon(r.extra()), Component.translatable(r.extra().key()), HuntForge.count(inv, r.extra(), grade), r.extraCount(), x, ty + 31, w);
+        need(g, Harvest.icon(r.main()), Component.translatable(r.main().key()), HuntForge.count(me(), r.main(), grade), r.mainCount(), x, ty + 12, w);
+        need(g, Harvest.icon(r.extra()), Component.translatable(r.extra().key()), HuntForge.count(me(), r.extra(), grade), r.extraCount(), x, ty + 31, w);
         if (HuntForge.needsTrophy(grade)) {
-            need(g, new ItemStack(HuntForge.TROPHIES.getFirst().get()), Component.translatable("hunt.myhunterxh.forge.trophy"), HuntForge.trophies(inv), 1, x, ty + 50, w);
+            need(g, new ItemStack(HuntForge.TROPHIES.getFirst().get()), Component.translatable("hunt.myhunterxh.forge.trophy"), HuntForge.trophies(me()), 1, x, ty + 50, w);
         } else {
             lines(g, Component.translatable("hunt.myhunterxh.forge.tip"), x, ty + 53, w, 2, OFF);
         }
+    }
+
+    // ── Temple ────────────────────────────────────────────────────────────────
+
+    /** Un mineral que todavía no reconoce no se le nombra. */
+    private static boolean knows(Mineral m) {
+        INenCapability cap = ClientNenData.localPlayer();
+        return m != null && cap != null && m.isKnownWith(cap.innate().rebirths());
+    }
+
+    private void temperRow(GuiGraphics g, int i, int x, int y, int w, int h, boolean on, boolean hover) {
+        List<Integer> gear = gear();
+        if (i >= gear.size()) {
+            cell(g, x, y, w, h, false, false, 0xFF3A3648);
+            lines(g, Component.translatable("hunt.myhunterxh.temper.none"), x + 8, y + 6, w - 12, 2, DIM);
+            return;
+        }
+        ItemStack stack = me().getInventory().getItem(gear.get(i));
+        int temper = HuntGrade.temper(stack);
+        cell(g, x, y, w, h, on, hover, 0xFF000000 | HuntGrade.of(stack).color);
+        item(g, stack, x + 7, y + 6, 20);
+        NenUI.fitText(g, this.font, stack.getHoverName(), x + 33, y + 5, w - 38, on ? GOLD : TEXT);
+        for (Mineral m : Mineral.values()) { // un cristal por grado, cada uno del color de su mineral
+            int px = x + 33 + m.ordinal() * 10;
+            g.fill(px, y + 18, px + 7, y + 24, temper >= m.prestige ? 0xFF000000 | m.color : 0xFF2C2838);
+        }
+    }
+
+    private void temperDetail(GuiGraphics g, int x, int y, int w) {
+        ItemStack stack = tempered();
+        if (stack.isEmpty()) {
+            lines(g, Component.translatable("hunt.myhunterxh.temper.tip"), x, y + 4, w, 6, DIM);
+            return;
+        }
+        int color = HuntGrade.of(stack).color;
+        stage(g, x, y, w, 66, color);
+        showcase(g, stack, x + 38, y + 33, 44, color);
+        int ty = y + 6;
+        for (Component line : stats(stack)) {
+            NenUI.fitText(g, this.font, line, x + 84, ty, w - 90, TEXT);
+            ty += 11;
+        }
+        ty = y + 73;
+        Mineral next = HuntForge.nextTemper(stack);
+        if (next == null) {
+            g.drawString(this.font, Component.translatable("hunt.myhunterxh.temper.max"), x, ty, GOLD, false);
+            return;
+        }
+        if (!knows(next)) {
+            lines(g, Component.translatable("hunt.myhunterxh.temper.unknown", next.prestige), x, ty, w, 3, DIM);
+            return;
+        }
+        g.drawString(this.font, Component.translatable("hunt.myhunterxh.temper.with", next.prestige), x, ty, 0xFF000000 | next.color, false);
+        ty += 12;
+        for (Component line : stats(HuntForge.temperTo(stack.copy(), next.prestige))) {
+            NenUI.fitText(g, this.font, line, x + 6, ty, w - 8, GOOD);
+            ty += 11;
+        }
+        int cost = NenConfig.COMMON.temperCost.get();
+        need(g, new ItemStack(next.item()), Component.translatable(next.item().getDescriptionId()), PrestigeGear.minerals(me(), next), cost, x, y + 144, w);
     }
 
     private void need(GuiGraphics g, ItemStack icon, Component name, int have, int want, int x, int y, int w) {
@@ -173,8 +262,8 @@ public class ForgeScreen extends PickScreen {
             out.add(Component.literal((whole ? "" : "+") + number(percent ? v * 100 : v) + (percent ? "% " : " "))
                     .append(Component.translatable(e.attribute().value().getDescriptionId())));
         }
-        if (stack.getItem() instanceof HuntArmorItem armor && armor.set().auraBonus(HuntGrade.of(stack)) > 0) {
-            out.add(Component.translatable("hunt.myhunterxh.gear_aura", number(armor.set().auraBonus(HuntGrade.of(stack)) * 100)));
+        if (stack.getItem() instanceof HuntArmorItem armor && armor.auraBonus(stack) > 0) {
+            out.add(Component.translatable("hunt.myhunterxh.gear_aura", number(armor.auraBonus(stack) * 100)));
         }
         out.add(Component.translatable("hunt.myhunterxh.forge.uses", stack.getMaxDamage()));
         return out;
@@ -188,6 +277,13 @@ public class ForgeScreen extends PickScreen {
     @Override
     protected List<Act> acts() {
         if (me() == null) return List.of();
+        if (tempering()) {
+            List<Integer> gear = gear();
+            ItemStack stack = tempered();
+            return List.of(new Act(Component.translatable("hunt.myhunterxh.temper.make"), detailX(), top() + H - 27, detailW(), 19,
+                    knows(HuntForge.nextTemper(stack)) && HuntForge.canTemper(me(), stack), () -> PacketDistributor.sendToServer(
+                    new HuntActionPacket(HuntActionPacket.Kind.TEMPER, String.valueOf(gear.get(Math.min(sel, gear.size() - 1)))))));
+        }
         HuntForge.Recipe r = picked();
         Grade grade = grade();
         return List.of(new Act(Component.translatable("hunt.myhunterxh.forge.make"), detailX(), top() + H - 27, detailW(), 19, HuntForge.canMake(me(), r, grade),

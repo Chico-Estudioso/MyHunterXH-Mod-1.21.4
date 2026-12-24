@@ -13,6 +13,7 @@ import java.util.List;
 public final class HuntGrade {
 
     static final String KEY = "HuntGrade";
+    private static final String TEMPER = "HuntTemper";
 
     private HuntGrade() {}
 
@@ -26,6 +27,16 @@ public final class HuntGrade {
         CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putByte(KEY, (byte) grade.ordinal()));
     }
 
+    /** Grado de temple de una pieza del equipo, de 0 a 5. */
+    public static int temper(ItemStack stack) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        return data == null ? 0 : data.copyTag().getByte(TEMPER);
+    }
+
+    public static void setTemper(ItemStack stack, int temper) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putByte(TEMPER, (byte) temper));
+    }
+
     static void line(ItemStack stack, List<Component> tooltip) {
         Grade grade = of(stack);
         if (grade != null) {
@@ -36,6 +47,8 @@ public final class HuntGrade {
 
     static Component colored(Component name, ItemStack stack) {
         Grade grade = of(stack);
-        return grade == null ? name : name.copy().withColor(grade.color);
+        if (grade == null) return name;
+        int temper = temper(stack);
+        return (temper == 0 ? name.copy() : name.copy().append(" +" + temper)).withColor(grade.color);
     }
 }

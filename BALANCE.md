@@ -348,6 +348,34 @@ Jenny, y cualquier comerciante los compra por 300.
 **Lo que da cazar**: experiencia por pieza (2, 4, 8, 16, 30, 50, de D a SS), Jenny de una bolsa (20, 50, 120, 250, 500, 900) y reputación por una insignia
 (1, 2, 4, 7, 10, 15). Estudiar da un punto de ficha por alfa o coloso y otro por cada tres especies corrientes: **27 como mucho**.
 
+## 16. Los minerales del renacer (`prestige/`, sección `prestige` en `NenConfig`)
+**Volver a renacer** pide los siete jefes vencidos otra vez, ★5 (40.000 de experiencia) y una pieza: A, S, S y SS, siempre de una especie que no se haya
+ofrecido. Por el techo de §15, una A sale de presas de nivel 45, una S de 65 y una SS de 85. La habilidad nata gana un punto por cada renacer desde el segundo.
+
+**Cuánto hay.** Medio mundo tiene veta (`vein_chance` 0,5 por trozo de 16×16), y cada una da de 3 a 5. **Cuánto se gasta**: 12, 12, 16, 16 y 20 en los dos
+objetos de cada mineral, y 2 por grado y pieza en el temple. Un equipo entero (cuatro armaduras y un arma) son 10 más de cada uno. Entre 6 y 8 vetas por mineral.
+
+**El temple** multiplica todos los números de la pieza: ×1,05 por grado, **×1,25 a +5** (medido en la CI, líneas `TEMPLE`).
+
+| Equipo entero de letra SS | +0 | +5 |
+|---|---|---|
+| Defensa (Minecraft no pasa de 30) | 23 | 28,8 |
+| Fiera, daño de los golpes | 16 % | 20 % |
+| Espectro, aura máxima | 20 % | 25 % |
+| Hoja de Garra, daño | 10 | 12,5 |
+
+Los porcentajes de Fiera multiplican el golpe de la mano, igual que en §15: no tocan los Hatsus.
+
+**Los objetos no dan fuerza, dan comodidad.** Los que podrían pasarse tienen freno:
+
+| Objeto | Freno |
+|---|---|
+| Faja de viales | Por debajo del 20 % de aura, un vial devuelve el 25 % del máximo cada 45 s. Los viales hay que fabricarlos |
+| Baliza de eco | Un viaje cada 5 minutos. Ni en combate, ni entrenando, ni en Greed Island, ni a una zona cerrada |
+| Memoria de combate | 5 s entre cambios. Las recargas de los Hatsus siguen contando: no se lanza dos veces el mismo |
+| Fragua de bolsillo | Un punto de reparación cada 6 s. Con Toque de seda no funde |
+| Mano del origen | No se usa en combate |
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

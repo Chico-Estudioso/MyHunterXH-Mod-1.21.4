@@ -24,6 +24,10 @@ public final class ModCapabilities {
                     .copyOnDeath()
                     .build());
 
+    /** Minerales con los que ya se ha sembrado cada trozo de mundo, un bit por mineral. Se guarda con el trozo. */
+    public static final Supplier<AttachmentType<Integer>> SEEDED = ATTACHMENT_TYPES.register("seeded_minerals",
+            () -> AttachmentType.builder(() -> 0).serialize(com.mojang.serialization.Codec.INT).build());
+
     private ModCapabilities() {}
 
     public static void register(IEventBus modBus) {

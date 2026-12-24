@@ -427,6 +427,11 @@ public interface INenCapability {
     /** Cuaderno de caza: estudios de cada especie e instintos. */
     com.myhunterxh.hunt.HuntState hunt();
 
+    // --- Prestigio ---
+
+    /** Lo ganado renaciendo: ofrendas y Equipo del Cazador. */
+    com.myhunterxh.prestige.PrestigeState prestige();
+
     // --- Utilidades de aura ---
 
     /** Anade aura saturando entre 0 y maxAura. Devuelve el aura resultante. */

@@ -334,9 +334,15 @@ public final class NenUI {
      */
     public static boolean entityModel(GuiGraphics g, int x1, int y1, int x2, int y2,
                                       float faceX, float faceY, net.minecraft.world.entity.LivingEntity entity) {
+        return entityModel(g, x1, y1, x2, y2, faceX, faceY, entity, 0);
+    }
+
+    /** Con {@code spare} píxeles de más por arriba y por abajo antes de recortar, para lo que sobresale de su caja. */
+    public static boolean entityModel(GuiGraphics g, int x1, int y1, int x2, int y2,
+                                      float faceX, float faceY, net.minecraft.world.entity.LivingEntity entity, int spare) {
         float tall = (y2 - y1) * 0.88F / Math.max(0.5F, entity.getBbHeight());
         float wide = (x2 - x1) * 0.55F / Math.max(0.4F, entity.getBbWidth());
-        return model(g, x1, y1, x2, y2, Math.max(8, (int) Math.min(tall, wide)), faceX, faceY, entity);
+        return model(g, x1, y1 - spare, x2, y2 + spare, Math.max(8, (int) Math.min(tall, wide)), faceX, faceY, entity);
     }
 
     private static boolean model(GuiGraphics g, int x1, int y1, int x2, int y2, int scale,

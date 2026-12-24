@@ -18,6 +18,18 @@ public final class NenConfig {
         SPEC = pair.getRight();
     }
 
+    // --- Prestigio (paquete prestige) ---
+    public final ModConfigSpec.DoubleValue veinChance;
+    public final ModConfigSpec.DoubleValue beltBelow;
+    public final ModConfigSpec.DoubleValue beltAura;
+    public final ModConfigSpec.IntValue beltSeconds;
+    public final ModConfigSpec.IntValue forgeRepairSeconds;
+    public final ModConfigSpec.IntValue beaconSeconds;
+    public final ModConfigSpec.IntValue loadoutSeconds;
+    public final ModConfigSpec.IntValue trackerRadius;
+    public final ModConfigSpec.DoubleValue temperStep;
+    public final ModConfigSpec.IntValue temperCost;
+
     // --- Caza (paquete hunt) ---
     public final ModConfigSpec.BooleanValue huntGames;
     public final ModConfigSpec.BooleanValue huntNeedsKnife;
@@ -1601,6 +1613,20 @@ public final class NenConfig {
             cardRecharge.put(r, b.defineInRange(r.name().toLowerCase(java.util.Locale.ROOT), recharge[r.ordinal()], 0, 72000));
         }
         b.pop();
+        b.pop();
+
+        b.comment("Los minerales de cada prestigio, el Equipo del Cazador y el temple").push("prestige");
+        veinChance = b.comment("Probabilidad de que un trozo de mundo (16x16) tenga una veta del mineral que le toca")
+                .defineInRange("vein_chance", 0.5, 0.0, 1.0);
+        beltBelow = b.comment("Faja de viales: bebe cuando el aura baja de esta parte").defineInRange("belt_below", 0.20, 0.0, 1.0);
+        beltAura = b.comment("Faja de viales: parte del aura maxima que devuelve un vial cargado").defineInRange("belt_aura", 0.25, 0.0, 1.0);
+        beltSeconds = b.comment("Faja de viales: segundos entre un vial y otro").defineInRange("belt_seconds", 45, 1, 3600);
+        forgeRepairSeconds = b.comment("Fragua de bolsillo: segundos por cada punto de durabilidad que repara").defineInRange("repair_seconds", 6, 1, 3600);
+        beaconSeconds = b.comment("Baliza de eco: segundos entre un viaje y otro").defineInRange("beacon_seconds", 300, 0, 86400);
+        loadoutSeconds = b.comment("Memoria de combate: segundos entre un cambio de barra y otro").defineInRange("loadout_seconds", 5, 0, 3600);
+        trackerRadius = b.comment("Ojo rastreador: a cuantos bloques encuentra una presa sin estudiar").defineInRange("tracker_radius", 48, 8, 128);
+        temperStep = b.comment("Temple: lo que mejora una pieza con cada grado").defineInRange("temper_step", 0.05, 0.0, 1.0);
+        temperCost = b.comment("Temple: minerales que cuesta cada grado").defineInRange("temper_cost", 2, 1, 64);
         b.pop();
 
         b.comment("La caza: el cuerpo de la presa, los minijuegos y lo que se gana").push("hunt");

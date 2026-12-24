@@ -29,8 +29,9 @@ public record SelectRolePacket(String role) implements CustomPacketPayload {
             if (!(context.player() instanceof ServerPlayer player)) return;
             INenCapability cap = NenCapabilityProvider.get(player);
             if (!cap.isNenUnlocked()) return;
-            // Solo se elige una vez (no se puede cambiar de rol libremente).
-            if (cap.getHunterRole() != HunterRole.NONE) {
+            // Solo se elige una vez, salvo con la Mano del origen.
+            boolean again = cap.prestige().owns(com.myhunterxh.prestige.PrestigeTool.MANO) && !com.myhunterxh.prestige.PrestigeGear.isBusy(player);
+            if (cap.getHunterRole() != HunterRole.NONE && !again) {
                 player.displayClientMessage(Component.literal("§cYa tienes un rol asignado."), true);
                 return;
             }

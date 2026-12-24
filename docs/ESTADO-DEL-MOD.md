@@ -117,6 +117,13 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   - `HuntState` (en la capability, se conserva al renacer): la mejor letra de cada parte, los estudios y los instintos puestos.
   - `hunt/alpha/`: las seis alfas (`AlphaKind` sus datos, `AlphaEntity` cómo pelean, `AlphaDen` cuándo salen).
   - `HuntForge` (recetas) y `HuntGear` (lo que da el equipo). Pantallas: `HarvestScreen`, `HuntBookScreen` y `ForgeScreen`.
+- **Los minerales del renacer** 🟡 (`prestige/`), **sin confirmar en juego**. Cifras: `BALANCE.md` §16.
+  - `PrestigeState` (en la capability, se conserva al renacer): lo ofrecido, los objetos, el zurrón, las balizas, las barras y lo que guarda el Sello.
+  - `Offering`: qué le vale al Primero. Quien lo sienta en el Palacio y hace renacer es `story/palace/PalaceStory`.
+  - `Mineral` y `MineralVeins`: cada mineral y dónde se siembra, alrededor de quien lo reconoce y una vez por trozo de mundo. `client/render/MineralVeil`
+    dibuja piedra a los demás y `MineralOreBlock` les da piedra.
+  - `PrestigeTool` (los diez objetos), `PrestigeGear` (lo que se les pide), `PrestigeEvents` (lo que hacen solos) y `Tracker` (el Ojo).
+  - `Pouch`: contar y gastar piezas y minerales mirando también el zurrón. El temple está en `hunt/HuntForge`.
 - **Examen de Cazador** ✅: `HunterExam`, `ExamPhase`, `ExamArena`, `PersonalityTest`, `QuestionBank`.
 - **Teléfono** ✅: `HunterPhone` + apps (Bestiary, GPS, misiones, contactos, duelos, historias Gon/Netero, roster de mentores).
 - **Misiones/Tienda/Cartas/Historia** ✅/🟡: `mission/`, `shop/`, `card/`, `story/`.
@@ -174,7 +181,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - `PLAN-NUEVA-ERA.md` — todo el trabajo que viene, con códigos.
 - `GUION-HISTORIA.md` — la historia completa.
 - `DISENO-ATRIBUTOS-FICHA.md` — ficha, hexágono y comparación.
-- `DISENO-CAZA-Y-PRESTIGIO.md` — la caza, los minerales de cada renacer y el Continente Oscuro. La caza está hecha; lo demás, solo diseño.
+- `DISENO-CAZA-Y-PRESTIGIO.md` — la caza, los minerales de cada renacer y el Continente Oscuro. La caza y los minerales están hechos; el Continente, solo diseño.
 - `ESTADO-DEL-MOD.md` — **este**: qué hay y cómo funciona.
 - `DISENO-ARCO-INFRAMUNDO.md`, `DISENO-PORPORA.md`, `DISENO-GACHA.md` — sistemas recientes.
 - `PLAN-3D-GECKOLIB.md` — modelos/efectos 3D + criaturas.

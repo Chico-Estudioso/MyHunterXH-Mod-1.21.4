@@ -12,6 +12,7 @@ import com.myhunterxh.nen.HunterAttribute;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.skills.SkillTree;
+import com.myhunterxh.prestige.Mineral;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphics;
@@ -66,9 +67,13 @@ public class NenGuideScreen extends PickScreen {
         chapter("phone", () -> new ItemStack(ModItems.HUNTER_PHONE.get()));
         chapter("island", () -> new ItemStack(Items.FILLED_MAP));
         chapter("bosses", () -> new ItemStack(Items.NETHERITE_SWORD));
+        chapter("hunt", () -> new ItemStack(ModItems.HUNTING_KNIFE.get()));
         if (cap == null) return;
         // Quien aún no ha llegado no se entera por el libro.
-        if (cap.innate().isReborn()) chapter("rebirth", () -> new ItemStack(Items.TOTEM_OF_UNDYING));
+        if (cap.innate().isReborn()) {
+            chapter("rebirth", () -> new ItemStack(Items.TOTEM_OF_UNDYING));
+            chapter("minerals", () -> new ItemStack(Mineral.ECOLITA.item()));
+        }
         for (HatsuTechnique t : HatsuRegistry.all()) if (cap.hasLearnedHatsu(t.id())) chapters.add(new Chapter(t.id(), null, t));
     }
 
@@ -225,7 +230,10 @@ public class NenGuideScreen extends PickScreen {
         KeyMapping[] all = {NenKeyMappings.TOGGLE_AURA, NenKeyMappings.TEN, NenKeyMappings.REN, NenKeyMappings.ZETSU, NenKeyMappings.KO,
                 NenKeyMappings.KEN, NenKeyMappings.EN, NenKeyMappings.GYO, NenKeyMappings.RYU, NenKeyMappings.HATSU_BAR,
                 NenKeyMappings.HATSU_LOADOUT, NenKeyMappings.NEN_BEAST, NenKeyMappings.INNATE};
-        for (KeyMapping key : all) {
+        INenCapability cap = ClientNenData.localPlayer();
+        List<KeyMapping> shown = new ArrayList<>(List.of(all));
+        if (cap != null && cap.innate().isReborn()) shown.addAll(List.of(NenKeyMappings.GEAR, NenKeyMappings.LOADOUT));
+        for (KeyMapping key : shown) {
             Component bound = key.getTranslatedKeyMessage();
             int tw = this.font.width(bound) + 8;
             g.fill(x, y + 10, x + w - tw - 4, y + 11, 0xFF221E2E);

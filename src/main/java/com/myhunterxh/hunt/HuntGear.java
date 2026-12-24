@@ -39,7 +39,7 @@ public final class HuntGear {
                 p.displayClientMessage(Component.translatable("innate.myhunterxh.gear", rank.getDisplayName()), true);
                 continue;
             }
-            aura += armor.set().auraBonus(HuntGrade.of(stack));
+            aura += armor.auraBonus(stack);
         }
         INenCapability cap = NenCapabilityProvider.get(p);
         if (Math.abs(aura - cap.hunt().gearAura()) < 1.0E-6) return;

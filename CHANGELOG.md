@@ -7,8 +7,30 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Todavía no cambia nada del juego. Diseñado, con las pantallas dibujadas, en `docs/DISENO-CAZA-Y-PRESTIGIO.md`:
 
-- **Un mineral por cada renacer**, con objetos de comodidad que no ocupan inventario.
 - **De la isla de Pórpora al Continente Oscuro.**
+
+## [0.75.0] — 2026-12-24 — Los minerales del renacer
+
+**Ahora se puede renacer hasta cinco veces.** El Primero vuelve a su escalón y te pide una pieza de caza que no haya visto: A la primera vez, S las dos
+siguientes y SS la última. Hace falta haber vuelto a vencer a los jefes y a llegar a ★5. Lo decides tú, y nada de lo cazado ni de lo fabricado se pierde.
+
+**Cada vez, tu aura reconoce un mineral nuevo.** Para los demás es piedra. Con Gyo o En lo ves a través de la roca. Las vetas aparecen también en mundos que ya
+tenías.
+
+| Mineral | Dónde | Con él haces |
+|---|---|---|
+| Ecolita | Muy hondo en el mundo normal | **Zurrón de ecos**: 27 huecos que recogen solos piezas y minerales. **Baliza de eco**: tres sitios a los que volver |
+| Brasalma | Nether | **Faja de viales**: bebe sola cuando te falta aura. **Fragua de bolsillo**: funde lo que picas y arregla lo que llevas |
+| Purpurita | Sierra y Altiplano de Pórpora | **Memoria de combate**: tres barras de Hatsus. **Ojo rastreador**: presas sin estudiar y la letra que daría cada parte |
+| Vacuita | Islas de fuera del End | **Bolsillo del vacío**: mesa, forja, alquimia y cofre de ender. **Botas ingrávidas**: doble salto y sin daño por caída |
+| Alborita | Bajo el Palacio | **Sello del alba**: al morir no pierdes nada. **Mano del origen**: reparte tus puntos otra vez y cambia de rol |
+
+- Los diez viven en el **Equipo del Cazador** (tecla **U**). Van siempre contigo, no ocupan inventario y casi todos se pueden apagar.
+- **Temple**: en la Forja, cada mineral sube un grado una pieza del equipo de caza, hasta +5. Cada grado mejora un 5 % todos sus números.
+- **B** cambia de barra de Hatsus si tienes la Memoria de combate.
+- El Libro de Nen explica la caza y, cuando has renacido, los minerales.
+- En la pantalla de despiece ya no se corta la cabeza de la vaca.
+- **Arreglado**: con Gyo o En, la mena de Nen no llegaba a verse a través de la roca. Tampoco con el Cristal.
 
 ## [0.74.0] — 2026-12-24 — La caza
 
