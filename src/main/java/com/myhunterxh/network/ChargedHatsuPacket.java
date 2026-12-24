@@ -65,9 +65,11 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
 
         int usesBefore = cap.getAbilityUsage(techniqueId);
         int mastery = com.myhunterxh.hatsu.HatsuMastery.level(usesBefore);
+        var innate = com.myhunterxh.nen.innate.Innate.boost(player, cap);
         float cm = com.myhunterxh.hatsu.HatsuMastery.costMult(mastery)
                 * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, techniqueId)
-                * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap);
+                * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap)
+                * innate.cost();
 
         float base = tech.costFor(type) * cm;
         float aura = cap.getCurrentAura();
@@ -91,7 +93,7 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
         boolean executed;
         HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
                 * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, techniqueId)
-                * HatsuTechnique.auraScale(cap.getMaxAura()));
+                * HatsuTechnique.auraScale(cap.getMaxAura()) * innate.damage());
         HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, techniqueId));
         try {
             executed = tech.executeCharged(player, cap, pct);
@@ -115,6 +117,7 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
             }
             cap.incrementAbilityUsage(techniqueId);
             if (!primed) com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap, cost);
+            com.myhunterxh.nen.innate.Innate.afterCast(player, cap, innate);
             cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());
             if (!"nen_copy".equals(techniqueId)) cap.setLastHatsu(techniqueId);
             com.myhunterxh.hatsu.HatsuMastery.notifyIfLeveledUp(player, tech, usesBefore);

@@ -215,6 +215,11 @@ public final class CombatNenEvents {
             }
         }
 
+        // Señor del elemento: un Hatsu que acierta deja su huella.
+        if (event.getSource().getEntity() instanceof ServerPlayer caster && openerCap != null) {
+            com.myhunterxh.nen.innate.Innate.onHit(caster, openerCap, target, event.getSource());
+        }
+
         // Defensa del objetivo: Ken es la que más aguanta, luego Ryu, y al final Ten y Ren. Crece con el tier del
         // portador y con su Resistencia (ver Stances.defense).
         INenCapability targetCap = NenCapabilityProvider.getOrNull(target);
@@ -364,6 +369,8 @@ public final class CombatNenEvents {
                         .getKey(event.getEntity().getType()).getPath());
         // Progreso de la misión de confianza de mentor (si es de caza).
         com.myhunterxh.hatsu.umbrella.MentorTrust.onKill(killer, cap);
+        // Devorador: absorbe a quien vence.
+        com.myhunterxh.nen.innate.Innate.onKill(killer, cap, event.getEntity());
 
         NenCapabilityProvider.sync(killer);
     }

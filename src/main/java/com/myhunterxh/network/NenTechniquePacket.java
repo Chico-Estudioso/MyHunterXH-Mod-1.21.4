@@ -115,6 +115,8 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
         } else if (skill != null && !skill.isUnlocked(cap)) {
             why = Component.translatable("nen.myhunterxh.fail.level", Component.translatable(skill.nameKey()),
                     skill.getRequiredLevel(), cap.getHunterLevel());
+        } else if (action == Action.ZETSU && cap.innate().has(com.myhunterxh.nen.innate.InnateOath.SIN_ZETSU)) {
+            why = Component.translatable("innate.myhunterxh.blocked.zetsu");
         } else if (cooldown > 0) {
             why = Component.translatable("nen.myhunterxh.fail.cooldown", (cooldown + 19) / 20);
         } else {

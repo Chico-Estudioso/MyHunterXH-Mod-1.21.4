@@ -64,6 +64,7 @@ public final class CustomHatsuCast {
 
     /** {@code null} si puede castear; si no, la clave de lang del bloqueo. */
     public static String canCast(ServerPlayer p, INenCapability cap, CustomHatsuTechnique tech) {
+        if (tech.id().equals(cap.innate().dormantHatsu())) return "innate.myhunterxh.dormant.blocked";
         if (cap.getHatsuCooldown(POST_LOCK_KEY) > 0) return "hatsu.myhunterxh.custom.blk_locked";
         for (Counterpart c : tech.data().counterparts()) {
             switch (c) {

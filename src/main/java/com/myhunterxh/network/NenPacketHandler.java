@@ -21,6 +21,9 @@ public final class NenPacketHandler {
                 SyncNenDataPacket::handleClient);
 
         registrar.playToClient(WindPacket.TYPE, WindPacket.CODEC, WindPacket::handleClient);
+        registrar.playToClient(RebornPacket.TYPE, RebornPacket.CODEC, RebornPacket::handleClient);
+        registrar.playToServer(InnateChoicePacket.TYPE, InnateChoicePacket.CODEC, InnateChoicePacket::handleServer);
+        registrar.playToServer(InnateUsePacket.TYPE, InnateUsePacket.CODEC, InnateUsePacket::handleServer);
         registrar.playToClient(OpenIslandMapPacket.TYPE, OpenIslandMapPacket.CODEC, OpenIslandMapPacket::handleClient);
         registrar.playToServer(IslandMapActionPacket.TYPE, IslandMapActionPacket.CODEC, IslandMapActionPacket::handleServer);
 

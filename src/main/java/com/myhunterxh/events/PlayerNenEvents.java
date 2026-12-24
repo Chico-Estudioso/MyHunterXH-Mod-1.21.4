@@ -122,6 +122,8 @@ public final class PlayerNenEvents {
             changed |= com.myhunterxh.quimera.QuimeraGrant.check(serverPlayer, cap);
             // Creador de Hatsus: desbloqueo (3 jefes de GI) y slots por nivel.
             changed |= com.myhunterxh.hatsu.custom.HatsuCreatorUnlock.update(serverPlayer, cap);
+            // Renacido: despierta el Hatsu que sobrevivió.
+            changed |= com.myhunterxh.nen.innate.Innate.tickSecond(serverPlayer, cap);
         }
         changed |= com.myhunterxh.nen.system.NenXp.tickSustain(cap, serverPlayer.tickCount);
         // Gon avisa la primera vez que sostienes Ren: también da XP.
@@ -210,6 +212,8 @@ public final class PlayerNenEvents {
             if (!cap.isCharacterCreated()) {
                 net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
                         new com.myhunterxh.network.OpenCharacterCreationPacket());
+            } else if (cap.innate().mustChoose()) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, com.myhunterxh.network.RebornPacket.CHOOSE);
             }
         }
     }

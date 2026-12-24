@@ -81,7 +81,8 @@ public record SyncNenDataPacket(
         int storyStage,
         String storyChapter,
         int storyProgress,
-        String storyChoice
+        String storyChoice,
+        net.minecraft.nbt.CompoundTag innate
 ) implements CustomPacketPayload {
 
     public static final Type<SyncNenDataPacket> TYPE =
@@ -152,7 +153,8 @@ public record SyncNenDataPacket(
                 cap.getStoryStage(),
                 cap.getStoryChapter(),
                 cap.getStoryProgress(),
-                cap.getStoryChoice());
+                cap.getStoryChoice(),
+                cap.innate().save());
     }
 
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
@@ -227,6 +229,7 @@ public record SyncNenDataPacket(
         cap.setStoryChapter(storyChapter);
         cap.setStoryProgress(storyProgress);
         cap.setStoryChoice(storyChoice);
+        cap.innate().load(innate);
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, SyncNenDataPacket p) {
@@ -327,6 +330,7 @@ public record SyncNenDataPacket(
         buf.writeUtf(p.storyChapter);
         buf.writeVarInt(p.storyProgress);
         buf.writeUtf(p.storyChoice);
+        buf.writeNbt(p.innate);
     }
 
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
@@ -391,7 +395,8 @@ public record SyncNenDataPacket(
                 buf.readVarInt(),
                 buf.readUtf(),
                 buf.readVarInt(),
-                buf.readUtf());
+                buf.readUtf(),
+                buf.readNbt());
     }
 
     private static List<Integer> readIntList(RegistryFriendlyByteBuf buf) {

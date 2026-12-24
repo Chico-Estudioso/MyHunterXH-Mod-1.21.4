@@ -111,6 +111,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private int storyProgress = 0;
     private String storyChoice = "";
     private String islandAnswer = "";
+    private final com.myhunterxh.nen.innate.InnateState innate = new com.myhunterxh.nen.innate.InnateState();
     private final Map<String, Integer> trainingBest = new HashMap<>();
     private final Map<String, Long> trainingDay = new HashMap<>();
 
@@ -194,7 +195,13 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
 
     @Override public int getHunterXP() { return hunterXP; }
     @Override public void setHunterXP(int xp) { this.hunterXP = Math.max(0, xp); }
-    @Override public void addHunterXP(int amount) { setHunterXP(this.hunterXP + amount); }
+    /** Quien ha renacido recorre más deprisa el camino que ya se sabe. */
+    @Override public void addHunterXP(int amount) {
+        if (amount > 0 && innate.formerLevel() > hunterLevel) {
+            amount = (int) Math.round(amount * com.myhunterxh.common.config.NenConfig.COMMON.rebirthXp.get());
+        }
+        setHunterXP(this.hunterXP + amount);
+    }
 
     @Override public HunterRank getHunterRank() { return hunterRank; }
     @Override public void setHunterRank(HunterRank rank) { this.hunterRank = rank == null ? HunterRank.NONE : rank; }
@@ -451,6 +458,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public String getStoryChoice() { return storyChoice; }
     @Override public void setStoryChoice(String choice) { this.storyChoice = choice == null ? "" : choice; }
 
+    @Override public com.myhunterxh.nen.innate.InnateState innate() { return innate; }
+
     @Override public String getIslandAnswer() { return islandAnswer; }
     @Override public void setIslandAnswer(String answer) { this.islandAnswer = answer == null ? "" : answer; }
 
@@ -589,6 +598,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.storyProgress = other.getStoryProgress();
         this.storyChoice = other.getStoryChoice();
         this.islandAnswer = other.getIslandAnswer();
+        this.innate.load(other.innate().save());
         for (IslandZone zone : IslandZone.sectors()) {
             this.trainingBest.put(zone.id, other.getTrainingBest(zone.id));
             this.trainingDay.put(zone.id, other.getTrainingDay(zone.id));
@@ -759,6 +769,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putInt("storyProgress", storyProgress);
         tag.putString("storyChoice", storyChoice);
         tag.putString("islandAnswer", islandAnswer);
+        tag.put("innate", innate.save());
         CompoundTag training = new CompoundTag();
         for (IslandZone zone : IslandZone.sectors()) {
             if (getTrainingBest(zone.id) > 0) training.putInt(zone.id, getTrainingBest(zone.id));
@@ -947,6 +958,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         storyProgress = Math.max(0, tag.getInt("storyProgress"));
         storyChoice = tag.getString("storyChoice");
         islandAnswer = tag.getString("islandAnswer");
+        innate.load(tag.getCompound("innate"));
         CompoundTag training = tag.getCompound("islandTraining");
         trainingBest.clear();
         trainingDay.clear();

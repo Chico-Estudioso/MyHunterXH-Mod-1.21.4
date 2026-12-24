@@ -417,6 +417,11 @@ public interface INenCapability {
     int getAttributePointsEarned();
     void setAttributePointsEarned(int value);
 
+    // --- Renacer ---
+
+    /** Habilidad nata y todo lo que queda al renacer. */
+    com.myhunterxh.nen.innate.InnateState innate();
+
     // --- Utilidades de aura ---
 
     /** Anade aura saturando entre 0 y maxAura. Devuelve el aura resultante. */

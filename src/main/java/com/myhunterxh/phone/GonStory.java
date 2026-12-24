@@ -76,6 +76,10 @@ public final class GonStory {
             say(sp, UnderworldChapter.reached(cap, UnderworldChapter.VENA)
                     ? "Killua dice que ese talismán huele a problema. Killua suele tener razón."
                     : "¿El puerto bajo? Ten cuidado. Allí hasta los que te ayudan te están mirando los bolsillos.");
+        } else if (cap.innate().isReborn()) {
+            say(sp, "¿Nos conocemos? Tu número está en mi teléfono y no sé por qué. Pero me caes bien.");
+        } else if (step.key().startsWith("a4_")) {
+            say(sp, "Killua se ha puesto pálido al mirar hacia allí. Killua no se pone pálido.");
         } else {
             say(sp, "¡Greed Island! Mi padre hizo ese juego. Disfrútalo, y no dejes de entrenar.");
         }

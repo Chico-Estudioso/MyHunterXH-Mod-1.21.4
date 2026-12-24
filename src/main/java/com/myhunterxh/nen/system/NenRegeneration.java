@@ -75,6 +75,9 @@ public final class NenRegeneration {
                 * ClanPassives.auraRegenMultiplier(cap)
                 * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.regenMult(cap)
                 * HunterAttributes.regenMult(cap);
+        if (cap.innate().has(com.myhunterxh.nen.innate.InnateOath.AURA_LENTA)) {
+            perSecond *= 1.0F - cfg.oathSlowAura.get().floatValue();
+        }
         if (!com.myhunterxh.hatsu.custom.CustomHatsuCast.isInCombat(cap)) {
             perSecond *= cfg.regenOutOfCombat.get().floatValue();
         }

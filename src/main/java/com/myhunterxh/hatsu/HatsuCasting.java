@@ -42,7 +42,8 @@ public final class HatsuCasting {
         switch (tech.castMode()) {
             case CHANNELED -> {
                 float cost = Math.max(0.0F, tech.channelCostPerTick(type))
-                        * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap);
+                        * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap)
+                        * com.myhunterxh.nen.innate.Innate.costMult(player, cap);
                 if (cap.getCurrentAura() < cost) { endChannel(player, cap, tech, elapsed); return; }
                 if (cost > 0.0F) cap.consumeAura(cost, false);
                 boolean keepGoing = tech.onChannelTick(player, cap, elapsed);
@@ -82,13 +83,14 @@ public final class HatsuCasting {
         NenType type = cap.getNenType();
         int usesBefore = cap.getAbilityUsage(tech.id());
         int mastery = HatsuMastery.level(usesBefore);
-        float cost = tech.realCost(cap);
+        var innate = com.myhunterxh.nen.innate.Innate.boost(player, cap);
+        float cost = tech.realCost(cap) * innate.cost();
         boolean executed = false;
 
         if (cap.getCurrentAura() >= cost) {
             HatsuTechnique.beginCast(HatsuMastery.damageMult(mastery)
                     * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, tech.id())
-                    * HatsuTechnique.auraScale(cap.getMaxAura()));
+                    * HatsuTechnique.auraScale(cap.getMaxAura()) * innate.damage());
             HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, tech.id()));
             try {
                 executed = tech.execute(player, cap);
@@ -107,6 +109,7 @@ public final class HatsuCasting {
                 }
                 reward(player, cap, tech, usesBefore);
                 if (!primed) com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap, cost);
+                com.myhunterxh.nen.innate.Innate.afterCast(player, cap, innate);
             }
         }
         if (executed) CastAnim.release(player, tech);

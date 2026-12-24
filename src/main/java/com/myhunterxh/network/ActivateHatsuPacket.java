@@ -52,7 +52,8 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
             int mastery = com.myhunterxh.hatsu.HatsuMastery.level(usesBefore);
             // El segundo toque no se cobra: el aura ya se pagó en el primero.
             boolean secondTap = com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, payload.techniqueId);
-            float cost = secondTap ? 0.0F : tech.realCost(cap);
+            var innate = com.myhunterxh.nen.innate.Innate.boost(player, cap);
+            float cost = secondTap ? 0.0F : tech.realCost(cap) * innate.cost();
             if (cap.getCurrentAura() < cost) {
                 player.displayClientMessage(Component.translatable("nen.myhunterxh.fail.aura"), true);
                 return;
@@ -63,7 +64,7 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
             boolean executed;
             HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
                     * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, payload.techniqueId)
-                    * HatsuTechnique.auraScale(cap.getMaxAura()));
+                    * HatsuTechnique.auraScale(cap.getMaxAura()) * innate.damage());
             HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, payload.techniqueId));
             try {
                 executed = tech.execute(player, cap);
@@ -90,6 +91,7 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
                 }
                 cap.incrementAbilityUsage(payload.techniqueId);
                 if (!primed) com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap, cost);
+                com.myhunterxh.nen.innate.Innate.afterCast(player, cap, innate);
                 cap.addHunterXP(NenConfig.COMMON.xpHatsuUse.get());
                 if (!"nen_copy".equals(payload.techniqueId)) cap.setLastHatsu(payload.techniqueId);
                 com.myhunterxh.hatsu.HatsuMastery.notifyIfLeveledUp(player, tech, usesBefore);
