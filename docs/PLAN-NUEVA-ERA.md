@@ -4,6 +4,7 @@ Todo lo que hay que hacer para la historia completa, la ficha nueva, el mundo de
 Blockbench. **Primero se prepara, luego se construye.**
 
 - Historia: [`GUION-HISTORIA.md`](GUION-HISTORIA.md) · Ficha: [`DISENO-ATRIBUTOS-FICHA.md`](DISENO-ATRIBUTOS-FICHA.md)
+- Caza, minerales y Continente Oscuro: [`DISENO-CAZA-Y-PRESTIGIO.md`](DISENO-CAZA-Y-PRESTIGIO.md)
 - **Estado al día de cada código (F1, A1…): [`SEGUIMIENTO.md`](SEGUIMIENTO.md)**. Aquí solo va el qué y el porqué.
 
 ## Orden propuesto
@@ -15,7 +16,10 @@ Blockbench. **Primero se prepara, luego se construye.**
 | **2. Arco 2 completo** | H1–H6 | La base ya está; se alarga con la dificultad ya fijada |
 | **3. Ampliar Pórpora** (mundo del arco 3) | M1–M6 | Lo más grande. Necesita los atributos para que entrenar sirva |
 | **4. Palacio y renacer** | P1–P6 | Necesita que haya algo que perder |
-| **5. Parte 2** | Por definir | Se elabora entre los dos |
+| **7. La caza** | K1–K6 | Se juega desde el primer día y es lo que alimenta a los minerales |
+| **8. Los minerales** | N1–N4 | Necesita piezas de caza que ofrecer |
+| **9. La expansión** | X1–X4 | Lo más grande. Necesita las bestias de Blockbench |
+| **Parte 2** | Por definir | Se elabora entre los dos |
 | **En paralelo** | E1–E6 (Blockbench) y U1–U4 (pantallas) | Avanzan a la vez que el bloque que las usa |
 
 ---
@@ -101,6 +105,38 @@ Aprendido de Pórpora: una fase por PR, F4 hecho antes, y no dar terreno por ter
 `/nen reset` **no sirve** para P3: borra el examen, la XP y la especialización, pero deja Hatsus, cartas, Maus y
 reputaciones, y no guarda copia.
 
+## Bloque 7 — La caza
+
+Pedido por el autor el 2026-12-24. Todo el detalle, con las pantallas dibujadas, en [`DISENO-CAZA-Y-PRESTIGIO.md`](DISENO-CAZA-Y-PRESTIGIO.md).
+Los bloques 5 y 6 (jefes, cartas y balance) están en el seguimiento.
+
+| Código | Qué |
+|---|---|
+| **K1** | El cuerpo: queda unos minutos y apunta con qué se le ha vencido. El botín normal no cambia |
+| **K2** | Pantalla de despiece y los cinco minijuegos |
+| **K3** | Calidad de D a SS: techo por nivel de la presa, cómo ha caído y pulso |
+| **K4** | Presas: las de Minecraft, seis alfas en Pórpora y las personas con Nen |
+| **K5** | Estudio de cada especie: puntos, instintos y prestigio de rol |
+| **K6** | Cuchillos, armas y armaduras que heredan la calidad |
+
+## Bloque 8 — Los minerales
+
+| Código | Qué |
+|---|---|
+| **N1** | Renacer más de una vez, con ofrenda al Primero |
+| **N2** | Cinco minerales, uno por prestigio, que solo reconoce quien ha renacido |
+| **N3** | Diez objetos de comodidad y la pantalla Equipo del Cazador |
+| **N4** | Temple: cada mineral sube un grado el equipo de caza |
+
+## Bloque 9 — La expansión
+
+| Código | Qué |
+|---|---|
+| **X1** | Las Seis Bestias: seis islotes alrededor de Pórpora. Necesita E3 |
+| **X2** | El mar interior, el barco, el kraken, el bloop y el dragón. Necesita E3 |
+| **X3** | El Continente Oscuro y su primera región |
+| **X4** | Las otras cuatro regiones y las calamidades |
+
 ---
 
 ## En paralelo: entidades en Blockbench
@@ -130,6 +166,7 @@ lo dije; y las animaciones nunca se han visto en movimiento.
 | Jefes, además | `phase2` y `death` |
 | Huesos | `head`, `body`, `arm_left`, `arm_right`, `leg_left`, `leg_right`; las bestias, los suyos |
 | Bestias de Nen | Sin pintar o en gris: el juego las tiñe del color del tipo |
+| Presas | Un *locator* por parte que se pueda sacar: `parte_piel`, `parte_garras`, `parte_nucleo`… |
 
 ### Qué necesito de tu ordenador
 
@@ -163,3 +200,8 @@ Con cada una va lo que haré si no dices nada.
 | **D5** | Nombre del enemigo del Palacio | "El Primero", provisional |
 | **D6** | ¿Puede bajar la defensa de quien no entrene Resistencia? | Sí, con las cifras del diseño |
 | **D7** | ¿El Ojo de Aura es el talismán de la historia? | Sí |
+| **D8** | A las personas, ¿se les corta algo o se les registra? | Se les registra |
+| **D9** | ¿Renacer otra vez pide una ofrenda y volver a ★5? | Sí |
+| **D10** | ¿Cinco prestigios, cinco minerales y cinco regiones? | Sí |
+| **D11** | ¿Lo estudiado de cada presa se queda al renacer? | Sí |
+| **D12** | ¿Valen los nombres de minerales, alfas y regiones? | Los del diseño |

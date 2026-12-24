@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **En curso** | Sondeo de los Hatsus, sobre todo los de utilidad (#304) |
-| **Siguiente** | Modelos en Blockbench y las nueve criaturas · las cinco habilidades natas que faltan |
-| **Esperando al autor** | Acceso a Blockbench · probar T11 y T13–T76 · qué hacer con los objetos de tienda sin uso |
+| **En curso** | La caza interactiva: [diseño y pantallas](DISENO-CAZA-Y-PRESTIGIO.md) (#PRN) |
+| **Siguiente** | Construir la caza (K1–K6) y después los minerales de cada renacer (N1–N4) |
+| **Esperando al autor** | D8–D12 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T76 |
 
 ## Cómo se lee
 
@@ -131,6 +131,37 @@ Pedido por el autor antes del arco 4.
 | B4 | El balance nuevo llega a las partidas que ya existen | 🔀 | #303 |
 | B5 | Sondeo de Hatsus, sobre todo los de utilidad | 🔀 | #304 |
 
+### Bloque 7 — La caza
+
+Diseño y pantallas: [`DISENO-CAZA-Y-PRESTIGIO.md`](DISENO-CAZA-Y-PRESTIGIO.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| K1 | El cuerpo de la presa | 🎨 | |
+| K2 | Pantalla de despiece y cinco minijuegos | 🎨 | |
+| K3 | Calidad de D a SS | 🎨 | |
+| K4 | Presas: Minecraft, seis alfas y personas con Nen | 🎨 | |
+| K5 | Estudio, puntos e instintos | 🎨 | |
+| K6 | Cuchillos, armas y armaduras de caza | 🎨 | |
+
+### Bloque 8 — Los minerales de cada renacer
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| N1 | Renacer más de una vez, con ofrenda | 🎨 | |
+| N2 | Cinco minerales | 🎨 | |
+| N3 | Diez objetos de comodidad y Equipo del Cazador | 🎨 | |
+| N4 | Temple del equipo de caza | 🎨 | |
+
+### Bloque 9 — De la isla al Continente Oscuro
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| X1 | Las Seis Bestias (islotes) | 🎨 Necesita E3 | |
+| X2 | El mar interior y el barco | 🎨 Necesita E3 | |
+| X3 | El Continente y su primera región | 🎨 | |
+| X4 | Las otras cuatro regiones | 🎨 | |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -237,6 +268,17 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-24 — La caza, los minerales y el Continente Oscuro, en papel (#PRN)
+
+- **Pedido:** un mineral por cada renacer, Pórpora creciendo hasta el Continente Oscuro, y una caza con minijuegos en la que la calidad dependa del
+  arma y de la presa.
+- **Hecho:** el diseño entero, cinco láminas con las pantallas y el mapa, y los bloques K, N y X en el plan. **Sin código del juego todavía.**
+- **Lo que une las tres ideas** ya estaba en el guion: el Primero te pide que vuelvas con algo que no haya visto. Esa pieza sale de la caza, y al
+  ofrecerla aparece el mineral siguiente.
+- **Encontrado de paso:** hoy solo se puede renacer una vez, así que lo primero de los minerales es hacerlo repetible.
+- **Resuelve algo pendiente:** las garras, colmillos, pieles y alientos que las tiendas venden sin que sirvan para nada pasan a ser piezas de caza.
+- **Por confirmar:** D8–D12, con lo que haré si no dices nada.
 
 ### 2026-12-24 — Sondeo de los Hatsus (#304)
 

@@ -3,6 +3,14 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [Próximo] — En preparación
+
+Todavía no cambia nada del juego. Diseñado, con las pantallas dibujadas, en `docs/DISENO-CAZA-Y-PRESTIGIO.md`:
+
+- **La caza**: minijuegos para sacar cada parte de una presa, con calidad de D a SS según lo que caces y con qué.
+- **Un mineral por cada renacer**, con objetos de comodidad que no ocupan inventario.
+- **De la isla de Pórpora al Continente Oscuro.**
+
 ## [0.73.0] — 2026-12-24 — Los Hatsus de utilidad, útiles
 
 Repasadas **las 62 técnicas**, una por una y lanzándolas de verdad. La lista entera, con lo que hace y lo que cuesta cada una, está en
