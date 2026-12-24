@@ -18,7 +18,7 @@ final class MeruemKit extends BossKit {
         move("meruem_strike", 13, 12, 30).range(0, 4.2)
                 .cue(b -> b.mark(CueArea.cone(b.self(), b.aim(), 4.0, 100)))
                 .strike(b -> b.hitMarks(1.0, false));
-        move("tail_sweep", 17, 22, 90).range(0, 6.5).pose(Pose.GATHER).weight(13)
+        move("tail_sweep", 21, 22, 90).range(0, 6.5).pose(Pose.GATHER).weight(13)
                 .cue(b -> b.mark(CueArea.cone(b.self(), b.aim(), 6.0, 240)))
                 .strike(b -> {
                     b.wave(b.self(), 6.5F);
@@ -48,15 +48,17 @@ final class MeruemKit extends BossKit {
                     }
                     return t < 10;
                 });
-        move("drain", 22, 22, 300).range(0, 8).pose(Pose.GATHER)
-                .cue(b -> b.mark(CueArea.circle(b.self(), 6.5)))
+        move("drain", 30, 22, 300).range(0, 8).pose(Pose.GATHER)
+                .cue(b -> b.mark(CueArea.circle(b.self(), 5.5)))
                 .during(b -> {
                     if (b.inMarks()) b.burst(b.player().getBoundingBox().getCenter(), 1, 0.4);
                 })
                 .strike(b -> {
                     if (!b.hitMarks(0.7, true)) return;
                     INenCapability cap = b.playerNen();
-                    cap.setCurrentAura(cap.getCurrentAura() - cap.getMaxAura() * 0.15F);
+                    // Te deja sin fuelle, pero nunca a cero: el colapso te lo buscas tú, no él.
+                    float left = cap.getMaxAura() * 0.10F, now = cap.getCurrentAura();
+                    if (now > left) cap.setCurrentAura(Math.max(left, now - cap.getMaxAura() * 0.12F));
                     NenCapabilityProvider.sync(b.player());
                     b.boss.heal(b.boss.getMaxHealth() * 0.02F);
                     b.player().displayClientMessage(net.minecraft.network.chat.Component.translatable("boss.myhunterxh.drained"), true);

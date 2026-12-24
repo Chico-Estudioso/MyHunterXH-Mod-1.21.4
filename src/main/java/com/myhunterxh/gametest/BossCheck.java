@@ -74,6 +74,10 @@ final class BossCheck {
     private static State before;
     private static final java.util.Set<String> strangers = new java.util.TreeSet<>();
     private static List<Move> moves = List.of();
+    /** Por ataque: veces que lo pilla dentro, veces que no había tiempo de salir y golpes que da. */
+    private static final Map<String, int[]> tally = new java.util.TreeMap<>();
+    private static BossBrain.Threat lastSeen;
+    private static int spent;
 
     private BossCheck() {}
 
@@ -162,6 +166,9 @@ final class BossCheck {
         knock = Vec3.ZERO;
         ticks = moveAt = moveTicks = tries = hits = swings = staggers = knownFor = 0;
         lost = worst = total = 0;
+        tally.clear();
+        lastSeen = null;
+        spent = 0;
         before = State.INTRO;
         BossBrain brain = brain();
         moves = brain == null ? List.of() : List.copyOf(brain.kit.moves());
@@ -291,6 +298,9 @@ final class BossCheck {
                     def.id(), mode, NenCapabilityProvider.get(p).getHunterLevel(), ticks / 20, swings, hits, percent(worst),
                     String.format(Locale.ROOT, "%.2f", total / p.getMaxHealth()), staggers,
                     b == null ? "PERDIDO" : "le queda " + (int) (b.health() * 100) + " %, fase " + b.phase());
+            StringBuilder each = new StringBuilder();
+            tally.forEach((id, n) -> each.append(' ').append(id).append(' ').append(n[0]).append('/').append(n[1]).append('/').append(n[2]));
+            MyHunterXH.LOGGER.info("JEFE {} {} ataques (dentro/sin salida/golpes):{}; {} s sin aura", def.id(), mode, each, spent / 20);
             // La vida vuelve a tope cada tick, así que perder es que un solo golpe se la quita entera.
             expect.that(b != null, def.id() + " " + mode + ": mata de un solo golpe");
             expect.that(ticks < LIMIT, def.id() + " " + mode + ": no se le gana en cinco minutos");
@@ -300,7 +310,9 @@ final class BossCheck {
         p.getFoodData().setFoodLevel(20);
         // Gasta muchas vidas en un combate y la armadura no: sin esto acabaría midiendo a alguien desnudo.
         for (EquipmentSlot slot : EquipmentSlot.values()) p.getItemBySlot(slot).setDamageValue(0);
-        bleed();
+        judge(p, b);
+        if (bleed() > 0.01F && b.current() != null) tally.computeIfAbsent(b.current().id, k -> new int[3])[2]++;
+        if (NenCapabilityProvider.get(p).getCollapseLockout() > 0) spent++;
         if (b.state() == State.STAGGER && before != State.STAGGER) staggers++;
         before = b.state();
         change(p, b);
@@ -381,6 +393,24 @@ final class BossCheck {
             if (!s.isAir()) out.put(pos.immutable(), s);
         }
         return out;
+    }
+
+    /** Mira cada aviso nuevo: si lo pilla dentro, ¿daba tiempo a salir corriendo? */
+    private static void judge(ServerPlayer p, BossBrain b) {
+        BossBrain.Threat newest = b.threats().isEmpty() ? null : b.threats().getLast();
+        if (newest == null || newest == lastSeen || b.current() == null) return;
+        lastSeen = newest;
+        Vec3 at = p.position();
+        if (!newest.area().contains(new Vec3(at.x, b.arena.floor(), at.z))) return;
+        int[] n = tally.computeIfAbsent(b.current().id, k -> new int[3]);
+        n[0]++;
+        double reach = (newest.until() - newest.since() - REACT) * RUN * p.getSpeed() / 0.1F;
+        for (int i = 0; i < 16; i++) {
+            double a = Math.PI / 8 * i;
+            Vec3 to = at.add(Math.cos(a) * reach, 0, Math.sin(a) * reach);
+            if (!newest.area().contains(new Vec3(to.x, b.arena.floor(), to.z)) && b.arena.clamp(to, 0.8).distanceTo(to) < 0.01) return;
+        }
+        n[1]++;
     }
 
     /** Se aparta de lo marcado y, si no hay nada, se arrima al jefe. */

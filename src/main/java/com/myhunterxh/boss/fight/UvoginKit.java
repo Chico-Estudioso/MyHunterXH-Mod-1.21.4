@@ -60,11 +60,11 @@ final class UvoginKit extends BossKit {
                     b.later(wait, () -> quake(b, to, 3.6F));
                 })
                 .active((b, t) -> t < b.ticks(16) + 1);
-        move("roar", 16, 16, 280).range(0, 9).pose(Pose.GATHER)
-                .cue(b -> b.mark(CueArea.circle(b.self(), 8.0)))
+        move("roar", 26, 16, 280).range(0, 7).pose(Pose.GATHER)
+                .cue(b -> b.mark(CueArea.circle(b.self(), 6.5)))
                 .strike(b -> {
                     b.sound("entity.ravager.roar", 1.4F, 0.7F);
-                    b.wave(b.self(), 9.0F);
+                    b.wave(b.self(), 7.5F);
                     if (!b.hitMarks(0.6, true)) return;
                     b.push(1.6, 0.4);
                     b.player().addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
