@@ -49,31 +49,8 @@ public record CustomHatsuData(
         double beamAngle,
         double chainRange) {
 
-    /** Definición inicial por defecto para una técnica nueva del tipo dado (un proyectil sencillo). */
-    public static CustomHatsuData defaultFor(NenType type) {
-        return new CustomHatsuData(
-                "Hatsu propio", type, HatsuCastMode.INSTANT,
-                new ArrayList<>(List.of(CustomEffect.PROJECTILE)),
-                6.0F,    // damage
-                24.0,    // range
-                3.0,     // radius
-                1.4F,    // speed
-                80,      // durationTicks
-                0,       // pierce
-                0,       // jumps
-                false,   // homing
-                0.0F,    // lifesteal
-                0.6,     // pullStrength
-                0,       // craterRadius
-                NenZone.Kind.FIRE,
-                20.0F,   // baseCost
-                60,      // cooldownTicks
-                type.getColor(),
-                new ArrayList<>(),
-                AnimStyle.SPIRAL,
-                0.0, 0, 0.0F, false,
-                22.0, 6.0);
-    }
+    /** Una técnica nueva del tipo dado (ver {@link HatsuDraft}). */
+    public static CustomHatsuData defaultFor(NenType type) { return new HatsuDraft(type).build(); }
 
     public CompoundTag toNbt() {
         CompoundTag t = new CompoundTag();

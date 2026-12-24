@@ -48,10 +48,10 @@ public final class HatsuBalance {
         return sum;
     }
 
-    /** Puntos que aportan las contrapartes elegidas. */
+    /** Puntos que aportan las contrapartes elegidas. Las que no le quitan nada a la técnica no cuentan. */
     public static double counterpartCredit(CustomHatsuData data) {
         double c = 0.0;
-        for (Counterpart cp : data.counterparts()) c += cp.credit();
+        for (Counterpart cp : data.counterparts()) if (cp.appliesTo(data)) c += cp.credit();
         return c;
     }
 

@@ -1,5 +1,7 @@
 package com.myhunterxh.hatsu.custom;
 
+import com.myhunterxh.hatsu.HatsuCastMode;
+
 import java.util.Locale;
 
 /**
@@ -41,6 +43,34 @@ public enum Counterpart {
     Counterpart(int credit) { this.credit = credit; }
 
     public int credit() { return credit; }
+
+    /**
+     * ¿Le quita algo a esta técnica? Si no, no da puntos: un proyectil no pierde nada por tener «alcance corto», porque el
+     * alcance no lo usa.
+     */
+    public boolean appliesTo(CustomHatsuData d) {
+        return switch (this) {
+            case SNIPER -> d.castMode() != HatsuCastMode.INSTANT; // al instante no hay nada que preparar
+            case FRAGILE -> d.castMode() == HatsuCastMode.CHANNELED || d.castMode() == HatsuCastMode.CAST_TIME;
+            case LONG_CHARGE -> d.castMode() == HatsuCastMode.CHARGE;
+            case IMPRECISE -> d.effects().contains(CustomEffect.PROJECTILE);
+            case SHORT_RANGE -> HatsuDial.RANGE.usedBy(d.effects());
+            case SINGLE_TARGET -> d.effects().contains(CustomEffect.PROJECTILE) && d.multishot() > 0
+                    || d.effects().contains(CustomEffect.CHAIN) && d.jumps() > 1;
+            default -> true;
+        };
+    }
+
+    /** Dos que juntas no dejan usarla nunca. */
+    public Counterpart rival() {
+        return switch (this) {
+            case LOW_HP_ONLY -> FULL_HP_ONLY;
+            case FULL_HP_ONLY -> LOW_HP_ONLY;
+            case NIGHT_ONLY -> DAY_ONLY;
+            case DAY_ONLY -> NIGHT_ONLY;
+            default -> null;
+        };
+    }
 
     public String key() { return name().toLowerCase(Locale.ROOT); }
 
