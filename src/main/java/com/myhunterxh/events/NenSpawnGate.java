@@ -1,6 +1,7 @@
 package com.myhunterxh.events;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.boss.fight.ArenaGuard;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.WorldNpcEntity;
@@ -37,10 +38,15 @@ public final class NenSpawnGate {
 
     @SubscribeEvent
     public static void onFinalizeSpawn(final FinalizeSpawnEvent event) {
-        if (!(event.getEntity() instanceof WorldNpcEntity npc)) return;
-
         EntitySpawnReason reason = event.getSpawnType();
         if (reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION) return;
+
+        // Un combate con un jefe es entre dos: en su arena no aparece nadie más.
+        if (ArenaGuard.inRoom(event.getEntity().level(), event.getX(), event.getY(), event.getZ())) {
+            event.setSpawnCancelled(true);
+            return;
+        }
+        if (!(event.getEntity() instanceof WorldNpcEntity npc)) return;
 
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(npc.getType()).getPath();
         ModWorldNpcs.NpcDef def = ModWorldNpcs.npcDef(id);

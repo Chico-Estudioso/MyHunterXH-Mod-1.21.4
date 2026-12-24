@@ -4,9 +4,12 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -21,6 +24,8 @@ public final class ArenaGuard {
     private ArenaGuard() {}
 
     private static final Map<ResourceKey<Level>, LongOpenHashSet> BLOCKS = new HashMap<>();
+    /** El hueco de cada arena, por su esquina: los sitios se reutilizan. */
+    private static final Map<ResourceKey<Level>, Map<BlockPos, AABB>> ROOMS = new HashMap<>();
     private static boolean building;
 
     /** Construye con el candado quitado; al acabar, lo que haya en esos sitios queda protegido. */
@@ -31,6 +36,12 @@ public final class ArenaGuard {
             work.run();
         } finally {
             building = false;
+        }
+        AABB room = AABB.encapsulatingFullBlocks(from, to);
+        ROOMS.computeIfAbsent(level.dimension(), k -> new HashMap<>()).put(from.immutable(), room);
+        // Lo que anduviera suelto por el sitio (no las mascotas de nadie) se va antes de empezar.
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, room)) {
+            if (!(mob instanceof OwnableEntity pet && pet.getOwnerUUID() != null)) mob.discard();
         }
         for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
             if (level.getBlockState(pos).isAir()) kept.remove(pos.asLong());
@@ -44,6 +55,12 @@ public final class ArenaGuard {
         return kept != null && kept.contains(pos.asLong());
     }
 
+    /** ¿Cae dentro de una arena? Ahí no nace nadie por su cuenta. */
+    public static boolean inRoom(Level level, double x, double y, double z) {
+        for (AABB room : ROOMS.getOrDefault(level.dimension(), Map.of()).values()) if (room.contains(x, y, z)) return true;
+        return false;
+    }
+
     /** ¿Hay que negarse a poner {@code next} ahí? */
     public static boolean refuses(Level level, BlockPos pos, BlockState next) {
         if (building || BLOCKS.isEmpty() || level.isClientSide()) return false;
@@ -55,5 +72,6 @@ public final class ArenaGuard {
     /** Al cerrar el mundo. */
     public static void clear() {
         BLOCKS.clear();
+        ROOMS.clear();
     }
 }

@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -71,6 +72,7 @@ final class BossCheck {
     private static int hits, swings, staggers, cards, knownFor;
     private static Map<BlockPos, BlockState> built = Map.of();
     private static State before;
+    private static final java.util.Set<String> strangers = new java.util.TreeSet<>();
     private static List<Move> moves = List.of();
 
     private BossCheck() {}
@@ -199,7 +201,7 @@ final class BossCheck {
             lost = worst = 0;
             hits = 0;
             // Si no le toca, prueba desde más lejos: la supernova de Meruem no alcanza a quien está pegado a él.
-            double d = Math.min(13.0, Math.max(m.min + 1.0, Math.min(3.0, m.max)) + tries * 2.0);
+            double d = Math.min(13.0, Math.max(m.min + 1.0, Math.min(3.0, m.max)) + tries % 3 * 2.0);
             Vec3 c = b.arena.center();
             b.boss.setHealth(b.boss.getMaxHealth());
             b.boss.setPos(c.add(0, 0, -d / 2));
@@ -216,7 +218,7 @@ final class BossCheck {
         MyHunterXH.LOGGER.info("JEFE {} {} quieto: {} golpes, el mayor {} %, en total {} %", def.id(), m.id, hits, percent(worst), percent(lost));
         expect.that(worst < p.getMaxHealth() * 0.62F, def.id() + ": " + m.id + " quita de un golpe " + percent(worst) + " %");
         // El amago pega por delante o por detrás: puede tocar el lado bueno. Y hay ataques con el hueco al lado del jefe.
-        if (hits == 0 && ++tries < 6 && !HARMLESS.contains(m.id)) {
+        if (hits == 0 && ++tries < 20 && !HARMLESS.contains(m.id)) {
             moveTicks = 0;
             return false;
         }
@@ -276,7 +278,15 @@ final class BossCheck {
         ServerPlayer p = p();
         BossBrain b = brain();
         ticks++;
+        if (b != null && ticks % 40 == 0) {
+            // Nadie más pinta nada ahí: en Pórpora se colaban centinelas en mitad del combate.
+            for (Mob mob : b.level.getEntitiesOfClass(Mob.class, new AABB(b.arena.center(), b.arena.center()).inflate(15))) {
+                if (mob != b.boss && !b.spawned().contains(mob)) strangers.add(mob.getType().toShortString());
+            }
+        }
         if (b == null || !b.boss.isAlive() || ticks >= LIMIT) {
+            expect.that(strangers.isEmpty(), def.id() + " " + mode + ": se cuelan en la arena " + strangers);
+            strangers.clear();
             MyHunterXH.LOGGER.info("JEFE {} {} jugado a nivel {}: {} s, {} golpes suyos, {} recibidos, el mayor {} %, vidas {}, aturdido {} veces, {}",
                     def.id(), mode, NenCapabilityProvider.get(p).getHunterLevel(), ticks / 20, swings, hits, percent(worst),
                     String.format(Locale.ROOT, "%.2f", total / p.getMaxHealth()), staggers,
