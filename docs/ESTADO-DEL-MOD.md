@@ -69,7 +69,11 @@ Técnicas de firma por tipo (Shift+clic derecho con la mano vacía): `MauRegistr
 - **Registradas**: `examiner`, `candidate`, `netero`, `nen_beast` (✅ modelo cuadrúpedo propio), `smoke_soldier`
   (✅ modelo propio), `nen_projectile` (✅ orbe/formas 3D) + **21 mentores** + NPCs de mundo. La mayoría de NPC
   usan el humanoide `nen_npc` con skin.
-- **Boss** ✅ (`boss/`): sistema de jefes (`Bosses`, `BossArena`, `BossFight`, `BossMode`, `BossEvents`).
+- **Boss** 🔀 (`boss/`): siete jefes con sus números en `Bosses` y el combate en `BossArena`. Cada uno es un **kit** de ataques
+  (`boss/fight/<Nombre>Kit`): aviso en el suelo, golpe y abertura, con distancia preferida y fases. `BossBrain` decide y lleva el
+  ritmo; no usa las metas de Minecraft. Los avisos viajan en `BossCuePacket` y los pinta `client/render/BossCueRenderer`.
+  Las arenas salen de `ArenaPlan` y `ArenaGuard` las hace indestructibles (mixin en `Level.setBlock`). Perder no mata y devuelve la
+  carta (`BossReturn`). La CI juega los catorce combates con `gametest/BossCheck`; números en `BALANCE.md` §6.
 - **3D/criaturas** 🟡: 9 bestias diseñadas fuera del repo (E3 en el seguimiento); falta animación de patas. Ver
   `PLAN-3D-GECKOLIB.md`.
 

@@ -52,7 +52,8 @@ final class BossCheck {
 
     /** Nivel con el que llega cada jugador a cada jefe siguiendo la historia. */
     private static final int[] LEVELS = {39, 42, 45, 47, 49, 52, 55};
-    private static final int EMPOWERED_LEVEL = 75;
+    /** Y al volver a por ellos a Pórpora, ya vencido Meruem. */
+    private static final int[] EMPOWERED_LEVELS = {64, 66, 68, 70, 72, 74, 76};
     /** Ticks que tarda en reaccionar a un aviso (0,35 s) y bloques por tick corriendo. */
     private static final int REACT = 7;
     private static final double RUN = 0.27;
@@ -95,8 +96,10 @@ final class BossCheck {
             steps.add(wait(70));
             steps.add(once(() -> back(def, true)));
         }
-        for (BossDef def : defs) {
-            steps.add(once(() -> { dress(EMPOWERED_LEVEL, true); begin(def, BossMode.EMPOWERED); }));
+        for (int i = 0; i < defs.size(); i++) {
+            BossDef def = defs.get(i);
+            int level = EMPOWERED_LEVELS[i];
+            steps.add(once(() -> { dress(level, true); begin(def, BossMode.EMPOWERED); }));
             steps.add(() -> fight(def, BossMode.EMPOWERED));
             steps.add(wait(70));
         }
@@ -285,6 +288,8 @@ final class BossCheck {
             return true;
         }
         p.getFoodData().setFoodLevel(20);
+        // Gasta muchas vidas en un combate y la armadura no: sin esto acabaría midiendo a alguien desnudo.
+        for (EquipmentSlot slot : EquipmentSlot.values()) p.getItemBySlot(slot).setDamageValue(0);
         bleed();
         if (b.state() == State.STAGGER && before != State.STAGGER) staggers++;
         before = b.state();
