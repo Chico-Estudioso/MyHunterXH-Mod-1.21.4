@@ -22,6 +22,27 @@ public final class CardUse {
 
     private CardUse() {}
 
+    /** La recarga de cada carta va con las de los Hatsus: se guarda, baja y se sincroniza igual que ellas. */
+    public static String rechargeKey(String cardId) {
+        return "card_" + cardId;
+    }
+
+    /** Ticks que faltan para poder repetir esta carta. */
+    public static int recharging(INenCapability cap, CardDef card) {
+        return cap.getHatsuCooldown(rechargeKey(card.id()));
+    }
+
+    /** Ticks que tarda en recargarse. Las de jefe no recargan: solo sirven una vez. */
+    public static int rechargeTicks(CardDef card) {
+        return card.category() == CardCategory.BOSS ? 0 : NenConfig.COMMON.cardRechargeSeconds(card.rarity()) * 20;
+    }
+
+    /** Un tiempo como se lee en un reloj: 4:05. */
+    public static String clock(int ticks) {
+        int s = (ticks + 19) / 20;
+        return String.format(java.util.Locale.ROOT, "%d:%02d", s / 60, s % 60);
+    }
+
     public static boolean use(ServerPlayer player, String cardId) {
         INenCapability cap = NenCapabilityProvider.get(player);
         if (cap == null) return false;
@@ -32,6 +53,11 @@ public final class CardUse {
         CardDef def = Cards.byId(cardId);
         if (def == null) {
             player.displayClientMessage(Component.translatable("card.myhunterxh.none"), true);
+            return false;
+        }
+        int left = recharging(cap, def);
+        if (left > 0) {
+            player.displayClientMessage(Component.translatable("card.myhunterxh.cannot.recharge", clock(left)), true);
             return false;
         }
         // En un combate de jefe: pocas cartas, y ninguna que te saque de ahí.
@@ -59,6 +85,7 @@ public final class CardUse {
         if (applied) {
             if (def.category() != CardCategory.BOSS && def.category() != CardCategory.COSMETIC) BossArena.cardUsed(player);
             cap.consumeCard(cardId, 1);
+            cap.setHatsuCooldown(rechargeKey(cardId), rechargeTicks(def));
             NenCapabilityProvider.sync(player);
         }
         return applied;

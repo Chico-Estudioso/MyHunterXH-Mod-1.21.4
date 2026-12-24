@@ -77,6 +77,7 @@ public final class CombatNenEvents {
 
         float amount = event.getAmount();
         boolean nenHit = false;
+        boolean paysXp = false;
 
         if (event.getSource().getEntity() instanceof LivingEntity attacker) {
             INenCapability attackerCap = NenCapabilityProvider.getOrNull(attacker);
@@ -207,12 +208,7 @@ public final class CombatNenEvents {
                 }
             }
 
-            // XP de Cazador por dano canalizando Nen (presupuesto anti-farm).
-            if (nenHit && attackerCap != null && attacker instanceof ServerPlayer xpPlayer) {
-                if (com.myhunterxh.nen.system.NenXp.grantFromDamage(attackerCap, amount) > 0) {
-                    NenCapabilityProvider.sync(xpPlayer);
-                }
-            }
+            paysXp = nenHit && attacker instanceof ServerPlayer && attacker != target && target.invulnerableTime <= 10;
         }
 
         // Señor del elemento: un Hatsu que acierta deja su huella.
@@ -245,6 +241,12 @@ public final class CombatNenEvents {
         if ((target instanceof com.myhunterxh.entity.NenMentor sm && sm.isSparring())
                 || (target instanceof Player sp && com.myhunterxh.nen.system.Sparring.isSparring(sp))) {
             amount = com.myhunterxh.nen.system.Sparring.clampNonLethal(target, amount);
+        }
+
+        // XP de Cazador por el daño de Nen que de verdad entra: ni lo que sobra al rematar ni los golpes que no cuentan.
+        if (paysXp && openerCap != null && event.getSource().getEntity() instanceof ServerPlayer xpPlayer
+                && com.myhunterxh.nen.system.NenXp.grantFromDamage(openerCap, Math.min(amount, target.getHealth())) > 0) {
+            NenCapabilityProvider.sync(xpPlayer);
         }
 
         if (amount != event.getAmount()) {
@@ -321,7 +323,8 @@ public final class CombatNenEvents {
 
         boolean ren = cap.getActiveTechnique() == com.myhunterxh.nen.NenTechnique.REN;
         boolean nenActive = cap.isNenActivated();
-        int xp = NenProgression.xpForKill(nenActive, ren);
+        int xp = NenProgression.xpForKill(nenActive, ren)
+                + (int) Math.round(com.myhunterxh.nen.system.FoeGrowth.level(event.getEntity()) * NenConfig.COMMON.foeXpPerLevel.get());
 
         // Derrotar a un mentor otorga MUCHA mas XP de cazador (escala con su rango).
         if (event.getEntity() instanceof com.myhunterxh.entity.MentorEntity slainMentor) {

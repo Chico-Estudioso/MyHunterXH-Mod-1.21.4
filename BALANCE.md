@@ -174,8 +174,8 @@ Los golpes salen de las fórmulas del código con la config por defecto, jugador
 
 **Premios.** Cada capítulo da 40 XP y 250 Jenny por su número (2.200 XP y 13.750 Jenny entre los diez), más 5.000 al final.
 
-La potencia de sus técnicas tiene tope (`npc_nen_power_max`, por defecto Fuerza III). Sin él, a nivel 39 la cuenta daba
-Fuerza VIII.
+Sus técnicas suben su golpe en proporción (`foe_growth.fury`: el doble Potenciador y Especialista, ×1,8 Transmutador). Antes sumaban un
+número fijo, que a un enemigo flojo le triplicaba el daño. `npc_nen_power_max` limita cuánto duran y cuánto frenan.
 
 ## 10. Atributos del Cazador (`HunterAttributes`)
 Valor = entrenado (máx. 60) + puntos (máx. 40). El efecto es proporcional al valor; la tabla da el de 100.
@@ -248,10 +248,55 @@ recompra las cartas a una cuarta parte, así que nunca se gana dinero comprando 
 - **Vencer a un jefe da dos** (`boss_reward`). Naipe vende las de rareza C o peor; las A y B solo salen de jefes y del Gacha.
 - **Las que cambian un combate**: Muro (para un golpe, 60 s), Espejo (devuelve el 40 % durante 10 s), Aliento (toda la vida),
   Fénix (te levanta con media vida, una vez, 5 min) y Guardián Prestado (60 s).
+- **Recarga** (`cards.recharge`), por carta y no para todas a la vez. De G a SS: 15 s, 1, 2, 3, 5, 8, 12, 15 y 20 min. El Espejo dura
+  10 s y tarda 8 min. Las de jefe no recargan.
 - **Una carta no sustituye a un Hatsu**: se gasta, y no hay ninguna que haga daño directo.
 
+## 13. Enemigos corrientes (`FoeGrowth`, `foe_growth` en `NenConfig`)
+Suben **un nivel por cada cinco tuyos** desde que empiezan a salir. Su vida crece con `nivel^0,4`: deprisa al principio y luego casi nada,
+así que tu fuerza los deja atrás. Se miden al empezar la pelea, y al renacer vuelven a empezar.
+
+**Medido en la CI** (`FoeTests`, líneas `ENEMIGO`): golpes de espada que aguantan · parte de tu vida que quita uno suyo. Tú, en Ten y con los
+seis atributos a tu nivel: hierro hasta el 12, diamante hasta el 39 y netherita después, sin encantar.
+
+| Enemigo | Su nivel | Tú 1 | Tú 12 | Tú 23 | Tú 39 | Tú 62 | Tú 100 |
+|---|---|---|---|---|---|---|---|
+| Matón Callejero | 1 → 21 | 2 · 4,6 % | 2 · 3,3 % | 2 · 1,7 % | 2 · 1,4 % | 2 · 2,8 % | 1 · 2,7 % |
+| Mafioso Armado | 2 → 22 | 2 · 3,7 % | 2 · 2,6 % | 2 · 1,4 % | 1 · 1,1 % | 1 · 2,2 % | 1 · 2,0 % |
+| Guardia de la Mafia | 4 → 24 | 3 · 8,2 % | 2 · 5,5 % | 2 · 2,5 % | 2 · 4,4 % | 2 · 3,9 % | 1 · 3,6 % |
+| Jefe Mafioso | 8 → 28 | 8 · 16,8 % | 6 · 10,7 % | 5 · 9,2 % | 4 · 7,3 % | 4 · 6,2 % | 3 · 5,4 % |
+| Delincuente con Nen | 3 → 23 | 4 · 10,1 % | 4 · 7,3 % | 3 · 3,4 % | 3 · 2,9 % | 2 · 2,6 % | 2 · 2,4 % |
+| Asesino a Sueldo | 11 → 29 | — | 5 · 9,1 % | 4 · 3,8 % | 3 · 2,8 % | 3 · 2,5 % | 2 · 2,2 % |
+| Miembro Púrpura | 8 → 26 | — | 4 · 10,6 % | 3 · 4,4 % | 3 · 3,3 % | 2 · 3,1 % | 2 · 2,8 % |
+| Cazador Renegado | 21 → 36 | — | — | 7 · 5,4 % | 6 · 3,8 % | 5 · 3,3 % | 4 · 2,5 % |
+| Mercenario de Élite | 23 → 38 | — | — | 8 · 6,5 % | 7 · 4,5 % | 5 · 3,8 % | 5 · 2,9 % |
+| Guardia Real | 38 → 50 | — | — | — | 15 · 6,1 % | 11 · 4,9 % | 9 · 3,6 % |
+
+- **El Nen** lo despiertan al nivel 12 suyo (`awaken_level`): el Matón, cuando tú llegas al 54.
+- **La regla**: los del principio caen de un golpe a nivel 100; los que ya salen fuertes, no. `FoeTests` falla si se rompe.
+- **En Pórpora manda la zona** (§11): solo crecen para quien le saca más de 20 niveles.
+- No crecen los de la historia ni los de un combate de jefe.
+- Los números de partida están en `ModWorldNpcs` y son los que tiene a su nivel de salida.
+
+## 14. Ritmo de la progresión
+Llegar a nivel 100 pide 39.204 de experiencia; a ★1, 484.
+
+| De dónde sale | Antes | Ahora |
+|---|---|---|
+| Daño de Nen, como mucho | 480 por minuto | 120 por minuto |
+| Coliseo entero, hasta el piso 251 | ≈323.000 | ≈36.600 |
+| Lanzar un Hatsu | siempre | solo en combate |
+| Estrella de misiones | 2.000 fijos | 25 % de lo que separa tu rango del siguiente, tope 2.000 |
+| Entrega y exploración | sin espera | una cada 10 min |
+| Sparring | cada 30 s | cada minuto |
+| Vencer a un enemigo del mod | fijo | + medio punto por nivel suyo |
+
+Son los topes que salen del código. **Cuánto se tarda de verdad está sin medir**: depende de cómo juegue cada uno (T69).
+
+**Partidas que ya existían** (`BalanceUpdate`): al arrancar, cada número que siga en su valor de fábrica anterior pasa al nuevo. Lo que hayas
+cambiado a mano se respeta. La primera vez no hay con qué comparar: se ponen todos al día y el archivo viejo queda como `.anterior`.
+
 ## Pendientes de balance (ideas)
-- Dar nivel de Nen a soldados, mercenarios, Guardia Real y Guardianes de Pórpora: siguen a nivel 1.
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).
 - Revisar coste/daño de Hatsus poco usados.

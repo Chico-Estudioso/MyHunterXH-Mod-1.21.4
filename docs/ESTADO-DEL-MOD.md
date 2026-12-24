@@ -4,7 +4,7 @@ Mapa maestro y **estado al día** de todos los subsistemas. Índice de los docs 
 Leyenda: ✅ implementado · 🟡 parcial / en curso · 🎨 diseñado (sin cablear) · ⬜ por hacer.
 
 > **Qué está en curso y qué falta por probar: [`SEGUIMIENTO.md`](SEGUIMIENTO.md).** Este documento explica qué hay y
-> cómo funciona. Última revisión: 2026-12-23.
+> cómo funciona. Última revisión: 2026-12-24.
 
 ## Estructura (paquetes, aprox.)
 
@@ -25,6 +25,9 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
   (`nen/technique/*Handler`), por nivel según `SkillTree`. Las posturas entran y salen **solo** por `Stances`, que también dice
   cuánto pega y aguanta cada una. `SkillNews` avisa de las que se abren. Números: `BALANCE.md` §1–2.
 - **Progresión** ✅: `NenProgression` (nivel 1-100, curva √), `NenXp`, `HunterRank` (→ ★5 Élite), `SkillTree`.
+  Cuánto da cada cosa y sus topes: `BALANCE.md` §14.
+- **Enemigos corrientes** ✅ (sin confirmar en juego): `FoeGrowth` los pone a la altura del jugador al empezar la pelea (`FoeEvents`), mucho
+  más despacio que él. Partida en `ModWorldNpcs`, reglas en la sección `foe_growth`, medidos por `FoeTests`. `BALANCE.md` §13.
 - **Combate** ✅: `NenCombat` (multiplicadores por cobertura + **Colapso de Aura**), `NenRegeneration`.
 - **Clanes/roles/tipos** ✅: `HunterClan`+`ClanPassives`, `HunterRole`+`RoleAttributes`, `NenType` (6+UNKNOWN, hexágono).
 - **Atributos** ✅ (sin confirmar en juego): seis por jugador, de 0 a 100. Reglas en `nen/system/HunterAttributes`; mini
@@ -108,7 +111,8 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - **Teléfono** ✅: `HunterPhone` + apps (Bestiary, GPS, misiones, contactos, duelos, historias Gon/Netero, roster de mentores).
 - **Misiones/Tienda/Cartas/Historia** ✅/🟡: `mission/`, `shop/`, `card/`, `story/`.
 - **Cartas** 🟡 (`card/`): 41, veinte de ellas **sin confirmar en juego**. `Cards` las lista, `CardEffects` dice qué hacen y `CardUse` decide si
-  se gastan. Contra un jefe, dos por combate (`cards.per_boss_fight`). `CardTests` las prueba todas en la CI.
+  se gastan. Contra un jefe, dos por combate (`cards.per_boss_fight`). Cada carta se recarga según su rareza (`cards.recharge`); la recarga va
+  en el mapa de las de Hatsu, con la clave `card_<id>`. `CardTests` las prueba todas en la CI.
 - **Historia** 🟡: arco 1 (Examen) completo. Arco 2 (mafias) completo en 10 capítulos, **sin confirmar en
   juego**. Arco 3: mundo, entrada y cierre hechos, **sin confirmar en juego**. Arco 4 (Palacio y
   renacer) completo, **sin confirmar en juego**. Guion: `GUION-HISTORIA.md`.
@@ -138,6 +142,8 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - **Renderers GeckoLib**: `NenNpcRenderer` (NPCs), `NenProjectileRenderer` (formas+tinte+escala), `SmokeSoldierRenderer`, `NenBeastRenderer`.
 - **Auras/efectos 3D**: `NenAuraRenderer` (aura de llama), `client/pose/EnergyRenderer` (energía al cargar). Con **config `visuals_3d`** (opt-out purista).
 - **Red**: 59 paquetes. **Config** (`NenConfig`): regen, ren, xp, meditación, ko, combate, impacto, hatsu, talismán, teléfono, clan, beast, nen_items, ore_reveal, **visuals_3d**, etc.
+- **Balance nuevo en partidas viejas**: `BalanceUpdate` compara el archivo de configuración con los valores de fábrica con los que se escribió y
+  sube los que nadie haya tocado. Cambiar un número en `NenConfig` basta: no hay que apuntarlo en ningún otro sitio.
 
 ---
 

@@ -37,6 +37,12 @@ public final class ModEffects {
             EFFECTS.register("mineral_sense",
                     () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xFFD24A) {});
 
+    /** Técnica ofensiva de un enemigo: cada grado sube su golpe un 10 %. La Fuerza de Minecraft suma un número fijo y desmadraba a los flojos. */
+    public static final DeferredHolder<MobEffect, MobEffect> NEN_FURY =
+            EFFECTS.register("nen_fury", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xFF6A2A) {}
+                    .addAttributeModifier(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, MyHunterXH.id("nen_fury"), 0.1,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+
     // Cartas que duran un rato. Lo que hacen está en card/CardEvents.
     public static final DeferredHolder<MobEffect, MobEffect> CARD_WARD = card("card_ward", 0x4878D8);
     public static final DeferredHolder<MobEffect, MobEffect> CARD_MIRROR = card("card_mirror", 0x9CD8F0);

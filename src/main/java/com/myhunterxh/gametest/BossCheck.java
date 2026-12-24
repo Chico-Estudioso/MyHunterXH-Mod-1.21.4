@@ -427,10 +427,17 @@ final class BossCheck {
         cap.addCard("return", 1);
         expect.that(!CardUse.use(p, "return"), def.id() + ": la carta de Regreso saca del combate");
         cap.consumeCard("return", 1);
-        cap.addCard("swiftness", most + 1);
-        for (int i = 0; i < most; i++) expect.that(CardUse.use(p, "swiftness"), def.id() + ": no deja usar la carta " + (i + 1));
-        expect.that(!CardUse.use(p, "swiftness"), def.id() + ": deja usar más de " + most + " cartas");
-        cap.consumeCard("swiftness", 1); // solo la que sobra: puede haber ganado otras a un jefe anterior
+        // Distintas, porque la misma no se puede repetir seguida. Las de combates anteriores se dan por recargadas.
+        List<String> cards = List.of("swiftness", "beast_wolf", "beast_ox", "beast_falcon", "beast_salamander").subList(0, Math.min(5, most + 1));
+        for (String id : cards) {
+            cap.setHatsuCooldown(CardUse.rechargeKey(id), 0);
+            cap.addCard(id, 1);
+        }
+        for (int i = 0; i < cards.size(); i++) {
+            boolean used = CardUse.use(p, cards.get(i));
+            expect.that(used == i < most, def.id() + (used ? ": deja usar más de " + most + " cartas" : ": no deja usar la carta " + (i + 1)));
+            if (!used) cap.consumeCard(cards.get(i), 1); // solo la que sobra: puede haber ganado otras a un jefe anterior
+        }
         p.removeAllEffects();
         p.setHealth(p.getMaxHealth());
     }

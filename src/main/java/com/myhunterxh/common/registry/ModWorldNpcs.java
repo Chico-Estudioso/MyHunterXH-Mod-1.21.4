@@ -30,7 +30,8 @@ public final class ModWorldNpcs {
      * atacado; {@code hasNen}/{@code nenType}=activa Nen al spawnear; {@code requiredRank}=
      * rango minimo de Cazador del jugador cercano para que aparezca (null = sin requisito);
      * {@code nenLevel}=nivel de Cazador con el que pelea: decide cuanto resiste su Ten y cuanto escala
-     * su dano, con las mismas formulas que el jugador.
+     * su dano, con las mismas formulas que el jugador. Es el de partida: luego sube con quien se enfrenta a el
+     * (FoeGrowth), y la vida y el dano de aqui son los que tiene a ese nivel.
      */
     public record NpcDef(ResourceLocation texture, boolean hostile, boolean retaliates, boolean ranged,
                          boolean hasNen, NenType nenType, HunterRank requiredRank,
@@ -46,7 +47,13 @@ public final class ModWorldNpcs {
     private static Supplier<EntityType<WorldNpcEntity>> register(
             String name, MobCategory category, boolean hostile, boolean ranged,
             double health, double damage, double speed) {
-        return register(name, category, hostile, false, ranged, false, null, null, health, damage, speed);
+        return register(name, category, hostile, ranged, health, damage, speed, 1);
+    }
+
+    private static Supplier<EntityType<WorldNpcEntity>> register(
+            String name, MobCategory category, boolean hostile, boolean ranged,
+            double health, double damage, double speed, int level) {
+        return register(name, category, hostile, false, ranged, false, null, null, health, damage, speed, level);
     }
 
     private static Supplier<EntityType<WorldNpcEntity>> register(
@@ -86,33 +93,33 @@ public final class ModWorldNpcs {
 
     // Mafiosos (hostiles, sin Nen)
     public static final Supplier<EntityType<WorldNpcEntity>> MATON =
-            register("maton_callejero", MobCategory.MONSTER, true, false, 16.0, 3.0, 0.27);
+            register("maton_callejero", MobCategory.MONSTER, true, false, 24.0, 3.0, 0.27);
     public static final Supplier<EntityType<WorldNpcEntity>> MAFIOSO_ARMADO =
-            register("mafioso_armado", MobCategory.MONSTER, true, true, 18.0, 2.0, 0.27);
+            register("mafioso_armado", MobCategory.MONSTER, true, true, 24.0, 2.5, 0.27, 2);
     public static final Supplier<EntityType<WorldNpcEntity>> MAFIA_GUARD =
-            register("guardia_mafia", MobCategory.MONSTER, true, false, 30.0, 6.0, 0.28);
+            register("guardia_mafia", MobCategory.MONSTER, true, false, 40.0, 5.0, 0.28, 4);
 
     // Cazadores con Nen basico (neutrales, se defienden). requiredRank = rango del jugador.
     public static final Supplier<EntityType<WorldNpcEntity>> CAZADOR_NOVEL = register(
             "cazador_novel", MobCategory.CREATURE, false, true, false, true, NenType.ENHANCER,
-            HunterRank.STAR_1, 24.0, 3.0, 0.28);
+            HunterRank.STAR_1, 28.0, 3.5, 0.28, 8);
     public static final Supplier<EntityType<WorldNpcEntity>> CAZADOR_EXPERIMENTADO = register(
             "cazador_experimentado", MobCategory.CREATURE, false, true, false, true, NenType.TRANSMUTER,
-            HunterRank.STAR_1, 30.0, 4.0, 0.3);
+            HunterRank.STAR_1, 36.0, 4.0, 0.3, 12);
     public static final Supplier<EntityType<WorldNpcEntity>> CAZADOR_ELITE = register(
             "cazador_elite", MobCategory.CREATURE, false, true, true, true, NenType.EMITTER,
-            HunterRank.STAR_2, 40.0, 5.0, 0.3);
+            HunterRank.STAR_2, 40.0, 5.0, 0.3, 22);
 
     // Criminales con Nen (hostiles).
     public static final Supplier<EntityType<WorldNpcEntity>> DELINCUENTE_NEN = register(
             "delincuente_nen", MobCategory.MONSTER, true, false, false, true, NenType.ENHANCER,
-            HunterRank.HUNTER, 24.0, 4.0, 0.28);
+            HunterRank.HUNTER, 28.0, 3.2, 0.28, 3);
     public static final Supplier<EntityType<WorldNpcEntity>> ASESINO_SUELDO = register(
             "asesino_sueldo", MobCategory.MONSTER, true, false, false, true, NenType.TRANSMUTER,
-            HunterRank.STAR_1, 28.0, 6.0, 0.34);
+            HunterRank.STAR_1, 32.0, 4.2, 0.34, 11);
     public static final Supplier<EntityType<WorldNpcEntity>> CAZADOR_RENEGADO = register(
             "cazador_renegado", MobCategory.MONSTER, true, false, false, true, NenType.SPECIALIST,
-            HunterRank.STAR_2, 40.0, 8.0, 0.3);
+            HunterRank.STAR_2, 38.0, 6.0, 0.3, 21);
 
     // Corazón Carmesí (arco del Inframundo): sindicato Nen, puente de poder Examen→Greed Island.
     // Miembros púrpura (rasos) → Arteria Carmesí (teniente) → Corazón Escarlata (líder ★3). La vida es
@@ -145,13 +152,13 @@ public final class ModWorldNpcs {
     // NPCs con Nen avanzado (requieren 2 estrellas+).
     public static final Supplier<EntityType<WorldNpcEntity>> SOLDADO_PELIGROSO = register(
             "soldado_peligroso", MobCategory.MONSTER, true, false, true, true, NenType.MANIPULATOR,
-            HunterRank.STAR_2, 50.0, 7.0, 0.3);
+            HunterRank.STAR_2, 36.0, 5.0, 0.3, 20);
     public static final Supplier<EntityType<WorldNpcEntity>> MERCENARIO_ELITE = register(
             "mercenario_elite", MobCategory.MONSTER, true, false, false, true, NenType.ENHANCER,
-            HunterRank.STAR_2, 55.0, 11.0, 0.34);
+            HunterRank.STAR_2, 44.0, 7.0, 0.34, 23);
     public static final Supplier<EntityType<WorldNpcEntity>> GUARDIA_REAL = register(
             "guardia_real", MobCategory.MONSTER, true, false, false, true, NenType.SPECIALIST,
-            HunterRank.STAR_3, 100.0, 16.0, 0.34);
+            HunterRank.STAR_3, 40.0, 9.0, 0.34, 38);
 
     // ── Guardianes de Pórpora (enemigos de Nen del endgame, uno por tipo; pueblan la dimensión) ──
     public static final Supplier<EntityType<WorldNpcEntity>> PORPORA_CENTINELA = register(
@@ -186,7 +193,7 @@ public final class ModWorldNpcs {
         // El jefe usa WorldNpcEntity.registerGoals/getTextureLocation, asi que necesita def.
         DEFS.put("jefe_mafioso", new NpcDef(
                 MyHunterXH.id("textures/entity/jefe_mafioso.png"), true, false, false, false, null, null,
-                120.0, 10.0, 0.25, 1));
+                140.0, 9.0, 0.25, 8));
     }
 
     public static NpcDef npcDef(String name) {

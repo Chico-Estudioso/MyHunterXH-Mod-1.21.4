@@ -3,6 +3,36 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.72.0] — 2026-12-24 — Enemigos que crecen contigo y otro ritmo
+
+**Los enemigos corrientes suben de nivel con quien se enfrenta a ellos**, un nivel por cada cinco tuyos.
+
+- **Los de la calle** aguantan dos o tres golpes de espada al principio y uno solo cuando eres nivel 100.
+- **Los que ya salen fuertes** (Renegados, Mercenarios, Guardia Real) se vuelven más fáciles, pero nunca caen de un golpe.
+- **Matones, mafiosos, guardias y el Jefe Mafioso despiertan el Nen** cuando ya eres de los grandes. Gon te avisa la primera vez.
+- **Renegados, soldados, mercenarios y Guardia Real** peleaban a nivel 1 aunque salieran muy tarde. Ahora tienen el nivel que les toca.
+- **Al renacer** vuelven a ser los del principio. Los de la historia y los de los jefes no cambian.
+- La ficha del Bestiario los enseña como son hoy para ti.
+
+**Cada carta se recarga** antes de poder repetirla: de 15 segundos las más comunes a 20 minutos las SS. El Espejo tarda 8 minutos. El
+Libro te dice cuánto falta.
+
+**Progresión más lenta donde se subía sin jugar**
+
+- Pelear con Nen da como mucho 120 de experiencia por minuto; antes, 480. Solo cuenta el daño que entra de verdad.
+- El Coliseo del Cielo pagaba más de 300.000 de experiencia hasta el piso 251, ocho veces lo que cuesta llegar a nivel 100. Ahora da unos 36.000.
+- Lanzar Hatsus al aire ya no da experiencia.
+- Las entregas y las exploraciones tardan 10 minutos en volver a salir. Explorar cuenta desde donde lo aceptaste.
+- Una estrella de misiones da una cuarta parte de lo que te falta de rango a rango, no 2.000 fijos que te saltaban uno entero.
+- A cambio, vencer a un enemigo del mod da más cuanto más nivel tenga.
+
+**Arreglado**
+
+- **Los cambios de balance no llegaban a las partidas que ya existían**: el archivo de configuración se quedaba con los números viejos.
+  Ahora se actualizan solos los que no hayas tocado tú. La primera vez se ponen todos al día y se guarda una copia al lado, terminada
+  en `.anterior`.
+- Las flechas quitaban siempre lo mismo, disparara quien disparara. Ahora pegan lo que dice la ficha de quien las lanza.
+
 ## [0.71.0] — 2026-12-24 — Veinte cartas nuevas y todas las pantallas
 
 **Veinte cartas nuevas** para Greed Island y Pórpora, que son las mismas. Con las de antes, 41.

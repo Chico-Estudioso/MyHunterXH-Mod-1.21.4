@@ -69,6 +69,7 @@ public final class HunterContracts {
             player.displayClientMessage(Component.translatable("mission.myhunterxh.contract_active"), true);
             return;
         }
+        if (Missions.refuseResting(player, cap, type(category))) return;
         Missions.Terms terms = terms(category, Missions.tier(cap));
         set(cap, type(category), category == Category.EXPLORE ? (int) player.getX() + ":" + (int) player.getZ() : terms.target(),
                 terms.required(), terms.fragment());

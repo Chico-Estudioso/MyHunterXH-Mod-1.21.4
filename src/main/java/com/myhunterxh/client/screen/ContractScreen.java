@@ -1,6 +1,7 @@
 package com.myhunterxh.client.screen;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.card.CardUse;
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ui.GuiActor;
 import com.myhunterxh.client.ui.NenUI;
@@ -34,8 +35,15 @@ abstract class ContractScreen extends NenScreen {
     private static final int GAP = 6;
 
     /** Un encargo que se puede aceptar. {@code locked}: por qué no, o null si se puede. */
-    protected record Offer(String action, Component title, Component what, int color, List<String> foes, ItemStack icon,
-                           Missions.Pay pay, boolean fragment, Component locked) {}
+    protected record Offer(String action, String type, Component title, Component what, int color, List<String> foes, ItemStack icon,
+                           Missions.Pay pay, boolean fragment, Component locked) {
+        /** Por qué no se puede ahora mismo: no está abierto, o se acaba de hacer y todavía no vuelve a salir. */
+        Component why() {
+            INenCapability cap = ClientNenData.localPlayer();
+            int rest = cap == null ? 0 : Missions.resting(cap, type);
+            return locked != null ? locked : rest > 0 ? tr("resting", CardUse.clock(rest * 20)) : null;
+        }
+    }
 
     private final Map<String, GuiActor> actors = new HashMap<>();
     private List<Offer> offers = List.of();
@@ -96,14 +104,15 @@ abstract class ContractScreen extends NenScreen {
     }
 
     private void card(GuiGraphics g, Offer o, int x, int y, int w, int h, int mouseX, int mouseY) {
-        boolean open = o.locked() == null;
+        Component why = o.why();
+        boolean open = why == null;
         g.fill(x, y, x + w, y + h, hit(mouseX, mouseY, x, y, w, h) && open ? CELL_ON : CELL);
         g.fill(x, y, x + w, y + 1, open ? o.color() : OFF);
         picture(g, o.foes(), o.icon(), x + 3, y + 4, w - 6, 74, open ? o.color() : 0xFF3A3A46, mouseX, mouseY);
         int ty = y + 83;
         NenUI.fitText(g, this.font, o.title(), x + 6, ty, w - 12, open ? o.color() : OFF);
         if (!open) {
-            lines(g, o.locked(), x + 6, ty + 13, w - 12, 4, DIM);
+            lines(g, why, x + 6, ty + 13, w - 12, 4, DIM);
             return;
         }
         ty = lines(g, o.what(), x + 6, ty + 12, w - 12, 3, TEXT);
@@ -263,11 +272,11 @@ abstract class ContractScreen extends NenScreen {
             }
         } else if (offers.size() == 1) {
             Offer o = offers.getFirst();
-            out.add(new Act(tr("accept"), sheetX(), bottom - 18, sheetW(), 18, o.locked() == null, () -> send(o.action())));
+            out.add(new Act(tr("accept"), sheetX(), bottom - 18, sheetW(), 18, o.why() == null, () -> send(o.action())));
         } else {
             for (int i = 0; i < offers.size(); i++) {
                 Offer o = offers.get(i);
-                if (o.locked() == null) out.add(new Act(tr("accept"), cardX(i) + 4, bottom - 19, cardW() - 8, 15, true, () -> send(o.action())));
+                if (o.why() == null) out.add(new Act(tr("accept"), cardX(i) + 4, bottom - 19, cardW() - 8, 15, true, () -> send(o.action())));
             }
         }
         return out;
@@ -290,7 +299,7 @@ abstract class ContractScreen extends NenScreen {
             case "exploracion" -> tr("explore", FAR);
             default -> foes.size() > 1 ? tr("kill_any", terms.required()) : tr("kill", terms.required(), foe(foes.getFirst()));
         };
-        return new Offer(action, title, what, color(type), foes, icon, Missions.pay(cap, type, terms.target()), terms.fragment(), locked);
+        return new Offer(action, type, title, what, color(type), foes, icon, Missions.pay(cap, type, terms.target()), terms.fragment(), locked);
     }
 
     protected static int bountyBonus(INenCapability cap) {
