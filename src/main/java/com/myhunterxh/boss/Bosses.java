@@ -20,13 +20,13 @@ public final class Bosses {
 
     static {
         //                       id            tipo                   vida golpe   xp  jenny  vida  golpe    xp  jenny
-        register(new BossDef("illumi",     ModEntities.ILLUMI,     1.65, 6.5,  200,  300,  2.30,  8.0,  600,  900));
-        register(new BossDef("hisoka",     ModEntities.HISOKA,     1.20, 7.0,  300,  450,  1.70,  8.5,  900, 1350));
-        register(new BossDef("razor",      ModEntities.RAZOR,      1.40, 8.0,  400,  600,  1.80,  9.0, 1200, 1800));
-        register(new BossDef("pouf",       ModEntities.POUF,       1.35, 7.5,  500,  750,  1.80,  8.5, 1500, 2250));
-        register(new BossDef("uvogin",     ModEntities.UVOGIN,     0.80, 8.5,  600,  900,  1.10,  9.5, 1800, 2700));
-        register(new BossDef("neferpitou", ModEntities.NEFERPITOU, 0.95, 8.0,  800, 1200,  1.20,  9.0, 2400, 3600));
-        register(new BossDef("meruem",     ModEntities.MERUEM,     1.10, 8.0, 1200, 2000,  1.20,  9.5, 3600, 6000));
+        register(new BossDef("illumi",     ModEntities.ILLUMI,     1.65, 6.5,  200,  300,  3.50,  8.0,  600,  900));
+        register(new BossDef("hisoka",     ModEntities.HISOKA,     1.20, 7.0,  300,  450,  2.10,  8.5,  900, 1350));
+        register(new BossDef("razor",      ModEntities.RAZOR,      1.40, 8.0,  400,  600,  2.70,  9.0, 1200, 1800));
+        register(new BossDef("pouf",       ModEntities.POUF,       1.35, 7.5,  500,  750,  2.10,  8.5, 1500, 2250));
+        register(new BossDef("uvogin",     ModEntities.UVOGIN,     0.80, 8.5,  600,  900,  1.30,  9.5, 1800, 2700));
+        register(new BossDef("neferpitou", ModEntities.NEFERPITOU, 0.95, 8.0,  800, 1200,  1.50,  9.0, 2400, 3600));
+        register(new BossDef("meruem",     ModEntities.MERUEM,     1.10, 8.0, 1200, 2000,  1.45,  9.5, 3600, 6000));
         ORDER = List.copyOf(BY_ID.values());
     }
 

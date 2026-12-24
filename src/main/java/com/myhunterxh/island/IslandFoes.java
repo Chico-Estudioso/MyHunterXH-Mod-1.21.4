@@ -29,6 +29,8 @@ public final class IslandFoes {
     /** Ninguno aparece a menos de esto de una población o de un campo. */
     private static final int SITE_MARGIN = 14;
 
+    private static final String HOME = "PorporaHome";
+
     private IslandFoes() {}
 
     public static boolean isFoe(String entityName) {
@@ -39,6 +41,13 @@ public final class IslandFoes {
     public static IslandZone zoneOf(Entity e) {
         IslandZone zone = IslandShape.zoneAt(e.getX(), e.getZ());
         return zone == IslandZone.CENTRO ? IslandZone.ALTIPLANO : zone;
+    }
+
+    /** Zona donde apareció: manda en su nivel y en su botín, aunque luego cruce andando a otra. */
+    public static IslandZone homeOf(Entity e) {
+        String id = e.getPersistentData().getString(HOME);
+        for (IslandZone zone : IslandZone.values()) if (zone.name().equals(id)) return zone;
+        return zoneOf(e);
     }
 
     /** Al aparecer por sí solo: lejos de los lugares seguros y sin amontonarse. */
@@ -56,7 +65,8 @@ public final class IslandFoes {
 
     /** Ajusta nivel, vida y daño a la zona donde aparece. */
     public static void tune(WorldNpcEntity foe, INenCapability cap) {
-        int zone = zoneOf(foe).ordinal();
+        foe.getPersistentData().putString(HOME, zoneOf(foe).name());
+        int zone = homeOf(foe).ordinal();
         NenConfig c = NenConfig.COMMON;
         cap.setHunterXP(NenProgression.xpForLevel(c.islandFoeLevel[zone].get()));
         scale(foe.getAttribute(Attributes.MAX_HEALTH), c.islandFoeHealth[zone]);
@@ -69,13 +79,13 @@ public final class IslandFoes {
     }
 
     public static int jenny(LivingEntity foe) {
-        return NenConfig.COMMON.islandFoeJenny[zoneOf(foe).ordinal()].get();
+        return NenConfig.COMMON.islandFoeJenny[homeOf(foe).ordinal()].get();
     }
 
     /** La carta de la zona, de vez en cuando. */
     public static ItemStack cardDrop(LivingEntity foe) {
         if (foe.getRandom().nextDouble() >= NenConfig.COMMON.islandCardChance.get()) return ItemStack.EMPTY;
-        return new ItemStack(ModItems.UTILITY_CARDS.get(IslandTraining.of(zoneOf(foe)).card).get());
+        return new ItemStack(ModItems.UTILITY_CARDS.get(IslandTraining.of(homeOf(foe)).card).get());
     }
 
     /** Enemigo que se puede encontrar en las zonas que el jugador tiene abiertas, para los contratos. */

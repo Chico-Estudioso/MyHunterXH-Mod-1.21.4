@@ -144,17 +144,18 @@ public final class BossArena {
     }
 
     /**
-     * Si Minecraft ya mueve al jefe. Recién llegado a una arena, el terreno de alrededor aún se está generando y el
-     * jefe no avanza: si sus ataques empezaran ya, pegaría sin que los golpes que recibe le contaran.
+     * Si el combate puede avanzar. Recién llegado a una arena, el terreno de alrededor aún se está generando y Minecraft
+     * no mueve al jefe: si sus ataques empezaran ya, pegaría sin que los golpes que recibe le contaran.
      */
     private static boolean awake(BossFight fight) {
-        return fight.brain.level.isPositionEntityTicking(fight.boss.blockPosition());
+        if (!fight.running) fight.running = fight.brain.arena.isAwake(fight.brain.level);
+        return fight.running;
     }
 
     /** Si el combate de este jugador ya está en marcha. */
     public static boolean isRunning(UUID player) {
         BossFight fight = ACTIVE.get(player);
-        return fight != null && awake(fight);
+        return fight != null && fight.running;
     }
 
     private static ResourceKey<Level> arenaDim(BossMode mode) {

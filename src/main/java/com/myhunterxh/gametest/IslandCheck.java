@@ -478,11 +478,12 @@ public final class IslandCheck {
                     e -> IslandFoes.isFoe(e.getType().toShortString()));
             MyHunterXH.LOGGER.info("ISLA: {} enemigos a 130 bloques tras 2 minutos", foes.size());
             expect(!foes.isEmpty(), "No aparece ningún enemigo en la pradera");
+            expect(foes.stream().anyMatch(foe -> IslandFoes.homeOf(foe) == IslandZone.PRADERA), "Ninguno es de la pradera");
             // El tope es por enemigo, no por jugador: las áreas de unos y otros se solapan y cabe algo más.
             expect(foes.size() <= NenConfig.COMMON.islandMaxFoesArea.get() * 2.5, "Demasiados enemigos: " + foes.size());
             for (WorldNpcEntity foe : foes) {
                 int level = foe.getData(ModCapabilities.NEN).getHunterLevel();
-                int want = NenConfig.COMMON.islandFoeLevel[IslandFoes.zoneOf(foe).ordinal()].get();
+                int want = NenConfig.COMMON.islandFoeLevel[IslandFoes.homeOf(foe).ordinal()].get();
                 expect(Math.abs(level - want) <= 4, foe.getType().toShortString() + " de nivel " + level + ", se esperaba " + want);
                 expect(IslandSite.near(foe.getX(), foe.getZ(), 0) == null, "Enemigo dentro de " + IslandSite.near(foe.getX(), foe.getZ(), 0));
             }

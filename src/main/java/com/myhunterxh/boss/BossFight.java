@@ -18,6 +18,8 @@ final class BossFight {
     final NenMentor boss;
     final BossBrain brain;
     final ServerBossEvent bar;
+    /** El terreno ya está listo y el jefe se mueve: hasta entonces no empieza. */
+    boolean running;
     /** El jugador ha caído: se resuelve en el siguiente tick, no en mitad del golpe. */
     boolean fallen;
     /** Cuenta atrás para volver tras ganar; -1 mientras se pelea. */

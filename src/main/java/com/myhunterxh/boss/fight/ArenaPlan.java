@@ -59,6 +59,16 @@ public final class ArenaPlan {
         return center().add(0, 0, -7);
     }
 
+    /** Si Minecraft ya mueve lo que haya en cualquier punto de la arena, que ocupa varios chunks. */
+    public boolean isAwake(ServerLevel level) {
+        for (int dx = -HALF; dx <= HALF; dx += HALF) {
+            for (int dz = -HALF; dz <= HALF; dz += HALF) {
+                if (!level.isPositionEntityTicking(center.offset(dx, 1, dz))) return false;
+            }
+        }
+        return true;
+    }
+
     // ── Construir ─────────────────────────────────────────────────────────────
 
     public static ArenaPlan build(ServerLevel level, BlockPos center, String boss, BossMode mode) {
