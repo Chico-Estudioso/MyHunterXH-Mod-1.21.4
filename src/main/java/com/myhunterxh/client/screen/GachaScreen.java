@@ -92,7 +92,7 @@ public class GachaScreen extends NenScreen {
             float grow = Math.min(1, (since() - SPIN) / 350.0F);
             for (int i = 0; i < 12; i++) {
                 double a = Math.PI / 6 * i + angle * 0.3;
-                int r = Math.round(30 + 34 * grow);
+                int r = Math.round(30 + 20 * grow);
                 NenUI.line(g, cx + (int) (Math.cos(a) * 26), cy + (int) (Math.sin(a) * 26), cx + (int) (Math.cos(a) * r),
                         cy + (int) (Math.sin(a) * r), NenUI.withAlpha(color, 0x70));
             }

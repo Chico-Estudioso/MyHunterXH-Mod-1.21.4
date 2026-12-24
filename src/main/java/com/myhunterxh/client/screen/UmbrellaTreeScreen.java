@@ -235,7 +235,7 @@ public class UmbrellaTreeScreen extends NenScreen {
         Component points = tr("points", HatsuUpgrades.pointsAvailable(cap));
         g.drawString(this.font, points, l + W - 8 - this.font.width(points), t + 6, UPGRADE, false);
         stage(g, l + 8, t + HEAD, areaW(), H - HEAD - 8, color);
-        mentor(g, open.mentorId(), l + 6, t + HEAD + 132, l + 58, t + H - 22, mouseX, mouseY);
+        mentor(g, open.mentorId(), l + 6, t + HEAD + 142, l + 58, t + H - 22, mouseX, mouseY);
 
         List<Spot> spots = spots();
         Map<String, Spot> byId = new HashMap<>();
@@ -286,6 +286,10 @@ public class UmbrellaTreeScreen extends NenScreen {
 
     /** Línea de dos píxeles entre los bordes de dos nodos. */
     private static void link(GuiGraphics g, Spot a, Spot b, int color) {
+        if (a.x() == b.x()) { // de una fila a la siguiente: por debajo del texto del primero
+            g.fill(a.x() - 1, a.y() + a.r() + 14, a.x() + 1, b.y() - b.r(), color);
+            return;
+        }
         double dx = b.x() - a.x(), dy = b.y() - a.y(), d = Math.max(1, Math.sqrt(dx * dx + dy * dy));
         int x0 = a.x() + (int) (dx / d * a.r()), y0 = a.y() + (int) (dy / d * a.r());
         int x1 = b.x() - (int) (dx / d * b.r()), y1 = b.y() - (int) (dy / d * b.r());

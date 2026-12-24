@@ -158,10 +158,12 @@ public class CharacterCreationScreen extends NenScreen {
             boolean on = i == clan, hover = hit(mouseX, mouseY, x, y, CLAN_W, CLAN_H);
             g.fill(x, y, x + CLAN_W, y + CLAN_H, on || hover ? CELL_ON : CELL);
             g.fill(x, y + CLAN_H - 2, x + CLAN_W, y + CLAN_H, on ? color(CLANS[i]) : NenUI.withAlpha(color(CLANS[i]), 0x60));
-            item(g, emblem(CLANS[i]), x + CLAN_W / 2 - 12, y + 6, 24);
-            Component name = Component.translatable(CLANS[i].getTranslationKey());
-            int tw = Math.min(CLAN_W - 6, this.font.width(name));
-            NenUI.fitText(g, this.font, name, x + (CLAN_W - tw) / 2, y + 36, CLAN_W - 6, on ? color(CLANS[i]) : TEXT);
+            item(g, emblem(CLANS[i]), x + CLAN_W / 2 - 11, y + 3, 22);
+            List<net.minecraft.util.FormattedCharSequence> name = this.font.split(Component.translatable(CLANS[i].getTranslationKey()), CLAN_W - 2);
+            for (int k = 0; k < Math.min(2, name.size()); k++) {
+                g.drawString(this.font, name.get(k), x + (CLAN_W - this.font.width(name.get(k))) / 2, y + (name.size() > 1 ? 27 + k * 9 : 32),
+                        on ? color(CLANS[i]) : TEXT, false);
+            }
         }
         int x = textX(), w = textW(), y = clanY(CLANS.length - 1) + CLAN_H + 9;
         g.drawString(this.font, Component.translatable(c.getTranslationKey()), x, y, color(c), false);
