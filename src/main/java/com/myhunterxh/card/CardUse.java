@@ -4,6 +4,7 @@ import com.myhunterxh.boss.BossArena;
 import com.myhunterxh.boss.BossDef;
 import com.myhunterxh.boss.BossMode;
 import com.myhunterxh.boss.Bosses;
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.dimension.Porpora;
 import com.myhunterxh.island.IslandAccess;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -16,6 +17,8 @@ import net.minecraft.server.level.ServerPlayer;
  * el efecto según la categoría y, si se aplica, consume una unidad de la colección del jugador.
  */
 public final class CardUse {
+
+    private static final java.util.Set<String> TRAVEL = java.util.Set.of("return", "sanctuary");
 
     private CardUse() {}
 
@@ -31,6 +34,18 @@ public final class CardUse {
             player.displayClientMessage(Component.translatable("card.myhunterxh.none"), true);
             return false;
         }
+        // En un combate de jefe: pocas cartas, y ninguna que te saque de ahí.
+        if (BossArena.isInFight(player.getUUID()) && def.category() != CardCategory.BOSS) {
+            if (TRAVEL.contains(cardId)) {
+                player.displayClientMessage(Component.translatable("card.myhunterxh.cannot.fight"), true);
+                return false;
+            }
+            if (def.category() != CardCategory.COSMETIC && BossArena.cardsLeft(player) <= 0) {
+                player.displayClientMessage(Component.translatable("card.myhunterxh.cannot.limit",
+                        NenConfig.COMMON.cardBossLimit.get()), true);
+                return false;
+            }
+        }
         boolean applied;
         if (def.category() == CardCategory.BOSS) {
             String bossId = cardId.startsWith("boss_") ? cardId.substring("boss_".length()) : cardId;
@@ -42,6 +57,7 @@ public final class CardUse {
             return false;
         }
         if (applied) {
+            if (def.category() != CardCategory.BOSS && def.category() != CardCategory.COSMETIC) BossArena.cardUsed(player);
             cap.consumeCard(cardId, 1);
             NenCapabilityProvider.sync(player);
         }

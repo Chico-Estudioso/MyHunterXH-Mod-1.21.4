@@ -46,12 +46,18 @@ public final class ClientScreenOpener {
 
     /** Abre la pantalla del tablón de misiones. */
     public static void openMissionBoard() {
-        Minecraft.getInstance().setScreen(new MissionBoardScreen());
+        openContract(new MissionBoardScreen());
+    }
+
+    /** Tras cada botón el servidor vuelve a pedir la pantalla: si ya está abierta, se pone al día sola y no se cierra. */
+    private static void openContract(net.minecraft.client.gui.screens.Screen screen) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen == null || mc.screen.getClass() != screen.getClass()) mc.setScreen(screen);
     }
 
     /** Abre la pantalla de trabajos del Jefe Mafioso. */
     public static void openMafiaMission() {
-        Minecraft.getInstance().setScreen(new MafiaMissionScreen());
+        openContract(new MafiaMissionScreen());
     }
 
     /** Abre una pregunta de la historia, con quien habla en 3D. */
@@ -92,7 +98,7 @@ public final class ClientScreenOpener {
 
     /** Abre la pantalla del Ordenador de Cazador (contratos). */
     public static void openHunterComputer() {
-        Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.HunterComputerScreen());
+        openContract(new com.myhunterxh.client.screen.HunterComputerScreen());
     }
 
     /** Abre el Libro de cartas. */

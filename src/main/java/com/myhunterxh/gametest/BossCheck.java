@@ -8,7 +8,9 @@ import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.boss.fight.BossBrain.State;
 import com.myhunterxh.boss.fight.Move;
+import com.myhunterxh.card.CardUse;
 import com.myhunterxh.card.Cards;
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.entity.NenProjectile;
 import com.myhunterxh.hatsu.HatsuImpact;
 import com.myhunterxh.nen.NenTechnique;
@@ -69,7 +71,7 @@ final class BossCheck {
     private static Vec3 knock = Vec3.ZERO;
     private static int ticks, moveAt, moveTicks, tries;
     private static float lost, worst, total;
-    private static int hits, swings, staggers, cards, knownFor;
+    private static int hits, swings, staggers, cards, book, knownFor;
     private static Map<BlockPos, BlockState> built = Map.of();
     private static State before;
     /** Cuánto quita cada golpe suyo según cómo pille al jefe. */
@@ -168,6 +170,7 @@ final class BossCheck {
         expect.that(BossArena.start(p, def, mode), def.id() + ": el combate no empieza");
         BossArena.paidWith(p, Cards.bossCardId(def.id()));
         cards = cap.getCardCount(Cards.bossCardId(def.id()));
+        book = size(cap);
         settle();
         p.serverLevel().getChunkSource().move(p);
         knock = Vec3.ZERO;
@@ -295,7 +298,13 @@ final class BossCheck {
         expect.that(p.getHealth() >= p.getMaxHealth() - 0.01F || won, def.id() + ": perder no cura");
         expect.that(cap.hasDefeatedBoss(def.id()) == won, def.id() + ": la victoria no se guarda bien");
         int back = cap.getCardCount(Cards.bossCardId(def.id())) - cards;
+        int prize = size(cap) - book - back, due = won ? NenConfig.COMMON.cardBossReward.get() : 0;
+        expect.that(prize == due, def.id() + ": da " + prize + " cartas y deberían ser " + due);
         expect.that(back == (won ? 0 : 1), def.id() + ": al " + (won ? "ganar" : "perder") + " se devuelven " + back + " cartas");
+    }
+
+    private static int size(INenCapability cap) {
+        return cap.getOwnedCards().values().stream().mapToInt(Integer::intValue).sum();
     }
 
     // ── Jugando ───────────────────────────────────────────────────────────────
@@ -412,6 +421,17 @@ final class BossCheck {
         // Y nadie se queda fuera: el combate lo devuelve dentro.
         expect.that(b.arena.contains(p.position()), def.id() + ": el jugador está fuera de la arena");
         MyHunterXH.LOGGER.info("JEFE {} arena: {} bloques, {} rotos", def.id(), built.size(), broken);
+        // Cartas en combate: de ahí no te saca ninguna, y hay un tope.
+        INenCapability cap = NenCapabilityProvider.get(p);
+        int most = NenConfig.COMMON.cardBossLimit.get();
+        cap.addCard("return", 1);
+        expect.that(!CardUse.use(p, "return"), def.id() + ": la carta de Regreso saca del combate");
+        cap.consumeCard("return", 1);
+        cap.addCard("swiftness", most + 1);
+        for (int i = 0; i < most; i++) expect.that(CardUse.use(p, "swiftness"), def.id() + ": no deja usar la carta " + (i + 1));
+        expect.that(!CardUse.use(p, "swiftness"), def.id() + ": deja usar más de " + most + " cartas");
+        cap.consumeCard("swiftness", cap.getCardCount("swiftness"));
+        p.removeAllEffects();
         p.setHealth(p.getMaxHealth());
     }
 

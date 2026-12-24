@@ -4,95 +4,79 @@ import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.nen.HunterRole;
 import com.myhunterxh.network.SelectRolePacket;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/**
- * Pantalla de eleccion de rol (trabajo extra) tras el examen. Muestra los seis roles con
- * su marcador de prestigio y el bonus que otorgan; al elegir uno se envia
- * {@link SelectRolePacket} al servidor. La eleccion es definitiva.
- */
-public class RoleSelectScreen extends NenScreen {
+import java.util.List;
 
-    private static final int PANEL_W = 300;
-    private static final int PANEL_H = 240;
+/** Elegir rol. Es para siempre, así que el botón pide confirmarlo. */
+public class RoleSelectScreen extends PickScreen {
+
+    private static final HunterRole[] ROLES = HunterRole.selectable();
+
+    /** El rol que ya has pulsado una vez, a falta de confirmarlo. */
+    private HunterRole sure;
 
     public RoleSelectScreen() {
         super(Component.translatable("role.myhunterxh.select_title"));
     }
 
+    private static int color(HunterRole r) { return 0xFF000000 | r.getColor(); }
+
     @Override
-    protected void init() {
-        int cx = this.width / 2;
-        int cy = this.height / 2;
-        int top = cy - PANEL_H / 2;
-        int left = cx - PANEL_W / 2;
+    protected int count() { return ROLES.length; }
 
-        HunterRole[] roles = HunterRole.selectable();
-        int rowH = 30;
-        int startY = top + 30;
-        for (int i = 0; i < roles.length; i++) {
-            HunterRole role = roles[i];
-            int by = startY + i * rowH;
-            addRenderableWidget(Button.builder(
-                    Component.literal(role.getPrestigeIcon() + " ")
-                            .append(Component.translatable(role.getTranslationKey())),
-                    b -> {
-                        PacketDistributor.sendToServer(new SelectRolePacket(role.getSerialName()));
-                        onClose();
-                    }).bounds(left + 12, by, 130, 20).build());
-        }
+    @Override
+    protected int rowH() { return 35; }
 
-        addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), b -> onClose())
-                .bounds(cx - 30, top + PANEL_H - 24, 60, 20).build());
+    @Override
+    protected void picked(int i, int button, boolean again) { if (!again) sure = null; }
+
+    @Override
+    protected void row(GuiGraphics g, int i, int x, int y, int w, int h, boolean on, boolean hover) {
+        HunterRole r = ROLES[i];
+        cell(g, x, y, w, h, on, hover, color(r));
+        NenUI.disc(g, x + 18, y + h / 2, 10, NenUI.withAlpha(color(r), 0x40));
+        emblem(g, r, x + 18, y + h / 2, 1.5F);
+        NenUI.fitText(g, this.font, Component.translatable(r.getTranslationKey()), x + 34, y + 7, w - 40, on ? color(r) : TEXT);
+        NenUI.fitText(g, this.font, Component.translatable("screen.myhunterxh.role.gives", Component.translatable(r.getPrestigeLabelKey())),
+                x + 34, y + 18, w - 40, DIM);
+    }
+
+    private void emblem(GuiGraphics g, HunterRole r, int cx, int cy, float scale) {
+        g.pose().pushPose();
+        g.pose().translate(cx - this.font.width(r.getPrestigeIcon()) * scale / 2, cy - 4 * scale, 0);
+        g.pose().scale(scale, scale, 1);
+        g.drawString(this.font, r.getPrestigeIcon(), 0, 0, color(r), false);
+        g.pose().popPose();
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        NenUI.screenBackdrop(g, this.width, this.height);
-        int cx = this.width / 2;
-        int cy = this.height / 2;
-        int left = cx - PANEL_W / 2;
-        int top = cy - PANEL_H / 2;
+    protected void detail(GuiGraphics g, int i, int x, int y, int w, int h, int mouseX, int mouseY) {
+        HunterRole r = ROLES[i];
+        int tall = 112;
+        stage(g, x, y, w, tall, r.getColor());
+        NenUI.glow(g, x + w / 2, y + tall / 2, 44, r.getColor(), 50, 6);
+        emblem(g, r, x + 34, y + 34, 4);
+        emblem(g, r, x + w - 34, y + 34, 4);
+        NenUI.playerIn(g, x + 60, y + 6, x + w - 60, y + tall - 4, 47, mouseX, mouseY);
+        g.drawString(this.font, Component.translatable(r.getTranslationKey()), x, y + tall + 8, color(r), false);
+        lines(g, Component.translatable(r.getTranslationKey() + ".bonus"), x, y + tall + 21, w, 4, TEXT);
+        g.drawString(this.font, Component.translatable("screen.myhunterxh.role.final"), x, y + h - 30, sure == r ? BAD : DIM, false);
+    }
 
-        NenUI.screenPanel(g, left, top, PANEL_W, PANEL_H, NenUI.GOLD_DARK);
-        NenUI.headerBanner(g, left + 1, top + 1, PANEL_W - 2, 20);
-        g.drawCenteredString(font, "✦ ELIGE TU ROL ✦", cx, top + 7, NenUI.GOLD);
-
-        // Descripcion del rol bajo el cursor (columna derecha).
-        Language lang = Language.getInstance();
-        HunterRole[] roles = HunterRole.selectable();
-        int rowH = 30;
-        int startY = top + 30;
-        int descX = left + 150;
-        HunterRole hovered = null;
-        for (int i = 0; i < roles.length; i++) {
-            int by = startY + i * rowH;
-            if (mouseX >= left + 12 && mouseX <= left + 142 && mouseY >= by && mouseY <= by + 20) {
-                hovered = roles[i];
+    @Override
+    protected List<Act> acts() {
+        HunterRole r = ROLES[sel];
+        Component name = Component.translatable(r.getTranslationKey());
+        return List.of(new Act(Component.translatable("screen.myhunterxh.role." + (sure == r ? "sure" : "choose"), name),
+                detailX(), listY() + bodyH() - 18, detailW(), 18, true, () -> {
+            if (sure != r) {
+                sure = r;
+                return;
             }
-        }
-        if (hovered == null) hovered = roles[0];
-
-        int color = 0xFF000000 | hovered.getColor();
-        g.drawString(font, lang.getOrDefault(hovered.getTranslationKey()), descX, startY, color, true);
-        g.drawString(font, "Prestigio: " + hovered.getPrestigeIcon() + " "
-                + lang.getOrDefault(hovered.getPrestigeLabelKey()), descX, startY + 14, 0xFFCCCCCC);
-        String bonus = lang.getOrDefault(hovered.getTranslationKey() + ".bonus");
-        int yy = startY + 30;
-        for (net.minecraft.util.FormattedCharSequence line :
-                font.split(Component.literal(bonus), PANEL_W - 160)) {
-            g.drawString(font, line, descX, yy, 0xFFAAAAAA);
-            yy += 11;
-        }
-        g.drawString(font, "§7La elección es definitiva.", descX, top + PANEL_H - 40, 0xFF888888);
-
-        super.render(g, mouseX, mouseY, partial);
+            PacketDistributor.sendToServer(new SelectRolePacket(r.getSerialName()));
+            onClose();
+        }));
     }
-
-    @Override
-    public boolean isPauseScreen() { return false; }
 }

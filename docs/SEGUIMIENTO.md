@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **En curso** | Los siete jefes, su IA y sus arenas (#301) |
-| **Siguiente** | Veinte cartas nuevas y el Libro como álbum · el resto de pantallas de técnicas (U3) |
-| **Esperando al autor** | Acceso a Blockbench · probar T11 y T13–T60 |
+| **En curso** | Veinte cartas, el Libro como álbum y el resto de pantallas (#302) |
+| **Siguiente** | Modelos en Blockbench y las nueve criaturas · las cinco habilidades natas que faltan |
+| **Esperando al autor** | Acceso a Blockbench · probar T11 y T13–T66 |
 
 ## Cómo se lee
 
@@ -118,8 +118,8 @@ Pedido por el autor antes del arco 4.
 | J3 | Siete arenas indestructibles | 🔀 | #301 |
 | J4 | Perder devuelve la carta y te deja donde estabas | 🔀 | #301 |
 | J5 | El Creador se abre con Illumi, Hisoka o Razor | 🔀 | #301 |
-| J6 | Veinte cartas nuevas para Greed Island y Pórpora | 🔨 | — |
-| J7 | El Libro de cartas, como álbum | 🔨 | — |
+| J6 | Veinte cartas nuevas para Greed Island y Pórpora | 🔀 | #302 |
+| J7 | El Libro de cartas, como álbum | 🔀 | #302 |
 
 ### En paralelo
 
@@ -131,10 +131,10 @@ Pedido por el autor antes del arco 4.
 | E4 | Modelos de los Guardianes | ⛔ Falta Blockbench |
 | E5 | Modelos de los 7 jefes | ⛔ Falta Blockbench |
 | E6 | Modelos de mentores | ⛔ Falta Blockbench |
-| U1 | Estilo común de pantallas | ⬜ |
-| U2 | Pantallas de personaje | ⬜ |
-| U3 | Pantallas de técnicas | 🔨 Creador de Hatsus hecho (#300); faltan árbol, equipar, Mau y Shu |
-| U4 | Pantallas de mundo | ⬜ |
+| U1 | Estilo común de pantallas (`NenScreen`, `PickScreen`) | 🔀 #302 |
+| U2 | Pantallas de personaje | 🔀 #302 |
+| U3 | Pantallas de técnicas | 🔀 Creador #300; el resto #302 |
+| U4 | Pantallas de mundo | 🔀 #302 |
 | U5 | Icono para cada técnica (62) y uno por tipo de Nen | 🔀 #294 |
 
 ---
@@ -205,12 +205,32 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T58 | Máximo poder en Pórpora | #301 | 🔀 | Con tu equipo de verdad. El bot no usa Hatsus, así que ahí los números dicen poco |
 | T59 | Arenas que no se rompen | #301 | 🔀 | Prueba lo más bestia que tengas. Si algo hace un agujero, dime qué técnica |
 | T60 | Perder y volver | #301 | 🔀 | ¿Vuelves a tu sitio, con la vida llena y la carta? Prueba también a salir del juego a mitad |
+| T61 | Cartas contra un jefe | #302 | 🔀 | Muro, Espejo, Aliento y Fénix. ¿Ayudan sin ganarte el combate? ¿Dos por combate es poco o mucho? |
+| T62 | Cartas para el camino | #302 | 🔀 | Imán, Taller, Bolsa, Banquete, Santuario. ¿Cuáles usarías de verdad? |
+| T63 | Soldados de Humo y Guardián Prestado | #302 | 🔀 | ¿Pelean bien a tu lado? ¿Estorban? |
+| T64 | El Libro como álbum | #302 | 🔀 | ¿Apetece llenarlo? ¿Se ve claro lo que te falta? |
+| T65 | Pantallas de técnicas y personaje | #302 | 🔀 | Árbol, equipar, Mau, Shu, mentor y rol. ¿Se entiende qué pide cada cosa? |
+| T66 | Pantallas de mundo | #302 | 🔀 | Teléfono, tablón, Ordenador, mafia, tienda, banco, Gacha, alquimia y Libro de Nen |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-24 — Veinte cartas y todas las pantallas (#302)
+
+![Las veinte cartas nuevas](img/cartas-nuevas.png)
+
+![Algunas de las pantallas rehechas](img/pantallas.png)
+
+- **Hecho:** J6, J7 y U1–U4. Veinte cartas, el Libro como álbum y otras diecinueve pantallas rehechas sobre las mismas piezas.
+- **La CI prueba cada carta** (`CardTests`): que haga lo que dice y que no se gaste cuando no sirve. Y retrata cada pantalla.
+- **Decidido por mi cuenta, por confirmar:** dos cartas como mucho por combate con un jefe, y Naipe no vende las de rareza A y B. Así
+  una carta ayuda sin ganar el combate por ti.
+- **Encontrado de paso:** «Despellejar», del hacha, no hace nada; ahora sale como «Próximamente». `HatsuTreeScreen`, el árbol antiguo,
+  ya no se abre desde ningún sitio: lo dejo hasta que digas si se borra.
+- **Sin probar en juego:** T61–T66.
 
 ### 2026-12-24 — Los siete jefes, de otra manera (#301)
 

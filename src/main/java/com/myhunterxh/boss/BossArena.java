@@ -4,6 +4,11 @@ import com.myhunterxh.boss.fight.ArenaGuard;
 import com.myhunterxh.boss.fight.ArenaPlan;
 import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.boss.fight.BossKit;
+import com.myhunterxh.card.CardDef;
+import com.myhunterxh.card.CardEvents;
+import com.myhunterxh.card.CardRarity;
+import com.myhunterxh.card.Cards;
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.dimension.GreedIsland;
@@ -17,6 +22,7 @@ import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenProgression;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
@@ -118,6 +124,17 @@ public final class BossArena {
         BossReturn.setCard(player, cardId);
     }
 
+    /** Cartas del Libro que aún puede usar en su combate. */
+    public static int cardsLeft(ServerPlayer player) {
+        BossFight fight = ACTIVE.get(player.getUUID());
+        return fight == null ? Integer.MAX_VALUE : NenConfig.COMMON.cardBossLimit.get() - fight.cardsUsed;
+    }
+
+    public static void cardUsed(ServerPlayer player) {
+        BossFight fight = ACTIVE.get(player.getUUID());
+        if (fight != null) fight.cardsUsed++;
+    }
+
     /** Avanza todos los combates activos. Llamado cada tick de servidor. */
     public static void tick(MinecraftServer server) {
         if (ACTIVE.isEmpty()) return;
@@ -172,9 +189,11 @@ public final class BossArena {
             cap.markBossDefeated(fight.def.id());
             milestone = Bosses.allDefeated(cap) && !allBefore;
         }
-        cap.addHunterXP(fight.def.xp(mode));
+        int xp = CardEvents.lesson(player, fight.def.xp(mode));
+        cap.addHunterXP(xp);
         cap.addJenny(fight.def.jenny(mode));
         giveItem(player, new ItemStack(ModItems.NEN_ESSENCE.get()));
+        MutableComponent cards = giveCards(player, cap, mode);
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(player);
 
@@ -185,9 +204,11 @@ public final class BossArena {
         fight.leaving = BossFight.LEAVE;
 
         player.displayClientMessage(Component.translatable("boss.myhunterxh.win",
-                fight.boss.getDisplayName(), fight.def.jenny(mode), fight.def.xp(mode)), false);
+                fight.boss.getDisplayName(), fight.def.jenny(mode), xp), false);
         player.level().playSound(null, player.blockPosition(),
                 ModSounds.vanilla("ui.toast.challenge_complete"), SoundSource.PLAYERS, 1.0F, 1.2F);
+
+        if (cards != null) player.displayClientMessage(Component.translatable("boss.myhunterxh.cards", cards), false);
 
         // A máximo poder (Pórpora) el jefe entrega su reliquia única, una vez por jefe.
         if (mode == BossMode.EMPOWERED) {
@@ -219,6 +240,18 @@ public final class BossArena {
                 player.displayClientMessage(Component.translatable("porpora.myhunterxh.unlocked"), false);
             }
         }
+    }
+
+    /** Mete en el Libro las cartas que da el jefe. Las de máximo poder son mejores. Devuelve sus nombres, o null si no da. */
+    private static MutableComponent giveCards(ServerPlayer player, INenCapability cap, BossMode mode) {
+        MutableComponent names = null;
+        for (int i = 0; i < NenConfig.COMMON.cardBossReward.get(); i++) {
+            CardDef card = Cards.random(player.getRandom(), mode == BossMode.EMPOWERED ? CardRarity.C : CardRarity.E);
+            cap.addCard(card.id(), 1);
+            Component name = Cards.name(card);
+            names = names == null ? Component.empty().append(name) : names.append(", ").append(name);
+        }
+        return names;
     }
 
     /**

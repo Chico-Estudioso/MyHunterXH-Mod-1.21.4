@@ -82,7 +82,8 @@ public record SyncNenDataPacket(
         String storyChapter,
         int storyProgress,
         String storyChoice,
-        net.minecraft.nbt.CompoundTag innate
+        net.minecraft.nbt.CompoundTag innate,
+        Map<String, Integer> mentorLoyalty
 ) implements CustomPacketPayload {
 
     public static final Type<SyncNenDataPacket> TYPE =
@@ -154,7 +155,8 @@ public record SyncNenDataPacket(
                 cap.getStoryChapter(),
                 cap.getStoryProgress(),
                 cap.getStoryChoice(),
-                cap.innate().save());
+                cap.innate().save(),
+                loyalties(cap));
     }
 
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
@@ -230,6 +232,14 @@ public record SyncNenDataPacket(
         cap.setStoryProgress(storyProgress);
         cap.setStoryChoice(storyChoice);
         cap.innate().load(innate);
+        mentorLoyalty.forEach((id, points) -> cap.addMentorLoyalty(id, points - cap.getMentorLoyalty(id)));
+    }
+
+    /** La lealtad con cada mentor de paraguas: el árbol la necesita para decir qué falta. */
+    private static Map<String, Integer> loyalties(INenCapability cap) {
+        Map<String, Integer> out = new HashMap<>();
+        for (var u : com.myhunterxh.hatsu.umbrella.HatsuUmbrellas.all()) out.put(u.mentorId(), cap.getMentorLoyalty(u.mentorId()));
+        return out;
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, SyncNenDataPacket p) {
@@ -331,6 +341,11 @@ public record SyncNenDataPacket(
         buf.writeVarInt(p.storyProgress);
         buf.writeUtf(p.storyChoice);
         buf.writeNbt(p.innate);
+        buf.writeVarInt(p.mentorLoyalty.size());
+        for (Map.Entry<String, Integer> e : p.mentorLoyalty.entrySet()) {
+            buf.writeUtf(e.getKey());
+            buf.writeVarInt(e.getValue());
+        }
     }
 
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
@@ -396,7 +411,8 @@ public record SyncNenDataPacket(
                 buf.readUtf(),
                 buf.readVarInt(),
                 buf.readUtf(),
-                buf.readNbt());
+                buf.readNbt(),
+                readStringIntMap(buf));
     }
 
     private static List<Integer> readIntList(RegistryFriendlyByteBuf buf) {

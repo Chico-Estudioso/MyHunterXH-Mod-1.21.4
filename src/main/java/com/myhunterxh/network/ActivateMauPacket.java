@@ -30,6 +30,26 @@ public record ActivateMauPacket() implements CustomPacketPayload {
     /** Clave reservada en el mapa de cooldowns de Hatsu (que ya tickea cada tick). */
     private static final String MAU_COOLDOWN_KEY = "mau";
 
+    /** Aura que gasta un Mau, según su rareza. */
+    public static float cost(String mau) {
+        float mult = switch (MauRegistry.rarityOf(mau)) {
+            case COMUN -> 1.0F;
+            case RARA -> NenConfig.COMMON.mauAuraCostRareMult.get().floatValue();
+            case EPICA -> NenConfig.COMMON.mauAuraCostEpicMult.get().floatValue();
+        };
+        return NenConfig.COMMON.mauAuraCost.get().floatValue() * mult;
+    }
+
+    /** Ticks hasta poder usar otro Mau, según su rareza. */
+    public static int cooldown(String mau) {
+        double mult = switch (MauRegistry.rarityOf(mau)) {
+            case COMUN -> 1.0;
+            case RARA -> NenConfig.COMMON.mauCooldownRareMult.get();
+            case EPICA -> NenConfig.COMMON.mauCooldownEpicMult.get();
+        };
+        return Math.max(1, (int) Math.round(NenConfig.COMMON.mauCooldownTicks.get() * mult));
+    }
+
     public static void handleServer(ActivateMauPacket payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
@@ -59,13 +79,7 @@ public record ActivateMauPacket() implements CustomPacketPayload {
             // Balance por rareza: cuanto más potente (rara/épica) la Mau, MÁS coste y MÁS cooldown. El
             // base (común) es barato y de cooldown corto: útil, pero SIN sustituir a los Hatsus (que
             // siguen siendo más efectivos, con más alcance/daño, por su mayor coste de aura).
-            com.myhunterxh.nen.mau.MauRarity rar = MauRegistry.rarityOf(equippedId);
-            float costMult = switch (rar) {
-                case COMUN -> 1.0f;
-                case RARA -> NenConfig.COMMON.mauAuraCostRareMult.get().floatValue();
-                case EPICA -> NenConfig.COMMON.mauAuraCostEpicMult.get().floatValue();
-            };
-            float cost = NenConfig.COMMON.mauAuraCost.get().floatValue() * costMult;
+            float cost = cost(equippedId);
             if (cap.getCurrentAura() < cost) {
                 player.displayClientMessage(Component.literal("§cNen insuficiente para el Mau."), true);
                 return;
@@ -75,12 +89,7 @@ public record ActivateMauPacket() implements CustomPacketPayload {
             com.myhunterxh.hatsu.CastAnim.release(player, com.myhunterxh.hatsu.CastFocus.of(type));
 
             cap.consumeAura(cost, false);
-            double cdMult = switch (rar) {
-                case COMUN -> 1.0;
-                case RARA -> NenConfig.COMMON.mauCooldownRareMult.get();
-                case EPICA -> NenConfig.COMMON.mauCooldownEpicMult.get();
-            };
-            int cd = Math.max(1, (int) Math.round(NenConfig.COMMON.mauCooldownTicks.get() * cdMult));
+            int cd = cooldown(equippedId);
             cap.setHatsuCooldown(MAU_COOLDOWN_KEY, cd);
             cap.incrementAbilityUsage("mau");
             NenCapabilityProvider.sync(player);

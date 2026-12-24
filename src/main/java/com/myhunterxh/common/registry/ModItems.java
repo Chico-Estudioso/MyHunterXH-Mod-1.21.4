@@ -95,6 +95,12 @@ public final class ModItems {
     public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_NIGHT_VISION = registerUtilityCard("night_vision");
     public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_WATER_BREATHING = registerUtilityCard("water_breathing");
 
+    static {
+        for (String id : new String[] {"workshop", "magnet", "feast", "sanctuary", "cleanse", "ender_bag", "insight", "repair", "ward",
+                "mirror", "lesson", "breath", "beast_salamander", "beast_turtle", "beast_smoke", "beast_guardian", "beast_phoenix",
+                "cosmetic_fireworks", "cosmetic_petals", "cosmetic_crown"}) registerUtilityCard(id);
+    }
+
     // Cartas de bestia y cosméticas (usan el mismo ítem genérico; su categoría la define su CardDef).
     public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_BEAST_OX = registerUtilityCard("beast_ox");
     public static final DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> CARD_BEAST_WOLF = registerUtilityCard("beast_wolf");

@@ -24,6 +24,8 @@ final class BossFight {
     boolean fallen;
     /** Cuenta atrás para volver tras ganar; -1 mientras se pelea. */
     int leaving = -1;
+    /** Cartas del Libro que ha usado en este combate. */
+    int cardsUsed;
 
     BossFight(UUID playerId, BossDef def, BossMode mode, NenMentor boss, BossBrain brain, ServerBossEvent bar) {
         this.playerId = playerId;

@@ -19,6 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.List;
+
 /**
  * Lógica del sistema de misiones. Al interactuar con el tablón se abre la GUI
  * (OpenMissionBoardPacket). Los botones de la GUI envían MissionActionPacket al servidor.
@@ -41,7 +43,7 @@ public final class Missions {
         PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
 
-    /** Maneja las acciones enviadas desde los botones de la GUI. */
+    /** Maneja las acciones enviadas desde los botones de la GUI, que se queda abierta y se actualiza sola. */
     public static void handleAction(ServerPlayer player, String action) {
         INenCapability cap = NenCapabilityProvider.get(player);
         if (!cap.isNenUnlocked()) return;
@@ -83,14 +85,64 @@ public final class Missions {
                 || UnderworldEnding.of(cap) == UnderworldEnding.ASOCIACION;
     }
 
+    /** Lo que pide un encargo: a quién o qué, cuántos, y si da un fragmento de estrella. */
+    public record Terms(String target, int required, boolean fragment) {}
+
+    /** Lo que pediría hoy un encargo del tablón. En la isla de Pórpora el objetivo sale al azar. */
+    public static Terms terms(INenCapability cap, String type, boolean island, RandomSource rng) {
+        NenConfig c = NenConfig.COMMON;
+        int t = tier(cap);
+        return switch (type) {
+            case "caza" -> island ? new Terms(IslandFoes.contractTarget(cap, rng), c.islandContractKills.get(), false)
+                    : t >= 2 ? new Terms("cazador_renegado", 3, true)
+                    : t == 1 ? new Terms("delincuente_nen", 4, false) : new Terms("maton_callejero", 5, false);
+            case "caza_elite" -> island ? new Terms(IslandFoes.contractTarget(cap, rng), c.islandContractKills.get() * 2, true)
+                    : cap.getReputationAssociation() >= c.missionEliteRepRequirementHigh.get() ? new Terms("guardia_real", 2, true)
+                    : new Terms("mercenario_elite", 3, true);
+            case "entrega" -> island ? new Terms(ISLAND_CRYSTAL, c.islandContractCrystals.get(), false)
+                    : new Terms("minecraft:iron_ingot", 8 + t * 4, false);
+            case "exploracion" -> new Terms("", 1, false);
+            default -> null;
+        };
+    }
+
+    /** Lo que se cobra al terminar un encargo. */
+    public record Pay(int xp, int jenny, int reputation, List<ItemStack> items) {}
+
+    public static Pay pay(INenCapability cap, String type, String target) {
+        int t = tier(cap);
+        boolean elite = "caza_elite".equals(type);
+        NenConfig c = NenConfig.COMMON;
+        // Recompensa principal = XP de Cazador. El rol Cazarrecompensas la incrementa en
+        // TODOS los contratos (board, ordenador o mafia, via su propio complete()).
+        int baseXp = elite ? c.missionEliteXpBase.get() + t * c.missionEliteXpPerTier.get()
+                           : c.missionXpBase.get() + t * c.missionXpPerTier.get();
+        UnderworldEnding ending = UnderworldEnding.of(cap);
+        float xpMult = ending == UnderworldEnding.ASOCIACION ? c.endingAssocXp.get().floatValue() : 1.0F;
+        float jennyMult = ending == UnderworldEnding.FAMILIAS ? c.endingFamilyJenny.get().floatValue() : 1.0F;
+        // Los contratos aceptados en la isla piden cosas de la isla y pagan mejor.
+        if (IslandFoes.isFoe(target) || ISLAND_CRYSTAL.equals(target)) {
+            xpMult *= c.islandContractMult.get().floatValue();
+            jennyMult *= c.islandContractMult.get().floatValue();
+        }
+        return new Pay(Math.round(baseXp * xpMult * com.myhunterxh.nen.system.RoleAttributes.contractBonus(cap)),
+                Math.round(jennyMult * (elite ? c.missionEliteJennyBase.get() + t * c.missionEliteJennyPerTier.get()
+                        : c.missionJennyBase.get() + t * c.missionJennyPerTier.get())),
+                elite ? c.missionEliteRepBase.get() + t * c.missionEliteRepPerTier.get()
+                        : c.missionRepBase.get() + t * c.missionRepPerTier.get(),
+                List.of(new ItemStack(Items.GOLD_INGOT, c.missionGoldBase.get() + t * c.missionGoldPerTier.get()),
+                        new ItemStack(t >= 2 ? Items.DIAMOND : Items.IRON_INGOT,
+                                c.missionBonusItemsBase.get() + t * c.missionBonusItemsPerTier.get()),
+                        new ItemStack(com.myhunterxh.common.registry.ModItems.JENNY.get(),
+                                c.missionJennyItemBase.get() + t * c.missionJennyItemPerTier.get())));
+    }
+
     /**
      * Asigna una misión. {@code requested} vacío = aleatoria (compat); en otro caso es el
      * tipo elegido por el jugador en el tablón ("caza"/"entrega"/"exploracion"/"caza_elite").
      */
     private static void assign(ServerPlayer player, INenCapability cap, String requested) {
         RandomSource rng = player.getRandom();
-        int t = tier(cap);
-        int repAssoc = cap.getReputationAssociation();
         NenConfig c = NenConfig.COMMON;
 
         String type = requested == null ? "" : requested;
@@ -113,32 +165,16 @@ public final class Missions {
                         c.missionEliteRepRequirement.get()), false);
                 return;
             }
-            assignEliteMission(player, cap, repAssoc);
+            assignEliteMission(player, cap);
             return;
         }
 
-        boolean island = Porpora.isInside(player);
-        String target;
-        int required;
-        boolean fragment = false;
-        switch (type) {
-            case "caza" -> {
-                if (island) { target = IslandFoes.contractTarget(cap, rng); required = c.islandContractKills.get(); }
-                else if (t >= 2) { target = "cazador_renegado"; required = 3; fragment = true; }
-                else if (t == 1) { target = "delincuente_nen"; required = 4; }
-                else { target = "maton_callejero"; required = 5; }
-            }
-            case "entrega" -> {
-                target = island ? ISLAND_CRYSTAL : "minecraft:iron_ingot";
-                required = island ? c.islandContractCrystals.get() : 8 + t * 4;
-            }
-            case "exploracion" -> {
-                // Guardar posición de origen como "X:Z" en target.
-                target = (int) player.getX() + ":" + (int) player.getZ();
-                required = 1;
-            }
-            default -> { return; }
-        }
+        Terms terms = terms(cap, type, Porpora.isInside(player), rng);
+        if (terms == null) return;
+        // La exploración guarda de dónde sales, como "X:Z".
+        String target = "exploracion".equals(type) ? (int) player.getX() + ":" + (int) player.getZ() : terms.target();
+        int required = terms.required();
+        boolean fragment = terms.fragment();
 
         cap.setMissionType(type);
         cap.setMissionTarget(target);
@@ -152,26 +188,16 @@ public final class Missions {
         player.displayClientMessage(Component.translatable("mission.myhunterxh.accepted", describe(cap)), false);
         com.myhunterxh.story.Tutorial.once(player, "first_mission",
                 "§a[Gon] §fCompletar misiones te da XP y reputación. Entrégala en el Puesto al terminar.");
-        PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
 
     /**
      * Misión de élite disponible solo con reputación ≥ 100.
      * Caza a los criminales más peligrosos y garantiza un fragmento de estrella.
      */
-    private static void assignEliteMission(ServerPlayer player, INenCapability cap, int repAssoc) {
-        String target;
-        int required;
-        if (Porpora.isInside(player)) {
-            target   = IslandFoes.contractTarget(cap, player.getRandom());
-            required = NenConfig.COMMON.islandContractKills.get() * 2;
-        } else if (repAssoc >= NenConfig.COMMON.missionEliteRepRequirementHigh.get()) {
-            target   = "guardia_real";
-            required = 2;
-        } else {
-            target   = "mercenario_elite";
-            required = 3;
-        }
+    private static void assignEliteMission(ServerPlayer player, INenCapability cap) {
+        Terms terms = terms(cap, "caza_elite", Porpora.isInside(player), player.getRandom());
+        String target = terms.target();
+        int required = terms.required();
         cap.setMissionType("caza_elite");
         cap.setMissionTarget(target);
         cap.setMissionRequired(required);
@@ -182,7 +208,6 @@ public final class Missions {
                 com.myhunterxh.common.registry.ModSounds.vanilla("item.book.page_turn"), SoundSource.PLAYERS, 0.8F, 1.3F);
         player.displayClientMessage(Component.translatable("mission.myhunterxh.elite_assigned",
                 required, Component.translatable("entity.myhunterxh." + target)), false);
-        PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
 
     private static void report(ServerPlayer player, INenCapability cap) {
@@ -237,7 +262,6 @@ public final class Missions {
         cap.setMissionGivesFragment(false);
         NenCapabilityProvider.sync(player);
         player.displayClientMessage(Component.translatable("mission.myhunterxh.cancelled"), false);
-        PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
 
     /** Avanza el progreso de una misión de caza (o mafia_caza) al matar al objetivo. */
@@ -271,35 +295,14 @@ public final class Missions {
     }
 
     private static void complete(ServerPlayer player, INenCapability cap) {
-        int t = tier(cap);
-        boolean elite = "caza_elite".equals(cap.getMissionType());
         NenConfig c = NenConfig.COMMON;
         int oldRep = cap.getReputationAssociation();
-
-        // Recompensa principal = XP de Cazador. El rol Cazarrecompensas la incrementa en
-        // TODOS los contratos (board, ordenador o mafia, via su propio complete()).
-        int baseXp = elite ? c.missionEliteXpBase.get() + t * c.missionEliteXpPerTier.get()
-                           : c.missionXpBase.get() + t * c.missionXpPerTier.get();
-        UnderworldEnding ending = UnderworldEnding.of(cap);
-        float xpMult = ending == UnderworldEnding.ASOCIACION ? c.endingAssocXp.get().floatValue() : 1.0F;
-        float jennyMult = ending == UnderworldEnding.FAMILIAS ? c.endingFamilyJenny.get().floatValue() : 1.0F;
-        // Los contratos aceptados en la isla piden cosas de la isla y pagan mejor.
-        if (IslandFoes.isFoe(cap.getMissionTarget()) || ISLAND_CRYSTAL.equals(cap.getMissionTarget())) {
-            xpMult *= c.islandContractMult.get().floatValue();
-            jennyMult *= c.islandContractMult.get().floatValue();
-        }
-        cap.addHunterXP(Math.round(baseXp * xpMult
-                * com.myhunterxh.nen.system.RoleAttributes.contractBonus(cap)));
-        cap.addReputationAssociation(elite ? c.missionEliteRepBase.get() + t * c.missionEliteRepPerTier.get()
-                                           : c.missionRepBase.get() + t * c.missionRepPerTier.get());
-        cap.addJenny(Math.round(jennyMult * (elite ? c.missionEliteJennyBase.get() + t * c.missionEliteJennyPerTier.get()
-                           : c.missionJennyBase.get() + t * c.missionJennyPerTier.get())));
+        Pay pay = pay(cap, cap.getMissionType(), cap.getMissionTarget());
+        cap.addHunterXP(pay.xp());
+        cap.addReputationAssociation(pay.reputation());
+        cap.addJenny(pay.jenny());
         cap.addMissionsCompleted(1);
-        giveItem(player, new ItemStack(Items.GOLD_INGOT, c.missionGoldBase.get() + t * c.missionGoldPerTier.get()));
-        giveItem(player, new ItemStack(t >= 2 ? Items.DIAMOND : Items.IRON_INGOT,
-                c.missionBonusItemsBase.get() + t * c.missionBonusItemsPerTier.get()));
-        giveItem(player, new ItemStack(com.myhunterxh.common.registry.ModItems.JENNY.get(),
-                c.missionJennyItemBase.get() + t * c.missionJennyItemPerTier.get()));
+        for (ItemStack stack : pay.items()) giveItem(player, stack);
 
         if (cap.isMissionGivesFragment()) {
             cap.addStarFragments(1);
@@ -326,7 +329,6 @@ public final class Missions {
         player.level().playSound(null, player.blockPosition(),
                 com.myhunterxh.common.registry.ModSounds.vanilla("entity.player.levelup"), SoundSource.PLAYERS, 0.6F, 1.2F);
         player.displayClientMessage(Component.translatable("mission.myhunterxh.completed"), false);
-        PacketDistributor.sendToPlayer(player, new OpenMissionBoardPacket());
     }
 
     private static void giveItem(ServerPlayer player, ItemStack stack) {

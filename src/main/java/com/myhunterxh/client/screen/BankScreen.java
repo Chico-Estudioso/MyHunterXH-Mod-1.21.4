@@ -6,112 +6,102 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.BankActionPacket;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/**
- * GUI del Banco de Jenny (cajero). Permite depositar todas las monedas físicas en el monedero
- * y retirar monedas del monedero en cantidades fijas. El servidor valida toda transacción.
- */
+import java.util.ArrayList;
+import java.util.List;
+
+/** El banco: a un lado lo que tienes en la cuenta y al otro las monedas que llevas encima. */
 public class BankScreen extends NenScreen {
 
-    private static final int PANEL_W = 260;
-    private static final int PANEL_H = 200;
-    private static final int[] WITHDRAW_AMOUNTS = {1, 5, 10, 50};
+    private static final int W = 380;
+    private static final int H = 206;
+    private static final int HALF = (W - 24) / 2;
+    private static final int[] TAKE = {1, 5, 10, 50};
+    private static final int COIN = 0xFFFFC94A;
 
     public BankScreen() {
-        super(Component.literal("Banco de Jenny"));
+        super(Component.translatable("screen.myhunterxh.bank.title"));
     }
 
-    @Override
-    protected void init() {
-        int cx = width / 2;
-        int top = height / 2 - PANEL_H / 2;
+    private int left() { return (this.width - W) / 2; }
+    private int top() { return (this.height - H) / 2; }
 
-        // Depositar todas las monedas del inventario.
-        addRenderableWidget(Button.builder(
-                Component.translatable("bank.myhunterxh.deposit_all"),
-                b -> {
-                    PacketDistributor.sendToServer(new BankActionPacket(BankActionPacket.DEPOSIT_ALL, 0));
-                    rebuild();
-                }
-        ).bounds(cx - 110, top + 70, 220, 20).build());
-
-        // Botones de retiro en cantidades fijas (en monedas).
-        int btnW = 50;
-        int gap = 6;
-        int totalW = WITHDRAW_AMOUNTS.length * btnW + (WITHDRAW_AMOUNTS.length - 1) * gap;
-        int startX = cx - totalW / 2;
-        for (int i = 0; i < WITHDRAW_AMOUNTS.length; i++) {
-            final int amount = WITHDRAW_AMOUNTS[i];
-            addRenderableWidget(Button.builder(
-                    Component.literal("+" + amount),
-                    b -> {
-                        PacketDistributor.sendToServer(new BankActionPacket(BankActionPacket.WITHDRAW, amount));
-                        rebuild();
-                    }
-            ).bounds(startX + i * (btnW + gap), top + 120, btnW, 20).build());
-        }
-
-        addRenderableWidget(Button.builder(
-                Component.translatable("bank.myhunterxh.close"),
-                b -> onClose()
-        ).bounds(cx - 30, top + PANEL_H - 26, 60, 20).build());
+    private static int account() {
+        INenCapability cap = ClientNenData.localPlayer();
+        return cap == null ? 0 : cap.getJenny();
     }
 
-    /** Reabre la pantalla para refrescar saldos tras una transacción. */
-    private void rebuild() {
-        Minecraft.getInstance().setScreen(new BankScreen());
+    private int coins() {
+        return this.minecraft.player == null ? 0 : this.minecraft.player.getInventory().countItem(ModItems.JENNY.get());
     }
 
-    private int countCoins() {
-        Player player = Minecraft.getInstance().player;
-        if (player == null) return 0;
-        int total = 0;
-        var inv = player.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack s = inv.getItem(i);
-            if (s.is(ModItems.JENNY.get())) total += s.getCount();
-        }
-        return total;
-    }
+    private static int value() { return NenConfig.COMMON.bankCoinValue.get(); }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        NenUI.screenBackdrop(g, this.width, this.height);
-
-        int cx = width / 2;
-        int left = cx - PANEL_W / 2;
-        int top = height / 2 - PANEL_H / 2;
-
-        NenUI.panel(g, left, top, PANEL_W, PANEL_H, NenUI.PANEL_BG, NenUI.GOLD_DARK);
-        NenUI.headerBanner(g, left + 1, top + 1, PANEL_W - 2, 20);
-        g.drawCenteredString(font, "✦ Banco de Jenny ✦", cx, top + 7, NenUI.GOLD);
-
-        INenCapability cap = ClientNenData.localPlayer();
-        int wallet = cap != null ? cap.getJenny() : 0;
-        int coins = countCoins();
-        int coinValue = NenConfig.COMMON.bankCoinValue.get();
-
-        g.drawString(font, "Monedero: §e" + wallet + " Jenny", left + 12, top + 30, 0xFFCCCCCC);
-        g.drawString(font, "Monedas: §6" + coins + " §7(x" + coinValue + " = " + (coins * coinValue) + ")",
-                left + 12, top + 44, 0xFFCCCCCC);
-
-        g.drawCenteredString(font, "§7Cada moneda vale §6" + coinValue + " Jenny",
-                cx, top + 96, 0xFF999999);
-        g.drawCenteredString(font, "§7Retirar (monedas):", cx, top + 108, 0xFF999999);
-
+        this.renderBackground(g, mouseX, mouseY, partial);
+        int l = left(), t = top();
+        frame(g, l, t, W, H, this.title, closeLabel(), mouseX, mouseY);
+        side(g, l + 8, Component.translatable("screen.myhunterxh.bank.account"), account(),
+                Component.translatable("screen.myhunterxh.bank.worth", account() / value()), GOLD, Math.min(9, 1 + account() / 2000));
+        side(g, l + 16 + HALF, Component.translatable("screen.myhunterxh.bank.coins"), coins(),
+                Component.translatable("screen.myhunterxh.bank.total", String.format("%,d", coins() * value())), COIN, Math.min(9, coins()));
+        g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.bank.rate", value()), l + W / 2, t + H - 14, DIM);
+        drawActs(g, mouseX, mouseY);
         super.render(g, mouseX, mouseY, partial);
     }
 
+    /** Un montón de monedas tan alto como lo que hay, la cifra en grande y a cuánto equivale. */
+    private void side(GuiGraphics g, int x, Component name, int amount, Component under, int color, int pile) {
+        int y = top() + 22;
+        stage(g, x, y, HALF, 116, color);
+        ItemStack coin = new ItemStack(ModItems.JENNY.get());
+        NenUI.glow(g, x + HALF / 2, y + 40, 26, color, 60, 5);
+        for (int i = 0; i < pile; i++) {
+            // De tres en tres: 5, 3 y 1 por fila, para que parezca un montón y no una columna.
+            int row = i < 5 ? 0 : i < 8 ? 1 : 2, first = row == 0 ? 0 : row == 1 ? 5 : 8, wide = 5 - row * 2;
+            g.pose().pushPose();
+            g.pose().translate(0, 0, i * 2);
+            item(g, coin, x + HALF / 2 - wide * 9 + (i - first) * 18 - 5, y + 46 - row * 14, 28);
+            g.pose().popPose();
+        }
+        g.drawCenteredString(this.font, name, x + HALF / 2, y + 6, DIM);
+        String text = String.format("%,d", amount);
+        float scale = Math.min(2, (HALF - 12) / (float) this.font.width(text));
+        g.pose().pushPose();
+        g.pose().translate(x + HALF / 2.0F - this.font.width(text) * scale / 2, y + 80, 0);
+        g.pose().scale(scale, scale, 1);
+        g.drawString(this.font, text, 0, 0, color, false);
+        g.pose().popPose();
+        g.drawCenteredString(this.font, under, x + HALF / 2, y + 102, DIM);
+    }
+
     @Override
-    public boolean isPauseScreen() {
-        return false;
+    protected List<Act> acts() {
+        List<Act> out = new ArrayList<>();
+        int y = top() + 144, x = left() + 8, each = (HALF + GAP) / TAKE.length;
+        for (int i = 0; i < TAKE.length; i++) {
+            int n = TAKE[i];
+            out.add(new Act(Component.translatable("screen.myhunterxh.bank.take", n), x + i * each, y + 14, each - GAP, 18,
+                    account() >= n * value(), () -> PacketDistributor.sendToServer(new BankActionPacket(BankActionPacket.WITHDRAW, n))));
+        }
+        out.add(new Act(Component.translatable("bank.myhunterxh.deposit_all"), x + HALF + 8, y + 14, HALF, 18, coins() > 0,
+                () -> PacketDistributor.sendToServer(new BankActionPacket(BankActionPacket.DEPOSIT_ALL, 0))));
+        return out;
+    }
+
+    private static final int GAP = 4;
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (inBackChip(mx, my, left() + 6, top() + 3, closeLabel())) {
+            onClose();
+            return true;
+        }
+        return press(mx, my) || super.mouseClicked(mx, my, button);
     }
 }

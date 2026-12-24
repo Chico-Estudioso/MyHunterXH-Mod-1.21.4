@@ -339,7 +339,7 @@ public final class CombatNenEvents {
 
         // Clan Pariston (mente astuta): aprende mas rapido, XP de Cazador extra al matar.
         xp = Math.round(xp * com.myhunterxh.nen.system.ClanPassives.killXpMultiplier(cap));
-        cap.addHunterXP(xp);
+        cap.addHunterXP(com.myhunterxh.card.CardEvents.lesson(killer, xp));
         NenProgression.recalculate(cap);
 
         // Clan Hui Guo Rou (fortuna real): Jenny extra al matar.

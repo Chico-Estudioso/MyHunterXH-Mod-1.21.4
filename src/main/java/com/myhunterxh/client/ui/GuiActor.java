@@ -5,6 +5,7 @@ import com.myhunterxh.entity.AbstractNenNpc;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -18,7 +19,7 @@ public final class GuiActor {
     private LivingEntity entity;
     private boolean failed;
 
-    /** Lo dibuja mirando al ratón, ajustado a la caja. False si no se puede (pinta tú otra cosa). */
+    /** Lo dibuja mirando al ratón, ajustado a la caja. Sin espacio de nombres, es del mod. False si no se puede (pinta tú otra cosa). */
     public boolean render(GuiGraphics g, String entityId, int x1, int y1, int x2, int y2, int mouseX, int mouseY) {
         LivingEntity shown = get(entityId);
         return shown != null && NenUI.entityModel(g, x1, y1, x2, y2, mouseX, mouseY, shown);
@@ -33,7 +34,8 @@ public final class GuiActor {
         }
         if (entity == null && !failed && mc.level != null) {
             try {
-                if (BuiltInRegistries.ENTITY_TYPE.getValue(MyHunterXH.id(id))
+                if (BuiltInRegistries.ENTITY_TYPE.getValue(
+                        id.indexOf(':') < 0 ? MyHunterXH.id(id) : ResourceLocation.parse(id))
                         .create(mc.level, EntitySpawnReason.LOAD) instanceof LivingEntity living) entity = living;
                 if (entity instanceof AbstractNenNpc npc) npc.triggerAnim("attack"); // se presenta con un golpe
             } catch (RuntimeException e) {

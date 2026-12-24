@@ -108,31 +108,48 @@ public final class ShopCatalog {
         new ShopEntry(new ItemStack(ModItems.CALAMITY_BREATH_HELLBELL.get(), 1), 6000, 250)
     );
 
-    /** Naipe, en el mercado de Pórpora: cartas del Libro. Se gastan al usarlas, así que siempre hacen falta. */
+    /** Naipe, en el mercado de Pórpora: cartas del Libro. Se gastan al usarlas, así que siempre hacen falta. Las de rareza B y A no
+     *  las vende: salen al vencer a un jefe o en el Gacha. */
     public static final List<ShopEntry> NAIPE = List.of(
+        card("workshop", 1, 120),
+        card("magnet", 1, 150),
         card("night_vision", 1, 150),
         card("water_breathing", 1, 150),
+        card("sanctuary", 1, 200),
+        card("feast", 1, 250),
         card("swiftness", 1, 250),
-        card("beast_wolf", 1, 400),
+        card("beast_salamander", 1, 350),
         card("beast_falcon", 1, 400),
-        card("beast_ox", 1, 600),
+        card("beast_wolf", 1, 400),
+        card("cleanse", 1, 400),
+        card("insight", 1, 450),
+        card("ender_bag", 1, 500),
         card("return", 1, 500),
-        card("second_wind", 1, 900),
+        card("beast_ox", 1, 600),
+        card("beast_turtle", 1, 700),
         card("beast_bear", 1, 900),
+        card("second_wind", 1, 900),
+        card("repair", 1, 1200),
+        card("beast_smoke", 1, 1500),
+        card("ward", 1, 1500),
         card("beast_chimera", 1, 2000),
+        card("cosmetic_fireworks", 1, 100),
+        card("cosmetic_petals", 1, 250),
         card("cosmetic_hero", 1, 350),
-        card("cosmetic_radiance", 1, 350)
+        card("cosmetic_radiance", 1, 350),
+        card("cosmetic_crown", 1, 800)
     );
 
-    /** Lo que Naipe compra: las cartas que sueltan los enemigos de la isla, a una cuarta parte. */
-    private static final List<ShopEntry> NAIPE_VENTA = List.of(
-        card("return", 1, 125),
-        card("second_wind", 1, 225),
-        card("beast_bear", 1, 225),
-        card("beast_chimera", 1, 500),
-        card("cosmetic_hero", 1, 90),
-        card("cosmetic_radiance", 1, 90)
-    );
+    /** Lo que Naipe compra: cualquier carta de las suyas, a una cuarta parte, y las que no vende, que son las mejores. */
+    private static final List<ShopEntry> NAIPE_VENTA = naipeBuys();
+
+    private static List<ShopEntry> naipeBuys() {
+        List<ShopEntry> out = new java.util.ArrayList<>(List.of(
+                card("breath", 1, 1200), card("beast_phoenix", 1, 1200), card("beast_guardian", 1, 700), card("mirror", 1, 700),
+                card("lesson", 1, 700)));
+        for (ShopEntry e : NAIPE) out.add(new ShopEntry(e.stack().copy(), Math.max(1, e.basePriceJenny() / 4), e.minRepAssoc()));
+        return List.copyOf(out);
+    }
 
     private static ShopEntry card(String id, int count, int price) {
         return new ShopEntry(new ItemStack(ModItems.UTILITY_CARDS.get(id).get(), count), price, Integer.MIN_VALUE);
