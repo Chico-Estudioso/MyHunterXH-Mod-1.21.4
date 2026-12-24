@@ -3,10 +3,13 @@ package com.myhunterxh.story;
 import com.myhunterxh.boss.BossDef;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.hunt.Grade;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.phone.GonStory;
+import com.myhunterxh.prestige.Offering;
+import com.myhunterxh.prestige.PrestigeState;
 import com.myhunterxh.story.underworld.UnderworldChapter;
 import com.myhunterxh.story.underworld.UnderworldEnding;
 import com.myhunterxh.story.underworld.UnderworldStory;
@@ -92,8 +95,24 @@ public final class StoryGuide {
             return new Step("a4_subir", PALACE, "Volver a empezar", "Vuelve a tu nivel de antes (" + cap.getHunterLevel() + "/" + former
                     + "): hasta entonces aprendes más deprisa. Netero puede volver a presentarte a un mentor.");
         }
-        return new Step("a4_fin", PALACE, "Volver a empezar",
-                "Ya eres quien eras, y algo más. Los jefes de la isla vuelven a estar en pie. Lo que viene todavía no tiene nombre.");
+        Grade asked = PrestigeState.asked(cap.innate());
+        if (asked == null) {
+            return new Step("a4_fin", PALACE, "Cinco veces cero",
+                    "El Primero ya no te pide nada. Lo que viene está más allá del mar, y todavía no tiene nombre.");
+        }
+        // La clave lleva el prestigio: cada vuelta avisa otra vez de lo mismo.
+        String turn = "_" + cap.innate().rebirths(), title = "Prestigio " + cap.innate().rebirths() + " · la ofrenda";
+        if (!Bosses.allDefeated(cap)) {
+            int done = (int) Bosses.ordered().stream().filter(b -> cap.hasDefeatedBoss(b.id())).count();
+            return new Step("a4_jefes" + turn, PALACE, title, "Los jefes de la isla vuelven a estar en pie (" + done + "/" + Bosses.ordered().size()
+                    + "). Véncelos para volver al Palacio, y caza por el camino: el Primero querrá una pieza " + asked.name() + ".");
+        }
+        if (!Offering.hasRank(cap)) {
+            return new Step("a4_rango" + turn, PALACE, title, "El Primero solo mira a quien ha llegado arriba. Vuelve a ser " + Offering.RANK.getDisplayName()
+                    + ": " + cap.getHunterXP() + "/" + Offering.RANK.getXpThreshold() + " XP.");
+        }
+        return new Step("a4_ofrenda" + turn, PALACE, title, "Lleva al Palacio una pieza " + asked.name()
+                + " o mejor, de una especie que el Primero no haya visto. Si se la ofreces, vuelves a empezar.");
     }
 
     private static Step island(INenCapability cap) {

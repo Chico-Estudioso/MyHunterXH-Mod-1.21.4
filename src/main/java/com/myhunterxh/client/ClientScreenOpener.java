@@ -91,6 +91,11 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.HuntBookScreen());
     }
 
+    /** Abre la ofrenda al Primero. */
+    public static void openOffering() {
+        Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.OfferingScreen());
+    }
+
     /** Abre la forja de caza. */
     public static void openForge() {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.ForgeScreen());

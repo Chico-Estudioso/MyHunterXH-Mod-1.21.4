@@ -23,9 +23,23 @@ public class ZeroScreen extends NenScreen {
     private static final int GOLD = 0xFFFFD23C;
     private static final int TEXT = 0xFFE4E4EE;
     private static final int DIM = 0xFF9A9AAC;
-    private static final String[] FIRST = {"No voy a matarte. Sería desperdiciarte.",
-            "Aprendiste bien, pero aprendiste lo de otros. Los tipos, los rangos, las estrellas... Reglas de una era que se acaba esta noche.",
-            "Empieza otra vez. Y esta vez, tráeme algo que no haya visto."};
+    /** Lo que dice el Primero cada vez que se renace. La primera la hace él; las demás se las piden. */
+    private static final String[][] FIRST = {
+            {"No voy a matarte. Sería desperdiciarte.",
+                    "Aprendiste bien, pero aprendiste lo de otros. Los tipos, los rangos, las estrellas... Reglas de una era que se acaba esta noche.",
+                    "Empieza otra vez. Y esta vez, tráeme algo que no haya visto."},
+            {"Esto no lo había visto.",
+                    "La primera vez te lo quité yo. Ahora lo sueltas tú. Conocí reyes que murieron sin aprender a hacerlo.",
+                    "Otra vez, entonces. Lo que buscas está más hondo de lo que has cavado."},
+            {"Has vuelto. Ya no estaba seguro de que alguien volviera.",
+                    "No miras lo que pierdes. Me miras las manos, para ver cómo lo hago. No hago nada: eres tú quien deja de sujetarlo.",
+                    "Sigue. Te queda menos de lo que te queda por perder."},
+            {"Cuatro veces cero. Eso no lo había contado nunca.",
+                    "Los que vinieron antes que tú querían llegar a alguna parte. Tú ya no preguntas adónde.",
+                    "Falta una. La última que puedo pedirte, y la única que me da miedo."},
+            {"Esto no lo ha visto nadie. Ni siquiera yo.",
+                    "Ya no tengo nada que quitarte, ni nada que pedirte. Es una sensación rara. Se parece a descansar.",
+                    "Cuando el mar se retire, ve tú delante. Yo ya sé cómo acaba lo que empieza en cero."}};
     private static final String[] NETERO = {"Siempre hay alguien por encima. Se me olvidó decirte la segunda parte.",
             "También lo hay por debajo, justo antes de saltar."};
 
@@ -38,6 +52,7 @@ public class ZeroScreen extends NenScreen {
     private static final double DOT = 3.0;
 
     private final RebornPacket lost;
+    private final String[] words;
     private final long openedAt;
     private int heartbeats;
     private boolean done;
@@ -48,6 +63,7 @@ public class ZeroScreen extends NenScreen {
     public ZeroScreen(RebornPacket lost, int from) {
         super(Component.translatable("screen.myhunterxh.zero.title"));
         this.lost = lost;
+        this.words = FIRST[Mth.clamp(lost.rebirths() - 1, 0, FIRST.length - 1)];
         this.openedAt = Util.getMillis() - from;
     }
 
@@ -128,7 +144,7 @@ public class ZeroScreen extends NenScreen {
         int line = now >= SPEAK_3 ? 2 : now >= SPEAK_2 ? 1 : 0;
         int since = now - (line == 2 ? SPEAK_3 : line == 1 ? SPEAK_2 : SPEAK_1);
         g.drawString(this.font, Component.translatable("entity.myhunterxh.el_primero"), l + 12, t + 170, 0xFFFFFFFF, false);
-        speech(g, FIRST[line], since, l + 12, t + 182, W - 24, false, TEXT);
+        speech(g, words[line], since, l + 12, t + 182, W - 24, false, TEXT);
     }
 
     private void stat(GuiGraphics g, String key, int value, int x, int y, double gone) {

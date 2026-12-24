@@ -21,6 +21,12 @@ public class RoleSelectScreen extends PickScreen {
         super(Component.translatable("role.myhunterxh.select_title"));
     }
 
+    /** Con la Mano del origen se puede cambiar cuando se quiera. */
+    private static boolean canRepeat() {
+        var cap = com.myhunterxh.client.ClientNenData.localPlayer();
+        return cap != null && cap.prestige().owns(com.myhunterxh.prestige.PrestigeTool.MANO);
+    }
+
     private static int color(HunterRole r) { return 0xFF000000 | r.getColor(); }
 
     @Override
@@ -62,7 +68,7 @@ public class RoleSelectScreen extends PickScreen {
         NenUI.playerIn(g, x + 60, y + 6, x + w - 60, y + tall - 4, 47, mouseX, mouseY);
         g.drawString(this.font, Component.translatable(r.getTranslationKey()), x, y + tall + 8, color(r), false);
         lines(g, Component.translatable(r.getTranslationKey() + ".bonus"), x, y + tall + 21, w, 4, TEXT);
-        g.drawString(this.font, Component.translatable("screen.myhunterxh.role.final"), x, y + h - 30, sure == r ? BAD : DIM, false);
+        g.drawString(this.font, Component.translatable(canRepeat() ? "prestige.myhunterxh.role_again" : "screen.myhunterxh.role.final"), x, y + h - 30, sure == r ? BAD : DIM, false);
     }
 
     @Override

@@ -1,8 +1,10 @@
 package com.myhunterxh.client.screen;
 
+import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.ElementAffinity;
+import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.innate.InnateAbility;
 import com.myhunterxh.nen.innate.InnateBuild;
 import com.myhunterxh.nen.innate.InnateOath;
@@ -43,11 +45,15 @@ public class InnateCreatorScreen extends NenScreen {
     private final int[] levels = new int[InnateAbility.DIALS];
     private final Set<InnateOath> oaths = EnumSet.noneOf(InnateOath.class);
     private ElementAffinity element = ElementAffinity.FUEGO;
+    /** Puntos de más por el prestigio. */
+    private int extra;
     private boolean confirming;
     private boolean sent;
 
     public InnateCreatorScreen() {
         super(Component.translatable("screen.myhunterxh.innate.title"));
+        INenCapability cap = ClientNenData.localPlayer();
+        if (cap != null) extra = cap.innate().extraPoints();
     }
 
     /** Con algo ya puesto, para enseñarla. */
@@ -109,9 +115,9 @@ public class InnateCreatorScreen extends NenScreen {
 
         InnateBuild now = build();
         int by = t + H - 21;
-        g.drawString(this.font, tr("points", now.left(), now.budget()), x, by + 4, now.left() < 0 ? BAD : now.left() > 0 ? GOLD : TEXT, false);
+        g.drawString(this.font, tr("points", now.left(extra), now.budget(extra)), x, by + 4, now.left(extra) < 0 ? BAD : now.left(extra) > 0 ? GOLD : TEXT, false);
         boolean over = in(mouseX, mouseY, x + w - 150, by, 150, 15);
-        NenUI.button(g, this.font, tr(confirming ? "confirm" : "awaken"), x + w - 150, by, 150, 15, now.isValid(), over || confirming);
+        NenUI.button(g, this.font, tr(confirming ? "confirm" : "awaken"), x + w - 150, by, 150, 15, now.isValid(extra), over || confirming);
 
         if (hovered != null) {
             g.renderTooltip(this.font, this.font.split(Component.translatable(hovered.key() + ".desc",
@@ -199,7 +205,7 @@ public class InnateCreatorScreen extends NenScreen {
 
     private boolean canRaise(int i) {
         return levels[i] < InnateAbility.MAX_LEVEL
-                && build().left() >= InnateBuild.cost(levels[i] + 1) - InnateBuild.cost(levels[i]);
+                && build().left(extra) >= InnateBuild.cost(levels[i] + 1) - InnateBuild.cost(levels[i]);
     }
 
     private void step(GuiGraphics g, String sign, int x, int y, boolean active, int mouseX, int mouseY) {
@@ -247,8 +253,8 @@ public class InnateCreatorScreen extends NenScreen {
             return true;
         }
         if (in(mx, my, rx() + rw() - 150, t + H - 21, 150, 15)) {
-            if (build().isValid() && confirming) send(build());
-            else confirming = build().isValid();
+            if (build().isValid(extra) && confirming) send(build());
+            else confirming = build().isValid(extra);
             return true;
         }
         confirming = false; // cualquier cambio vuelve a pedir confirmación

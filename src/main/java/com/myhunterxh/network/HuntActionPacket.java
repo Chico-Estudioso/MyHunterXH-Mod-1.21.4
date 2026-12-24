@@ -9,10 +9,10 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Cliente -> servidor: ponerse o quitarse un instinto, o forjar una pieza de equipo. El servidor comprueba que se pueda. */
+/** Cliente -> servidor: ponerse o quitarse un instinto, o forjar una pieza de equipo o templarla (el hueco). El servidor comprueba que se pueda. */
 public record HuntActionPacket(Kind kind, String id) implements CustomPacketPayload {
 
-    public enum Kind { INSTINCT, FORGE }
+    public enum Kind { INSTINCT, FORGE, TEMPER }
 
     public static final Type<HuntActionPacket> TYPE = new Type<>(MyHunterXH.id("hunt_action"));
 
@@ -29,6 +29,13 @@ public record HuntActionPacket(Kind kind, String id) implements CustomPacketPayl
             switch (payload.kind) {
                 case INSTINCT -> Harvest.toggleInstinct(p, payload.id);
                 case FORGE -> HuntForge.make(p, payload.id);
+                case TEMPER -> {
+                    try {
+                        HuntForge.temper(p, Integer.parseInt(payload.id));
+                    } catch (NumberFormatException e) {
+                        // un hueco que no es un número: no hay nada que templar
+                    }
+                }
             }
         });
     }

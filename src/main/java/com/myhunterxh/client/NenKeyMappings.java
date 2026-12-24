@@ -33,6 +33,10 @@ public final class NenKeyMappings {
     /** Habilidad nata (arco 4): lo que hace depende de cuál se eligió al renacer. */
     public static final KeyMapping INNATE = make("innate", GLFW.GLFW_KEY_J);
 
+    /** Equipo del Cazador (los objetos de los minerales) y cambio de barra de Hatsus con la Memoria de combate. */
+    public static final KeyMapping GEAR = make("gear", GLFW.GLFW_KEY_U);
+    public static final KeyMapping LOADOUT = make("loadout", GLFW.GLFW_KEY_B);
+
     private NenKeyMappings() {}
 
     private static KeyMapping make(String name, int key) {

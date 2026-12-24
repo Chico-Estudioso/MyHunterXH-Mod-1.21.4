@@ -1,12 +1,17 @@
 package com.myhunterxh.hunt;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.items.HuntArmorItem;
 import com.myhunterxh.items.HuntGrade;
 import com.myhunterxh.items.HuntPartItem;
+import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.prestige.Mineral;
+import com.myhunterxh.prestige.Pouch;
+import com.myhunterxh.prestige.PrestigeTool;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -18,7 +23,6 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -100,29 +104,18 @@ public final class HuntForge {
 
     // ── Con qué se cuenta ────────────────────────────────────
 
-    /** Piezas de esa parte que tiene, de esa letra o mejores. */
-    public static int count(Inventory inv, PartKind kind, Grade atLeast) {
-        int n = 0;
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack s = inv.getItem(i);
-            Grade g = HuntGrade.of(s);
-            if (g != null && s.getItem() instanceof HuntPartItem part && part.kind() == kind && g.atLeast(atLeast)) n += s.getCount();
-        }
-        return n;
-    }
+    /** Piezas de esa parte que tiene, de esa letra o mejores. Cuenta lo del Zurrón de ecos. */
+    public static int count(Player p, PartKind kind, Grade atLeast) { return Pouch.count(p, Pouch.parts(kind, atLeast)); }
 
     public static boolean needsTrophy(Grade grade) { return grade.atLeast(Grade.A); }
 
-    public static int trophies(Inventory inv) {
-        int n = 0;
-        for (Supplier<Item> t : TROPHIES) n += inv.countItem(t.get());
-        return n;
-    }
+    public static boolean isTrophy(ItemStack stack) { return TROPHIES.stream().anyMatch(t -> stack.is(t.get())); }
+
+    public static int trophies(Player p) { return Pouch.count(p, HuntForge::isTrophy); }
 
     public static boolean canMake(Player p, Recipe r, Grade grade) {
-        Inventory inv = p.getInventory();
-        return p.isCreative() || count(inv, r.main(), grade) >= r.mainCount() && count(inv, r.extra(), grade) >= r.extraCount()
-                && (!needsTrophy(grade) || trophies(inv) > 0);
+        return p.isCreative() || count(p, r.main(), grade) >= r.mainCount() && count(p, r.extra(), grade) >= r.extraCount()
+                && (!needsTrophy(grade) || trophies(p) > 0);
     }
 
     // ── Forjar ─────────────────────────────────────────────
@@ -136,74 +129,96 @@ public final class HuntForge {
         for (Grade g : Grade.values()) if (g.name().equals(order.substring(cut + 1))) grade = g;
         if (r == null || grade == null || !nearForge(p) || !canMake(p, r, grade)) return;
         if (!p.isCreative()) {
-            spend(p.getInventory(), r.main(), r.mainCount(), grade);
-            spend(p.getInventory(), r.extra(), r.extraCount(), grade);
-            if (needsTrophy(grade)) spendTrophy(p.getInventory());
+            spend(p, r.main(), r.mainCount(), grade);
+            spend(p, r.extra(), r.extraCount(), grade);
+            if (needsTrophy(grade)) Pouch.spend(p, HuntForge::isTrophy, 1);
         }
         Harvest.give(p, r.preview(grade));
         p.level().playSound(null, p.blockPosition(), ModSounds.vanilla("block.smithing_table.use"), SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 
     /** Gasta primero las peores que valgan: las buenas se quedan para otra cosa. */
-    private static void spend(Inventory inv, PartKind kind, int count, Grade atLeast) {
+    public static void spend(Player p, PartKind kind, int count, Grade atLeast) {
         for (int g = atLeast.ordinal(); g < Grade.values().length && count > 0; g++) {
-            for (int i = 0; i < inv.getContainerSize() && count > 0; i++) {
-                ItemStack s = inv.getItem(i);
-                if (!(s.getItem() instanceof HuntPartItem part) || part.kind() != kind || HuntGrade.of(s) != Grade.of(g)) continue;
-                int n = Math.min(count, s.getCount());
-                s.shrink(n);
-                count -= n;
-            }
+            Grade one = Grade.of(g);
+            count = Pouch.spend(p, s -> HuntGrade.of(s) == one && Pouch.parts(kind, one).test(s), count);
         }
     }
 
-    private static void spendTrophy(Inventory inv) {
-        for (Supplier<Item> t : TROPHIES) {
-            for (int i = 0; i < inv.getContainerSize(); i++) {
-                if (inv.getItem(i).is(t.get())) {
-                    inv.getItem(i).shrink(1);
-                    return;
-                }
-            }
-        }
-    }
-
+    /** Tiene una forja cerca, o la lleva en el Bolsillo del vacío. */
     private static boolean nearForge(ServerPlayer p) {
+        if (NenCapabilityProvider.get(p).prestige().owns(PrestigeTool.BOLSILLO)) return true;
         for (BlockPos pos : BlockPos.betweenClosed(p.blockPosition().offset(-6, -4, -6), p.blockPosition().offset(6, 5, 6))) {
             if (p.level().getBlockState(pos).is(ModBlocks.NEN_FORGE.get())) return true;
         }
         return false;
     }
 
+    // ── Temple ─────────────────────────────────────────
+
+    /** El mineral que pide el siguiente grado de una pieza, o null si ya no admite más. */
+    public static Mineral nextTemper(ItemStack stack) {
+        return isGear(stack) ? Mineral.of(HuntGrade.temper(stack) + 1) : null;
+    }
+
+    public static boolean isGear(ItemStack stack) { return HuntGrade.of(stack) != null && !(stack.getItem() instanceof HuntPartItem); }
+
+    public static boolean canTemper(Player p, ItemStack stack) {
+        Mineral m = nextTemper(stack);
+        return m != null && (p.isCreative() || Pouch.count(p, s -> s.is(m.item())) >= NenConfig.COMMON.temperCost.get());
+    }
+
+    /** Sube un grado la pieza que hay en ese hueco del inventario. */
+    public static void temper(ServerPlayer p, int slot) {
+        if (slot < 0 || slot >= p.getInventory().getContainerSize() || !nearForge(p)) return;
+        ItemStack stack = p.getInventory().getItem(slot);
+        if (!canTemper(p, stack)) return;
+        Mineral m = nextTemper(stack);
+        if (!p.isCreative()) Pouch.spend(p, s -> s.is(m.item()), NenConfig.COMMON.temperCost.get());
+        temperTo(stack, m.prestige);
+        p.getInventory().setChanged();
+        p.level().playSound(null, p.blockPosition(), ModSounds.vanilla("block.smithing_table.use"), SoundSource.PLAYERS, 1.0F, 0.8F + m.prestige * 0.12F);
+    }
+
+    /** Deja la pieza en ese grado. */
+    public static ItemStack temperTo(ItemStack stack, int temper) {
+        HuntGrade.setTemper(stack, temper);
+        return finish(stack, HuntGrade.of(stack));
+    }
+
+    /** Lo que multiplica el temple todo lo que da una pieza. */
+    public static double temperPower(int temper) { return 1 + NenConfig.COMMON.temperStep.get() * temper; }
+
     // ── Cómo sale ─────────────────────────────────────────────
 
     /** Le pone su letra y todo lo que da. */
     public static ItemStack finish(ItemStack stack, Grade grade) {
         HuntGrade.set(stack, grade);
-        int g = grade.ordinal();
+        int g = grade.ordinal(), temper = HuntGrade.temper(stack);
+        double more = temperPower(temper);
         ItemAttributeModifiers.Builder mods = ItemAttributeModifiers.builder();
         if (stack.getItem() instanceof HuntArmorItem armor) {
             EquipmentSlotGroup slot = EquipmentSlotGroup.bySlot(armor.armorType().getSlot());
             String at = armor.armorType().getName();
-            add(mods, Attributes.ARMOR, "armor_" + at, DEFENSE[g] * share(armor.armorType()), AttributeModifier.Operation.ADD_VALUE, slot);
-            add(mods, Attributes.ARMOR_TOUGHNESS, "tough_" + at, TOUGHNESS[g], AttributeModifier.Operation.ADD_VALUE, slot);
-            double bonus = armor.set().bonus(grade);
+            add(mods, Attributes.ARMOR, "armor_" + at, DEFENSE[g] * share(armor.armorType()) * more, AttributeModifier.Operation.ADD_VALUE, slot);
+            add(mods, Attributes.ARMOR_TOUGHNESS, "tough_" + at, TOUGHNESS[g] * more, AttributeModifier.Operation.ADD_VALUE, slot);
+            double bonus = armor.set().bonus(grade) * more;
             switch (armor.set()) {
                 case BEAST -> add(mods, Attributes.ATTACK_DAMAGE, "beast_" + at, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, slot);
                 case SCALE -> add(mods, Attributes.KNOCKBACK_RESISTANCE, "scale_" + at, bonus, AttributeModifier.Operation.ADD_VALUE, slot);
                 case SILK -> add(mods, Attributes.MOVEMENT_SPEED, "silk_" + at, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, slot);
                 case SPECTER -> { } // el aura máxima no es un atributo de Minecraft: la suma HuntGear
             }
-            stack.set(DataComponents.MAX_DAMAGE, armor.armorType().getDurability(DURABILITY[g]));
+            stack.set(DataComponents.MAX_DAMAGE, (int) Math.round(armor.armorType().getDurability(DURABILITY[g]) * more));
         } else {
             ModItems.HuntWeapon w = ModItems.HuntWeapon.of(stack.getItem());
             if (w == null) return stack;
-            mods.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, w.damage()[g] - 1, AttributeModifier.Operation.ADD_VALUE),
+            mods.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, w.damage()[g] * more - 1, AttributeModifier.Operation.ADD_VALUE),
                     EquipmentSlotGroup.MAINHAND);
             mods.add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, w.speed() - 4, AttributeModifier.Operation.ADD_VALUE),
                     EquipmentSlotGroup.MAINHAND);
             add(mods, Attributes.ENTITY_INTERACTION_RANGE, "hunt_reach", w.reach(), AttributeModifier.Operation.ADD_VALUE, EquipmentSlotGroup.MAINHAND);
-            stack.set(DataComponents.MAX_DAMAGE, WEAPON_USES[g]);
+            stack.set(DataComponents.MAX_DAMAGE, (int) Math.round(WEAPON_USES[g] * more));
         }
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, mods.build());
         return stack;

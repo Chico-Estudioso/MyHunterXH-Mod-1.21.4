@@ -114,7 +114,7 @@ public final class HuntEvents {
     }
 
     /** El nivel con el que ha peleado: decide el techo de sus piezas. */
-    static int levelOf(LivingEntity dead, Prey prey) {
+    public static int levelOf(LivingEntity dead, Prey prey) {
         if (dead instanceof AlphaEntity alpha) return alpha.alphaLevel();
         if (prey.kind() == Prey.Kind.PERSON) return Math.max(prey.level(), FoeGrowth.level(dead));
         return prey.level();

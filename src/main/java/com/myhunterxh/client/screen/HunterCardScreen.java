@@ -121,6 +121,10 @@ public class HunterCardScreen extends NenScreen {
                     this.minecraft.setScreen(new InnateCreatorScreen());
                     return true;
                 }
+                if (cap.innate().isReborn() && in(mx, my, l + 142, t + 41, INNATE_W, 15)) {
+                    this.minecraft.setScreen(new GearScreen());
+                    return true;
+                }
                 if (HunterAttributes.pointsFree(cap) > 0 && in(mx, my, l + 6, t + 210, 128, 12)) {
                     tab = TAB_ATRIBUTOS;
                     return true;
@@ -376,6 +380,7 @@ public class HunterCardScreen extends NenScreen {
             lines.add(Component.translatable("innate.myhunterxh.dormant.sheet",
                     cap.getCustomHatsu(state.dormantHatsu()).name()).withStyle(ChatFormatting.DARK_GRAY));
         }
+        lines.add(Component.translatable("prestige.myhunterxh.click").withStyle(ChatFormatting.GOLD));
         g.renderComponentTooltip(this.font, lines, mouseX, mouseY);
     }
 

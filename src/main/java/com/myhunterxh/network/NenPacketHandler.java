@@ -24,6 +24,10 @@ public final class NenPacketHandler {
         registrar.playToClient(OpenHarvestPacket.TYPE, OpenHarvestPacket.CODEC, OpenHarvestPacket::handleClient);
         registrar.playToClient(HarvestResultPacket.TYPE, HarvestResultPacket.CODEC, HarvestResultPacket::handleClient);
         registrar.playToServer(HarvestPartPacket.TYPE, HarvestPartPacket.CODEC, HarvestPartPacket::handleServer);
+        registrar.playToClient(PrestigeSyncPacket.TYPE, PrestigeSyncPacket.CODEC, PrestigeSyncPacket::handleClient);
+        registrar.playToClient(OpenOfferingPacket.TYPE, OpenOfferingPacket.CODEC, OpenOfferingPacket::handleClient);
+        registrar.playToClient(TrackerPacket.TYPE, TrackerPacket.CODEC, TrackerPacket::handleClient);
+        registrar.playToServer(PrestigeActionPacket.TYPE, PrestigeActionPacket.CODEC, PrestigeActionPacket::handleServer);
         registrar.playToServer(HuntActionPacket.TYPE, HuntActionPacket.CODEC, HuntActionPacket::handleServer);
         registrar.playToClient(BossCuePacket.TYPE, BossCuePacket.CODEC, BossCuePacket::handleClient);
         registrar.playToClient(WindPacket.TYPE, WindPacket.CODEC, WindPacket::handleClient);

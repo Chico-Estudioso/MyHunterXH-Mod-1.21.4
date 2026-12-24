@@ -29,16 +29,20 @@ public record InnateBuild(InnateAbility ability, int[] levels, Set<InnateOath> o
         return sum;
     }
 
-    public int budget() {
-        int sum = FREE_POINTS;
+    /** Puntos de más por haber renacido varias veces: uno por cada una después de la primera. */
+    public static int extra(int rebirths) { return Math.max(0, rebirths - 1); }
+
+    /** @param extra puntos de más por el prestigio */
+    public int budget(int extra) {
+        int sum = FREE_POINTS + extra;
         for (InnateOath oath : oaths) sum += oath.points();
         return sum;
     }
 
-    public int left() { return budget() - spent(); }
+    public int left(int extra) { return budget(extra) - spent(); }
 
-    public boolean isValid() {
-        if (ability == null || levels.length != InnateAbility.DIALS || oaths.size() > MAX_OATHS || left() < 0) return false;
+    public boolean isValid(int extra) {
+        if (ability == null || levels.length != InnateAbility.DIALS || oaths.size() > MAX_OATHS || left(extra) < 0) return false;
         for (int level : levels) if (level < 0 || level > InnateAbility.MAX_LEVEL) return false;
         return ability != InnateAbility.ELEMENTO || ELEMENTS.contains(element);
     }

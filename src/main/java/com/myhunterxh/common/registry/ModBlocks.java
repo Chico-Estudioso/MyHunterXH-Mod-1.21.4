@@ -97,6 +97,27 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2.5F)
                     .requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s -> 7));
 
+    /** Los minerales de cada prestigio, en la piedra donde se esconden. */
+    public static final java.util.Map<com.myhunterxh.prestige.Mineral, DeferredBlock<com.myhunterxh.block.MineralOreBlock>> MINERAL_ORES =
+            new java.util.EnumMap<>(com.myhunterxh.prestige.Mineral.class);
+
+    static {
+        for (com.myhunterxh.prestige.Mineral m : com.myhunterxh.prestige.Mineral.values()) {
+            DeferredBlock<com.myhunterxh.block.MineralOreBlock> ore = BLOCKS.registerBlock(m.id + "_ore",
+                    props -> new com.myhunterxh.block.MineralOreBlock(m, props),
+                    // Tan dura y con el mismo sonido y color en el mapa que la piedra en la que se esconde: si no, se la reconocería al picar.
+                    switch (m) {
+                        case ECOLITA -> BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.DEEPSLATE);
+                        case BRASALMA -> BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.NETHERRACK);
+                        case VACUITA -> BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.END_STONE);
+                        case PURPURITA, ALBORITA -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 6.0F)
+                                .requiresCorrectToolForDrops().sound(SoundType.STONE);
+                    });
+            MINERAL_ORES.put(m, ore);
+            ModItems.ITEMS.registerSimpleBlockItem(m.id + "_ore", ore);
+        }
+    }
+
     // --- Bloques de la Pórpora Dimensión (paleta del mundo púrpura) ---
     public static final DeferredBlock<Block> PORPORA_STONE = simple("porpora_stone",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 6.0F)

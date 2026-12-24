@@ -1,0 +1,6 @@
+{
+  "parent": "myhunterxh:item/mineral_cluster",
+  "textures": {
+    "crystal": "myhunterxh:item/brasalma_crystal"
+  }
+}

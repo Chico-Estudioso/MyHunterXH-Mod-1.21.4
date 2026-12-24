@@ -3,6 +3,7 @@ package com.myhunterxh.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.block.MineralOreBlock;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.common.registry.ModCapabilities;
@@ -66,7 +67,8 @@ public final class NenOreRevealHandler {
             lastScan = now;
             CACHE.clear();
             if (active) scan(mc, NenConfig.COMMON.oreRevealRadius.get(),
-                    s -> s.is(ModBlocks.NEN_ORE.get()) ? cap.getNenType().getColor() : -1);
+                    s -> s.is(ModBlocks.NEN_ORE.get()) ? cap.getNenType().getColor()
+                            : s.getBlock() instanceof MineralOreBlock ore && ore.mineral().isKnownWith(cap.innate().rebirths()) ? ore.mineral().color : -1);
             if (minerals) scan(mc, MINERAL_RADIUS, NenOreRevealHandler::mineral);
         }
         if (CACHE.isEmpty()) return;

@@ -71,6 +71,11 @@ public final class Porpora {
         return new Vec3(site.x + offset[0] + 0.5, site.floor, site.z + offset[1] + 0.5);
     }
 
+    /** Va a viajar a {@code to} por su cuenta: si es a la isla y no estaba en ella, se apunta a dónde volver. */
+    public static void rememberReturn(ServerPlayer player, ServerLevel to) {
+        if (to.dimension() == DIM && !isInside(player)) saveReturn(player);
+    }
+
     private static void saveReturn(ServerPlayer player) {
         CompoundTag tag = new CompoundTag();
         tag.putString("dim", player.level().dimension().location().toString());

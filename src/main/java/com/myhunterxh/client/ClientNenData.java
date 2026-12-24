@@ -34,6 +34,12 @@ public final class ClientNenData {
         if (cap != null) cap.hunt().load(data);
     }
 
+    /** El Equipo del Cazador del jugador local. */
+    public static void applyPrestige(net.minecraft.nbt.CompoundTag data) {
+        INenCapability cap = localPlayer();
+        if (cap != null) cap.prestige().load(data, Minecraft.getInstance().player.registryAccess());
+    }
+
     /** Capability de Nen del jugador local, o null si aun no hay mundo/jugador. */
     @Nullable
     public static INenCapability localPlayer() {
@@ -68,6 +74,20 @@ public final class ClientNenData {
         if (reading == null || mc.level == null || mc.level.getGameTime() > readingUntil) return null;
         return mc.level.getEntity(readingEntity) == null ? null : reading;
     }
+
+    // --- Ojo rastreador ---
+    @Nullable
+    private static com.myhunterxh.network.TrackerPacket tracked;
+    private static long trackedUntil;
+
+    public static void track(com.myhunterxh.network.TrackerPacket seen) {
+        tracked = seen;
+        trackedUntil = net.minecraft.Util.getMillis() + 2000; // el servidor lo repite dos veces por segundo
+    }
+
+    /** Lo último que ha visto el Ojo rastreador, o null. */
+    @Nullable
+    public static com.myhunterxh.network.TrackerPacket tracked() { return net.minecraft.Util.getMillis() > trackedUntil ? null : tracked; }
 
     // --- GPS del Teléfono de Cazador (Fase 10.4): objetivo activo de la brújula del HUD ---
     @Nullable

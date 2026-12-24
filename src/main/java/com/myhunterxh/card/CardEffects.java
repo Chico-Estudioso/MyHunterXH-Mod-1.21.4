@@ -119,19 +119,23 @@ public final class CardEffects {
     }
 
     /** Bolsa sin fondo: tu cofre de Ender, estés donde estés. */
-    public static boolean enderBag(ServerPlayer p) {
+    public static boolean enderBag(ServerPlayer p) { return enderBag(p, Component.translatable("item.myhunterxh.card_ender_bag")); }
+
+    public static boolean enderBag(ServerPlayer p, Component title) {
         p.openMenu(new SimpleMenuProvider((id, inv, who) -> ChestMenu.threeRows(id, inv, who.getEnderChestInventory()),
-                Component.translatable("item.myhunterxh.card_ender_bag")));
+                title));
         sound(p, "block.ender_chest.open", 1.0F);
         return true;
     }
 
     /** Taller de bolsillo: una mesa de trabajo sin mesa. */
-    public static boolean workshop(ServerPlayer p) {
+    public static boolean workshop(ServerPlayer p) { return workshop(p, Component.translatable("item.myhunterxh.card_workshop")); }
+
+    public static boolean workshop(ServerPlayer p, Component title) {
         p.openMenu(new SimpleMenuProvider((id, inv, who) ->
                 new CraftingMenu(id, inv, ContainerLevelAccess.create(p.level(), p.blockPosition())) {
                     @Override public boolean stillValid(Player player) { return true; }
-                }, Component.translatable("item.myhunterxh.card_workshop")));
+                }, title));
         return true;
     }
 

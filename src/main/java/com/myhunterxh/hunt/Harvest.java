@@ -138,9 +138,7 @@ public final class Harvest {
         return 0;
     }
 
-    static void give(ServerPlayer p, ItemStack stack) {
-        if (!p.getInventory().add(stack)) p.drop(stack, false);
-    }
+    static void give(ServerPlayer p, ItemStack stack) { com.myhunterxh.prestige.Pouch.give(p, stack); }
 
     /** Estudio completo: puntos, prestigio y, si es una alfa, su instinto. */
     private static void study(ServerPlayer p, INenCapability cap, Prey prey) {

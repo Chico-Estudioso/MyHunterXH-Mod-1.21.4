@@ -38,8 +38,11 @@ public final class NenClientModEvents {
         // Habilidad nata: recarga y, con el Pulso, el aro de la mira.
         event.registerAbove(MyHunterXH.id("aura_eye"),
                 MyHunterXH.id("innate"), new com.myhunterxh.client.hud.InnateOverlay());
-        // Gyo dentro del Palacio: todo blanco.
+        // Ojo rastreador: la presa más cercana y cómo va la que se caza.
         event.registerAbove(MyHunterXH.id("innate"),
+                MyHunterXH.id("tracker"), new com.myhunterxh.client.hud.TrackerOverlay());
+        // Gyo dentro del Palacio: todo blanco.
+        event.registerAbove(MyHunterXH.id("tracker"),
                 MyHunterXH.id("palace"), new com.myhunterxh.client.hud.PalaceOverlay());
     }
 
@@ -120,5 +123,7 @@ public final class NenClientModEvents {
         event.register(NenKeyMappings.HATSU_LOADOUT);
         event.register(NenKeyMappings.NEN_BEAST);
         event.register(NenKeyMappings.INNATE);
+        event.register(NenKeyMappings.GEAR);
+        event.register(NenKeyMappings.LOADOUT);
     }
 }

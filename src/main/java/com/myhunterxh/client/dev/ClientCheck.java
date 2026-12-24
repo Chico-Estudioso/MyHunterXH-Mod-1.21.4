@@ -7,6 +7,7 @@ import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.client.pose.CastPoses;
 import com.myhunterxh.client.screen.ForgeScreen;
+import com.myhunterxh.client.screen.GearScreen;
 import com.myhunterxh.client.screen.HarvestScreen;
 import com.myhunterxh.client.screen.HuntBookScreen;
 import com.myhunterxh.entity.CarcassEntity;
@@ -47,6 +48,7 @@ import com.myhunterxh.client.screen.MauSelectScreen;
 import com.myhunterxh.client.screen.MissionBoardScreen;
 import com.myhunterxh.client.screen.NenGuideScreen;
 import com.myhunterxh.client.screen.NenRevealScreen;
+import com.myhunterxh.client.screen.OfferingScreen;
 import com.myhunterxh.client.screen.RoleSelectScreen;
 import com.myhunterxh.client.screen.ShopScreen;
 import com.myhunterxh.client.screen.ShuSelectScreen;
@@ -86,13 +88,18 @@ import com.myhunterxh.network.CastPosePacket;
 import com.myhunterxh.network.ChargedHatsuPacket;
 import com.myhunterxh.network.OpenIslandMapPacket;
 import com.myhunterxh.network.OpenStoryChoicePacket;
+import com.myhunterxh.network.PrestigeSyncPacket;
 import com.myhunterxh.network.RebornPacket;
 import com.myhunterxh.network.StartChargePacket;
+import com.myhunterxh.prestige.Mineral;
+import com.myhunterxh.prestige.PrestigeState;
+import com.myhunterxh.prestige.PrestigeTool;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -358,7 +365,7 @@ public final class ClientCheck {
             return new GachaScreen();
         });
         // Arco 4: lo que se va, el eco y las tres habilidades natas.
-        RebornPacket lost = new RebornPacket(new int[] {82, 64, 71, 90, 55, 48}, 63, 14, 25_000, "Hatsu propio");
+        RebornPacket lost = new RebornPacket(new int[] {82, 64, 71, 90, 55, 48}, 63, 14, 25_000, "Hatsu propio", 1);
         screen(mc, "cero-antes", () -> new ZeroScreen(lost, 5_500));
         screen(mc, "cero-encoge", () -> new ZeroScreen(lost, 12_200));
         screen(mc, "cero-final", () -> new ZeroScreen(lost, 17_500));
@@ -411,7 +418,7 @@ public final class ClientCheck {
         screen(mc, "libro-recarga", () -> new CardBookScreen(0, "mirror"));
         screen(mc, "libro-jefe", () -> new CardBookScreen(1, "boss_hisoka"));
         screen(mc, "libro-falta", () -> new CardBookScreen(3, "beast_guardian"));
-        for (String page : List.of("you", "types", "techniques", "keys", "bosses", "nen_ball")) {
+        for (String page : List.of("you", "types", "techniques", "keys", "bosses", "hunt", "minerals", "nen_ball")) {
             screen(mc, "guia-" + page, () -> new NenGuideScreen(NenType.ENHANCER).page(page));
         }
         screen(mc, "revelacion", () -> new NenRevealScreen(NenType.TRANSMUTER));
@@ -429,6 +436,7 @@ public final class ClientCheck {
                 ModEntities.mentorType("killua").get().create(mc.level, EntitySpawnReason.LOAD), true));
         screen(mc, "examen", () -> new ExamQuizScreen(List.of(0, 1), List.of(QuestionBank.get(0), QuestionBank.get(1))));
         hunt(mc);
+        prestige(mc);
         // Los siete jefes en su arena, cada uno con un ataque a punto de caer.
         String[][] shots = {{"illumi", "needle_fan"}, {"illumi", "shadow_needle"}, {"hisoka", "feint"}, {"razor", "serve"},
                 {"pouf", "decoys"}, {"uvogin", "big_bang"}, {"uvogin", "bull_charge"}, {"neferpitou", "doctor_blythe"},
@@ -535,6 +543,82 @@ public final class ClientCheck {
             inside(mc);
             server(p -> p.serverLevel().getEntitiesOfClass(ArmorStand.class, p.getBoundingBox().inflate(20)).forEach(net.minecraft.world.entity.Entity::discard));
         });
+    }
+
+    /** Los minerales: la ofrenda, el Equipo del Cazador, el temple, las menas con y sin disfraz y el Ojo rastreador. */
+    private static void prestige(Minecraft mc) {
+        then(1, () -> server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            INenCapability cap = NenCapabilityProvider.get(p);
+            cap.innate().setRebirths(3);
+            cap.setHunterXP(Math.max(cap.getHunterXP(), 40_000));
+            for (PrestigeTool tool : List.of(PrestigeTool.ZURRON, PrestigeTool.BALIZA, PrestigeTool.FAJA, PrestigeTool.FRAGUA, PrestigeTool.MEMORIA)) cap.prestige().add(tool);
+            cap.prestige().flip(PrestigeTool.FRAGUA);
+            cap.prestige().setBeacon(0, new PrestigeState.Beacon(p.level().dimension().location(), p.blockPosition(), 0));
+            cap.prestige().setBeacon(1, new PrestigeState.Beacon(com.myhunterxh.dimension.Porpora.DIM.location(), new BlockPos(420, 70, -310), 0));
+            for (Mineral m : List.of(Mineral.ECOLITA, Mineral.BRASALMA, Mineral.PURPURITA)) p.getInventory().add(new ItemStack(m.item(), 9));
+            p.getInventory().add(HuntPartItem.create(PartKind.CLAW, "myhunterxh:alpha_tiger", Grade.S, 1));
+            p.getInventory().add(HuntPartItem.create(PartKind.CORE, "myhunterxh:alpha_wolf", Grade.S, 2));
+            p.getInventory().add(HuntPartItem.create(PartKind.EYE, "minecraft:spider", Grade.A, 1));
+            p.getInventory().add(HuntForge.temperTo(HuntForge.byId("scale_chestplate").preview(Grade.S), 2));
+            p.getInventory().add(HuntForge.byId("fang_dagger").preview(Grade.A));
+            NenCapabilityProvider.sync(p);
+            PrestigeSyncPacket.send(p);
+        }));
+        then(8, () -> { });
+        screen(mc, "equipo", () -> new GearScreen().at(PrestigeTool.FAJA));
+        screen(mc, "equipo-baliza", () -> new GearScreen().at(PrestigeTool.BALIZA));
+        screen(mc, "equipo-memoria", () -> new GearScreen().at(PrestigeTool.MEMORIA));
+        screen(mc, "equipo-fabricar", () -> new GearScreen().at(PrestigeTool.OJO));
+        screen(mc, "equipo-sellado", () -> new GearScreen().at(PrestigeTool.BOTAS));
+        screen(mc, "ofrenda", OfferingScreen::new);
+        screen(mc, "forja-temple", () -> new ForgeScreen().at(HuntSet.values().length + 1, 0, Grade.D));
+        screen(mc, "cero-segunda", () -> new ZeroScreen(new RebornPacket(new int[] {82, 64, 71, 90, 55, 48}, 63, 14, 25_000, "", 2), 5_500));
+        // Con tres renaceres se ven tres menas; las otras dos son piedra. Debajo, su piedra al lado para comparar.
+        then(1, () -> server(p -> {
+            for (Mineral m : Mineral.values()) {
+                BlockPos at = p.blockPosition().offset(m.ordinal() * 2 - 4, 1, 5);
+                p.level().setBlockAndUpdate(at, m.ore().defaultBlockState());
+                p.level().setBlockAndUpdate(at.below(), m.base().defaultBlockState());
+            }
+        }));
+        then(20, () -> look(mc, new Vec3(0, 2.6, 0.6), new Vec3(0, 1.2, 5)));
+        then(20, () -> photo(mc, "minerales"));
+        then(1, () -> server(p -> { // encerrados en roca: solo se ven con Gyo
+            for (BlockPos at : BlockPos.betweenClosed(p.blockPosition().offset(-4, 0, 6), p.blockPosition().offset(4, 3, 8))) {
+                p.level().setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.DEEPSLATE.defaultBlockState());
+            }
+            for (int i = 0; i < 3; i++) p.level().setBlockAndUpdate(p.blockPosition().offset(-2 + i * 2, 1 + i % 2, 7), Mineral.of(i + 1).ore().defaultBlockState());
+            for (Mineral m : Mineral.values()) for (int y = 0; y < 2; y++) p.level().removeBlock(p.blockPosition().offset(m.ordinal() * 2 - 4, y, 5), false);
+            INenCapability cap = NenCapabilityProvider.get(p);
+            cap.prestige().add(PrestigeTool.OJO);
+            cap.setGyoActiveTicks(400);
+            NenCapabilityProvider.sync(p);
+            PrestigeSyncPacket.send(p);
+            if (EntityType.COW.create(p.serverLevel(), EntitySpawnReason.LOAD) instanceof LivingEntity cow) {
+                cow.moveTo(p.getX() + 3, p.getY(), p.getZ() + 4, 90, 0);
+                ((net.minecraft.world.entity.Mob) cow).setNoAi(true);
+                p.serverLevel().addFreshEntity(cow);
+                cow.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 3);
+                p.setLastHurtMob(cow);
+            }
+        }));
+        then(1, () -> {
+            inside(mc);
+            mc.player.setYRot(0);
+            mc.player.setXRot(4);
+        });
+        then(40, () -> photo(mc, "minerales-gyo"));
+        then(1, () -> server(p -> {
+            for (BlockPos at : BlockPos.betweenClosed(p.blockPosition().offset(-4, 0, 6), p.blockPosition().offset(4, 3, 8))) p.level().removeBlock(at, false);
+            p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(40), e -> !(e instanceof ServerPlayer)).forEach(net.minecraft.world.entity.Entity::discard);
+            p.getInventory().clearContent();
+            INenCapability cap = NenCapabilityProvider.get(p);
+            cap.setGyoActiveTicks(0);
+            cap.innate().setRebirths(1);
+            NenCapabilityProvider.sync(p);
+            p.setGameMode(GameType.CREATIVE);
+        }));
     }
 
     /** La cámara en un punto y mirando a otro, los dos contados desde el jugador. */

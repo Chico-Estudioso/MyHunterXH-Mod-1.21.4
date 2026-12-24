@@ -195,6 +195,8 @@ public final class NenClientGameEvents {
 
         // Agilidad 60: doble toque lateral o atrás para esquivar.
         DodgeInput.tick(mc);
+        BootsInput.tick(mc);
+        com.myhunterxh.client.render.MineralVeil.tick(mc);
 
         // Barra de combate de Hatsu: alterna el "modo Nen" de la hotbar (las teclas 1-8
         // pasan a lanzar los hatsus equipados). No abre ninguna pantalla -> no bloquea la cámara.
@@ -238,6 +240,12 @@ public final class NenClientGameEvents {
             INenCapability innateCap = mc.player.getData(ModCapabilities.NEN);
             if (mc.screen == null && innateCap.innate().mustChoose()) mc.setScreen(new com.myhunterxh.client.screen.InnateCreatorScreen());
             else PacketDistributor.sendToServer(new com.myhunterxh.network.InnateUsePacket());
+        }
+
+        // Equipo del Cazador, y cambiar de barra de Hatsus si se tiene la Memoria de combate.
+        while (NenKeyMappings.GEAR.consumeClick()) if (mc.screen == null) com.myhunterxh.client.screen.GearScreen.open(mc);
+        while (NenKeyMappings.LOADOUT.consumeClick()) {
+            PacketDistributor.sendToServer(new com.myhunterxh.network.PrestigeActionPacket(com.myhunterxh.network.PrestigeActionPacket.Kind.LOADOUT, ""));
         }
 
         // Teclas (consumiendo el click para evitar repeticiones).

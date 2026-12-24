@@ -58,6 +58,7 @@ public final class IslandFolk {
                     npc.getDisplayName(),
                     Component.translatable("island.myhunterxh.hint" + (1 + p.getRandom().nextInt(HINTS)))));
             case "maestro" -> teach(p, npc);
+            case "primero" -> com.myhunterxh.prestige.Offering.open(p);
             case "guardian" -> p.displayClientMessage(Component.translatable("island.myhunterxh.guardian"), true);
             default -> { return false; }
         }

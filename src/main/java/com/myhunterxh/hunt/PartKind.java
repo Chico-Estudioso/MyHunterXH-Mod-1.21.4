@@ -51,6 +51,9 @@ public enum PartKind {
 
     public String key() { return "part.myhunterxh." + id; }
 
+    /** Vale para una receta que pide esta parte. En lugar de plumas sirve piel: ninguna presa grande tiene plumas todavía. */
+    public boolean accepts(PartKind other) { return this == other || this == FEATHER && other == HIDE; }
+
     /**
      * Qué parte del daño ha caído donde no debía, de 0 a 1. A lo que lleva aura lo estropea además que te vieran venir: sale
      * mejor si el primer golpe llegó desde Zetsu.
