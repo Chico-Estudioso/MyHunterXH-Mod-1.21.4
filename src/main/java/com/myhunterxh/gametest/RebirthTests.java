@@ -166,6 +166,10 @@ public final class RebirthTests {
         if (build.isValid() != want) helper.fail(build + (want ? " no se acepta" : " se acepta"));
     }
 
+    private static void near(GameTestHelper helper, String what, float got, float want) {
+        if (Math.abs(got - want) > 0.01F) helper.fail(what + ": " + got + ", se esperaba " + want);
+    }
+
     /** Lo que hace cada habilidad y cada contraparte. */
     @GameTest(template = FLOOR)
     public static void innateRulesApply(GameTestHelper helper) {

@@ -100,7 +100,7 @@ public final class Rebirth {
     public static String survivor(INenCapability cap, String lastUsed) {
         if (cap.getCustomHatsus().containsKey(lastUsed)) return lastUsed;
         return cap.getCustomHatsus().keySet().stream()
-                .max(Comparator.comparingInt(cap::getAbilityUsage).thenComparing(Comparator.reverseOrder())).orElse("");
+                .max(Comparator.<String>comparingInt(id -> cap.getAbilityUsage(id)).thenComparing(Comparator.reverseOrder())).orElse("");
     }
 
     /** Hace renacer al jugador. Los objetos no se tocan, salvo el Ojo de Aura: ese vuelve con su dueño. */
