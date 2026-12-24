@@ -69,7 +69,8 @@ Usa las mismas letras que las cartas: D, C, B, A, S y SS.
 | Parte | La estropea |
 |---|---|
 | Piel, escamas, plumas, seda | Filo y fuego |
-| Garras, cuernos, caparazón | Fuego y explosiones |
+| Garras y cuernos | Fuego y explosiones |
+| Caparazón | Fuego, puños y mazas |
 | Colmillos y huesos | Puños, Ko y mazas |
 | Ojos, veneno, tinta | Flechas y fuego |
 | Núcleo y aura | Los Hatsus que hieren solo con aura, y que te viera venir: sale mejor si empezaste en Zetsu |
@@ -90,7 +91,7 @@ Así elegir el Hatsu es parte de la caza: si quieres la piel, no uses fuego.
 | **Bestias de Nen** | Las nueve de Blockbench (E3) | 6 o más |
 
 **Las seis alfas no necesitan Blockbench para empezar.** Salen con modelos de Minecraft agrandados y con aura, y se cambian cuando haya modelo.
-Además dan uso a objetos que hoy se venden y no sirven para nada:
+Además dan uso a objetos que se vendían y no servían para nada. Ahora solo los vende el Mercado Negro, y caros:
 
 Cada alfa tiene su guarida: aparece por su zona, avisa al llegar y vuelve veinte minutos después de caer. Sus ataques se ven venir en el suelo, como los de los
 jefes, y por debajo de media vida se enfurece. **Su objeto cae si le sacas bien su parte más conocida** (B o mejor), y hace falta uno para forjar de A en adelante.

@@ -7,9 +7,33 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Todavía no cambia nada del juego. Diseñado, con las pantallas dibujadas, en `docs/DISENO-CAZA-Y-PRESTIGIO.md`:
 
-- **La caza**: minijuegos para sacar cada parte de una presa, con calidad de D a SS según lo que caces y con qué.
 - **Un mineral por cada renacer**, con objetos de comodidad que no ocupan inventario.
 - **De la isla de Pórpora al Continente Oscuro.**
+
+## [0.74.0] — 2026-12-24 — La caza
+
+**Cada presa deja su cuerpo, y tú le sacas las piezas.** Fabrica un Cuchillo de Caza (hierro, pedernal y palo), llévalo encima y haz clic derecho en
+lo que caces. Se abre una pantalla con la presa en 3D y un minijuego por cada parte. Cada una se intenta una sola vez.
+
+- **Cinco minijuegos**: seguir un corte, hacer palanca, mantener el pulso de una aguja, pulsar al ritmo de un latido y cerrar nodos de aura de memoria.
+- **Calidad de D a SS.** El techo lo pone lo fuerte que sea la presa. Lo cerca que te quedes depende de tu pulso y de **con qué la has matado**: el
+  filo y el fuego estropean la piel, los puños los colmillos, y el núcleo sale mejor si no te vio venir.
+- **61 presas**: animales y monstruos de Minecraft, el Warden, el Wither, el dragón del End, y personas con Nen. A las personas no se les corta nada: se las
+  registra.
+
+**Seis bestias alfa en Pórpora**, una por zona: Cucaracha de Fuego, Lobo Hueco, Tigre Blanco, Tortuga de Guerra, Acechador y Gusano Reptante. Crecen contigo,
+avisan en el suelo de cada golpe y vuelven a los veinte minutos.
+
+**El Cuaderno de Caza** (clic derecho al aire con el cuchillo). Completa una especie y ganas puntos para tu ficha y prestigio de rol. Completa una
+alfa y aprendes su **instinto**: trepar paredes, aguantar el fuego, ver a los heridos a través de la roca y tres más. **No se pierde al renacer.**
+
+**Equipo de caza**, en la Forja de Nen: cuatro armaduras (fuerza, defensa, velocidad y aura) y tres armas que estropean menos la pieza. Hereda la letra de
+la peor pieza que uses. De la A en adelante pide el objeto único de una alfa, que hasta ahora no servía para nada.
+
+**Además**
+
+- La aplicación *Despellejar* del hacha con Shu por fin hace algo, y sirve de cuchillo.
+- Los objetos de las alfas ya no se compran por calderilla: solo los vende el Mercado Negro, desde 2.500 Jenny. Cualquier comerciante te los compra por 300.
 
 ## [0.73.0] — 2026-12-24 — Los Hatsus de utilidad, útiles
 

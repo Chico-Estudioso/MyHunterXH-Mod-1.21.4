@@ -43,6 +43,8 @@ import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.nen.system.RivalSheets;
 import com.myhunterxh.nen.technique.Stances;
 import com.myhunterxh.phone.Bestiary;
+import com.myhunterxh.shop.ShopCatalog;
+import com.myhunterxh.shop.ShopEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
@@ -332,6 +334,20 @@ public final class HuntTests {
             if (p.getAttributeValue(Attributes.ARMOR) < 3) helper.fail("La armadura no protege: " + p.getAttributeValue(Attributes.ARMOR));
             bye(helper, p);
         });
+    }
+
+    /** El objeto de una alfa no se consigue por calderilla, ni con todo el descuento. */
+    @GameTest(template = FLOOR)
+    public static void trophiesAreNotCheap(GameTestHelper helper) {
+        for (String vendor : List.of("comerciante", "tematico", "mercado_negro", "naipe")) {
+            for (ShopEntry sold : ShopCatalog.forVendor(vendor)) {
+                boolean trophy = HuntForge.TROPHIES.stream().anyMatch(t -> sold.stack().is(t.get()));
+                if (trophy && sold.finalPrice(1000) < 1000 * sold.stack().getCount()) {
+                    helper.fail(vendor + " vende " + sold.stack() + " por " + sold.basePriceJenny());
+                }
+            }
+        }
+        helper.succeed();
     }
 
     // ── Las alfas ──────────────────────────────────────────────
