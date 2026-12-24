@@ -35,10 +35,11 @@ Un ajuste nuevo es una línea en `HatsuDial` y otra en `AdvantageDim`, más su t
 - **Balance**: auto-balanceado por **economía de puntos** (ver abajo). No hay Hatsus "gratis": subir algo
   bueno obliga a poner algo malo.
 - **Desbloqueo**: **no es una tecla**. Es una **opción desbloqueable** en el **Árbol de Hatsus (tecla H)**,
-  disponible tras **vencer los 3 primeros jefes de Greed Island** (`defeatedBosses` ⊇ {illumi, hisoka,
-  razor}). Al pulsar la opción se abre su **propia GUI** (de las más grandes del mod).
-- **Slots de Hatsu propio**: empiezas con **1**, hasta un **máximo de 3**; desbloquear el 2º y 3º es barato
-  (poca progresión).
+  disponible tras **vencer a uno de los 3 primeros jefes de Greed Island** (Illumi, Hisoka o Razor; decidido por el
+  autor el 2026-12-24). Hasta entonces el botón sale apagado y dice qué falta. Al pulsarla se abre su **propia GUI**
+  (de las más grandes del mod). Quien ya tenía un Hatsu propio de antes conserva el Creador. Reglas en
+  `hatsu/custom/HatsuCreatorUnlock`.
+- **Slots de Hatsu propio**: **1** al abrirse, 2 a nivel 8 y **3** a nivel 16.
 - **Juramentos/condiciones**: **sí, desde el diseño** — son el corazón del balance (las contrapartes).
 
 ## Economía de puntos (contrapartes)
@@ -191,7 +192,7 @@ técnica. Así la gente comparte sus builds.
 Nuevo estado por jugador, al estilo de `unlockedUmbrellas`/`learnedUpgrades`:
 - `customHatsus`: mapa `id (custom:<slot>) → CustomHatsuData` (efectos + params + contrapartes + tipo + nombre
   + acento), serializado a NBT, incluido en `copyFrom` y en `SyncNenDataPacket`.
-- `customHatsuSlots`: nº de slots desbloqueados (1–3).
+- `customHatsuSlots`: nº de slots desbloqueados (0 con el Creador cerrado, hasta 3).
 - Flag de desbloqueo del Creador (derivado de `defeatedBosses`).
 - El **id** de cada custom (`custom:0/1/2`) se guarda en `learnedHatsu` y en la loadout como cualquier Hatsu,
   así equipar/cooldown/maestría/casteo funcionan sin tocar nada más.
@@ -212,7 +213,7 @@ Nuevo estado por jugador, al estilo de `unlockedUmbrellas`/`learnedUpgrades`:
   persistencia en capability + sync + registro en ambos lados, export/import string. Prueba con 1 técnica de ejemplo.
 - **Fase 2 — economía de puntos**: cálculo de coste por ventaja/contraparte + matriz de tipo + validación "saldo ≤ 0".
 - **Fase 3 — GUI del Creador**: edición de efectos/params, medidor de balance, guardar/exportar/importar; enlace desde
-  el Árbol de Hatsus con el gate de los 3 jefes de GI.
+  el Árbol de Hatsus, abierto al vencer a uno de los tres primeros jefes.
 - **Fase 4 — vista previa animada** + slots 2/3 + pulido de juramentos avanzados.
 
 ## Pendiente de acordar (para iterar juntos)
@@ -220,4 +221,4 @@ Nuevo estado por jugador, al estilo de `unlockedUmbrellas`/`learnedUpgrades`:
 1. **Catálogo de ventajas y sus valores en puntos** (uno a uno).
 2. **Catálogo de contrapartes/juramentos y sus valores** (uno a uno).
 3. **Matriz de eficacia por tipo** (afinar multiplicadores).
-4. Qué exactos son "los 3 primeros jefes de Greed Island" para el gate (borrador: illumi, hisoka, razor).
+4. ~~Qué jefes abren el Creador~~ → uno de Illumi, Hisoka o Razor.

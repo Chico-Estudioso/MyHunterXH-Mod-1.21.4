@@ -97,19 +97,44 @@ Escala con `0.30 + 0.70 × (aura/auraMáx)` (salvo vida). Tier = 1–4.
 
 > Big Bang/Rosa: además de daño masivo, hacen **cráter con profundidad** (radio ~8-12) fuera de arenas.
 
-## 6. Bosses de Greed Island (`Bosses`)
-Vida = `(100 + rango×80 + nivel×5) × perfil × hpMult`, con `nivel` = el del jugador y `perfil` = el del
-personaje (`CombatProfile`: Illumi 1.2, Uvogin 2.7, Meruem 3.0…). **Daño = plano por jefe** (no multiplicador).
-Los jefes no tienen Nen activo: no resisten nada y reciben el ×2.5 de «objetivo sin Nen».
-| Boss | Rango | hpMult | Daño normal | Daño Pórpora | XP | Jenny |
-|---|---|---|---|---|---|---|
-| Illumi | Princ. | 0.60 | 5 | 12 | 200 | 300 |
-| Hisoka | Avanz. | 0.65 | 6 | 14 | 300 | 450 |
-| Razor | Avanz. | 0.70 | 6 | 14 | 400 | 600 |
-| Pouf | Avanz. | 0.70 | 6 | 14 | 500 | 750 |
-| Uvogin | Maestro | 0.75 | 8 | 18 | 600 | 900 |
-| Neferpitou | Maestro | 0.80 | 8 | 18 | 800 | 1200 |
-| Meruem | Maestro | 0.85 | 11 | 26 | 1200 | 2000 |
+## 6. Jefes de Greed Island (`Bosses`, `boss/fight/`)
+Vida = `(100 + rango×80 + nivel×5) × perfil × hpMult`. `nivel` es el del jugador, con 20 como mínimo (`boss_fight.min_level`), y
+`perfil` el del personaje: Illumi 1,2 · Hisoka 1,5 · Razor 1,6 · Pouf 1,4 · Uvogin 2,7 · Neferpitou 2,3 · Meruem 3,0. El daño es
+fijo por jefe y cada ataque lo multiplica.
+
+| Jefe | Rango | hpMult isla / plena potencia | Daño isla / plena potencia | XP | Jenny |
+|---|---|---|---|---|---|
+| Illumi | Princ. | 1,65 / 3,50 | 6,5 / 8 | 200 / 600 | 300 / 900 |
+| Hisoka | Avanz. | 1,20 / 2,10 | 7 / 8,5 | 300 / 900 | 450 / 1350 |
+| Razor | Avanz. | 1,40 / 2,70 | 8 / 9 | 400 / 1200 | 600 / 1800 |
+| Pouf | Avanz. | 1,35 / 2,10 | 7,5 / 8,5 | 500 / 1500 | 750 / 2250 |
+| Uvogin | Maestro | 0,80 / 1,30 | 8,5 / 9,5 | 600 / 1800 | 900 / 2700 |
+| Neferpitou | Maestro | 0,95 / 1,35 | 8 / 9 | 800 / 2400 | 1200 / 3600 |
+| Meruem | Maestro | 1,10 / 1,45 | 8 / 9,5 | 1200 / 3600 | 2000 / 6000 |
+
+**Su aura para casi todo.** El 80 % del daño mientras pelea, el 70 % recién terminado un ataque y el 50 % aturdido
+(`boss_fight.aura_guard`, `open_guard`, `stagger_guard`). O sea: pegar en la abertura rinde ×1,5 y con el jefe aturdido ×2,5.
+
+**Medido en la CI** (`BossCheck`, versión `b5b393d`). Un jugador de prueba juega los catorce combates con espada y Ten, con equipo
+de diamante en la isla y de netherita a plena potencia. Tarda 0,35 s en reaccionar, corre lo que corre una persona y no usa Hatsus. «Vidas» es el daño total recibido partido por la vida
+máxima; se cura entre golpes, así que mide lo que castiga cada jefe, no cuántas veces mueres.
+
+| Jefe | Isla: duración · vidas · golpe mayor | Plena potencia: duración · vidas · golpe mayor |
+|---|---|---|
+| Illumi | 54 s · 0,4 · 7 % | 99 s · 2,5 · 10 % |
+| Hisoka | 73 s · 1,7 · 12 % | 119 s · 5,3 · 17 % |
+| Razor | 79 s · 0,3 · 9 % | 130 s · 0,9 · 11 % |
+| Pouf | 112 s · 2,1 · 7 % | 160 s · 6,0 · 10 % |
+| Uvogin | 108 s · 0,5 · 18 % | 170 s · 6,0 · 41 % |
+| Neferpitou | 125 s · 2,4 · 16 % | 246 s · 9,5 · 21 % (con 1,50; ver abajo) |
+| Meruem | 174 s · 2,6 · 20 % | 219 s · 7,3 · 23 % |
+
+- **Un golpe fuerte quieto delante** quita entre el 15 y el 20 % de la vida en Ten o Ren, y el 5–6 % en Ken.
+- **Entre una pasada y otra** las vidas bailan bastante: son combates con azar. No ajustar nada por una sola.
+- **Neferpitou a plena potencia** se midió con 1,50 y castigaba más que Meruem. Se ha bajado a 1,35; con 1,20 fueron 150 s y 6,0 vidas.
+- **Las cifras anteriores a esta versión no valen** a plena potencia: el jefe empezaba a pelear antes de que el terreno estuviera listo y
+  hasta dos de cada tres golpes no le contaban. Ahora el combate espera, y la vida se ha vuelto a ajustar.
+- **Razor sale flojo** porque el jugador de prueba devuelve los balones muy bien. A una persona le costará más: es T55.
 
 ## 7. Examen de Cazador (`NenConfig` / `HunterExam`) — equilibrado ~tier hierro
 - Netero: 120 vida / 6 daño. Oleadas: 14→26 vida, 2.5→5.5 daño (4 oleadas). Duelo final: sobrevivir 90s.

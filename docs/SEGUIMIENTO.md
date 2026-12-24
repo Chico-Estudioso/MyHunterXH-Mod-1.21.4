@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **En curso** | Creador de Hatsus nuevo (#300) |
-| **Siguiente** | El resto de pantallas de técnicas (U3) |
-| **Esperando al autor** | Acceso a Blockbench · probar T11 y T13–T53 · decidir si el Creador se cierra hasta vencer a los tres jefes |
+| **En curso** | Los siete jefes, su IA y sus arenas (#301) |
+| **Siguiente** | Veinte cartas nuevas y el Libro como álbum · el resto de pantallas de técnicas (U3) |
+| **Esperando al autor** | Acceso a Blockbench · probar T11 y T13–T60 |
 
 ## Cómo se lee
 
@@ -109,6 +109,18 @@ Pedido por el autor antes del arco 4.
 | P5 | Primeras habilidades natas | 🔀 | #299 |
 | P6 | Prestigio y límite de equipo | 🔀 | #299 |
 
+### Bloque 5 — Jefes y cartas
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| J1 | Motor de combate de los jefes: avisos, aberturas, fases | 🔀 | #301 |
+| J2 | Los siete jefes, cada uno a su manera | 🔀 | #301 |
+| J3 | Siete arenas indestructibles | 🔀 | #301 |
+| J4 | Perder devuelve la carta y te deja donde estabas | 🔀 | #301 |
+| J5 | El Creador se abre con Illumi, Hisoka o Razor | 🔀 | #301 |
+| J6 | Veinte cartas nuevas para Greed Island y Pórpora | 🔨 | — |
+| J7 | El Libro de cartas, como álbum | 🔨 | — |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -186,12 +198,41 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T51 | Lo que enseña el escenario | #300 | 🔀 | Guarda una técnica y lánzala: ¿se parece a lo que habías visto? |
 | T52 | Hatsus propios canalizados | #300 | 🔀 | Ahora van a un golpe cada medio segundo. Con daño 4 y coste 20 son 14 de daño y 60 de aura por segundo. ¿Se quedan cortos? |
 | T53 | Francotirador al cargar | #300 | 🔀 | Te tiene que dejar clavado mientras cargas |
+| T54 | Illumi, Hisoka y Razor | #301 | 🔀 | ¿Da tiempo a leer el aviso y apartarse? ¿Cuántos intentos te ha costado cada uno? |
+| T55 | Devolver el balón a Razor | #301 | 🔀 | Pégale al balón cuando te llegue. ¿Sale con naturalidad? |
+| T56 | Shaiapouf, Uvogin y Neferpitou | #301 | 🔀 | ¿Entiendes sin que te lo expliquen que Pouf se sabe tu postura y que Uvogin se estampa? |
+| T57 | Meruem | #301 | 🔀 | ¿Se siente como el jefe final? ¿La última fase es justa? |
+| T58 | Máximo poder en Pórpora | #301 | 🔀 | Con tu equipo de verdad. El bot no usa Hatsus, así que ahí los números dicen poco |
+| T59 | Arenas que no se rompen | #301 | 🔀 | Prueba lo más bestia que tengas. Si algo hace un agujero, dime qué técnica |
+| T60 | Perder y volver | #301 | 🔀 | ¿Vuelves a tu sitio, con la vida llena y la carta? Prueba también a salir del juego a mitad |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-24 — Los siete jefes, de otra manera (#301)
+
+![Las arenas y los avisos](img/jefes-arenas.png)
+
+- **Hecho:** J1–J5. Motor de combate propio, un estilo por jefe, siete arenas que no se rompen y el Creador abierto al vencer a
+  Illumi, Hisoka o Razor.
+- **La CI juega los catorce combates enteros** en cada cambio y apunta duración, daño y de qué ataques no dio tiempo a salir. Las
+  cifras están en `BALANCE.md` §6.
+- **Fallos que encontró jugando:** los animales de Pórpora aparecían dentro de las arenas; las explosiones dejaban objetos por el suelo;
+  a Meruem a plena potencia no se le podía ganar, porque su drenaje te dejaba sin aura una y otra vez; la roca y el rugido de
+  Uvogin, la cola de Neferpitou y el remate de Hisoka caían antes de poder salir corriendo. Corregidos.
+- **El más escondido:** a plena potencia los combates duraban cada vez una cosa. El jefe atacaba antes de que el terreno de alrededor
+  estuviera listo, y mientras tanto los golpes no le quitaban vida. Ahora el combate espera, y la vida a plena potencia está
+  reajustada: Illumi, el más corto, ronda el minuto y medio; Meruem, algo menos de cuatro minutos.
+- **De paso:** en Pórpora, las jennys y la carta de un enemigo salen de la zona donde apareció, no de donde muere.
+- **Por revisar:** Minecraft ignora los golpes que llegan a menos de medio segundo del anterior. Con espada, sumar Agilidad, clan
+  Netero y reliquia puede pasarse de rápido y perder golpes. Sin comprobar en juego.
+- **Arenas:** unos 4.200 bloques cada una y ninguno roto en los siete combates.
+- **Sin probar en juego:** T54–T60. El jugador de prueba no usa Hatsus: con los tuyos, los combates durarán menos.
+- **Por decidir:** repetir los jefes a plena potencia solo se puede con un comando, `/porpora challenge <jefe>`. Propongo que lo haga
+  su propia carta cuando ya hayas vencido a los siete.
 
 ### 2026-12-24 — El Creador de Hatsus, rehecho (#300)
 

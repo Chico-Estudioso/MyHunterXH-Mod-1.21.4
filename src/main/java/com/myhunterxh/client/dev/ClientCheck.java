@@ -1,6 +1,10 @@
 package com.myhunterxh.client.dev;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.boss.BossArena;
+import com.myhunterxh.boss.BossMode;
+import com.myhunterxh.boss.Bosses;
+import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.client.pose.CastPoses;
 import com.myhunterxh.client.screen.AchievementsScreen;
 import com.myhunterxh.client.screen.AlchemyTableScreen;
@@ -94,6 +98,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -108,7 +113,7 @@ import javax.imageio.ImageIO;
 public final class ClientCheck {
 
     private static final boolean ON = Boolean.getBoolean("myhunterxh.clientCheck");
-    private static final int MAX_TICKS = 20 * 60 * 9;
+    private static final int MAX_TICKS = 20 * 60 * 11;
 
     private record Step(int delay, Runnable action) {}
 
@@ -205,6 +210,7 @@ public final class ClientCheck {
                 HatsuRegistry.all().forEach(t -> known.add(t.id()));
                 known.forEach(cap::learnHatsu);
                 cap.setEquippedHatsus(known.subList(0, 8));
+                cap.markBossDefeated("illumi"); // abre el Creador
                 NenCapabilityProvider.sync(p);
             });
         });
@@ -360,7 +366,59 @@ public final class ClientCheck {
         screen(mc, "mentor", () -> new TrainingScreen(
                 ModEntities.mentorType("killua").get().create(mc.level, EntitySpawnReason.LOAD), true));
         screen(mc, "examen", () -> new ExamQuizScreen(List.of(0, 1), List.of(QuestionBank.get(0), QuestionBank.get(1))));
+        // Los siete jefes en su arena, cada uno con un ataque a punto de caer.
+        String[][] shots = {{"illumi", "needle_fan"}, {"illumi", "shadow_needle"}, {"hisoka", "feint"}, {"razor", "serve"},
+                {"pouf", "decoys"}, {"uvogin", "big_bang"}, {"uvogin", "bull_charge"}, {"neferpitou", "doctor_blythe"},
+                {"meruem", "aura_beam"}, {"meruem", "gungi"}, {"meruem", "supernova"}};
+        for (String[] shot : shots) boss(mc, shot[0], shot[1], BossMode.NORMAL);
+        boss(mc, "razor", "ball_rain", BossMode.EMPOWERED);
         then(10, () -> finish(mc));
+    }
+
+    /** Foto desde los ojos del jugador y desde arriba, con el aviso a medio llenar. */
+    private static void boss(Minecraft mc, String id, String move, BossMode mode) {
+        then(5, () -> {
+            inside(mc);
+            server(p -> {
+                p.setGameMode(GameType.CREATIVE);
+                if (BossArena.isInFight(p.getUUID())) BossArena.forfeit(p);
+            });
+        });
+        then(25, () -> server(p -> {
+            if (!BossArena.start(p, Bosses.byId(id), mode)) error(id + ": el combate no empieza");
+        }));
+        then(70, () -> {
+            mc.setScreen(null);
+            mc.player.setYRot(180.0F);
+            mc.player.setXRot(8.0F);
+            server(p -> {
+                BossBrain b = BossArena.brainOf(p.getUUID());
+                if (b == null || !b.force(move)) error(id + ": no se puede forzar " + move);
+            });
+        });
+        then(LATE.getOrDefault(move, 13), () -> photo(mc, "jefe-" + id + "-" + move + (mode == BossMode.EMPOWERED ? "-pot" : "")));
+        then(1, () -> { above(mc); });
+        then(2, () -> photo(mc, "jefe-" + id + "-" + move + (mode == BossMode.EMPOWERED ? "-pot" : "") + "-arriba"));
+        then(1, () -> inside(mc));
+    }
+
+    /** Los que se entienden mejor cuando ya han empezado. */
+    private static final Map<String, Integer> LATE = Map.of("shadow_needle", 30, "decoys", 40, "doctor_blythe", 45, "serve", 28,
+            "bull_charge", 16, "ball_rain", 34, "supernova", 28, "gungi", 20, "big_bang", 22);
+
+    /** Desde una esquina alta de la arena, mirando al centro. */
+    private static void above(Minecraft mc) {
+        Vec3 c = mc.player.position().add(0, 0, -8);
+        mc.options.hideGui = true;
+        mc.options.setCameraType(CameraType.FIRST_PERSON);
+        camera = new ArmorStand(mc.level, c.x, c.y, c.z);
+        Vec3 at = c.add(11.5, 9.0, 11.5), look = c.subtract(at.add(0, camera.getEyeHeight(), 0));
+        float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(look.y, Math.hypot(look.x, look.z)));
+        camera.absMoveTo(at.x, at.y, at.z, yaw, pitch);
+        camera.yHeadRot = camera.yHeadRotO = yaw;
+        camera.yBodyRot = camera.yBodyRotO = yaw;
+        mc.setCameraEntity(camera);
     }
 
     /** El Creador con una técnica a medio montar y la animación parada en el tick {@code at}. */

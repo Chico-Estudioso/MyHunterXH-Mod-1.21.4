@@ -61,7 +61,7 @@ public final class IslandEvents {
 
     @SubscribeEvent
     public static void onExplosion(final ExplosionEvent.Detonate event) {
-        if (event.getLevel().dimension() != Porpora.DIM) return;
+        // También en las arenas de Greed Island: si no, la explosión suelta el material aunque el bloque no se rompa.
         event.getAffectedBlocks().removeIf(pos -> ArenaProtection.isProtected(event.getLevel(), pos));
     }
 

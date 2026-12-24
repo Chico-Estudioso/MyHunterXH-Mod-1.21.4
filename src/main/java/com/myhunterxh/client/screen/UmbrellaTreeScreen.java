@@ -96,12 +96,15 @@ public class UmbrellaTreeScreen extends NenScreen {
         if (openUmbrellaId == null) {
             drawBackChip(g, l + 6, t + 4, mouseX, mouseY, "‹ Volver");
             g.drawCenteredString(this.font, Component.literal("Árbol de Hatsu"), l + W / 2, t + 5, GOLD);
-            if (cap != null && cap.getCustomHatsuSlots() > 0) {
-                String cr = "Creador »";
-                g.drawString(this.font, Component.literal(cr), l + W - this.font.width(cr) - 8, t + 5, GOLD, false);
-            }
+            boolean open = cap != null && cap.getCustomHatsuSlots() > 0;
+            Component creator = creatorLabel(open);
+            g.drawString(this.font, creator, l + W - this.font.width(creator) - 8, t + 5, open ? GOLD : 0xFF7A7A88, false);
             renderTabs(g, l, t);
             renderOverview(g, cap, type, l, t, mouseX, mouseY);
+            if (!open && overCreator(mouseX, mouseY, false)) {
+                g.renderTooltip(this.font, this.font.split(
+                        Component.translatable("hatsu.myhunterxh.custom.creator_closed"), 190), mouseX, mouseY);
+            }
         } else {
             HatsuUmbrellas.Umbrella u = HatsuUmbrellas.byId(openUmbrellaId);
             g.drawString(this.font, Component.literal("‹ Volver"), l + 8, t + 5, TEXT, false);
@@ -117,6 +120,15 @@ public class UmbrellaTreeScreen extends NenScreen {
                 renderGrid(g, cap, u, mouseX, mouseY);
             }
         }
+    }
+
+    private static Component creatorLabel(boolean open) {
+        return Component.translatable(open ? "screen.myhunterxh.tree.creator" : "screen.myhunterxh.tree.creator_closed");
+    }
+
+    private boolean overCreator(double mx, double my, boolean open) {
+        int right = left() + W - 8;
+        return my >= top() && my < top() + 18 && mx >= right - this.font.width(creatorLabel(open)) && mx < right;
     }
 
     private void renderTabs(GuiGraphics g, int l, int t) {
@@ -515,12 +527,9 @@ public class UmbrellaTreeScreen extends NenScreen {
             }
             // Acceso al Creador de Hatsus (発) desde la cabecera del árbol, si está desbloqueado.
             INenCapability lc = ClientNenData.localPlayer();
-            if (lc != null && lc.getCustomHatsuSlots() > 0 && my >= t && my < t + 18) {
-                int crX = l + W - this.font.width("Creador »") - 8;
-                if (mx >= crX && mx < crX + this.font.width("Creador »")) {
-                    net.minecraft.client.Minecraft.getInstance().setScreen(new HatsuCreatorScreen());
-                    return true;
-                }
+            if (lc != null && lc.getCustomHatsuSlots() > 0 && overCreator(mx, my, true)) {
+                net.minecraft.client.Minecraft.getInstance().setScreen(new HatsuCreatorScreen());
+                return true;
             }
             if (!tabs.isEmpty() && my >= t + 20 && my < t + 34) {
                 int tw = (W - 12) / tabs.size();

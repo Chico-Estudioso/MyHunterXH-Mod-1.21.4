@@ -3,6 +3,37 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.70.0] — 2026-12-24 — Los siete jefes, de otra manera
+
+**Cada jefe pelea a su modo.** Ya no corren hacia ti a dar manotazos. Guardan la distancia que les conviene, te rodean, eligen
+el ataque según dónde estés y cambian de fase cuando les quitas vida.
+
+- **Illumi**: agujas en abanico que paran los pilares, una aguja a tu sombra, y marionetas.
+- **Hisoka**: cartas, Bungee Gum que te arrastra, combos, y un amago que avisa por un lado y pega por el otro.
+- **Razor**: balones que puedes **devolverle a golpes**. Si le das, queda aturdido.
+- **Shaiapouf**: se aprende la postura que llevas y aguanta tus golpes hasta que cambies. Se esconde entre copias.
+- **Uvogin**: fuerza bruta. Su embestida no frena: que se estampe contra una roca o contra el muro.
+- **Neferpitou**: rapidísimo. Si llama a Doctor Blythe para curarse, pégale y se lo cortas.
+- **Meruem**: tres fases. Mueve las casillas del suelo como en su Gungi y acaba soltando toda su aura.
+
+**Se ve venir.** El suelo marca en rojo dónde va a caer cada golpe y se va llenando hasta que cae. La barra dice qué ataque es.
+Morado es una zona que hace daño mientras la pisas; verde, que se está curando; gris, que es mentira (con En o Gyo). Se quita
+en la configuración (`boss_fight.ground_cues`).
+
+**Cuándo pegar.** Mientras avisa, su aura para casi todo. Al terminar un ataque se abre un momento, y aturdido le entra mucho
+más. Los golpes fuertes no los para un escudo: se esquivan o se aguantan en Ken, que quita dos tercios.
+
+**Siete arenas**, una por jefe, con su suelo, sus muros y sus obstáculos. No se rompen con nada, así que no se puede caer al
+vacío.
+
+**Perder ya no castiga.** No mueres ni pierdes cosas: vuelves a donde estabas, con la vida llena, tu carta de vuelta y un
+consejo contra ese jefe. Al ganar también vuelves solo. Si se va la luz a mitad de combate, al entrar estás en tu sitio.
+
+**En Pórpora**, lo que suelta un enemigo depende de la zona donde apareció. Antes podías llevarte a uno flojo hasta el centro y
+cobrarlo como si fuera de los fuertes.
+
+**El Creador de Hatsus** se abre al vencer a **Illumi, Hisoka o Razor**, el que quieras. Lo que ya tengas creado no se pierde.
+
 ## [0.69.0] — 2026-12-24 — El Creador de Hatsus, rehecho
 
 **Ves lo que estás haciendo.** Tu personaje carga y lanza en bucle la técnica que estás montando contra un rival, con sus

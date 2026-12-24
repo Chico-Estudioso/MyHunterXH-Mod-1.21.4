@@ -120,7 +120,7 @@ public final class PlayerNenEvents {
             changed |= com.myhunterxh.nen.mau.MauUnlocks.check(serverPlayer, cap);
             // Ciencia Quimera: entrega de la Mesa de Alquimia al desbloquear los Hatsus (placeholder).
             changed |= com.myhunterxh.quimera.QuimeraGrant.check(serverPlayer, cap);
-            // Creador de Hatsus: desbloqueo (3 jefes de GI) y slots por nivel.
+            // Creador de Hatsus: se abre con uno de los tres primeros jefes; los huecos, por nivel.
             changed |= com.myhunterxh.hatsu.custom.HatsuCreatorUnlock.update(serverPlayer, cap);
             // Renacido: despierta el Hatsu que sobrevivió.
             changed |= com.myhunterxh.nen.innate.Innate.tickSecond(serverPlayer, cap);

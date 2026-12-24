@@ -64,7 +64,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final Map<String, String> shuApps = new HashMap<>(); // categoria -> id de app de Shu elegida
     private final Map<String, Integer> shuMastery = new HashMap<>(); // categoria -> usos de Shu (maestria)
     private final Map<String, com.myhunterxh.hatsu.custom.CustomHatsuData> customHatsus = new HashMap<>(); // id custom -> definicion
-    private int customHatsuSlots = 1; // slots de Hatsu propio desbloqueados (1..3)
+    private int customHatsuSlots = 0; // huecos de Hatsu propio (0..3); 0 = Creador cerrado
     private final Set<String> learnedUpgrades = new HashSet<>();
     private final Set<String> completedTrust = new HashSet<>();
     private String trustMentor = "";
@@ -191,7 +191,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         else customHatsus.put(id, data);
     }
     @Override public int getCustomHatsuSlots() { return customHatsuSlots; }
-    @Override public void setCustomHatsuSlots(int slots) { this.customHatsuSlots = Math.max(1, Math.min(3, slots)); }
+    @Override public void setCustomHatsuSlots(int slots) { this.customHatsuSlots = Math.max(0, Math.min(3, slots)); }
 
     @Override public int getHunterXP() { return hunterXP; }
     @Override public void setHunterXP(int xp) { this.hunterXP = Math.max(0, xp); }
@@ -865,7 +865,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         for (String k : customHatsusTag.getAllKeys()) {
             customHatsus.put(k, com.myhunterxh.hatsu.custom.CustomHatsuData.fromNbt(customHatsusTag.getCompound(k)));
         }
-        customHatsuSlots = tag.contains("customHatsuSlots") ? Math.max(1, Math.min(3, tag.getInt("customHatsuSlots"))) : 1;
+        customHatsuSlots = Math.max(0, Math.min(3, tag.getInt("customHatsuSlots")));
 
         learnedUpgrades.clear();
         ListTag upgradesTag = tag.getList("learnedUpgrades", Tag.TAG_STRING);

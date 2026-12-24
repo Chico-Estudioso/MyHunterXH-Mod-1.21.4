@@ -76,6 +76,8 @@ public final class CardUse {
             player.displayClientMessage(Component.translatable("card.myhunterxh.only_island"), false);
             return false;
         }
-        return BossArena.start(player, def, BossMode.NORMAL);
+        if (!BossArena.start(player, def, BossMode.NORMAL)) return false;
+        BossArena.paidWith(player, Cards.bossCardId(bossId));
+        return true;
     }
 }

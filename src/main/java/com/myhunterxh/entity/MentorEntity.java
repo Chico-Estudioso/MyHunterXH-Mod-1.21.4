@@ -50,7 +50,7 @@ public class MentorEntity extends NenMentor {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (level().isClientSide() || isSparring() || this.tickCount % 20 != 0) return;
+        if (level().isClientSide() || isSparring() || isBoss() || this.tickCount % 20 != 0) return;
         HunterRank threshold = ModEntities.mentorHostileBelow(mentorName());
         if (threshold == null) return;
         Player near = level().getNearestPlayer(this, 16.0);

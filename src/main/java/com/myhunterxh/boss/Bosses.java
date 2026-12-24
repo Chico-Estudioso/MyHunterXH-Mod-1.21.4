@@ -19,14 +19,14 @@ public final class Bosses {
     private static final List<BossDef> ORDER;
 
     static {
-        //                       id            tipo               hpMult normAtk  xp   jenny empHp empAtk empXp empJenny
-        register(new BossDef("illumi",     ModEntities.ILLUMI,     0.60,  5.0,  200,  300,  1.4, 12.0,  600,  900));
-        register(new BossDef("hisoka",     ModEntities.HISOKA,     0.65,  6.0,  300,  450,  1.5, 14.0,  900, 1350));
-        register(new BossDef("razor",      ModEntities.RAZOR,      0.70,  6.0,  400,  600,  1.6, 14.0, 1200, 1800));
-        register(new BossDef("pouf",       ModEntities.POUF,       0.70,  6.0,  500,  750,  1.6, 14.0, 1500, 2250));
-        register(new BossDef("uvogin",     ModEntities.UVOGIN,     0.75,  8.0,  600,  900,  1.8, 18.0, 1800, 2700));
-        register(new BossDef("neferpitou", ModEntities.NEFERPITOU, 0.80,  8.0,  800, 1200,  2.0, 18.0, 2400, 3600));
-        register(new BossDef("meruem",     ModEntities.MERUEM,     0.85, 11.0, 1200, 2000,  2.5, 26.0, 3600, 6000));
+        //                       id            tipo                   vida golpe   xp  jenny  vida  golpe    xp  jenny
+        register(new BossDef("illumi",     ModEntities.ILLUMI,     1.65, 6.5,  200,  300,  3.50,  8.0,  600,  900));
+        register(new BossDef("hisoka",     ModEntities.HISOKA,     1.20, 7.0,  300,  450,  2.10,  8.5,  900, 1350));
+        register(new BossDef("razor",      ModEntities.RAZOR,      1.40, 8.0,  400,  600,  2.70,  9.0, 1200, 1800));
+        register(new BossDef("pouf",       ModEntities.POUF,       1.35, 7.5,  500,  750,  2.10,  8.5, 1500, 2250));
+        register(new BossDef("uvogin",     ModEntities.UVOGIN,     0.80, 8.5,  600,  900,  1.30,  9.5, 1800, 2700));
+        register(new BossDef("neferpitou", ModEntities.NEFERPITOU, 0.95, 8.0,  800, 1200,  1.35,  9.0, 2400, 3600));
+        register(new BossDef("meruem",     ModEntities.MERUEM,     1.10, 8.0, 1200, 2000,  1.45,  9.5, 3600, 6000));
         ORDER = List.copyOf(BY_ID.values());
     }
 

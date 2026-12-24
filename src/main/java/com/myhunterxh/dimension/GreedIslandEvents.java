@@ -1,6 +1,7 @@
 package com.myhunterxh.dimension;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.boss.BossArena;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -43,9 +44,9 @@ public final class GreedIslandEvents {
         ServerLevel dim = event.getServer().getLevel(GreedIsland.DIM);
         if (dim == null) return;
         for (ServerPlayer player : List.copyOf(dim.players())) {
-            if (player.getY() < 45) {
-                GreedIsland.leave(player);
-            }
+            if (player.getY() >= 45) continue;
+            if (BossArena.isInFight(player.getUUID())) BossArena.forfeit(player);
+            else GreedIsland.leave(player);
         }
     }
 }

@@ -112,6 +112,15 @@ public final class NenConfig {
     public final ModConfigSpec.BooleanValue enable3dModels;    // interruptor maestro
     public final ModConfigSpec.BooleanValue enable3dAura;      // aura de llama 3D del jugador
     public final ModConfigSpec.BooleanValue enable3dChargeOrb; // energía que se junta en la mano
+    // Jefes de Greed Island y Pórpora
+    public final ModConfigSpec.BooleanValue bossCues;
+    public final ModConfigSpec.DoubleValue bossWindup;
+    public final ModConfigSpec.IntValue bossThinkTicks;
+    public final ModConfigSpec.IntValue bossMinLevel;
+    public final ModConfigSpec.DoubleValue bossGuard;
+    public final ModConfigSpec.DoubleValue bossOpenGuard;
+    public final ModConfigSpec.DoubleValue bossStaggerGuard;
+
     public final ModConfigSpec.BooleanValue castAnimations;    // postura del cuerpo al cargar y lanzar
 
     // Atributos del Cazador (Ficha)
@@ -1460,6 +1469,23 @@ public final class NenConfig {
         windPush = b.comment("Corriente: fuerza del viento.")
                 .defineInRange("wind_push", 0.075, 0.0, 5.0);
         b.pop();
+        b.pop();
+
+        b.comment("Jefes de Greed Island y Porpora: aura, ritmo y avisos").push("boss_fight");
+        bossCues = b.comment("Pinta en el suelo donde va a caer cada golpe de un jefe")
+                .define("ground_cues", true);
+        bossWindup = b.comment("Cuanto duran los avisos: 1.0 = normal, mas alto = mas tiempo para esquivar")
+                .defineInRange("windup_multiplier", 1.0, 0.5, 3.0);
+        bossThinkTicks = b.comment("Ticks que un jefe se lo piensa entre dos ataques (menos en fases altas y en Porpora)")
+                .defineInRange("think_ticks", 24, 4, 200);
+        bossMinLevel = b.comment("Nivel minimo de un jefe; si el tuyo es mayor, usa el tuyo")
+                .defineInRange("min_level", 20, 20, 100);
+        bossGuard = b.comment("Parte del dano que para su aura mientras pelea")
+                .defineInRange("aura_guard", 0.80, 0.0, 0.99);
+        bossOpenGuard = b.comment("Parte del dano que para justo despues de fallar o acabar un ataque")
+                .defineInRange("open_guard", 0.70, 0.0, 0.99);
+        bossStaggerGuard = b.comment("Parte del dano que para aturdido")
+                .defineInRange("stagger_guard", 0.50, 0.0, 0.99);
         b.pop();
 
         b.comment("Efectos 3D (GeckoLib) — opcionales. Con false solo se ven las particulas vanilla (modo purista).")

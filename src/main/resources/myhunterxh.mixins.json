@@ -2,6 +2,9 @@
   "required": true,
   "package": "com.myhunterxh.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ArenaBlocksMixin"
+  ],
   "client": [
     "PlayerModelMixin"
   ],
