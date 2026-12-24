@@ -14,10 +14,10 @@ final class HisokaKit extends BossKit {
 
     HisokaKit() {
         super(2, 7, 0.33, 0xFF5FA8);
-        move("hisoka_strike", 9, 12, 30).range(0, 3.8)
+        move("hisoka_strike", 12, 12, 30).range(0, 3.8)
                 .cue(b -> b.mark(CueArea.cone(b.self(), b.aim(), 3.6, 100)))
                 .strike(b -> b.hitMarks(1.0, false));
-        move("card_fan", 14, 16, 80).range(4, 20).pose(Pose.THROW)
+        move("card_fan", 14, 16, 80).range(0, 20).back(6).pose(Pose.THROW)
                 .cue(b -> b.mark(CueArea.cone(b.self(), b.aim(), 16, 34)))
                 .active((b, t) -> {
                     if (t % 9 == 1 && t < 25) {
@@ -28,7 +28,7 @@ final class HisokaKit extends BossKit {
                     }
                     return t < 26;
                 });
-        move("bungee_gum", 17, 24, 140).range(4, 17).pose(Pose.AIM).weight(14)
+        move("bungee_gum", 17, 24, 140).range(0, 17).back(7).pose(Pose.AIM).weight(14)
                 .cue(b -> b.mark(CueArea.line(b.self(), b.aim(), 17, 1.8)))
                 .strike(this::pull)
                 .active((b, t) -> {

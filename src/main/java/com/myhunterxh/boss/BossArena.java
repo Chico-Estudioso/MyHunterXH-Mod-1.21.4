@@ -1,5 +1,6 @@
 package com.myhunterxh.boss;
 
+import com.myhunterxh.boss.fight.ArenaGuard;
 import com.myhunterxh.boss.fight.ArenaPlan;
 import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.boss.fight.BossKit;
@@ -11,7 +12,6 @@ import com.myhunterxh.entity.MentorEntity;
 import com.myhunterxh.dimension.island.IslandZone;
 import com.myhunterxh.island.IslandAccess;
 import com.myhunterxh.island.IslandStory;
-import com.myhunterxh.card.Cards;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenProgression;
@@ -83,7 +83,7 @@ public final class BossArena {
         }
         ArenaPlan arena = ArenaPlan.build(dim, mode == BossMode.EMPOWERED ? Porpora.nextArena() : GreedIsland.nextArena(),
                 def.id(), mode);
-        BossReturn.save(player, mode == BossMode.NORMAL ? Cards.bossCardId(def.id()) : "");
+        BossReturn.save(player);
         Vec3 in = arena.playerSpawn(), at = arena.bossSpawn();
         player.teleportTo(dim, in.x, in.y, in.z, Set.<Relative>of(), 180.0F, 0.0F, true);
 
@@ -103,11 +103,19 @@ public final class BossArena {
         bar.addPlayer(player);
         ACTIVE.put(player.getUUID(), new BossFight(player.getUUID(), def, mode, boss, brain, bar));
 
-        player.displayClientMessage(Component.translatable(mode == BossMode.EMPOWERED
-                ? "boss.myhunterxh.start_emp" : "boss.myhunterxh.start", boss.getDisplayName()), false);
+        player.resetFallDistance();
+        // Lo demás ya lo dicen su frase y la barra; así el chat no tapa las posturas.
+        if (mode == BossMode.EMPOWERED) {
+            player.displayClientMessage(Component.translatable("boss.myhunterxh.start_emp", boss.getDisplayName()), false);
+        }
         dim.playSound(null, player.blockPosition(),
                 ModSounds.vanilla("ui.toast.challenge_complete"), SoundSource.HOSTILE, 0.8F, 0.7F);
         return true;
+    }
+
+    /** Ha entrado gastando esta carta: si no gana, la recupera. */
+    public static void paidWith(ServerPlayer player, String cardId) {
+        BossReturn.setCard(player, cardId);
     }
 
     /** Avanza todos los combates activos. Llamado cada tick de servidor. */
@@ -155,7 +163,7 @@ public final class BossArena {
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(player);
 
-        BossReturn.cardSpent(player);
+        BossReturn.setCard(player, "");
         fight.brain.say("defeat");
         fight.brain.close();
         fight.bar.setProgress(0.0F);
@@ -242,6 +250,7 @@ public final class BossArena {
     /** Al cerrar el servidor: que ningún jefe se guarde con el mundo. */
     static void closeAll() {
         for (BossFight fight : List.copyOf(ACTIVE.values())) close(fight);
+        ArenaGuard.clear();
     }
 
     private static void giveItem(ServerPlayer player, ItemStack stack) {

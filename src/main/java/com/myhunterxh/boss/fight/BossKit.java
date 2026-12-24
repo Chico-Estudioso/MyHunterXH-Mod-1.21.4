@@ -1,5 +1,7 @@
 package com.myhunterxh.boss.fight;
 
+import com.myhunterxh.nen.NenTechnique;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -59,6 +61,11 @@ public abstract class BossKit {
     /** Un golpe del jugador, antes de restar vida. Devuelve lo que entra. */
     protected float onHurt(BossBrain b, float amount) {
         return amount;
+    }
+
+    /** Postura del jugador que ya se sabe y aguanta mejor, o NONE. */
+    protected NenTechnique knows(BossBrain b) {
+        return NenTechnique.NONE;
     }
 
     /** Han golpeado a una copia suya. */

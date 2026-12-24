@@ -24,16 +24,16 @@ final class IllumiKit extends BossKit {
 
     IllumiKit() {
         super(6, 12, 0.30, 0x9B30FF);
-        move("illumi_strike", 10, 12, 40).range(0, 3.8)
+        move("illumi_strike", 13, 12, 40).range(0, 3.8)
                 .cue(b -> b.mark(CueArea.cone(b.self(), b.aim(), 3.6, 100)))
                 .strike(b -> b.hitMarks(1.0, false));
-        move("needle_fan", 18, 18, 70).range(4, 18).pose(Pose.THROW).weight(14)
+        move("needle_fan", 18, 18, 70).range(0, 18).back(7).pose(Pose.THROW).weight(14)
                 .cue(b -> b.mark(CueArea.cone(b.self(), b.aim(), 14, 46)))
                 .strike(b -> {
                     for (int i = -2; i <= 2; i++) b.shoot(b.aim() + i * 10, 1.35, 1.0, "dart", 0.9F);
                     b.sound("entity.arrow.shoot", 1.0F, 1.5F);
                 });
-        move("shadow_needle", 10, 20, 150).range(3, 24).pose(Pose.AIM).active((b, t) -> {
+        move("shadow_needle", 10, 20, 150).range(0, 24).back(6).pose(Pose.AIM).active((b, t) -> {
             if (t % 11 == 1 && t < 34) {
                 b.blast(CueArea.circle(b.feet(), 1.9), 17, 0.8, false, () -> {
                     b.player().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 26, 5));

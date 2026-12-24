@@ -32,6 +32,7 @@ public final class Move {
     final int windup, recover, cooldown;
     public double min = 0.0, max = 40.0;
     int phase = 1;
+    double back;
     int weight = 10;
     Pose pose = Pose.JAB;
     Consumer<BossBrain> cue = b -> {};
@@ -51,6 +52,12 @@ public final class Move {
     public Move range(double min, double max) {
         this.min = min;
         this.max = max;
+        return this;
+    }
+
+    /** Si tiene al jugador más cerca que esto, antes se aparta de un salto. */
+    public Move back(double blocks) {
+        this.back = blocks;
         return this;
     }
 

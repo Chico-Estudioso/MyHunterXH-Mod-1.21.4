@@ -415,7 +415,8 @@ public final class Maus {
                         return true;
                     }
                     float hardness = st.getDestroySpeed(level, block);
-                    if (hardness >= 0 && hardness <= 50.0F && !st.isAir()) {
+                    if (hardness >= 0 && hardness <= 50.0F && !st.isAir()
+                            && !com.myhunterxh.dimension.ArenaProtection.isProtected(level, block)) {
                         FallingBlockEntity fb = FallingBlockEntity.fall(level, block, st);
                         fb.setNoGravity(true);
                         fb.setDeltaMovement(0, 0.2, 0);

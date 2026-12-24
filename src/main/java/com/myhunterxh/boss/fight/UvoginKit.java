@@ -16,7 +16,7 @@ final class UvoginKit extends BossKit {
 
     UvoginKit() {
         super(0, 4, 0.28, 0xFFC83C);
-        move("uvogin_strike", 12, 14, 30).range(0, 4.4)
+        move("uvogin_strike", 15, 14, 30).range(0, 4.4)
                 .cue(b -> b.mark(CueArea.cone(b.self(), b.aim(), 4.2, 110)))
                 .strike(b -> {
                     if (b.hitMarks(1.1, false)) b.push(0.9, 0.3);
@@ -29,7 +29,7 @@ final class UvoginKit extends BossKit {
                     quake(b, new Vec3(a.x(), a.y(), a.z()), 6.5F);
                     if (b.hitMarks(2.5, true)) b.push(1.7, 0.6);
                 });
-        move("bull_charge", 22, 24, 150).range(6, 28).pose(Pose.CROUCH).weight(16)
+        move("bull_charge", 22, 24, 150).range(0, 28).back(8).pose(Pose.CROUCH).weight(16)
                 .cue(b -> {
                     ran = false;
                     b.mark(CueArea.line(b.self(), b.aim(), 28, 3.2));
@@ -49,7 +49,7 @@ final class UvoginKit extends BossKit {
                     }
                     return t < 40;
                 });
-        move("boulder", 22, 22, 120).range(7, 26).pose(Pose.SLAM)
+        move("boulder", 22, 22, 120).range(0, 26).back(8).pose(Pose.SLAM)
                 .strike(b -> {
                     CueArea area = CueArea.circle(b.feet(), 3.2);
                     int wait = b.ticks(16);

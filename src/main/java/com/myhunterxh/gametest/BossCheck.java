@@ -10,24 +10,34 @@ import com.myhunterxh.boss.fight.BossBrain.State;
 import com.myhunterxh.boss.fight.Move;
 import com.myhunterxh.card.Cards;
 import com.myhunterxh.entity.NenProjectile;
+import com.myhunterxh.hatsu.HatsuImpact;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.HunterAttributes;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.nen.technique.Stances;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
@@ -57,7 +67,8 @@ final class BossCheck {
     private static Vec3 knock = Vec3.ZERO;
     private static int ticks, moveAt, moveTicks, tries;
     private static float lost, worst, total;
-    private static int hits, swings, staggers, lives;
+    private static int hits, swings, staggers, cards, knownFor;
+    private static Map<BlockPos, BlockState> built = Map.of();
     private static State before;
     private static List<Move> moves = List.of();
 
@@ -71,6 +82,9 @@ final class BossCheck {
             BossDef def = defs.get(i);
             int level = LEVELS[i];
             steps.add(once(() -> { dress(level, false); begin(def, BossMode.NORMAL); }));
+            steps.add(once(() -> solid(def)));
+            steps.add(wait(30));
+            steps.add(once(() -> whole(def)));
             steps.add(() -> stand(def));
             steps.add(once(() -> stances(def, BossMode.NORMAL)));
             steps.add(once(() -> BossArena.forfeit(p())));
@@ -136,10 +150,12 @@ final class BossCheck {
         INenCapability cap = NenCapabilityProvider.get(p);
         cap.getDefeatedBosses().clear();
         expect.that(BossArena.start(p, def, mode), def.id() + ": el combate no empieza");
+        BossArena.paidWith(p, Cards.bossCardId(def.id()));
+        cards = cap.getCardCount(Cards.bossCardId(def.id()));
         settle();
         p.serverLevel().getChunkSource().move(p);
         knock = Vec3.ZERO;
-        ticks = moveAt = moveTicks = tries = hits = swings = staggers = lives = 0;
+        ticks = moveAt = moveTicks = tries = hits = swings = staggers = knownFor = 0;
         lost = worst = total = 0;
         before = State.INTRO;
         BossBrain brain = brain();
@@ -179,7 +195,8 @@ final class BossCheck {
         if (moveTicks == 0) {
             lost = worst = 0;
             hits = 0;
-            double d = Math.min(9.0, Math.max(m.min + 1.0, Math.min(3.0, m.max)));
+            // Si no le toca, prueba desde más lejos: la supernova de Meruem no alcanza a quien está pegado a él.
+            double d = Math.min(13.0, Math.max(m.min + 1.0, Math.min(3.0, m.max)) + tries * 2.0);
             Vec3 c = b.arena.center();
             b.boss.setHealth(b.boss.getMaxHealth());
             b.boss.setPos(c.add(0, 0, -d / 2));
@@ -195,7 +212,7 @@ final class BossCheck {
         expect.that(ended, def.id() + ": " + m.id + " no termina");
         MyHunterXH.LOGGER.info("JEFE {} {} quieto: {} golpes, el mayor {} %, en total {} %", def.id(), m.id, hits, percent(worst), percent(lost));
         expect.that(worst < p.getMaxHealth() * 0.62F, def.id() + ": " + m.id + " quita de un golpe " + percent(worst) + " %");
-        // El amago pega por delante o por detrás: puede tocar el lado bueno.
+        // El amago pega por delante o por detrás: puede tocar el lado bueno. Y hay ataques con el hueco al lado del jefe.
         if (hits == 0 && ++tries < 6 && !HARMLESS.contains(m.id)) {
             moveTicks = 0;
             return false;
@@ -232,7 +249,9 @@ final class BossCheck {
         p.setHealth(p.getMaxHealth());
         MyHunterXH.LOGGER.info("JEFE {} golpe fuerte: Ken {} %, Ten {} %, Ren {} %, con {} de vida", def.id(),
                 percent(took[0]), percent(took[1]), percent(took[2]), (int) p.getMaxHealth());
-        expect.that(took[0] > 0 && took[0] < took[1] && took[1] <= took[2] + 0.01F, def.id() + ": Ken no aguanta más que Ten");
+        // Ten y Ren aguantan lo mismo; entre un golpe y otro la Resistencia se entrena un poco, de ahí el margen.
+        expect.that(took[0] > 0 && took[0] < took[1] * 0.7F && Math.abs(took[1] - took[2]) < p.getMaxHealth() * 0.03F,
+                def.id() + ": Ken no aguanta más que Ten");
         expect.that(took[1] < p.getMaxHealth() * 0.6F, def.id() + ": un golpe fuerte quita " + percent(took[1]) + " %");
     }
 
@@ -243,7 +262,8 @@ final class BossCheck {
         expect.that(p.position().distanceTo(home) < 2, def.id() + ": no vuelve a donde estaba");
         expect.that(p.getHealth() >= p.getMaxHealth() - 0.01F || won, def.id() + ": perder no cura");
         expect.that(cap.hasDefeatedBoss(def.id()) == won, def.id() + ": la victoria no se guarda bien");
-        if (!won) expect.that(cap.getCardCount(Cards.bossCardId(def.id())) > 0, def.id() + ": al perder no se devuelve la carta");
+        int back = cap.getCardCount(Cards.bossCardId(def.id())) - cards;
+        expect.that(back == (won ? 0 : 1), def.id() + ": al " + (won ? "ganar" : "perder") + " se devuelven " + back + " cartas");
     }
 
     // ── Jugando ───────────────────────────────────────────────────────────────
@@ -254,10 +274,12 @@ final class BossCheck {
         BossBrain b = brain();
         ticks++;
         if (b == null || !b.boss.isAlive() || ticks >= LIMIT) {
-            float left = b == null ? 0 : b.health();
-            MyHunterXH.LOGGER.info("JEFE {} {} jugado a nivel {}: {} s, {} golpes suyos, {} recibidos, vidas {}, aturdido {} veces, le queda {} %, fase {}",
-                    def.id(), mode, NenCapabilityProvider.get(p).getHunterLevel(), ticks / 20, swings, hits,
-                    String.format(Locale.ROOT, "%.2f", total / p.getMaxHealth()), staggers, (int) (left * 100), b == null ? 0 : b.phase());
+            MyHunterXH.LOGGER.info("JEFE {} {} jugado a nivel {}: {} s, {} golpes suyos, {} recibidos, el mayor {} %, vidas {}, aturdido {} veces, {}",
+                    def.id(), mode, NenCapabilityProvider.get(p).getHunterLevel(), ticks / 20, swings, hits, percent(worst),
+                    String.format(Locale.ROOT, "%.2f", total / p.getMaxHealth()), staggers,
+                    b == null ? "PERDIDO" : "le queda " + (int) (b.health() * 100) + " %, fase " + b.phase());
+            // La vida vuelve a tope cada tick, así que perder es que un solo golpe se la quita entera.
+            expect.that(b != null, def.id() + " " + mode + ": mata de un solo golpe");
             expect.that(ticks < LIMIT, def.id() + " " + mode + ": no se le gana en cinco minutos");
             if (b != null && b.boss.isAlive()) b.boss.kill(b.level);
             return true;
@@ -266,9 +288,84 @@ final class BossCheck {
         bleed();
         if (b.state() == State.STAGGER && before != State.STAGGER) staggers++;
         before = b.state();
+        change(p, b);
         walk(p, b);
         strike(p, b);
         return false;
+    }
+
+    /** Pouf se aprende la postura: a los dos segundos de verlo escrito, cambia; cuando se le olvida, vuelve a Ten. */
+    private static void change(ServerPlayer p, BossBrain b) {
+        INenCapability cap = NenCapabilityProvider.get(p);
+        boolean known = b.knows() != NenTechnique.NONE && b.knows() == cap.getActiveTechnique();
+        knownFor = known ? knownFor + 1 : 0;
+        if (known && knownFor > 40) {
+            Stances.enter(p, cap, cap.getActiveTechnique() == NenTechnique.TEN ? NenTechnique.REN : NenTechnique.TEN);
+        } else if (b.knows() == NenTechnique.NONE && cap.getActiveTechnique() != NenTechnique.TEN && ticks % 60 == 0) {
+            Stances.enter(p, cap, NenTechnique.TEN);
+        }
+    }
+
+    // ── La arena ──────────────────────────────────────────────────────────────
+
+    /** Intenta romper la arena de todas las formas que hay: a mano, con dinamita, con fuego, con lava y con Hatsus. */
+    private static void solid(BossDef def) {
+        BossBrain b = brain();
+        if (b == null) return;
+        ServerPlayer p = p();
+        ServerLevel level = b.level;
+        BlockPos floor = BlockPos.containing(b.arena.center()).atY((int) Math.floor(b.arena.floor() - 0.5));
+        built = blocks(b);
+        expect.that(built.size() > 31 * 31 * 2, def.id() + ": la arena solo tiene " + built.size() + " bloques");
+        p.setInvulnerable(true);
+        b.boss.setInvulnerable(true);
+        p.gameMode.destroyBlock(floor);
+        level.destroyBlock(floor.east(), true);
+        level.removeBlock(floor.west(), false);
+        level.setBlockAndUpdate(floor.north(), Blocks.AIR.defaultBlockState());
+        for (BlockPos at : new BlockPos[] {floor.above(), floor.offset(14, 3, 0), floor.offset(0, 2, -14), floor.offset(14, 2, 14)}) {
+            level.explode(null, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 6.0F, true, Level.ExplosionInteraction.TNT);
+        }
+        HatsuImpact.crater(level, floor, 4);
+        level.setBlockAndUpdate(floor.offset(3, 1, 3), Blocks.FIRE.defaultBlockState());
+        level.setBlockAndUpdate(floor.offset(-3, 1, 3), Blocks.LAVA.defaultBlockState());
+        expect.that(!level.getBlockState(floor.offset(3, 1, 3)).is(Blocks.FIRE), def.id() + ": el suelo de la arena arde");
+        // Lo que se ponga en el aire, en cambio, se puede quitar.
+        BlockPos air = floor.offset(1, 5, 1);
+        expect.that(level.setBlockAndUpdate(air, Blocks.STONE.defaultBlockState()) && level.removeBlock(air, false),
+                def.id() + ": no se puede poner y quitar un bloque en el aire");
+        p.setInvulnerable(false);
+        b.boss.setInvulnerable(false);
+        // Un teletransporte que lo deja fuera, sobre el vacío.
+        Vec3 out = b.arena.center().add(25, 3, 0);
+        p.setPos(out.x, out.y, out.z);
+    }
+
+    private static void whole(BossDef def) {
+        BossBrain b = brain();
+        if (b == null) return;
+        Map<BlockPos, BlockState> now = blocks(b);
+        int broken = 0;
+        for (var e : built.entrySet()) if (now.get(e.getKey()) != e.getValue()) broken++;
+        expect.that(broken == 0, def.id() + ": se han roto " + broken + " bloques de la arena");
+        ServerPlayer p = p();
+        int items = b.level.getEntitiesOfClass(ItemEntity.class, new AABB(b.arena.center(), b.arena.center()).inflate(20)).size();
+        expect.that(items == 0, def.id() + ": la arena suelta " + items + " objetos");
+        // Y nadie se queda fuera: el combate lo devuelve dentro.
+        expect.that(b.arena.contains(p.position()), def.id() + ": el jugador está fuera de la arena");
+        MyHunterXH.LOGGER.info("JEFE {} arena: {} bloques, {} rotos", def.id(), built.size(), broken);
+        p.setHealth(p.getMaxHealth());
+    }
+
+    /** Todo lo que no es aire dentro de la arena. */
+    private static Map<BlockPos, BlockState> blocks(BossBrain b) {
+        Map<BlockPos, BlockState> out = new HashMap<>();
+        BlockPos c = BlockPos.containing(b.arena.center()).atY((int) Math.floor(b.arena.floor() - 0.5));
+        for (BlockPos pos : BlockPos.betweenClosed(c.offset(-15, -1, -15), c.offset(15, 12, 15))) {
+            BlockState s = b.level.getBlockState(pos);
+            if (!s.isAir()) out.put(pos.immutable(), s);
+        }
+        return out;
     }
 
     /** Se aparta de lo marcado y, si no hay nada, se arrima al jefe. */

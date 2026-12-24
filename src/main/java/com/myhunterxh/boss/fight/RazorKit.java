@@ -16,14 +16,14 @@ final class RazorKit extends BossKit {
 
     RazorKit() {
         super(7, 13, 0.26, 0xFF7A2A);
-        move("razor_shove", 11, 14, 40).range(0, 4)
+        move("razor_shove", 14, 14, 40).range(0, 4)
                 .cue(b -> b.mark(CueArea.cone(b.self(), b.aim(), 3.9, 120)))
                 .strike(b -> {
                     if (b.hitMarks(1.0, false)) b.push(1.2, 0.35);
                 });
         serve("serve", 1).weight(18);
         serve("double_serve", 2).from(2).weight(14);
-        move("spike", 18, 20, 110).range(3, 24).pose(Pose.SLAM)
+        move("spike", 18, 20, 110).range(0, 24).back(5).pose(Pose.SLAM)
                 .cue(b -> {
                     b.mark(CueArea.circle(b.feet(), 3.0));
                     b.boss.setDeltaMovement(0, 0.62, 0);
@@ -54,7 +54,7 @@ final class RazorKit extends BossKit {
     }
 
     private Move serve(String id, int count) {
-        return move(id, 22, 22, 90).range(5, 26).pose(Pose.THROW)
+        return move(id, 22, 22, 90).range(0, 26).back(9).pose(Pose.THROW)
                 .cue(b -> b.mark(CueArea.line(b.self(), b.aim(), 27, 2.2)))
                 .strike(b -> {
                     rally = 0;

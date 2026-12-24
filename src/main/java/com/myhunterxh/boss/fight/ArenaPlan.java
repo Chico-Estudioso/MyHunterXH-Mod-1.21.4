@@ -63,8 +63,10 @@ public final class ArenaPlan {
 
     public static ArenaPlan build(ServerLevel level, BlockPos center, String boss, BossMode mode) {
         ArenaPlan plan = new ArenaPlan(center);
-        plan.shell(level, boss, mode);
-        plan.props(level, boss);
+        ArenaGuard.build(level, center.offset(-HALF, -1, -HALF), center.offset(HALF, TOP, HALF), () -> {
+            plan.shell(level, boss, mode);
+            plan.props(level, boss);
+        });
         return plan;
     }
 
@@ -121,14 +123,14 @@ public final class ArenaPlan {
         int ring = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
         int far = Math.max(Math.abs(dx), Math.abs(dz));
         Block b = switch (boss) {
-            case "illumi" -> Math.abs(dx) <= 2 ? Blocks.RED_WOOL : (dx + dz & 1) == 0 ? Blocks.POLISHED_DEEPSLATE : Blocks.DEEPSLATE_TILES;
-            case "hisoka" -> ring % 6 < 3 ? Blocks.WHITE_TERRACOTTA : Blocks.RED_TERRACOTTA;
+            case "illumi" -> Math.abs(dx) <= 2 ? Blocks.PURPLE_WOOL : (dx + dz & 1) == 0 ? Blocks.POLISHED_DEEPSLATE : Blocks.DEEPSLATE_TILES;
+            case "hisoka" -> ring % 6 < 3 ? Blocks.WHITE_TERRACOTTA : Blocks.BLUE_TERRACOTTA;
             case "razor" -> far == 12 || dz == 0 && far < 12 || ring == 4 ? Blocks.WHITE_CONCRETE : Blocks.SMOOTH_SANDSTONE;
             case "pouf" -> ring % 9 == 8 ? Blocks.DIRT_PATH : noise(dx, dz) < 3 ? Blocks.MOSS_BLOCK : Blocks.GRASS_BLOCK;
             case "uvogin" -> switch (noise(dx, dz)) {
-                case 0, 1 -> Blocks.ORANGE_TERRACOTTA;
-                case 2 -> Blocks.TERRACOTTA;
-                default -> Blocks.RED_SANDSTONE;
+                case 0, 1 -> Blocks.COARSE_DIRT;
+                case 2 -> Blocks.GRANITE;
+                default -> Blocks.PACKED_MUD;
             };
             case "neferpitou" -> noise(dx, dz) == 0 ? Blocks.CALCITE : (dx + dz) % 6 == 0 ? Blocks.CHISELED_QUARTZ_BLOCK : Blocks.SMOOTH_QUARTZ;
             // Tablero: las mismas casillas que usa su Gungi.

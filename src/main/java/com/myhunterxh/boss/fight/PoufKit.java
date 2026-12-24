@@ -27,7 +27,7 @@ final class PoufKit extends BossKit {
 
     PoufKit() {
         super(6, 11, 0.31, 0xF2D25A);
-        move("pouf_strike", 10, 12, 40).range(0, 3.8)
+        move("pouf_strike", 13, 12, 40).range(0, 3.8)
                 .cue(b -> b.mark(CueArea.cone(b.self(), b.aim(), 3.6, 110)))
                 .strike(b -> b.hitMarks(0.9, false));
         move("pollen", 22, 28, 170).range(0, 26).pose(Pose.GATHER)
@@ -45,7 +45,7 @@ final class PoufKit extends BossKit {
                     for (CueArea a : b.marks()) b.hazard(a, 120, 0.45);
                     b.sound("block.azalea_leaves.break", 1.4F, 0.7F);
                 });
-        move("scales", 14, 18, 80).range(4, 22).pose(Pose.THROW).weight(13)
+        move("scales", 14, 18, 80).range(0, 22).back(7).pose(Pose.THROW).weight(13)
                 .cue(b -> b.mark(CueArea.cone(b.self(), b.aim(), 16, 22)))
                 .active((b, t) -> {
                     int last = b.phase() > 1 ? 31 : 13;
@@ -80,6 +80,11 @@ final class PoufKit extends BossKit {
         readUntil = 0;
         b.player().displayClientMessage(Component.translatable("boss.myhunterxh.pouf_lost"), true);
         b.sound("block.amethyst_block.break", 1.0F, 1.2F);
+    }
+
+    @Override
+    protected NenTechnique knows(BossBrain b) {
+        return readUntil > b.age() ? read : NenTechnique.NONE;
     }
 
     @Override

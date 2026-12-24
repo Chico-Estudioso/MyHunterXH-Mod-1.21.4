@@ -1,6 +1,5 @@
 package com.myhunterxh.boss;
 
-import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -29,7 +28,7 @@ final class BossReturn {
         return kept;
     }
 
-    static void save(ServerPlayer p, String card) {
+    static void save(ServerPlayer p) {
         CompoundTag tag = new CompoundTag();
         tag.putString("dim", p.level().dimension().location().toString());
         tag.putDouble("x", p.getX());
@@ -37,15 +36,13 @@ final class BossReturn {
         tag.putDouble("z", p.getZ());
         tag.putFloat("yaw", p.getYRot());
         tag.putFloat("pitch", p.getXRot());
-        tag.putString("card", card);
         kept(p).put(TAG, tag);
     }
 
-    /** Ya ha ganado: la carta está bien gastada. */
-    static void cardSpent(ServerPlayer p) {
-        CompoundTag tag = kept(p).getCompound(TAG);
-        tag.putString("card", "");
-        kept(p).put(TAG, tag);
+    /** La carta con la que ha entrado, que recupera si no gana. Vacía = no hay nada que devolver. */
+    static void setCard(ServerPlayer p, String card) {
+        CompoundTag kept = kept(p);
+        if (kept.contains(TAG)) kept.getCompound(TAG).putString("card", card);
     }
 
     /** Se ha ido por su cuenta: solo se le devuelve la carta. */
@@ -57,9 +54,8 @@ final class BossReturn {
     }
 
     private static void giveBack(ServerPlayer p, String card) {
-        INenCapability cap = NenCapabilityProvider.get(p);
-        if (card.isEmpty() || cap.getCardCount(card) > 0) return;
-        cap.addCard(card, 1);
+        if (card.isEmpty()) return;
+        NenCapabilityProvider.get(p).addCard(card, 1);
         NenCapabilityProvider.sync(p);
     }
 

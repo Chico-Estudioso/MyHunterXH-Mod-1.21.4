@@ -113,6 +113,12 @@ public final class BossBrain {
         tickHazards();
         spawned.removeIf(Entity::isRemoved);
         threats.removeIf(t -> t.until < age);
+        if (!arena.contains(player.position())) {
+            // Un teletransporte lo ha sacado: dentro otra vez, que fuera solo hay vacío.
+            Vec3 in = free(player.position());
+            player.teleportTo(in.x, in.y, in.z);
+            player.resetFallDistance();
+        }
         if (!arena.contains(boss.position())) boss.teleportTo(arena.center().x, arena.floor(), arena.center().z);
         checkPhase();
         kit.tick(this);
@@ -173,6 +179,7 @@ public final class BossBrain {
     private void begin(Move next) {
         move = next;
         marks.clear();
+        if (distance() < next.back) stepBack(next.back);
         aim = yawToPlayer();
         face(aim);
         enter(State.WINDUP);
@@ -180,6 +187,27 @@ public final class BossBrain {
         next.cue.accept(this);
         level.playSound(null, boss.blockPosition(), ModSounds.vanilla("entity.evoker.prepare_attack"),
                 SoundSource.HOSTILE, 0.7F, 1.5F);
+    }
+
+    /** Se aparta de un salto para tener sitio. Con un muro detrás, sale por un lado. */
+    private void stepBack(double blocks) {
+        Vec3 away = flat(boss.position().subtract(player.position()));
+        away = away.length() < 0.1 ? forward(boss.getYRot() + 180) : away.normalize();
+        Vec3 best = boss.position();
+        double far = distance() + 1.0;
+        for (int turn : new int[] {0, 45, -45, 90, -90, 135, -135}) {
+            Vec3 to = free(feet().add(away.yRot((float) Math.toRadians(turn)).scale(blocks)));
+            double d = to.distanceTo(feet());
+            if (d > far) {
+                far = d;
+                best = to;
+            }
+            if (d > blocks - 1.0) break;
+        }
+        if (best == boss.position()) return;
+        burst(boss.getBoundingBox().getCenter(), 14, 0.35);
+        boss.setPos(best);
+        sound("entity.goat.long_jump", 0.9F, 1.3F);
     }
 
     private void strike() {
@@ -554,6 +582,11 @@ public final class BossBrain {
     /** Parte de su vida que ha perdido desde que empezó el combate. */
     public double damageTaken() {
         return damageTaken / boss.getMaxHealth();
+    }
+
+    /** Postura del jugador que el jefe ya se sabe, o NONE. */
+    public com.myhunterxh.nen.NenTechnique knows() {
+        return kit.knows(this);
     }
 
     public void decoyHit(Entity decoy) {

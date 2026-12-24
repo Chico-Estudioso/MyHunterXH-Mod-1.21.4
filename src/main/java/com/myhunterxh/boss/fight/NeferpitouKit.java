@@ -18,10 +18,10 @@ final class NeferpitouKit extends BossKit {
 
     NeferpitouKit() {
         super(2, 7, 0.38, 0xFF4F9A);
-        move("pitou_claw", 8, 10, 25).range(0, 4)
+        move("pitou_claw", 11, 10, 25).range(0, 4)
                 .cue(b -> b.mark(CueArea.cone(b.self(), b.aim(), 3.8, 110)))
                 .strike(b -> b.hitMarks(0.9, false));
-        move("pounce", 13, 20, 60).range(4, 24).pose(Pose.CROUCH).weight(18)
+        move("pounce", 13, 20, 60).range(0, 24).back(7).pose(Pose.CROUCH).weight(18)
                 .cue(b -> {
                     aimJump(b);
                     b.mark(CueArea.circle(to, 2.7));
@@ -52,7 +52,7 @@ final class NeferpitouKit extends BossKit {
                     b.wave(b.self(), 5.0F);
                     if (b.hitMarks(1.4, true)) b.push(1.2, 0.35);
                 });
-        move("doctor_blythe", 14, 16, 620).range(3, 40).pose(Pose.GATHER).weight(40)
+        move("doctor_blythe", 14, 16, 620).range(0, 40).back(8).pose(Pose.GATHER).weight(40)
                 .when(b -> b.health() < 0.75F)
                 .strike(b -> {
                     before = b.damageTaken();

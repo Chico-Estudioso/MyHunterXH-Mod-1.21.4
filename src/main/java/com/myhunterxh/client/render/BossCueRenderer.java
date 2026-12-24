@@ -61,7 +61,7 @@ public final class BossCueRenderer {
         pose.translate(-cam.x, -cam.y, -cam.z);
         for (int i = 0; i < LIVE.size(); i++) {
             Live l = LIVE.get(i);
-            draw(new Pen(vc, pose.last(), l.cue, 0.02F + 0.004F * (i % 8)), l.cue, now - l.start);
+            draw(new Pen(vc, pose.last(), l.cue, 0.05F + 0.006F * (i % 16)), l.cue, now - l.start);
         }
         pose.popPose();
         buffers.endBatch(RenderType.debugQuads());
@@ -79,13 +79,15 @@ public final class BossCueRenderer {
         if (cue.steady()) {
             float pulse = 0.5F + 0.5F * (float) Math.sin(age * 0.22F);
             pen.fill(0, 1, 0.24F + 0.10F * pulse);
+            pen.white = 0.25F;
             pen.border(0.75F);
             return;
         }
         float t = Math.max(0.0F, Math.min(1.0F, age / Math.max(1, cue.ticks())));
         pen.fill(0, 1, 0.20F);
         pen.fill(0, t, 0.34F);
-        pen.border(0.9F);
+        pen.white = 0.35F;
+        pen.border(0.95F);
     }
 
     /** Dibuja una figura sobre el suelo, entera o la parte que lleva llena. */
