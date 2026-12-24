@@ -40,6 +40,11 @@ public record StartCastPacket(String techniqueId) implements CustomPacketPayload
             HatsuCastMode mode = tech.castMode();
             if (mode != HatsuCastMode.CHANNELED && mode != HatsuCastMode.CAST_TIME) return;
 
+            if (tech instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique cht) {
+                String blk = com.myhunterxh.hatsu.custom.CustomHatsuCast.canCast(player, cap, cht);
+                if (blk != null) { player.displayClientMessage(Component.translatable(blk), true); return; }
+            }
+
             if (NenCombat.isLockedOut(cap)) {
                 player.displayClientMessage(Component.translatable("nen.myhunterxh.fail.collapse", (cap.getCollapseLockout() + 19) / 20), true);
                 return;

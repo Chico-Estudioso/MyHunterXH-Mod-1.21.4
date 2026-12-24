@@ -1,6 +1,6 @@
 # Pórpora — la isla del arco 3
 
-Estado: hecho en #297, **sin confirmar en juego** (T28–T34). Falta el Palacio, en el centro (P1–P2).
+Estado: hecho en #297, **sin confirmar en juego** (T28–T34). El Palacio, en el centro, llegó en #299 (T43).
 
 ![Mapa de la isla, boceto](img/porpora-mapa.png)
 
@@ -31,6 +31,11 @@ Entrar en una zona cerrada te devuelve al último sitio abierto, con un aviso de
 
 *Esto ya no es un boceto: son los diez lugares tal como los genera el servidor, vistos desde arriba. Los colores son los de un
 mapa de Minecraft.*
+
+![El Palacio y el renacer, fotos del cliente](img/arco4-renacer.png)
+
+*Arriba, la Tarjeta antes y después de caer ante el Primero; en medio, la elección de la habilidad nata; abajo, las posturas del
+Palacio y la Tarjeta de quien ya ha renacido.*
 
 ## Cómo se juega
 

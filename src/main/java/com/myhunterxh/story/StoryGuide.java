@@ -26,7 +26,7 @@ public final class StoryGuide {
     /** Paso actual. La clave cambia cuando cambia lo que hay que hacer; el texto puede llevar cuentas. */
     public record Step(String key, int color, String title, String text) {}
 
-    private static final int EXAM = 0xFF6FCF6F, UNDERWORLD = 0xFFE0263C, ISLAND = 0xFF44D6A8;
+    private static final int EXAM = 0xFF6FCF6F, UNDERWORLD = 0xFFE0263C, ISLAND = 0xFF44D6A8, PALACE = 0xFFF2EAD0;
     private static final String WAITING = "_rango";
     private static final String SEEN = "myhunterxh_story_step";
 
@@ -75,16 +75,37 @@ public final class StoryGuide {
         return new Step("a1_" + key, EXAM, "El Examen del Cazador", text);
     }
 
+    /** Arco 4: del latido a la habilidad nata. Null si no toca: antes de Meruem, o ya renacido y elegido. */
+    private static Step palace(INenCapability cap) {
+        if (cap.innate().mustChoose()) {
+            return new Step("a4_nata", PALACE, "El eco", "Queda una sola cosa dentro de ti. Elige tu habilidad nata en la Tarjeta de Cazador.");
+        }
+        if (cap.innate().isReborn() || !Bosses.allDefeated(cap)) return null;
+        return new Step("a4_palacio", PALACE, "El Palacio",
+                "El talismán tira de ti hacia el centro de la isla. Ve al Palacio, y ve con todo lo que tengas.");
+    }
+
+    /** Segunda vuelta: hasta el nivel de antes, volver a subir; después, los jefes otra vez. */
+    private static Step reborn(INenCapability cap) {
+        int former = cap.innate().formerLevel();
+        if (cap.getHunterLevel() < former) {
+            return new Step("a4_subir", PALACE, "Volver a empezar", "Vuelve a tu nivel de antes (" + cap.getHunterLevel() + "/" + former
+                    + "): hasta entonces aprendes más deprisa. Netero puede volver a presentarte a un mentor.");
+        }
+        return new Step("a4_fin", PALACE, "Volver a empezar",
+                "Ya eres quien eras, y algo más. Los jefes de la isla vuelven a estar en pie. Lo que viene todavía no tiene nombre.");
+    }
+
     private static Step island(INenCapability cap) {
+        Step palace = palace(cap);
+        if (palace != null) return palace;
+        if (cap.innate().isReborn()) return reborn(cap);
         if (cap.getIslandAnswer().isEmpty() && Bosses.ordered().stream().noneMatch(b -> cap.hasDefeatedBoss(b.id()))) {
             return new Step("a3_llave", ISLAND, "Greed Island", "Usa la Llave de la Pórpora para entrar en la isla.");
         }
         BossDef boss = Bosses.firstUndefeated(cap);
         int done = (int) Bosses.ordered().stream().filter(b -> cap.hasDefeatedBoss(b.id())).count();
         String title = "Greed Island · " + done + "/" + Bosses.ordered().size() + " jefes";
-        if (boss == null) {
-            return new Step("a3_fin", ISLAND, title, "El centro de la isla sigue cerrado. Lo que hay dentro ya sabe que existes.");
-        }
         return new Step("a3_" + boss.id(), ISLAND, title, "Entrena en las zonas abiertas y vence a "
                 + boss.type().get().getDescription().getString()
                 + ": fabrica su carta, guárdala en el Libro de Cartas y úsala desde él.");

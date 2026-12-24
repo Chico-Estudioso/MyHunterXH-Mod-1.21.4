@@ -26,6 +26,7 @@ public final class SitePlan {
             case CONTRATOS -> new int[]{0, 7};
             case CARRERA, CACERIA -> new int[]{0, 3};
             case CIENAGA -> new int[]{0, 3};
+            case PALACIO -> new int[]{0, PalacePlan.ARRIVAL_Z};
             default -> new int[]{0, 0};
         };
     }
@@ -49,9 +50,16 @@ public final class SitePlan {
     private static final int[][] SWAMP_LAMPS = {{-6, -9}, {9, -14}, {16, 2}, {4, 8}, {-10, 15}, {-19, -1}};
 
     /** Medio lado y altura de la caja que ocupa un plano. */
-    public static final int REACH = 40;
+    static final int REACH = 40;
     public static final int DEPTH = 12;
-    public static final int HEIGHT = 26;
+
+    public static int reach(IslandSite site) {
+        return site == IslandSite.PALACIO ? 62 : REACH;
+    }
+
+    public static int height(IslandSite site) {
+        return site == IslandSite.PALACIO ? 50 : 26;
+    }
 
     private SitePlan() {}
 
@@ -67,6 +75,7 @@ public final class SitePlan {
             case PLAYA -> beach(c);
             case CIENAGA -> swamp(c);
             case CORRIENTE -> wind(c);
+            case PALACIO -> PalacePlan.draw(c);
         }
     }
 

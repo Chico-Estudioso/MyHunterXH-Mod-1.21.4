@@ -124,7 +124,9 @@ public final class Bestiary {
             new Entry("porpora_titiritero", "Titiritero de Pórpora", Category.AMENAZA, NenType.MANIPULATOR,
                     "Te frena primero y te golpea después."),
             new Entry("porpora_vidente", "Vidente de Pórpora", Category.AMENAZA, NenType.SPECIALIST,
-                    "Sabe por dónde vas a atacar. La más fuerte de los guardianes."));
+                    "Sabe por dónde vas a atacar. La más fuerte de los guardianes."),
+            new Entry("el_primero", "El Primero", Category.AMENAZA, null,
+                    "No tiene tipo de Nen. No cabe en ninguna ficha. El talismán era suyo."));
 
     public static List<Entry> all() {
         return ENTRIES;

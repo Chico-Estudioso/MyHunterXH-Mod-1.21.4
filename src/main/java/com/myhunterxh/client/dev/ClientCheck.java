@@ -6,58 +6,69 @@ import com.myhunterxh.client.screen.AchievementsScreen;
 import com.myhunterxh.client.screen.AlchemyTableScreen;
 import com.myhunterxh.client.screen.BankScreen;
 import com.myhunterxh.client.screen.CardBookScreen;
-import com.myhunterxh.client.screen.ExamQuizScreen;
-import com.myhunterxh.client.screen.HunterComputerScreen;
-import com.myhunterxh.client.screen.MafiaMissionScreen;
-import com.myhunterxh.client.screen.MauSelectScreen;
-import com.myhunterxh.client.screen.NenGuideScreen;
-import com.myhunterxh.client.screen.NenRevealScreen;
-import com.myhunterxh.client.screen.ShopScreen;
-import com.myhunterxh.client.screen.ShuSelectScreen;
-import com.myhunterxh.client.screen.TrainingScreen;
-import com.myhunterxh.client.screen.UmbrellaTreeScreen;
-import com.myhunterxh.common.registry.ModEntities;
-import com.myhunterxh.common.registry.ModItems;
-import com.myhunterxh.exam.QuestionBank;
-import com.myhunterxh.nen.NenTechnique;
-import com.myhunterxh.nen.technique.RenHandler;
-import com.myhunterxh.nen.technique.Stances;
-import com.myhunterxh.nen.technique.ZetsuHandler;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.world.item.ItemStack;
 import com.myhunterxh.client.screen.CharacterCreationScreen;
+import com.myhunterxh.client.screen.ExamQuizScreen;
 import com.myhunterxh.client.screen.GachaScreen;
 import com.myhunterxh.client.screen.HatsuCreatorScreen;
 import com.myhunterxh.client.screen.HatsuLoadoutScreen;
 import com.myhunterxh.client.screen.HatsuTreeScreen;
 import com.myhunterxh.client.screen.HunterCardScreen;
+import com.myhunterxh.client.screen.HunterComputerScreen;
 import com.myhunterxh.client.screen.HunterPhoneScreen;
+import com.myhunterxh.client.screen.InnateCreatorScreen;
 import com.myhunterxh.client.screen.IslandMapScreen;
+import com.myhunterxh.client.screen.MafiaMissionScreen;
+import com.myhunterxh.client.screen.MauSelectScreen;
 import com.myhunterxh.client.screen.MissionBoardScreen;
+import com.myhunterxh.client.screen.NenGuideScreen;
+import com.myhunterxh.client.screen.NenRevealScreen;
 import com.myhunterxh.client.screen.RoleSelectScreen;
+import com.myhunterxh.client.screen.ShopScreen;
+import com.myhunterxh.client.screen.ShuSelectScreen;
 import com.myhunterxh.client.screen.StoryChoiceScreen;
+import com.myhunterxh.client.screen.TrainingScreen;
+import com.myhunterxh.client.screen.UmbrellaTreeScreen;
+import com.myhunterxh.client.screen.ZeroScreen;
+import com.myhunterxh.common.registry.ModEntities;
+import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.common.registry.ModWorldNpcs;
+import com.myhunterxh.entity.AbstractNenNpc;
+import com.myhunterxh.entity.WorldNpcEntity;
+import com.myhunterxh.exam.QuestionBank;
 import com.myhunterxh.hatsu.CastFocus;
 import com.myhunterxh.hatsu.HatsuRegistry;
+import com.myhunterxh.nen.ElementAffinity;
+import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.innate.InnateAbility;
+import com.myhunterxh.nen.innate.InnateBuild;
+import com.myhunterxh.nen.innate.InnateOath;
 import com.myhunterxh.nen.system.NenProgression;
-import com.myhunterxh.network.CastPosePacket;
+import com.myhunterxh.nen.technique.RenHandler;
+import com.myhunterxh.nen.technique.Stances;
+import com.myhunterxh.nen.technique.ZetsuHandler;
 import com.myhunterxh.network.CastPosePacket.Phase;
+import com.myhunterxh.network.CastPosePacket;
 import com.myhunterxh.network.ChargedHatsuPacket;
 import com.myhunterxh.network.OpenIslandMapPacket;
 import com.myhunterxh.network.OpenStoryChoicePacket;
+import com.myhunterxh.network.RebornPacket;
 import com.myhunterxh.network.StartChargePacket;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -71,7 +82,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import javax.imageio.ImageIO;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
@@ -79,8 +89,10 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import javax.imageio.ImageIO;
 
 /**
  * Arranca el cliente de verdad en la CI y le hace fotos ({@code -Dmyhunterxh.clientCheck=true}): las posturas de cada
@@ -280,11 +292,42 @@ public final class ClientCheck {
         screen(mc, "logros", AchievementsScreen::new);
         screen(mc, "telefono", () -> new HunterPhoneScreen("", "", "killua", "gon,killua,hisoka",
                 "FF6FCF6FEl Examen del Cazador\nAprende tu primer Hatsu con un mentor. El GPS te lleva al Puesto de Cazadores."));
-        screen(mc, "mapa", () -> new IslandMapScreen(new OpenIslandMapPacket(0x1F, 1, 0b10, "", 200)));
+        screen(mc, "mapa", () -> new IslandMapScreen(new OpenIslandMapPacket(0x7F, 1, 0b10, "palacio", 200)));
         screen(mc, "pregunta", () -> new StoryChoiceScreen(new OpenStoryChoicePacket(1, "kurapika", "Kurapika",
                 "¿Qué haces con el Ojo de Aura?", List.of(Component.literal("Sellarlo"), Component.literal("Conservarlo")),
                 List.of(Component.literal("Más seguro, menos poder."), Component.literal("Más poder, y tú pagas.")))));
         screen(mc, "gacha", GachaScreen::new);
+        // Arco 4: lo que se va, el eco y las tres habilidades natas.
+        RebornPacket lost = new RebornPacket(new int[] {82, 64, 71, 90, 55, 48}, 63, 14, 25_000, "Hatsu propio");
+        screen(mc, "cero-antes", () -> new ZeroScreen(lost, 5_500));
+        screen(mc, "cero-encoge", () -> new ZeroScreen(lost, 12_200));
+        screen(mc, "cero-final", () -> new ZeroScreen(lost, 17_500));
+        screen(mc, "cero-eco", () -> new ZeroScreen(lost, 25_000));
+        screen(mc, "nata-devorador", () -> new InnateCreatorScreen(new InnateBuild(InnateAbility.DEVORADOR, new int[] {2, 1, 0},
+                Set.of(), ElementAffinity.NONE)));
+        screen(mc, "nata-elemento", () -> new InnateCreatorScreen(new InnateBuild(InnateAbility.ELEMENTO, new int[] {2, 1, 2},
+                Set.of(InnateOath.FRAGIL), ElementAffinity.HIELO)));
+        screen(mc, "nata-pulso", () -> new InnateCreatorScreen(new InnateBuild(InnateAbility.PULSO, new int[] {3, 2, 0},
+                Set.of(InnateOath.SIN_ZETSU, InnateOath.AURA_LENTA), ElementAffinity.NONE)));
+        then(1, () -> server(p -> {
+            INenCapability cap = NenCapabilityProvider.get(p);
+            cap.innate().setRebirths(1);
+            cap.innate().setBuild(new InnateBuild(InnateAbility.PULSO, new int[] {2, 2, 0}, Set.of(InnateOath.SIN_ZETSU), ElementAffinity.NONE));
+            NenCapabilityProvider.sync(p);
+        }));
+        screen(mc, "tarjeta-renacido", HunterCardScreen::new);
+        then(10, () -> { inside(mc); mc.player.setXRot(-20.0F); });
+        then(9, () -> photo(mc, "hud-pulso"));
+        then(1, () -> mc.player.setXRot(0.0F));
+        // El Primero sentado y dos Guardianes de rodillas, de frente y de lado.
+        then(1, () -> server(p -> {
+            npc(p, ModWorldNpcs.EL_PRIMERO.get(), 0.0, 4.0, 180.0F, AbstractNenNpc.Posture.SIT);
+            npc(p, ModWorldNpcs.PORPORA_CENTINELA.get(), -2.0, 4.0, 180.0F, AbstractNenNpc.Posture.KNEEL);
+            npc(p, ModWorldNpcs.PORPORA_VIDENTE.get(), 2.0, 4.0, 90.0F, AbstractNenNpc.Posture.KNEEL);
+        }));
+        then(30, () -> mc.options.hideGui = true);
+        then(10, () -> photo(mc, "posturas-palacio"));
+        then(1, () -> mc.options.hideGui = false);
         screen(mc, "contratos", MissionBoardScreen::new);
         screen(mc, "roles", RoleSelectScreen::new);
         screen(mc, "personaje", CharacterCreationScreen::new);
@@ -309,6 +352,16 @@ public final class ClientCheck {
         then(4, () -> mc.setScreen(open.get()));
         then(14, () -> photo(mc, "gui-" + name));
         then(1, () -> mc.setScreen(null));
+    }
+
+    private static void npc(ServerPlayer p, EntityType<WorldNpcEntity> type, double dx, double dz, float yaw, AbstractNenNpc.Posture posture) {
+        WorldNpcEntity e = type.create(p.serverLevel(), EntitySpawnReason.LOAD);
+        e.moveTo(p.getX() + dx, p.getY(), p.getZ() + dz, yaw, 0.0F);
+        e.setYHeadRot(yaw);
+        e.setYBodyRot(yaw);
+        e.setNoAi(true);
+        e.setPosture(posture);
+        p.serverLevel().addFreshEntity(e);
     }
 
     private static void pose(Minecraft mc, Phase phase, CastFocus focus, NenType type, int ticks) {

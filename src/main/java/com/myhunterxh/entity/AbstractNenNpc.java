@@ -1,5 +1,8 @@
 package com.myhunterxh.entity;
 
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
@@ -38,11 +41,29 @@ public abstract class AbstractNenNpc extends PathfinderMob implements GeoEntity 
     private static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("attack");
     private static final RawAnimation CAST = RawAnimation.begin().thenPlay("cast");
 
+    private static final RawAnimation KNEEL = RawAnimation.begin().thenLoop("kneel");
+    private static final RawAnimation SIT = RawAnimation.begin().thenLoop("sit");
+
+    /** Cómo está colocado cuando no hace nada. */
+    public enum Posture { NONE, KNEEL, SIT }
+
+    private static final EntityDataAccessor<Byte> DATA_POSTURE =
+            SynchedEntityData.defineId(AbstractNenNpc.class, EntityDataSerializers.BYTE);
+
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     protected AbstractNenNpc(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
     }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_POSTURE, (byte) 0);
+    }
+
+    public void setPosture(Posture posture) { entityData.set(DATA_POSTURE, (byte) posture.ordinal()); }
+    public Posture getPosture() { return Posture.values()[entityData.get(DATA_POSTURE)]; }
 
     /** Atributos base comunes; las subclases pueden ajustar valores. */
     public static AttributeSupplier.Builder createBaseAttributes() {
@@ -85,6 +106,8 @@ public abstract class AbstractNenNpc extends PathfinderMob implements GeoEntity 
     }
 
     private PlayState moveController(AnimationState<AbstractNenNpc> state) {
+        Posture posture = getPosture();
+        if (posture != Posture.NONE) return state.setAndContinue(posture == Posture.KNEEL ? KNEEL : SIT);
         if (state.isMoving()) {
             return state.setAndContinue(WALK);
         }

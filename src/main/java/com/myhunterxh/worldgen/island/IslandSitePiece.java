@@ -36,8 +36,8 @@ public class IslandSitePiece extends StructurePiece {
 
     public IslandSitePiece(IslandSite site) {
         super(ModStructures.ISLAND_SITE_PIECE.get(), 0, new BoundingBox(
-                site.x - SitePlan.REACH, site.floor - SitePlan.DEPTH, site.z - SitePlan.REACH,
-                site.x + SitePlan.REACH, site.floor + SitePlan.HEIGHT, site.z + SitePlan.REACH));
+                site.x - SitePlan.reach(site), site.floor - SitePlan.DEPTH, site.z - SitePlan.reach(site),
+                site.x + SitePlan.reach(site), site.floor + SitePlan.height(site), site.z + SitePlan.reach(site)));
         this.site = site;
     }
 

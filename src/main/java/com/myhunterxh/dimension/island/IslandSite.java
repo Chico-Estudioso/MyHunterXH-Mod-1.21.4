@@ -1,8 +1,8 @@
 package com.myhunterxh.dimension.island;
 
 /**
- * Lugares fijos de la isla: el santuario de llegada, las tres poblaciones y un campo de entrenamiento por zona. El
- * terreno se allana solo bajo cada uno. Sin clases de Minecraft.
+ * Lugares fijos de la isla: el santuario de llegada, las tres poblaciones, un campo de entrenamiento por zona y el
+ * Palacio. El terreno se allana solo bajo cada uno. Sin clases de Minecraft.
  */
 public enum IslandSite {
     //                          ángulo  distancia  radio llano  altura
@@ -15,9 +15,11 @@ public enum IslandSite {
     CANTERA("cantera", Kind.TRAINING, IslandZone.SIERRA,         210, 640, 18, 112),
     PLAYA("playa", Kind.TRAINING, IslandZone.COSTA,              270, 850, 18, 65),
     CIENAGA("cienaga", Kind.TRAINING, IslandZone.PANTANO,        330, 640, 24, 64),
-    CORRIENTE("corriente", Kind.TRAINING, IslandZone.ALTIPLANO,   30, 640, 18, 114);
+    CORRIENTE("corriente", Kind.TRAINING, IslandZone.ALTIPLANO,   30, 640, 18, 114),
+    /** En el centro de la cumbre, que no cae justo en el centro de la isla. */
+    PALACIO("palacio", Kind.PALACE, IslandZone.CENTRO,            75,  78, 60, 146);
 
-    public enum Kind { HUB, TOWN, TRAINING }
+    public enum Kind { HUB, TOWN, TRAINING, PALACE }
 
     public final String id;
     public final Kind kind;

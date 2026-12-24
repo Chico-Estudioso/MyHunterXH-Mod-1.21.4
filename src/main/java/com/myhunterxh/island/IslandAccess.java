@@ -41,7 +41,7 @@ public final class IslandAccess {
     }
 
     public static boolean isOpen(INenCapability cap, IslandZone zone) {
-        return zone.boss != null && (zone.boss.isEmpty() || cap.hasDefeatedBoss(zone.boss));
+        return zone.boss.isEmpty() || cap.hasDefeatedBoss(zone.boss);
     }
 
     /** Entrega la llave si no la lleva. */
@@ -63,7 +63,9 @@ public final class IslandAccess {
         }
         if (p.isCreative() || p.isSpectator()) return;
         IslandZone zone = IslandShape.zoneAt(x, z);
-        if (isOpen(NenCapabilityProvider.get(p), zone)) {
+        INenCapability cap = NenCapabilityProvider.get(p);
+        // Al renacer, los jefes vuelven a estar en pie y el centro se cierra: quien aún está despertando no se mueve.
+        if (isOpen(cap, zone) || zone == IslandZone.CENTRO && cap.innate().mustChoose()) {
             LAST.put(p.getUUID(), p.position());
             return;
         }
@@ -81,7 +83,6 @@ public final class IslandAccess {
     }
 
     public static Component lockedMessage(IslandZone zone) {
-        if (zone.boss == null) return Component.translatable("island.myhunterxh.center_locked");
         return Component.translatable("island.myhunterxh.zone_locked", Component.translatable(zone.key()),
                 Component.translatable("entity.myhunterxh." + zone.boss));
     }

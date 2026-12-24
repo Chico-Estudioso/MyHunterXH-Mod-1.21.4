@@ -12,15 +12,15 @@ public enum IslandZone {
     COSTA("costa",        270, "razor",      70,   9, 260),
     PANTANO("pantano",    330, "pouf",       63,   3, 120),
     ALTIPLANO("altiplano", 30, "uvogin",    112,   5,  45),
-    /** Donde está el Palacio (arco 4). De momento, cerrado siempre. */
-    CENTRO("centro",       -1, null,        146,   0,   1);
+    /** Donde está el Palacio (arco 4). Se abre al caer el último jefe. */
+    CENTRO("centro",       -1, "meruem",        146,   0,   1);
 
     private static final IslandZone[] SECTORS = {PRADERA, BOSQUE, SIERRA, COSTA, PANTANO, ALTIPLANO};
 
     public final String id;
     /** Centro de su sector en grados (0 = este, 90 = sur), o -1 si no es un sector. */
     public final int angle;
-    /** Jefe de Greed Island que hay que vencer para entrar. Vacío = abierta; null = cerrada. */
+    /** Jefe de Greed Island que hay que vencer para entrar. Vacío = abierta. */
     public final String boss;
     final double base;
     final double relief;

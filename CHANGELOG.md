@@ -3,6 +3,29 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.68.0] — 2026-12-24 — El Palacio y el renacer
+
+**Arco 4: el final de la Parte 1.** Al caer Meruem, el talismán empieza a latir y el centro de la isla se abre. Dentro hay un
+palacio, los Guardianes de rodillas y alguien sentado en los escalones que no tiene Nen. No se le puede ganar.
+
+**Renacer.** Vuelves a nivel 1. Pierdes Hatsus, atributos, Maus, reputación y mentores. Se quedan tu nombre, tu clan, tus
+cartas, el Bestiario, los logros, la mitad del Jenny y **un Hatsu creado por ti**, dormido hasta ★2. Los objetos no se tocan,
+pero los más potentes del mod piden rango para usarse. Hasta tu nivel de antes, la experiencia cuenta doble.
+
+**Habilidad nata (tecla J).** Es lo único que queda dentro, y se elige una sola vez. Cada una se ajusta con puntos y
+contrapartes, como en el Creador de Hatsus:
+
+- **Devorador**: absorbes a cada enemigo de Nen que vences. Entrenas lo que mejor se le daba y te quedas una técnica suya.
+- **Señor del elemento**: eliges un elemento. Tus técnicas cuestan menos y dejan su huella. La tecla suelta un estallido.
+- **Pulso perfecto**: un aro late alrededor de la mira. Si sueltas la técnica justo en el latido, sale gratis y pega más.
+
+La Tarjeta enseña tu habilidad y cuántas veces has renacido. Antes de borrar nada se guarda una copia:
+`/hxh renacer restaurar` la recupera.
+
+**De paso:** en primera persona, tu propia aura ya no te tapa la vista.
+
+Para probar: `/hxh isla palacio`, `/hxh renacer` y `/hxh nata`.
+
 ## [0.67.0] — 2026-12-24 — Cargar de verdad
 
 **Cargar una técnica es una animación.** El cuerpo entero toma postura y la energía se junta donde toca: en el puño, entre las

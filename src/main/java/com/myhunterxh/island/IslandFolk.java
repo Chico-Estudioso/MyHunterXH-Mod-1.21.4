@@ -43,6 +43,10 @@ public final class IslandFolk {
         return e.getPersistentData().contains(TAG);
     }
 
+    public static boolean isRole(Entity e, String role) {
+        return role.equals(e.getPersistentData().getString(TAG));
+    }
+
     /** Hablarle. True si lo ha atendido él (si no, sigue lo normal de esa entidad). */
     static boolean talk(ServerPlayer p, Entity npc) {
         if (!isResident(npc)) return false;
@@ -54,6 +58,7 @@ public final class IslandFolk {
                     npc.getDisplayName(),
                     Component.translatable("island.myhunterxh.hint" + (1 + p.getRandom().nextInt(HINTS)))));
             case "maestro" -> teach(p, npc);
+            case "guardian" -> p.displayClientMessage(Component.translatable("island.myhunterxh.guardian"), true);
             default -> { return false; }
         }
         return true;

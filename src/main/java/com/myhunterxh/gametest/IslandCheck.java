@@ -4,28 +4,39 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.common.registry.ModCapabilities;
+import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.dimension.Porpora;
 import com.myhunterxh.dimension.island.IslandShape;
 import com.myhunterxh.dimension.island.IslandSite;
 import com.myhunterxh.dimension.island.IslandZone;
+import com.myhunterxh.dimension.island.PalacePlan;
 import com.myhunterxh.dimension.island.RaceTrack;
 import com.myhunterxh.dimension.island.SitePlan;
+import com.myhunterxh.entity.AbstractNenNpc;
 import com.myhunterxh.entity.NenProjectile;
 import com.myhunterxh.entity.WorldNpcEntity;
+import com.myhunterxh.hatsu.custom.CustomHatsuData;
+import com.myhunterxh.hatsu.custom.HatsuLookup;
 import com.myhunterxh.island.IslandFoes;
 import com.myhunterxh.island.IslandFolk;
 import com.myhunterxh.island.IslandMap;
 import com.myhunterxh.island.training.IslandTraining;
 import com.myhunterxh.island.training.Trainings;
+import com.myhunterxh.nen.ElementAffinity;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.innate.InnateAbility;
+import com.myhunterxh.nen.innate.InnateBuild;
+import com.myhunterxh.nen.innate.Rebirth;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.nen.technique.KenHandler;
 import com.myhunterxh.nen.technique.RenHandler;
 import com.myhunterxh.nen.technique.TenHandler;
+import com.myhunterxh.story.StoryEncounters;
+import com.myhunterxh.story.palace.PalaceStory;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -58,14 +69,13 @@ import java.util.function.BooleanSupplier;
 
 /**
  * Comprobación de la isla en un servidor dedicado de verdad, con sus dimensiones. Solo se activa en la CI
- * ({@code -Dmyhunterxh.islandCheck=true}): genera los diez lugares y un trozo de cada zona, juega los entrenamientos con
+ * ({@code -Dmyhunterxh.islandCheck=true}): genera todos los lugares y un trozo de cada zona, juega los entrenamientos con
  * un jugador simulado, escribe «ISLA OK» o los fallos en el registro y apaga el servidor.
  */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID)
 public final class IslandCheck {
 
     private static final boolean ON = Boolean.getBoolean("myhunterxh.islandCheck");
-    private static final int SITE_CHUNKS = 3;
     private static final int WILD_CHUNKS = 1;
     /** Bloques por tick de alguien que corre sin apurar. */
     private static final double RUN = 0.26;
@@ -106,7 +116,7 @@ public final class IslandCheck {
         }
         server.tickRateManager().requestGameToSprint(200_000);
         List<BlockPos> wild = wildSpots();
-        for (IslandSite site : IslandSite.values()) force(island, site.x, site.z, SITE_CHUNKS);
+        for (IslandSite site : IslandSite.values()) force(island, site.x, site.z, SitePlan.reach(site) / 16 + 1);
         for (BlockPos pos : wild) force(island, pos.getX(), pos.getZ(), WILD_CHUNKS);
 
         STEPS.add(terrain(island));
@@ -121,6 +131,7 @@ public final class IslandCheck {
         for (IslandTraining training : IslandTraining.values()) addTraining(training);
         STEPS.add(once(() -> checkDeathAndReturn(server)));
         addFoes(island);
+        addPalace(island);
         STEPS.add(once(() -> checkLeave(server)));
     }
 
@@ -224,7 +235,7 @@ public final class IslandCheck {
         expect(level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
                 && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty(), site + ": se llega dentro de un bloque");
 
-        AABB area = AABB.ofSize(new Vec3(site.x, site.floor + 6, site.z), SitePlan.REACH * 2, 60, SitePlan.REACH * 2);
+        AABB area = AABB.ofSize(new Vec3(site.x, site.floor + 6, site.z), SitePlan.reach(site) * 2, 60, SitePlan.reach(site) * 2);
         List<Mob> folk = new ArrayList<>(level.getEntitiesOfClass(Mob.class, area, IslandFolk::isResident));
         int[] planned = {0};
         SitePlan.draw(site, new SitePlan.Canvas() {
@@ -287,11 +298,11 @@ public final class IslandCheck {
         MyHunterXH.LOGGER.info("ISLA: {} menas y {} troncos en {} zonas de 41x41", ore, logs, spots.size());
     }
 
-    /** Vista desde arriba de los diez lugares, en el registro como PNG en base64. */
+    /** Vista desde arriba de los lugares, en el registro como PNG en base64. */
     private static void picture(ServerLevel level) {
-        int side = SitePlan.REACH * 2, gap = 4;
+        int side = SitePlan.reach(IslandSite.SANTUARIO) * 2, gap = 4;
         IslandSite[] sites = IslandSite.values();
-        BufferedImage image = new BufferedImage(5 * (side + gap), 2 * (side + gap), BufferedImage.TYPE_INT_RGB);
+        BufferedImage image = new BufferedImage(5 * (side + gap), 3 * (side + gap), BufferedImage.TYPE_INT_RGB);
         for (int i = 0; i < sites.length; i++) {
             int ox = i % 5 * (side + gap), oz = i / 5 * (side + gap);
             for (int dx = 0; dx < side; dx++) {
@@ -324,6 +335,7 @@ public final class IslandCheck {
     private static void place(double x, double y, double z) {
         player.teleportTo(player.serverLevel(), x, y, z, Set.of(), 0, 0, false);
         player.serverLevel().getChunkSource().move(player);
+        expect(player.position().distanceTo(new Vec3(x, y, z)) < 1, "La prueba no consigue mover al jugador");
     }
 
     private static void checkEntry(MinecraftServer server, ServerLevel island) {
@@ -443,6 +455,7 @@ public final class IslandCheck {
         player.setHealth(0.5F);
         player.die(player.damageSources().fellOutOfWorld());
         player = server.getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
+        player.connection.player = player; // lo hace la conexión al pedir reaparecer; sin esto, los viajes mueven al muerto
         expect(Porpora.isInside(player) && player.position().distanceTo(Porpora.arrival(IslandSite.SANTUARIO)) < 3,
                 "Al morir en la isla no se despierta en el santuario: " + player.level().dimension().location() + " " + player.position());
         expect(NenCapabilityProvider.get(player).getTrainingBest(IslandZone.SIERRA.id) == gold, "Se pierden los entrenamientos al morir");
@@ -472,6 +485,65 @@ public final class IslandCheck {
                 expect(Math.abs(level - want) <= 4, foe.getType().toShortString() + " de nivel " + level + ", se esperaba " + want);
                 expect(IslandSite.near(foe.getX(), foe.getZ(), 0) == null, "Enemigo dentro de " + IslandSite.near(foe.getX(), foe.getZ(), 0));
             }
+        }));
+    }
+
+    /**
+     * El arco 4 entero: los Guardianes se arrodillan, el combate que no se gana, el renacer, la copia de seguridad y la
+     * elección de habilidad nata.
+     */
+    private static void addPalace(ServerLevel island) {
+        IslandSite site = IslandSite.PALACIO;
+        String own = HatsuLookup.slotId(1);
+        STEPS.add(once(() -> {
+            NenConfig.COMMON.firstPatienceSeconds.set(3);
+            NenConfig.COMMON.firstRestSeconds.set(1);
+            INenCapability cap = NenCapabilityProvider.get(player);
+            cap.markBossDefeated("meruem");
+            cap.setHunterXP(NenProgression.xpForLevel(60));
+            NenProgression.recalculate(cap);
+            cap.setJenny(1_000);
+            cap.setCustomHatsu(own, CustomHatsuData.defaultFor(NenType.ENHANCER));
+            cap.learnHatsu(own);
+            cap.learnHatsu("nen_ball");
+            place(site.x + 0.5, site.floor + 1, site.z + 30.5);
+        }));
+        STEPS.add(() -> pause(30));
+        STEPS.add(once(() -> {
+            expect(IslandSite.near(player.getX(), player.getZ(), 0) == site, "El Palacio echa a quien ha vencido a Meruem: " + player.position());
+            List<WorldNpcEntity> guards = island.getEntitiesOfClass(WorldNpcEntity.class, player.getBoundingBox().inflate(30),
+                    e -> IslandFolk.isRole(e, "guardian"));
+            expect(guards.size() == 12, "Guardianes en la avenida: " + guards.size());
+            for (WorldNpcEntity guard : guards) {
+                boolean near = guard.distanceTo(player) < PalaceStory.KNEEL;
+                expect(near == (guard.getPosture() == AbstractNenNpc.Posture.KNEEL),
+                        "Guardián a " + guard.distanceTo(player) + " bloques: " + guard.getPosture());
+            }
+            place(site.x + 0.5, site.floor + PalacePlan.HALL_FLOOR, site.z + PalacePlan.ARENA_Z + 3.5);
+        }));
+        STEPS.add(() -> NenCapabilityProvider.get(player).innate().isReborn());
+        STEPS.add(() -> pause(25));
+        STEPS.add(once(() -> {
+            INenCapability cap = NenCapabilityProvider.get(player);
+            MyHunterXH.LOGGER.info("ISLA: renacido a nivel {}, antes {}", cap.getHunterLevel(), cap.innate().formerLevel());
+            expect(cap.getHunterLevel() == 1 && cap.innate().formerLevel() == 60, "El renacer no devuelve al nivel 1");
+            expect(cap.getJenny() == 500, "No queda la mitad del Jenny: " + cap.getJenny());
+            expect(cap.getLearnedHatsu().equals(Set.of(HatsuLookup.slotId(0))), "Hatsus después de renacer: " + cap.getLearnedHatsu());
+            expect(cap.getDefeatedBosses().isEmpty(), "Los jefes siguen vencidos");
+            expect(cap.getBestiaryDiscovered().contains("el_primero"), "El Primero no queda en el Bestiario");
+            expect(cap.innate().mustChoose() && player.isAlive(), "No queda pendiente elegir la habilidad nata");
+            expect(IslandSite.near(player.getX(), player.getZ(), 0) == site, "Al renacer lo echan del Palacio antes de elegir");
+            expect(!StoryEncounters.isFighting(player) && island.getEntitiesOfClass(WorldNpcEntity.class,
+                    player.getBoundingBox().inflate(60), e -> e.getType() == ModWorldNpcs.EL_PRIMERO.get()).isEmpty(), "El Primero sigue ahí");
+            expect(Rebirth.restore(player) && cap.getHunterLevel() == 60 && cap.getLearnedHatsu().contains("nen_ball")
+                    && !cap.innate().isReborn(), "La copia de antes de renacer no devuelve lo que había");
+            PalaceStory.fall(player, own);
+            PalaceStory.chosen(player, new InnateBuild(InnateAbility.DEVORADOR, new int[]{3, 3, 3}, Set.of(), ElementAffinity.NONE));
+            expect(cap.innate().mustChoose(), "Se acepta una habilidad nata sin puntos para pagarla");
+            PalaceStory.chosen(player, new InnateBuild(InnateAbility.DEVORADOR, new int[]{2, 1, 0}, Set.of(), ElementAffinity.NONE));
+            expect(cap.innate().is(InnateAbility.DEVORADOR), "No se guarda la habilidad nata");
+            expect(!Porpora.isInside(player), "Al elegir no se despierta fuera de la isla");
+            expect(IslandMap.enter(player), "Quien ha renacido no puede volver a la isla");
         }));
     }
 

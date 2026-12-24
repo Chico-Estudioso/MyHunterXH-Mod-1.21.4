@@ -17,6 +17,9 @@ import net.minecraft.network.codec.StreamCodec;
 public record RivalSheet(String entity, Component name, NenType type, int[] values, float health, float maxHealth,
                          Verdict verdict, int worst) {
 
+    /** Valor de un atributo que no cabe en la ficha: el dibujo se sale de la rejilla. */
+    public static final int BEYOND = 125;
+
     /** Cómo saldría la pelea, de mejor a peor para el jugador. */
     public enum Verdict {
         PAN_COMIDO("pan_comido", 0xFF78DC8C),

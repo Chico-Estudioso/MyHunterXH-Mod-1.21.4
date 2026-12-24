@@ -4,12 +4,13 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.story.StoryChoices;
 import com.myhunterxh.story.StoryDialogue;
+import com.myhunterxh.story.palace.PalaceStory;
 import com.myhunterxh.nen.system.AuraEye;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 
-/** Las escenas del arco 3 que pasan en la isla: la entrada y lo que dice Meruem al caer. */
+/** Las escenas del arco 3 que pasan en la isla: la entrada y lo que dice Meruem al caer. Ahí empieza el arco 4. */
 public final class IslandStory {
 
     private static final String VOICE = "§a[Voz de la isla] §f";
@@ -52,10 +53,16 @@ public final class IslandStory {
 
     /** Meruem, la primera vez que cae. */
     public static void afterMeruem(ServerPlayer p) {
+        if (NenCapabilityProvider.get(p).innate().isReborn()) {
+            StoryDialogue.play(p, List.of(
+                    "§2[Meruem] §fA ti ya te he visto caer. No me acuerdo de cuándo.",
+                    "§2[Meruem] §fHueles a él. Y aun así has vuelto a subir hasta aquí. Eso él no lo hizo nunca."));
+            return;
+        }
         StoryDialogue.play(p, List.of(
                 "§8§o(Meruem cae. No suelta una carta: se sienta.)",
                 "§2[Meruem] §fHe perdido. Extraño... y aun así no eres tú quien me da miedo.",
                 "§2[Meruem] §fLo que llevas ahí tiene dueño. Yo lo sentí nacer. Por eso me escondí en un juego.",
-                "§8[Objetivo] §fEl centro de la isla sigue cerrado. Sigue entrenando: lo que hay dentro ya sabe que existes."));
+                "§2[Meruem] §fVe. A mí ya no me hace falta seguir escondido."), PalaceStory::pulse);
     }
 }

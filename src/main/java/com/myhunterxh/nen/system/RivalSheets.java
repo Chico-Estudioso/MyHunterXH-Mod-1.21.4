@@ -220,8 +220,21 @@ public final class RivalSheets {
         return out;
     }
 
+    /** Hexágono de un rival que está delante, sin esconder nada. */
+    public static int[] values(LivingEntity foe) {
+        return hexagon(ofEntity(foe));
+    }
+
+    /** Lo que se lee del Primero: no tiene tipo, no cabe en la ficha y no hay nada que comparar. */
+    private static RivalSheet beyond(String entity, Component name) {
+        int[] all = new int[HunterAttribute.COUNT];
+        java.util.Arrays.fill(all, RivalSheet.BEYOND);
+        return new RivalSheet(entity, name, null, all, -1.0F, 1.0F, Verdict.HUYE, -1);
+    }
+
     /** Ficha de alguien que está delante. Otro jugador enseña sus atributos de verdad. */
     public static RivalSheet read(Player me, LivingEntity foe) {
+        if (foe.getType() == ModWorldNpcs.EL_PRIMERO.get()) return beyond("el_primero", foe.getDisplayName());
         INenCapability cap = NenCapabilityProvider.get(me);
         INenCapability foeCap = NenCapabilityProvider.getOrNull(foe);
         Stats stats = ofEntity(foe);
@@ -235,6 +248,7 @@ public final class RivalSheets {
 
     /** Ficha de un rival del Bestiario. */
     public static RivalSheet read(Player me, Bestiary.Entry entry) {
+        if ("el_primero".equals(entry.id())) return beyond(entry.id(), Component.literal(entry.display()));
         INenCapability cap = NenCapabilityProvider.get(me);
         Stats stats = ofEntry(cap.getHunterLevel(), entry);
         return sheet(me, cap, entry.id(), Component.literal(entry.display()), entry.type(), stats, hexagon(stats), 1.0F);

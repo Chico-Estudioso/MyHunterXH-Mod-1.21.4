@@ -93,7 +93,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   Militar, Yacimiento, Campo de entrenamiento, Casa de subastas) y 3 en Pórpora (campamento, mina y los lugares de la isla).
 - **Greed Island** ✅: los 7 jefes en sus arenas. Su mundo es Pórpora.
 - **Pórpora** 🟡: una isla fija de seis zonas, diez lugares, seis entrenamientos y mapa propio. **Sin confirmar en juego.**
-  Le falta el Palacio, en el centro (P1–P2). Detalle: `DISENO-PORPORA.md`.
+  En el centro, el Palacio: se abre al vencer a Meruem. Detalle: `DISENO-PORPORA.md`.
   - `dimension/island/`: la forma de la isla, las zonas y los planos. Sin clases de Minecraft: se puede dibujar fuera del juego.
   - `worldgen/island/`: lo que convierte eso en terreno, biomas y edificios.
   - `island/`: reglas de juego (fronteras, vecinos, enemigos, mapa, historia) y `island/training/`, un archivo por entrenamiento.
@@ -101,18 +101,24 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - **Teléfono** ✅: `HunterPhone` + apps (Bestiary, GPS, misiones, contactos, duelos, historias Gon/Netero, roster de mentores).
 - **Misiones/Tienda/Cartas/Historia** ✅/🟡: `mission/`, `shop/`, `card/` (libro de cartas de Greed Island), `story/`.
 - **Historia** 🟡: arco 1 (Examen) completo. Arco 2 (mafias) completo en 10 capítulos, **sin confirmar en
-  juego**. Arco 3: mundo, entrada y cierre hechos, **sin confirmar en juego**. Arco 4 por hacer. Guion: `GUION-HISTORIA.md`.
+  juego**. Arco 3: mundo, entrada y cierre hechos, **sin confirmar en juego**. Arco 4 (Palacio y
+  renacer) completo, **sin confirmar en juego**. Guion: `GUION-HISTORIA.md`.
   - Piezas para cualquier arco (`story/`): `StoryEncounter` (un combate de historia; cada capítulo hereda de aquí),
     `StoryDialogue` (diálogos por chat), `StoryChoices` (preguntas con respuesta), `StoryPlaces` (lugares y GPS).
   - Arco 2 (`story/underworld/`): `UnderworldChapter` (orden y objetivos), `UnderworldStory` (el hilo, los premios y el
     final) y un `*Encounter` por combate.
+  - Arco 4 (`story/palace/`): `PalaceStory` (del latido al despertar) y `PrimeroEncounter` (el combate que no se gana).
+  - **Renacer** (`nen/innate/Rebirth`): parte de un jugador nuevo y le devuelve solo lo de `KEPT`. Guarda antes una copia en
+    `<mundo>/myhunterxh_renacer/`.
+  - **Habilidad nata** (`nen/innate/`): `Innate` tiene todas las reglas, `InnateBuild` la cuenta de puntos, `InnateState` lo que se
+    guarda y `GearLimit` los objetos que piden rango. Las cifras, en `NenConfig`, sección `rebirth`.
   - **Ojo de Aura**: `nen/system/AuraEye`. Sus plazos van en las recargas de Hatsu, así que se guardan y sincronizan solos.
 
 ## 10. Cliente / UI / red ✅
 
-- **25 pantallas** (`client/screen/`): HatsuCreator, HatsuTree, UmbrellaTree, HatsuLoadout, **MauSelect**, **ShuSelect**,
+- **27 pantallas** (`client/screen/`): HatsuCreator, HatsuTree, UmbrellaTree, HatsuLoadout, **MauSelect**, **ShuSelect**,
   Shop, Bank, MissionBoard, MafiaMission, AlchemyTable, CardBook, HunterCard, HunterComputer, HunterPhone,
-  Exam/Quiz, Achievements, Training, NenGuide, NenReveal, RoleSelect, CharacterCreation, Gacha, StoryChoice, IslandMap.
+  Exam/Quiz, Achievements, Training, NenGuide, NenReveal, RoleSelect, CharacterCreation, Gacha, StoryChoice, IslandMap, Zero, InnateCreator.
   Para poner un personaje en 3D en una pantalla: `client/ui/GuiActor`.
   Regla: `renderBackground` al principio y `super.render` al final; `NenScreen` ya no repinta el fondo ahí. Todo debe caber en
   **480×270**, que es lo que queda en 1080p con la escala automática. Los `Button` normales salen con el estilo del mod.
@@ -120,14 +126,14 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   mundo, pone cada postura, abre cada pantalla y deja las fotos en el registro. Una pantalla nueva se añade ahí.
 - **Renderers GeckoLib**: `NenNpcRenderer` (NPCs), `NenProjectileRenderer` (formas+tinte+escala), `SmokeSoldierRenderer`, `NenBeastRenderer`.
 - **Auras/efectos 3D**: `NenAuraRenderer` (aura de llama), `client/pose/EnergyRenderer` (energía al cargar). Con **config `visuals_3d`** (opt-out purista).
-- **Red**: 56 paquetes. **Config** (`NenConfig`): regen, ren, xp, meditación, ko, combate, impacto, hatsu, talismán, teléfono, clan, beast, nen_items, ore_reveal, **visuals_3d**, etc.
+- **Red**: 59 paquetes. **Config** (`NenConfig`): regen, ren, xp, meditación, ko, combate, impacto, hatsu, talismán, teléfono, clan, beast, nen_items, ore_reveal, **visuals_3d**, etc.
 
 ---
 
 ## Pendientes / placeholders conocidos (por sistema)
 
 - **Ciencia Quimera** — solo 5 recetas; faltan las complejas (`AlchemyRecipes.java`). `AlchemyTableBlock` abre panel sin BlockEntity.
-- **Pórpora** — falta el reto final (P1–P2); el centro de la isla está cerrado hasta entonces.
+- **Habilidades natas** — 3 de las 8 del guion.
 - **Umbrellas (mentores)** — GUIs de mentor / árbol anidado / popup épico / misiones = "fases posteriores"; materiales (gemas/fragmentos) aún no se consumen (`HatsuUmbrellas.java:24,168`).
 - **Ítems placeholder** — ~40 ítems del lote Ciencia Quimera con textura provisional negro/rosa (`ModItems.java:203-296`); ítems de mercader también.
 - **Sonidos** — `SoundEvents` registrados sin audio real (placeholder, `ModSounds.java:14`).
