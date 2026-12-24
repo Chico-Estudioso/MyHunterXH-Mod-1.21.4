@@ -68,6 +68,15 @@ public final class NenCommand {
                                 .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
                                         java.util.Arrays.stream(com.myhunterxh.dimension.island.IslandSite.values()).map(s -> s.id), b))
                                 .executes(ctx -> island(ctx.getSource(), StringArgumentType.getString(ctx, "lugar")))))
+                // /hxh renacer  → el renacer sin pasar por el Palacio; /hxh renacer restaurar → deshace el último
+                .then(Commands.literal("renacer")
+                        .requires(s -> s.hasPermission(2))
+                        .executes(ctx -> rebirth(ctx.getSource(), false))
+                        .then(Commands.literal("restaurar").executes(ctx -> rebirth(ctx.getSource(), true))))
+                // /hxh nata  → abre otra vez la elección de habilidad nata
+                .then(Commands.literal("nata")
+                        .requires(s -> s.hasPermission(2))
+                        .executes(ctx -> innate(ctx.getSource())))
                 // /hxh atributo <nombre|todos> <0-100>  → fija un atributo para probar sus bonificaciones
                 .then(Commands.literal("atributo")
                         .requires(s -> s.hasPermission(2))
@@ -128,7 +137,7 @@ public final class NenCommand {
         }
         INenCapability cap = NenCapabilityProvider.get(player);
         if (!cap.isNenUnlocked()) debug(source);
-        for (var zone : com.myhunterxh.dimension.island.IslandZone.sectors()) {
+        for (var zone : com.myhunterxh.dimension.island.IslandZone.values()) {
             if (!zone.boss.isEmpty() && zone.ordinal() <= site.zone.ordinal()) cap.markBossDefeated(zone.boss);
         }
         com.myhunterxh.island.IslandAccess.giveKey(player);
@@ -136,6 +145,42 @@ public final class NenCommand {
         if (!com.myhunterxh.dimension.Porpora.enter(player)) return 0;
         com.myhunterxh.dimension.Porpora.travel(player, site);
         source.sendSuccess(() -> Component.translatable(site.key()), true);
+        return 1;
+    }
+
+    private static int rebirth(CommandSourceStack source, boolean undo) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
+            return 0;
+        }
+        if (undo) {
+            if (!com.myhunterxh.nen.innate.Rebirth.restore(player)) {
+                source.sendFailure(Component.literal("No hay ninguna copia de antes de renacer."));
+                return 0;
+            }
+            source.sendSuccess(() -> Component.literal("Vuelves a estar como antes de renacer."), true);
+            return 1;
+        }
+        if (!NenCapabilityProvider.get(player).isNenUnlocked()) debug(source);
+        com.myhunterxh.story.palace.PalaceStory.fall(player, "");
+        return 1;
+    }
+
+    private static int innate(CommandSourceStack source) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
+            return 0;
+        }
+        INenCapability cap = NenCapabilityProvider.get(player);
+        if (!cap.isNenUnlocked()) debug(source);
+        var state = cap.innate();
+        state.setBuild(null);
+        state.setDevoured("", 0);
+        if (!state.isReborn()) state.setRebirths(1);
+        NenCapabilityProvider.sync(player);
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, com.myhunterxh.network.RebornPacket.CHOOSE);
         return 1;
     }
 
