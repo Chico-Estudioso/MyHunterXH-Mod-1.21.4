@@ -8,6 +8,28 @@
 > polimórfico**, así que un Hatsu "custom" reutiliza todo el pipeline existente (aprender, equipar en
 > 1–8, cooldown, maestría, coste de aura, modos de casteo).
 
+## Cómo es la pantalla (desde #300)
+
+![El Creador, fotos del cliente](img/creador-hatsus.png)
+
+- **Izquierda, el escenario** (`client/ui/HatsuStage`): tu personaje, con las posturas de carga del juego (`CastPoses`), lanza en
+  bucle contra un aspirante. Lo que sale de la mano se dibuja en 2D con los ajustes de la técnica. Debajo, la estela y lo que
+  cuesta de verdad: aura, recarga y carga.
+- **Derecha, tres pestañas**: Efectos (y cómo se lanza), Ajustes y Contrapartes. Una franja explica lo que hay bajo el ratón.
+- **Abajo, la balanza**: lo gastado, lo pagado con contrapartes (marca verde) y el tope de tu nivel.
+
+Dónde vive cada regla:
+
+| Qué | Dónde |
+|---|---|
+| Ajustes: límites, paso, punto de partida y qué efectos los usan | `HatsuDial` |
+| Técnica a medio hacer, y limpieza de cualquier código que llegue al servidor | `HatsuDraft` |
+| Lo que cuesta cada ventaja | `AdvantageDim` |
+| Contrapartes, lo que dan y a qué técnicas les quitan algo | `Counterpart` |
+| Cuentas y validación | `HatsuBalance` |
+
+Un ajuste nuevo es una línea en `HatsuDial` y otra en `AdvantageDim`, más su texto. Pruebas: `gametest/HatsuCreatorTests`.
+
 ## Decisiones tomadas
 
 - **Balance**: auto-balanceado por **economía de puntos** (ver abajo). No hay Hatsus "gratis": subir algo
