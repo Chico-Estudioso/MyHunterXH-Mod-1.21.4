@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -61,8 +60,7 @@ public final class NenImpact {
         level.sendParticles(new com.myhunterxh.particle.WaveParticleOptions(color, (float) (2.0 + radius)),
                 pos.x, pos.y, pos.z, 1, 0.0, 0.0, 0.0, 0.0);
 
-        List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                new AABB(pos, pos).inflate(radius), e -> e.isAlive() && e != source);
+        List<LivingEntity> targets = Aim.near(level, pos, radius, source);
 
         switch (type) {
             case ENHANCER -> {

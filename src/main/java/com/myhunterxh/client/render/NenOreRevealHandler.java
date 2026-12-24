@@ -6,33 +6,38 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.common.registry.ModCapabilities;
+import com.myhunterxh.common.registry.ModEffects;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.technique.GyoHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.common.Tags;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.ToIntFunction;
 
 /**
- * Revelado de la mena de Nen con En/Gyo: mientras En o Gyo estan activos, dibuja un
- * contorno del color del tipo de Nen sobre cada bloque de mena cercano, visible A TRAVES
- * de los bloques (sin test de profundidad). La mena emite aura, asi que el cazador la
- * "siente" bajo tierra. El escaneo se cachea y solo se refresca cada segundo.
+ * Lo que se ve a través de la piedra. Con En o Gyo, la mena de Nen: emite aura, así que se siente bajo tierra. Con la
+ * percepción de minerales del Cristal, cualquier mena, cada una de su color. El escaneo se guarda y se repite cada segundo.
  */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID, value = Dist.CLIENT)
 public final class NenOreRevealHandler {
 
-    private static final List<BlockPos> CACHE = new ArrayList<>();
-    private static final int MAX_HIGHLIGHTS = 400;
+    private record Seen(BlockPos pos, int color) {}
+
+    private static final List<Seen> CACHE = new ArrayList<>();
+    private static final int MAX_HIGHLIGHTS = 600;
+    /** Radio del Cristal: de cerca, para que se distinga una veta de otra. */
+    private static final int MINERAL_RADIUS = 12;
     private static long lastScan = Long.MIN_VALUE;
 
     private NenOreRevealHandler() {}
@@ -50,24 +55,21 @@ public final class NenOreRevealHandler {
             return;
         }
         boolean active = cap.isEnActive() || GyoHandler.isActive(cap);
-        if (!active) {
+        boolean minerals = mc.player.hasEffect(ModEffects.MINERAL_SENSE);
+        if (!active && !minerals) {
             CACHE.clear();
             return;
         }
 
-        int radius = NenConfig.COMMON.oreRevealRadius.get();
         long now = mc.level.getGameTime();
         if (lastScan == Long.MIN_VALUE || now - lastScan >= 20L) {
             lastScan = now;
-            rescan(mc, radius);
+            CACHE.clear();
+            if (active) scan(mc, NenConfig.COMMON.oreRevealRadius.get(),
+                    s -> s.is(ModBlocks.NEN_ORE.get()) ? cap.getNenType().getColor() : -1);
+            if (minerals) scan(mc, MINERAL_RADIUS, NenOreRevealHandler::mineral);
         }
         if (CACHE.isEmpty()) return;
-
-        int color = cap.getNenType().getColor();
-        float r = ((color >> 16) & 0xFF) / 255.0F;
-        float g = ((color >> 8) & 0xFF) / 255.0F;
-        float b = (color & 0xFF) / 255.0F;
-        float a = 0.85F;
 
         Vec3 camPos = event.getCamera().getPosition();
         PoseStack pose = event.getPoseStack();
@@ -76,28 +78,45 @@ public final class NenOreRevealHandler {
 
         pose.pushPose();
         pose.translate(-camPos.x, -camPos.y, -camPos.z);
-        for (BlockPos p : CACHE) {
+        for (Seen seen : CACHE) {
+            BlockPos p = seen.pos();
+            float r = ((seen.color() >> 16) & 0xFF) / 255.0F;
+            float g = ((seen.color() >> 8) & 0xFF) / 255.0F;
+            float b = (seen.color() & 0xFF) / 255.0F;
             ShapeRenderer.renderLineBox(pose, vc,
                     p.getX() + 0.08, p.getY() + 0.08, p.getZ() + 0.08,
                     p.getX() + 0.92, p.getY() + 0.92, p.getZ() + 0.92,
-                    r, g, b, a);
+                    r, g, b, 0.85F);
         }
         pose.popPose();
         buffers.endBatch(NenRenderTypes.ORE_REVEAL_LINES);
     }
 
-    private static void rescan(Minecraft mc, int radius) {
-        CACHE.clear();
+    private static int mineral(BlockState s) {
+        if (!s.is(Tags.Blocks.ORES) || s.is(ModBlocks.NEN_ORE.get())) return -1;
+        if (s.is(Tags.Blocks.ORES_DIAMOND)) return 0x5DECF5;
+        if (s.is(Tags.Blocks.ORES_EMERALD)) return 0x2BE66B;
+        if (s.is(Tags.Blocks.ORES_GOLD)) return 0xFFD24A;
+        if (s.is(Tags.Blocks.ORES_REDSTONE)) return 0xFF3030;
+        if (s.is(Tags.Blocks.ORES_LAPIS)) return 0x3A62E0;
+        if (s.is(Tags.Blocks.ORES_IRON)) return 0xE0B79A;
+        if (s.is(Tags.Blocks.ORES_COPPER)) return 0xE07B4F;
+        if (s.is(Tags.Blocks.ORES_NETHERITE_SCRAP)) return 0xA0705A;
+        return s.is(Tags.Blocks.ORES_COAL) ? 0x808080 : 0xF2F2F2;
+    }
+
+    /** {@code color} dice de qué color se ve cada bloque, o -1 si no se ve. */
+    private static void scan(Minecraft mc, int radius, ToIntFunction<BlockState> color) {
         if (mc.player == null || mc.level == null) return;
-        Block target = ModBlocks.NEN_ORE.get();
         BlockPos center = mc.player.blockPosition();
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dy = -radius; dy <= radius; dy++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     m.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
-                    if (mc.level.getBlockState(m).is(target)) {
-                        CACHE.add(m.immutable());
+                    int tint = color.applyAsInt(mc.level.getBlockState(m));
+                    if (tint >= 0) {
+                        CACHE.add(new Seen(m.immutable(), tint));
                         if (CACHE.size() >= MAX_HIGHLIGHTS) return;
                     }
                 }

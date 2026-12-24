@@ -22,17 +22,31 @@ public final class ModEffects {
             EFFECTS.register("aura_collapse",
                     () -> new MobEffect(MobEffectCategory.HARMFUL, 0xAA0000) {});
 
-    /** Zetsu forzado / cancelacion de aura: impide usar Hatsu mientras dura (breve). */
+    /** Clavado en el sitio: ni anda ni salta. Se pone con {@code NenControl.bind}, que a los jefes se lo acorta. */
+    public static final DeferredHolder<MobEffect, MobEffect> BOUND =
+            EFFECTS.register("bound", () -> new MobEffect(MobEffectCategory.HARMFUL, 0x4E9A5B) {}
+                    .addAttributeModifier(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, MyHunterXH.id("bound"), -1.0,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(net.minecraft.world.entity.ai.attributes.Attributes.FLYING_SPEED, MyHunterXH.id("bound"), -1.0,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH, MyHunterXH.id("bound"), -1.0,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+
+    /** Leído con Lectura de Aura: los golpes y Hatsus de los jugadores le entran mejor ({@code hatsu.analyzed_bonus}). */
+    public static final DeferredHolder<MobEffect, MobEffect> ANALYZED =
+            EFFECTS.register("analyzed", () -> new MobEffect(MobEffectCategory.HARMFUL, 0xFF69B4) {});
+
+    /** Zetsu forzado / cancelacion de aura: ni usa técnicas ni se cubre del todo mientras dura (breve). */
     public static final DeferredHolder<MobEffect, MobEffect> FORCED_ZETSU =
             EFFECTS.register("forced_zetsu",
                     () -> new MobEffect(MobEffectCategory.HARMFUL, 0x33224D) {});
 
-    /** Invisibilidad verdadera: oculta tambien la armadura y objetos (gestionado en render cliente). */
+    /** Invisibilidad verdadera: los enemigos no te ven a más de tres bloques, lleves lo que lleves puesto. Pegar la rompe (MobMinds). */
     public static final DeferredHolder<MobEffect, MobEffect> TRUE_INVISIBILITY =
             EFFECTS.register("true_invisibility",
                     () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x8899AA) {});
 
-    /** Percepcion de minerales: resalta menas cercanas con particulas mientras dura. */
+    /** Percepcion de minerales: las menas cercanas se ven a través de la piedra (NenOreRevealHandler). */
     public static final DeferredHolder<MobEffect, MobEffect> MINERAL_SENSE =
             EFFECTS.register("mineral_sense",
                     () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xFFD24A) {});

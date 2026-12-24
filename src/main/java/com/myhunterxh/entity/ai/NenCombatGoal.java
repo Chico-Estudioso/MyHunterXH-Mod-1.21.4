@@ -3,6 +3,7 @@ package com.myhunterxh.entity.ai;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.common.registry.ModEffects;
+import com.myhunterxh.hatsu.NenControl;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.core.particles.ParticleTypes;
@@ -55,7 +56,7 @@ public class NenCombatGoal extends Goal {
         if (mob.level().isClientSide()) return false;
         if (cooldown-- > 0) return false;
         INenCapability cap = mob.getData(ModCapabilities.NEN);
-        if (!cap.isNenUnlocked() || !cap.isNenActivated()) return false;
+        if (!cap.isNenUnlocked() || !cap.isNenActivated() || NenControl.isSilenced(mob)) return false;
         LivingEntity target = mob.getTarget();
         return target != null && target.isAlive() && mob.distanceTo(target) <= ACTIVATION_RANGE;
     }

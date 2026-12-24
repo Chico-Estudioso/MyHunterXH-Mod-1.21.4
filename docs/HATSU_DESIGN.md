@@ -1,6 +1,8 @@
 # HATSU_DESIGN.md — Diseño y hoja de ruta de los Hatsu
 
 > Objetivo: que **cada Hatsu tenga su efecto único y su animación**, no solo un nombre.
+> **Solo vale para el aspecto.** Lo que hace cada una de las 62 ha cambiado en 0.73.0 y está en `HATSU_MECHANICS.md`.
+>
 > Estado tras la revisión de 0.31.19: **las 54 técnicas ya funcionan mecánicamente**
 > (daño / estados / utilidad / curas, muchas con carga e impactos `HatsuImpact`).
 > Lo que falta casi siempre es **identidad visual**: casi todas comparten el mismo

@@ -145,6 +145,12 @@ public abstract class HatsuTechnique {
         cap.setHatsuCooldown(tech.id(), cd);
     }
 
+    /** La técnica no sale: se dice por qué, no gasta aura y no se recarga. */
+    protected static boolean fail(ServerPlayer player, String why, Object... args) {
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("hatsu.myhunterxh.fail." + why, args), true);
+        return false;
+    }
+
     // ── Casteo cargado (Fase 2) ──────────────────────────────────────────────
     // Por defecto las tecnicas son instantaneas (maxChargeTicks = 0). Una tecnica
     // cargable sobreescribe maxChargeTicks() (>0) y executeCharged() para escalar su
@@ -243,6 +249,23 @@ public abstract class HatsuTechnique {
 
     /** True mientras se ejecuta una tecnica: su dano no es un golpe cuerpo a cuerpo. */
     public static boolean isCasting() { return casting; }
+
+    /** El daño de un Hatsu que sigue en marcha (un proyectil que llega, una zona que quema) tampoco es un golpe cuerpo a cuerpo. */
+    public static void asHatsu(Runnable strike) {
+        boolean before = casting;
+        casting = true;
+        try {
+            strike.run();
+        } finally {
+            casting = before;
+        }
+    }
+
+    /** Lo que multiplica el daño de una técnica suya: maestría, mejoras del Árbol y cantidad de aura. */
+    public static float powerOf(INenCapability cap, HatsuTechnique tech) {
+        return HatsuMastery.damageMult(HatsuMastery.level(cap.getAbilityUsage(tech.id())))
+                * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, tech.id()) * auraScale(cap.getMaxAura());
+    }
 
     /** Restaura el multiplicador de dano a 1.0 tras el cast (usar en finally). */
     public static void endCast() {

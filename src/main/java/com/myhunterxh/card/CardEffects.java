@@ -224,13 +224,7 @@ public final class CardEffects {
     /** Tres soldados de humo que distraen y pegan. */
     public static boolean smokeSquad(ServerPlayer p) {
         for (int i = -1; i <= 1; i++) {
-            SmokeSoldierEntity soldier = ModEntities.SMOKE_SOLDIER.get().create(p.serverLevel(), EntitySpawnReason.MOB_SUMMONED);
-            if (soldier == null) return false;
-            Vec3 at = beside(p, i * 1.6, 1.8);
-            soldier.moveTo(at.x, at.y, at.z, p.getYRot(), 0.0F);
-            soldier.setColor(0x9AA0B4);
-            p.serverLevel().addFreshEntity(soldier);
-            p.serverLevel().sendParticles(ParticleTypes.CLOUD, at.x, at.y + 1, at.z, 14, 0.3, 0.6, 0.3, 0.02);
+            if (SmokeSoldierEntity.summon(p, beside(p, i * 1.6, 1.8), 0x9AA0B4, 6.0, 3.0, 600) == null) return false;
         }
         sound(p, "entity.illusioner.mirror_move", 0.8F);
         return done(p, "beast_smoke");

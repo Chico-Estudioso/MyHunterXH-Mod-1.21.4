@@ -1,28 +1,59 @@
 package com.myhunterxh.hatsu.techniques;
 
-import com.myhunterxh.common.registry.ModCapabilities;
+import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.common.registry.ModEffects;
+import com.myhunterxh.dimension.ArenaProtection;
+import com.myhunterxh.entity.NenMentor;
+import com.myhunterxh.entity.NenProjectile;
+import com.myhunterxh.hatsu.Aim;
+import com.myhunterxh.hatsu.HatsuCastMode;
+import com.myhunterxh.hatsu.HatsuImpact;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.MentorRank;
+import com.myhunterxh.hatsu.NenBeam;
+import com.myhunterxh.hatsu.NenControl;
+import com.myhunterxh.hatsu.NenFlavor;
+import com.myhunterxh.items.ConjuredCopy;
+import com.myhunterxh.items.NenImbuedItem;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.system.MobMinds;
+import com.myhunterxh.nen.technique.KoHandler;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.Tags;
 
-import java.util.Optional;
+import java.util.List;
 
 /** Tecnicas Hatsu de los mentores AVANZADO (fase 4.3). */
 public final class AvanzadoHatsu {
@@ -31,55 +62,39 @@ public final class AvanzadoHatsu {
 
     public static void register() {
         // ── MANIPULATOR (Illumi, tecnica 2) ──
-        HatsuRegistry.register(new HatsuTechnique("hypnotic_needle", NenType.MANIPULATOR, MentorRank.AVANZADO, 55F, 300, 80F) {
+        HatsuRegistry.register(new HatsuTechnique("hypnotic_needle", NenType.MANIPULATOR, MentorRank.AVANZADO, 55F, 500, 80F) {
+            // Lo que hace depende de a quién se la claves: un enemigo pelea para ti quince segundos y con más fuerza; a uno muy
+            // grande, o a otro jugador, lo deja ciego y sin Nen; un animal suelto cae al momento. Con los jefes no puede.
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Rework — Aguja hipnótica: clava una aguja de control en el objetivo enfilado.
-                //  • Objetivo con aura (Nen): lo aturde (bloqueo de Nen) y lo ciega 3s.
-                //  • Enemigo hostil: pasa a luchar por ti contra otros hostiles.
-                //  • Criatura normal: cae al instante con un botín extra (estilo Saqueo III).
-                LivingEntity t = targetInFront(p, 6.0);
-                if (!(t instanceof Mob mob)) return false;
+                LivingEntity t = Aim.target(p, 10.0);
+                if (t == null) return fail(p, "target");
+                if (t instanceof NenMentor mentor && mentor.isBoss()) return fail(p, "will");
                 ServerLevel level = p.serverLevel();
+                String what;
+                if (t instanceof Mob mob && Aim.hostile(mob) && MobMinds.puppet(p, mob, 300, 150.0F)) {
+                    mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 300, 1));
+                    mob.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 300, 1));
+                    what = "puppet";
+                } else if (t instanceof Animal || t instanceof WaterAnimal) {
+                    if (t instanceof OwnableEntity pet && pet.getOwnerUUID() != null) return fail(p, "will"); // la mascota de otro
+                    t.hurtServer(level, p.damageSources().playerAttack(p), t.getMaxHealth() * 4.0F + 1000.0F);
+                    what = "slain";
+                } else {
+                    NenControl.stun(t, 80);
+                    t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 80, 0));
+                    what = "stunned";
+                }
                 cast(p, aura(0x9B30FF), 5);
-                com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, mob, new DustParticleOptions(0x9B30FF, 0.9F));
-                com.myhunterxh.entity.NenProjectile.needleDart(p, mob, 0x9B30FF); // dardo 3D teledirigido
-                burst(p, mob.position(), 0x9B30FF, 20);
-
-                INenCapability tc = mob.getData(ModCapabilities.NEN);
-                boolean auraTarget = tc != null && tc.isNenUnlocked();
-                if (auraTarget) {
-                    tc.setCollapseLockout(60); // aturdido: Nen bloqueado 3s
-                    mob.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0));
-                    mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 4));
-                    mob.setTarget(null);
-                    p.displayClientMessage(Component.literal("§5Aguja hipnótica: objetivo aturdido."), true);
-                    return true;
-                }
-                if (mob instanceof net.minecraft.world.entity.monster.Enemy) {
-                    // Aliado temporal: busca otro hostil cercano y lo enfrenta a él.
-                    Mob foe = null;
-                    double bestSq = 16.0 * 16.0;
-                    for (Mob m : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(16.0))) {
-                        if (m == mob || !m.isAlive() || !(m instanceof net.minecraft.world.entity.monster.Enemy)) continue;
-                        double sq = m.distanceToSqr(mob);
-                        if (sq < bestSq) { bestSq = sq; foe = m; }
-                    }
-                    mob.setTarget(foe);
-                    mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 400, 1));
-                    mob.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 400, 1));
-                    mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 400, 0));
-                    p.displayClientMessage(Component.literal("§5Aguja hipnótica: enemigo bajo tu control."), true);
-                    return true;
-                }
-                // Criatura normal: ejecución instantánea (suelta su botín al morir).
-                mob.hurtServer(level, p.damageSources().playerAttack(p), mob.getMaxHealth() * 4.0F + 1000.0F);
-                p.displayClientMessage(Component.literal("§5Aguja hipnótica: objetivo eliminado."), true);
+                NenFlavor.tetherToEntity(p, t, new DustParticleOptions(0x9B30FF, 0.9F));
+                NenProjectile.needleDart(p, t, 0x9B30FF); // dardo 3D teledirigido
+                burst(p, t.position(), 0x9B30FF, 20);
+                p.displayClientMessage(Component.translatable("hatsu.myhunterxh.hypnotic_needle." + what, t.getDisplayName()), true);
                 return true;
             }
         });
 
         // ── ENHANCER (Biscuit) ──
-        HatsuRegistry.register(new HatsuTechnique("muscle_reinforce", NenType.ENHANCER, MentorRank.AVANZADO, 25F, 200, 70F) {
+        HatsuRegistry.register(new HatsuTechnique("muscle_reinforce", NenType.ENHANCER, MentorRank.AVANZADO, 35F, 600, 70F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 return executeCharged(p, cap, 0F);
             }
@@ -87,8 +102,8 @@ public final class AvanzadoHatsu {
                 return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
             }
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
-                int dur = 300 + (int) (pct * 300);
-                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, 2)); // Resistencia III
+                int dur = 200 + (int) (pct * 200);
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, 1)); // Resistencia II
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1));       // Fuerza II
                 p.addEffect(new MobEffectInstance(MobEffects.JUMP, dur, 2));               // salto elevado
                 // Aura del Potenciador reforzando los músculos.
@@ -97,15 +112,16 @@ public final class AvanzadoHatsu {
                 return true;
             }
         });
-        HatsuRegistry.register(new HatsuTechnique("nen_regen_boost", NenType.ENHANCER, MentorRank.AVANZADO, 0F, 300, 70F) {
+        HatsuRegistry.register(new HatsuTechnique("nen_regen_boost", NenType.ENHANCER, MentorRank.AVANZADO, 45F, 400, 70F) {
+            // Un Ko aparte del Ko: tiene su propia recarga y cuesta siempre lo mismo, así que se pueden encadenar los dos. Como
+            // con el otro, si no llegas a pegar vuelve parte del aura.
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Rework — activa la técnica de Ko: concentra el aura y deja "armado" el próximo golpe
-                // cuerpo a cuerpo con Ko (multiplicador de daño del Ko). El Hatsu la concede directamente.
-                com.myhunterxh.nen.technique.KoHandler.arm(p, cap, 0.0F);
+                if (cap.isKoArmed()) return fail(p, "ko_ready");
+                KoHandler.arm(p, cap, baseNenCost() * NenConfig.COMMON.koRefund.get().floatValue());
                 cast(p, aura(0xFFD700), 8);
-                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 1.2, aura(0xFFD700), 20);
+                NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 1.2, aura(0xFFD700), 20);
                 burst(p, p.position(), 0xFFD700, 24);
-                p.displayClientMessage(Component.literal("§6¡Ko armado! El próximo golpe concentra todo el aura."), true);
+                p.displayClientMessage(Component.translatable("hatsu.myhunterxh.nen_regen_boost.ready"), true);
                 return true;
             }
         });
@@ -117,14 +133,14 @@ public final class AvanzadoHatsu {
                 // vivo, tira de ti hacia él y lo ciega 2s; si apuntas a un bloque, te columpias hacia el
                 // punto de anclaje.
                 ServerLevel level = p.serverLevel();
-                LivingEntity t = targetInFront(p, 40.0);
+                LivingEntity t = Aim.target(p, 40.0);
                 Vec3 anchor;
                 if (t != null) {
                     anchor = t.getBoundingBox().getCenter();
                     t.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 40, 0)); // Oscuridad 2s
                     com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, t, new DustParticleOptions(0x1E90FF, 1.2F));
                 } else {
-                    anchor = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 40.0);
+                    anchor = Aim.point(p, 40.0);
                 }
                 Vec3 dir = anchor.subtract(p.getEyePosition());
                 if (dir.lengthSqr() < 1.0E-4) return false;
@@ -147,15 +163,16 @@ public final class AvanzadoHatsu {
                 return true;
             }
         });
-        HatsuRegistry.register(new HatsuTechnique("texture_surprise", NenType.TRANSMUTER, MentorRank.AVANZADO, 20F, 200, 70F) {
+        HatsuRegistry.register(new HatsuTechnique("texture_surprise", NenType.TRANSMUTER, MentorRank.AVANZADO, 20F, 400, 70F) {
+            // Te despegas de los ojos de todos: quien te perseguía te pierde y nadie te encuentra mientras no pegues a alguien ni te
+            // pongas a su lado (MobMinds).
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Textura sorpresa: parpadeo de aura al fundirse con el entorno (invisibilidad).
                 cast(p, aura(0x1E90FF), 6);
                 p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 200, 0));
-                // Invisibilidad VERDADERA: oculta también armadura/objetos (render cliente). + curación.
-                p.addEffect(new MobEffectInstance(com.myhunterxh.common.registry.ModEffects.TRUE_INVISIBILITY, 200, 0));
+                p.addEffect(new MobEffectInstance(ModEffects.TRUE_INVISIBILITY, 200, 0));
                 p.heal(4.0F);
                 cap.setEnActive(false);
+                MobMinds.shakeOff(p, 32.0);
                 burst(p, p.position(), 0x1E90FF, 15);
                 return true;
             }
@@ -185,173 +202,154 @@ public final class AvanzadoHatsu {
             }
         });
         HatsuRegistry.register(new HatsuTechnique("devils_gallery", NenType.EMITTER, MentorRank.AVANZADO, 20F, 160, 75F) {
-            void deflect(ServerPlayer p) {
-                for (Projectile proj : p.level().getEntitiesOfClass(Projectile.class, p.getBoundingBox().inflate(6.0))) {
-                    proj.discard();
-                }
-            }
-            @Override public com.myhunterxh.hatsu.HatsuCastMode castMode() {
-                return com.myhunterxh.hatsu.HatsuCastMode.CHANNELED;
-            }
-            @Override public int maxChannelTicks() {
-                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChannelMaxTicks.get();
-            }
-            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Barrera sostenida: mientras la mantengas, destruye los proyectiles cercanos.
-                deflect(p);
-                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 1));
-                cast(p, aura(type().getColor()), 6);
-                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 2.5, aura(type().getColor()), 28);
-                burst(p, p.position(), 0xFF2020, 30);
-                return true;
-            }
+            @Override public HatsuCastMode castMode() { return HatsuCastMode.CHANNELED; }
+            @Override public int maxChannelTicks() { return NenConfig.COMMON.hatsuChannelMaxTicks.get(); }
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) { return onChannelTick(p, cap, 0); }
+            // Mientras la mantienes, lo que te lanzan vuelve a quien lo lanzó.
             @Override public boolean onChannelTick(ServerPlayer p, INenCapability cap, int elapsed) {
-                deflect(p);
-                if (elapsed % 4 == 0) {
-                    com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 2.5,
-                            aura(type().getColor()), 14);
+                for (Projectile shot : p.level().getEntitiesOfClass(Projectile.class, p.getBoundingBox().inflate(5.0),
+                        x -> x.isAlive() && !Aim.friend(p, x.getOwner() == null ? x : x.getOwner()))) {
+                    bounce(p, shot);
+                }
+                if (elapsed % 5 == 0) {
+                    p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 12, 1, false, false));
+                    NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 2.5, aura(type().getColor()), 14);
                 }
                 return true;
+            }
+            private void bounce(ServerPlayer p, Projectile shot) {
+                if (shot instanceof NenProjectile nen) {
+                    nen.bounce(p);
+                    return;
+                }
+                Vec3 v = shot.getDeltaMovement();
+                if (v.lengthSqr() < 0.04) return; // una flecha clavada en el suelo
+                Vec3 back = shot.getOwner() == null ? v.scale(-1.0)
+                        : shot.getOwner().getBoundingBox().getCenter().subtract(shot.position()).normalize().scale(v.length());
+                shot.setOwner(p);
+                shot.setDeltaMovement(back);
+                shot.hasImpulse = true;
+                shot.hurtMarked = true;
             }
         });
 
         // ── CONJURER (Shizuku) ──
-        HatsuRegistry.register(new HatsuTechnique("deme_chan", NenType.CONJURER, MentorRank.AVANZADO, 15F, 120, 70F) {
-            // Rework — Deme-chan: objeto conjurado que aspira durante ~20s mientras lo mantienes.
-            // Cada segundo succiona objetos y orbes de experiencia cercanos hacia ti y drena vida de
-            // los enemigos próximos para curarte (objetos / vida / utilidad).
-            void vacuum(ServerPlayer p) {
+        HatsuRegistry.register(new HatsuTechnique("deme_chan", NenType.CONJURER, MentorRank.AVANZADO, 10F, 120, 70F) {
+            // La aspiradora de Shizuku: mientras la mantienes se traga lo que hay por el suelo, arrastra a los enemigos y les chupa
+            // vida para ti, y saca de tu cuerpo el veneno. Lo vivo no se lo traga, como en la historia.
+            @Override public HatsuCastMode castMode() { return HatsuCastMode.CHANNELED; }
+            @Override public int maxChannelTicks() { return 400; } // 20 s
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) { return onChannelTick(p, cap, 0); }
+            @Override public boolean onChannelTick(ServerPlayer p, INenCapability cap, int elapsed) {
                 ServerLevel level = p.serverLevel();
-                for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(10.0))) {
-                    if (item.distanceToSqr(p) < 2.25) {
-                        ItemStack stack = item.getItem().copy();
-                        if (p.getInventory().add(stack)) item.discard();
-                    } else {
-                        Vec3 to = p.position().add(0, 0.5, 0).subtract(item.position()).normalize().scale(0.5);
-                        item.setDeltaMovement(to);
-                        item.setPickUpDelay(0);
+                Vec3 mouth = p.position().add(0, 0.5, 0);
+                for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(12.0))) {
+                    item.setPickUpDelay(0);
+                    item.setDeltaMovement(mouth.subtract(item.position()).normalize().scale(0.55));
+                    item.hurtMarked = true;
+                }
+                for (ExperienceOrb orb : level.getEntitiesOfClass(ExperienceOrb.class, p.getBoundingBox().inflate(12.0))) {
+                    orb.setDeltaMovement(mouth.subtract(orb.position()).normalize().scale(0.6));
+                }
+                if (elapsed % 5 == 0) {
+                    for (LivingEntity e : Aim.near(p, 7.0)) {
+                        Vec3 to = p.position().subtract(e.position());
+                        if (to.length() < 1.8 || !p.hasLineOfSight(e)) continue;
+                        e.push(to.normalize().x * 0.35, 0.02, to.normalize().z * 0.35);
+                        e.hurtMarked = true;
                     }
                 }
-                for (net.minecraft.world.entity.ExperienceOrb orb :
-                        level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, p.getBoundingBox().inflate(10.0))) {
-                    Vec3 to = p.position().add(0, 0.5, 0).subtract(orb.position()).normalize().scale(0.6);
-                    orb.setDeltaMovement(to);
+                if (elapsed % 20 != 0) return true;
+                p.removeEffect(MobEffects.POISON);
+                p.removeEffect(MobEffects.WITHER);
+                float drained = 0.0F;
+                for (LivingEntity e : Aim.near(p, 4.0)) {
+                    if (e.hurtServer(level, p.damageSources().indirectMagic(p, p), scaled(1.0F))) drained += 1.0F;
                 }
-                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class,
-                        p.getBoundingBox().inflate(4.0), x -> x != p && x.isAlive())) {
-                    e.hurtServer(level, p.damageSources().magic(), 1.0F);
-                    p.heal(1.0F);
-                }
+                if (drained > 0.0F) p.heal(Math.min(3.0F, drained));
                 cast(p, aura(0x32CD32), 4);
-                com.myhunterxh.hatsu.NenFlavor.ring(level, p.position().add(0, 1.0, 0), 2.0, aura(0x32CD32), 16);
-            }
-            @Override public com.myhunterxh.hatsu.HatsuCastMode castMode() {
-                return com.myhunterxh.hatsu.HatsuCastMode.CHANNELED;
-            }
-            @Override public int maxChannelTicks() { return 400; } // ~20s
-            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                vacuum(p);
-                burst(p, p.position(), 0x32CD32, 20);
-                return true;
-            }
-            @Override public boolean onChannelTick(ServerPlayer p, INenCapability cap, int elapsed) {
-                if (elapsed % 20 == 0) vacuum(p);
+                NenFlavor.ring(level, p.position().add(0, 1.0, 0), 2.0, aura(0x32CD32), 16);
                 return true;
             }
         });
-        HatsuRegistry.register(new HatsuTechnique("nen_shield", NenType.CONJURER, MentorRank.AVANZADO, 30F, 300, 70F) {
-            // Rework — Escudo de Nen conjurado que flota delante del jugador: mientras lo mantengas
-            // (hasta ~5s) destruye los proyectiles que llegan de frente y aporta Resistencia.
-            void guard(ServerPlayer p) {
+        HatsuRegistry.register(new HatsuTechnique("nen_shield", NenType.CONJURER, MentorRank.AVANZADO, 20F, 300, 70F) {
+            // Escudo conjurado por delante: para lo que te lancen de frente, aparta a quien se te eche encima y te cubre como
+            // ninguna otra técnica. Dura poco, y por la espalda no para nada.
+            @Override public HatsuCastMode castMode() { return HatsuCastMode.CHANNELED; }
+            @Override public int maxChannelTicks() { return 100; } // 5 s
+            @Override public boolean execute(ServerPlayer p, INenCapability cap) { return onChannelTick(p, cap, 0); }
+            @Override public boolean onChannelTick(ServerPlayer p, INenCapability cap, int elapsed) {
                 Vec3 look = p.getLookAngle();
-                for (Projectile proj : p.level().getEntitiesOfClass(Projectile.class, p.getBoundingBox().inflate(5.0))) {
-                    Vec3 to = proj.position().subtract(p.getEyePosition());
-                    if (to.dot(look) > 0) proj.discard(); // solo lo que viene por delante
+                for (Projectile shot : p.level().getEntitiesOfClass(Projectile.class, p.getBoundingBox().inflate(4.0),
+                        x -> x.isAlive() && !Aim.friend(p, x.getOwner() == null ? x : x.getOwner()))) {
+                    if (shot instanceof NenProjectile ball && ball.isReturnable()) continue;
+                    if (shot.position().subtract(p.getEyePosition()).dot(look) > 0) shot.discard();
                 }
-                // Disco de aura flotante delante del jugador (el "escudo").
+                if (elapsed % 10 == 0) {
+                    p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 15, 2, false, false));
+                    for (LivingEntity e : NenBeam.inCone(p, 3.0, 60.0)) pushAway(p, e, 0.7);
+                }
+                disc(p, look);
+                return true;
+            }
+            private void disc(ServerPlayer p, Vec3 look) {
                 Vec3 c = p.getEyePosition().add(look.scale(1.6));
-                Vec3 up = new Vec3(0, 1, 0);
-                Vec3 right = look.cross(up).normalize();
-                Vec3 realUp = right.cross(look).normalize();
-                ServerLevel level = p.serverLevel();
+                Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
+                Vec3 up = right.cross(look).normalize();
                 for (int i = 0; i < 24; i++) {
                     double a = (Math.PI * 2.0 / 24) * i;
-                    Vec3 q = c.add(right.scale(Math.cos(a) * 1.1)).add(realUp.scale(Math.sin(a) * 1.1));
-                    level.sendParticles(new com.myhunterxh.particle.AuraParticleOptions(0x32CD32),
-                            q.x, q.y, q.z, 1, 0.0, 0.0, 0.0, 0.0);
+                    Vec3 q = c.add(right.scale(Math.cos(a) * 1.1)).add(up.scale(Math.sin(a) * 1.1));
+                    p.serverLevel().sendParticles(aura(0x32CD32), q.x, q.y, q.z, 1, 0.0, 0.0, 0.0, 0.0);
                 }
-            }
-            @Override public com.myhunterxh.hatsu.HatsuCastMode castMode() {
-                return com.myhunterxh.hatsu.HatsuCastMode.CHANNELED;
-            }
-            @Override public int maxChannelTicks() { return 100; } // ~5s
-            @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                cast(p, aura(0x32CD32), 6);
-                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 2));
-                guard(p);
-                burst(p, p.position(), 0x32CD32, 20);
-                return true;
-            }
-            @Override public boolean onChannelTick(ServerPlayer p, INenCapability cap, int elapsed) {
-                guard(p);
-                if (elapsed % 20 == 0) {
-                    p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 2));
-                }
-                return true;
             }
         });
 
         // ── CONJURER (Kortopi) ──
         HatsuRegistry.register(new HatsuTechnique("gallery_fake", NenType.CONJURER, MentorRank.AVANZADO, 20F, 200, 70F) {
+            // Copia material de construcción, y en cantidad: de 16 a un montón entero. Lo que vale por sí mismo (menas, bloques de
+            // mineral, lo que guarda algo dentro) no se puede copiar: una copia no tiene ese valor.
             @Override public boolean execute(ServerPlayer p, INenCapability cap) { return executeCharged(p, cap, 0F); }
-            @Override public int maxChargeTicks() {
-                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
-            }
+            @Override public int maxChargeTicks() { return NenConfig.COMMON.hatsuChargeMaxTicks.get(); }
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
-                net.minecraft.world.phys.HitResult hr = p.pick(6.0, 1.0F, false);
-                if (hr instanceof net.minecraft.world.phys.BlockHitResult bhr) {
-                    net.minecraft.world.level.block.state.BlockState st = p.level().getBlockState(bhr.getBlockPos());
-                    net.minecraft.world.item.Item item = st.getBlock().asItem();
-                    if (item != net.minecraft.world.item.Items.AIR) {
-                        // Bloques más duros/valiosos exigen más carga de aura (20 → ~60).
-                        float hardness = st.getDestroySpeed(p.level(), bhr.getBlockPos());
-                        float req = Math.min(1.0F, Math.max(0.0F, hardness / 5.0F));
-                        if (pct + 0.001F < req) {
-                            p.displayClientMessage(Component.literal("§7Gallery Fake: carga más aura para copiar §f"
-                                    + st.getBlock().getName().getString()), true);
-                            return false;
-                        }
-                        p.getInventory().add(new ItemStack(item, 1));
-                        cast(p, aura(0x32CD32), 8);
-                        com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 1.6, aura(0x32CD32), 16);
-                        burst(p, p.position(), 0x32CD32, 60);
-                        p.displayClientMessage(Component.literal("§aGallery Fake: copia perfecta de §f"
-                                + st.getBlock().getName().getString()), true);
-                        return true;
-                    }
+                if (!(p.pick(8.0, 1.0F, false) instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) {
+                    return fail(p, "block");
                 }
-                p.displayClientMessage(Component.literal("§7Gallery Fake: mira a un bloque para copiarlo."), true);
-                return false;
+                BlockState st = p.level().getBlockState(hit.getBlockPos());
+                Item item = st.getBlock().asItem();
+                if (item == Items.AIR || !isPlain(st, st.getDestroySpeed(p.level(), hit.getBlockPos()), item)) {
+                    return fail(p, "worthless", st.getBlock().getName());
+                }
+                ItemStack made = new ItemStack(item, Math.min(item.getDefaultMaxStackSize(), 16 + Math.round(pct * 48)));
+                p.displayClientMessage(Component.translatable("hatsu.myhunterxh.gallery_fake.made", made.getCount(), st.getBlock().getName()), true);
+                if (!p.getInventory().add(made)) p.drop(made, false);
+                cast(p, aura(0x32CD32), 8);
+                NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 1.6, aura(0x32CD32), 16);
+                burst(p, p.position(), 0x32CD32, 60);
+                return true;
+            }
+            private boolean isPlain(BlockState st, float hardness, Item item) {
+                return hardness >= 0.0F && hardness <= 5.0F && !st.hasBlockEntity()
+                        && BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("minecraft")
+                        && new ItemStack(item).getRarity() == Rarity.COMMON
+                        && !st.is(Tags.Blocks.ORES) && !st.is(Tags.Blocks.STORAGE_BLOCKS)
+                        && !st.is(Blocks.TNT) && !st.is(Blocks.SPONGE) && !st.is(Blocks.WET_SPONGE)
+                        && !st.is(Blocks.LODESTONE) && !st.is(Blocks.BUDDING_AMETHYST);
             }
         });
-        HatsuRegistry.register(new HatsuTechnique("copy_object", NenType.CONJURER, MentorRank.AVANZADO, 30F, 200, 70F) {
+        HatsuRegistry.register(new HatsuTechnique("copy_object", NenType.CONJURER, MentorRank.AVANZADO, 30F, 400, 70F) {
+            // Copia lo que llevas en la mano si es un arma, una herramienta o una armadura: sale como nueva, con sus encantamientos,
+            // y dura de tres a seis minutos (ConjuredCopy). El original no se desgasta mientras tanto.
             @Override public boolean execute(ServerPlayer p, INenCapability cap) { return executeCharged(p, cap, 0F); }
-            @Override public int maxChargeTicks() {
-                return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
-            }
+            @Override public int maxChargeTicks() { return NenConfig.COMMON.hatsuChargeMaxTicks.get(); }
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 ItemStack held = p.getMainHandItem();
-                if (held.isEmpty()) return false;
-                // Objetos encantados o de alta rareza requieren carga máxima (30 → ~90).
-                boolean valuable = held.isEnchanted() || held.getRarity() != net.minecraft.world.item.Rarity.COMMON;
-                if (valuable && pct < 0.95F) {
-                    p.displayClientMessage(Component.literal(
-                            "§7Copiar Objeto: los objetos encantados o raros necesitan carga máxima."), true);
-                    return false;
-                }
-                ItemStack copy = held.copy();
-                copy.setCount(1);
-                p.getInventory().add(copy);
+                if (!held.isDamageableItem()) return fail(p, "gear");
+                // Lo encantado o raro exige la carga entera.
+                if ((held.isEnchanted() || held.getRarity() != Rarity.COMMON) && pct < 0.95F) return fail(p, "full_charge");
+                int seconds = 180 + Math.round(pct * 180);
+                ItemStack copy = ConjuredCopy.of(held, p.level().getGameTime() + seconds * 20L);
+                if (!p.getInventory().add(copy)) return fail(p, "no_room");
+                p.displayClientMessage(Component.translatable("hatsu.myhunterxh.copy_object.made", held.getHoverName(), seconds / 60), true);
                 cast(p, aura(0x32CD32), 6);
                 burst(p, p.position(), 0x32CD32, 20);
                 return true;
@@ -359,67 +357,34 @@ public final class AvanzadoHatsu {
         });
 
         // ── MANIPULATOR (Pouf) ──
-        HatsuRegistry.register(new HatsuTechnique("scale_powder", NenType.MANIPULATOR, MentorRank.AVANZADO, 30F, 160, 80F) {
+        HatsuRegistry.register(new HatsuTechnique("scale_powder", NenType.MANIPULATOR, MentorRank.AVANZADO, 30F, 240, 80F) {
+            // Escamas de Pouf: quien las respira no ve más allá de sus narices y te pierde el rastro (MobMinds).
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Escamas de Pouf: polvo morado que se esparce desde la mano y cae alrededor.
-                cast(p, net.minecraft.core.particles.ParticleTypes.WITCH, 8);
-                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.2, 0), 3.0,
-                        net.minecraft.core.particles.ParticleTypes.WITCH, 24);
-                int affected = 0;
-                for (LivingEntity t : p.level().getEntitiesOfClass(LivingEntity.class,
-                        p.getBoundingBox().inflate(6.0), e -> e != p && e.isAlive())) {
+                List<LivingEntity> foes = Aim.near(p, 7.0);
+                if (foes.isEmpty()) return fail(p, "nobody");
+                cast(p, ParticleTypes.WITCH, 8);
+                NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.2, 0), 3.0, ParticleTypes.WITCH, 24);
+                for (LivingEntity t : foes) {
                     t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 2)); // Lentitud III
                     t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 120, 0));
-                    affected++;
                 }
                 burst(p, p.position(), 0x9B30FF, 40);
-                com.myhunterxh.hatsu.HatsuImpact.crater(p.serverLevel(), p.blockPosition(), 2);
-                return affected > 0;
+                HatsuImpact.crater(p.serverLevel(), p.blockPosition(), 2);
+                return true;
             }
         });
-        HatsuRegistry.register(new HatsuTechnique("spiritual_message", NenType.MANIPULATOR, MentorRank.AVANZADO, 10F, 120, 80F) {
+        HatsuRegistry.register(new HatsuTechnique("spiritual_message", NenType.MANIPULATOR, MentorRank.AVANZADO, 25F, 120, 80F) {
+            // Manda lo que llevas en la mano: un arma golpea a diez bloques con todo su daño y algo más; un pico excava un cubo de
+            // 3×3×3 como si lo picaras tú, con su material y sus encantamientos.
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Rework — Lanzamiento guiado: proyecta el arma en mano hasta 7 bloques. Con espada/hacha
-                // asesta un golpe guiado (daño del arma +5, o +7 si está imbuida/encantada o con En). Con
-                // pico, excava un 3×3 en el punto de mira.
                 ItemStack held = p.getMainHandItem();
-                if (held.isEmpty()) {
-                    p.displayClientMessage(Component.literal("§7Lanzamiento guiado: necesitas un arma o pico en mano."), true);
-                    return false;
-                }
+                if (held.is(ItemTags.PICKAXES)) return dig(p, held);
+                if (!held.is(ItemTags.SWORDS) && !held.is(ItemTags.AXES)) return fail(p, "weapon");
+                LivingEntity t = Aim.target(p, 10.0);
+                if (t == null) return fail(p, "target");
                 ServerLevel level = p.serverLevel();
-                if (held.is(net.minecraft.tags.ItemTags.PICKAXES)) {
-                    Vec3 impact = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, 7.0);
-                    net.minecraft.core.BlockPos center = net.minecraft.core.BlockPos.containing(impact);
-                    if (com.myhunterxh.hatsu.HatsuImpact.blockDamageEnabled()
-                            && !com.myhunterxh.dimension.ArenaProtection.isProtected(level, center)) {
-                        double maxH = com.myhunterxh.common.config.NenConfig.COMMON.impactMaxBlockHardness.get();
-                        for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
-                            net.minecraft.core.BlockPos pos = center.offset(dx, dy, dz);
-                            net.minecraft.world.level.block.state.BlockState st = level.getBlockState(pos);
-                            if (st.isAir()) continue;
-                            float h = st.getDestroySpeed(level, pos);
-                            if (h < 0 || h > maxH) continue;
-                            level.destroyBlock(pos, true);
-                        }
-                    }
-                    cast(p, aura(0x9B30FF), 6);
-                    burst(p, impact, 0x9B30FF, 24);
-                    return true;
-                }
-                boolean isWeapon = held.is(net.minecraft.tags.ItemTags.SWORDS) || held.is(net.minecraft.tags.ItemTags.AXES);
-                if (!isWeapon) {
-                    p.displayClientMessage(Component.literal("§7Lanzamiento guiado: solo funciona con espadas, hachas o picos."), true);
-                    return false;
-                }
-                LivingEntity t = targetInFront(p, 7.0);
-                if (t == null) {
-                    p.displayClientMessage(Component.literal("§7Lanzamiento guiado: no hay objetivo a 7 bloques."), true);
-                    return false;
-                }
-                float base = held.is(net.minecraft.tags.ItemTags.AXES) ? 7.0F : 6.0F;
-                boolean imbued = held.isEnchanted() || cap.isEnActive();
-                float dmg = scaled(base + (imbued ? 7.0F : 5.0F));
+                boolean imbued = held.isEnchanted() || NenImbuedItem.isImbued(held, level.getGameTime());
+                float dmg = scaled(0.8F * (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE) + (imbued ? 4.0F : 2.0F));
                 t.hurtServer(level, p.damageSources().playerAttack(p), dmg);
                 // Estela del arma "volando" hacia el objetivo.
                 Vec3 eye = p.getEyePosition();
@@ -434,44 +399,37 @@ public final class AvanzadoHatsu {
                 burst(p, t.position(), 0x9B30FF, 18);
                 return true;
             }
+            private boolean dig(ServerPlayer p, ItemStack pick) {
+                ServerLevel level = p.serverLevel();
+                if (!(p.pick(10.0, 1.0F, false) instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) return fail(p, "block");
+                BlockPos center = hit.getBlockPos();
+                if (!HatsuImpact.blockDamageEnabled() || ArenaProtection.isProtected(level, center)) return fail(p, "protected");
+                double hardest = NenConfig.COMMON.impactMaxBlockHardness.get();
+                int dug = 0;
+                for (BlockPos pos : BlockPos.betweenClosed(center.offset(-1, -1, -1), center.offset(1, 1, 1))) {
+                    BlockState st = level.getBlockState(pos);
+                    float h = st.getDestroySpeed(level, pos);
+                    if (st.isAir() || h < 0 || h > hardest || st.hasBlockEntity()) continue;
+                    if (st.requiresCorrectToolForDrops() && !pick.isCorrectToolForDrops(st)) continue;
+                    Block.dropResources(st, level, pos, null, p, pick);
+                    level.destroyBlock(pos, false, p);
+                    dug++;
+                }
+                if (dug == 0) return fail(p, "too_hard");
+                pick.hurtAndBreak(3, p, EquipmentSlot.MAINHAND);
+                cast(p, aura(0x9B30FF), 6);
+                burst(p, Vec3.atCenterOf(center), 0x9B30FF, 24);
+                return true;
+            }
         });
     }
 
     // ── Helpers ──
 
-    private static LivingEntity targetInFront(ServerPlayer p, double range) {
-        Vec3 eye = p.getEyePosition();
-        Vec3 look = p.getLookAngle();
-        Vec3 end = eye.add(look.scale(range));
-        AABB box = p.getBoundingBox().expandTowards(look.scale(range)).inflate(1.0);
-        LivingEntity best = null;
-        double bestDist = range + 1.0;
-        for (Entity e : p.level().getEntities(p, box, x -> x instanceof LivingEntity && x.isAlive())) {
-            Optional<Vec3> clip = e.getBoundingBox().inflate(0.3).clip(eye, end);
-            if (clip.isPresent()) {
-                double d = eye.distanceTo(clip.get());
-                if (d < bestDist) {
-                    bestDist = d;
-                    best = (LivingEntity) e;
-                }
-            }
-        }
-        return best;
-    }
-
     private static void pushAway(ServerPlayer p, LivingEntity target, double strength) {
         Vec3 dir = target.position().subtract(p.position()).normalize();
         target.push(dir.x * strength, 0.4, dir.z * strength);
         target.hurtMarked = true;
-    }
-
-    private static String direction(ServerPlayer p, LivingEntity target) {
-        double dx = target.getX() - p.getX();
-        double dz = target.getZ() - p.getZ();
-        if (Math.abs(dx) > Math.abs(dz)) {
-            return dx > 0 ? "Este" : "Oeste";
-        }
-        return dz > 0 ? "Sur" : "Norte";
     }
 
     private static void burst(ServerPlayer p, Vec3 pos, int rgb, int count) {

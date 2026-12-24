@@ -3,6 +3,7 @@ package com.myhunterxh.nen.mau;
 import com.myhunterxh.MyHunterXH;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
@@ -20,20 +21,34 @@ public final class MauEffects {
     public interface Active {
         /** Avanza un tick. Devuelve true mientras siga activo, false para terminar. */
         boolean tick();
+
+        /** El servidor se cierra con el efecto a medias: lo que haya puesto en el mundo se recoge aquí. */
+        default void close() {}
     }
 
     private static final List<Active> ACTIVE = new ArrayList<>();
+    /** Los que nacen mientras se avanzan los demás (una zona que confunde a quien la pisa) entran en el tick siguiente. */
+    private static final List<Active> BORN = new ArrayList<>();
 
     private MauEffects() {}
 
     public static void add(Active effect) {
-        ACTIVE.add(effect);
+        BORN.add(effect);
     }
 
     @SubscribeEvent
     public static void onServerTick(final ServerTickEvent.Post event) {
-        if (ACTIVE.isEmpty()) return;
-        ACTIVE.removeIf(a -> !safeTick(a));
+        ACTIVE.addAll(BORN);
+        BORN.clear();
+        if (!ACTIVE.isEmpty()) ACTIVE.removeIf(a -> !safeTick(a));
+    }
+
+    @SubscribeEvent
+    public static void onServerStopping(final ServerStoppingEvent event) {
+        ACTIVE.addAll(BORN);
+        BORN.clear();
+        ACTIVE.forEach(Active::close);
+        ACTIVE.clear();
     }
 
     private static boolean safeTick(Active a) {

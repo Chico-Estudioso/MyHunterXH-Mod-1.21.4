@@ -263,6 +263,9 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue hatsuDamageMultiplier; // sube el dano de TODAS las Hatsu
     public final ModConfigSpec.IntValue hatsuTwoStepWindowTicks; // tiempo para el segundo toque
     public final ModConfigSpec.DoubleValue hatsuTwoStepLeash;    // distancia a la que se suelta el objetivo
+    public final ModConfigSpec.DoubleValue hatsuBossControl;
+    public final ModConfigSpec.DoubleValue hatsuSilencedGuard;
+    public final ModConfigSpec.DoubleValue hatsuAnalyzedBonus;
 
     // --- Mentores (combate y recompensa) ---
     public final ModConfigSpec.DoubleValue mentorBaseMaxHealth;
@@ -553,6 +556,7 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue hatsuChargeCostMult;
     public final ModConfigSpec.DoubleValue hatsuChargeDamageMult;
     public final ModConfigSpec.DoubleValue hatsuChannelCostMult;
+    public final ModConfigSpec.DoubleValue customChannelCostMult;
     public final ModConfigSpec.IntValue hatsuChannelMaxTicks;
     public final ModConfigSpec.IntValue hatsuCastTimeTicks;
     public final ModConfigSpec.IntValue customChannelPulse;
@@ -746,6 +750,12 @@ public final class NenConfig {
                 .defineInRange("two_step_window_ticks", 200, 20, 1200);
         hatsuTwoStepLeash = b.comment("Tecnicas de dos toques: distancia en bloques a la que se suelta el objetivo")
                 .defineInRange("two_step_leash", 40.0, 4.0, 128.0);
+        hatsuBossControl = b.comment("Parte de lo que dura contra un jefe un Hatsu que lo deja clavado (0 = nada)")
+                .defineInRange("boss_control", 0.33, 0.0, 1.0);
+        hatsuSilencedGuard = b.comment("Parte de su defensa de aura que conserva quien tiene el Nen cortado por un Hatsu")
+                .defineInRange("silenced_guard", 0.5, 0.0, 1.0);
+        hatsuAnalyzedBonus = b.comment("Dano extra de los jugadores a quien han leido con Lectura de Aura (0.25 = 25%)")
+                .defineInRange("analyzed_bonus", 0.25, 0.0, 10.0);
         b.pop();
 
         b.push("mentor");
@@ -1129,8 +1139,10 @@ public final class NenConfig {
 
         b.comment("Casteo de Hatsu canalizado/con tiempo de conjuro (modos CHANNELED y CAST_TIME)")
                 .push("hatsu_cast");
-        hatsuChannelCostMult = b.comment("Aura por tick al canalizar = coste de la tecnica x este valor")
-                .defineInRange("channel_cost_mult", 0.15, 0.0, 100.0);
+        hatsuChannelCostMult = b.comment("Aura por tick al canalizar = coste de la tecnica x este valor (0.05 = su coste cada segundo)")
+                .defineInRange("channel_cost_mult", 0.05, 0.0, 100.0);
+        customChannelCostMult = b.comment("Lo mismo para los Hatsus propios: mas caro, porque pueden pegar mucho mas")
+                .defineInRange("custom_channel_cost_mult", 0.1, 0.0, 100.0);
         hatsuChannelMaxTicks = b.comment("Tope de seguridad de ticks de canalizacion (200 = 10s)")
                 .defineInRange("channel_max_ticks", 200, 1, 6000);
         customChannelPulse = b.comment("Hatsu propio canalizado: ticks entre un golpe y el siguiente (10 = medio segundo)")

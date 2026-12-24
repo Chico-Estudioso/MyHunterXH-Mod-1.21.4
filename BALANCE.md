@@ -78,24 +78,21 @@ Escala con `0.30 + 0.70 × (aura/auraMáx)` (salvo vida). Tier = 1–4.
 > sin-aura (×2.5)**, no en los puntos de armadura (modestos a propósito).
 
 ## 5. Daño de Hatsu (`HatsuTechnique`)
-**Daño final = base × `hatsuDamageMultiplier`(1.75) × escala_nivel(×1–3) × carga(×1–3) × maestría × `auraScale`.**
-- `auraScale(maxAura) = min(1.6, 0.8 + 0.4·maxAura/300)` → ≈0.93 a 100 de aura, 1.2 a 300, ~1.5 a nv100.
-- Carga: hasta ×3 a full (config `hatsuChargeDamageMult` 2.0). Coste con carga hasta ×3 (`hatsuChargeCostMult` 2.0).
+**Daño = base × `hatsu.damage_multiplier` (1,75) × carga × maestría × mejoras del Árbol × `auraScale`**, y al llegar, como cualquier golpe
+con Nen: × postura de quien ataca × lo expuesto que esté el rival (sin Nen, 2,5) × nivel (+2 % por nivel, hasta ×3) − su defensa.
 
-### Hatsus destacables (id · daño base · coste · cd)
-| Tier | Técnica | Daño | Coste | Cd |
-|---|---|---|---|---|
-| Princ. | jajanken_rock | 25 | 60 | 50 |
-| Princ. | nen_punch_ranged | 20 | 60 | 45 |
-| Avanz. | nen_ball | 30 | 100 | 75 |
-| Avanz. | blood_lance (robo vida) | 30 | 140 | 80 |
-| Avanz. | frost_nova (AoE) | 28 | 200 | 80 |
-| Maestro | big_bang_impact | **30** | **85** | 120 |
-| Maestro | rose_bomb | **26** | **90** | 120 |
-| Maestro | terpsichora | 50 | 300 | 120 |
-| Maestro | gravity_well | 45 | 260 | 120 |
+- `auraScale = min(1,6, 0,8 + 0,4 · aura máxima / 300)`: 0,93 con 100 de aura, 1,2 con 300, 1,5 a nivel 100.
+- **Cargar** al máximo da ×3 de daño por ×3 de aura (`hatsu_charge`). No sale más barato: sirve para pegar de golpe y gastar una recarga y no tres.
+- **Mantener** gasta cada segundo lo que cuesta la técnica (`channel_cost_mult`, 0,05 por tick; antes, el triple). Los Hatsus propios, el doble.
+- **Una ráfaga** cuenta entera (`NenProjectile.setVolley`): Minecraft ignora el golpe que llega menos de medio segundo después de otro.
+- **Jajanken** usa la Fuerza, no el arma. El único Hatsu que cuenta el arma es Lanzamiento Guiado.
+- **Robar vida** tiene tope por golpe: 5 en Lanza de Sangre y 15 cargada; en un Hatsu propio, hasta 10.
 
-> Big Bang/Rosa: además de daño masivo, hacen **cráter con profundidad** (radio ~8-12) fuera de arenas.
+**Control** (sección `hatsu`): a un jefe, clavarlo le dura la tercera parte (0,33) y ni se le corta el Nen ni se le domina. Sin Nen, la defensa
+se queda en la mitad. A quien se le ha leído el aura le entra un 25 % más.
+
+**Las cifras de las 62, medidas en la CI**, están en `docs/HATSU_MECHANICS.md`. Referencia para una nueva: de 3 a 6 de daño a un solo
+enemigo por punto de aura; menos si además controla o alcanza a muchos.
 
 ## 6. Jefes de Greed Island (`Bosses`, `boss/fight/`)
 Vida = `(100 + rango×80 + nivel×5) × perfil × hpMult`. `nivel` es el del jugador, con 20 como mínimo (`boss_fight.min_level`), y
@@ -299,4 +296,3 @@ cambiado a mano se respeta. La primera vez no hay con qué comparar: se ponen to
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).
-- Revisar coste/daño de Hatsus poco usados.

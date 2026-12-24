@@ -254,10 +254,7 @@ public final class Innate {
         } finally {
             HatsuTechnique.endCast();
         }
-        if (!done) {
-            p.displayClientMessage(Component.translatable("hatsu.myhunterxh.no_target"), true);
-            return false;
-        }
+        if (!done) return false; // la técnica ya ha dicho por qué
         cap.consumeAura(cost, false);
         CastAnim.release(p, tech);
         if (HatsuTechnique.consumePrimed() || tech.isPrimedAfterCast(p, cap)) {

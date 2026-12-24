@@ -1,23 +1,30 @@
 package com.myhunterxh.hatsu.techniques;
 
 import com.myhunterxh.common.registry.ModCapabilities;
+import com.myhunterxh.common.registry.ModEffects;
+import com.myhunterxh.entity.NenMentor;
+import com.myhunterxh.entity.SmokeSoldierEntity;
+import com.myhunterxh.hatsu.Aim;
+import com.myhunterxh.hatsu.HatsuCastMode;
+import com.myhunterxh.hatsu.HatsuImpact;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.MentorRank;
+import com.myhunterxh.hatsu.NenControl;
+import com.myhunterxh.hatsu.NenFlavor;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.mau.MauEffects;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Optional;
@@ -44,7 +51,7 @@ public final class MaestroHatsu {
                 com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 0.2, 0),
                         3.0 + pct * 2.0, aura(0xFFD700), 30);
                 double radius = 10.0 + pct * 4.0;
-                for (LivingEntity t : nearbyLiving(p, radius)) {
+                for (LivingEntity t : Aim.near(p, radius)) {
                     t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(30.0F, pct));
                     pushAway(p, t, 2.5 + pct * 1.5);
                     t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 3));
@@ -62,9 +69,8 @@ public final class MaestroHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 return executeCharged(p, cap, 0F);
             }
-            // Rework — Quiebra Montañas: un puñetazo perforante de aura que atraviesa todo en línea recta
-            // (alcance 9→12 cargable), destruye el terreno en un radio de 4 al final y golpea a todos
-            // los seres del trayecto. 10 de daño (14 con En/aura activada).
+            // Quiebra Montañas: un puñetazo que lo atraviesa todo en línea recta, de 9 a 12 bloques según la carga, y revienta
+            // el terreno donde acaba.
             @Override public int maxChargeTicks() {
                 return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
             }
@@ -72,10 +78,9 @@ public final class MaestroHatsu {
                 ServerLevel level = p.serverLevel();
                 double range = 9.0 + pct * 3.0; // 9..12
                 Vec3 eye = p.getEyePosition();
-                Vec3 end = com.myhunterxh.hatsu.HatsuImpact.lookImpact(p, range);
-                float dmg = scaled(cap.isEnActive() ? 14.0F : 10.0F);
-                for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class,
-                        new AABB(eye, end).inflate(1.2), e -> e != p && e.isAlive())) {
+                Vec3 end = HatsuImpact.lookImpact(p, range);
+                float dmg = scaledCharged(18.0F, pct);
+                for (LivingEntity t : Aim.near(p, range + 2.0)) {
                     // Solo los que caen sobre la línea del puñetazo.
                     Optional<Vec3> clip = t.getBoundingBox().inflate(0.4).clip(eye, end);
                     if (clip.isEmpty()) continue;
@@ -99,40 +104,41 @@ public final class MaestroHatsu {
         });
 
         // ── TRANSMUTER (Silva) ──
-        HatsuRegistry.register(new HatsuTechnique("double_orb", NenType.TRANSMUTER, MentorRank.MAESTRO, 70F, 200, 110F) {
+        HatsuRegistry.register(new HatsuTechnique("double_orb", NenType.TRANSMUTER, MentorRank.MAESTRO, 50F, 200, 110F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) { return executeCharged(p, cap, 0F); }
             @Override public int maxChargeTicks() {
                 return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
             }
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
-                // Dos orbes que se lanzan hacia donde miras y DETONAN al impactar. Cargar sube daño/tamaño.
+                // Dos orbes, uno de cada mano, que se juntan donde miras y detonan.
                 cast(p, aura(type().getColor()), 8 + (int) (pct * 8));
-                float dmg = scaledCharged(16.0F, pct);
-                net.minecraft.world.phys.Vec3 look = p.getLookAngle();
-                net.minecraft.world.phys.Vec3 side = new net.minecraft.world.phys.Vec3(-look.z, 0, look.x)
-                        .normalize().scale(0.6);
+                float dmg = scaledCharged(14.0F, pct);
+                Vec3 side = Vec3.directionFromRotation(0.0F, p.getYRot() + 90.0F).scale(0.9);
+                Vec3 at = Aim.point(p, 30.0);
                 for (int i = 0; i < 2; i++) {
-                    net.minecraft.world.phys.Vec3 dir = look.add(i == 0 ? side : side.scale(-1)).normalize();
                     com.myhunterxh.entity.NenProjectile pr =
                             com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, 1.4F + pct * 0.6F, false);
+                    Vec3 from = pr.position().add(i == 0 ? side : side.scale(-1.0));
+                    pr.setPos(from.x, from.y, from.z);
+                    pr.setSplash(2.5, 0.5F).setVolley(true);
                     pr.setPowerSphere(true);
                     pr.setRenderScale(0.9F + pct * 0.6F); // más grande cuanto más se cargó
                     pr.setTrailAccent(new DustParticleOptions(type().getColor(), 1.6F + pct));
-                    pr.setDeltaMovement(dir.scale(1.4 + pct * 0.6));
+                    pr.setDeltaMovement(at.subtract(from).normalize().scale(1.4 + pct * 0.6));
                 }
                 return true;
             }
         });
         HatsuRegistry.register(new HatsuTechnique("rhythm_echo", NenType.TRANSMUTER, MentorRank.MAESTRO, 40F, 200, 110F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Rework — Dragón Dive: una cabeza de dragón de aura morada se lanza a velocidad media,
-                // golpea con fuerza (26) y arrasa el terreno en un radio de 6 al impactar.
+                // Dragón Dive: una cabeza de dragón de aura que arrasa a quien le da y a quien tenga alrededor.
                 cast(p, aura(0x8A2BE2), 8);
-                float dmg = scaled(26.0F);
+                float dmg = scaled(20.0F);
                 com.myhunterxh.entity.NenProjectile pr =
                         com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, 1.15F, false);
                 pr.setColorRgb(0x8A2BE2);
                 pr.setPowerSphere(true);
+                pr.setSplash(4.0, 0.6F);
                 pr.setCraterRadius(6);
                 pr.setTrailAccent(new DustParticleOptions(0x8A2BE2, 1.8F));
                 burst(p, p.getEyePosition().add(p.getLookAngle().scale(0.8)), 0x8A2BE2, 24);
@@ -155,8 +161,8 @@ public final class MaestroHatsu {
                         3.0 + pct * 2.0, aura(0xFF2020), 30);
                 int poisonAmp = 1 + (int) (pct * 3);          // Veneno II..V
                 int poisonDur = 100 + (int) (pct * 60);        // 5..8 s
-                for (LivingEntity t : nearbyLiving(p, 5.0 + pct * 4.0)) {
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(8.0F, pct));
+                for (LivingEntity t : Aim.near(p, 5.0 + pct * 4.0)) {
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(12.0F, pct));
                     t.addEffect(new MobEffectInstance(MobEffects.POISON, poisonDur, poisonAmp));
                 }
                 burst(p, p.position(), 0xFF2020, 60 + (int) (pct * 60));
@@ -168,20 +174,24 @@ public final class MaestroHatsu {
         });
         HatsuRegistry.register(new HatsuTechnique("nen_absorption", NenType.EMITTER, MentorRank.MAESTRO, 30F, 230, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                LivingEntity t = targetInFront(p, 12.0);
-                if (t == null) return false;
+                LivingEntity t = Aim.target(p, 12.0);
+                if (t == null) return fail(p, "target");
                 // Absorción: haz rojo que conecta al objetivo con la mano y le drena el aura.
                 cast(p, aura(0xFF2020), 6);
                 com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, t, new DustParticleOptions(0xFF2020, 1.2F));
+                // A quien tiene Nen le quita el 40 % del aura (a un jefe, el 10 %); de quien no tiene se saca poco: su vitalidad.
+                // Nunca más del 40 % de la que cabe en ti.
                 INenCapability tc = t.getData(ModCapabilities.NEN);
-                if (tc != null && tc.isNenUnlocked()) {
-                    float drained = tc.getCurrentAura() * 0.4F;
+                if (tc.isNenUnlocked()) {
+                    float share = t instanceof NenMentor mentor && mentor.isBoss() ? 0.1F : 0.4F;
+                    float drained = Math.min(tc.getCurrentAura() * share, cap.getMaxAura() * 0.4F);
                     tc.setCurrentAura(tc.getCurrentAura() - drained);
                     cap.addAura(drained);
-                    if (t instanceof ServerPlayer sp) com.myhunterxh.nen.capability.NenCapabilityProvider.sync(sp);
+                    if (t instanceof ServerPlayer sp) NenCapabilityProvider.sync(sp);
+                } else {
+                    cap.addAura(cap.getMaxAura() * 0.08F);
                 }
-                // Parálisis breve (1s): lentitud severa que corta el movimiento.
-                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 6));
+                NenControl.bind(t, 30);
                 t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(6.0F));
                 burst(p, t.position(), 0xFF2020, 25);
                 return true;
@@ -189,7 +199,7 @@ public final class MaestroHatsu {
         });
 
         // ── CONJURER (Neferpitou) ──
-        HatsuRegistry.register(new HatsuTechnique("doctor_blythe", NenType.CONJURER, MentorRank.MAESTRO, 35F, 300, 120F) {
+        HatsuRegistry.register(new HatsuTechnique("doctor_blythe", NenType.CONJURER, MentorRank.MAESTRO, 35F, 500, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 return executeCharged(p, cap, 0F);
             }
@@ -197,20 +207,14 @@ public final class MaestroHatsu {
                 return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
             }
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
-                // Rework — Doctor Blythe: conjura un área curativa verde. Cura de golpe y otorga
-                // Regeneración 30s SOLO a aliados (tú y otros jugadores) dentro del área; los enemigos
-                // no reciben nada.
+                // Doctor Blythe: cura de golpe y deja regenerándose a ti, a los tuyos y a los demás jugadores que tengas cerca.
                 float heal = 8.0F * (1.0F + pct * 1.5F);
-                int regenDur = 600; // 30 s
+                int regenDur = 300; // 15 s
                 int amp = pct > 0.6F ? 2 : 1;
-                double range = 64.0 + pct * 64.0; // distancia^2; mas carga, mas alcance al equipo
-                p.heal(heal);
-                p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, regenDur, amp));
-                for (Player ally : p.level().players()) {
-                    if (ally != p && ally.distanceToSqr(p) <= range) {
-                        ally.heal(heal);
-                        ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, regenDur, amp));
-                    }
+                for (LivingEntity ally : p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(8.0 + pct * 4.0),
+                        e -> e.isAlive() && (Aim.friend(p, e) || e instanceof Player && p.getLastHurtMob() != e && p.getLastHurtByMob() != e))) {
+                    ally.heal(heal);
+                    ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, regenDur, amp));
                 }
                 // Área curativa verde (partículas de "felicidad"/corazones) alrededor del doctor.
                 ServerLevel level = p.serverLevel();
@@ -227,100 +231,98 @@ public final class MaestroHatsu {
                 return true;
             }
         });
-        HatsuRegistry.register(new HatsuTechnique("terpsichora", NenType.CONJURER, MentorRank.MAESTRO, 50F, 300, 120F) {
+        HatsuRegistry.register(new HatsuTechnique("terpsichora", NenType.CONJURER, MentorRank.MAESTRO, 50F, 480, 120F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 // Terpsícora: marioneta conjurada que acelera los movimientos del jugador.
                 cast(p, aura(0x32CD32), 6);
                 com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.position().add(0, 1.0, 0), 1.6, aura(0x32CD32), 18);
-                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 160, 2));
-                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 160, 1));
-                p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 160, 1));
+                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 240, 2));
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 240, 2));
+                p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 240, 2));
                 burst(p, p.position(), 0x32CD32, 40);
                 return true;
             }
         });
 
         // ── MANIPULATOR (Morel) ──
-        HatsuRegistry.register(new HatsuTechnique("deep_purple", NenType.MANIPULATOR, MentorRank.MAESTRO, 70F, 240, 120F) {
+        HatsuRegistry.register(new HatsuTechnique("deep_purple", NenType.MANIPULATOR, MentorRank.MAESTRO, 70F, 900, 120F) {
+            // Siete soldados de humo que pelean por ti medio minuto. Son más duros cuanto más nivel tengas, y llamar a otros disipa a
+            // los que quedaran.
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Rework — Deep Purple: invoca 7 "soldados de humo" aliados (estadísticas de hierro) que
-                // patrullan la zona y combaten a los hostiles. Reutilizamos golems de hierro marcados como
-                // creados por el jugador (no te atacan) con un aura de humo morado.
-                ServerLevel level = p.serverLevel();
-                cast(p, aura(type().getColor()), 8);
-                int spawned = 0;
+                SmokeSoldierEntity.dismiss(p);
+                int level = cap.getHunterLevel();
                 for (int i = 0; i < 7; i++) {
                     double ang = (Math.PI * 2.0 / 7) * i;
-                    double dx = Math.cos(ang) * 2.5, dz = Math.sin(ang) * 2.5;
-                    net.minecraft.world.entity.animal.IronGolem golem = new net.minecraft.world.entity.animal.IronGolem(
-                            net.minecraft.world.entity.EntityType.IRON_GOLEM, level);
-                    golem.setPlayerCreated(true);
-                    golem.moveTo(p.getX() + dx, p.getY(), p.getZ() + dz, p.getYRot(), 0.0F);
-                    golem.setCustomName(Component.literal("§5Soldado de Humo"));
-                    level.addFreshEntity(golem);
-                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE,
-                            golem.getX(), golem.getY() + 1.0, golem.getZ(), 20, 0.3, 0.6, 0.3, 0.02);
-                    spawned++;
+                    SmokeSoldierEntity.summon(p, p.position().add(Math.cos(ang) * 2.5, 0.2, Math.sin(ang) * 2.5), type().getColor(),
+                            12.0 + level * 0.3, 4.0 + level * 0.12, 600);
                 }
-                p.displayClientMessage(Component.literal("§5Deep Purple: " + spawned + " soldados de humo invocados."), true);
+                cast(p, aura(type().getColor()), 8);
                 burst(p, p.position(), type().getColor(), 40);
                 return true;
             }
         });
-        HatsuRegistry.register(new HatsuTechnique("smoky_jail", NenType.MANIPULATOR, MentorRank.MAESTRO, 60F, 240, 120F) {
+        HatsuRegistry.register(new HatsuTechnique("smoky_jail", NenType.MANIPULATOR, MentorRank.MAESTRO, 60F, 360, 120F) {
+            // Una jaula de humo a distancia: seis segundos sin moverse, sin Nen y ahogándose. A la asfixia no la para una armadura.
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Rework — Cárcel de humo: proyecta una jaula de humo sobre el objetivo enfilado. Lo
-                // aprisiona 6s (inmóvil) y lo asfixia ~2/s ignorando armadura y aura (efecto Wither, y
-                // bloqueo de Nen para saltarse el aura defensiva).
+                LivingEntity t = Aim.target(p, 24.0);
+                if (t == null) return fail(p, "target");
                 ServerLevel level = p.serverLevel();
-                LivingEntity t = targetInFront(p, 24.0);
-                if (t == null) {
-                    p.displayClientMessage(Component.literal("§7Cárcel de humo: no hay objetivo enfilado."), true);
-                    return false;
-                }
-                cast(p, net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, 6);
-                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 9));
-                t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 4));
-                t.addEffect(new MobEffectInstance(MobEffects.WITHER, 120, 1)); // asfixia, ignora armadura
-                INenCapability tc = t.getData(ModCapabilities.NEN);
-                if (tc != null) tc.setCollapseLockout(120); // ignora aura: Nen bloqueado 6s
-                // Jaula de humo alrededor del objetivo.
-                com.myhunterxh.hatsu.NenControl.ensnare(level, t.position(), 2.0, 120, p, type().getColor());
-                com.myhunterxh.hatsu.NenFlavor.ring(level, t.position().add(0, 0.5, 0), 1.6,
-                        net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, 20);
-                // Estela de humo desde la mano hasta el objetivo.
-                Vec3 eye = p.getEyePosition();
-                Vec3 seg = t.getBoundingBox().getCenter().subtract(eye);
-                int n = Math.max(4, (int) seg.length());
-                for (int i = 1; i <= n; i++) {
-                    Vec3 q = eye.add(seg.scale((double) i / n));
-                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, q.x, q.y, q.z, 1, 0.05, 0.05, 0.05, 0.0);
-                }
+                cast(p, ParticleTypes.LARGE_SMOKE, 6);
+                NenControl.silence(t, 120);
+                NenControl.ensnare(level, t.position(), 2.0, 120, p, type().getColor());
+                float choke = scaled(3.0F);
+                int[] left = {120};
+                MauEffects.add(() -> {
+                    if (--left[0] < 0 || !t.isAlive()) return false;
+                    if (left[0] % 20 == 0) {
+                        asHatsu(() -> t.hurtServer(level, p.damageSources().indirectMagic(p, p), choke));
+                        level.sendParticles(ParticleTypes.LARGE_SMOKE, t.getX(), t.getY() + 1.0, t.getZ(), 14, 0.5, 0.7, 0.5, 0.01);
+                    }
+                    return true;
+                });
+                NenFlavor.ring(level, t.position().add(0, 0.5, 0), 1.6, ParticleTypes.LARGE_SMOKE, 20);
+                NenFlavor.tetherToEntity(p, t, ParticleTypes.SMOKE);
                 burst(p, t.position(), type().getColor(), 30);
                 return true;
             }
         });
 
         // ── SPECIALIST (Ging) ──
-        HatsuRegistry.register(new HatsuTechnique("nen_copy", NenType.SPECIALIST, MentorRank.MAESTRO, 30F, 300, 150F) {
+        HatsuRegistry.register(new HatsuTechnique("nen_copy", NenType.SPECIALIST, MentorRank.MAESTRO, 30F, 600, 150F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Nen Copy: mimetiza y relanza GRATIS tu última técnica Hatsu.
+                // Repite tu última técnica a media carga, cueste lo que cueste la original y aunque esté recargándose.
                 String last = cap.getLastHatsu();
                 if (last == null || last.isEmpty() || "nen_copy".equals(last)) {
-                    p.displayClientMessage(Component.literal("§dNen Copy: aún no hay técnica que copiar."), true);
-                    return false;
+                    return fail(p, "nothing_to_copy");
                 }
                 com.myhunterxh.hatsu.HatsuTechnique copied = com.myhunterxh.hatsu.HatsuRegistry.get(last);
-                if (copied == null) {
-                    p.displayClientMessage(Component.literal("§dNen Copy: técnica desconocida."), true);
-                    return false;
-                }
-                p.displayClientMessage(Component.literal("§d✦ Nen Copy: §f"
-                        + Component.translatable("hatsu.myhunterxh." + last).getString()), true);
+                if (copied == null) return fail(p, "own_technique"); // un Hatsu propio tiene sus juramentos: no se copia
+                boolean cast = repeat(p, cap, copied);
+                if (!cast) return false; // la copiada ya ha dicho por qué
+                p.displayClientMessage(Component.translatable("hatsu.myhunterxh.nen_copy.done", Component.translatable(copied.nameKey())), true);
                 // Mimetismo del Especialista: destello rosa en la palma antes de relanzar la técnica.
                 cast(p, aura(0xFF69B4), 8);
                 burst(p, p.position(), 0xFF69B4, 40);
-                return copied.execute(p, cap);
+                return true;
+            }
+
+            private boolean repeat(ServerPlayer p, INenCapability cap, HatsuTechnique copied) {
+                if (copied.isChargeable()) return copied.executeCharged(p, cap, 0.5F);
+                if (copied.castMode() != HatsuCastMode.CHANNELED) return copied.execute(p, cap);
+                // Las que se mantienen siguen solas tres segundos.
+                float power = powerOf(cap, this);
+                if (!copied.onChannelTick(p, cap, 0)) return false;
+                int[] elapsed = {0};
+                MauEffects.add(() -> {
+                    if (!p.isAlive() || p.hasDisconnected() || ++elapsed[0] >= 60) return false;
+                    beginCast(power);
+                    try {
+                        return copied.onChannelTick(p, cap, elapsed[0]);
+                    } finally {
+                        endCast();
+                    }
+                });
+                return true;
             }
 
             /** Si copia una técnica de dos toques, también se ve su espera (la goma del Bungee Gum). */
@@ -330,65 +332,29 @@ public final class MaestroHatsu {
                 if (copied != null && copied != this) copied.onArmedTick(p, cap, target);
             }
         });
-        HatsuRegistry.register(new HatsuTechnique("aura_reading", NenType.SPECIALIST, MentorRank.MAESTRO, 10F, 100, 150F) {
+        HatsuRegistry.register(new HatsuTechnique("aura_reading", NenType.SPECIALIST, MentorRank.MAESTRO, 15F, 400, 150F) {
+            // Leer a un rival es saber por dónde entrarle: sale su ficha y, durante doce segundos, todo lo que le hagan los jugadores
+            // le hace más daño ({@code hatsu.analyzed_bonus}).
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
-                // Lectura de aura: anillo tenue a la altura de los ojos del Especialista al "leer".
+                LivingEntity t = Aim.target(p, 32.0);
+                if (t == null) return fail(p, "target");
                 cast(p, aura(type().getColor()), 4);
-                com.myhunterxh.hatsu.NenFlavor.ring(p.serverLevel(), p.getEyePosition(), 0.7, aura(type().getColor()), 14);
-                LivingEntity t = targetInFront(p, 32.0);
-                if (t == null) return false;
-                // Rework — el análisis se entrega en un libro escrito con el informe completo del objetivo.
+                NenFlavor.ring(p.serverLevel(), p.getEyePosition(), 0.7, aura(type().getColor()), 14);
+                t.addEffect(new MobEffectInstance(ModEffects.ANALYZED, 240, 0));
+                t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 240, 0));
                 INenCapability tc = t.getData(ModCapabilities.NEN);
-                String body;
-                if (tc != null && tc.isNenUnlocked()) {
-                    body = t.getName().getString() + "\n\n"
-                            + "Tipo: " + tc.getNenType().getDisplayName() + "\n"
-                            + "Nivel de cazador: " + tc.getHunterLevel() + "\n"
-                            + "Aura: " + (int) tc.getCurrentAura() + " / " + (int) tc.getMaxAura();
-                } else {
-                    body = t.getName().getString() + "\n\nSin Nen detectable.";
-                }
-                ItemStack book = new ItemStack(net.minecraft.world.item.Items.WRITTEN_BOOK);
-                java.util.List<net.minecraft.server.network.Filterable<Component>> pages =
-                        java.util.List.of(net.minecraft.server.network.Filterable.passThrough(Component.literal(body)));
-                net.minecraft.world.item.component.WrittenBookContent content =
-                        new net.minecraft.world.item.component.WrittenBookContent(
-                                net.minecraft.server.network.Filterable.passThrough("Lectura de Aura"),
-                                p.getGameProfile().getName(), 0, pages, true);
-                book.set(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT, content);
-                if (!p.getInventory().add(book)) p.drop(book, false);
-                p.displayClientMessage(Component.literal("§bLectura de aura registrada en un libro."), true);
+                int health = Math.round(t.getHealth()), most = Math.round(t.getMaxHealth());
+                p.displayClientMessage(tc.isNenUnlocked()
+                        ? Component.translatable("hatsu.myhunterxh.aura_reading.nen", t.getDisplayName(),
+                                Component.translatable("nen.myhunterxh.type." + tc.getNenType().name().toLowerCase(java.util.Locale.ROOT)),
+                                tc.getHunterLevel(), health, most, (int) tc.getCurrentAura(), (int) tc.getMaxAura())
+                        : Component.translatable("hatsu.myhunterxh.aura_reading.plain", t.getDisplayName(), health, most), false);
                 return true;
             }
         });
     }
 
     // ── Helpers ──
-
-    private static LivingEntity targetInFront(ServerPlayer p, double range) {
-        Vec3 eye = p.getEyePosition();
-        Vec3 look = p.getLookAngle();
-        Vec3 end = eye.add(look.scale(range));
-        AABB box = p.getBoundingBox().expandTowards(look.scale(range)).inflate(1.0);
-        LivingEntity best = null;
-        double bestDist = range + 1.0;
-        for (Entity e : p.level().getEntities(p, box, x -> x instanceof LivingEntity && x.isAlive())) {
-            Optional<Vec3> clip = e.getBoundingBox().inflate(0.3).clip(eye, end);
-            if (clip.isPresent()) {
-                double d = eye.distanceTo(clip.get());
-                if (d < bestDist) {
-                    bestDist = d;
-                    best = (LivingEntity) e;
-                }
-            }
-        }
-        return best;
-    }
-
-    private static java.util.List<LivingEntity> nearbyLiving(ServerPlayer p, double range) {
-        return p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range),
-                e -> e != p && e.isAlive());
-    }
 
     private static void pushAway(ServerPlayer p, LivingEntity target, double strength) {
         Vec3 dir = target.position().subtract(p.position()).normalize();

@@ -146,7 +146,7 @@ public abstract class NenMentor extends AbstractNenNpc {
     private void castPeriodicHatsu(ServerLevel level) {
         if (auraBlastTimer-- > 0) return;
         LivingEntity target = getTarget();
-        if (target == null) return;
+        if (target == null || com.myhunterxh.hatsu.NenControl.isSilenced(this)) return;
         // Margen extra sobre el radio para que los Emisores ataquen también a media distancia.
         if (distanceTo(target) > NenConfig.COMMON.mentorHatsuRadius.get() + 6) return;
 
