@@ -167,6 +167,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - `PLAN-NUEVA-ERA.md` — todo el trabajo que viene, con códigos.
 - `GUION-HISTORIA.md` — la historia completa.
 - `DISENO-ATRIBUTOS-FICHA.md` — ficha, hexágono y comparación.
+- `DISENO-CAZA-Y-PRESTIGIO.md` — la caza, los minerales de cada renacer y el Continente Oscuro. Solo diseño.
 - `ESTADO-DEL-MOD.md` — **este**: qué hay y cómo funciona.
 - `DISENO-ARCO-INFRAMUNDO.md`, `DISENO-PORPORA.md`, `DISENO-GACHA.md` — sistemas recientes.
 - `PLAN-3D-GECKOLIB.md` — modelos/efectos 3D + criaturas.

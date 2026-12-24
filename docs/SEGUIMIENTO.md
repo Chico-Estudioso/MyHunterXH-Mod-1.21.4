@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| **En curso** | La caza interactiva: [diseño y pantallas](DISENO-CAZA-Y-PRESTIGIO.md) (#PRN) |
+| **En curso** | La caza interactiva: [diseño y pantallas](DISENO-CAZA-Y-PRESTIGIO.md) (#305) |
 | **Siguiente** | Construir la caza (K1–K6) y después los minerales de cada renacer (N1–N4) |
 | **Esperando al autor** | D8–D12 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T76 |
 
@@ -269,7 +269,7 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
 
-### 2026-12-24 — La caza, los minerales y el Continente Oscuro, en papel (#PRN)
+### 2026-12-24 — La caza, los minerales y el Continente Oscuro, en papel (#305)
 
 - **Pedido:** un mineral por cada renacer, Pórpora creciendo hasta el Continente Oscuro, y una caza con minijuegos en la que la calidad dependa del
   arma y de la presa.
