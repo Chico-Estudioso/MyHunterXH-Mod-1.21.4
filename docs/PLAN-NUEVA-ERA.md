@@ -5,6 +5,7 @@ Blockbench. **Primero se prepara, luego se construye.**
 
 - Historia: [`GUION-HISTORIA.md`](GUION-HISTORIA.md) · Ficha: [`DISENO-ATRIBUTOS-FICHA.md`](DISENO-ATRIBUTOS-FICHA.md)
 - Caza, minerales y Continente Oscuro: [`DISENO-CAZA-Y-PRESTIGIO.md`](DISENO-CAZA-Y-PRESTIGIO.md)
+- Tercer acto: [`DISENO-CONTINENTE-OSCURO.md`](DISENO-CONTINENTE-OSCURO.md)
 - **Estado al día de cada código (F1, A1…): [`SEGUIMIENTO.md`](SEGUIMIENTO.md)**. Aquí solo va el qué y el porqué.
 
 ## Orden propuesto
@@ -18,7 +19,8 @@ Blockbench. **Primero se prepara, luego se construye.**
 | **4. Palacio y renacer** | P1–P6 | Necesita que haya algo que perder |
 | **7. La caza** | K1–K6 | Se juega desde el primer día y es lo que alimenta a los minerales |
 | **8. Los minerales** | N1–N4 | Necesita piezas de caza que ofrecer |
-| **9. La expansión** | X1–X4 | Lo más grande. Necesita las bestias de Blockbench |
+| **9. El Continente Oscuro** | C1–C9 | El tercer acto. El mundo y la historia van sin entidades |
+| **10. Lo que vive ahí** | X1–X3 | Necesita las bestias de Blockbench |
 | **Parte 2** | Por definir | Se elabora entre los dos |
 | **En paralelo** | E1–E6 (Blockbench) y U1–U4 (pantallas) | Avanzan a la vez que el bloque que las usa |
 
@@ -128,14 +130,31 @@ Los bloques 5 y 6 (jefes, cartas y balance) están en el seguimiento.
 | **N3** | Diez objetos de comodidad y la pantalla Equipo del Cazador |
 | **N4** | Temple: cada mineral sube un grado el equipo de caza |
 
-## Bloque 9 — La expansión
+## Bloque 9 — El Continente Oscuro
+
+El tercer acto, pedido por el autor el 2026-12-24. Detalle y mapa en [`DISENO-CONTINENTE-OSCURO.md`](DISENO-CONTINENTE-OSCURO.md).
 
 | Código | Qué |
 |---|---|
-| **X1** | Las Seis Bestias: seis islotes alrededor de Pórpora. Necesita E3 |
-| **X2** | El mar interior, el barco, el kraken, el bloop y el dragón. Necesita E3 |
-| **X3** | El Continente Oscuro y su primera región |
-| **X4** | Las otras cuatro regiones y las calamidades |
+| **C1** | El mundo exterior: mar, Confín, Puertas, nueve distritos, bloques y biomas |
+| **C2** | Lugares: guaridas, sellos, faros, maravillas y restos |
+| **C3** | El arco 2 se repite al renacer y, en la tercera vuelta, con la semilla |
+| **C4** | El árbol, el fruto y el aire |
+| **C5** | La isla recuerda: más dura en cada vuelta |
+| **C6** | Las Puertas se abren. Sellos, presión y las cinco guaridas |
+| **C7** | Mapa del Continente y viaje entre faros |
+| **C8** | Las cartas de Pórpora en los distritos liberados |
+| **C9** | Tercer renacer: los cinco Alientos |
+
+## Bloque 10 — Lo que vive ahí
+
+Todo esto espera a Blockbench.
+
+| Código | Qué |
+|---|---|
+| **X1** | Las nueve bestias de Nen, repartidas por los distritos |
+| **X2** | Las cinco calamidades con cuerpo |
+| **X3** | Detrás de la Segunda Muralla: Tizne, Numa y Nana. Próxima actualización grande |
 
 ---
 
@@ -205,3 +224,4 @@ Con cada una va lo que haré si no dices nada.
 | **D10** | ¿Cinco prestigios, cinco minerales y cinco regiones? | Sí |
 | **D11** | ¿Lo estudiado de cada presa se queda al renacer? | Sí |
 | **D12** | ¿Valen los nombres de minerales, alfas y regiones? | Los del diseño |
+| **D13–D15** | Calamidades nuevas, fruto permanente y técnica de cada distrito | Lo del [diseño](DISENO-CONTINENTE-OSCURO.md) |

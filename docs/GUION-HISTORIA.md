@@ -15,7 +15,10 @@ Estado de cada pieza: [`SEGUIMIENTO.md`](SEGUIMIENTO.md). Trabajo que implica: [
 | 1 | **2. Las mafias y el talismán** | Las mafias buscan un talismán que abre los nodos del cuerpo | ★1 → ★3 | 🟦 Idea fijada · base jugable, falta alargarlo |
 | 1 | **3. Greed Island** | El mundo de las cartas: entrenar, ganar dinero, vencer a los 7 jefes | ★3 → ★5 | 🟦 Jefes y cartas hechos · el mundo es Pórpora, falta ampliarlo |
 | 1 | **4. El Palacio** | Un enemigo con un Nen nunca visto te derrota y te hace empezar de cero | ★5 | 🟦 Idea fijada · por hacer |
-| 2 | **5. Acto 2 de la Nueva Era** | Vuelves a empezar, con una habilidad nata y enemigos nuevos | Prestigio 1 | 🟦 Idea fijada · se elabora más adelante |
+| 2 | **5. Acto 2 de la Nueva Era** | Vuelves a empezar, con una habilidad nata y enemigos nuevos | Primer renacer | 🟦 Idea fijada · se elabora más adelante |
+| 3 | **6. La semilla** | Las mafias otra vez, pero ahora buscan una semilla | Segundo renacer · ★1 → ★3 | 🟦 Idea fijada · guion abajo |
+| 3 | **7. La isla que recuerda** | Greed Island y Pórpora saben quién eres | ★3 → ★5 | 🟦 Idea fijada |
+| 3 | **8. La expedición** | El Continente Oscuro: seis distritos y las cinco calamidades | ★5 | 🟦 Idea fijada · el mundo ya está hecho |
 
 ### El hilo que lo une todo 🟨
 
@@ -27,6 +30,7 @@ nodos de quien lo toca. Eso da una razón a cada paso:
 3. **Arco 4**: el dueño del poder lo reclama. Al arrancártelo, te cierra los nodos y pierdes todo.
 4. **Parte 2**: lo que el talismán dejó dentro de ti despierta como **habilidad nata**. Volver a empezar deja
    de ser un castigo y tiene explicación.
+5. **Parte 3**: ese poder no nació aquí. Vino de fuera, igual que la semilla. Los dos salieron del Continente Oscuro.
 
 ---
 
@@ -43,6 +47,8 @@ Copa con Hoja.
 ---
 
 ## Arco 2 — Las mafias y el talismán
+
+🟦 **Se repite en cada renacer.** La segunda vez es casi igual, con gente que jura no conocerte y duda. La tercera cambia de verdad: ver la [Parte 3](#parte-3--la-expedición).
 
 🟦 Hay un talismán capaz de **abrir temporalmente los nodos del cuerpo**. Es un objeto muy buscado y las mafias
 lo quieren. Los enemigos ya son usuarios de Nen, dentro del umbral de daño que toca tras el examen. Arco
@@ -362,3 +368,135 @@ adelante. 🟨 Semillas para no olvidarlas:
   visto*: una pieza de caza rara. Es la frase con la que te despide en el arco 4.
 - 🟦 **Pórpora crece hacia el Continente Oscuro**, muchísimo más grande. 🟨 La isla está en medio de un mar interior y el Continente lo rodea entero.
 - Detalle en [`DISENO-CAZA-Y-PRESTIGIO.md`](DISENO-CAZA-Y-PRESTIGIO.md).
+
+---
+
+## Parte 3 — La expedición
+
+Mundo, distritos y reglas: [`DISENO-CONTINENTE-OSCURO.md`](DISENO-CONTINENTE-OSCURO.md).
+
+🟦 Empieza **al renacer por segunda vez**. Al avanzar, el jugador se entera de que la verdadera amenaza estaba por llegar. 🟦 Termina cuando puede **renacer por
+tercera vez**, y eso se le recuerda en todo momento.
+
+### Escena 9 — El tercer acto 🟨
+
+*(Al recuperar la primera estrella tras el segundo renacer.)*
+
+> **TERCER ACTO**
+> *El Continente Oscuro*
+>
+> **Netero:** Siéntate. Esta vez no tengo prisa por mandarte a ningún sitio.
+>
+> **Netero:** Las mafias, las cartas, incluso ese del Palacio... Todo eso era de aquí. Lo de verdad está fuera, y siempre ha estado fuera.
+>
+> **Netero:** Hace cincuenta años salió una expedición. Eran ciento cuarenta y nueve. Volvieron tres, y uno traía una semilla en el puño.
+>
+> **Netero:** En el puerto bajo hay alguien que la quiere. Llega antes.
+
+### Arco 6 — La semilla
+
+🟦 Las mismas mafias, con otro objetivo: **una semilla**. De ella sale el árbol cuyo fruto permite respirar en el Continente Oscuro.
+
+| # | Capítulo | Qué cambia respecto al arco 2 |
+|---|---|---|
+| 1 | **El encargo** | Netero no pide el talismán. Pide la semilla |
+| 2 | **Un nombre en el puerto** | El Corredor cree que ya le debes un favor, y no sabe por qué |
+| 3 | **El cuerpo vacío** | A este no le han quitado el aura. Respiró aire de fuera |
+| 4 | **La Familia Sorède** | Kurapika cuenta qué es la semilla y qué da |
+| 5 | **La caravana** | Es lo que va en la caja |
+| 6 | **La Vena** | Se la lleva ella |
+| 7 | **El taller** | Intentan que brote a la fuerza, con aura robada |
+| 8 | **La subasta** | Última pieza de la noche: una semilla que no crece |
+| 9 | **Nodos abiertos** | En tu mano, late. Se abre un poco y te abre a ti |
+| 10 | **El corazón deja de latir** | El Corazón se la ha plantado en el pecho. En la segunda fase echa raíces |
+
+**Cap. 3 — El cuerpo vacío**
+
+> **Corredor:** No le falta aura. Le falta aire. Tiene los pulmones secos como una hoja vieja.
+>
+> **Corredor:** Llevaba un frasco vacío. En la etiqueta solo ponía «fuera».
+
+**Cap. 4 — La Familia Sorède**
+
+> **Kurapika:** El aire del Continente no está hecho para nosotros. Entras, respiras dos veces y te ahogas de pie.
+>
+> **Kurapika:** Menos si has comido el fruto de este árbol. Es el único que crece en los dos sitios.
+>
+> **Kurapika:** ¿Nos conocemos? Hablas como si ya supieras lo que voy a decir.
+
+**Cap. 7 — El taller**
+
+> **El Sangrador:** Diez personas de aura le he dado. ¡Diez! Y no abre.
+>
+> **Corredor:** *(mirando la semilla)* Claro que no. Se la has quitado a otros. Solo bebe de quien se la da.
+
+**Cap. 10 — El corazón deja de latir**
+
+> **Corazón Escarlata:** Si no quiere crecer en la tierra, crecerá en mí.
+>
+> *(Fase 2: le salen raíces por la espalda.)*
+>
+> **Corazón Escarlata:** Tiene sed... No, no es sed. Es que *echa de menos* algo.
+
+La decisión del final sigue ahí: quién se entera de que tienes la semilla. En los tres casos te la quedas.
+
+### Escena 10 — El árbol 🟨
+
+La semilla se planta donde quieras. **Solo crece con tu aura**: cinco veces, un poco cada una. Al quinto riego, da fruto.
+
+> *(Muerdes. No sabe a nada. Luego respiras, y es como si hasta hoy lo hubieras hecho a medias.)*
+
+🟦 Sin el fruto no se puede respirar en el Continente.
+
+### Arco 7 — La isla que recuerda
+
+🟦 En Pórpora **saben que ya has estado aquí**. Enemigos y jefes son un poco más duros en cada vuelta.
+
+> **Voz de la isla:** Jugador número... No. A ti ya te he contado.
+>
+> **Hisoka:** Mmm. Tus golpes son nuevos, pero los esquivo como si los conociera. ¿Cuántas veces me has matado ya?
+>
+> **Meruem:** Esta partida ya la hemos jugado. Mueve tú primero.
+
+### Escena 11 — Las Puertas 🟨
+
+*(El Palacio, con los jefes vencidos y el fruto comido.)*
+
+> **El Primero:** No. Hoy no vienes a perder nada.
+>
+> **El Primero:** El mar se ha retirado. Lo oyes, ¿verdad? Eso que respira al otro lado no soy yo. Yo solo soy el primero que volvió.
+>
+> *(Te da un mapa. Casi todo está en blanco.)*
+>
+> **El Primero:** Cinco cosas matan ahí fuera. Tráeme el aliento de las cinco. Entonces hablaremos de empezar otra vez.
+
+### Arco 8 — La expedición
+
+🟦 Seis distritos, en orden y cada vez más difíciles. Al liberar uno se pueden usar en él las cartas de Pórpora. 🟦 Las cinco calamidades del manga, más otras tres
+nuestras tras la Segunda Muralla.
+
+🟨 No hay personajes, así que la historia la cuentan los **cuadernos de la primera expedición**, uno por faro. Los escribe Dorn, el cartógrafo:
+
+| Faro | Cuaderno |
+|---|---|
+| Campamento | «Día 1. Somos ciento cuarenta y nueve. Beyra dice que las Puertas ya estaban abiertas. Nadie pregunta quién las abrió.» |
+| Tierra Roja | «Día 19. La planta no nos persigue. Nos espera. Hoy éramos ciento diez.» |
+| Dunas de Hueso | «Día 34. Anoche sonó la campana. Esta mañana, Ruiz enterró a su hermano y luego dijo que él no tenía hermanos.» |
+| Selva Muda | «Día 52. Aquí no se oye nada. Ni el corazón. He escrito mi nombre en el brazo por si acaso.» |
+| La Grieta | «Día 71. Es cariñosa. Eso es lo peor. Los que se quedan con ella sonríen.» |
+| Blanco Sin Fin | «Día 90. Los heridos no se mueren. Llevan tres días pidiéndolo.» |
+
+La última hoja está en la guarida de Zobae:
+
+> «Quedamos tres. Uno lleva una semilla en el puño. A otro ya no le oigo el aura: dice que la ha soltado, que ahí fuera hay que empezar de cero. Quiere que le llame
+> el Primero.»
+
+### Escena 12 — Cinco alientos 🟨
+
+> **El Primero:** Dorn tenía mala letra. Pero lo contó bien.
+>
+> **El Primero:** Has traído lo que yo no pude. Ya no te queda nada que enseñarme, y a mí me queda una cosa: detrás de la Segunda Muralla también hay alguien contando.
+>
+> *(Tercer renacer.)*
+
+🟦 Lo que hay detrás es la siguiente actualización grande. Las tres puertas selladas ya se ven.

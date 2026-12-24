@@ -28,7 +28,8 @@ public final class ContinentPaint {
             for (int y = Math.min(top, level - 1); y < level; y++) out.set(x, y, z, "lava");
             return;
         }
-        cover(realm, x, top + 1, z, slab.exists(), out);
+        // Sobre lo construido no crece nada, y el Ojo no se tapa de nieve.
+        if (realm == Realm.BLANCO ? ContinentSite.near(x, z, 0) == null : !ContinentSite.occupied(x, z, 0)) cover(realm, x, top + 1, z, slab.exists(), out);
     }
 
     private static void floating(Realm realm, int x, int z, ContinentShape.Slab slab, Brush.Out out) {
