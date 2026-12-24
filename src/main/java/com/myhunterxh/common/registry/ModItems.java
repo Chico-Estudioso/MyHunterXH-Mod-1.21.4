@@ -495,11 +495,11 @@ public final class ModItems {
             new java.util.EnumMap<>(com.myhunterxh.hunt.alpha.AlphaKind.class);
 
     public static final DeferredHolder<Item, com.myhunterxh.items.HuntKnifeItem> HUNTING_KNIFE = ITEMS.registerItem("hunting_knife",
-            props -> new com.myhunterxh.items.HuntKnifeItem(0, props),
-            new Item.Properties().durability(200).repairable(net.minecraft.world.item.Items.IRON_INGOT));
+            props -> new com.myhunterxh.items.HuntKnifeItem(0, props.repairable(net.minecraft.world.item.Items.IRON_INGOT)),
+            new Item.Properties().durability(200));
     public static final DeferredHolder<Item, com.myhunterxh.items.HuntKnifeItem> NEN_KNIFE = ITEMS.registerItem("nen_knife",
-            props -> new com.myhunterxh.items.HuntKnifeItem(0.2, props),
-            new Item.Properties().durability(900).rarity(net.minecraft.world.item.Rarity.RARE).repairable(repairTag("knife")));
+            props -> new com.myhunterxh.items.HuntKnifeItem(0.2, props.repairable(repairTag("knife"))),
+            new Item.Properties().durability(900).rarity(net.minecraft.world.item.Rarity.RARE));
 
     static {
         for (com.myhunterxh.hunt.PartKind kind : com.myhunterxh.hunt.PartKind.values()) {
@@ -525,11 +525,11 @@ public final class ModItems {
 
     private static void huntWeapon(String id, HuntWeapon stats) {
         WEAPON_STATS.put(id, stats);
-        HUNT_WEAPONS.put(id, ITEMS.registerItem(id, props -> new com.myhunterxh.items.HuntWeaponItem(stats.wound(), props),
-                new Item.Properties().durability(250).enchantable(15).repairable(repairTag(id))));
+        HUNT_WEAPONS.put(id, ITEMS.registerItem(id, props -> new com.myhunterxh.items.HuntWeaponItem(stats.wound(), props.repairable(repairTag(id))),
+                new Item.Properties().durability(250).enchantable(15)));
     }
 
-    /** Con qué se repara en el yunque: las piezas de las que está hecho. */
+    /** Con qué se repara en el yunque: las piezas de las que está hecho. Se pone al registrar: antes, la etiqueta aún no se puede leer. */
     private static net.minecraft.tags.TagKey<Item> repairTag(String id) {
         return net.minecraft.tags.TagKey.create(Registries.ITEM, MyHunterXH.id("hunt_repair_" + id));
     }
