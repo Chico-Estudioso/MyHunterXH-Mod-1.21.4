@@ -16,6 +16,7 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.FoeGrowth;
 import com.myhunterxh.nen.system.HunterAttributes;
+import com.myhunterxh.nen.system.NenAttributes;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.nen.system.NenXp;
 import com.myhunterxh.nen.system.RivalSheets;
@@ -88,6 +89,8 @@ public final class FoeTests {
         cap.setCurrentAura(cap.getMaxAura());
         cap.setNenActivated(true);
         Stances.enter(p, cap, NenTechnique.TEN);
+        // En el juego se recalculan cada medio segundo: sin esto se mediría con las del nivel anterior.
+        NenAttributes.update(p, cap);
         HunterAttributes.apply(p, cap);
         p.setHealth(p.getMaxHealth());
     }
@@ -139,6 +142,7 @@ public final class FoeTests {
                 new Row(ModWorldNpcs.DELINCUENTE_NEN.get(), 1, 1, 2), new Row(ModWorldNpcs.ASESINO_SUELDO.get(), 12, 1, 3),
                 new Row(ModWorldNpcs.CARMESI_PURPURA.get(), 12, 1, 3), new Row(ModWorldNpcs.CAZADOR_RENEGADO.get(), 23, 2, 5),
                 new Row(ModWorldNpcs.MERCENARIO_ELITE.get(), 23, 2, 5), new Row(ModWorldNpcs.GUARDIA_REAL.get(), 39, 4, 9));
+        List<String> wrong = new java.util.ArrayList<>(); // se miden todos antes de quejarse
         for (Row row : rows) {
             StringBuilder line = new StringBuilder();
             int first = 0, last = 0;
@@ -156,13 +160,14 @@ public final class FoeTests {
                 line.append(String.format(Locale.ROOT, " | con %d: nivel %d, %d golpes, quita %.1f %%", level, with, blows, 100 * bite));
                 if (first == 0) first = blows;
                 last = blows;
-                if (bite < 0.005) helper.fail(row.type + " no se nota a nivel " + level + ": " + bite);
-                if (bite > 0.25) helper.fail(row.type + " pega demasiado a nivel " + level + ": " + bite);
+                if (bite < 0.005) wrong.add(row.type + " no se nota a nivel " + level + ": " + bite);
+                if (bite > 0.25) wrong.add(row.type + " pega demasiado a nivel " + level + ": " + bite);
             }
             MyHunterXH.LOGGER.info("ENEMIGO {}{}", row.type.toShortString(), line);
-            if (first < 2) helper.fail(row.type + " cae de un golpe nada más salir");
-            if (last < row.least || last > row.most) helper.fail(row.type + " aguanta a nivel 100 " + last + " golpes");
+            if (first < 2) wrong.add(row.type + " cae de un golpe nada más salir");
+            if (last < row.least || last > row.most) wrong.add(row.type + " aguanta a nivel 100 " + last + " golpes");
         }
+        if (!wrong.isEmpty()) helper.fail(String.join("; ", wrong));
         bye(helper, p);
     }
 
