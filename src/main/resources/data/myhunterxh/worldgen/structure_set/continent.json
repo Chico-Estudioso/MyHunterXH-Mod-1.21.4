@@ -1,0 +1,11 @@
+{
+  "structures": [
+    {
+      "structure": "myhunterxh:continent",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "myhunterxh:continent"
+  }
+}

@@ -1,6 +1,12 @@
 {
   "replace": false,
   "values": [
-    "myhunterxh:porpora_grass_block"
+    "myhunterxh:porpora_grass_block",
+    "myhunterxh:umbra_soil",
+    "myhunterxh:umbra_moss",
+    "myhunterxh:red_loam",
+    "myhunterxh:bone_dust",
+    "myhunterxh:mute_moss",
+    "myhunterxh:living_flesh"
   ]
 }

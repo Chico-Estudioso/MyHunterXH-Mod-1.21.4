@@ -10,7 +10,9 @@ import com.myhunterxh.client.screen.ForgeScreen;
 import com.myhunterxh.client.screen.GearScreen;
 import com.myhunterxh.client.screen.HarvestScreen;
 import com.myhunterxh.client.screen.HuntBookScreen;
+import com.myhunterxh.dimension.continent.ContinentSite;
 import com.myhunterxh.entity.CarcassEntity;
+import com.myhunterxh.expedition.ExpeditionAccess;
 import com.myhunterxh.hunt.Grade;
 import com.myhunterxh.hunt.HuntForge;
 import com.myhunterxh.hunt.HuntSet;
@@ -143,7 +145,7 @@ import javax.imageio.ImageIO;
 public final class ClientCheck {
 
     private static final boolean ON = Boolean.getBoolean("myhunterxh.clientCheck");
-    private static final int MAX_TICKS = 20 * 60 * 11;
+    private static final int MAX_TICKS = 20 * 60 * 15;
 
     private record Step(int delay, Runnable action) {}
 
@@ -443,6 +445,7 @@ public final class ClientCheck {
                 {"meruem", "aura_beam"}, {"meruem", "gungi"}, {"meruem", "supernova"}};
         for (String[] shot : shots) boss(mc, shot[0], shot[1], BossMode.NORMAL);
         boss(mc, "razor", "ball_rain", BossMode.EMPOWERED);
+        continent(mc);
         then(10, () -> finish(mc));
     }
 
@@ -624,6 +627,39 @@ public final class ClientCheck {
             NenCapabilityProvider.sync(p);
             p.setGameMode(GameType.CREATIVE);
         }));
+    }
+
+    /** El Continente Oscuro tal como lo dibuja el juego, desde lejos: hace falta más distancia de visión que en el resto. */
+    private static void continent(Minecraft mc) {
+        then(1, () -> mc.options.renderDistance().set(12));
+        place(mc, "puertas", new Vec3(-52, 34, -84), new Vec3(4, 34, 40));
+        place(mc, "campamento", new Vec3(-30, 26, 44), new Vec3(2, 6, -6));
+        place(mc, "maravilla_tierra_roja", new Vec3(-74, 40, 40), new Vec3(0, 40, -70));
+        place(mc, "guarida_dunas_hueso", new Vec3(-52, 26, 44), new Vec3(0, 24, -10));
+        place(mc, "maravilla_selva_muda", new Vec3(-60, 34, 66), new Vec3(0, 60, -70));
+        place(mc, "faro_grieta", new Vec3(-40, 30, 60), new Vec3(10, 4, -40));
+        place(mc, "maravilla_blanco_sin_fin", new Vec3(-20, 66, 40), new Vec3(0, 0, -70));
+        place(mc, "maravilla_fraguas", new Vec3(-60, 30, 40), new Vec3(0, 30, -70));
+        place(mc, "maravilla_mar_colgante", new Vec3(-90, 26, 90), new Vec3(0, -10, 0));
+        place(mc, "maravilla_tierra_viva", new Vec3(-60, 50, 30), new Vec3(0, 0, -70));
+        then(1, () -> mc.options.renderDistance().set(4));
+    }
+
+    private static void place(Minecraft mc, String id, Vec3 from, Vec3 to) {
+        then(5, () -> server(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            if (!ExpeditionAccess.visit(p, ContinentSite.byId(id))) error("No se puede ir a " + id);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        }));
+        then(260, () -> {
+            mc.setScreen(null);
+            Vec3 at = mc.player.position();
+            camera = new ArmorStand(mc.level, at.x, at.y, at.z);
+            look(mc, from, to);
+        });
+        then(40, () -> photo(mc, "continente-" + id));
+        then(1, () -> inside(mc));
     }
 
     /** La cámara en un punto y mirando a otro, los dos contados desde el jugador. */

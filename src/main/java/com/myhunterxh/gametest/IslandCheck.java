@@ -129,6 +129,7 @@ public final class IslandCheck {
         STEPS.add(once(() -> checkWild(island, wild)));
         STEPS.add(once(() -> checkVeins(island, wild)));
         STEPS.add(once(() -> picture(island)));
+        ContinentCheck.plan(STEPS, island, IslandCheck::expect);
         STEPS.add(once(() -> checkEntry(server, island)));
         STEPS.add(() -> pause(25));
         STEPS.add(once(() -> expect(Porpora.isInside(player) && IslandSite.near(player.getX(), player.getZ(), 0) == IslandSite.SANTUARIO,

@@ -1,0 +1,38 @@
+package com.myhunterxh.worldgen.continent;
+
+import com.mojang.serialization.MapCodec;
+import com.myhunterxh.common.registry.ModStructures;
+import com.myhunterxh.dimension.continent.ContinentSite;
+import com.myhunterxh.dimension.continent.Landmark;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+
+import java.util.Optional;
+
+/** Puertas, guaridas, sellos, maravillas y restos del Continente. Qué se construye lo dice el chunk. */
+public class ContinentStructure extends Structure {
+
+    public static final MapCodec<ContinentStructure> CODEC = simpleCodec(ContinentStructure::new);
+
+    public ContinentStructure(StructureSettings settings) {
+        super(settings);
+    }
+
+    @Override
+    public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+        int x = context.chunkPos().x, z = context.chunkPos().z;
+        ContinentSite site = ContinentPlacement.siteIn(x, z);
+        if (site != null) {
+            return Optional.of(new GenerationStub(new BlockPos(site.x, site.floor, site.z), builder -> builder.addPiece(ContinentPiece.of(site))));
+        }
+        Landmark mark = Landmark.at(x, z);
+        if (mark == null) return Optional.empty();
+        return Optional.of(new GenerationStub(new BlockPos(mark.x, mark.floor, mark.z), builder -> builder.addPiece(ContinentPiece.of(mark))));
+    }
+
+    @Override
+    public StructureType<?> type() {
+        return ModStructures.CONTINENT.get();
+    }
+}

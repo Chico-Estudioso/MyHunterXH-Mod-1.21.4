@@ -1,11 +1,11 @@
 package com.myhunterxh.worldgen.island;
 
 import com.mojang.serialization.MapCodec;
-import com.myhunterxh.dimension.island.IslandShape;
+import com.myhunterxh.dimension.continent.ContinentShape;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
-/** Altura de {@link IslandShape} para el generador, dividida entre 64. */
+/** Altura de toda la dimensión para el generador, dividida entre 64: la isla, el mar y el Continente. */
 public record IslandHeightFunction() implements DensityFunction.SimpleFunction {
 
     public static final MapCodec<IslandHeightFunction> CODEC = MapCodec.unit(new IslandHeightFunction());
@@ -13,7 +13,7 @@ public record IslandHeightFunction() implements DensityFunction.SimpleFunction {
 
     @Override
     public double compute(FunctionContext at) {
-        return IslandShape.height(at.blockX(), at.blockZ()) / 64.0;
+        return Math.min(maxValue(), ContinentShape.height(at.blockX(), at.blockZ()) / 64.0);
     }
 
     @Override

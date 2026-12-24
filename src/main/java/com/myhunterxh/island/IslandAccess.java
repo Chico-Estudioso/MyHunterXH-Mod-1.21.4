@@ -7,6 +7,7 @@ import com.myhunterxh.dimension.Porpora;
 import com.myhunterxh.dimension.island.IslandShape;
 import com.myhunterxh.dimension.island.IslandSite;
 import com.myhunterxh.dimension.island.IslandZone;
+import com.myhunterxh.expedition.ExpeditionAccess;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.story.underworld.UnderworldChapter;
@@ -56,12 +57,18 @@ public final class IslandAccess {
     static void check(ServerPlayer p) {
         if (BossArena.isInFight(p.getUUID()) || !p.isAlive()) return;
         double x = p.getX(), z = p.getZ();
-        if (p.getY() < -60 || !IslandShape.isNear(x, z)) {
+        if (p.getY() < -60) {
             Porpora.travel(p, IslandSite.SANTUARIO);
             LAST.remove(p.getUUID());
             return;
         }
         if (p.isCreative() || p.isSpectator()) return;
+        if (!IslandShape.isNear(x, z)) { // mar adentro, o ya en el Continente
+            Component no = ExpeditionAccess.refusal(p);
+            if (no == null) LAST.put(p.getUUID(), p.position());
+            else turnBack(p, no);
+            return;
+        }
         IslandZone zone = IslandShape.zoneAt(x, z);
         INenCapability cap = NenCapabilityProvider.get(p);
         // Al renacer, los jefes vuelven a estar en pie y el centro se cierra: quien aún está despertando no se mueve.
@@ -69,6 +76,11 @@ public final class IslandAccess {
             LAST.put(p.getUUID(), p.position());
             return;
         }
+        turnBack(p, lockedMessage(zone));
+    }
+
+    /** Lo devuelve al último sitio donde podía estar, o al santuario si no se sabe cuál fue. */
+    private static void turnBack(ServerPlayer p, Component why) {
         Vec3 back = LAST.get(p.getUUID());
         wall(p, back);
         p.stopRiding();
@@ -78,7 +90,7 @@ public final class IslandAccess {
             p.teleportTo(p.serverLevel(), back.x, back.y, back.z, Set.<Relative>of(), p.getYRot(), p.getXRot(), true);
             p.resetFallDistance();
         }
-        p.displayClientMessage(lockedMessage(zone), true);
+        p.displayClientMessage(why, true);
         p.playNotifySound(SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.6F);
     }
 
@@ -104,9 +116,11 @@ public final class IslandAccess {
 
     static void forget(ServerPlayer p) {
         LAST.remove(p.getUUID());
+        ExpeditionAccess.forget(p);
     }
 
     static void forgetAll() {
         LAST.clear();
+        ExpeditionAccess.forgetAll();
     }
 }

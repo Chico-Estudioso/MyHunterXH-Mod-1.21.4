@@ -159,6 +159,7 @@ public final class ModBlocks {
     }
 
     public static void register(IEventBus modBus) {
+        ContinentBlocks.init();
         BLOCKS.register(modBus);
     }
 }

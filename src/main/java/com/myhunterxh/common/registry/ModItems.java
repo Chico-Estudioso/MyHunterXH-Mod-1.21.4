@@ -696,6 +696,7 @@ public final class ModItems {
                         output.accept(ModBlocks.PORPORA_GRASS_BLOCK.get());
                         output.accept(ModBlocks.PORPORA_LEAVES.get());
                         output.accept(ModBlocks.PORPORA_LOG.get());
+                        ContinentBlocks.ALL.values().forEach(block -> output.accept(block.get()));
                         output.accept(EXAMINER_SPAWN_EGG.get());
                         output.accept(CANDIDATE_SPAWN_EGG.get());
                         output.accept(NETERO_SPAWN_EGG.get());

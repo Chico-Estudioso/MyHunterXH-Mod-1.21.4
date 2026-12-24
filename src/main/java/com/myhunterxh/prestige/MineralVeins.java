@@ -96,7 +96,7 @@ public final class MineralVeins {
                 high = 70;
             }
             case PURPURITA -> {
-                IslandZone zone = IslandShape.zoneAt(x, z);
+                IslandZone zone = IslandShape.isNear(x, z) ? IslandShape.zoneAt(x, z) : null; // en el Continente no hay
                 if (zone != IslandZone.SIERRA && zone != IslandZone.ALTIPLANO) return null;
                 low = 20;
                 high = 110;
