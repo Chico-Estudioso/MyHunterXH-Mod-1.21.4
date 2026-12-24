@@ -133,7 +133,7 @@ public final class MaestroHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 // Dragón Dive: una cabeza de dragón de aura que arrasa a quien le da y a quien tenga alrededor.
                 cast(p, aura(0x8A2BE2), 8);
-                float dmg = scaled(26.0F);
+                float dmg = scaled(20.0F);
                 com.myhunterxh.entity.NenProjectile pr =
                         com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, 1.15F, false);
                 pr.setColorRgb(0x8A2BE2);
@@ -162,7 +162,7 @@ public final class MaestroHatsu {
                 int poisonAmp = 1 + (int) (pct * 3);          // Veneno II..V
                 int poisonDur = 100 + (int) (pct * 60);        // 5..8 s
                 for (LivingEntity t : Aim.near(p, 5.0 + pct * 4.0)) {
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(8.0F, pct));
+                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(12.0F, pct));
                     t.addEffect(new MobEffectInstance(MobEffects.POISON, poisonDur, poisonAmp));
                 }
                 burst(p, p.position(), 0xFF2020, 60 + (int) (pct * 60));
@@ -262,7 +262,7 @@ public final class MaestroHatsu {
             }
         });
         HatsuRegistry.register(new HatsuTechnique("smoky_jail", NenType.MANIPULATOR, MentorRank.MAESTRO, 60F, 360, 120F) {
-            // Una jaula de humo a distancia: seis segundos sin moverse, sin Nen y ahogándose, y la asfixia no la para una armadura.
+            // Una jaula de humo a distancia: seis segundos sin moverse, sin Nen y ahogándose. A la asfixia no la para una armadura.
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 LivingEntity t = Aim.target(p, 24.0);
                 if (t == null) return fail(p, "target");
@@ -270,7 +270,16 @@ public final class MaestroHatsu {
                 cast(p, ParticleTypes.LARGE_SMOKE, 6);
                 NenControl.silence(t, 120);
                 NenControl.ensnare(level, t.position(), 2.0, 120, p, type().getColor());
-                t.addEffect(new MobEffectInstance(MobEffects.WITHER, 120, 2)); // 2 de vida por segundo
+                float choke = scaled(3.0F);
+                int[] left = {120};
+                MauEffects.add(() -> {
+                    if (--left[0] < 0 || !t.isAlive()) return false;
+                    if (left[0] % 20 == 0) {
+                        asHatsu(() -> t.hurtServer(level, p.damageSources().indirectMagic(p, p), choke));
+                        level.sendParticles(ParticleTypes.LARGE_SMOKE, t.getX(), t.getY() + 1.0, t.getZ(), 14, 0.5, 0.7, 0.5, 0.01);
+                    }
+                    return true;
+                });
                 NenFlavor.ring(level, t.position().add(0, 0.5, 0), 1.6, ParticleTypes.LARGE_SMOKE, 20);
                 NenFlavor.tetherToEntity(p, t, ParticleTypes.SMOKE);
                 burst(p, t.position(), type().getColor(), 30);
@@ -279,7 +288,7 @@ public final class MaestroHatsu {
         });
 
         // ── SPECIALIST (Ging) ──
-        HatsuRegistry.register(new HatsuTechnique("nen_copy", NenType.SPECIALIST, MentorRank.MAESTRO, 30F, 400, 150F) {
+        HatsuRegistry.register(new HatsuTechnique("nen_copy", NenType.SPECIALIST, MentorRank.MAESTRO, 30F, 600, 150F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 // Repite tu última técnica a media carga, cueste lo que cueste la original y aunque esté recargándose.
                 String last = cap.getLastHatsu();

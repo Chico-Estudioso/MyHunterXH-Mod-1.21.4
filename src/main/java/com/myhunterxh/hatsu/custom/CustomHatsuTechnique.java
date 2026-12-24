@@ -86,7 +86,7 @@ public class CustomHatsuTechnique extends HatsuTechnique {
             switch (e) {
                 case PROJECTILE -> {
                     NenProjectile proj = NenProjectile.shoot(p, type, dmg, data.speed(), data.craterRadius() > 0);
-                    proj.setPierce(data.pierce()).setHoming(data.homing()).setLifesteal(data.lifesteal());
+                    proj.setPierce(data.pierce()).setHoming(data.homing()).setLifesteal(data.lifesteal(), 10.0F * data.lifesteal());
                     if (data.craterRadius() > 0) proj.setCraterRadius(data.craterRadius());
                     if (imprecise) {
                         Vec3 v = proj.getDeltaMovement();

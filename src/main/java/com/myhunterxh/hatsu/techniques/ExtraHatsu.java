@@ -19,6 +19,7 @@ import com.myhunterxh.hatsu.NenFlavor;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.mau.MauEffects;
+import com.myhunterxh.nen.system.HunterAttributes;
 import com.myhunterxh.nen.system.MobMinds;
 import com.myhunterxh.story.BlockKeeper;
 import net.minecraft.core.BlockPos;
@@ -30,7 +31,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -80,7 +80,7 @@ public final class ExtraHatsu {
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 com.myhunterxh.entity.NenProjectile pr = com.myhunterxh.entity.NenProjectile.shoot(
                         p, type(), scaledCharged(9.0F, pct), 1.7F + pct * 0.6F, false);
-                pr.setLifesteal(0.5F);
+                pr.setLifesteal(0.5F, 5.0F + pct * 10.0F);
                 pr.setShape("lance"); // modelo 3D de lanza
                 pr.setRenderScale(0.8F + pct * 0.7F); // más grande cuanto más se cargó
                 pr.setTrailAccent(new net.minecraft.core.particles.DustParticleOptions(0x8B0000, 1.3F));
@@ -145,8 +145,8 @@ public final class ExtraHatsu {
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.FLAME, 6);
                 Vec3 at = Aim.ground(p, 16.0);
                 double r = 2.5 + pct * 2.5; // radio de la zona escala con la carga
-                com.myhunterxh.hatsu.NenZone.spawn(p.serverLevel(), at, r, 100, 10, type(), p,
-                        com.myhunterxh.hatsu.NenZone.Kind.FIRE, scaled(3.0F));
+                com.myhunterxh.hatsu.NenZone.spawn(p.serverLevel(), at, r, 100, 20, type(), p,
+                        com.myhunterxh.hatsu.NenZone.Kind.FIRE, scaledCharged(3.5F, pct * 0.5F));
                 return true;
             }
         });
@@ -157,7 +157,7 @@ public final class ExtraHatsu {
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p, net.minecraft.core.particles.ParticleTypes.PORTAL, 8);
                 Vec3 at = Aim.ground(p, 20.0);
                 com.myhunterxh.hatsu.NenZone.spawn(p.serverLevel(), at, 5.0, 120, 5, type(), p,
-                        com.myhunterxh.hatsu.NenZone.Kind.VOID, scaled(2.0F));
+                        com.myhunterxh.hatsu.NenZone.Kind.VOID, scaled(1.0F));
                 // Mini-terremoto: destroza un poco la zona + partículas rosas persistentes.
                 com.myhunterxh.hatsu.HatsuImpact.crater(p.serverLevel(), net.minecraft.core.BlockPos.containing(at), 4);
                 p.serverLevel().sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xFF69B4, 1.4F),
@@ -205,7 +205,7 @@ public final class ExtraHatsu {
                 for (int i = 0; i < 7; i++) {
                     double ang = Math.toRadians(i * 60), far = i == 6 ? 0.0 : 2.0;
                     Vec3 from = at.add(Math.cos(ang) * far, up, Math.sin(ang) * far);
-                    NenProjectile.spawnAt(p, type(), scaled(7.0F), from, new Vec3(0.0, -1.3, 0.0), true)
+                    NenProjectile.spawnAt(p, type(), scaled(5.5F), from, new Vec3(0.0, -1.3, 0.0), true)
                             .setSplash(2.2, 0.5F).setVolley(true).setGravity(true).setShape("star"); // modelo 3D de estrella
                 }
                 return true;
@@ -221,7 +221,7 @@ public final class ExtraHatsu {
                 // frontal de 7 bloques (no solo al enfilado).
                 ServerLevel level = p.serverLevel();
                 cast(p, aura(0xFFD700), 5);
-                float dmg = scaled(2.5F * (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE));
+                float dmg = scaled(6.0F * HunterAttributes.meleeMult(cap)); // la cuchilla es de aura: da igual el arma
                 Vec3 look = p.getLookAngle();
                 boolean any = false;
                 for (LivingEntity t : Aim.near(p, 7.0)) {
@@ -318,7 +318,7 @@ public final class ExtraHatsu {
             // El Cristal: vigila donde lo pongas y estalla cuando alguien se acerca (AuraCrystal).
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 Vec3 at = Aim.ground(p, 12.0);
-                AuraCrystal.place(p, at, scaled(14.0F), type().getColor());
+                AuraCrystal.place(p, at, scaled(10.0F), type().getColor());
                 cast(p, aura(type().getColor()), 6);
                 NenFlavor.ring(p.serverLevel(), at.add(0, 1.0, 0), 1.2, aura(type().getColor()), 18);
                 burst(p, at, type().getColor(), 24);
@@ -562,7 +562,7 @@ public final class ExtraHatsu {
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
                 // Rework — Bomba Rosa: proyectil que cae en arco y detona con un cráter enorme (radio 12),
                 // deja una nube de pétalos rosas y marchita (Wither 5s) a todo lo cercano al impacto.
-                float dmg = scaledCharged(26.0F, pct);
+                float dmg = scaledCharged(32.0F, pct);
                 cast(p, aura(0xFF1493), 8);
                 com.myhunterxh.entity.NenProjectile pr =
                         com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, 1.3F + pct * 0.5F, false);

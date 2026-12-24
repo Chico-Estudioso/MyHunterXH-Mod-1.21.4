@@ -13,6 +13,7 @@ import com.myhunterxh.hatsu.NenControl;
 import com.myhunterxh.hatsu.NenFlavor;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.system.HunterAttributes;
 import com.myhunterxh.nen.system.MobMinds;
 import com.myhunterxh.particle.AuraParticleOptions;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -24,7 +25,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -52,7 +52,8 @@ public final class PrincipianteHatsu {
                 // Aura del Potenciador concentrándose en el puño antes del golpe.
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p,
                         new com.myhunterxh.particle.AuraParticleOptions(type().getColor()), 6 + (int) (pct * 6));
-                float dmg = scaledCharged(4.0F * (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE), pct);
+                // Es un puñetazo: cuenta tu Fuerza, no el arma que lleves.
+                float dmg = scaledCharged(9.0F * HunterAttributes.meleeMult(cap), pct);
                 t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), dmg);
                 // Firma de impacto del Potenciador (empuje + cráter + chispa), por NenImpact.
                 com.myhunterxh.hatsu.NenImpact.apply(p.serverLevel(), t.position(), type(), p, dmg);
@@ -148,7 +149,7 @@ public final class PrincipianteHatsu {
         });
         // Nen Médico: mientras lo mantienes, cura al que peor esté de los tuyos, tú incluido. Se corta solo cuando ya no hay
         // a quien curar, y así no gasta aura de más.
-        HatsuRegistry.register(new HatsuTechnique("medical_nen", NenType.EMITTER, MentorRank.PRINCIPIANTE, 25F, 100, 45F) {
+        HatsuRegistry.register(new HatsuTechnique("medical_nen", NenType.EMITTER, MentorRank.PRINCIPIANTE, 12F, 100, 45F) {
             @Override public HatsuCastMode castMode() { return HatsuCastMode.CHANNELED; }
             @Override public int maxChannelTicks() { return NenConfig.COMMON.hatsuChannelMaxTicks.get(); }
             @Override public boolean execute(ServerPlayer p, INenCapability cap) { return onChannelTick(p, cap, 0); }
@@ -187,8 +188,8 @@ public final class PrincipianteHatsu {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 LivingEntity t = Aim.target(p, 6.0);
                 if (t == null) return fail(p, "target");
-                NenControl.bind(t, 60);
-                t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 3));
+                NenControl.bind(t, 80);
+                t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 3));
                 t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(2.0F));
                 // Cadena conjurada: atadura de partículas de la mano al objetivo, que queda inmovilizado.
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p,
@@ -199,7 +200,7 @@ public final class PrincipianteHatsu {
                 return true;
             }
         });
-        HatsuRegistry.register(new HatsuTechnique("dowsing_chain", NenType.CONJURER, MentorRank.PRINCIPIANTE, 10F, 60, 45F) {
+        HatsuRegistry.register(new HatsuTechnique("dowsing_chain", NenType.CONJURER, MentorRank.PRINCIPIANTE, 14F, 60, 45F) {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 // Rework — Varita del Choque: una vara de choque conjurada. El primer impacto ancla al
                 // objetivo en el sitio (inmovilizado); volver a golpear a un objetivo ya anclado lo
@@ -225,10 +226,9 @@ public final class PrincipianteHatsu {
                     t.removeEffect(ModEffects.BOUND);
                     t.hurtServer(level, p.damageSources().playerAttack(p), scaled(4.0F));
                 } else {
-                    // Primer golpe: lo clava en el sitio mientras dure la ventana del segundo.
-                    int hold = com.myhunterxh.hatsu.TwoStep.windowTicks();
-                    NenControl.bind(t, Math.min(120, hold));
-                    t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, Math.min(120, hold), 2));
+                    // Primer golpe: lo clava lo justo para dar el segundo con calma.
+                    NenControl.bind(t, 40);
+                    t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 2));
                     t.hurtServer(level, p.damageSources().playerAttack(p), scaled(2.0F));
                     com.myhunterxh.hatsu.HatsuImpact.crater(level, t.blockPosition(), 5);
                     markPrimed(t);

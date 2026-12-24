@@ -81,6 +81,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
     private boolean gravity = false;
     private int pierce = 0; // golpes extra antes de disiparse
     private float lifesteal = 0.0F; // fraccion del dano que cura al dueno (0..1)
+    private float lifestealMost = 0.0F; // y como mucho esto por golpe
     private float splashDamage = 0.0F; // lo que reciben los de alrededor de donde da
     private double splashRadius = 0.0;
     private boolean volley = false; // parte de una ráfaga: cada bola cuenta aunque lleguen a la vez
@@ -252,7 +253,11 @@ public class NenProjectile extends Projectile implements GeoEntity {
     public NenProjectile setHoming(boolean value) { this.homing = value; return this; }
     public NenProjectile setGravity(boolean value) { this.gravity = value; return this; }
     public NenProjectile setPierce(int hits) { this.pierce = Math.max(0, hits); return this; }
-    public NenProjectile setLifesteal(float frac) { this.lifesteal = Math.max(0.0F, Math.min(1.0F, frac)); return this; }
+    public NenProjectile setLifesteal(float frac, float most) {
+        this.lifesteal = Math.max(0.0F, Math.min(1.0F, frac));
+        this.lifestealMost = most;
+        return this;
+    }
     /** También daña a los que haya alrededor de donde dé, en parte de su daño (1.0 = lo mismo que al primero). */
     public NenProjectile setSplash(double radius, float share) {
         this.splashRadius = Math.max(0.0, radius);
@@ -472,7 +477,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
             strike(living, damage);
             float dealt = before - living.getHealth() - living.getAbsorptionAmount();
             // Se roba lo que de verdad se quita: ni lo que frena una armadura ni lo que sobra al rematar.
-            if (lifesteal > 0.0F && dealt > 0.0F && getOwner() instanceof LivingEntity owner) owner.heal(dealt * lifesteal);
+            if (lifesteal > 0.0F && dealt > 0.0F && getOwner() instanceof LivingEntity owner) owner.heal(Math.min(lifestealMost, dealt * lifesteal));
         }
         impact(target.position());
         if (pierce > 0) {
@@ -544,6 +549,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
         tag.putBoolean("Gravity", gravity);
         tag.putInt("Pierce", pierce);
         tag.putFloat("Lifesteal", lifesteal);
+        tag.putFloat("LifestealMost", lifestealMost);
         tag.putFloat("SplashDamage", splashDamage);
         tag.putDouble("SplashRadius", splashRadius);
         tag.putBoolean("Volley", volley);
@@ -571,6 +577,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
         gravity = tag.getBoolean("Gravity");
         pierce = tag.getInt("Pierce");
         lifesteal = tag.getFloat("Lifesteal");
+        lifestealMost = tag.getFloat("LifestealMost");
         splashDamage = tag.getFloat("SplashDamage");
         splashRadius = tag.getDouble("SplashRadius");
         volley = tag.getBoolean("Volley");

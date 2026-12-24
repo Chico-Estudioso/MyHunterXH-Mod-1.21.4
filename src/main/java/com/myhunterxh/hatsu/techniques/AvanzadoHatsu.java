@@ -272,7 +272,7 @@ public final class AvanzadoHatsu {
                 return true;
             }
         });
-        HatsuRegistry.register(new HatsuTechnique("nen_shield", NenType.CONJURER, MentorRank.AVANZADO, 30F, 300, 70F) {
+        HatsuRegistry.register(new HatsuTechnique("nen_shield", NenType.CONJURER, MentorRank.AVANZADO, 20F, 300, 70F) {
             // Escudo conjurado por delante: para lo que te lancen de frente, aparta a quien se te eche encima y te cubre como
             // ninguna otra técnica. Dura poco, y por la espalda no para nada.
             @Override public HatsuCastMode castMode() { return HatsuCastMode.CHANNELED; }
@@ -373,7 +373,7 @@ public final class AvanzadoHatsu {
                 return true;
             }
         });
-        HatsuRegistry.register(new HatsuTechnique("spiritual_message", NenType.MANIPULATOR, MentorRank.AVANZADO, 20F, 120, 80F) {
+        HatsuRegistry.register(new HatsuTechnique("spiritual_message", NenType.MANIPULATOR, MentorRank.AVANZADO, 25F, 120, 80F) {
             // Manda lo que llevas en la mano: un arma golpea a diez bloques con todo su daño y algo más; un pico excava un cubo de
             // 3×3×3 como si lo picaras tú, con su material y sus encantamientos.
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
@@ -384,7 +384,7 @@ public final class AvanzadoHatsu {
                 if (t == null) return fail(p, "target");
                 ServerLevel level = p.serverLevel();
                 boolean imbued = held.isEnchanted() || NenImbuedItem.isImbued(held, level.getGameTime());
-                float dmg = scaled((float) p.getAttributeValue(Attributes.ATTACK_DAMAGE) + (imbued ? 5.0F : 3.0F));
+                float dmg = scaled(0.8F * (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE) + (imbued ? 4.0F : 2.0F));
                 t.hurtServer(level, p.damageSources().playerAttack(p), dmg);
                 // Estela del arma "volando" hacia el objetivo.
                 Vec3 eye = p.getEyePosition();
