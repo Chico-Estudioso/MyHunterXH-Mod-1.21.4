@@ -111,7 +111,7 @@ public final class PrincipianteHatsu {
                 return com.myhunterxh.common.config.NenConfig.COMMON.hatsuChargeMaxTicks.get();
             }
             @Override public boolean executeCharged(ServerPlayer p, INenCapability cap, float pct) {
-                int dur = 200 + (int) (pct * 100);
+                int dur = 200 + (int) (pct * 40); // 10-12 s: siempre menos que la recarga
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dur, 3));
                 p.addEffect(new MobEffectInstance(MobEffects.JUMP, dur, 2));
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100 + (int) (pct * 100), pct > 0.6F ? 2 : 1));

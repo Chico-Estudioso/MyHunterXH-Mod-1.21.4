@@ -57,6 +57,10 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 24. **Enemigos corrientes**: sus números en `ModWorldNpcs` son los que tienen a su nivel de salida; lo que crecen lo dice solo `FoeGrowth`. Al
     tocar uno, mirar sus líneas `ENEMIGO` en la CI: los del principio caen de un golpe a nivel 100 y los fuertes no.
 25. **Cambiar un número de `NenConfig`** basta: `BalanceUpdate` lo lleva a las partidas que ya existen si nadie lo había tocado.
+26. **Puntería y control de los Hatsus**: a quién se apunta y quién es de los tuyos lo dice solo `hatsu/Aim`. Clavar y cortar el Nen,
+    `NenControl`; cegar, confundir y dominar, `nen/system/MobMinds` (en Minecraft esos efectos no le hacen nada a un enemigo). El daño
+    que llega después de lanzar va dentro de `asHatsu`, y si no se puede usar, `return fail(p, "motivo")`. Cada técnica nueva se añade a
+    `HatsuTests.TRIALS`: mirar su línea `HATSU` en la CI.
 
 ## Estado del proyecto (traspaso de sesión)
 
@@ -346,7 +350,7 @@ negro); `spore_cloud` ahora despliega zona de veneno. Con lang es/en.
 `NenProjectile.spawnAt` (proyectil en posición/velocidad dada). Técnicas: `chain_lightning`
 (TRANSMUTER), `star_rain` (EMITTER, proyectiles que caen). Con lang es/en.
 
-**Diseño de Hatsus (`docs/HATSU_DESIGN.md`)**: inventario de las 54 técnicas. Hallazgo: todas
+**Diseño de Hatsus (`docs/HATSU_DESIGN.md`)**: inventario antiguo, de cuando eran 54 (hoy 62). Hallazgo: todas
 funcionan mecánicamente; lo que falta es **identidad visual** (partícula/proyectil/animación/sonido
 propios; hoy comparten `burst()`). Incluye plan de rework por tandas (7 icónicas primero, proyectil
 de Emisor reutilizable, señuelos reales, teñir Transmutador por elemento). Base para una futura

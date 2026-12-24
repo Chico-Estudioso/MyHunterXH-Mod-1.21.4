@@ -3,6 +3,48 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.73.0] — 2026-12-24 — Los Hatsus de utilidad, útiles
+
+Repasadas **las 62 técnicas**, una por una y lanzándolas de verdad. La lista entera, con lo que hace y lo que cuesta cada una, está en
+`docs/HATSU_MECHANICS.md`.
+
+**Controlar controla**
+
+- **Cegado, un enemigo te pierde.** Antes te seguía viendo. Polvo de Escamas y Bungee Gum sirven para escapar.
+- **Confundido, se pega con el que tenga al lado.** Con Danza del Titiritero, el grupo que te rodeaba se pelea entre sí.
+- **Las agujas de Illumi** ponen a un enemigo a pelear para ti: 8 segundos la primera, 15 y con más fuerza la segunda.
+- **Clavado es clavado**: ni anda ni salta. Y algunas técnicas cortan el Nen: ni Hatsus ni buena parte de la defensa.
+- A los jefes no los controlas, y clavarlos dura la tercera parte.
+
+**Rehechas**
+
+- **Clon de Humo y Doble Falso** dejan un señuelo de verdad y se van a por él.
+- **Texture Surprise**: desapareces, y quien te perseguía se queda sin saber dónde estás. Pegar a alguien te descubre.
+- **Galería del Diablo** devuelve las flechas y los proyectiles a quien los lanzó.
+- **Escudo de Nen** para lo que venga de frente; **Barrera de Nen** levanta un muro a tu espalda que se deshace solo.
+- **Deme-chan** aspira mientras la mantengas: objetos, enemigos y su vida. También te saca el veneno.
+- **El Cristal** vigila un sitio, te enseña quién se acerca a través de las paredes y estalla. A ti ya no te hace daño.
+- **Lectura de Aura**: ves la ficha del rival y le entra un 25 % más de daño durante 12 segundos.
+- **Lanzamiento Guiado** pega con tu arma, no con un número fijo, y con un pico excava como si picaras tú.
+- **Percepción de Minerales** enseña las menas a través de la piedra, cada una de su color.
+- **Entrenamiento de Ko** es un segundo Ko, para encadenarlo con el otro.
+
+**Equilibrio**
+
+- **Jajanken** multiplicaba el daño del arma: con una buena espada era lo mejor del mod a mucha distancia. Es un puñetazo: ahora cuenta tu Fuerza.
+- **Las ráfagas y los chorros** perdían la mitad de los golpes. Ahora cuentan todos.
+- Bajan Campo de Llamas, Pozo de Gravedad, Dragón Dive y el robo de vida, que con un toque te curaba entero.
+- Suben Bomba Rosa, Radiación de Aura, Rugido y Nen Médico, que además elige solo a quien peor esté.
+- Mantener una técnica gasta la tercera parte que antes.
+
+**Arreglado**
+
+- **Copiar Objeto y Gallery Fake fabricaban diamantes.** La primera presta una copia que se deshace en unos minutos; la segunda solo
+  copia material de construcción. Mano de Midas ya no convierte en oro medio terreno.
+- Las técnicas de área herían a tus mascotas y a tu bestia de Nen, y varias atravesaban paredes.
+- Si una técnica no se puede usar, te dice por qué y no gasta aura.
+- Muchas descripciones contaban otra cosa. Reescritas en español y en inglés.
+
 ## [0.72.0] — 2026-12-24 — Enemigos que crecen contigo y otro ritmo
 
 **Los enemigos corrientes suben de nivel con quien se enfrenta a ellos**, un nivel por cada cinco tuyos.

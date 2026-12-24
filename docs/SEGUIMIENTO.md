@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **En curso** | Enemigos que crecen contigo, recarga de cartas y ritmo de la progresión (#303) |
-| **Siguiente** | Sondeo de los Hatsus, sobre todo los de utilidad · modelos en Blockbench y las nueve criaturas · las cinco habilidades natas que faltan |
-| **Esperando al autor** | Acceso a Blockbench · probar T11 y T13–T70 · qué hacer con los objetos de tienda sin uso |
+| **En curso** | Sondeo de los Hatsus, sobre todo los de utilidad (#304) |
+| **Siguiente** | Modelos en Blockbench y las nueve criaturas · las cinco habilidades natas que faltan |
+| **Esperando al autor** | Acceso a Blockbench · probar T11 y T13–T76 · qué hacer con los objetos de tienda sin uso |
 
 ## Cómo se lee
 
@@ -129,7 +129,7 @@ Pedido por el autor antes del arco 4.
 | B2 | Recarga por carta | 🔀 | #303 |
 | B3 | Ritmo de la progresión | 🔀 | #303 |
 | B4 | El balance nuevo llega a las partidas que ya existen | 🔀 | #303 |
-| B5 | Sondeo de Hatsus, sobre todo los de utilidad | 🔨 | — |
+| B5 | Sondeo de Hatsus, sobre todo los de utilidad | 🔀 | #304 |
 
 ### En paralelo
 
@@ -225,12 +225,32 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T68 | Recarga de cartas | #303 | 🔀 | ¿El Espejo cada 8 minutos es poco o mucho? ¿Se lee bien en el Libro cuánto falta? |
 | T69 | Ritmo de la progresión | #303 | 🔀 | **Lo más importante.** ¿A qué nivel llegas en una tarde? ¿Se disfruta o se hace largo? |
 | T70 | Tu partida de siempre | #303 | 🔀 | Los números nuevos entran solos. Si habías tocado la configuración, está al lado, terminada en `.anterior` |
+| T71 | Jajanken sin espada que valga | #304 | 🔀 | ¿Sigue apeteciendo la Piedra? Con espada pega mucho menos que antes; a puño, algo más |
+| T72 | Las que se mantienen | #304 | 🔀 | Palma, Onda, Nen Médico, Deme-chan, Escudo y Galería del Diablo. ¿Compensa quedarse con la tecla pulsada? |
+| T73 | Dominar enemigos | #304 | 🔀 | Las dos agujas y Danza del Titiritero con un grupo. ¿Se nota que pelean para ti? |
+| T74 | Desaparecer | #304 | 🔀 | Clon de Humo, Doble Falso y Texture Surprise. ¿Te dejan en paz de verdad? ¿Demasiado? |
+| T75 | Copias | #304 | 🔀 | Copiar Objeto y Gallery Fake. ¿De 3 a 6 minutos es poco? ¿Echas de menos algo que no deje copiar? |
+| T76 | El Cristal y la Lectura de Aura | #304 | 🔀 | Déjalo en un pasillo y espera. Y lee a un jefe antes de pegarle |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-24 — Sondeo de los Hatsus (#304)
+
+- **Hecho:** B5. Las 62 técnicas, revisadas, medidas y con la descripción al día. La tabla, en [`HATSU_MECHANICS.md`](HATSU_MECHANICS.md).
+- **Tenías razón con las de utilidad**: 25 de las 62 no hacían lo que decían o no servían. El motivo de casi todas es que en Minecraft cegar o
+  confundir a un enemigo no le hace nada.
+- **Las de atacar estaban bien, con excepciones.** La grande: Jajanken multiplicaba el arma, así que con una espada de netherita la primera
+  técnica del juego ganaba a todas. Ahora cuenta la Fuerza.
+- **Encontrado de paso:** Copiar Objeto y Gallery Fake sacaban diamantes casi gratis, y Mano de Midas, oro.
+- **La CI lanza las 62** como un jugador y falla si alguna no hace lo suyo. Mide con un robot de nivel 40 a puño contra enemigos quietos:
+  dice que funcionan, no que sean divertidas.
+- **Decidido por mi cuenta, por confirmar:** a los jefes no se los domina ni se les corta el Nen; las copias duran de 3 a 6 minutos; robar vida
+  tiene tope.
+- **Sin probar en juego:** T71–T76.
 
 ### 2026-12-24 — Enemigos que crecen contigo y otro ritmo (#303)
 

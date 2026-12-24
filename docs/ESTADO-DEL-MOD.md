@@ -43,6 +43,9 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
 - Modelo string-id: `HatsuRegistry`/`HatsuTechnique` (modos INSTANT/CHARGE/CHANNELED/CAST_TIME), maestría, cooldowns, `HatsuCasting`, upgrades (`umbrella/`).
 - **Dos toques** (`TwoStep`): `bungee_pull`, `dowsing_chain`, `spore_cloud`. El jugador guarda la técnica preparada y a quién enganchó; `HatsuArmedPacket` avisa al HUD.
 - **Iconos** (`client/ui/HatsuIcons`): `textures/gui/hatsu/<id>.png`, con `type_<tipo>.png` de reserva para los Hatsus creados.
+- **Puntería y control**: `Aim` (a quién se apunta, quién es de los tuyos), `NenControl` (clavar, cortar el Nen) y `nen/system/MobMinds`
+  (cegados, confundidos y dominados). `AuraCrystal` es el Cristal; `items/ConjuredCopy`, las copias que se deshacen.
+- **`HatsuTests`** lanza las 62 en la CI y falla si alguna no hace lo que dice. Lo medido, en `HATSU_MECHANICS.md`.
 - **Primitivas de efecto**: `NenProjectile` (GeoEntity 3D), `NenBeam`, `NenChain`, `NenZone`, `NenControl`, `NenImpact`, `NenDash`, `HatsuImpact`, `NenFlavor`.
 - **Animaciones de carga** ✅ (sin confirmar en juego): `CastFocus` dice dónde junta la energía cada técnica y
   `client/pose/` la anima. `CastPoses` guarda quién está en qué postura, `PlayerPoser` mueve el cuerpo (vía `PlayerModelMixin`),
@@ -171,8 +174,8 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - `DISENO-CIENCIA-QUIMERA.md` — alquimia + roadmap general.
 - `DISENO-CREADOR-HATSUS.md` — Creador de Hatsus.
 - `DISENO-SHU-APLICACIONES.md`, `DISENO-SHU-ORERUTI.md` — Shu.
-- `HATSU_DESIGN.md`, `HATSU_MECHANICS.md` — diseño/mecánica de Hatsu.
-- `PENDIENTE-TESTEO-HATSUS.md` — Hatsus por probar en juego.
+- `HATSU_MECHANICS.md` — qué hace, cuánto cuesta y cuánto daña cada Hatsu, medido. `HATSU_DESIGN.md` — cómo deberían verse.
+- `PENDIENTE-TESTEO-HATSUS.md` — lo que falta de su aspecto.
 - `TEXTURAS-PENDIENTES.md`, `ART_CHECKLIST.md` — arte pendiente.
 
 ## Prioridad actual
