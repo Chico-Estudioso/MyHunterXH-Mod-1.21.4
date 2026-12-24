@@ -222,7 +222,7 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T65 | Pantallas de técnicas y personaje | #302 | 🔀 | Árbol, equipar, Mau, Shu, mentor y rol. ¿Se entiende qué pide cada cosa? |
 | T66 | Pantallas de mundo | #302 | 🔀 | Teléfono, tablón, Ordenador, mafia, tienda, banco, Gacha, alquimia y Libro de Nen |
 | T67 | Enemigos corrientes | #303 | 🔀 | ¿Molestan lo justo? `/nen addxp <n>` sube de nivel (6.400 es nivel 41 y 40.000, el 100). Prueba el mismo Matón en los tres |
-| T68 | Recarga de cartas | #303 | 🔀 | ¿El Espejo cada 12 minutos es poco o mucho? ¿Se lee bien en el Libro cuánto falta? |
+| T68 | Recarga de cartas | #303 | 🔀 | ¿El Espejo cada 8 minutos es poco o mucho? ¿Se lee bien en el Libro cuánto falta? |
 | T69 | Ritmo de la progresión | #303 | 🔀 | **Lo más importante.** ¿A qué nivel llegas en una tarde? ¿Se disfruta o se hace largo? |
 | T70 | Tu partida de siempre | #303 | 🔀 | Los números nuevos entran solos. Si habías tocado la configuración, está al lado, terminada en `.anterior` |
 

@@ -14,7 +14,7 @@ implementación definido en el mega-prompt del Sistema de Nen.
 - **Al renacer** vuelven a ser los del principio. Los de la historia y los de los jefes no cambian.
 - La ficha del Bestiario los enseña como son hoy para ti.
 
-**Cada carta se recarga** antes de poder repetirla: de 15 segundos las más comunes a 20 minutos las SS. El Espejo tarda 12 minutos. El
+**Cada carta se recarga** antes de poder repetirla: de 15 segundos las más comunes a 20 minutos las SS. El Espejo tarda 8 minutos. El
 Libro te dice cuánto falta.
 
 **Progresión más lenta donde se subía sin jugar**

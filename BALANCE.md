@@ -249,7 +249,7 @@ recompra las cartas a una cuarta parte, así que nunca se gana dinero comprando 
 - **Las que cambian un combate**: Muro (para un golpe, 60 s), Espejo (devuelve el 40 % durante 10 s), Aliento (toda la vida),
   Fénix (te levanta con media vida, una vez, 5 min) y Guardián Prestado (60 s).
 - **Recarga** (`cards.recharge`), por carta y no para todas a la vez. De G a SS: 15 s, 1, 2, 3, 5, 8, 12, 15 y 20 min. El Espejo dura
-  10 s y tarda 12 min. Las de jefe no recargan.
+  10 s y tarda 8 min. Las de jefe no recargan.
 - **Una carta no sustituye a un Hatsu**: se gasta, y no hay ninguna que haga daño directo.
 
 ## 13. Enemigos corrientes (`FoeGrowth`, `foe_growth` en `NenConfig`)
