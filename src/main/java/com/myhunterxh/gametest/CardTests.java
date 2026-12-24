@@ -209,7 +209,7 @@ public final class CardTests {
         if (left <= NenConfig.COMMON.cardSeconds("mirror") * 20 * 5) helper.fail("El Espejo se recarga en " + left + " ticks");
         // Salir y volver a entrar no la salta.
         NenCapability loaded = new NenCapability();
-        loaded.deserializeNBT(p.registryAccess(), cap.serializeNBT(p.registryAccess()));
+        loaded.deserializeNBT(p.registryAccess(), ((NenCapability) cap).serializeNBT(p.registryAccess()));
         if (CardUse.recharging(loaded, Cards.byId("mirror")) != left) helper.fail("La recarga no se guarda");
         // Cuanto más rara, más tarda.
         for (int i = 1; i < CardRarity.values().length; i++) {
