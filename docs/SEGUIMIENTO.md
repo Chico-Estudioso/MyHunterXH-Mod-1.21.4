@@ -212,6 +212,22 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
 
+### 2026-12-24 — Los siete jefes, de otra manera (#301)
+
+![Las arenas y los avisos](img/jefes-arenas.png)
+
+- **Hecho:** J1–J5. Motor de combate propio, un estilo por jefe, siete arenas que no se rompen y el Creador abierto al vencer a
+  Illumi, Hisoka o Razor.
+- **La CI juega los catorce combates enteros** en cada cambio y apunta duración, daño y de qué ataques no dio tiempo a salir. Las
+  cifras están en `BALANCE.md` §6.
+- **Fallos que encontró jugando:** los animales de Pórpora aparecían dentro de las arenas; las explosiones dejaban objetos por el suelo;
+  a Meruem a plena potencia no se le podía ganar, porque su drenaje te dejaba sin aura una y otra vez; la roca y el rugido de
+  Uvogin, la cola de Neferpitou y el remate de Hisoka caían antes de poder salir corriendo. Corregidos.
+- **Arenas:** unos 4.200 bloques cada una y ninguno roto en los siete combates.
+- **Sin probar en juego:** T54–T60. El jugador de prueba no usa Hatsus: con los tuyos, los combates durarán menos.
+- **Por decidir:** repetir los jefes a plena potencia solo se puede con un comando, `/porpora challenge <jefe>`. Propongo que lo haga
+  su propia carta cuando ya hayas vencido a los siete.
+
 ### 2026-12-24 — El Creador de Hatsus, rehecho (#300)
 
 - **Hecho:** pantalla nueva con el estilo del resto del mod. A la izquierda, tu personaje carga y lanza en bucle lo que estás
