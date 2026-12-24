@@ -59,6 +59,9 @@ public final class BossBrain {
     /** Zona que se queda haciendo daño a quien la pisa. */
     private record Hazard(CueArea area, int until, double mult) {}
 
+    /** Zona marcada que un jugador ve como peligrosa, desde que aparece hasta que cae. */
+    public record Threat(CueArea area, int since, int until) {}
+
     public final ServerLevel level;
     public final NenMentor boss;
     public final BossKit kit;
@@ -87,6 +90,7 @@ public final class BossBrain {
     private final List<Later> later = new ArrayList<>();
     private final List<Hazard> hazards = new ArrayList<>();
     private final List<Entity> spawned = new ArrayList<>();
+    private final List<Threat> threats = new ArrayList<>();
 
     public BossBrain(String id, NenMentor boss, ServerPlayer player, BossKit kit, BossMode mode, ArenaPlan arena) {
         this.id = id;
@@ -108,6 +112,7 @@ public final class BossBrain {
         runLater();
         tickHazards();
         spawned.removeIf(Entity::isRemoved);
+        threats.removeIf(t -> t.until < age);
         if (!arena.contains(boss.position())) boss.teleportTo(arena.center().x, arena.floor(), arena.center().z);
         checkPhase();
         kit.tick(this);
@@ -279,6 +284,8 @@ public final class BossBrain {
     public float aim() { return aim; }
     public int landed() { return landed; }
     public List<Entity> spawned() { return spawned; }
+    /** Lo que el jugador ve marcado ahora mismo. */
+    public List<Threat> threats() { return threats; }
     public float health() { return boss.getHealth() / boss.getMaxHealth(); }
 
     public double distance() {
@@ -360,6 +367,7 @@ public final class BossBrain {
     }
 
     public void cue(CueArea area, int ticks, int color, boolean steady) {
+        if (color == DANGER || color == POISON) threats.add(new Threat(area, age, age + ticks));
         PacketDistributor.sendToPlayer(player, new BossCuePacket(area, ticks, color, steady));
     }
 
@@ -443,6 +451,7 @@ public final class BossBrain {
         later.clear();
         hazards.clear();
         marks.clear();
+        threats.clear();
         boss.setNoGravity(false);
         PacketDistributor.sendToPlayer(player, BossCuePacket.CLEAR);
     }

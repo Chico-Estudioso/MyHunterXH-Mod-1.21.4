@@ -30,7 +30,7 @@ public final class Move {
 
     public final String id;
     final int windup, recover, cooldown;
-    double min = 0.0, max = 40.0;
+    public double min = 0.0, max = 40.0;
     int phase = 1;
     int weight = 10;
     Pose pose = Pose.JAB;

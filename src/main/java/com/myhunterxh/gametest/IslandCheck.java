@@ -132,6 +132,7 @@ public final class IslandCheck {
         STEPS.add(once(() -> checkDeathAndReturn(server)));
         addFoes(island);
         addPalace(island);
+        BossCheck.plan(STEPS, () -> player, IslandCheck::expect);
         STEPS.add(once(() -> checkLeave(server)));
     }
 

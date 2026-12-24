@@ -10,6 +10,7 @@ import com.myhunterxh.hatsu.custom.CustomEffect;
 import com.myhunterxh.hatsu.custom.CustomHatsuData;
 import com.myhunterxh.hatsu.custom.CustomHatsuTechnique;
 import com.myhunterxh.hatsu.custom.HatsuBalance;
+import com.myhunterxh.hatsu.custom.HatsuCreatorUnlock;
 import com.myhunterxh.hatsu.custom.HatsuDial;
 import com.myhunterxh.hatsu.custom.HatsuDraft;
 import com.myhunterxh.hatsu.custom.HatsuLookup;
@@ -112,6 +113,27 @@ public final class HatsuCreatorTests {
         if (!(incantation > instant && incantation < full)) {
             helper.fail("Al instante " + instant + ", conjuro " + incantation + ", carga completa " + full);
         }
+        helper.succeed();
+    }
+
+    /** El Creador se abre al vencer a uno de los tres primeros jefes, y no antes ni con los demás. */
+    @GameTest(template = FLOOR)
+    public static void creatorOpensWithAFirstBoss(GameTestHelper helper) {
+        var order = com.myhunterxh.boss.Bosses.ordered();
+        for (int i = 0; i < order.size(); i++) {
+            INenCapability cap = new com.myhunterxh.nen.capability.NenCapability();
+            cap.setNenUnlocked(true);
+            cap.setHunterXP(NenProgression.xpForLevel(20));
+            NenProgression.recalculate(cap);
+            if (HatsuCreatorUnlock.slotsFor(cap) != 0) helper.fail("El Creador está abierto sin vencer a nadie");
+            cap.markBossDefeated(order.get(i).id());
+            int slots = HatsuCreatorUnlock.slotsFor(cap);
+            if (slots != (i < 3 ? 3 : 0)) helper.fail("Al vencer a " + order.get(i).id() + " hay " + slots + " huecos");
+        }
+        // Quien ya tenía un Hatsu propio de antes no lo pierde.
+        INenCapability old = new com.myhunterxh.nen.capability.NenCapability();
+        old.setCustomHatsu(HatsuLookup.slotId(0), new HatsuDraft(NenType.EMITTER).build());
+        if (HatsuCreatorUnlock.slotsFor(old) != 1) helper.fail("Se cierra el Creador a quien ya tenía un Hatsu propio");
         helper.succeed();
     }
 
