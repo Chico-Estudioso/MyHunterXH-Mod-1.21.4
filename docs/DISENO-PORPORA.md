@@ -32,6 +32,11 @@ Entrar en una zona cerrada te devuelve al último sitio abierto, con un aviso de
 *Esto ya no es un boceto: son los diez lugares tal como los genera el servidor, vistos desde arriba. Los colores son los de un
 mapa de Minecraft.*
 
+![El Palacio y el renacer, fotos del cliente](img/arco4-renacer.png)
+
+*Arriba, la Tarjeta antes y después de caer ante el Primero; en medio, la elección de la habilidad nata; abajo, las posturas del
+Palacio y la Tarjeta de quien ya ha renacido.*
+
 ## Cómo se juega
 
 1. Al cerrar el arco 2 recibes la **Llave de la Pórpora**. Úsala: llegas al Santuario.

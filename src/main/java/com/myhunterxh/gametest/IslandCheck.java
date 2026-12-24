@@ -335,6 +335,7 @@ public final class IslandCheck {
     private static void place(double x, double y, double z) {
         player.teleportTo(player.serverLevel(), x, y, z, Set.of(), 0, 0, false);
         player.serverLevel().getChunkSource().move(player);
+        expect(player.position().distanceTo(new Vec3(x, y, z)) < 1, "La prueba no consigue mover al jugador");
     }
 
     private static void checkEntry(MinecraftServer server, ServerLevel island) {
@@ -454,6 +455,7 @@ public final class IslandCheck {
         player.setHealth(0.5F);
         player.die(player.damageSources().fellOutOfWorld());
         player = server.getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
+        player.connection.player = player; // lo hace la conexión al pedir reaparecer; sin esto, los viajes mueven al muerto
         expect(Porpora.isInside(player) && player.position().distanceTo(Porpora.arrival(IslandSite.SANTUARIO)) < 3,
                 "Al morir en la isla no se despierta en el santuario: " + player.level().dimension().location() + " " + player.position());
         expect(NenCapabilityProvider.get(player).getTrainingBest(IslandZone.SIERRA.id) == gold, "Se pierden los entrenamientos al morir");
