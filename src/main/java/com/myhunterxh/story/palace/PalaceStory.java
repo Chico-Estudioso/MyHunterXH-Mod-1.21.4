@@ -36,7 +36,7 @@ import java.util.List;
 public final class PalaceStory {
 
     /** A cuántos bloques se arrodilla un Guardián. */
-    private static final double KNEEL = 11.0;
+    public static final double KNEEL = 11.0;
     /** Dentro de la sala, a cuántos bloques del centro empieza la conversación. */
     private static final int THRONE_REACH = 6;
 

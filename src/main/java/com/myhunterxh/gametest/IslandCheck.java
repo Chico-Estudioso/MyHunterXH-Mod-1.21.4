@@ -511,10 +511,14 @@ public final class IslandCheck {
         STEPS.add(() -> pause(30));
         STEPS.add(once(() -> {
             expect(IslandSite.near(player.getX(), player.getZ(), 0) == site, "El Palacio echa a quien ha vencido a Meruem: " + player.position());
-            List<WorldNpcEntity> guards = island.getEntitiesOfClass(WorldNpcEntity.class, player.getBoundingBox().inflate(9),
+            List<WorldNpcEntity> guards = island.getEntitiesOfClass(WorldNpcEntity.class, player.getBoundingBox().inflate(30),
                     e -> IslandFolk.isRole(e, "guardian"));
-            expect(!guards.isEmpty(), "No hay Guardianes en la avenida");
-            expect(guards.stream().allMatch(e -> e.getPosture() == AbstractNenNpc.Posture.KNEEL), "Los Guardianes no se arrodillan");
+            expect(guards.size() == 12, "Guardianes en la avenida: " + guards.size());
+            for (WorldNpcEntity guard : guards) {
+                boolean near = guard.distanceTo(player) < PalaceStory.KNEEL;
+                expect(near == (guard.getPosture() == AbstractNenNpc.Posture.KNEEL),
+                        "Guardián a " + guard.distanceTo(player) + " bloques: " + guard.getPosture());
+            }
             place(site.x + 0.5, site.floor + PalacePlan.HALL_FLOOR, site.z + PalacePlan.ARENA_Z + 3.5);
         }));
         STEPS.add(() -> NenCapabilityProvider.get(player).innate().isReborn());
