@@ -9,6 +9,8 @@ import com.myhunterxh.client.pose.CastPoses;
 import com.myhunterxh.client.screen.AchievementsScreen;
 import com.myhunterxh.client.screen.AlchemyTableScreen;
 import com.myhunterxh.client.screen.BankScreen;
+import com.myhunterxh.card.CardDef;
+import com.myhunterxh.card.Cards;
 import com.myhunterxh.client.screen.CardBookScreen;
 import com.myhunterxh.client.screen.CharacterCreationScreen;
 import com.myhunterxh.client.screen.ExamQuizScreen;
@@ -35,6 +37,8 @@ import com.myhunterxh.client.screen.UmbrellaTreeScreen;
 import com.myhunterxh.client.screen.ZeroScreen;
 import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.gacha.GachaPrize;
+import com.myhunterxh.mission.HunterContracts;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.AbstractNenNpc;
 import com.myhunterxh.entity.WorldNpcEntity;
@@ -211,6 +215,8 @@ public final class ClientCheck {
                 known.forEach(cap::learnHatsu);
                 cap.setEquippedHatsus(known.subList(0, 8));
                 cap.markBossDefeated("illumi"); // abre el Creador
+                int n = 0;
+                for (CardDef c : Cards.all()) if (n++ % 3 != 2) cap.addCard(c.id(), 1 + n % 3); // un álbum con huecos
                 NenCapabilityProvider.sync(p);
             });
         });
@@ -311,13 +317,27 @@ public final class ClientCheck {
         screen(mc, "creador-cadena", () -> creator(HatsuCreatorScreen.Tab.EFFECTS, 17, HatsuCastMode.INSTANT,
                 List.of(CustomEffect.CHAIN, CustomEffect.DASH), List.of(Counterpart.NEN_FAST, Counterpart.LOW_HP_ONLY)));
         screen(mc, "logros", AchievementsScreen::new);
-        screen(mc, "telefono", () -> new HunterPhoneScreen("", "", "killua", "gon,killua,hisoka",
-                "FF6FCF6FEl Examen del Cazador\nAprende tu primer Hatsu con un mentor. El GPS te lleva al Puesto de Cazadores."));
+        String[] tabs = {"telefono", "telefono-gps", "telefono-encargo", "telefono-tarjeta", "telefono-jugadores", "telefono-bestiario"};
+        for (int i = 0; i < tabs.length; i++) {
+            int tab = i;
+            screen(mc, tabs[i], () -> phone().tab(tab));
+        }
         screen(mc, "mapa", () -> new IslandMapScreen(new OpenIslandMapPacket(0x7F, 1, 0b10, "palacio", 200)));
+        screen(mc, "mapa-lejos", () -> new IslandMapScreen(new OpenIslandMapPacket(0x7F, 1, 0b10, "", 200)));
         screen(mc, "pregunta", () -> new StoryChoiceScreen(new OpenStoryChoicePacket(1, "kurapika", "Kurapika",
                 "¿Qué haces con el Ojo de Aura?", List.of(Component.literal("Sellarlo"), Component.literal("Conservarlo")),
                 List.of(Component.literal("Más seguro, menos poder."), Component.literal("Más poder, y tú pagas.")))));
+        then(1, () -> server(p -> {
+            for (var item : List.of(ModItems.GACHA_TOKEN, ModItems.AURA_VIAL, ModItems.AURA_MAX_VIAL, ModItems.RAW_NEN_CRYSTAL, ModItems.NEN_GEM)) {
+                p.getInventory().add(new ItemStack(item.get(), 3));
+            }
+        }));
+        then(6, () -> { });
         screen(mc, "gacha", GachaScreen::new);
+        screen(mc, "gacha-premio", () -> {
+            GachaScreen.reveal(new GachaPrize.Won(Component.translatable("item.myhunterxh.card_beast_guardian"), new ItemStack(ModItems.UTILITY_CARDS.get("beast_guardian").get()), 0xFFFFC94A));
+            return new GachaScreen();
+        });
         // Arco 4: lo que se va, el eco y las tres habilidades natas.
         RebornPacket lost = new RebornPacket(new int[] {82, 64, 71, 90, 55, 48}, 63, 14, 25_000, "Hatsu propio");
         screen(mc, "cero-antes", () -> new ZeroScreen(lost, 5_500));
@@ -350,19 +370,34 @@ public final class ClientCheck {
         then(10, () -> photo(mc, "posturas-palacio"));
         then(1, () -> mc.options.hideGui = false);
         screen(mc, "contratos", MissionBoardScreen::new);
+        screen(mc, "ordenador", HunterComputerScreen::new);
+        screen(mc, "mafia", MafiaMissionScreen::new);
+        then(1, () -> server(p -> HunterContracts.accept(p, HunterContracts.Category.MASS)));
+        then(6, () -> { });
+        screen(mc, "contrato-en-curso", MissionBoardScreen::new);
+        screen(mc, "telefono-encargo-activo", () -> phone().tab(2));
         screen(mc, "roles", RoleSelectScreen::new);
         screen(mc, "personaje", CharacterCreationScreen::new);
-        screen(mc, "libro", CardBookScreen::new);
-        screen(mc, "guia", () -> new NenGuideScreen(NenType.ENHANCER));
+        screen(mc, "personaje-clan", () -> new CharacterCreationScreen().step(1, 1));
+        screen(mc, "personaje-resumen", () -> new CharacterCreationScreen().step(2, 1));
+        screen(mc, "personaje-camino", () -> new CharacterCreationScreen().step(3, 1));
+        screen(mc, "libro", () -> new CardBookScreen(0, "mirror"));
+        screen(mc, "libro-jefe", () -> new CardBookScreen(1, "boss_hisoka"));
+        screen(mc, "libro-falta", () -> new CardBookScreen(3, "beast_guardian"));
+        for (String page : List.of("you", "types", "techniques", "keys", "bosses", "nen_ball")) {
+            screen(mc, "guia-" + page, () -> new NenGuideScreen(NenType.ENHANCER).page(page));
+        }
         screen(mc, "revelacion", () -> new NenRevealScreen(NenType.TRANSMUTER));
         screen(mc, "banco", BankScreen::new);
         screen(mc, "tienda", () -> new ShopScreen("mercado_negro"));
-        screen(mc, "ordenador", HunterComputerScreen::new);
-        screen(mc, "mafia", MafiaMissionScreen::new);
+        screen(mc, "tienda-cartas", () -> new ShopScreen("naipe"));
         screen(mc, "mau", MauSelectScreen::new);
         screen(mc, "shu", ShuSelectScreen::new);
         screen(mc, "alquimia", AlchemyTableScreen::new);
         screen(mc, "paraguas", UmbrellaTreeScreen::new);
+        screen(mc, "paraguas-abierto", () -> new UmbrellaTreeScreen().open("killua"));
+        screen(mc, "mentor-prueba", () -> new TrainingScreen(
+                ModEntities.mentorType("gon").get().create(mc.level, EntitySpawnReason.LOAD), false));
         screen(mc, "mentor", () -> new TrainingScreen(
                 ModEntities.mentorType("killua").get().create(mc.level, EntitySpawnReason.LOAD), true));
         screen(mc, "examen", () -> new ExamQuizScreen(List.of(0, 1), List.of(QuestionBank.get(0), QuestionBank.get(1))));
@@ -437,6 +472,11 @@ public final class ClientCheck {
         d.set(HatsuDial.JUMPS, 3);
         d.set(HatsuDial.RADIUS, 5);
         return new HatsuCreatorScreen(d, tab, at);
+    }
+
+    private static HunterPhoneScreen phone() {
+        return new HunterPhoneScreen("gon,netero,hisoka", "", "killua:40", "gon,killua,hisoka",
+                "FF6FCF6FEl Examen del Cazador\nAprende tu primer Hatsu con un mentor. El GPS te lleva al Puesto de Cazadores.");
     }
 
     private static void screen(Minecraft mc, String name, Supplier<Screen> open) {

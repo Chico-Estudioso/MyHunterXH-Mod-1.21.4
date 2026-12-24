@@ -1,19 +1,27 @@
 package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.client.ui.GuiActor;
+import com.myhunterxh.client.ui.NenUI;
+import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.mission.Missions;
 import com.myhunterxh.nen.HunterRole;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.network.PhoneActionPacket;
 import com.myhunterxh.phone.Bestiary;
+import com.myhunterxh.phone.MentorRoster;
 import com.myhunterxh.phone.PhoneContacts;
 import com.myhunterxh.story.StoryGuide;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
-import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -22,447 +30,387 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Teléfono de Cazador. Pestañas: Contactos (llamar/duelo/mentores), GPS (localizar con cooldown +
- * brújula), Contratos, Tarjeta digital, Jugadores e Intel (bestiario descubierto). Estilo nítido
- * del Árbol de Hatsu (renderBackground + g.fill + texto sin sombra + clics por zona, sin widgets
- * Button ni fillGradient) con acentos "tech" (barra de estado, rejilla, esquinas).
+ * Teléfono de Cazador: contactos, GPS, el encargo que llevas, tu tarjeta digital, otros jugadores y el bestiario. Siempre la
+ * misma forma: lista a la izquierda y, a la derecha, a quién o qué has elegido en 3D.
  */
-public class HunterPhoneScreen extends NenScreen {
+public class HunterPhoneScreen extends PickScreen {
 
-    private static final int W = 320;
-    private static final int H = 240;
-    private static final int PANEL_BG = 0xF2070A12;
-    private static final int PANEL_BORDER = 0xFFB8860B;
-    private static final int HEADER_BG = 0xFF0B1422;
-    private static final int CELL_BG = 0xFF111824;
-    private static final int CELL_SEL = 0xFF1F2C3C;
-    private static final int GRID = 0x14_55CCFF;
     private static final int CYAN = 0xFF55CCFF;
-    private static final int GOLD = 0xFFFFD23C;
-    private static final int GREEN = 0xFF66FF99;
-    private static final int RED = 0xFFFF6688;
-    private static final int TEXT = 0xFFCED0DE;
-    private static final int DIM = 0xFF6E6E80;
+    private static final int GRID = 0x1255CCFF;
 
-    private static final String[] TAB_NAMES = {"Contactos", "GPS", "Contratos", "Tarjeta", "Jugadores", "Intel"};
+    private enum Tab { CONTACTS, GPS, CONTRACT, CARD, PLAYERS, INTEL }
 
-    private final Set<String> unlocked = new HashSet<>();
-    private final List<String> playerContacts = new ArrayList<>();
-    private final List<String> mentorContacts = new ArrayList<>();
-    private final Set<String> bestiary = new HashSet<>();
-    private int tab = 0;
+    /** Alguien a quien llamar. {@code action}: lo que se le manda al servidor. */
+    private record Person(String id, String name, String action, boolean duel, boolean mentor, int loyalty, boolean open) {}
 
-    // Estado de la pestaña Intel.
-    private int intelScroll = 0;
-    private int intelSel = 0;
-    // Desplazamiento de la lista de mentores en Contactos (evita el overflow).
-    private int contactScroll = 0;
+    /** Un destino del GPS. */
+    private record Place(String key, net.minecraft.world.item.Item icon) {}
+    private static final List<Place> PLACES = List.of(new Place("village", Items.BELL), new Place("home", Items.RED_BED),
+            new Place("post", Items.LECTERN), new Place("mafia", Items.GOLD_INGOT), new Place("special", Items.ENDER_EYE));
 
-    // Contactos fijos en dos columnas, con la tira de la historia encima.
-    private static final int CONTACT_W = 146;
-    private static final int CONTACT_H = 20;
-    private static final int CALL_W = 48;
-    private static final int STORY_H = 38;
-
+    private final List<Person> people = new ArrayList<>();
+    private final List<String> players = new ArrayList<>();
+    private final Set<String> known = new HashSet<>();
     /** Por dónde vas en la historia; null si el servidor no lo ha dicho. */
     private final StoryGuide.Step story;
-
-    private int contactsTop() { return top() + 46 + (story == null ? 0 : STORY_H + 4); }
-    private int contactX(int i) { return left() + 10 + (i % 2) * (CONTACT_W + 8); }
-    private int contactY(int i) { return contactsTop() + (i / 2) * (CONTACT_H + 4); }
-    private int mentorsTop() { return contactY(PhoneContacts.Contact.values().length + 1) + 2; }
-
-    /** Filas de mentor visibles a la vez bajo los contactos fijos. */
-    private int mentorVisibleRows() {
-        return Math.max(1, (top() + H - 36 - mentorsTop()) / 20);
-    }
+    private final GuiActor actor = new GuiActor();
+    private Tab tab = Tab.CONTACTS;
 
     public HunterPhoneScreen(String unlockedCsv, String playerCsv, String mentorCsv, String bestiaryCsv, String story) {
-        super(Component.literal("Teléfono de Cazador"));
+        super(Component.translatable("item.myhunterxh.hunter_phone"));
         this.story = StoryGuide.decode(story);
-        addAll(unlockedCsv, unlocked);
-        addAllList(playerCsv, playerContacts);
-        addAllList(mentorCsv, mentorContacts);
-        addAll(bestiaryCsv, bestiary);
-    }
-
-    private static void addAll(String csv, Set<String> into) {
-        if (csv != null && !csv.isEmpty()) {
-            for (String s : csv.split(",")) if (!s.isBlank()) into.add(s.trim());
+        List<String> unlocked = split(unlockedCsv);
+        for (PhoneContacts.Contact c : PhoneContacts.Contact.values()) {
+            String face = switch (c) {
+                case CORREDOR -> ""; // nadie le ha visto la cara
+                case SOREDE -> "jefe_mafioso";
+                default -> c.id;
+            };
+            people.add(new Person(face, c.displayName, (c.duel ? "duel:" : "call:") + c.id, c.duel, false, 0, unlocked.contains(c.id)));
         }
-    }
-    private static void addAllList(String csv, List<String> into) {
-        if (csv != null && !csv.isEmpty()) {
-            for (String s : csv.split(",")) if (!s.isBlank()) into.add(s.trim());
+        people.sort(java.util.Comparator.comparing(p -> !p.open()));
+        List<Person> mentors = new ArrayList<>();
+        for (String entry : split(mentorCsv)) {
+            String[] parts = entry.split(":");
+            MentorRoster.Entry who = MentorRoster.byId(parts[0]);
+            int loyalty = 0;
+            try {
+                if (parts.length > 1) loyalty = Integer.parseInt(parts[1]);
+            } catch (NumberFormatException ignored) { } // sin dato: cero
+            mentors.add(new Person(parts[0], who == null ? parts[0] : who.display(), "mentor_call:" + parts[0], false, true, loyalty, true));
         }
+        int open = (int) people.stream().filter(Person::open).count();
+        people.addAll(open, mentors); // los que aún no tienes, al final
+        players.addAll(split(playerCsv));
+        known.addAll(split(bestiaryCsv));
     }
 
-    private static String cap1(String s) {
-        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
-    }
-    private static String mentorId(String entry) { int i = entry.indexOf(':'); return i < 0 ? entry : entry.substring(0, i); }
-    private static int mentorLoy(String entry) {
-        int i = entry.indexOf(':');
-        if (i < 0) return 0;
-        try { return Integer.parseInt(entry.substring(i + 1)); } catch (NumberFormatException e) { return 0; }
-    }
-
-    private int left() { return (this.width - W) / 2; }
-    private int top() { return (this.height - H) / 2; }
-    private void s(GuiGraphics g, String t, int x, int y, int c) { g.drawString(this.font, t, x, y, c, false); }
-
-    private record Hit(String action, int x, int y, int w, int h, boolean enabled) {}
-
-    private int intelVisibleRows() { return (H - 46 - 26) / 13; }
-
-    private static int catColor(Bestiary.Category c) {
-        return switch (c) {
-            case MENTOR -> CYAN;
-            case RIVAL -> GOLD;
-            case AMENAZA -> RED;
-            case ALIADO -> GREEN;
-        };
-    }
-    private static String catLabel(Bestiary.Category c) {
-        return switch (c) {
-            case MENTOR -> "Mentor";
-            case RIVAL -> "Rival";
-            case AMENAZA -> "Amenaza";
-            case ALIADO -> "Aliado";
-        };
-    }
-
-    /** Construye las zonas clicables del frame actual (pestañas + acciones de la pestaña). */
-    private List<Hit> hits() {
-        List<Hit> out = new ArrayList<>();
-        int l = left(), t = top();
-        int tabW = (W - 4) / TAB_NAMES.length;
-        for (int i = 0; i < TAB_NAMES.length; i++) {
-            out.add(new Hit("tab:" + i, l + 2 + i * tabW, t + 22, tabW - 2, 16, true));
-        }
-        int bx = l + 12, by = t + 46;
-        switch (tab) {
-            case 0 -> { // Contactos
-                PhoneContacts.Contact[] all = PhoneContacts.Contact.values();
-                for (int i = 0; i < all.length; i++) {
-                    out.add(new Hit("send:" + (all[i].duel ? "duel:" : "call:") + all[i].id,
-                            contactX(i) + CONTACT_W - CALL_W - 2, contactY(i) + 2, CALL_W, 16, unlocked.contains(all[i].id)));
-                }
-                by = mentorsTop();
-                int vis = mentorVisibleRows();
-                int from = Math.min(contactScroll, Math.max(0, mentorContacts.size() - vis));
-                for (int mi = from; mi < mentorContacts.size() && mi < from + vis; mi++) {
-                    String id = mentorId(mentorContacts.get(mi));
-                    out.add(new Hit("send:mentor_call:" + id, l + W - 150, by, 70, 16, true));
-                    out.add(new Hit("send:mentor_intro:" + id, l + W - 76, by, 70, 16, true));
-                    by += 20;
-                }
-            }
-            case 1 -> { // GPS
-                for (String[] row : gpsRows()) {
-                    out.add(new Hit("send:gps:" + row[0], l + W - 86, by, 74, 16, true));
-                    by += 22;
-                }
-                out.add(new Hit("gpscancel", bx, t + H - 40, 120, 16, ClientNenData.gpsTarget() != null));
-            }
-            case 4 -> { // Jugadores
-                int py = by + 14;
-                for (String name : playerContacts) {
-                    out.add(new Hit("msg:" + name, bx, py, W - 24, 14, true));
-                    py += 16;
-                }
-            }
-            case 5 -> { // Intel
-                int visible = intelVisibleRows();
-                List<Bestiary.Entry> all = Bestiary.all();
-                int rowY = by;
-                for (int i = 0; i < visible && (i + intelScroll) < all.size(); i++) {
-                    out.add(new Hit("intel:" + (i + intelScroll), l + 8, rowY, 134, 13, true));
-                    rowY += 13;
-                }
-            }
-            default -> { /* Contratos / Tarjeta: solo lectura */ }
-        }
-        out.add(new Hit("close", l + W / 2 - 30, t + H - 20, 60, 16, true));
+    private static List<String> split(String csv) {
+        if (csv == null || csv.isBlank()) return List.of();
+        List<String> out = new ArrayList<>();
+        for (String s : csv.split(",")) if (!s.isBlank()) out.add(s.trim());
         return out;
     }
 
-    private static String[][] gpsRows() {
-        return new String[][]{
-                {"village", "Localizar aldea"},
-                {"home", "Volver a casa (cama)"},
-                {"post", "Puesto de Cazadores"},
-                {"mafia", "Guarida de la Mafia"},
-                {"special", "Estructura especial"},
+    /** Abre directamente una pestaña, por su número. */
+    public HunterPhoneScreen tab(int index) {
+        tab = Tab.values()[index];
+        sel = scroll = 0;
+        return this;
+    }
+
+    private static Component tr(String key, Object... args) {
+        return Component.translatable("screen.myhunterxh.phone." + key, args);
+    }
+
+    private void send(String action) {
+        PacketDistributor.sendToServer(new PhoneActionPacket(action));
+        onClose();
+    }
+
+    // ── Marco ─────────────────────────────────────────────────────────────────
+
+    @Override
+    protected int count() {
+        return switch (tab) {
+            case CONTACTS -> people.size();
+            case GPS -> PLACES.size();
+            case PLAYERS -> players.size();
+            case INTEL -> Bestiary.all().size();
+            default -> 0;
         };
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
-        if (tab == 5) {
-            int max = Math.max(0, Bestiary.all().size() - intelVisibleRows());
-            intelScroll = Mth.clamp(intelScroll - (int) Math.signum(dy), 0, max);
-            return true;
-        }
-        if (tab == 0) {
-            int max = Math.max(0, mentorContacts.size() - mentorVisibleRows());
-            contactScroll = Mth.clamp(contactScroll - (int) Math.signum(dy), 0, max);
-            return true;
-        }
-        return super.mouseScrolled(mx, my, dx, dy);
-    }
+    protected int headH() { return HEAD + 20; }
+
+    /** En contactos, abajo va lo que toca hacer en la historia. */
+    @Override
+    protected int footH() { return tab == Tab.CONTACTS && story != null ? 50 : 8; }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
-        for (Hit h : hits()) {
-            if (!h.enabled()) continue;
-            if (mx >= h.x() && mx < h.x() + h.w() && my >= h.y() && my < h.y() + h.h()) {
-                String a = h.action();
-                if (a.startsWith("tab:")) {
-                    tab = Integer.parseInt(a.substring(4));
-                } else if (a.startsWith("intel:")) {
-                    intelSel = Integer.parseInt(a.substring(6));
-                } else if (a.startsWith("send:")) {
-                    PacketDistributor.sendToServer(new PhoneActionPacket(a.substring(5)));
-                    onClose();
-                } else if (a.startsWith("msg:")) {
-                    var conn = net.minecraft.client.Minecraft.getInstance().getConnection();
-                    if (conn != null) conn.sendCommand("msg " + a.substring(4));
-                    onClose();
-                } else if (a.equals("gpscancel")) {
-                    ClientNenData.clearGpsTarget();
-                } else if (a.equals("close")) {
-                    onClose();
-                }
-                return true;
-            }
-        }
-        return super.mouseClicked(mx, my, button);
-    }
+    protected int listW() { return 150; }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
-        this.renderBackground(g, mouseX, mouseY, pt);
-        int l = left(), t = top(), r = l + W, b = t + H, cx = l + W / 2;
+    protected int rowH() { return tab == Tab.INTEL ? 17 : 23; }
 
-        g.fill(l - 1, t - 1, r + 1, b + 1, PANEL_BORDER);
-        g.fill(l, t, r, b, PANEL_BG);
+    @Override
+    protected void head(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY) {
+        int l = left(), t = top();
+        for (int gx = l + 16; gx < l + W - 4; gx += 16) g.fill(gx, t + HEAD + 18, gx + 1, t + H - 4, GRID);
+        for (int gy = t + HEAD + 28; gy < t + H - 4; gy += 16) g.fill(l + 4, gy, l + W - 4, gy + 1, GRID);
+        for (int i = 0; i < 4; i++) g.fill(l + W - 28 + i * 5, t + 14 - i * 2, l + W - 25 + i * 5, t + 16, CYAN);
 
-        // Rejilla "tech" tenue de fondo.
-        for (int gx = l + 8; gx < r; gx += 16) g.fill(gx, t + 40, gx + 1, b - 22, GRID);
-        for (int gy = t + 40; gy < b - 22; gy += 16) g.fill(l + 1, gy, r - 1, gy + 1, GRID);
-
-        // Cabecera con barra de estado.
-        g.fill(l, t, r, t + 19, HEADER_BG);
-        g.fill(l, t + 19, r, t + 20, CYAN);
-        g.drawCenteredString(font, "✆ TELÉFONO DE CAZADOR", cx, t + 6, CYAN);
-        s(g, "▮▮▮ 4G", l + 6, t + 6, GREEN);
-        String batt = "⚡100%";
-        s(g, batt, r - 6 - font.width(batt), t + 6, GREEN);
-
-        // Esquinas de marco.
-        drawCorners(g, l, t, r, b);
-
-        // Pestañas
-        int tabW = (W - 4) / TAB_NAMES.length;
-        for (int i = 0; i < TAB_NAMES.length; i++) {
-            int tx = l + 2 + i * tabW;
-            boolean cur = i == tab;
-            boolean hov = mouseX >= tx && mouseX < tx + tabW - 2 && mouseY >= t + 22 && mouseY < t + 38;
-            g.fill(tx, t + 22, tx + tabW - 2, t + 38, cur ? CELL_SEL : CELL_BG);
-            if (cur) g.fill(tx, t + 37, tx + tabW - 2, t + 38, CYAN);
-            g.drawCenteredString(font, TAB_NAMES[i], tx + (tabW - 2) / 2, t + 26, cur ? CYAN : (hov ? TEXT : DIM));
-        }
-
+        List<Component> names = new ArrayList<>();
+        for (Tab each : Tab.values()) names.add(tr("tab." + each.name().toLowerCase(java.util.Locale.ROOT)));
+        tabs(g, names, tab.ordinal(), x, y, w, mouseX, mouseY);
         INenCapability cap = ClientNenData.localPlayer();
-        int bx = l + 12, by = t + 46;
-        switch (tab) {
-            case 0 -> renderContacts(g, l, mouseX, mouseY);
-            case 1 -> renderGps(g, l, bx, by, mouseX, mouseY);
-            case 2 -> renderContracts(g, bx, by, cap);
-            case 3 -> renderCard(g, bx, by, cap);
-            case 4 -> renderPlayers(g, bx, by, mouseX, mouseY);
-            default -> renderIntel(g, l, by, mouseX, mouseY);
+        if (cap != null && tab == Tab.CONTRACT) contract(g, cap, mouseX, mouseY);
+        if (cap != null && tab == Tab.CARD) card(g, cap, mouseX, mouseY);
+        if (tab == Tab.PLAYERS) {
+            if (players.isEmpty()) g.drawCenteredString(this.font, tr("players.none"), l + W / 2, t + 104, TEXT);
+            g.drawCenteredString(this.font, tr("players.how"), l + W / 2, t + H - (players.isEmpty() ? 122 : 18), DIM);
         }
-
-        boolean hovClose = mouseX >= cx - 30 && mouseX < cx + 30 && mouseY >= b - 20 && mouseY < b - 4;
-        g.fill(cx - 30, b - 20, cx + 30, b - 4, hovClose ? CELL_SEL : CELL_BG);
-        g.fill(cx - 30, b - 20, cx + 30, b - 19, hovClose ? CYAN : PANEL_BORDER);
-        g.drawCenteredString(font, "Cerrar", cx, b - 16, hovClose ? CYAN : TEXT);
-    }
-
-    private void drawCorners(GuiGraphics g, int l, int t, int r, int b) {
-        int n = 6;
-        g.fill(l, t, l + n, t + 1, CYAN); g.fill(l, t, l + 1, t + n, CYAN);
-        g.fill(r - n, t, r, t + 1, CYAN); g.fill(r - 1, t, r, t + n, CYAN);
-        g.fill(l, b - 1, l + n, b, CYAN); g.fill(l, b - n, l + 1, b, CYAN);
-        g.fill(r - n, b - 1, r, b, CYAN); g.fill(r - 1, b - n, r, b, CYAN);
-    }
-
-    private void cellButton(GuiGraphics g, String label, int x, int y, int w, boolean enabled, boolean hov, int accent) {
-        int bg = !enabled ? 0xFF14121A : (hov ? CELL_SEL : CELL_BG);
-        g.fill(x, y, x + w, y + 16, bg);
-        g.fill(x, y, x + w, y + 1, hov && enabled ? accent : PANEL_BORDER);
-        g.drawCenteredString(font, label, x + w / 2, y + 4, !enabled ? DIM : (hov ? accent : TEXT));
-    }
-
-    /** Por dónde vas en la historia y qué toca hacer. */
-    private void renderStory(GuiGraphics g, int l) {
-        int x = l + 10, y = top() + 46, w = W - 20;
-        g.fill(x, y, x + w, y + STORY_H, 0xFF14121C);
-        g.fill(x, y, x + 2, y + STORY_H, story.color());
-        s(g, story.title(), x + 8, y + 5, GOLD);
-        int ly = y + 16;
-        List<FormattedCharSequence> lines = this.font.split(Component.literal(story.text()), w - 14);
-        for (int i = 0; i < Math.min(2, lines.size()); i++) {
-            g.drawString(this.font, lines.get(i), x + 8, ly, TEXT, false);
-            ly += 10;
-        }
-    }
-
-    private void renderContacts(GuiGraphics g, int l, int mouseX, int mouseY) {
-        if (story != null) renderStory(g, l);
-        PhoneContacts.Contact[] all = PhoneContacts.Contact.values();
-        for (int i = 0; i < all.length; i++) {
-            PhoneContacts.Contact c = all[i];
-            boolean on = unlocked.contains(c.id);
-            int x = contactX(i), y = contactY(i);
-            g.fill(x, y, x + CONTACT_W, y + CONTACT_H, CELL_BG);
-            s(g, on ? c.displayName : "🔒 " + c.displayName, x + 6, y + 6, on ? TEXT : DIM);
-            if (!on) continue;
-            int bx = x + CONTACT_W - CALL_W - 2;
-            boolean hov = mouseX >= bx && mouseX < bx + CALL_W && mouseY >= y + 2 && mouseY < y + 18;
-            cellButton(g, c.duel ? "Duelo" : "Llamar", bx, y + 2, CALL_W, true, hov, c.duel ? RED : GREEN);
-        }
-        int by = mentorsTop();
-        int vis = mentorVisibleRows();
-        int from = Math.min(contactScroll, Math.max(0, mentorContacts.size() - vis));
-        for (int mi = from; mi < mentorContacts.size() && mi < from + vis; mi++) {
-            String mid = mentorContacts.get(mi);
-            s(g, "§dMentor: §f" + cap1(mentorId(mid)) + " §7(♥" + mentorLoy(mid) + ")", l + 12, by + 4, TEXT);
-            int x1 = l + W - 150, x2 = l + W - 76;
-            boolean h1 = mouseX >= x1 && mouseX < x1 + 70 && mouseY >= by && mouseY < by + 16;
-            boolean h2 = mouseX >= x2 && mouseX < x2 + 70 && mouseY >= by && mouseY < by + 16;
-            cellButton(g, "Llamar", x1, by, 70, true, h1, 0xFF66CCFF);
-            cellButton(g, "Presentar", x2, by, 70, true, h2, GOLD);
-            by += 20;
-        }
-        // Aviso de scroll si hay más mentores de los que caben.
-        if (mentorContacts.size() > vis) {
-            s(g, "§8(rueda ▲▼  " + (from + 1) + "-" + Math.min(mentorContacts.size(), from + vis)
-                    + "/" + mentorContacts.size() + ")", l + 12, by + 2, DIM);
-        }
-    }
-
-    private void renderGps(GuiGraphics g, int l, int bx, int by, int mouseX, int mouseY) {
-        for (String[] row : gpsRows()) {
-            s(g, row[1], bx, by + 4, TEXT);
-            int x = l + W - 86;
-            boolean hov = mouseX >= x && mouseX < x + 74 && mouseY >= by && mouseY < by + 16;
-            cellButton(g, "Localizar", x, by, 74, true, hov, CYAN);
-            by += 22;
-        }
-        if (ClientNenData.gpsTarget() != null) {
-            boolean hov = mouseX >= bx && mouseX < bx + 120 && mouseY >= top() + H - 40 && mouseY < top() + H - 24;
-            cellButton(g, "Cancelar brújula", bx, top() + H - 40, 120, true, hov, RED);
-        } else {
-            s(g, "§7Brújula inactiva.", bx, top() + H - 36, DIM);
-        }
-    }
-
-    private void renderContracts(GuiGraphics g, int bx, int by, INenCapability cap) {
-        s(g, "§eContratos activos", bx, by, GOLD); by += 14;
-        if (cap == null || !cap.hasMission()) {
-            s(g, "§7No tienes contratos activos.", bx, by, DIM);
-            return;
-        }
-        s(g, Missions.describeActive(cap).getString(), bx, by, TEXT); by += 12;
-        if (!"exploracion".equals(cap.getMissionType())) {
-            s(g, "Progreso: §f" + cap.getMissionProgress() + " / " + cap.getMissionRequired(), bx, by, 0xFFAAAAAA);
-        }
-    }
-
-    private void renderCard(GuiGraphics g, int bx, int by, INenCapability cap) {
-        s(g, "§eTarjeta digital", bx, by, GOLD); by += 14;
-        if (cap == null) { s(g, "§7Sin datos.", bx, by, DIM); return; }
-        s(g, "Rango: §6" + cap.getHunterRank().getDisplayName(), bx, by, TEXT); by += 12;
-        s(g, "Nivel: §b" + cap.getHunterLevel() + " §7· XP: §f" + cap.getHunterXP(), bx, by, TEXT); by += 12;
-        String nen = cap.getNenType() == NenType.UNKNOWN ? "§7???" : "§b" + cap.getNenType().getDisplayName();
-        s(g, "Tipo de Nen: " + nen, bx, by, TEXT); by += 12;
-        String clan = net.minecraft.locale.Language.getInstance()
-                .getOrDefault(cap.getHunterClan().getTranslationKey(), cap.getHunterClan().getSerialName());
-        s(g, "Clan: §f" + clan, bx, by, TEXT); by += 12;
-        HunterRole role = cap.getHunterRole();
-        String roleStr = role == HunterRole.NONE ? "§7sin rol" : role.getDisplayName();
-        s(g, "Rol: §f" + roleStr + " §7(" + cap.getActiveRolePrestige() + ")", bx, by, TEXT); by += 12;
-        s(g, "§7Copia digital: si pierdes la tarjeta física, sigues teniéndola aquí.", bx, by + 4, DIM);
-    }
-
-    private void renderPlayers(GuiGraphics g, int bx, int by, int mouseX, int mouseY) {
-        s(g, "§eContactos de jugadores", bx, by, GOLD);
-        int py = by + 14;
-        if (playerContacts.isEmpty()) {
-            s(g, "§7Sin contactos todavía.", bx, py, DIM);
-        } else {
-            int w = W - 24;
-            for (String name : playerContacts) {
-                boolean hov = mouseX >= bx && mouseX < bx + w && mouseY >= py && mouseY < py + 14;
-                g.fill(bx, py, bx + w, py + 14, hov ? CELL_SEL : CELL_BG);
-                s(g, "✉ " + name + "  §7(abrir chat)", bx + 4, py + 3, hov ? CYAN : TEXT);
-                py += 16;
-            }
-        }
-        s(g, "§7Shift + clic derecho sobre un jugador para añadirlo.", bx, top() + H - 30, DIM);
-    }
-
-    private void renderIntel(GuiGraphics g, int l, int by, int mouseX, int mouseY) {
-        List<Bestiary.Entry> all = Bestiary.all();
-        int listX = l + 8, listW = 134;
-        int visible = intelVisibleRows();
-        // Cabecera de progreso.
-        s(g, "§eBestiario §7" + bestiary.size() + "/" + all.size(), listX, top() + 30, GOLD);
-
-        int rowY = by;
-        for (int i = 0; i < visible && (i + intelScroll) < all.size(); i++) {
-            int idx = i + intelScroll;
-            Bestiary.Entry e = all.get(idx);
-            boolean known = bestiary.contains(e.id());
-            boolean sel = idx == intelSel;
-            boolean hov = mouseX >= listX && mouseX < listX + listW && mouseY >= rowY && mouseY < rowY + 13;
-            if (sel || hov) g.fill(listX, rowY, listX + listW, rowY + 13, sel ? CELL_SEL : CELL_BG);
-            String name = known ? e.display() : "??? §8(sin datos)";
-            s(g, name, listX + 3, rowY + 3, known ? catColor(e.cat()) : DIM);
-            rowY += 13;
-        }
-        // Indicador de scroll.
-        if (all.size() > visible) {
-            s(g, "§7▲▼", listX + listW - 14, top() + 30, DIM);
-        }
-
-        // Panel de detalle.
-        int dx = l + 150, dxr = l + W - 8;
-        g.fill(dx, by, dxr, top() + H - 24, CELL_BG);
-        g.fill(dx, by, dxr, by + 1, PANEL_BORDER);
-        int tx = dx + 6, ty = by + 6;
-        if (intelSel < 0 || intelSel >= all.size()) return;
-        Bestiary.Entry e = all.get(intelSel);
-        boolean known = bestiary.contains(e.id());
-        if (!known) {
-            s(g, "§7Ficha sin descubrir.", tx, ty, DIM); ty += 14;
-            for (FormattedCharSequence line : font.split(Component.literal(
-                    "Combate o crúzate con esta entidad para revelar su intel."), dxr - tx - 4)) {
-                g.drawString(font, line, tx, ty, DIM, false); ty += 11;
-            }
-            return;
-        }
-        s(g, e.display(), tx, ty, catColor(e.cat())); ty += 12;
-        s(g, "§7" + catLabel(e.cat()) + (e.type() != null ? " · " + e.type().getDisplayName() : ""), tx, ty, DIM);
-        ty += 14;
-        for (FormattedCharSequence line : font.split(Component.literal(e.intel()), dxr - tx - 4)) {
-            g.drawString(font, line, tx, ty, TEXT, false); ty += 11;
+        if (tab == Tab.CONTACTS && story != null) {
+            int sy = t + H - 46;
+            g.fill(x, sy, x + w, sy + 38, CELL);
+            g.fill(x, sy, x + 2, sy + 38, story.color());
+            g.drawString(this.font, story.title(), x + 8, sy + 5, GOLD, false);
+            lines(g, Component.literal(story.text()), x + 8, sy + 16, w - 14, 2, TEXT);
         }
     }
 
     @Override
-    public boolean isPauseScreen() { return false; }
+    protected boolean headClick(double mx, double my) {
+        int next = tabAt(Tab.values().length, left() + 8, top() + HEAD, W - 16, mx, my);
+        if (next < 0) return false;
+        click();
+        tab(next);
+        return true;
+    }
+
+    // ── Listas ────────────────────────────────────────────────────────────────
+
+    private static int color(Bestiary.Category c) {
+        return switch (c) {
+            case MENTOR -> CYAN;
+            case RIVAL -> GOLD;
+            case AMENAZA -> BAD;
+            case ALIADO -> GOOD;
+        };
+    }
+
+    private static int color(Person p) { return !p.open() ? OFF : p.mentor() ? 0xFFE08CFF : p.duel() ? BAD : GOOD; }
+
+    @Override
+    protected void row(GuiGraphics g, int i, int x, int y, int w, int h, boolean on, boolean hover) {
+        int ty = y + h / 2 - 4;
+        switch (tab) {
+            case CONTACTS -> {
+                Person p = people.get(i);
+                cell(g, x, y, w, h, on, hover, color(p));
+                String note = p.mentor() ? "♥ " + p.loyalty() : "";
+                NenUI.fitText(g, this.font, p.open() ? Component.literal(p.name()) : tr("contact.unknown"), x + 8, ty, w - 16 - this.font.width(note), p.open() ? on ? GOLD : TEXT : OFF);
+                g.drawString(this.font, note, x + w - 5 - this.font.width(note), ty, 0xFFE08CFF, false);
+            }
+            case GPS -> {
+                Place p = PLACES.get(i);
+                cell(g, x, y, w, h, on, hover, CYAN);
+                item(g, new ItemStack(p.icon()), x + 6, y + 2, 16);
+                NenUI.fitText(g, this.font, tr("gps." + p.key()), x + 27, ty, w - 31, on ? GOLD : TEXT);
+            }
+            case PLAYERS -> {
+                String name = players.get(i);
+                PlayerInfo info = info(name);
+                cell(g, x, y, w, h, on, hover, info == null ? OFF : GOOD);
+                if (info != null) PlayerFaceRenderer.draw(g, info.getSkin(), x + 6, y + 4, 12);
+                NenUI.fitText(g, this.font, Component.literal(name), x + 23, ty, w - 27, info == null ? DIM : on ? GOLD : TEXT);
+            }
+            case INTEL -> {
+                Bestiary.Entry e = Bestiary.all().get(i);
+                boolean seen = known.contains(e.id());
+                cell(g, x, y, w, h, on, hover, seen ? color(e.cat()) : OFF);
+                NenUI.fitText(g, this.font, Component.literal(seen ? e.display() : "???"), x + 8, ty, w - 14, seen ? on ? GOLD : TEXT : OFF);
+            }
+            default -> { }
+        }
+    }
+
+    private PlayerInfo info(String name) {
+        var net = this.minecraft.getConnection();
+        return net == null ? null : net.getPlayerInfo(name);
+    }
+
+    // ── Fichas ────────────────────────────────────────────────────────────────
+
+    /** A la izquierda el modelo y a la derecha el texto. Devuelve dónde empieza el texto. */
+    private int portrait(GuiGraphics g, String id, boolean seen, int rgb, int x, int y, int h, int mouseX, int mouseY) {
+        int w = 110;
+        stage(g, x, y, w, h, rgb);
+        if (seen && id.isEmpty()) showcase(g, new ItemStack(ModItems.HUNTER_PHONE.get()), x + w / 2, y + h / 2, 52, rgb);
+        else if (seen) actor.render(g, id, x + 2, y + 6, x + w - 2, y + h - 4, mouseX, mouseY);
+        else {
+            g.pose().pushPose();
+            g.pose().translate(x + w / 2.0F, y + h / 2.0F - 16, 0);
+            g.pose().scale(4, 4, 1);
+            g.drawCenteredString(this.font, "?", 0, 0, 0xFF343248);
+            g.pose().popPose();
+        }
+        return x + w + 8;
+    }
+
+    @Override
+    protected void detail(GuiGraphics g, int i, int x, int y, int w, int h, int mouseX, int mouseY) {
+        switch (tab) {
+            case CONTACTS -> {
+                Person p = people.get(i);
+                int tx = portrait(g, p.id(), p.open(), color(p), x, y, h, mouseX, mouseY), tw = x + w - tx;
+                int ty = lines(g, p.open() ? Component.literal(p.name()) : tr("contact.unknown"), tx, y + 4, tw, 2, color(p)) + 4;
+                ty = lines(g, tr(!p.open() ? "contact.locked" : p.mentor() ? "contact.mentor" : p.duel() ? "contact.duel" : "contact.call"), tx, ty, tw, 6, TEXT) + 6;
+                if (p.mentor()) {
+                    int need = NenConfig.COMMON.mentorLoyaltyForIntro.get();
+                    g.drawString(this.font, tr("contact.loyalty", p.loyalty(), need), tx, ty, 0xFFE08CFF, false);
+                    bar(g, tx, ty + 11, tw, 4, p.loyalty() / (float) Math.max(1, need), 0xFFE08CFF);
+                }
+            }
+            case GPS -> gps(g, PLACES.get(i), x, y, w);
+            case PLAYERS -> {
+                String name = players.get(i);
+                PlayerInfo info = info(name);
+                stage(g, x, y, w, 110, info == null ? OFF : GOOD);
+                if (info != null) PlayerFaceRenderer.draw(g, info.getSkin(), x + w / 2 - 32, y + 23, 64);
+                g.drawCenteredString(this.font, name, x + w / 2, y + 118, TEXT);
+                g.drawCenteredString(this.font, tr(info == null ? "players.offline" : "players.online"), x + w / 2, y + 130, info == null ? DIM : GOOD);
+            }
+            case INTEL -> {
+                Bestiary.Entry e = Bestiary.all().get(i);
+                boolean seen = known.contains(e.id());
+                int color = seen ? color(e.cat()) : OFF, tx = portrait(g, e.id(), seen, color, x, y, h, mouseX, mouseY), tw = x + w - tx;
+                int ty = lines(g, Component.literal(seen ? e.display() : "???"), tx, y + 4, tw, 2, color) + 2;
+                if (seen) {
+                    g.drawString(this.font, tr("intel." + e.cat().name().toLowerCase(java.util.Locale.ROOT)), tx, ty, DIM, false);
+                    ty += 11;
+                    if (e.type() != null) {
+                        g.drawString(this.font, Component.translatable("nen.myhunterxh.type." + e.type().getSerialName()), tx, ty, 0xFF000000 | e.type().getColor(), false);
+                        ty += 11;
+                    }
+                }
+                lines(g, seen ? Component.literal(e.intel()) : tr("intel.unknown"), tx, ty + 4, tw, 10, seen ? TEXT : DIM);
+                Component total = tr("intel.count", known.stream().filter(id -> Bestiary.all().stream().anyMatch(b -> b.id().equals(id))).count(), Bestiary.all().size());
+                g.drawString(this.font, total, x + w - this.font.width(total), y + h - 9, DIM, false);
+            }
+            default -> { }
+        }
+    }
+
+    /** La brújula apunta de verdad: hacia el rumbo activo, girada con tu mirada. */
+    private void gps(GuiGraphics g, Place p, int x, int y, int w) {
+        BlockPos goal = ClientNenData.gpsTarget();
+        var me = this.minecraft.player;
+        int cx = x + 58, cy = y + 56;
+        stage(g, x, y, 116, 112, CYAN);
+        NenUI.disc(g, cx, cy, 44, 0xFF0B1422);
+        NenUI.ring(g, cx, cy, 44, 2, goal == null ? 0xFF2F4A60 : CYAN);
+        for (int i = 0; i < 12; i++) {
+            double a = Math.PI / 6 * i;
+            NenUI.line(g, cx + (int) (Math.cos(a) * 38), cy + (int) (Math.sin(a) * 38), cx + (int) (Math.cos(a) * 41), cy + (int) (Math.sin(a) * 41), 0xFF55708A);
+        }
+        int tx = x + 126, tw = x + w - tx;
+        if (goal != null && me != null) {
+            double dx = goal.getX() + 0.5 - me.getX(), dz = goal.getZ() + 0.5 - me.getZ();
+            double a = Math.atan2(dz, dx) - Math.toRadians(me.getYRot()) - Math.PI;
+            int ex = cx + (int) Math.round(Math.cos(a) * 34), ey = cy + (int) Math.round(Math.sin(a) * 34);
+            NenUI.line(g, cx, cy, ex, ey, GOLD);
+            NenUI.line(g, cx + 1, cy, ex + 1, ey, GOLD);
+            NenUI.disc(g, ex, ey, 4, GOLD);
+            g.drawString(this.font, tr("gps.heading"), tx, y + 66, DIM, false);
+            NenUI.fitText(g, this.font, Component.literal(ClientNenData.gpsLabel()), tx, y + 78, tw, GOLD);
+            g.drawString(this.font, tr("gps.distance", Math.round(Math.hypot(dx, dz))), tx, y + 90, TEXT, false);
+        }
+        NenUI.disc(g, cx, cy, 14, 0xFF16263A);
+        item(g, new ItemStack(p.icon()), cx - 10, cy - 10, 20);
+        lines(g, tr("gps." + p.key()), tx, y + 4, tw, 2, CYAN);
+        lines(g, tr("gps." + p.key() + ".desc"), tx, y + 26, tw, 4, TEXT);
+        lines(g, tr("gps.wait", wait(p.key())), x, y + 120, w, 2, DIM);
+    }
+
+    private static int wait(String key) {
+        NenConfig cfg = NenConfig.COMMON;
+        return (switch (key) {
+            case "village" -> cfg.gpsVillageCooldownSeconds;
+            case "home" -> cfg.gpsHomeCooldownSeconds;
+            case "post" -> cfg.gpsPostCooldownSeconds;
+            case "mafia" -> cfg.gpsMafiaCooldownSeconds;
+            default -> cfg.gpsSpecialCooldownSeconds;
+        }).get();
+    }
+
+    /** El encargo que llevas, esté de donde esté. */
+    private void contract(GuiGraphics g, INenCapability cap, int mouseX, int mouseY) {
+        int x = left() + 8, y = top() + HEAD + 20, h = H - HEAD - 28, sw = 150, tx = x + sw + 14, tw = W - 16 - sw - 18;
+        boolean busy = cap.hasMission();
+        int color = busy ? ContractScreen.color(cap.getMissionType()) : OFF;
+        stage(g, x, y, sw, h, color);
+        List<String> foes = busy ? ContractScreen.targets(cap) : List.of();
+        if (foes.isEmpty() || !actor.render(g, foes.getFirst(), x, y + 6, x + sw, y + h - 4, mouseX, mouseY)) {
+            showcase(g, busy ? ContractScreen.icon(cap) : new ItemStack(Items.PAPER), x + sw / 2, y + h / 2, 64, color);
+        }
+        g.drawString(this.font, busy ? ContractScreen.tr("active") : tr("contract.none"), tx, y + 4, busy ? color : TEXT, false);
+        if (!busy) {
+            lines(g, tr("contract.where"), tx, y + 20, tw, 5, DIM);
+            return;
+        }
+        int ty = lines(g, Missions.describeActive(cap), tx, y + 20, tw, 4, TEXT) + 8;
+        int have = ContractScreen.progress(cap), need = ContractScreen.need(cap);
+        g.drawString(this.font, ContractScreen.tr("exploracion".equals(cap.getMissionType()) ? "distance" : "progress", have, need), tx, ty, TEXT, false);
+        bar(g, tx, ty + 12, tw, 6, have / (float) Math.max(1, need), color);
+        lines(g, tr("mafia_caza".equals(cap.getMissionType()) ? "contract.mafia" : "contract.back"), tx, ty + 28, tw, 4, DIM);
+    }
+
+    /** Tu tarjeta, para cuando no lleves la de verdad encima. */
+    private void card(GuiGraphics g, INenCapability cap, int mouseX, int mouseY) {
+        int x = left() + 8, y = top() + HEAD + 20, h = H - HEAD - 28, sw = 150, tx = x + sw + 14, tw = W - 16 - sw - 18;
+        boolean typed = cap.getNenType() != NenType.UNKNOWN;
+        int color = typed ? 0xFF000000 | cap.getNenType().getColor() : 0xFFD8D8E4;
+        stage(g, x, y, sw, h, color);
+        NenUI.glow(g, x + sw / 2, y + h / 2, 44, color, 60, 6);
+        NenUI.playerIn(g, x, y + 8, x + sw, y + h - 6, 78, mouseX, mouseY);
+        g.pose().pushPose();
+        g.pose().translate(tx, y + 4, 0);
+        g.pose().scale(1.5F, 1.5F, 1);
+        g.drawString(this.font, this.minecraft.getUser().getName(), 0, 0, GOLD, false);
+        g.pose().popPose();
+        HunterRole role = cap.getHunterRole();
+        Object[][] rows = {
+                {"card.rank", Component.literal(cap.getHunterRank().getDisplayName()), GOLD},
+                {"card.type", typed ? Component.translatable("nen.myhunterxh.type." + cap.getNenType().getSerialName()) : Component.literal("???"), color},
+                {"card.clan", Component.translatable(cap.getHunterClan().getTranslationKey()), TEXT},
+                {"card.role", role == HunterRole.NONE ? tr("card.no_role") : Component.literal(role.getDisplayName()), TEXT},
+                {"card.jenny", Component.literal(String.format("%,d", cap.getJenny())), TEXT}};
+        int ty = y + 26;
+        for (Object[] row : rows) {
+            g.drawString(this.font, tr((String) row[0]), tx, ty, DIM, false);
+            NenUI.fitText(g, this.font, (Component) row[1], tx + 84, ty, tw - 84, (Integer) row[2]);
+            ty += 14;
+        }
+        int level = cap.getHunterLevel(), from = NenProgression.xpForLevel(level), to = NenProgression.xpForLevel(level + 1);
+        g.drawString(this.font, tr("card.level", level), tx, ty + 4, CYAN, false);
+        String xp = (cap.getHunterXP() - from) + " / " + (to - from) + " XP";
+        g.drawString(this.font, xp, tx + tw - this.font.width(xp), ty + 4, DIM, false);
+        bar(g, tx, ty + 16, tw, 6, (cap.getHunterXP() - from) / (float) Math.max(1, to - from), CYAN);
+    }
+
+    // ── Botones ───────────────────────────────────────────────────────────────
+
+    @Override
+    protected List<Act> acts() {
+        int x = detailX(), w = detailW(), y = listY() + bodyH() - 18;
+        List<Act> out = new ArrayList<>();
+        switch (tab) {
+            case CONTACTS -> {
+                if (people.isEmpty()) return out;
+                Person p = people.get(Math.min(sel, people.size() - 1));
+                int bx = x + 118, bw = w - 118;
+                if (p.mentor()) out.add(new Act(tr("contact.intro"), bx, y - 21, bw, 18, p.loyalty() >= NenConfig.COMMON.mentorLoyaltyForIntro.get(),
+                        () -> send("mentor_intro:" + p.id())));
+                out.add(new Act(tr(p.duel() ? "contact.fight" : "contact.ring"), bx, y, bw, 18, p.open(), () -> send(p.action())));
+            }
+            case GPS -> {
+                Place p = PLACES.get(Math.min(sel, PLACES.size() - 1));
+                boolean going = ClientNenData.gpsTarget() != null;
+                int half = going ? (w - 4) / 2 : w;
+                out.add(new Act(tr("gps.go"), x, y, half, 18, true, () -> send("gps:" + p.key())));
+                if (going) out.add(new Act(tr("gps.stop"), x + half + 4, y, half, 18, true, ClientNenData::clearGpsTarget));
+            }
+            case CARD -> out.add(new Act(tr("card.open"), left() + 172, top() + H - 26, W - 184, 18, true, () -> this.minecraft.setScreen(new HunterCardScreen())));
+            case PLAYERS -> {
+                if (players.isEmpty()) return out;
+                String name = players.get(Math.min(sel, players.size() - 1));
+                out.add(new Act(tr("players.write"), x, y - 14, w, 18, info(name) != null, () ->
+                        this.minecraft.setScreen(new net.minecraft.client.gui.screens.ChatScreen("/msg " + name + " "))));
+            }
+            default -> { }
+        }
+        return out;
+    }
 }

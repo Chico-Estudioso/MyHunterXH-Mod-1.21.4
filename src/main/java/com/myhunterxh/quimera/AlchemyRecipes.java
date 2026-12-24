@@ -97,7 +97,7 @@ public final class AlchemyRecipes {
 
     // ── Matcher sobre el inventario del jugador ─────────────────────────────────
 
-    private static int count(Player p, Predicate<ItemStack> match) {
+    public static int count(Player p, Predicate<ItemStack> match) {
         int n = 0;
         for (ItemStack s : p.getInventory().items) {
             if (!s.isEmpty() && match.test(s)) n += s.getCount();

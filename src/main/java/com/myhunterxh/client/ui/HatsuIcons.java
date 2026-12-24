@@ -31,6 +31,11 @@ public final class HatsuIcons {
         g.blit(RenderType::guiTextured, resolve(tech), x, y, 0.0F, 0.0F, SIZE, SIZE, SIZE, SIZE);
     }
 
+    /** El mismo icono, a cualquier tamaño. */
+    public static void draw(GuiGraphics g, HatsuTechnique tech, int x, int y, int size) {
+        g.blit(RenderType::guiTextured, resolve(tech), x, y, 0.0F, 0.0F, size, size, size, size);
+    }
+
     private static ResourceLocation resolve(HatsuTechnique tech) {
         NenType type = tech.type();
         return CACHE.computeIfAbsent(tech.id() + "|" + type.name(), key -> {

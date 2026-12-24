@@ -346,11 +346,69 @@ public final class NenUI {
             // activa un scissor a la caja de la entidad y hace flush dentro; sin este flush previo, todo
             // lo dibujado antes en el frame se recortaría a esa caja (y desaparecería).
             g.flush();
+            if (entity instanceof software.bernie.geckolib.animatable.GeoEntity) {
+                puppet(g, x1, y1, x2, y2, scale, faceX, faceY, entity);
+                return true;
+            }
             net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(
                     g, x1, y1, x2, y2, scale, 0.0625F, faceX, faceY, entity);
             return true;
         } catch (Throwable t) {
             return false;
+        }
+    }
+
+    private static int nudge;
+
+    /**
+     * Lo mismo que hace vanilla, pero con el instante de cada fotograma. Todos los PNJ comparten los mismos huesos, y GeckoLib solo
+     * los recoloca si el tiempo ha cambiado desde la última vez. Vanilla dibuja siempre a tick entero: entre tick y tick, la figura
+     * salía con la postura del último PNJ dibujado en el mundo (de rodillas, si detrás había un Guardián de rodillas).
+     */
+    private static void puppet(GuiGraphics g, int x1, int y1, int x2, int y2, int scale, float faceX, float faceY,
+                               net.minecraft.world.entity.LivingEntity e) {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false) + (nudge = (nudge + 1) % 64) * 0.001F;
+        float cx = (x1 + x2) / 2.0F, cy = (y1 + y2) / 2.0F;
+        float yaw = (float) Math.atan((cx - faceX) / 40.0F), pitch = (float) Math.atan((cy - faceY) / 40.0F);
+        org.joml.Quaternionf tilt = new org.joml.Quaternionf().rotateX(pitch * 20 * (float) (Math.PI / 180));
+        org.joml.Quaternionf pose = new org.joml.Quaternionf().rotateZ((float) Math.PI).mul(tilt);
+
+        // El mentor de su pantalla es el de verdad, el que está delante: se gira para la foto y se deja como estaba.
+        float[] was = {e.yBodyRot, e.yBodyRotO, e.getYRot(), e.yRotO, e.getXRot(), e.xRotO, e.yHeadRot, e.yHeadRotO};
+        e.yBodyRot = e.yBodyRotO = 180 + yaw * 20;
+        e.yRotO = e.yHeadRot = e.yHeadRotO = 180 + yaw * 40;
+        e.setYRot(e.yRotO);
+        e.xRotO = -pitch * 20;
+        e.setXRot(e.xRotO);
+
+        g.enableScissor(x1, y1, x2, y2);
+        g.pose().pushPose();
+        g.pose().translate(cx, cy, 50);
+        float size = scale / e.getScale();
+        g.pose().scale(size, size, -size);
+        g.pose().translate(0, e.getBbHeight() / 2 + 0.0625F * e.getScale(), 0);
+        g.pose().mulPose(pose);
+        com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
+        net.minecraft.client.renderer.entity.EntityRenderDispatcher drawer = mc.getEntityRenderDispatcher();
+        drawer.overrideCameraOrientation(tilt.conjugate(new org.joml.Quaternionf()).rotateY((float) Math.PI));
+        drawer.setRenderShadow(false);
+        try {
+            drawer.render(e, 0, 0, 0, partial, g.pose(), mc.renderBuffers().bufferSource(), 0xF000F0);
+            g.flush();
+        } finally {
+            drawer.setRenderShadow(true);
+            g.pose().popPose();
+            com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
+            g.disableScissor();
+            e.yBodyRot = was[0];
+            e.yBodyRotO = was[1];
+            e.setYRot(was[2]);
+            e.yRotO = was[3];
+            e.setXRot(was[4]);
+            e.xRotO = was[5];
+            e.yHeadRot = was[6];
+            e.yHeadRotO = was[7];
         }
     }
 }

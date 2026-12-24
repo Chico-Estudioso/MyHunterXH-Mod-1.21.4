@@ -3,6 +3,38 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+## [0.71.0] — 2026-12-24 — Veinte cartas nuevas y todas las pantallas
+
+**Veinte cartas nuevas** para Greed Island y Pórpora, que son las mismas. Con las de antes, 41.
+
+- **Hechizos**: Taller de Bolsillo, Imán, Banquete, Santuario, Purga, Bolsa sin Fondo, Mirada de Cazador, Manos de Herrero, Muro de un
+  Golpe, Espejo, Lección del Maestro y Aliento del Arcángel.
+- **Bestias**: Salamandra, Tortuga, Soldados de Humo, Guardián Prestado y Fénix.
+- **De adorno**: Fuegos de Naipe, Pétalos y Corona de Aura.
+
+Una carta que no serviría de nada en ese momento **no se gasta** y te dice por qué. Contra un jefe se pueden usar dos por combate.
+Se consiguen venciendo jefes, en el Gacha y con Naipe, que no vende las mejores.
+
+**El Libro de Cartas es un álbum**: páginas con huecos, la carta elegida en grande y girando, y lo que hace. Las que te faltan se ven en
+sombra.
+
+**Todas las pantallas del mod, con el mismo aspecto.** Rehechas: Árbol de paraguas, equipar Hatsus, Mau, Shu, mentor, Teléfono, tablón,
+Ordenador de Cazador, trabajos de la mafia, tienda, banco, Gacha, alquimia, logros, rol, creación de personaje, examen, revelación
+del tipo, Libro de Nen y Mapa de la isla.
+
+- **Personajes y objetos en 3D**: el mentor que te enseña, a quién tienes que cazar, tu personaje con el rol que miras.
+- **Cada Mau y cada Shu explica qué hace.** Antes solo se veía el nombre.
+- **El Árbol** enseña qué pide cada técnica y cuánto llevas: rango, usos y lealtad del mentor, que antes no se veía.
+- **El Libro de Nen** es una guía por capítulos, con las teclas que tengas puestas de verdad y los Hatsus que ya sabes.
+- **Aceptar o cancelar un encargo** ya no cierra y vuelve a abrir la pantalla.
+
+- **La tienda dice para qué sirve cada cosa**, también lo que aún no sirve para nada.
+
+**Arreglado**
+
+- Los personajes en 3D de las pantallas copiaban la postura del último PNJ que hubiera detrás: con un Guardián cerca, salían de rodillas.
+- El aviso de cambiar el Shu decía minutos y eran segundos.
+
 ## [0.70.0] — 2026-12-24 — Los siete jefes, de otra manera
 
 **Cada jefe pelea a su modo.** Ya no corren hacia ti a dar manotazos. Guardan la distancia que les conviene, te rodean, eligen

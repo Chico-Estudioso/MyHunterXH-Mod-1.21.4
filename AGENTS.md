@@ -48,6 +48,12 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     `boss.myhunterxh.move.<id>`. Los jefes no llevan metas de Minecraft. Los bloques de una arena no se rompen (`ArenaGuard`):
     se construyen solo desde `ArenaPlan`. `BossCheck` juega los catorce combates en la CI: mirar sus líneas `JEFE` antes de
     tocar un número.
+22. **Piezas de pantalla**: una pantalla se monta con `NenScreen` (`frame`, `cell`, `tabs`, `Act`, `stage`, `bar`, `lines`). Lista y
+    detalle: heredar de `PickScreen`. Encargos: de `ContractScreen`. No dibujar marcos ni botones a mano, y los textos van en
+    `lang` en los dos idiomas. El contenido empieza en `HEAD`, y un PNJ se dibuja con `NenUI.entityModel` o `GuiActor`, nunca con
+    `InventoryScreen`: saldría con la postura de otro.
+23. **Cartas**: una carta nueva es una línea en `card/Cards`, su efecto en `CardEffects`, el emblema
+    `textures/item/card_emblem_<id>.png`, su modelo y sus textos. `CardTests` falla si le falta algo. Si no serviría de nada, no se gasta.
 
 ## Estado del proyecto (traspaso de sesión)
 

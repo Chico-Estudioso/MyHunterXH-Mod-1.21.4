@@ -1,130 +1,110 @@
 package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
-import com.myhunterxh.nen.NenType;
+import com.myhunterxh.client.ui.NenUI;
+import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.CraftAlchemyPacket;
 import com.myhunterxh.quimera.AlchemyRecipe;
 import com.myhunterxh.quimera.AlchemyRecipes;
-import net.minecraft.client.Minecraft;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.List;
 
-/**
- * Interfaz de la Mesa de Alquimia (Ciencia Quimera): lista de recetas de <b>ranuras temáticas</b>.
- * Cada receta muestra su salida, sus ingredientes y si puedes crearla (según tu inventario); al
- * hacer clic en una crafteable, envía {@link CraftAlchemyPacket}. Los viales se crean con Ren
- * (fuera de la mesa).
- */
-public class AlchemyTableScreen extends NenScreen {
+/** Mesa de Ciencia Quimera: la receta en grande, con sus ingredientes alrededor y cuántos te faltan de cada uno. */
+public class AlchemyTableScreen extends PickScreen {
 
-    private static final int W = 300;
-    private static final int H = 210;
-    private static final int ROW_H = 30;
-    private static final int PANEL_BG = 0xF20E0B14;
-    private static final int PANEL_BORDER = 0xFF7E3FB0;
-    private static final int CELL_BG = 0xFF1A1622;
-    private static final int CELL_SEL = 0xFF2A2440;
-    private static final int GOLD = 0xFFFFD23C;
-    private static final int TEXT = 0xFFCCCCDD;
-    private static final int DIM = 0xFF7A7A8A;
-    private static final int GREEN = 0xFF9CE6A0;
-    private static final int RED = 0xFFCC5555;
+    private static final int BREW = 0xFFB07CFF;
 
     public AlchemyTableScreen() {
         super(Component.translatable("screen.myhunterxh.alchemy_table"));
     }
 
-    private int left() { return (this.width - W) / 2; }
-    private int top() { return (this.height - H) / 2; }
-    private int listTop() { return top() + 40; }
+    private static List<AlchemyRecipe> recipes() { return AlchemyRecipes.all(); }
 
-    @Override
-    public boolean mouseClicked(double mx, double my, int button) {
-        int l = left();
-        if (inBackChip(mx, my, l + 6, top() + 5, "Cerrar")) { onClose(); return true; }
-        List<AlchemyRecipe> recipes = AlchemyRecipes.all();
-        Player p = Minecraft.getInstance().player;
-        int gy = listTop();
-        for (int i = 0; i < recipes.size(); i++) {
-            int ry = gy + i * ROW_H;
-            if (mx >= l + 10 && mx < l + W - 10 && my >= ry && my < ry + ROW_H - 2) {
-                INenCapability cap = ClientNenData.localPlayer();
-                if (p != null && cap != null && AlchemyRecipes.isKnown(cap, recipes.get(i))
-                        && AlchemyRecipes.hasIngredients(p, recipes.get(i))) {
-                    PacketDistributor.sendToServer(new CraftAlchemyPacket(recipes.get(i).id()));
-                }
-                return true;
-            }
-        }
-        return super.mouseClicked(mx, my, button);
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(g, mouseX, mouseY, partialTick);
-        int l = left(), t = top();
-
-        g.fill(l - 1, t - 1, l + W + 1, t + H + 1, PANEL_BORDER);
-        g.fill(l, t, l + W, t + H, PANEL_BG);
-        g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.alchemy_table"),
-                l + W / 2, t + 8, GOLD);
-        drawBackChip(g, l + 6, t + 5, mouseX, mouseY, "Cerrar");
-
+    private static boolean known(AlchemyRecipe r) {
         INenCapability cap = ClientNenData.localPlayer();
-        NenType type = cap != null ? cap.getNenType() : NenType.UNKNOWN;
-        int aura = cap != null ? (int) cap.getCurrentAura() : 0;
-        int maxAura = cap != null ? (int) cap.getMaxAura() : 0;
-        g.drawString(this.font, "§7"
-                + Component.translatable("nen.myhunterxh.type." + type.getSerialName()).getString()
-                + " · " + aura + "/" + maxAura + "✦", l + 12, t + 24, DIM, false);
-
-        Player p = Minecraft.getInstance().player;
-        List<AlchemyRecipe> recipes = AlchemyRecipes.all();
-        int gy = listTop();
-        for (int i = 0; i < recipes.size(); i++) {
-            AlchemyRecipe recipe = recipes.get(i);
-            int ry = gy + i * ROW_H;
-            if (cap != null && !AlchemyRecipes.isKnown(cap, recipe)) {
-                g.fill(l + 10, ry, l + W - 10, ry + ROW_H - 2, CELL_BG);
-                g.drawString(this.font, "???", l + 14, ry + 4, DIM, false);
-                g.drawString(this.font, "§7Está en un taller del Corazón Carmesí.", l + 14, ry + 16, DIM, false);
-                continue;
-            }
-            boolean craftable = p != null && AlchemyRecipes.hasIngredients(p, recipe);
-            boolean hover = mouseX >= l + 10 && mouseX < l + W - 10 && mouseY >= ry && mouseY < ry + ROW_H - 2;
-            g.fill(l + 10, ry, l + W - 10, ry + ROW_H - 2, (hover && craftable) ? CELL_SEL : CELL_BG);
-
-            String out = recipe.outputStack().getHoverName().getString();
-            g.drawString(this.font, out, l + 14, ry + 4, craftable ? GREEN : TEXT, false);
-            g.drawString(this.font, craftable ? "§a✔" : "§c✘", l + W - 22, ry + 4, craftable ? GREEN : RED, false);
-
-            // Ingredientes.
-            StringBuilder sb = new StringBuilder("§7");
-            List<AlchemyRecipe.Ingredient> ings = recipe.ingredients();
-            for (int j = 0; j < ings.size(); j++) {
-                AlchemyRecipe.Ingredient ing = ings.get(j);
-                if (j > 0) sb.append(", ");
-                sb.append(ing.count()).append("× ")
-                        .append(Component.translatable(ing.display().getDescriptionId()).getString());
-            }
-            g.drawString(this.font, trim(sb.toString(), W - 28), l + 14, ry + 16, DIM, false);
-        }
-
-        g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.alchemy_table.vials_hint"),
-                l + W / 2, t + H - 12, DIM);
+        return cap != null && AlchemyRecipes.isKnown(cap, r);
     }
 
-    private String trim(String s, int maxW) {
-        if (this.font.width(s) <= maxW) return s;
-        return this.font.plainSubstrByWidth(s, maxW - this.font.width("…")) + "…";
+    private static boolean ready(AlchemyRecipe r) {
+        Player p = net.minecraft.client.Minecraft.getInstance().player;
+        return p != null && known(r) && AlchemyRecipes.hasIngredients(p, r);
+    }
+
+    /** Lo que se enseña de cada receta: el Mau no es un objeto, así que lleva su propio dibujo. */
+    private static ItemStack icon(AlchemyRecipe r) {
+        return "quimera_mau".equals(r.id()) ? new ItemStack(ModItems.AURA_CORE.get()) : r.outputStack();
+    }
+
+    private static Component name(AlchemyRecipe r) {
+        if (!known(r)) return Component.literal("???");
+        return "quimera_mau".equals(r.id()) ? Component.translatable("screen.myhunterxh.alchemy_table.mau") : r.outputStack().getHoverName();
     }
 
     @Override
-    public boolean isPauseScreen() { return false; }
+    protected int count() { return recipes().size(); }
+
+    @Override
+    protected int rowH() { return 30; }
+
+    @Override
+    protected void row(GuiGraphics g, int i, int x, int y, int w, int h, boolean on, boolean hover) {
+        AlchemyRecipe r = recipes().get(i);
+        boolean ready = ready(r);
+        cell(g, x, y, w, h, on, hover, !known(r) ? OFF : ready ? GOOD : BREW);
+        if (known(r)) item(g, icon(r), x + 7, y + (h - 16) / 2, 16);
+        else g.drawString(this.font, "?", x + 13, y + h / 2 - 4, OFF, false);
+        NenUI.fitText(g, this.font, name(r), x + 28, y + h / 2 - 4, w - 44, !known(r) ? OFF : ready ? GOOD : TEXT);
+        if (ready) g.drawString(this.font, "✔", x + w - 12, y + h / 2 - 4, GOOD, false);
+    }
+
+    @Override
+    protected void detail(GuiGraphics g, int i, int x, int y, int w, int h, int mouseX, int mouseY) {
+        AlchemyRecipe r = recipes().get(i);
+        int tall = 106, cx = x + w / 2, cy = y + 52;
+        stage(g, x, y, w, tall, BREW);
+        if (!known(r)) {
+            g.drawCenteredString(this.font, "???", cx, cy - 4, DIM);
+            lines(g, Component.translatable("screen.myhunterxh.alchemy_table.workshop"), x, y + tall + 8, w, 3, DIM);
+            return;
+        }
+        Player p = this.minecraft.player;
+        List<AlchemyRecipe.Ingredient> parts = r.ingredients();
+        // Los ingredientes dan vueltas a lo que sale de ellos.
+        double turn = Util.getMillis() % 12000 / 12000.0 * Math.PI * 2;
+        for (int k = 0; k < parts.size(); k++) {
+            double a = turn + Math.PI * 2 * k / parts.size();
+            int px = cx + (int) Math.round(Math.cos(a) * 62), py = cy + (int) Math.round(Math.sin(a) * 30);
+            boolean enough = p != null && AlchemyRecipes.count(p, parts.get(k).match()) >= parts.get(k).count();
+            NenUI.line(g, cx, cy, px, py, NenUI.withAlpha(enough ? GOOD : BAD, 0x60));
+            NenUI.disc(g, px, py, 13, 0xFF15121F);
+            NenUI.ring(g, px, py, 13, 1, enough ? GOOD : BAD);
+            item(g, new ItemStack(parts.get(k).display()), px - 8, py - 8, 16);
+        }
+        showcase(g, icon(r), cx, cy, 40, BREW);
+        g.drawString(this.font, name(r), x, y + tall + 8, BREW, false);
+        int ty = lines(g, Component.translatable("screen.myhunterxh.alchemy_table." + r.id()), x, y + tall + 20, w, 2, DIM) + 3;
+        for (AlchemyRecipe.Ingredient part : parts) {
+            int have = p == null ? 0 : AlchemyRecipes.count(p, part.match());
+            boolean enough = have >= part.count();
+            item(g, new ItemStack(part.display()), x, ty, 11);
+            NenUI.fitText(g, this.font, new ItemStack(part.display()).getHoverName(), x + 15, ty + 2, w - 60, enough ? TEXT : DIM);
+            String amount = have + " / " + part.count();
+            g.drawString(this.font, amount, x + w - this.font.width(amount), ty + 2, enough ? GOOD : BAD, false);
+            ty += 12;
+        }
+    }
+
+    @Override
+    protected List<Act> acts() {
+        AlchemyRecipe r = recipes().get(sel);
+        return List.of(new Act(Component.translatable("screen.myhunterxh.alchemy_table.brew"), detailX(), listY() + bodyH() - 18, detailW(), 18,
+                ready(r), () -> PacketDistributor.sendToServer(new CraftAlchemyPacket(r.id()))));
+    }
 }

@@ -37,6 +37,18 @@ public final class ModEffects {
             EFFECTS.register("mineral_sense",
                     () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xFFD24A) {});
 
+    // Cartas que duran un rato. Lo que hacen está en card/CardEvents.
+    public static final DeferredHolder<MobEffect, MobEffect> CARD_WARD = card("card_ward", 0x4878D8);
+    public static final DeferredHolder<MobEffect, MobEffect> CARD_MIRROR = card("card_mirror", 0x9CD8F0);
+    public static final DeferredHolder<MobEffect, MobEffect> CARD_LESSON = card("card_lesson", 0xFFD23C);
+    public static final DeferredHolder<MobEffect, MobEffect> CARD_PHOENIX = card("card_phoenix", 0xF0541C);
+    public static final DeferredHolder<MobEffect, MobEffect> CARD_PETALS = card("card_petals", 0xF8A8CC);
+    public static final DeferredHolder<MobEffect, MobEffect> CARD_CROWN = card("card_crown", 0xB05CFF);
+
+    private static DeferredHolder<MobEffect, MobEffect> card(String id, int color) {
+        return EFFECTS.register(id, () -> new MobEffect(MobEffectCategory.BENEFICIAL, color) {});
+    }
+
     private ModEffects() {}
 
     public static void register(IEventBus modBus) {

@@ -1,277 +1,254 @@
 package com.myhunterxh.client.screen;
 
-import com.myhunterxh.common.registry.ModCapabilities;
+import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.client.NenKeyMappings;
+import com.myhunterxh.client.ui.HatsuIcons;
+import com.myhunterxh.client.ui.NenUI;
+import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.nen.ElementAffinity;
+import com.myhunterxh.nen.HunterAttribute;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
-import net.minecraft.client.Minecraft;
+import com.myhunterxh.nen.skills.SkillTree;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Supplier;
 
 /**
- * Libro guía del Nen. Construido a partir de {@link HatsuTreeScreen} (misma técnica de dibujo:
- * {@code renderBackground} + panel con {@code g.fill} + texto sin sombra + clics por zona con
- * {@code mouseClicked}, SIN widgets {@code Button}). Contenido paginado: secciones de guía + una
- * página por cada Hatsu aprendida.
+ * El Libro de Nen: un índice a la izquierda y el capítulo a la derecha. Las teclas son las que tengas puestas de verdad, y al
+ * final salen los Hatsus que ya sabes con su explicación.
  */
-public class NenGuideScreen extends NenScreen {
+public class NenGuideScreen extends PickScreen {
 
-    private record Section(String title, List<Component> paragraphs) {}
-    private record Page(String title, List<FormattedCharSequence> lines) {}
+    /** Un capítulo del libro o, si {@code tech} no es null, un Hatsu aprendido. */
+    private record Chapter(String id, Supplier<ItemStack> icon, HatsuTechnique tech) {}
 
-    private static final int PAGE_W = 300;
-    private static final int PAGE_H = 230;
-    private static final int TEXT_WIDTH = PAGE_W - 24;
-    private static final int BODY_TOP = 28;
-    private static final int BODY_BOTTOM = PAGE_H - 30;
-
-    private static final int PANEL_BG = 0xF20C0A12;
-    private static final int PANEL_BORDER = 0xFFB8860B;
-    private static final int HEADER_BG = 0xFF181020;
-    private static final int CELL_BG = 0xFF181423;
-    private static final int CELL_SEL = 0xFF332811;
-    private static final int GOLD = 0xFFFFD23C;
-    private static final int TEXT = 0xFFCED0DE;
-    private static final int DIM = 0xFF6E6E80;
+    private static final Map<SkillTree, KeyMapping> KEYS = Map.of(SkillTree.TEN, NenKeyMappings.TEN, SkillTree.REN, NenKeyMappings.REN,
+            SkillTree.GYO, NenKeyMappings.GYO, SkillTree.ZETSU, NenKeyMappings.ZETSU, SkillTree.KEN, NenKeyMappings.KEN,
+            SkillTree.KO, NenKeyMappings.KO, SkillTree.EN, NenKeyMappings.EN, SkillTree.RYU, NenKeyMappings.RYU);
 
     private final NenType type;
-    private final List<Section> sections = new ArrayList<>();
-    private final List<Page> pages = new ArrayList<>();
-    private int index;
+    private final List<Chapter> chapters = new ArrayList<>();
+    private int line;
 
     public NenGuideScreen(NenType type) {
-        super(Component.literal("Guía del Nen"));
-        // Usa el tipo REAL del jugador (el del item puede no coincidir con tu afinidad).
-        NenType actual = type;
-        Player p = Minecraft.getInstance().player;
-        if (p != null && p.hasData(ModCapabilities.NEN)) {
-            INenCapability c = p.getData(ModCapabilities.NEN);
-            if (c != null && c.isNenUnlocked()) actual = c.getNenType();
-        }
-        this.type = actual;
-        buildSections();
+        super(Component.translatable("item.myhunterxh.nen_book"));
+        INenCapability cap = ClientNenData.localPlayer();
+        // Manda tu tipo de verdad: el libro puede ser de otra persona.
+        this.type = cap != null && cap.isNenUnlocked() ? cap.getNenType() : type;
+        chapter("you", () -> new ItemStack(ModItems.HUNTER_CARD.get()));
+        chapter("nen", () -> new ItemStack(ModItems.AURA_GEM.get()));
+        chapter("types", () -> new ItemStack(ModItems.SILVER_CUP_LEAF.get()));
+        chapter("techniques", () -> new ItemStack(Items.BLAZE_POWDER));
+        chapter("keys", () -> new ItemStack(Items.COMPARATOR));
+        chapter("exam", () -> new ItemStack(Items.WRITABLE_BOOK));
+        chapter("levels", () -> new ItemStack(Items.EXPERIENCE_BOTTLE));
+        chapter("training", () -> new ItemStack(Items.TARGET));
+        chapter("attributes", () -> new ItemStack(Items.IRON_CHESTPLATE));
+        chapter("hatsu", () -> new ItemStack(ModItems.NEN_BOOK.get()));
+        chapter("mau_shu", () -> new ItemStack(Items.DIAMOND_PICKAXE));
+        chapter("creator", () -> new ItemStack(Items.BRUSH));
+        chapter("jobs", () -> new ItemStack(Items.PAPER));
+        chapter("money", () -> new ItemStack(Items.GOLD_INGOT));
+        chapter("phone", () -> new ItemStack(ModItems.HUNTER_PHONE.get()));
+        chapter("island", () -> new ItemStack(Items.FILLED_MAP));
+        chapter("bosses", () -> new ItemStack(Items.NETHERITE_SWORD));
+        if (cap == null) return;
+        // Quien aún no ha llegado no se entera por el libro.
+        if (cap.innate().isReborn()) chapter("rebirth", () -> new ItemStack(Items.TOTEM_OF_UNDYING));
+        for (HatsuTechnique t : HatsuRegistry.all()) if (cap.hasLearnedHatsu(t.id())) chapters.add(new Chapter(t.id(), null, t));
     }
 
-    private int left() { return (this.width - PAGE_W) / 2; }
-    private int top() { return (this.height - PAGE_H) / 2; }
-
-    /** Afinidad elemental real del jugador (solo relevante para Transmutadores). */
-    private ElementAffinity playerAffinity() {
-        Player p = Minecraft.getInstance().player;
-        if (p != null && p.hasData(ModCapabilities.NEN)) {
-            INenCapability c = p.getData(ModCapabilities.NEN);
-            if (c != null) return c.getElementAffinity();
-        }
-        return ElementAffinity.NONE;
+    /** La abre por ese capítulo o por ese Hatsu. */
+    public NenGuideScreen page(String id) {
+        for (int i = 0; i < chapters.size(); i++) if (chapters.get(i).id().equals(id)) sel = i;
+        return this;
     }
 
-    private void buildSections() {
-        List<Component> intro = new ArrayList<>();
-        intro.add(Component.literal("Esta guía recoge lo esencial sobre el Nen."));
-        intro.add(Component.literal("Tu tipo de Nen: §e" + type.getDisplayName().toUpperCase()));
-        intro.add(Component.literal(type.getFlavor()));
-        if (type == NenType.TRANSMUTER) {
-            ElementAffinity ea = playerAffinity();
-            if (ea != null && ea != ElementAffinity.NONE) {
-                intro.add(Component.literal("§bTu elemento: " + ea.getDisplayName().toUpperCase()
-                        + ". §rTu técnica Mau (Sneak + clic derecho con la mano vacía) lo desata."));
-            }
-        }
-        sections.add(new Section("Guía del Nen — " + type.getDisplayName(), intro));
-        sections.add(new Section("¿Qué es el Nen?", List.of(
-                Component.literal("El Nen es la capacidad de controlar el aura, la energía vital que emana de todo ser vivo. Quien lo domina puede reforzar su cuerpo, proyectar su voluntad y desatar habilidades únicas."),
-                Component.literal("El aura vuelve sola. Fuera de combate se llena en poco más de un minuto; peleando tarda unos cuatro. En Zetsu vuelve el doble de rápido. Si llega a cero con el aura encendida, sufres un Colapso."))));
-        sections.add(new Section("Los seis tipos", List.of(
-                Component.literal("Reforzador: fuerza y resistencia. Transmutador: altera el aura. Emisor: aura a distancia."),
-                Component.literal("Conjurador: crea objetos y contratos. Manipulador: controla entidades. Especialista: habilidades únicas e impredecibles."),
-                Component.literal("Los tipos adyacentes en el hexágono son compatibles; los opuestos, costosos."))));
-        sections.add(new Section("Técnicas fundamentales", List.of(
-                Component.literal("Solo puedes estar en una postura a la vez. Al soltar Ren, Ken o Ryu vuelves a Ten."),
-                Component.literal("Ten (nivel 5): te cubre sin gastar aura y te deja recuperarla."),
-                Component.literal("Ren (nivel 10): la que más pega, ×1,6. Defiende como Ten y gasta mucha aura. Cuanto más lo aguantes, más tarda en recargarse."),
-                Component.literal("Zetsu (nivel 20): apagas el aura. No te detectan, corres más y la recuperas el doble de rápido, pero no tienes defensa."),
-                Component.literal("Ken (nivel 25): la que más aguanta. Tus golpes no llevan aura."),
-                Component.literal("Ryu (nivel 50): a medio camino, ×1,4 y más defensa que Ten."),
-                Component.literal("Ko (nivel 30): toda el aura en un golpe. Tienes 10 segundos para darlo; si no, recuperas la mitad de lo que costó."),
-                Component.literal("Gyo (nivel 15) ve auras ocultas y lee a tu rival. En (nivel 35) percibe a todos los que hay cerca, pero mientras no recuperas aura."))));
-        sections.add(new Section("El Examen de Cazador", List.of(
-                Component.literal("Habla con el Examinador en las Ruinas de la Asociación para iniciar el examen: test de conocimiento, arena de resistencia e ingenio."),
-                Component.literal("Al superarlo, Isaac Netero te entrega la Tarjeta de Cazador y despierta tu Nen. Usa la Copa con Hoja para revelar tu tipo."))));
+    private void chapter(String id, Supplier<ItemStack> icon) { chapters.add(new Chapter(id, icon, null)); }
 
-        sections.add(new Section("Técnicas y teclas", List.of(
-                Component.literal("Aura (on/off): V   ·   Ten: X   ·   Ren: R   ·   Zetsu: Z"),
-                Component.literal("Ko: G   ·   Ken: K   ·   En: N   ·   Gyo: C   ·   Ryu: Y"),
-                Component.literal("Bestia de Nen: O (con Sneak le ordenas atacar a lo que miras)."),
-                Component.literal("Loadout de Hatsu: H. Barra de combate: ALT izquierdo (en modo Nen las teclas 1-8 lanzan tus Hatsu equipados)."),
-                Component.literal("Mau (instinto innato): Sneak + clic derecho con la mano vacía. Coste de aura bajo; su efecto depende de tu tipo (y para el Transmutador, de su elemento)."))));
-
-        sections.add(new Section("Cómo subir de nivel y rango", List.of(
-                Component.literal("Tu rango de Cazador sube acumulando XP. Maneras de ganarla:"),
-                Component.literal("• Derrotar enemigos con el aura activa (Ten/Ren)."),
-                Component.literal("• Dañar con técnicas de Nen y lanzar Hatsu."),
-                Component.literal("• Mantener Ren/Ken/En: sostener el aura otorga XP poco a poco."),
-                Component.literal("• Aguantar el Ren y batir tu récord (Prueba de Ren)."),
-                Component.literal("• Meditar junto a una Piedra de Meditación."),
-                Component.literal("• Sparring con mentores."),
-                Component.literal("• Misiones del tablón y contratos del Ordenador de Cazador."),
-                Component.literal("• Trabajos de la Mafia y combates de Heaven's Arena."),
-                Component.literal("• Completar Logros de Nen (los ves en la Tarjeta de Cazador)."))));
-
-        sections.add(new Section("Meditación", List.of(
-                Component.literal("Agáchate (Sneak) junto a una Piedra de Meditación para meditar."),
-                Component.literal("Regeneras aura y ganas XP de Cazador en intervalos."),
-                Component.literal("La XP por meditar tiene un tope diario para evitar el farmeo excesivo."))));
-
-        sections.add(new Section("Prueba de Ren", List.of(
-                Component.literal("Mantén el Ren (R) tanto como puedas. Al soltarlo se evalúa cuánto aguantaste."),
-                Component.literal("Si superas tu marca anterior registras un nuevo récord."),
-                Component.literal("Ganas XP por cada hito de tiempo alcanzado; tu récord cuenta para los Logros."))));
-
-        sections.add(new Section("Economía y crafteo", List.of(
-                Component.literal("Jenny es la moneda. Guarda las monedas físicas en el Banco de Jenny."),
-                Component.literal("Compra y vende en la Tienda. Fabrica materiales de Nen en la Forja de Nen."),
-                Component.literal("En el Árbol de Hatsu aprendes técnicas gastando aura y materiales."))));
-
-        sections.add(new Section("Mentores y el Árbol", List.of(
-                Component.literal("Cada tipo de Nen tiene su Árbol de Hatsu con tres tiers."),
-                Component.literal("Un mentor debe ABRIR cada tier; además necesitas el rango de Cazador suficiente."),
-                Component.literal("Una vez abierto, haz clic en un nodo disponible para aprenderlo."))));
-
-        buildLearnedSections();
+    private static Component tr(String key, Object... args) {
+        return Component.translatable("guide.myhunterxh." + key, args);
     }
 
-    private void buildLearnedSections() {
-        Player player = Minecraft.getInstance().player;
-        if (player == null || !player.hasData(ModCapabilities.NEN)) return;
-        INenCapability cap = player.getData(ModCapabilities.NEN);
-        java.util.Set<String> learned = cap.getLearnedHatsu();
-        if (learned.isEmpty()) return;
-        Language lang = Language.getInstance();
-        for (String id : learned) {
-            HatsuTechnique tech = HatsuRegistry.get(id);
-            if (tech == null) continue;
-            String name = lang.getOrDefault("hatsu.myhunterxh." + id, id);
-            String desc = lang.getOrDefault("hatsu.myhunterxh." + id + ".desc", "");
-            String use = lang.getOrDefault("hatsu.myhunterxh." + id + ".use", "");
-            String howto = lang.getOrDefault("hatsu.myhunterxh." + id + ".howto", "");
-            List<Component> paras = new ArrayList<>();
-            paras.add(Component.literal("§7Tipo: §f" + tech.type().getDisplayName()
-                    + "  §7Coste: §f" + (int) tech.baseNenCost() + " aura"
-                    + "  §7Recarga: §f" + (tech.cooldownTicks() / 20) + "s"));
-            paras.add(Component.literal("§7Mentor: §f" + rankLabel(tech)));
-            if (!desc.isEmpty()) paras.add(Component.literal("§6Descripción: §r" + desc));
-            if (!use.isEmpty()) paras.add(Component.literal("§6Uso: §r" + use));
-            if (!howto.isEmpty()) paras.add(Component.literal("§6Cómo usarlo: §r" + howto));
-            sections.add(new Section("§e" + name, paras));
-        }
+    private static Component name(NenType t) { return Component.translatable("nen.myhunterxh.type." + t.getSerialName()); }
+
+    private static Component title(Chapter c) {
+        return c.tech() == null ? tr(c.id()) : Component.translatable(c.tech().nameKey());
     }
 
-    private static String rankLabel(HatsuTechnique tech) {
-        return switch (tech.rank()) {
-            case PRINCIPIANTE -> "Principiante";
-            case AVANZADO -> "Avanzado";
-            case MAESTRO -> "Maestro";
-        };
+    private int color(Chapter c) {
+        if (c.tech() != null) return 0xFF000000 | c.tech().type().getColor();
+        return type == NenType.UNKNOWN ? GOLD : 0xFF000000 | type.getColor();
     }
 
-    private void paginate() {
-        pages.clear();
-        int lineStep = this.font.lineHeight + 2;
-        int maxLines = Math.max(1, (BODY_BOTTOM - BODY_TOP) / lineStep);
-        for (Section sec : sections) {
-            List<FormattedCharSequence> lines = new ArrayList<>();
-            for (Component p : sec.paragraphs()) {
-                lines.addAll(this.font.split(p, TEXT_WIDTH));
-                lines.add(FormattedCharSequence.EMPTY);
-            }
-            while (!lines.isEmpty() && lines.get(lines.size() - 1) == FormattedCharSequence.EMPTY) {
-                lines.remove(lines.size() - 1);
-            }
-            if (lines.isEmpty()) { pages.add(new Page(sec.title(), List.of())); continue; }
-            int i = 0;
-            boolean first = true;
-            while (i < lines.size()) {
-                List<FormattedCharSequence> slice = new ArrayList<>();
-                for (int c = 0; c < maxLines && i < lines.size(); c++, i++) slice.add(lines.get(i));
-                pages.add(new Page(first ? sec.title() : sec.title() + " (cont.)", slice));
-                first = false;
-            }
-        }
-        if (pages.isEmpty()) pages.add(new Page("Guía del Nen", List.of()));
-        index = Math.max(0, Math.min(index, pages.size() - 1));
+    // ── Índice ────────────────────────────────────────────────────────────────
+
+    @Override
+    protected int count() { return chapters.size(); }
+
+    @Override
+    protected int listW() { return 138; }
+
+    @Override
+    protected int rowH() { return 21; }
+
+    @Override
+    protected void row(GuiGraphics g, int i, int x, int y, int w, int h, boolean on, boolean hover) {
+        Chapter c = chapters.get(i);
+        cell(g, x, y, w, h, on, hover, c.tech() == null ? EDGE : color(c));
+        if (c.tech() == null) item(g, c.icon().get(), x + 5, y + 2, 14);
+        else HatsuIcons.draw(g, c.tech(), x + 5, y + 2, 14);
+        NenUI.fitText(g, this.font, title(c), x + 23, y + h / 2 - 4, w - 27, on ? GOLD : hover ? TEXT : 0xFFC4C4D2);
     }
 
     @Override
-    protected void init() { paginate(); }
+    protected void picked(int i, int button, boolean again) { line = 0; }
 
-    private void turn(int delta) {
-        index = Math.max(0, Math.min(pages.size() - 1, index + delta));
-    }
+    // ── Texto ─────────────────────────────────────────────────────────────────
 
-    // Zonas clicables del pie: ◀ , Cerrar , ▶
-    private int footerY() { return top() + PAGE_H - 18; }
-    private boolean inPrev(double mx, double my) {
-        int l = left(); return mx >= l + 8 && mx < l + 30 && my >= footerY() && my < footerY() + 14;
-    }
-    private boolean inNext(double mx, double my) {
-        int r = left() + PAGE_W; return mx >= r - 30 && mx < r - 8 && my >= footerY() && my < footerY() + 14;
-    }
-    private boolean inClose(double mx, double my) {
-        int cx = left() + PAGE_W / 2;
-        return mx >= cx - 30 && mx < cx + 30 && my >= footerY() && my < footerY() + 14;
-    }
-
-    @Override
-    public boolean mouseClicked(double mx, double my, int button) {
-        if (inPrev(mx, my)) { turn(-1); return true; }
-        if (inNext(mx, my)) { turn(1); return true; }
-        if (inClose(mx, my)) { onClose(); return true; }
-        return super.mouseClicked(mx, my, button);
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(g, mouseX, mouseY, partialTick);
-        int l = left(), t = top(), r = l + PAGE_W;
-        int themeCol = 0xFF000000 | (type.getColor() & 0xFFFFFF);
-
-        // Panel + cabecera (idéntico al Árbol).
-        g.fill(l - 1, t - 1, r + 1, t + PAGE_H + 1, PANEL_BORDER);
-        g.fill(l, t, r, t + PAGE_H, PANEL_BG);
-        g.fill(l, t, r, t + 19, HEADER_BG);
-        g.fill(l, t + 19, r, t + 20, themeCol);
-
-        Page page = pages.get(index);
-        String title = this.font.plainSubstrByWidth(page.title(), PAGE_W - 24);
-        g.drawCenteredString(this.font, title, l + PAGE_W / 2, t + 6, GOLD);
-
-        int x = l + 12;
-        int y = t + BODY_TOP;
-        for (FormattedCharSequence line : page.lines()) {
-            g.drawString(this.font, line, x, y, TEXT, false);
-            y += this.font.lineHeight + 2;
+    private Component text(Chapter c) {
+        if (c.tech() != null) {
+            String key = "hatsu.myhunterxh." + c.id();
+            MutableComponent out = tr("tech", name(c.tech().type()), Component.translatable(c.tech().rank().getTranslationKey()),
+                    Math.round(c.tech().baseNenCost()), c.tech().cooldownTicks() / 20).copy().withStyle(ChatFormatting.GRAY);
+            for (String part : new String[] {".desc", ".use", ".howto"}) {
+                if (net.minecraft.client.resources.language.I18n.exists(key + part)) out.append("\n\n").append(white(Component.translatable(key + part)));
+            }
+            return out;
         }
+        MutableComponent out = Component.empty();
+        switch (c.id()) {
+            case "you" -> {
+                INenCapability cap = ClientNenData.localPlayer();
+                ElementAffinity element = cap == null ? ElementAffinity.NONE : cap.getElementAffinity();
+                out.append(type.getFlavor());
+                if (type == NenType.TRANSMUTER && element != ElementAffinity.NONE) out.append("\n\n").append(tr("you.element", element.getDisplayName()));
+                out.append("\n\n").append(tr(type == NenType.UNKNOWN ? "you.unknown" : "you.text"));
+            }
+            case "techniques" -> {
+                out.append(tr("techniques.text"));
+                for (SkillTree s : SkillTree.values()) {
+                    KeyMapping key = KEYS.get(s);
+                    if (key == null) continue;
+                    String id = "skill.myhunterxh." + s.name().toLowerCase(Locale.ROOT);
+                    out.append("\n\n").append(Component.translatable(id).withStyle(ChatFormatting.GOLD))
+                            .append(tr("techniques.level", s.getRequiredLevel(), key.getTranslatedKeyMessage()).copy().withStyle(ChatFormatting.GRAY))
+                            .append("\n").append(sentence(id + ".what"));
+                }
+            }
+            case "attributes" -> {
+                out.append(tr("attributes.text"));
+                for (HunterAttribute a : HunterAttribute.values()) {
+                    String id = "attribute.myhunterxh." + a.name().toLowerCase(Locale.ROOT);
+                    out.append("\n\n").append(Component.translatable(id).withStyle(ChatFormatting.GOLD)).append("\n").append(Component.translatable(id + ".train"));
+                }
+            }
+            default -> out.append(tr(c.id() + ".text"));
+        }
+        return out;
+    }
 
-        // Pie: ◀  Cerrar  ▶  + número de página.
-        boolean hPrev = inPrev(mouseX, mouseY) && index > 0;
-        boolean hNext = inNext(mouseX, mouseY) && index < pages.size() - 1;
-        boolean hClose = inClose(mouseX, mouseY);
-        int fy = footerY();
-        g.drawString(this.font, "◀", l + 14, fy + 3, index > 0 ? (hPrev ? GOLD : TEXT) : DIM, false);
-        g.drawString(this.font, "▶", r - 22, fy + 3, index < pages.size() - 1 ? (hNext ? GOLD : TEXT) : DIM, false);
-        g.drawCenteredString(this.font, (index + 1) + " / " + pages.size(), l + PAGE_W / 2, fy - 9, DIM);
-        g.drawCenteredString(this.font, "Cerrar", l + PAGE_W / 2, fy + 3, hClose ? GOLD : DIM);
+    /** Esas explicaciones van a mitad de frase en otros sitios: aquí empiezan en mayúscula y acaban en punto. */
+    private static String sentence(String key) {
+        String text = Component.translatable(key).getString();
+        return text.substring(0, 1).toUpperCase(Locale.ROOT) + text.substring(1) + ".";
+    }
+
+    private static MutableComponent white(MutableComponent c) { return c.withStyle(ChatFormatting.WHITE); }
+
+    @Override
+    protected void detail(GuiGraphics g, int i, int x, int y, int w, int h, int mouseX, int mouseY) {
+        Chapter c = chapters.get(i);
+        int color = color(c);
+        stage(g, x, y, w, 34, color);
+        if (c.tech() == null) item(g, c.icon().get(), x + 7, y + 5, 24);
+        else HatsuIcons.draw(g, c.tech(), x + 7, y + 5, 24);
+        NenUI.fitText(g, this.font, title(c), x + 39, y + 13, w - 45, color);
+        y += 42;
+        h -= 42;
+        if (c.id().equals("keys")) {
+            keys(g, x, y, w);
+            return;
+        }
+        if (c.id().equals("types")) {
+            hexagon(g, x + w / 2, y + 48);
+            y += 104;
+            h -= 104;
+        }
+        List<FormattedCharSequence> all = this.font.split(text(c), w - 8);
+        int fit = h / 10, last = Math.max(0, all.size() - fit);
+        line = Math.max(0, Math.min(last, line));
+        for (int k = line; k < Math.min(all.size(), line + fit); k++) g.drawString(this.font, all.get(k), x, y + (k - line) * 10, TEXT, false);
+        if (last == 0) return;
+        int track = fit * 10, thumb = Math.max(14, track * fit / all.size()), ty = y + (track - thumb) * line / last;
+        g.fill(x + w - 2, y, x + w, y + track, 0xFF24242E);
+        g.fill(x + w - 2, ty, x + w, ty + thumb, GOLD);
+    }
+
+    /** Los seis tipos con el tuyo encendido: los que se tocan son compatibles. */
+    private void hexagon(GuiGraphics g, int cx, int cy) {
+        List<NenType> ring = NenType.hexagon();
+        int[] px = new int[6], py = new int[6];
+        for (int i = 0; i < 6; i++) {
+            double a = -Math.PI / 2 + Math.PI / 3 * i;
+            px[i] = cx + (int) Math.round(Math.cos(a) * 44);
+            py[i] = cy + (int) Math.round(Math.sin(a) * 38);
+        }
+        for (int i = 0; i < 6; i++) NenUI.line(g, px[i], py[i], px[(i + 1) % 6], py[(i + 1) % 6], 0xFF5A5470);
+        for (int i = 0; i < 6; i++) {
+            NenType t = ring.get(i);
+            int color = 0xFF000000 | t.getColor();
+            if (t == type) NenUI.glow(g, px[i], py[i], 12, color, 120, 6);
+            NenUI.disc(g, px[i], py[i], t == type ? 7 : 5, color);
+            Component name = name(t);
+            int tw = this.font.width(name), side = Integer.signum(px[i] - cx);
+            int tx = side == 0 ? px[i] + 11 : side > 0 ? px[i] + 11 : px[i] - 11 - tw;
+            g.drawString(this.font, name, tx, py[i] - 4, t == type ? color : TEXT, false);
+        }
+    }
+
+    private void keys(GuiGraphics g, int x, int y, int w) {
+        KeyMapping[] all = {NenKeyMappings.TOGGLE_AURA, NenKeyMappings.TEN, NenKeyMappings.REN, NenKeyMappings.ZETSU, NenKeyMappings.KO,
+                NenKeyMappings.KEN, NenKeyMappings.EN, NenKeyMappings.GYO, NenKeyMappings.RYU, NenKeyMappings.HATSU_BAR,
+                NenKeyMappings.HATSU_LOADOUT, NenKeyMappings.NEN_BEAST, NenKeyMappings.INNATE};
+        for (KeyMapping key : all) {
+            Component bound = key.getTranslatedKeyMessage();
+            int tw = this.font.width(bound) + 8;
+            g.fill(x, y + 10, x + w - tw - 4, y + 11, 0xFF221E2E);
+            NenUI.fitText(g, this.font, Component.translatable(key.getName()), x + 2, y, w - tw - 8, TEXT);
+            g.fill(x + w - tw, y - 1, x + w, y + 9, 0xFF2A2440);
+            g.drawString(this.font, bound, x + w - tw + 4, y, GOLD, false);
+            y += 12;
+        }
+        NenUI.fitText(g, this.font, tr("keys.text"), x, y + 4, w, DIM);
     }
 
     @Override
-    public boolean isPauseScreen() { return false; }
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (mx < detailX() - 6) return super.mouseScrolled(mx, my, dx, dy);
+        line -= (int) Math.signum(dy) * 3;
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        int before = sel;
+        boolean done = super.keyPressed(key, scan, mods);
+        if (sel != before) line = 0;
+        return done;
+    }
 }

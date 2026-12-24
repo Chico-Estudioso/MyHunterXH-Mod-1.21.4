@@ -114,8 +114,17 @@ public class NenBeastEntity extends AbstractNenNpc {
         Player owner = getOwner();
         if (owner == null || owner.isRemoved() || owner.isDeadOrDying()) {
             dissipate();
+        } else if (lent > 0 && --lent == 0) {
+            dissipate();
         }
     }
+
+    /** Ticks que le quedan a una bestia prestada por una carta; 0 = es la tuya y no se va sola. */
+    private int lent;
+
+    public void lendFor(int ticks) { this.lent = ticks; }
+
+    public boolean isLent() { return lent > 0; }
 
     /** Disipa la bestia con un pequeño efecto (la conjuración termina). */
     public void dissipate() {
@@ -147,6 +156,7 @@ public class NenBeastEntity extends AbstractNenNpc {
         super.addAdditionalSaveData(tag);
         if (ownerUuid != null) tag.putUUID("Owner", ownerUuid);
         tag.putInt("AuraColor", getAuraColor());
+        tag.putInt("Lent", lent);
     }
 
     @Override
@@ -154,6 +164,7 @@ public class NenBeastEntity extends AbstractNenNpc {
         super.readAdditionalSaveData(tag);
         if (tag.hasUUID("Owner")) ownerUuid = tag.getUUID("Owner");
         if (tag.contains("AuraColor")) setAuraColor(tag.getInt("AuraColor"));
+        lent = tag.getInt("Lent");
     }
 
     // ----------------------------------------------------------------------

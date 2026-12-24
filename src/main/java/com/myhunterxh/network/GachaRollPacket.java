@@ -36,8 +36,7 @@ public record GachaRollPacket() implements CustomPacketPayload {
             Gacha.consumeTokens(player, Gacha.ROLL_COST);
             // Tabla de premios variada (Mau extra de tu tipo, Jenny, viales, fichas, cartas...): siempre
             // da algo, incluso con todos los Maus ya desbloqueados.
-            String label = com.myhunterxh.gacha.GachaPrize.grant(player, cap);
-            PacketDistributor.sendToPlayer(player, new GachaResultPacket(label));
+            PacketDistributor.sendToPlayer(player, new GachaResultPacket(com.myhunterxh.gacha.GachaPrize.grant(player, cap)));
         });
     }
 

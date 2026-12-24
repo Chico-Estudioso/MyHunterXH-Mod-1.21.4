@@ -115,23 +115,22 @@ fijo por jefe y cada ataque lo multiplica.
 **Su aura para casi todo.** El 80 % del daño mientras pelea, el 70 % recién terminado un ataque y el 50 % aturdido
 (`boss_fight.aura_guard`, `open_guard`, `stagger_guard`). O sea: pegar en la abertura rinde ×1,5 y con el jefe aturdido ×2,5.
 
-**Medido en la CI** (`BossCheck`, versión `b5b393d`). Un jugador de prueba juega los catorce combates con espada y Ten, con equipo
+**Medido en la CI** (`BossCheck`, versión `b33451a`). Un jugador de prueba juega los catorce combates con espada y Ten, con equipo
 de diamante en la isla y de netherita a plena potencia. Tarda 0,35 s en reaccionar, corre lo que corre una persona y no usa Hatsus. «Vidas» es el daño total recibido partido por la vida
 máxima; se cura entre golpes, así que mide lo que castiga cada jefe, no cuántas veces mueres.
 
 | Jefe | Isla: duración · vidas · golpe mayor | Plena potencia: duración · vidas · golpe mayor |
 |---|---|---|
-| Illumi | 54 s · 0,4 · 7 % | 99 s · 2,5 · 10 % |
-| Hisoka | 73 s · 1,7 · 12 % | 119 s · 5,3 · 17 % |
-| Razor | 79 s · 0,3 · 9 % | 130 s · 0,9 · 11 % |
-| Pouf | 112 s · 2,1 · 7 % | 160 s · 6,0 · 10 % |
-| Uvogin | 108 s · 0,5 · 18 % | 170 s · 6,0 · 41 % |
-| Neferpitou | 125 s · 2,4 · 16 % | 246 s · 9,5 · 21 % (con 1,50; ver abajo) |
-| Meruem | 174 s · 2,6 · 20 % | 219 s · 7,3 · 23 % |
+| Illumi | 46 s · 0,5 · 7 % | 102 s · 2,1 · 10 % |
+| Hisoka | 73 s · 1,7 · 8 % | 116 s · 5,4 · 17 % |
+| Razor | 77 s · 0,3 · 9 % | 134 s · 1,0 · 11 % |
+| Pouf | 92 s · 1,6 · 8 % | 144 s · 5,4 · 10 % |
+| Uvogin | 122 s · 1,6 · 18 % | 182 s · 7,0 · 41 % |
+| Neferpitou | 115 s · 2,1 · 16 % | 199 s · 8,2 · 21 % |
+| Meruem | 174 s · 2,8 · 15 % | 205 s · 7,2 · 23 % |
 
 - **Un golpe fuerte quieto delante** quita entre el 15 y el 20 % de la vida en Ten o Ren, y el 5–6 % en Ken.
-- **Entre una pasada y otra** las vidas bailan bastante: son combates con azar. No ajustar nada por una sola.
-- **Neferpitou a plena potencia** se midió con 1,50 y castigaba más que Meruem. Se ha bajado a 1,35; con 1,20 fueron 150 s y 6,0 vidas.
+- **Entre una pasada y otra** la duración cambia hasta un 20 % y las vidas algo más: son combates con azar. No ajustar nada por una sola.
 - **Las cifras anteriores a esta versión no valen** a plena potencia: el jefe empezaba a pelear antes de que el terreno estuviera listo y
   hasta dos de cada tres golpes no le contaban. Ahora el combate espera, y la vida se ha vuelto a ajustar.
 - **Razor sale flojo** porque el jugador de prueba devuelve los balones muy bien. A una persona le costará más: es T55.
@@ -241,6 +240,15 @@ El oro de la carrera pide ir a saltos: corriendo sin saltar son unos 60 s.
 **Dinero.** Entra por enemigos (40–200), entrenamientos (hasta 700–1.575 por zona y día) y contratos de la isla (los del
 tablón ×1,25: 3.437 Jenny a ★3 por seis enemigos). Sale por cartas (150–2.000), viajes (200) y las tiendas de siempre. Naipe
 recompra las cartas a una cuarta parte, así que nunca se gana dinero comprando y vendiendo; la CI lo comprueba.
+
+## 12. Cartas (`cards` en `NenConfig`)
+41 cartas, de rareza G a SS. Cuanto más rara, menos sale al azar (pesos de G a SS: 100, 80, 60, 40, 25, 15, 8, 3, 1; las de jefe no salen).
+
+- **Contra un jefe, dos por combate** (`per_boss_fight`), sin contar las de adorno.
+- **Vencer a un jefe da dos** (`boss_reward`). Naipe vende las de rareza C o peor; las A y B solo salen de jefes y del Gacha.
+- **Las que cambian un combate**: Muro (para un golpe, 60 s), Espejo (devuelve el 40 % durante 10 s), Aliento (toda la vida),
+  Fénix (te levanta con media vida, una vez, 5 min) y Guardián Prestado (60 s).
+- **Una carta no sustituye a un Hatsu**: se gasta, y no hay ninguna que haga daño directo.
 
 ## Pendientes de balance (ideas)
 - Dar nivel de Nen a soldados, mercenarios, Guardia Real y Guardianes de Pórpora: siguen a nivel 1.

@@ -112,6 +112,22 @@ public final class NenConfig {
     public final ModConfigSpec.BooleanValue enable3dModels;    // interruptor maestro
     public final ModConfigSpec.BooleanValue enable3dAura;      // aura de llama 3D del jugador
     public final ModConfigSpec.BooleanValue enable3dChargeOrb; // energía que se junta en la mano
+    // Cartas del Libro
+    private final java.util.Map<String, ModConfigSpec.IntValue> cardSeconds = new java.util.HashMap<>();
+    public final ModConfigSpec.IntValue cardMagnetRadius;
+    public final ModConfigSpec.IntValue cardInsightRadius;
+    public final ModConfigSpec.DoubleValue cardRepair;
+    public final ModConfigSpec.DoubleValue cardMirror;
+    public final ModConfigSpec.DoubleValue cardPhoenix;
+    public final ModConfigSpec.DoubleValue cardLesson;
+    public final ModConfigSpec.IntValue cardBossLimit;
+    public final ModConfigSpec.IntValue cardBossReward;
+
+    /** Segundos que dura lo que hace una carta. */
+    public int cardSeconds(String cardId) {
+        return cardSeconds.get(cardId).get();
+    }
+
     // Jefes de Greed Island y Pórpora
     public final ModConfigSpec.BooleanValue bossCues;
     public final ModConfigSpec.DoubleValue bossWindup;
@@ -1469,6 +1485,22 @@ public final class NenConfig {
         windPush = b.comment("Corriente: fuerza del viento.")
                 .defineInRange("wind_push", 0.075, 0.0, 5.0);
         b.pop();
+        b.pop();
+
+        b.comment("Cartas del Libro: cuanto duran y cuanto hacen").push("cards");
+        b.comment("Segundos que dura cada carta").push("seconds");
+        Object[][] seconds = {{"ward", 60}, {"mirror", 10}, {"lesson", 300}, {"insight", 20}, {"beast_guardian", 60},
+                {"beast_phoenix", 300}, {"cosmetic_petals", 60}, {"cosmetic_crown", 180}};
+        for (Object[] s : seconds) cardSeconds.put((String) s[0], b.defineInRange((String) s[0], (int) s[1], 1, 3600));
+        b.pop();
+        cardMagnetRadius = b.comment("Bloques a los que llega el Iman").defineInRange("magnet_radius", 24, 1, 64);
+        cardInsightRadius = b.comment("Bloques a los que llega la Mirada de Cazador").defineInRange("insight_radius", 40, 1, 128);
+        cardRepair = b.comment("Parte de la durabilidad que devuelven las Manos de Herrero").defineInRange("repair", 0.5, 0.0, 1.0);
+        cardMirror = b.comment("Parte del dano que devuelve el Espejo").defineInRange("mirror", 0.4, 0.0, 5.0);
+        cardPhoenix = b.comment("Parte de la vida con la que te levanta el Fenix").defineInRange("phoenix_health", 0.5, 0.05, 1.0);
+        cardLesson = b.comment("Por cuanto se multiplica la experiencia de Cazador con la Leccion").defineInRange("lesson_xp", 1.5, 1.0, 10.0);
+        cardBossLimit = b.comment("Cartas que se pueden usar en un combate con un jefe").defineInRange("per_boss_fight", 2, 0, 20);
+        cardBossReward = b.comment("Cartas que da vencer a un jefe").defineInRange("boss_reward", 2, 0, 10);
         b.pop();
 
         b.comment("Jefes de Greed Island y Porpora: aura, ritmo y avisos").push("boss_fight");

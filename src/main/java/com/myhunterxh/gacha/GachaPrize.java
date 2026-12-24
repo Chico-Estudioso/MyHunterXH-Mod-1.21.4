@@ -1,5 +1,8 @@
 package com.myhunterxh.gacha;
 
+import com.myhunterxh.card.CardDef;
+import com.myhunterxh.card.CardRarity;
+import com.myhunterxh.card.Cards;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -7,14 +10,11 @@ import com.myhunterxh.nen.mau.MauRarity;
 import com.myhunterxh.nen.mau.MauRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.Supplier;
 
 /**
  * Tabla de premios del Gacha. Una tirada ya no da <b>solo</b> Maus: el Mau extra de tu tipo sigue
@@ -24,85 +24,94 @@ import java.util.function.Supplier;
  */
 public final class GachaPrize {
 
+    private static final int GREY = 0xFFB8B8C4, GREEN = 0xFF7FE08A, BLUE = 0xFF66CCFF, PURPLE = 0xFFB07CFF, GOLD = 0xFFFFD23C;
+
     private GachaPrize() {}
 
-    /** Cartas que pueden salir del Gacha (utilidad/bestia/cosmética; registradas en UTILITY_CARDS). */
-    private static final String[] CARD_POOL = {
-            "swiftness", "night_vision", "water_breathing",
-            "beast_ox", "beast_wolf", "beast_falcon",
-            "cosmetic_glow", "cosmetic_sparkle"
-    };
-
-    private record Outcome(int weight, Supplier<String> apply) {}
-
-    /**
-     * Tira una vez: elige un premio ponderado, lo entrega al jugador y devuelve la etiqueta a mostrar.
-     * (El coste en fichas ya lo ha descontado quien llama.)
-     */
-    public static String grant(ServerPlayer player, INenCapability cap) {
-        String mau = Gacha.roll(cap); // Mau extra disponible de tu tipo, o null si ya los tienes todos
-        List<Outcome> table = new ArrayList<>();
-
-        // Premio gordo: un Mau extra de tu tipo (solo si queda alguno por desbloquear).
-        if (mau != null) {
-            table.add(new Outcome(10, () -> giveMau(player, cap, mau)));
+    /** Lo que puede salir: qué es, cuánto, con qué peso, y cómo se enseña. La pantalla y el sorteo leen esta misma lista. */
+    public record Prize(String id, int amount, int weight, int color) {
+        public Component name() {
+            return Component.translatable("gacha.myhunterxh." + id, String.format("%,d", amount));
         }
-        // Jenny (monedero) — el relleno más común.
-        table.add(new Outcome(20, () -> giveJenny(player, cap, 500)));
-        table.add(new Outcome(8, () -> giveJenny(player, cap, 1500)));
-        table.add(new Outcome(2, () -> giveJenny(player, cap, 4000)));
-        // Fichas de Gacha extra (pity suave: te deja seguir tirando).
-        table.add(new Outcome(10, () -> giveItem(player, ModItems.GACHA_TOKEN.get(), 1,
-                "§d+1 Ficha de Gacha")));
-        // Viales de aura.
-        table.add(new Outcome(15, () -> giveItem(player, ModItems.AURA_VIAL.get(), 1, "§bVial de Aura")));
-        table.add(new Outcome(6, () -> giveItem(player, ModItems.AURA_VIAL.get(), 2, "§b2× Vial de Aura")));
-        table.add(new Outcome(3, () -> giveItem(player, ModItems.AURA_MAX_VIAL.get(), 1,
-                "§3Vial de Aura Máx.")));
-        // Manzana de Nen.
-        table.add(new Outcome(6, () -> giveItem(player, ModItems.NEN_APPLE.get(), 1, "§cManzana de Nen")));
-        // Carta aleatoria del acervo.
-        table.add(new Outcome(8, () -> giveCard(player)));
 
+        public ItemStack icon() {
+            return new ItemStack(switch (id) {
+                case "jenny" -> ModItems.JENNY.get();
+                case "token" -> ModItems.GACHA_TOKEN.get();
+                case "vial" -> ModItems.AURA_VIAL.get();
+                case "max_vial" -> ModItems.AURA_MAX_VIAL.get();
+                case "apple" -> ModItems.NEN_APPLE.get();
+                case "card" -> ModItems.UTILITY_CARDS.get("feast").get();
+                default -> ModItems.AURA_CORE.get();
+            }, amount > 9 ? 1 : Math.max(1, amount));
+        }
+    }
+
+    /** Lo que ha salido, para enseñarlo. */
+    public record Won(Component label, ItemStack icon, int color) {}
+
+    /** Los premios que pueden tocarle ahora a este jugador. Los Maus extra dejan de salir cuando ya los tiene todos. */
+    public static List<Prize> table(INenCapability cap) {
+        List<Prize> out = new ArrayList<>();
+        if (Gacha.roll(cap) != null) out.add(new Prize("mau", 1, 10, PURPLE));
+        out.add(new Prize("card", 1, 8, GOLD));
+        out.add(new Prize("max_vial", 1, 3, PURPLE));
+        out.add(new Prize("jenny", 4000, 2, GOLD));
+        out.add(new Prize("jenny", 1500, 8, BLUE));
+        out.add(new Prize("jenny", 500, 20, GREY));
+        out.add(new Prize("token", 1, 10, BLUE));
+        out.add(new Prize("vial", 2, 6, BLUE));
+        out.add(new Prize("vial", 1, 15, GREY));
+        out.add(new Prize("apple", 1, 6, GREEN));
+        return out;
+    }
+
+    /** Tira una vez y entrega el premio. (El coste en fichas ya lo ha descontado quien llama.) */
+    public static Won grant(ServerPlayer player, INenCapability cap) {
+        List<Prize> table = table(cap);
         int total = 0;
-        for (Outcome o : table) total += o.weight();
+        for (Prize p : table) total += p.weight();
         int pick = ThreadLocalRandom.current().nextInt(total);
-        for (Outcome o : table) {
-            pick -= o.weight();
-            if (pick < 0) return o.apply().get();
+        for (Prize p : table) {
+            pick -= p.weight();
+            if (pick < 0) return give(player, cap, p);
         }
-        return table.get(table.size() - 1).apply().get(); // inalcanzable, por seguridad
+        return give(player, cap, table.getLast()); // inalcanzable, por seguridad
     }
 
-    // ── Entregas concretas ────────────────────────────────────────────────────
-
-    private static String giveMau(ServerPlayer player, INenCapability cap, String id) {
-        cap.unlockMau(id);
-        NenCapabilityProvider.sync(player);
-        MauRarity rar = MauRegistry.rarityOf(id);
-        String name = Component.translatable("mau.myhunterxh." + id).getString();
-        player.displayClientMessage(Component.translatable("mau.myhunterxh.unlocked",
-                Component.translatable("mau.myhunterxh." + id)), false);
-        return rar.colorCode() + "Mau: " + name + " §7(" + rar.display() + ")";
+    private static Won give(ServerPlayer player, INenCapability cap, Prize p) {
+        switch (p.id()) {
+            case "mau" -> {
+                String id = Gacha.roll(cap);
+                cap.unlockMau(id);
+                NenCapabilityProvider.sync(player);
+                MauRarity rarity = MauRegistry.rarityOf(id);
+                Component name = Component.translatable("mau.myhunterxh." + id);
+                player.displayClientMessage(Component.translatable("mau.myhunterxh.unlocked", name), false);
+                return new Won(Component.translatable("gacha.myhunterxh.won_mau", name, rarity.display()), p.icon(), rarity.color());
+            }
+            case "jenny" -> {
+                cap.addJenny(p.amount());
+                NenCapabilityProvider.sync(player);
+                return new Won(p.name(), p.icon(), p.color());
+            }
+            case "card" -> {
+                CardDef card = Cards.random(player.getRandom(), CardRarity.G);
+                ItemStack stack = new ItemStack(ModItems.UTILITY_CARDS.get(card.id()).get());
+                Integer rgb = card.rarity().color().getColor();
+                Won won = new Won(Component.translatable("gacha.myhunterxh.won_card", stack.getHoverName(), card.rarity().toString()),
+                        stack.copy(), 0xFF000000 | (rgb == null ? 0xFFFFFF : rgb));
+                hand(player, stack);
+                return won;
+            }
+            default -> {
+                hand(player, p.icon());
+                return new Won(p.name(), p.icon(), p.color());
+            }
+        }
     }
 
-    private static String giveJenny(ServerPlayer player, INenCapability cap, int amount) {
-        cap.addJenny(amount);
-        NenCapabilityProvider.sync(player);
-        return "§a+" + amount + " Jenny";
-    }
-
-    private static String giveCard(ServerPlayer player) {
-        String cardId = CARD_POOL[ThreadLocalRandom.current().nextInt(CARD_POOL.length)];
-        DeferredHolder<Item, com.myhunterxh.items.UtilityCardItem> holder = ModItems.UTILITY_CARDS.get(cardId);
-        if (holder == null) return giveJenny(player, NenCapabilityProvider.get(player), 500); // fallback
-        String name = Component.translatable("item.myhunterxh.card_" + cardId).getString();
-        return giveItem(player, holder.get(), 1, "§eCarta: " + name);
-    }
-
-    private static String giveItem(ServerPlayer player, Item item, int count, String label) {
-        ItemStack stack = new ItemStack(item, count);
+    private static void hand(ServerPlayer player, ItemStack stack) {
         if (!player.getInventory().add(stack)) player.drop(stack, false);
-        return label;
     }
 }

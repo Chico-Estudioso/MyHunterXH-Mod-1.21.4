@@ -106,7 +106,9 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   - `island/`: reglas de juego (fronteras, vecinos, enemigos, mapa, historia) y `island/training/`, un archivo por entrenamiento.
 - **Examen de Cazador** ✅: `HunterExam`, `ExamPhase`, `ExamArena`, `PersonalityTest`, `QuestionBank`.
 - **Teléfono** ✅: `HunterPhone` + apps (Bestiary, GPS, misiones, contactos, duelos, historias Gon/Netero, roster de mentores).
-- **Misiones/Tienda/Cartas/Historia** ✅/🟡: `mission/`, `shop/`, `card/` (libro de cartas de Greed Island), `story/`.
+- **Misiones/Tienda/Cartas/Historia** ✅/🟡: `mission/`, `shop/`, `card/`, `story/`.
+- **Cartas** 🟡 (`card/`): 41, veinte de ellas **sin confirmar en juego**. `Cards` las lista, `CardEffects` dice qué hacen y `CardUse` decide si
+  se gastan. Contra un jefe, dos por combate (`cards.per_boss_fight`). `CardTests` las prueba todas en la CI.
 - **Historia** 🟡: arco 1 (Examen) completo. Arco 2 (mafias) completo en 10 capítulos, **sin confirmar en
   juego**. Arco 3: mundo, entrada y cierre hechos, **sin confirmar en juego**. Arco 4 (Palacio y
   renacer) completo, **sin confirmar en juego**. Guion: `GUION-HISTORIA.md`.
@@ -126,6 +128,8 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - **27 pantallas** (`client/screen/`): HatsuCreator, HatsuTree, UmbrellaTree, HatsuLoadout, **MauSelect**, **ShuSelect**,
   Shop, Bank, MissionBoard, MafiaMission, AlchemyTable, CardBook, HunterCard, HunterComputer, HunterPhone,
   Exam/Quiz, Achievements, Training, NenGuide, NenReveal, RoleSelect, CharacterCreation, Gacha, StoryChoice, IslandMap, Zero, InnateCreator.
+  Todas se montan con las piezas de `NenScreen` (marco, casillas, pestañas, botones, barras). Las de lista y detalle heredan de
+  `PickScreen`, y las de encargos, de `ContractScreen`. `HatsuTreeScreen` es el árbol antiguo: ya no se abre desde ningún sitio.
   Para poner un personaje en 3D en una pantalla: `client/ui/GuiActor`.
   Regla: `renderBackground` al principio y `super.render` al final; `NenScreen` ya no repinta el fondo ahí. Todo debe caber en
   **480×270**, que es lo que queda en 1080p con la escala automática. Los `Button` normales salen con el estilo del mod.

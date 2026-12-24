@@ -90,10 +90,16 @@ public final class IslandFoes {
 
     /** Enemigo que se puede encontrar en las zonas que el jugador tiene abiertas, para los contratos. */
     public static String contractTarget(INenCapability cap, net.minecraft.util.RandomSource random) {
+        List<String> pool = contractTargets(cap);
+        return pool.get(random.nextInt(pool.size()));
+    }
+
+    /** Todos los que pueden tocar en un contrato, según lo que llevas abierto. */
+    public static List<String> contractTargets(INenCapability cap) {
         List<String> pool = new java.util.ArrayList<>(List.of("porpora_centinela", "porpora_alquimista"));
         if (IslandAccess.isOpen(cap, IslandZone.BOSQUE)) pool.addAll(List.of("porpora_espectro", "porpora_titiritero"));
         if (IslandAccess.isOpen(cap, IslandZone.SIERRA)) pool.add("porpora_conjurador");
-        return pool.get(random.nextInt(pool.size()));
+        return pool;
     }
 
     public static boolean onIsland(Level level) {

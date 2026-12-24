@@ -74,6 +74,9 @@ public enum NenType {
             ENHANCER, TRANSMUTER, EMITTER, SPECIALIST, MANIPULATOR, CONJURER
     };
 
+    /** Los seis tipos en el orden del hexágono. */
+    public static java.util.List<NenType> hexagon() { return java.util.List.of(HEXAGON); }
+
     private int hexIndex() {
         for (int i = 0; i < HEXAGON.length; i++) {
             if (HEXAGON[i] == this) return i;

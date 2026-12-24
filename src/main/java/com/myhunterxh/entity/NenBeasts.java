@@ -34,7 +34,7 @@ public final class NenBeasts {
         if (!(player.level() instanceof ServerLevel level)) return;
 
         List<NenBeastEntity> owned = level.getEntitiesOfClass(NenBeastEntity.class,
-                player.getBoundingBox().inflate(SEARCH_RADIUS), b -> b.isOwnedBy(player));
+                player.getBoundingBox().inflate(SEARCH_RADIUS), b -> b.isOwnedBy(player) && !b.isLent());
 
         if (!owned.isEmpty()) {
             // Toggle off: disipa todas las bestias del jugador.
@@ -118,7 +118,7 @@ public final class NenBeasts {
     public static void upkeep(ServerPlayer player, INenCapability cap) {
         if (!(player.level() instanceof ServerLevel level)) return;
         List<NenBeastEntity> owned = level.getEntitiesOfClass(NenBeastEntity.class,
-                player.getBoundingBox().inflate(SEARCH_RADIUS), b -> b.isOwnedBy(player));
+                player.getBoundingBox().inflate(SEARCH_RADIUS), b -> b.isOwnedBy(player) && !b.isLent());
         if (owned.isEmpty()) return;
 
         float cost = NenConfig.COMMON.beastUpkeepPerSecond.get().floatValue();
