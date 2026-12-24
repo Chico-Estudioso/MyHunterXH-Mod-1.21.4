@@ -66,7 +66,7 @@ public class CustomHatsuTechnique extends HatsuTechnique {
         return held % every != 0 || apply(player, scaled(data.damage()), held == every);
     }
 
-    private boolean apply(ServerPlayer p, float dmg, boolean first) {
+    private boolean apply(ServerPlayer p, float dmg, boolean opening) {
         ServerLevel level = p.serverLevel();
         NenType type = type();
         var cps = data.counterparts();
@@ -124,12 +124,12 @@ public class CustomHatsuTechnique extends HatsuTechnique {
                         did = true;
                     }
                 }
-                case DASH -> { if (!first || NenDash.blink(p, effRange, type.getColor())) did = true; }
+                case DASH -> { if (!opening || NenDash.blink(p, effRange, type.getColor())) did = true; }
             }
         }
         // Ventajas de utilidad al lanzar.
-        if (first && data.selfHeal() > 0) p.heal(data.selfHeal());
-        if (first && data.selfBuff()) {
+        if (opening && data.selfHeal() > 0) p.heal(data.selfHeal());
+        if (opening && data.selfBuff()) {
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 1));
             p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0));
         }
