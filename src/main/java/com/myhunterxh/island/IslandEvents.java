@@ -39,6 +39,7 @@ public final class IslandEvents {
         ServerLevel island = event.getServer().getLevel(Porpora.DIM);
         if (island == null) return;
         for (ServerPlayer player : List.copyOf(island.players())) IslandAccess.check(player);
+        com.myhunterxh.story.palace.PalaceStory.tick(island);
     }
 
     // ── Bloques ───────────────────────────────────────────────────────────────

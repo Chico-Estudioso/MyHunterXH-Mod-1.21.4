@@ -173,6 +173,10 @@ public final class ModWorldNpcs {
             "porpora_vidente", MobCategory.MONSTER, true, false, false, true, NenType.SPECIALIST,
             HunterRank.STAR_4, 100.0, 13.0, 0.30);
 
+    // Arco 4. Sin tipo de Nen: Gyo no lo lee. Solo sale en la historia y no se le puede ganar.
+    public static final Supplier<EntityType<WorldNpcEntity>> EL_PRIMERO = register(
+            "el_primero", MobCategory.MONSTER, true, false, 2000.0, 40.0, 0.5);
+
     // Jefe Mafioso (mini-boss)
     public static final Supplier<EntityType<MafiaBossEntity>> JEFE_MAFIOSO = NPCS.register("jefe_mafioso",
             () -> EntityType.Builder.of(MafiaBossEntity::new, MobCategory.MONSTER)

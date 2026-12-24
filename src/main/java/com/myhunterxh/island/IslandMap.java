@@ -40,6 +40,7 @@ public final class IslandMap {
             if (cap.getTrainingDay(zone.id) == Trainings.today(p)) done |= 1 << i;
             grades |= cap.getTrainingBest(zone.id) << (2 * i);
         }
+        if (IslandAccess.isOpen(cap, IslandZone.CENTRO)) open |= 1 << IslandZone.CENTRO.ordinal();
         IslandSite here = here(p);
         PacketDistributor.sendToPlayer(p, new OpenIslandMapPacket(open, done, grades, here == null ? "" : here.id,
                 NenConfig.COMMON.islandTravelCost.get()));
