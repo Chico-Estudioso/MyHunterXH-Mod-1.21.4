@@ -292,6 +292,12 @@ public final class NenUI {
                 Math.max(10, (int) (scale * 0.85F)), faceX, faceY, player);
     }
 
+    /** El propio jugador centrado en la caja (x1, y1)-(x2, y2), que recorta lo que se salga. {@code scale}: píxeles por bloque. */
+    public static boolean playerIn(GuiGraphics g, int x1, int y1, int x2, int y2, int scale, float faceX, float faceY) {
+        net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+        return player != null && model(g, x1, y1, x2, y2, scale, faceX, faceY, player);
+    }
+
     /** Texto a la izquierda que, si no cabe en {@code maxW}, se encoge en vez de cortarse o salirse. */
     public static void fitText(GuiGraphics g, net.minecraft.client.gui.Font font, net.minecraft.network.chat.Component text,
                                int x, int y, int maxW, int color) {

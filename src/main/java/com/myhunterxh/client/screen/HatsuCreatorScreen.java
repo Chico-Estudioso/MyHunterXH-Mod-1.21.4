@@ -1,827 +1,673 @@
 package com.myhunterxh.client.screen;
 
-import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.client.ClientNenData;
-import com.myhunterxh.common.registry.ModEntities;
-import com.myhunterxh.entity.ExaminerEntity;
+import com.myhunterxh.client.ui.HatsuIcons;
+import com.myhunterxh.client.ui.HatsuStage;
+import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.hatsu.HatsuCastMode;
+import com.myhunterxh.hatsu.HatsuRegistry;
+import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.NenZone;
+import com.myhunterxh.hatsu.custom.AdvantageDim;
+import com.myhunterxh.hatsu.custom.AnimStyle;
 import com.myhunterxh.hatsu.custom.Counterpart;
 import com.myhunterxh.hatsu.custom.CustomEffect;
 import com.myhunterxh.hatsu.custom.CustomHatsuData;
+import com.myhunterxh.hatsu.custom.CustomHatsuTechnique;
 import com.myhunterxh.hatsu.custom.HatsuBalance;
+import com.myhunterxh.hatsu.custom.HatsuDial;
+import com.myhunterxh.hatsu.custom.HatsuDraft;
 import com.myhunterxh.hatsu.custom.HatsuLookup;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.system.HunterAttributes;
 import com.myhunterxh.network.SaveCustomHatsuPacket;
-import net.minecraft.client.Minecraft;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
 
-import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * <b>Creador de Hatsus</b> (Hatsu Creation). GUI grande para diseñar un Hatsu propio: eliges los
- * efectos, ajustas parámetros, marcas contrapartes y ves el <b>balance en vivo</b>; luego guardas,
- * exportas o importas. Recrea la maqueta (tema azul/oro) y cablea todo a la lógica ya existente
- * ({@link CustomHatsuData} / {@link HatsuBalance} / {@link SaveCustomHatsuPacket}).
+ * El Creador de Hatsus. A la izquierda, tú lanzando lo que llevas montado; a la derecha, tres pestañas: qué hace, con
+ * cuánta fuerza y a cambio de qué. Abajo, la balanza: lo que ganas se paga con contrapartes. Las reglas están en
+ * {@link HatsuDraft}, {@link HatsuDial} y {@link HatsuBalance}; aquí solo se enseñan.
  */
 public class HatsuCreatorScreen extends NenScreen {
 
-    // Paleta
-    private static final int BG = 0xF00A1024;
-    private static final int PANEL = 0xF0121A38;
-    private static final int BORDER = 0xFFC9A24B;
-    private static final int CELL = 0xFF1B2547;
-    private static final int CELL_SEL = 0xFF3A4E12;
-    private static final int GOLD = 0xFFE8C860;
-    private static final int TEXT = 0xFFD7DCEA;
-    private static final int DIM = 0xFF7A83A0;
-    private static final int GREEN = 0xFF57C46A;
-    private static final int RED = 0xFFCB4B4B;
+    /** Las tres pestañas, en el orden en que se piensa una técnica. */
+    public enum Tab { EFFECTS, DIALS, OATHS }
+
+    private static final int W = 456, H = 254;
+    private static final int LEFT_W = 166, RIGHT_X = 182, RIGHT_W = W - RIGHT_X - 8;
+    private static final int BODY_Y = 45, BODY_H = 143, HINT_Y = 191;
+    private static final int COL_W = (RIGHT_W - 4) / 2;
+    private static final int DIAL_ROW = 20, DIAL_ROWS = BODY_H / DIAL_ROW;
+    private static final int OATH_ROW = 13;
+    private static final int STAGE_Y = 44, STAGE_H = 118;
+    private static final int SIDE_W = 66, SAVE_W = 90, BAR_W = W - 16 - SAVE_W - SIDE_W - 12;
+    private static final int SLOTS = 3;
+
+    private static final int GOLD = 0xFFFFD23C, BORDER = 0xFFB8860B, TEXT = 0xFFE4E4EE, DIM = 0xFF9A9AAC, OFF = 0xFF5A5668;
+    private static final int CELL = 0xFF1A1622, CELL_ON = 0xFF2A2440, TRACK = 0xFF2C2838;
+    private static final int BAD = 0xFFFF6A5A, GOOD = 0xFF6BE07A, PRICE = 0xFFFFA05A;
+
+    /** El icono de cada efecto es el de una técnica del juego que hace eso mismo. */
+    private static final String[] EFFECT_ICONS = {"nen_ball", "nen_wave", "flame_field", "jajanken_rock", "gravity_well",
+            "smoky_jail", "chain_lightning", "blink_step"};
 
     private final NenType type;
-    private final int slots;
+    private final int slots, level;
+    private final HatsuDraft[] drafts = new HatsuDraft[SLOTS];
+    private final HatsuStage stage;
 
-    // Estado editable
-    private int slot = 0;
-    private final EnumSet<CustomEffect> effects = EnumSet.noneOf(CustomEffect.class);
-    private final EnumSet<Counterpart> counterparts = EnumSet.noneOf(Counterpart.class);
-    private HatsuCastMode castMode = HatsuCastMode.INSTANT;
-    private NenZone.Kind zoneKind = NenZone.Kind.FIRE;
-    private com.myhunterxh.hatsu.custom.AnimStyle animStyle = com.myhunterxh.hatsu.custom.AnimStyle.SPIRAL;
-    private float damage = 6.0F;
-    private double range = 24.0;
-    private double radius = 3.0;
-    private float speed = 1.4F;
-    private int duration = 80;
-    private int pierce = 0;
-    private int jumps = 0;
-    private boolean homing = false;
-    private float lifesteal = 0.0F;
-    private double pull = 0.6;
-    private int crater = 0;
-    private float auraCost = 20.0F;
-    private int cooldown = 60;
-    private double knockback = 0.0;
-    private int multishot = 0;
-    private float selfHeal = 0.0F;
-    private boolean selfBuff = false;
-    private double beamAngle = 22.0;
-    private double chainRange = 6.0;
-    private int paramScroll = 0;
-
-    private static final int PARAM_COUNT = 17;
-
+    private int slot;
+    private Tab tab = Tab.EFFECTS;
+    private int scroll;
     private EditBox nameBox;
-    private int cpScroll = 0;
-    private float anim = 0.0F;
-    private ExaminerEntity casterNpc;      // maniquí 3D GeckoLib (entidad aparte; NO usar mc.player)
-    private boolean casterFailed = false;  // si el render 3D falla una vez, se cae al muñeco 2D
-    private int lastCastLoop = -1;         // control para disparar la animación una vez por bucle
+    private HatsuDial dragging, pointed;
+    /** Lo que explica la franja de abajo: lo que hay bajo el ratón. */
+    private Component hint;
+    private Component notice;
+    private int noticeColor;
+    private long noticeUntil, savingSince;
+    private boolean leaving;
 
-    public HatsuCreatorScreen() {
-        super(Component.translatable("screen.myhunterxh.hatsu_creator"));
+    public HatsuCreatorScreen() { this(null, Tab.EFFECTS, -1); }
+
+    /** Con una técnica ya montada y la animación parada en un instante, para enseñarla. */
+    public HatsuCreatorScreen(HatsuDraft shown, Tab tab, float frozenAt) {
+        super(tr("title"));
         INenCapability cap = ClientNenData.localPlayer();
-        this.type = cap != null ? cap.getNenType() : NenType.ENHANCER;
-        this.slots = cap != null ? Math.max(1, cap.getCustomHatsuSlots()) : 1;
+        this.type = shown != null ? shown.type() : cap != null ? cap.getNenType() : NenType.ENHANCER;
+        this.slots = cap != null ? Math.clamp(cap.getCustomHatsuSlots(), 1, SLOTS) : 1;
+        this.level = cap != null ? cap.getHunterLevel() : 0;
+        this.stage = new HatsuStage(frozenAt);
+        this.tab = tab;
+        for (int i = 0; i < SLOTS; i++) {
+            CustomHatsuData saved = saved(i);
+            drafts[i] = saved != null ? HatsuDraft.from(saved, type) : new HatsuDraft(type);
+        }
+        if (shown != null) drafts[0] = shown;
+    }
+
+    private static Component tr(String key, Object... args) {
+        return Component.translatable("screen.myhunterxh.creator." + key, args);
+    }
+
+    private static String low(Enum<?> e) { return e.name().toLowerCase(Locale.ROOT); }
+
+    private HatsuDraft draft() { return drafts[slot]; }
+
+    private static CustomHatsuData saved(int i) {
+        INenCapability cap = ClientNenData.localPlayer();
+        return cap == null ? null : cap.getCustomHatsu(HatsuLookup.slotId(i));
+    }
+
+    /** ¿Hay algo distinto de lo guardado (o de una técnica en blanco)? */
+    private boolean changed(int i) {
+        CustomHatsuData saved = saved(i);
+        HatsuDraft from = saved == null ? new HatsuDraft(type) : HatsuDraft.from(saved, type);
+        return !drafts[i].build().equals(from.build());
+    }
+
+    private boolean anyChanged() {
+        for (int i = 0; i < slots; i++) if (changed(i)) return true;
+        return false;
     }
 
     @Override
     protected void init() {
-        nameBox = new EditBox(this.font, left() + PAD, footY(), 150, 16,
-                Component.translatable("screen.myhunterxh.hatsu_creator.name"));
-        nameBox.setMaxLength(28);
-        nameBox.setValue("Hatsu propio");
+        nameBox = new EditBox(this.font, left() + 13, top() + 30, LEFT_W - 12, 10, tr("name"));
+        nameBox.setBordered(false);
+        nameBox.setMaxLength(HatsuDraft.NAME_LENGTH);
+        nameBox.setTextColor(0xFFFFFF);
+        nameBox.setHint(tr("name").copy().withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+        nameBox.setValue(draft().name());
+        nameBox.setResponder(text -> draft().setName(text));
         addRenderableWidget(nameBox);
-        loadSlot(slot);
     }
 
-    // ── Geometría: todo sale de aquí, tanto lo que se pinta como lo que se pulsa. Tiene que caber en 480×270, que es lo
-    // que queda en una pantalla de 1080p con la escala automática. ──
-    private static final int PAD = 12;
-    private static final int GAP = 8;
-    private static final int ROW = 14;
-    /** Reparto del ancho: efectos, parámetros, vista previa y contrapartes. */
-    private static final int[] SHARES = {78, 138, 98, 102};
+    // ── Sitios: de aquí sale tanto lo que se pinta como lo que se pulsa ───────
 
-    private int left() { return 8; }
-    private int top() { return 8; }
-    private int W() { return this.width - 16; }
-    private int H() { return this.height - 16; }
-    private int bodyY() { return top() + 26; }
-    private int bodyH() { return H() - 26 - 28; }
-    private int footY() { return top() + H() - 22; }
-    private int buttonX(int i) { return left() + W() - PAD - 196 + i * 66; }
-    private int slotX(int i) { return left() + W() - PAD - 56 + i * 20; }
+    private int left() { return (this.width - W) / 2; }
+    private int top() { return Math.max(2, (this.height - H) / 2); }
+    private int rx() { return left() + RIGHT_X; }
+    private int bodyY() { return top() + BODY_Y; }
+    private int colX(int i) { return rx() + i % 2 * (COL_W + 4); }
+    private int tabX(int i) { return rx() + i * (RIGHT_W + 2) / 3; }
+    private int tabW() { return (RIGHT_W + 2) / 3 - 2; }
+    private int effectY(int i) { return bodyY() + i / 2 * 22; }
+    private int modeX(int i) { return rx() + i * (RIGHT_W + 2) / 4; }
+    private int modeW() { return (RIGHT_W + 2) / 4 - 2; }
+    private int modeY() { return bodyY() + 105; }
+    private int oathY(int i) { return bodyY() + i / 2 * OATH_ROW; }
+    private int slotX(int i) { return left() + W - 8 - (SLOTS - i) * 18; }
+    private int saveX() { return left() + W - 8 - SAVE_W; }
+    private int sideX() { return saveX() - 4 - SIDE_W; }
+    private int footY() { return top() + 219; }
 
-    private int colW(int col) {
-        return (W() - 2 * PAD - 3 * GAP) * SHARES[col] / 416;
-    }
-    private int colX(int col) {
-        int x = left() + PAD;
-        for (int i = 0; i < col; i++) x += colW(i) + GAP;
-        return x;
-    }
-    private int paramRows() { return Math.min(PARAM_COUNT, (bodyH() - ROW - 22) / ROW); }
-    private int castY() { return bodyY() + ROW + paramRows() * ROW + 6; }
-    private int previewH() { return bodyH() - 12 - 46; }
-    private int checkRows() { return (bodyH() - ROW) / ROW; }
-    private int effectConfigY() { return bodyY() + ROW + CustomEffect.values().length * ROW + 4; }
-
-    private void loadSlot(int s) {
-        slot = s;
-        INenCapability cap = ClientNenData.localPlayer();
-        CustomHatsuData d = cap != null ? cap.getCustomHatsu(HatsuLookup.slotId(s)) : null;
-        effects.clear(); counterparts.clear();
-        if (d != null) {
-            effects.addAll(d.effects());
-            counterparts.addAll(d.counterparts());
-            castMode = d.castMode();
-            animStyle = d.animStyle();
-            zoneKind = d.zoneKind();
-            damage = d.damage(); range = d.range(); radius = d.radius();
-            speed = d.speed(); duration = d.durationTicks();
-            pierce = d.pierce(); jumps = d.jumps(); homing = d.homing();
-            lifesteal = d.lifesteal(); pull = d.pullStrength(); crater = d.craterRadius();
-            auraCost = d.baseCost(); cooldown = d.cooldownTicks();
-            knockback = d.knockback(); multishot = d.multishot(); selfHeal = d.selfHeal(); selfBuff = d.selfBuff();
-            beamAngle = d.beamAngle(); chainRange = d.chainRange();
-            if (nameBox != null) nameBox.setValue(d.name());
-        } else {
-            effects.add(CustomEffect.PROJECTILE);
-            castMode = HatsuCastMode.INSTANT;
-            animStyle = com.myhunterxh.hatsu.custom.AnimStyle.SPIRAL;
-            zoneKind = NenZone.Kind.FIRE;
-            damage = 6.0F; range = 24.0; radius = 3.0; speed = 1.4F; duration = 80;
-            pierce = 0; jumps = 0; homing = false; lifesteal = 0.0F; pull = 0.6; crater = 0;
-            auraCost = 20.0F; cooldown = 60;
-            knockback = 0.0; multishot = 0; selfHeal = 0.0F; selfBuff = false;
-            beamAngle = 22.0; chainRange = 6.0;
-            if (nameBox != null) nameBox.setValue("Hatsu propio");
-        }
+    private static boolean in(double mx, double my, int x, int y, int w, int h) {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
     }
 
-    /** Construye la definición desde el estado actual del editor. */
-    private CustomHatsuData build() {
-        List<CustomEffect> fx = new ArrayList<>(effects);
-        if (fx.isEmpty()) fx.add(CustomEffect.PROJECTILE);
-        return new CustomHatsuData(
-                nameBox != null ? nameBox.getValue() : "Hatsu propio",
-                type, castMode, fx,
-                damage, range, radius, speed, duration,
-                pierce, jumps, homing, lifesteal, pull, crater, zoneKind,
-                auraCost, cooldown, type.getColor(),
-                new ArrayList<>(counterparts), animStyle,
-                knockback, multishot, selfHeal, selfBuff,
-                beamAngle, chainRange);
-    }
+    // ── Dibujo ────────────────────────────────────────────────────────────────
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        this.renderBackground(g, mouseX, mouseY, partial);
-        anim += partial;
-        int l = left(), t = top(), w = W(), h = H();
-        g.fill(l - 2, t - 2, l + w + 2, t + h + 2, BORDER);
-        g.fill(l, t, l + w, t + h, BG);
-        g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.hatsu_creator"),
-                l + w / 2, t + 6, GOLD);
-        drawBackChip(g, l + 4, t + 3, mouseX, mouseY, "‹ Volver");
-
-        renderEffects(g, colX(0), bodyY(), colW(0), mouseX, mouseY);
-        renderParams(g, colX(1), bodyY(), colW(1), mouseX, mouseY);
-        renderPreviewAndBalance(g, colX(2), bodyY(), colW(2), previewH(), mouseX, mouseY);
-        renderChecklist(g, colX(3), bodyY(), colW(3), mouseX, mouseY);
-        renderCastingMode(g, colX(1), castY(), colW(1), mouseX, mouseY);
-        renderSlotsAndButtons(g, mouseX, mouseY);
-        super.render(g, mouseX, mouseY, partial); // EditBox
-    }
-
-    private void renderEffects(GuiGraphics g, int x, int y, int w, int mx, int my) {
-        g.drawString(this.font, "❖ Efectos", x, y, GOLD, false);
-        CustomEffect[] all = CustomEffect.values();
-        for (int i = 0; i < all.length; i++) {
-            int cy = y + ROW + i * ROW;
-            boolean sel = effects.contains(all[i]);
-            boolean hov = mx >= x && mx < x + w && my >= cy && my < cy + ROW - 1;
-            g.fill(x, cy, x + w, cy + ROW - 1, sel ? CELL_SEL : (hov ? 0xFF243056 : CELL));
-            if (sel) g.fill(x, cy, x + 2, cy + ROW - 1, GOLD);
-            g.drawString(this.font, trim(Component.translatable(all[i].displayKey()).getString(), w - 8),
-                    x + 6, cy + 3, sel ? GOLD : TEXT, false);
-        }
-        // Ajustes por efecto: solo aparecen si su efecto está seleccionado.
-        int cfgY = effectConfigY();
-        if (effects.contains(CustomEffect.ZONE)) {
-            String zn = Component.translatable(zoneKindKey()).getString();
-            g.drawString(this.font, "Zona: §e" + zn + " §7‹ ›", x, cfgY, TEXT, false);
-            cfgY += 11;
-        }
-        if (effects.contains(CustomEffect.BEAM)) {
-            g.drawString(this.font, "Cono: §e" + (int) beamAngle + "° §7‹ ›", x, cfgY, TEXT, false);
-            cfgY += 11;
-        }
-        if (effects.contains(CustomEffect.CHAIN)) {
-            g.drawString(this.font, "Salto: §e" + (int) chainRange + " §7‹ ›", x, cfgY, TEXT, false);
-            cfgY += 11;
-        }
-    }
-
-    private String zoneKindKey() {
-        return "hatsu.myhunterxh.custom.zonekind." + zoneKind.name().toLowerCase(java.util.Locale.ROOT);
-    }
-
-    // Valores cíclicos para los ajustes por efecto (rayo y cadena).
-    private static final double[] BEAM_ANGLES = {12.0, 22.0, 35.0, 50.0};
-    private static final double[] CHAIN_RANGES = {4.0, 6.0, 9.0, 12.0};
-
-    private static double cycle(double cur, double[] opts) {
-        for (int i = 0; i < opts.length; i++) {
-            if (Math.abs(opts[i] - cur) < 0.01) return opts[(i + 1) % opts.length];
-        }
-        return opts[0];
-    }
-
-    private void renderParams(GuiGraphics g, int x, int y, int w, int mx, int my) {
-        g.drawString(this.font, "⚙ Parámetros", x, y, GOLD, false);
-        int rows = paramRows();
-        paramScroll = Math.max(0, Math.min(paramScroll, PARAM_COUNT - rows));
-        CustomHatsuData data = build();
-        for (int r = 0; r < rows; r++) {
-            int i = paramScroll + r;
-            if (i >= PARAM_COUNT) break;
-            int ry = y + ROW + 2 + r * ROW;
-            double cost = HatsuBalance.dimCost(paramDim(i), data, type);
-            String costStr = cost > 0.01 ? " §c-" + fmt((float) cost) : "";
-            g.drawString(this.font, trim(paramLabel(i) + ": §e" + paramValue(i) + costStr, w - 26), x, ry, TEXT, false);
-            g.fill(x + w - 22, ry - 1, x + w - 12, ry + 9, CELL);
-            g.drawString(this.font, "-", x + w - 19, ry, GOLD, false);
-            g.fill(x + w - 10, ry - 1, x + w, ry + 9, CELL);
-            g.drawString(this.font, "+", x + w - 7, ry, GOLD, false);
-        }
-        if (PARAM_COUNT > rows) {
-            g.drawString(this.font, "▲▼", x + w - 16, y, DIM, false);
-        }
-    }
-
-    private String paramLabel(int i) {
-        return switch (i) {
-            case 0 -> "Daño"; case 1 -> "Alcance"; case 2 -> "Radio"; case 3 -> "Velocidad";
-            case 4 -> "Duración"; case 5 -> "Perforación"; case 6 -> "Saltos cadena";
-            case 7 -> "Autoguiado"; case 8 -> "Robo de vida"; case 9 -> "Atracción";
-            case 10 -> "Cráter"; case 11 -> "Coste aura"; case 12 -> "Enfriamiento";
-            case 13 -> "Empuje"; case 14 -> "Multidisparo"; case 15 -> "Autocuración";
-            default -> "Auto-buff";
-        };
-    }
-
-    private String paramValue(int i) {
-        return switch (i) {
-            case 0 -> fmt(damage); case 1 -> fmt((float) range); case 2 -> fmt((float) radius);
-            case 3 -> fmt(speed); case 4 -> duration + "t"; case 5 -> String.valueOf(pierce);
-            case 6 -> String.valueOf(jumps); case 7 -> homing ? "Sí" : "No";
-            case 8 -> (int) (lifesteal * 100) + "%"; case 9 -> fmt((float) pull);
-            case 10 -> String.valueOf(crater); case 11 -> fmt(auraCost); case 12 -> cooldown + "t";
-            case 13 -> fmt((float) knockback); case 14 -> String.valueOf(multishot);
-            case 15 -> fmt(selfHeal); default -> selfBuff ? "Sí" : "No";
-        };
-    }
-
-    private com.myhunterxh.hatsu.custom.AdvantageDim paramDim(int i) {
-        return switch (i) {
-            case 0 -> com.myhunterxh.hatsu.custom.AdvantageDim.DAMAGE;
-            case 1 -> com.myhunterxh.hatsu.custom.AdvantageDim.RANGE;
-            case 2 -> com.myhunterxh.hatsu.custom.AdvantageDim.RADIUS;
-            case 3 -> com.myhunterxh.hatsu.custom.AdvantageDim.SPEED;
-            case 4 -> com.myhunterxh.hatsu.custom.AdvantageDim.DURATION;
-            case 5 -> com.myhunterxh.hatsu.custom.AdvantageDim.PIERCE;
-            case 6 -> com.myhunterxh.hatsu.custom.AdvantageDim.JUMPS;
-            case 7 -> com.myhunterxh.hatsu.custom.AdvantageDim.HOMING;
-            case 8 -> com.myhunterxh.hatsu.custom.AdvantageDim.LIFESTEAL;
-            case 9 -> com.myhunterxh.hatsu.custom.AdvantageDim.PULL;
-            case 10 -> com.myhunterxh.hatsu.custom.AdvantageDim.CRATER;
-            case 11 -> com.myhunterxh.hatsu.custom.AdvantageDim.CHEAP;
-            case 12 -> com.myhunterxh.hatsu.custom.AdvantageDim.FAST_COOLDOWN;
-            case 13 -> com.myhunterxh.hatsu.custom.AdvantageDim.KNOCKBACK;
-            case 14 -> com.myhunterxh.hatsu.custom.AdvantageDim.MULTISHOT;
-            case 15 -> com.myhunterxh.hatsu.custom.AdvantageDim.SELF_HEAL;
-            default -> com.myhunterxh.hatsu.custom.AdvantageDim.SELF_BUFF;
-        };
-    }
-
-    private void renderCastingMode(GuiGraphics g, int x, int y, int w, int mx, int my) {
-        boolean hov = mx >= x && mx < x + w && my >= y && my < y + ROW;
-        g.fill(x, y, x + w, y + ROW, hov ? 0xFF243056 : CELL);
-        String mode = switch (castMode) {
-            case CHARGE -> "Cargado";
-            case CHANNELED -> "Canalizado";
-            default -> "Instantáneo";
-        };
-        g.drawString(this.font, "Casteo: §e" + mode, x + 4, y + 3, TEXT, false);
-        g.drawString(this.font, "›", x + w - 8, y + 3, GOLD, false);
-    }
-
-    private void renderPreviewAndBalance(GuiGraphics g, int x, int y, int w, int h, int mouseX, int mouseY) {
-        g.drawCenteredString(this.font, "Vista previa", x + w / 2, y, GOLD);
-        int py = y + 12;
-        g.fill(x, py, x + w, py + h, 0xFF05070F);
-        g.fill(x, py, x + w, py + 1, BORDER);
-        // Vista previa animada: dibuja el EFECTO real del Hatsu proyectado desde el lanzador,
-        // con el estilo elegido como destello de conjuro alrededor de él.
-        int col = 0xFF000000 | (type.getColor() & 0xFFFFFF);
-        // Efecto que se muestra ahora mismo (cicla entre los seleccionados). Se pasa al lanzador 3D
-        // para orientarlo hacia el efecto y sincronizar su animación.
-        CustomEffect[] act = effects.toArray(new CustomEffect[0]);
-        CustomEffect shown = act.length == 0 ? null : act[((int) (anim / 70)) % act.length];
-        // Lanzador 3D (modelo GeckoLib del Examinador, una ENTIDAD APARTE). No se usa mc.player: renderizar
-        // la entidad-jugador local a escala grande en la GUI rompía el render (todo negro). Si el 3D falla,
-        // se cae al muñeco 2D de reserva.
-        boolean caster3D = renderCaster3D(g, x + 2, py + 14, x + w / 2, py + h - 13, shown);
-        renderEffectScene(g, x, py, w, h, col, caster3D, shown);
-        // Selector de estilo (clic en el preview: izquierda anterior / derecha siguiente).
-        String an = Component.translatable(animStyle.displayKey()).getString();
-        g.drawCenteredString(this.font, "‹ " + an + " ›", x + w / 2, py + h - 11, GOLD);
-        // Balance meter
-        int by = py + h + 5;
-        g.drawCenteredString(this.font, "Balance", x + w / 2, by, GOLD);
-        CustomHatsuData data = build();
-        double adv = HatsuBalance.advantageCost(data, type);
-        double credit = HatsuBalance.counterpartCredit(data);
-        double bal = adv - credit;
-        int barY = by + 11;
-        g.fill(x, barY, x + w / 2, barY + 8, 0xFF2A5A32);
-        g.fill(x + w / 2, barY, x + w, barY + 8, 0xFF5A2A2A);
-        // marcador: centro = 0; se desplaza a la derecha si sobra poder
-        double span = Math.max(6.0, adv + credit + 6.0);
-        int hx = x + w / 2 + (int) (Math.max(-1, Math.min(1, bal / span)) * (w / 2 - 4));
-        g.fill(hx - 2, barY - 2, hx + 2, barY + 10, bal <= 0.01 ? GREEN : RED);
-        g.drawCenteredString(this.font, bal <= 0.01 ? "§aBalanceada" : "§cSobran +" + fmt((float) bal), x + w / 2, barY + 11, TEXT);
-        g.drawCenteredString(this.font, trim("Ventaja " + fmt((float) adv) + "/" + fmt((float) HatsuBalance.maxBudget(hunterLevel())), w),
-                x + w / 2, barY + 21, DIM);
-    }
-
-    /** Vista previa 2D animada del estilo elegido (coloreada por tu tipo). */
-    private void renderStylePreview(GuiGraphics g, int cx, int cy, int rad, int color) {
-        double t = anim * 0.06;
-        switch (animStyle) {
-            case SPIRAL -> { for (int i = 0; i < 26; i++) { double a = t + i * 0.5, r = 2 + i * (rad / 28.0); dot(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), color); } }
-            case BURST -> { double r = (t * 20) % rad; for (int i = 0; i < 24; i++) { double a = i * 0.26; dot(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), color); } }
-            case RAY -> { for (int i = 0; i < rad * 2; i += 2) dot(g, cx - rad + (int) ((t * 30 + i) % (rad * 2)), cy, color); }
-            case ORBIT -> { for (int ring = 1; ring <= 3; ring++) for (int i = 0; i < 10; i++) { double a = t / ring + i * 0.63, r = ring * (rad / 3.5); dot(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), color); } }
-            case DOME -> { for (int i = 0; i < 26; i++) { double a = Math.PI - i * (Math.PI / 25), r = rad * 0.9; dot(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r * 0.6), color); } }
-            case RAIN -> { for (int i = 0; i < 14; i++) { int rx = cx - rad + i * rad * 2 / 14; int ry = cy - rad + (int) ((t * 40 + i * 7) % (rad * 2)); dot(g, rx, ry, color); } }
-            case WAVE -> { double r = (t * 25) % rad; for (int i = 0; i < 24; i++) { double a = i * 0.26; dot(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), color); } }
-            case PULSE -> { for (int k = 0; k < 3; k++) { double r = (t * 20 + k * rad / 3.0) % rad; for (int i = 0; i < 16; i++) { double a = i * 0.39; dot(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), color); } } }
-        }
-    }
-
-    private void dot(GuiGraphics g, int x, int y, int color) { g.fill(x, y, x + 2, y + 2, color); }
-
-    private void line(GuiGraphics g, int x1, int y1, int x2, int y2, int color) {
-        int steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
-        if (steps == 0) { dot(g, x1, y1, color); return; }
-        for (int i = 0; i <= steps; i++) {
-            dot(g, x1 + (x2 - x1) * i / steps, y1 + (y2 - y1) * i / steps, color);
-        }
-    }
-
-    private void ring(GuiGraphics g, int cx, int cy, int r, int color) {
-        int seg = Math.max(10, r);
-        for (int i = 0; i < seg; i++) {
-            double a = i * 2 * Math.PI / seg;
-            dot(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), color);
-        }
-    }
-
-    private static int lighten(int argb, float f) {
-        int a = (argb >>> 24) & 0xFF, r = (argb >> 16) & 0xFF, gc = (argb >> 8) & 0xFF, b = argb & 0xFF;
-        r = (int) (r + (255 - r) * f); gc = (int) (gc + (255 - gc) * f); b = (int) (b + (255 - b) * f);
-        return (a << 24) | (r << 16) | (gc << 8) | b;
-    }
-
-    private static int zoneKindColor(NenZone.Kind k) {
-        return switch (k) {
-            case FIRE -> 0xFFFF7A2A;
-            case FROST -> 0xFF7ECBFF;
-            case POISON -> 0xFF8FD44B;
-            case VOID -> 0xFFB080FF;
-        };
-    }
-
-    /**
-     * Escena animada del efecto real del Hatsu: un lanzador a la izquierda proyecta el efecto
-     * hacia la derecha. Si hay varios efectos, se turnan para que cada uno se vea. El estilo de
-     * animación elegido se dibuja como destello de conjuro alrededor del lanzador.
-     */
-    private void renderEffectScene(GuiGraphics g, int x, int py, int w, int h, int col, boolean caster3D, CustomEffect shown) {
-        int light = lighten(col, 0.5F);
-        int casterX = x + 14, casterY = py + h - 18;
-        int impactX = x + w - 20, impactY = py + h / 2;
-        int rad = Math.min(w, h) / 3;
-        // Suelo y figura del lanzador (el muñeco 2D solo si no hay modelo 3D).
-        g.fill(x + 6, casterY + 6, x + w - 6, casterY + 7, 0xFF1A2340);
-        if (!caster3D) {
-            g.fill(casterX - 1, casterY - 6, casterX + 1, casterY + 5, 0xFF33406A);
-            g.fill(casterX - 2, casterY - 10, casterX + 2, casterY - 6, 0xFF4A5890);
-        }
-        // Destello del estilo (el "conjuro") alrededor del lanzador, tenue.
-        renderStylePreview(g, casterX + 2, casterY - 2, Math.min(14, h / 4), (col & 0x00FFFFFF) | 0x77000000);
-
-        if (shown == null) return;
-        float ph = (anim % 40) / 40.0F; // bucle de ~2 s
-        switch (shown) {
-            case PROJECTILE -> drawProjectile(g, casterX, casterY - 3, impactX, impactY, ph, col, light);
-            case BEAM -> drawBeam(g, casterX, impactY, impactX - casterX, col, light);
-            case ZONE -> drawZone(g, impactX, impactY, ph, rad);
-            case IMPACT -> drawBurst(g, impactX, impactY, ph, rad, col, light);
-            case PULL -> drawPull(g, impactX, impactY, ph, rad, col, light);
-            case ENSNARE -> drawEnsnare(g, impactX, impactY, rad, col, light);
-            case CHAIN -> drawChain(g, casterX, casterY - 3, impactX, impactY, col, light);
-            case DASH -> drawDash(g, casterX, casterY - 3, impactX, ph, col, light);
-        }
-        if (effects.size() > 1) {
-            g.drawString(this.font, Component.translatable(shown.displayKey()), x + 4, py + 3, DIM, false);
-        }
-    }
-
-    /** Animación GeckoLib que mejor pega con cada efecto (cuerpo a cuerpo → golpe; a distancia → casteo). */
-    private static String animForEffect(CustomEffect e) {
-        if (e == null) return "cast";
-        return switch (e) {
-            case IMPACT, PULL, ENSNARE, DASH -> "attack";
-            default -> "cast"; // PROJECTILE, BEAM, ZONE, CHAIN
-        };
-    }
-
-    /**
-     * Dibuja el lanzador como un modelo 3D de GeckoLib (el maniquí Examinador, una <b>entidad aparte</b>)
-     * usando el helper de inventario de vanilla. <b>No se usa {@code mc.player}</b>: renderizar la
-     * entidad-jugador local a escala grande en la GUI rompía todo el render (pantalla negra). Lo orienta
-     * hacia el efecto (a la derecha) y sincroniza la animación con el efecto mostrado. Si algo falla, marca
-     * el fallo y devuelve {@code false} para caer al muñeco 2D (nunca crashea el GUI).
-     */
-    private boolean renderCaster3D(GuiGraphics g, int x1, int y1, int x2, int y2, CustomEffect shown) {
-        if (casterFailed) return false;
-        try {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.level == null) return false;
-            if (casterNpc == null) {
-                casterNpc = new ExaminerEntity(ModEntities.EXAMINER.get(), mc.level);
-            }
-            // Dispara la animación adecuada una vez por bucle (~2 s), sincronizada con el efecto.
-            int loop = (int) (anim / 40);
-            if (loop != lastCastLoop) {
-                lastCastLoop = loop;
-                casterNpc.triggerAnim(animForEffect(shown));
-            }
-            // Orientación fija en 3/4 mirando a la derecha, hacia el efecto. La caja se ajusta sola a su altura.
-            return NenUI.entityModel(g, x1, y1, x2, y2, x1 - 30, y1 + (y2 - y1) * 0.25F, casterNpc);
-        } catch (Throwable t) {
-            casterFailed = true;
-            return false;
-        }
-    }
-
-    private void drawProjectile(GuiGraphics g, int sx, int sy, int tx, int ty, float ph, int col, int light) {
-        int n = 1 + Math.max(0, Math.min(4, multishot));
-        for (int k = 0; k < n; k++) {
-            int off = (k == 0) ? 0 : ((k % 2 == 0 ? 1 : -1) * (6 + 4 * (k / 2)));
-            int endY = ty + off;
-            int px = (int) (sx + (tx - sx) * ph);
-            int pyv = (int) (sy + (endY - sy) * ph);
-            for (int tI = 1; tI <= 4; tI++) {
-                float tp = ph - tI * 0.05F;
-                if (tp < 0) continue;
-                dot(g, (int) (sx + (tx - sx) * tp), (int) (sy + (endY - sy) * tp), light);
-            }
-            g.fill(px - 1, pyv - 1, px + 2, pyv + 2, col);
-            g.fill(px, pyv, px + 1, pyv + 1, 0xFFFFFFFF);
-        }
-        if (homing) {
-            for (int i = 0; i <= 10; i++) {
-                if (i % 2 != 0) continue;
-                double a = i / 10.0;
-                dot(g, (int) (sx + (tx - sx) * a), (int) (sy + (ty - sy) * a - Math.sin(a * Math.PI) * 10), 0xFF6FA8FF);
-            }
-        }
-        if (ph > 0.88F) drawBurst(g, tx, ty, (ph - 0.88F) / 0.12F, 9, col, light);
-    }
-
-    private void drawBeam(GuiGraphics g, int sx, int sy, int len, int col, int light) {
-        double half = Math.toRadians(beamAngle);
-        for (int i = 0; i <= len; i += 2) {
-            int spread = (int) (Math.tan(half) * i);
-            int step = Math.max(2, spread / 3);
-            for (int s = -spread; s <= spread; s += step) {
-                if (((i + Math.abs(s)) / 2 + (int) (anim * 0.3)) % 3 == 0) continue; // parpadeo
-                int c = (Math.abs(s) < 2) ? 0xFFFFFFFF : (Math.abs(s) < spread / 2 ? col : light);
-                dot(g, sx + i, sy + s, c);
-            }
-        }
-    }
-
-    private void drawZone(GuiGraphics g, int cx, int cy, float ph, int maxR) {
-        int kc = zoneKindColor(zoneKind);
-        int r = (int) (maxR * (0.3F + 0.7F * ph));
-        ring(g, cx, cy, r, kc);
-        ring(g, cx, cy, (int) (r * 0.6), lighten(kc, 0.4F));
-        for (int i = 0; i < 8; i++) {
-            double a = i * 0.785 + anim * 0.1;
-            int drift = (int) ((anim * 0.6 + i * 5) % Math.max(1, maxR));
-            switch (zoneKind) {
-                case FIRE -> dot(g, cx + (int) (Math.cos(a) * r * 0.5), cy - drift / 2, kc);
-                case FROST -> dot(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), kc);
-                case POISON -> dot(g, cx + (int) (Math.cos(a) * r * 0.7), cy + drift / 3, kc);
-                case VOID -> dot(g, cx + (int) (Math.cos(a) * (r - drift % Math.max(1, r))),
-                        cy + (int) (Math.sin(a) * (r - drift % Math.max(1, r))), kc);
-            }
-        }
-    }
-
-    private void drawBurst(GuiGraphics g, int cx, int cy, float ph, int maxR, int col, int light) {
-        int r = (int) (maxR * ph);
-        for (int i = 0; i < 12; i++) {
-            double a = i * (Math.PI / 6);
-            line(g, cx, cy, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), (i % 2 == 0) ? col : light);
-        }
-        g.fill(cx - 1, cy - 1, cx + 2, cy + 2, 0xFFFFFFFF);
-    }
-
-    private void drawPull(GuiGraphics g, int cx, int cy, float ph, int maxR, int col, int light) {
-        for (int i = 0; i < 8; i++) {
-            double a = i * (Math.PI / 4);
-            int r = (int) (maxR * (1 - ph));
-            int hx = cx + (int) (Math.cos(a) * r), hy = cy + (int) (Math.sin(a) * r);
-            line(g, cx + (int) (Math.cos(a) * (r + 6)), cy + (int) (Math.sin(a) * (r + 6)), hx, hy, col);
-            dot(g, hx, hy, light);
-        }
-        g.fill(cx - 1, cy - 1, cx + 2, cy + 2, col);
-    }
-
-    private void drawEnsnare(GuiGraphics g, int cx, int cy, int maxR, int col, int light) {
-        int r = (int) (maxR * 0.9);
-        for (int rg = 1; rg <= 3; rg++) ring(g, cx, cy, r * rg / 3, (rg % 2 == 0) ? light : col);
-        for (int i = 0; i < 8; i++) {
-            double a = i * (Math.PI / 4);
-            line(g, cx, cy, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), light);
-        }
-        double a = anim * 0.15;
-        dot(g, cx + (int) (Math.cos(a) * r * 0.66), cy + (int) (Math.sin(a) * r * 0.66), 0xFFFFFFFF);
-    }
-
-    private void drawChain(GuiGraphics g, int sx, int sy, int tx, int ty, int col, int light) {
-        int n = Math.min(4, 1 + Math.max(1, jumps));
-        boolean flash = ((int) (anim * 0.5)) % 2 == 0;
-        int px = sx, pyv = sy;
-        for (int k = 1; k <= n; k++) {
-            int nx = sx + (tx - sx) * k / n;
-            int ny = ty + ((k % 2 == 0) ? -1 : 1) * (10 + k * 3);
-            int lx = px, ly = pyv, seg = 4;
-            for (int s = 1; s <= seg; s++) {
-                int mx2 = px + (nx - px) * s / seg;
-                int my2 = pyv + (ny - pyv) * s / seg + ((s % 2 == 0) ? 3 : -3);
-                line(g, lx, ly, mx2, my2, flash ? 0xFFFFFFFF : col);
-                lx = mx2; ly = my2;
-            }
-            g.fill(nx - 1, ny - 1, nx + 2, ny + 2, light);
-            px = nx; pyv = ny;
-        }
-    }
-
-    private void drawDash(GuiGraphics g, int sx, int sy, int tx, float ph, int col, int light) {
-        int endX = sx + (int) ((tx - sx) * 0.7);
-        int cxp = (int) (sx + (endX - sx) * ph);
-        for (int i = 0; i < 5; i++) {
-            int gx = (int) (sx + (endX - sx) * Math.max(0, ph - i * 0.12F));
-            dot(g, gx, sy, (i == 0) ? col : light);
-            dot(g, gx, sy - 4, (i == 0) ? col : light);
-        }
-        g.fill(cxp - 1, sy - 6, cxp + 1, sy + 2, col);
-    }
-
-    private void renderChecklist(GuiGraphics g, int x, int y, int w, int mx, int my) {
-        g.drawString(this.font, "✔ Contrapartes", x, y, GOLD, false);
-        Counterpart[] all = Counterpart.values();
-        int rows = checkRows();
-        String full = null;
-        cpScroll = Math.max(0, Math.min(cpScroll, Math.max(0, all.length - rows)));
-        for (int r = 0; r < rows; r++) {
-            int i = cpScroll + r;
-            if (i >= all.length) break;
-            int ry = y + ROW + r * ROW;
-            boolean on = counterparts.contains(all[i]);
-            boolean hov = mx >= x && mx < x + w && my >= ry && my < ry + 14;
-            g.fill(x, ry, x + 10, ry + 10, on ? RED : CELL);
-            if (on) g.drawString(this.font, "✔", x + 1, ry + 1, 0xFFFFFFFF, false);
-            String nm = Component.translatable(all[i].displayKey()).getString() + " §8+" + all[i].credit();
-            g.drawString(this.font, trim(nm, w - 14), x + 14, ry + 1, hov ? GOLD : TEXT, false);
-            if (hov && this.font.width(nm) > w - 14) full = nm;
-        }
-        if (all.length > rows) g.drawString(this.font, "▲▼", x + w - 12, y, DIM, false);
-        if (full != null) g.renderTooltip(this.font, Component.literal(full), mx, my);
-    }
-
-    private void renderSlotsAndButtons(GuiGraphics g, int mx, int my) {
-        for (int i = 0; i < 3; i++) {
-            int sx = slotX(i), y = top() + 4;
-            boolean sel = i == slot;
-            boolean avail = i < slots;
-            g.fill(sx, y, sx + 16, y + 14, sel ? CELL_SEL : CELL);
-            g.drawString(this.font, String.valueOf(i + 1), sx + 5, y + 3, avail ? (sel ? GOLD : TEXT) : DIM, false);
-        }
-        String[] btn = {"GUARDAR", "EXPORTAR", "IMPORTAR"};
-        for (int i = 0; i < 3; i++) {
-            int bx = buttonX(i), y = footY();
-            boolean hov = mx >= bx && mx < bx + 62 && my >= y && my < y + 16;
-            NenUI.button(g, this.font, Component.literal(btn[i]), bx, y, 62, 16, true, hov);
-        }
-    }
-
-    @Override
-    public boolean mouseClicked(double mxD, double myD, int button) {
-        int mx = (int) mxD, my = (int) myD;
+    public void render(GuiGraphics g, int mx, int my, float partial) {
+        this.renderBackground(g, mx, my, partial);
+        hint = null;
+        pointed = null;
+        CustomHatsuData now = draft().build();
         int l = left(), t = top();
-        // Volver al Árbol de Hatsu (padre desde el que se abre el Creador).
-        if (inBackChip(mx, my, l + 4, t + 3, "‹ Volver")) {
-            net.minecraft.client.Minecraft.getInstance().setScreen(new UmbrellaTreeScreen());
-            return true;
-        }
-        int c0 = colX(0), c1 = colX(1), c2 = colX(2), c3 = colX(3);
-        int gy = bodyY();
+        NenUI.cardPanel(g, l, t, W, H);
+        g.drawCenteredString(this.font, this.title, l + W / 2, t + 7, GOLD);
+        drawBackChip(g, l + 6, t + 4, mx, my, tr("back").getString());
+        slots(g, mx, my);
 
-        // Preview: clic izquierda = estilo anterior, derecha = siguiente
-        int pvW = colW(2), pvPy = gy + 12, pvH = previewH();
-        if (mx >= c2 && mx < c2 + pvW && my >= pvPy && my < pvPy + pvH) {
-            cycleStyle(mx < c2 + pvW / 2 ? -1 : 1);
-            return true;
-        }
+        g.fill(l + 8, t + 26, l + 8 + LEFT_W, t + 41, CELL);
+        g.fill(l + 8, t + 40, l + 8 + LEFT_W, t + 41, nameBox.isFocused() ? GOLD : BORDER);
+        stage.render(g, now, l + 8, t + STAGE_Y, LEFT_W, STAGE_H);
+        style(g, mx, my);
+        facts(g, now, mx, my);
 
-        // Efectos
-        CustomEffect[] fx = CustomEffect.values();
-        for (int i = 0; i < fx.length; i++) {
-            int cy = gy + ROW + i * ROW;
-            if (mx >= c0 && mx < c0 + colW(0) && my >= cy && my < cy + ROW - 1) {
-                if (!effects.add(fx[i])) effects.remove(fx[i]);
-                return true;
+        for (Tab each : Tab.values()) tab(g, each, mx, my);
+        switch (tab) {
+            case EFFECTS -> effects(g, now, mx, my);
+            case DIALS -> dials(g, now, mx, my);
+            case OATHS -> oaths(g, now, mx, my);
+        }
+        balance(g, now, mx, my);
+        hint(g);
+        super.render(g, mx, my, partial);
+    }
+
+    private void slots(GuiGraphics g, int mx, int my) {
+        for (int i = 0; i < SLOTS; i++) {
+            int x = slotX(i), y = top() + 3;
+            boolean open = i < slots, on = i == slot, over = in(mx, my, x, y, 16, 14);
+            g.fill(x, y, x + 16, y + 14, on ? CELL_ON : CELL);
+            g.fill(x, y + 13, x + 16, y + 14, on ? GOLD : open ? BORDER : TRACK);
+            if (open) {
+                g.drawString(this.font, String.valueOf(i + 1), x + 5, y + 3, on ? GOLD : over ? TEXT : DIM, false);
+                if (changed(i)) g.fill(x + 12, y + 2, x + 14, y + 4, PRICE);
+                else if (saved(i) != null) g.fill(x + 12, y + 2, x + 14, y + 4, GOOD);
+            } else { // un candado
+                g.fill(x + 5, y + 6, x + 11, y + 10, OFF);
+                g.fill(x + 6, y + 3, x + 10, y + 4, OFF);
+                g.fill(x + 6, y + 3, x + 7, y + 6, OFF);
+                g.fill(x + 9, y + 3, x + 10, y + 6, OFF);
+            }
+            if (over) {
+                CustomHatsuData saved = saved(i);
+                hint = !open ? tr("slot.locked", i == 1 ? 8 : 16)
+                        : changed(i) ? tr("slot.changed") : saved == null ? tr("slot.empty") : tr("slot.saved", saved.name());
             }
         }
-        // Ajustes por efecto (cíclicos): zona, cono del rayo, salto de la cadena.
-        int cfgY = effectConfigY();
-        int cfgW = colW(0);
-        if (effects.contains(CustomEffect.ZONE)) {
-            if (my >= cfgY && my < cfgY + 10 && mx >= c0 && mx < c0 + cfgW) {
-                NenZone.Kind[] ks = NenZone.Kind.values();
-                zoneKind = ks[(zoneKind.ordinal() + 1) % ks.length];
-                return true;
-            }
-            cfgY += 11;
+    }
+
+    private void style(GuiGraphics g, int mx, int my) {
+        int x = left() + 8, y = top() + STAGE_Y + STAGE_H + 1;
+        boolean over = in(mx, my, x, y, LEFT_W, 13);
+        g.fill(x, y, x + LEFT_W, y + 13, over ? CELL_ON : CELL);
+        Component name = tr("style", Component.translatable(draft().animStyle().displayKey()));
+        g.drawCenteredString(this.font, name, x + LEFT_W / 2, y + 3, TEXT);
+        g.drawString(this.font, "‹", x + 5, y + 3, over && mx < x + LEFT_W / 2 ? GOLD : BORDER, false);
+        g.drawString(this.font, "›", x + LEFT_W - 9, y + 3, over && mx >= x + LEFT_W / 2 ? GOLD : BORDER, false);
+        if (over) hint = tr("style.desc");
+    }
+
+    /** Lo que de verdad te va a costar: aura con tu tipo y tu maestría, recarga y tiempo de carga. */
+    private void facts(GuiGraphics g, CustomHatsuData now, int mx, int my) {
+        INenCapability cap = ClientNenData.localPlayer();
+        HatsuTechnique tech = new CustomHatsuTechnique(HatsuLookup.slotId(slot), now);
+        double extra = now.counterparts().contains(Counterpart.HIGH_COST) ? 8 : 0;
+        Component aura;
+        if (now.castMode() == HatsuCastMode.CHANNELED) {
+            double perSecond = cap == null ? 0 : 20 * tech.channelCostPerTick(cap.getNenType()) * HunterAttributes.hatsuCostMult(cap);
+            aura = tr("fact.per_second", number(Math.round(perSecond)));
+        } else {
+            aura = Component.literal(number(Math.round((cap == null ? now.baseCost() : tech.realCost(cap)) + extra)));
         }
-        if (effects.contains(CustomEffect.BEAM)) {
-            if (my >= cfgY && my < cfgY + 10 && mx >= c0 && mx < c0 + cfgW) {
-                beamAngle = cycle(beamAngle, BEAM_ANGLES);
-                return true;
+        double rest = now.cooldownTicks() / 20.0 + (now.counterparts().contains(Counterpart.LONG_COOLDOWN) ? 5 : 0);
+        Component ready = switch (now.castMode()) {
+            case INSTANT -> tr("fact.now");
+            case CHARGE -> tr("seconds", number(tech.maxChargeTicks() / 20.0));
+            case CAST_TIME -> tr("seconds", number(tech.castTimeTicks() / 20.0));
+            case CHANNELED -> tr("fact.up_to", number(tech.maxChannelTicks() / 20.0));
+        };
+        fact(g, 0, "aura", aura, mx, my);
+        fact(g, 1, "rest", tr("seconds", number(rest)), mx, my);
+        fact(g, 2, "ready", ready, mx, my);
+    }
+
+    private void fact(GuiGraphics g, int i, String key, Component value, int mx, int my) {
+        int w = (LEFT_W - 4) / 3, x = left() + 8 + i * (w + 2), y = top() + 179;
+        g.fill(x, y, x + w, y + 33, CELL);
+        g.fill(x, y + 32, x + w, y + 33, TRACK);
+        g.drawCenteredString(this.font, tr("fact." + key), x + w / 2, y + 6, DIM);
+        int shown = this.font.width(value);
+        NenUI.fitText(g, this.font, value, x + Math.max(3, (w - shown) / 2), y + 18, w - 6, 0xFFFFFFFF);
+        if (in(mx, my, x, y, w, 33)) hint = tr("fact." + key + ".desc");
+    }
+
+    private void tab(GuiGraphics g, Tab each, int mx, int my) {
+        int x = tabX(each.ordinal()), y = top() + 26, w = tabW();
+        boolean on = tab == each, over = in(mx, my, x, y, w, 15);
+        g.fill(x, y, x + w, y + 15, on ? 0xFF3A3014 : CELL);
+        g.fill(x, y, x + w, y + 1, on || over ? GOLD : BORDER);
+        int count = each == Tab.EFFECTS ? draft().effects().size() : each == Tab.OATHS ? draft().oaths().size() : 0;
+        Component label = tr("tab." + low(each));
+        if (count > 0) label = Component.empty().append(label).append(" " + count);
+        g.drawCenteredString(this.font, label, x + w / 2, y + 4, on ? GOLD : over ? TEXT : DIM);
+    }
+
+    // Pestaña 1: qué hace y cómo se lanza.
+
+    private void effects(GuiGraphics g, CustomHatsuData now, int mx, int my) {
+        for (CustomEffect effect : CustomEffect.values()) {
+            int i = effect.ordinal(), x = colX(i), y = effectY(i);
+            boolean on = draft().effects().contains(effect), over = in(mx, my, x, y, COL_W, 20);
+            g.fill(x, y, x + COL_W, y + 20, on || over ? CELL_ON : CELL);
+            g.fill(x, y, x + 2, y + 20, on ? color() : over ? GOLD : TRACK);
+            HatsuTechnique like = HatsuRegistry.get(EFFECT_ICONS[i]);
+            if (like != null) HatsuIcons.draw(g, like, x + 5, y + 2);
+            g.drawString(this.font, Component.translatable(effect.displayKey()), x + 26, y + 6, on ? 0xFFFFFFFF : over ? TEXT : DIM, false);
+            if (over) hint = tr("effect." + low(effect));
+            if (!on) {
+                String price = "+" + number(AdvantageDim.EXTRA_EFFECTS.costPerUnit());
+                g.drawString(this.font, price, x + COL_W - 5 - this.font.width(price), y + 6, over ? PRICE : OFF, false);
             }
-            cfgY += 11;
         }
-        if (effects.contains(CustomEffect.CHAIN)) {
-            if (my >= cfgY && my < cfgY + 10 && mx >= c0 && mx < c0 + cfgW) {
-                chainRange = cycle(chainRange, CHAIN_RANGES);
-                return true;
+        g.drawString(this.font, tr("mode"), rx(), bodyY() + 93, GOLD, false);
+        for (HatsuCastMode mode : HatsuCastMode.values()) {
+            int x = modeX(mode.ordinal()), y = modeY(), w = modeW();
+            boolean on = now.castMode() == mode, over = in(mx, my, x, y, w, 15);
+            g.fill(x, y, x + w, y + 15, on ? CELL_ON : CELL);
+            g.fill(x, y + 14, x + w, y + 15, on ? color() : over ? GOLD : TRACK);
+            Component name = tr("mode." + low(mode));
+            NenUI.fitText(g, this.font, name, x + Math.max(3, (w - this.font.width(name)) / 2), y + 3, w - 6, on ? 0xFFFFFFFF : over ? TEXT : DIM);
+        }
+        wrap(g, tr("mode." + low(now.castMode()) + ".desc", number(AdvantageDim.INSTANT.costPerUnit())), rx(), modeY() + 19, RIGHT_W, 2, DIM);
+    }
+
+    // Pestaña 2: con cuánta fuerza. Solo los ajustes que usa la técnica.
+
+    /** El tipo de zona va el primero cuando hay zona: no es una cifra. */
+    private boolean hasZone() { return draft().effects().contains(CustomEffect.ZONE); }
+
+    private int cells() { return draft().dials().size() + (hasZone() ? 1 : 0); }
+    private int maxScroll() { return Math.max(0, (cells() + 1) / 2 - DIAL_ROWS); }
+    private int dialW() { return maxScroll() > 0 ? COL_W - 3 : COL_W; }
+    private int dialX(int cell) { return rx() + cell % 2 * (dialW() + 4); }
+    private int dialY(int cell) { return bodyY() + (cell / 2 - scroll) * DIAL_ROW; }
+    private boolean shown(int cell) { return cell / 2 >= scroll && cell / 2 < scroll + DIAL_ROWS; }
+
+    private void dials(GuiGraphics g, CustomHatsuData now, int mx, int my) {
+        scroll = Math.min(scroll, maxScroll());
+        int cell = 0;
+        if (hasZone()) zoneKinds(g, cell++, mx, my);
+        for (HatsuDial dial : draft().dials()) dial(g, dial, cell++, now, mx, my);
+        if (maxScroll() > 0) {
+            int x = rx() + RIGHT_W - 2, h = BODY_H * DIAL_ROWS / ((cells() + 1) / 2), y = bodyY() + (BODY_H - h) * scroll / maxScroll();
+            g.fill(x, bodyY(), x + 2, bodyY() + BODY_H, TRACK);
+            g.fill(x, y, x + 2, y + h, BORDER);
+        }
+    }
+
+    private void zoneKinds(GuiGraphics g, int cell, int mx, int my) {
+        if (!shown(cell)) return;
+        int x = dialX(cell), y = dialY(cell), w = dialW();
+        g.fill(x, y, x + w, y + DIAL_ROW - 2, CELL);
+        NenUI.fitText(g, this.font, Component.translatable("hatsu.myhunterxh.custom.zonekind." + low(draft().zoneKind())), x + 4, y + 5,
+                w - 72, TEXT);
+        for (NenZone.Kind kind : NenZone.Kind.values()) {
+            int kx = zoneX(cell, kind);
+            boolean on = draft().zoneKind() == kind, over = in(mx, my, kx, y + 3, 13, 12);
+            g.fill(kx - 1, y + 2, kx + 14, y + 16, on ? 0xFFFFFFFF : over ? GOLD : TRACK);
+            g.fill(kx, y + 3, kx + 13, y + 15, HatsuStage.zoneColor(kind));
+        }
+        if (in(mx, my, x, y, w, DIAL_ROW - 2)) hint = tr("zone.desc");
+    }
+
+    private int zoneX(int cell, NenZone.Kind kind) { return dialX(cell) + dialW() - 66 + kind.ordinal() * 16; }
+
+    private void dial(GuiGraphics g, HatsuDial dial, int cell, CustomHatsuData now, int mx, int my) {
+        if (!shown(cell)) return;
+        int x = dialX(cell), y = dialY(cell), w = dialW();
+        boolean over = dragging == null ? in(mx, my, x, y, w, DIAL_ROW - 2) : dragging == dial;
+        double value = draft().get(dial), cost = HatsuBalance.dimCost(dial.dim, now, type);
+        g.fill(x, y, x + w, y + DIAL_ROW - 2, over ? CELL_ON : CELL);
+        Component text = valueText(dial, value);
+        int tw = this.font.width(text);
+        NenUI.fitText(g, this.font, Component.translatable(dial.key()), x + 4, y + 2, w - tw - 12, over ? GOLD : TEXT);
+        g.drawString(this.font, text, x + w - 4 - tw, y + 2, 0xFFFFFFFF, false);
+
+        int bx = x + 4, bw = trackW(), by = y + 13;
+        g.fill(bx, by, bx + bw, by + 2, TRACK);
+        if (dial.isSwitch()) {
+            boolean on = value > 0;
+            g.fill(bx, by - 1, bx + 18, by + 3, on ? color() : TRACK);
+            g.fill(on ? bx + 12 : bx, by - 2, on ? bx + 18 : bx + 6, by + 4, on ? 0xFFFFFFFF : DIM);
+        } else {
+            int at = bx + (int) Math.round(bw * (value - dial.min) / (dial.max - dial.min));
+            int free = bx + (int) Math.round(bw * (dial.start() - dial.min) / (dial.max - dial.min));
+            g.fill(Math.min(at, free), by, Math.max(at, free), by + 2, cost > 0 ? PRICE : NenUI.withAlpha(color(), 150));
+            g.fill(free, by - 2, free + 1, by + 4, DIM); // hasta aquí es gratis
+            g.fill(at - 1, by - 2, at + 2, by + 4, over ? GOLD : 0xFFFFFFFF);
+        }
+        if (cost > 0.004) {
+            String price = number(cost);
+            g.drawString(this.font, price, x + w - 4 - this.font.width(price), y + 10, PRICE, false);
+        }
+        if (over) {
+            pointed = dial;
+            hint = Component.empty().append(Component.translatable(dial.key() + ".desc")).append(" ").append(affinity(dial.dim));
+        }
+    }
+
+    private int trackW() { return dialW() - 32; }
+
+    /** A quién le sale barato, si es que le sale a alguien. */
+    private Component affinity(AdvantageDim dim) {
+        if (dim.homeA() == null) return Component.empty();
+        Component homes = Component.translatable(dim.homeA().getTranslationKey());
+        if (dim.homeB() != null) {
+            homes = Component.empty().append(homes).append(", ").append(Component.translatable(dim.homeB().getTranslationKey()));
+        }
+        return tr("affinity", homes, number(HatsuBalance.affinityMult(type, dim.homeA(), dim.homeB())));
+    }
+
+    private static Component valueText(HatsuDial dial, double v) {
+        return switch (dial) {
+            case HOMING, SELF_BUFF -> tr(v > 0 ? "yes" : "no");
+            case RANGE, RADIUS, CHAIN_RANGE -> tr("blocks", number(v));
+            case DURATION, COOLDOWN -> tr("seconds", number(v / 20.0));
+            case SPEED, PULL_FORCE, KNOCKBACK -> Component.literal("×" + number(v));
+            case LIFESTEAL -> Component.literal(number(v * 100) + " %");
+            case BEAM_ANGLE -> Component.literal(number(v * 2) + "°"); // se guarda el medio ángulo
+            case MULTISHOT, PIERCE -> Component.literal("+" + number(v));
+            case SELF_HEAL -> Component.literal(number(v / 2) + " ♥");
+            default -> Component.literal(number(v));
+        };
+    }
+
+    // Pestaña 3: a cambio de qué.
+
+    private void oaths(GuiGraphics g, CustomHatsuData now, int mx, int my) {
+        for (Counterpart oath : Counterpart.values()) {
+            int i = oath.ordinal(), x = colX(i), y = oathY(i);
+            boolean on = draft().oaths().contains(oath), over = in(mx, my, x, y, COL_W, OATH_ROW - 1), fits = oath.appliesTo(now);
+            g.fill(x, y, x + COL_W, y + OATH_ROW - 1, on && fits ? 0xFF3A1A22 : over ? CELL_ON : CELL);
+            g.fill(x, y, x + 2, y + OATH_ROW - 1, on && fits ? BAD : over ? GOLD : TRACK);
+            String points = "+" + oath.credit();
+            int pw = this.font.width(points);
+            NenUI.fitText(g, this.font, Component.translatable(oath.displayKey()), x + 6, y + 2, COL_W - pw - 14,
+                    !fits ? OFF : on ? 0xFFFFFFFF : over ? TEXT : DIM);
+            g.drawString(this.font, points, x + COL_W - 4 - pw, y + 2, !fits ? OFF : on ? GOOD : GOLD, false);
+            if (over) {
+                Component what = tr("oath." + low(oath));
+                hint = fits ? what : Component.empty().append(what).append(" ").append(tr("oath.useless"));
             }
-            cfgY += 11;
         }
-        // Params -/+ (lista con scroll)
-        int px = c1, pw = colW(1);
-        for (int r = 0; r < paramRows(); r++) {
-            int i = paramScroll + r;
-            if (i >= PARAM_COUNT) break;
-            int ry = gy + ROW + 2 + r * ROW;
-            if (my >= ry - 1 && my < ry + 9) {
-                if (mx >= px + pw - 22 && mx < px + pw - 12) { adjust(i, -1); return true; }
-                if (mx >= px + pw - 10 && mx < px + pw) { adjust(i, +1); return true; }
+    }
+
+    // ── La balanza y los botones ──────────────────────────────────────────────
+
+    private void balance(GuiGraphics g, CustomHatsuData now, int mx, int my) {
+        int x = left() + 8, y = footY();
+        double spent = HatsuBalance.advantageCost(now, type), paid = HatsuBalance.counterpartCredit(now), limit = HatsuBalance.maxBudget(level);
+        double span = Math.max(limit, Math.max(spent, paid));
+        int covered = (int) (BAR_W * Math.min(spent, paid) / span), all = (int) (BAR_W * spent / span), top = (int) (BAR_W * limit / span);
+        g.fill(x, y, x + BAR_W, y + 7, TRACK);
+        g.fill(x, y, x + covered, y + 7, 0xFF3E9A55);
+        g.fill(x + covered, y, x + all, y + 7, BAD);
+        int credit = (int) (BAR_W * paid / span); // hasta dónde llegan las contrapartes
+        g.fill(x + credit - (credit > 0 ? 1 : 0), y - 2, x + credit + 1, y + 9, GOOD);
+        if (top < BAR_W) g.fill(x + top - 1, y - 2, x + top, y + 9, 0xFFFFFFFF);
+
+        String problem = HatsuBalance.validate(now, type, level);
+        Component verdict;
+        int tint;
+        if (spent > limit + 0.01) {
+            verdict = tr("over", number(limit));
+            tint = BAD;
+        } else if (problem != null) {
+            verdict = tr("missing", number(Math.ceil((spent - paid) * 10) / 10));
+            tint = PRICE;
+        } else {
+            verdict = tr(paid - spent > 0.95 ? "spare" : "even", number(Math.floor((paid - spent) * 10) / 10));
+            tint = GOOD;
+        }
+        g.drawString(this.font, tr("spent", number(Math.round(spent * 10) / 10.0), number(limit)), x, y + 11, TEXT, false);
+        Component credits = tr("paid", number(paid));
+        g.drawString(this.font, credits, x + BAR_W - this.font.width(credits), y + 11, DIM, false);
+        NenUI.fitText(g, this.font, verdict, x, y + 22, BAR_W, tint);
+        if (in(mx, my, x, y - 3, BAR_W, 34)) hint = tr("balance.desc", level);
+
+        // El servidor contesta sincronizando: cuando lo guardado es lo que hay en pantalla, está hecho.
+        if (savingSince > 0) {
+            if (!changed(slot) && saved(slot) != null) {
+                say(tr("saved", slot + 1, Component.keybind("key.myhunterxh.hatsu_loadout")), GOOD);
+                savingSince = 0;
+            } else if (Util.getMillis() - savingSince > 4000) {
+                say(tr("not_saved"), BAD);
+                savingSince = 0;
             }
         }
-        // Modo de casteo
-        if (mx >= c1 && mx < c1 + colW(1) && my >= castY() && my < castY() + ROW) {
-            castMode = switch (castMode) {
-                case INSTANT -> HatsuCastMode.CHARGE;
-                case CHARGE -> HatsuCastMode.CHANNELED;
-                default -> HatsuCastMode.INSTANT;
-            };
+        button(g, tr("copy"), sideX(), y - 2, SIDE_W, 15, true, mx, my, "copy.desc");
+        button(g, tr("paste"), sideX(), y + 15, SIDE_W, 15, true, mx, my, "paste.desc");
+        button(g, tr(canSave() || problem != null ? "save" : "up_to_date"), saveX(), y - 2, SAVE_W, 32, canSave(), mx, my,
+                problem != null ? "save.blocked" : "save.desc");
+    }
+
+    private boolean canSave() {
+        return savingSince == 0 && (changed(slot) || saved(slot) == null) && HatsuBalance.validate(draft().build(), type, level) == null;
+    }
+
+    private void button(GuiGraphics g, Component label, int x, int y, int w, int h, boolean active, int mx, int my, String desc) {
+        boolean over = in(mx, my, x, y, w, h);
+        NenUI.button(g, this.font, label, x, y, w, h, active, active && over);
+        if (over) hint = tr(desc);
+    }
+
+    /** La franja que explica: un aviso recién dado, lo que hay bajo el ratón o, si no hay nada, para qué es la pestaña. */
+    private void hint(GuiGraphics g) {
+        int x = rx(), y = top() + HINT_Y;
+        g.fill(x, y, x + RIGHT_W, y + 23, 0xFF100D18);
+        // Recién dado, el aviso manda: el ratón sigue encima del botón que lo ha provocado.
+        long left = notice == null ? 0 : noticeUntil - Util.getMillis();
+        boolean telling = left > 0 && (hint == null || leaving || left > 2500);
+        g.fill(x, y, x + 2, y + 23, telling ? noticeColor : hint != null ? GOLD : BORDER);
+        Component text = telling ? notice : hint != null ? hint : tr("tab." + low(tab) + ".desc", number(AdvantageDim.EXTRA_EFFECTS.costPerUnit()));
+        wrap(g, text, x + 6, y + 2, RIGHT_W - 9, 2, telling ? noticeColor : hint != null ? TEXT : DIM);
+    }
+
+    private void say(Component text, int color) {
+        notice = text;
+        noticeColor = color;
+        noticeUntil = Util.getMillis() + 5000;
+    }
+
+    private void wrap(GuiGraphics g, Component text, int x, int y, int w, int max, int color) {
+        List<FormattedCharSequence> lines = this.font.split(text, w);
+        for (int i = 0; i < Math.min(max, lines.size()); i++) g.drawString(this.font, lines.get(i), x, y + i * 10, color, false);
+    }
+
+    private int color() { return 0xFF000000 | type.getColor(); }
+
+    private static String number(double v) {
+        double shown = Math.round(v * 10) / 10.0;
+        return shown == Math.rint(shown) ? String.valueOf((long) shown) : String.format(Locale.ROOT, "%.1f", shown);
+    }
+
+    // ── Entrada ───────────────────────────────────────────────────────────────
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        int l = left(), t = top();
+        if (inBackChip(mx, my, l + 6, t + 4, tr("back").getString())) {
+            onClose();
             return true;
         }
-        // Contrapartes
-        Counterpart[] cps = Counterpart.values();
-        int chW = colW(3);
-        for (int r = 0; r < checkRows(); r++) {
-            int i = cpScroll + r;
-            if (i >= cps.length) break;
-            int ry = gy + ROW + r * ROW;
-            if (mx >= c3 && mx < c3 + chW && my >= ry && my < ry + 14) {
-                if (!counterparts.add(cps[i])) counterparts.remove(cps[i]);
+        leaving = false;
+        this.setFocused(null);
+        for (int i = 0; i < slots; i++) {
+            if (in(mx, my, slotX(i), t + 3, 16, 14)) {
+                slot = i;
+                nameBox.setValue(draft().name());
                 return true;
             }
         }
-        // Slots + botones
-        for (int i = 0; i < 3; i++) {
-            if (i < slots && mx >= slotX(i) && mx < slotX(i) + 16 && my >= t + 4 && my < t + 18) {
-                loadSlot(i); return true;
-            }
+        int styleY = t + STAGE_Y + STAGE_H + 1;
+        if (in(mx, my, l + 8, styleY, LEFT_W, 13)) {
+            AnimStyle[] all = AnimStyle.values();
+            int step = mx < l + 8 + LEFT_W / 2.0 ? all.length - 1 : 1;
+            draft().setAnimStyle(all[(draft().animStyle().ordinal() + step) % all.length]);
+            return true;
         }
-        for (int i = 0; i < 3; i++) {
-            if (mx >= buttonX(i) && mx < buttonX(i) + 62 && my >= footY() && my < footY() + 16) {
-                if (i == 0) doSave();
-                else if (i == 1) doExport();
-                else doImport();
+        for (Tab each : Tab.values()) {
+            if (in(mx, my, tabX(each.ordinal()), t + 26, tabW(), 15)) {
+                tab = each;
+                scroll = 0;
                 return true;
             }
         }
-        return super.mouseClicked(mxD, myD, button);
+        if (in(mx, my, saveX(), footY() - 2, SAVE_W, 32)) {
+            if (canSave()) save();
+            return true;
+        }
+        if (in(mx, my, sideX(), footY() - 2, SIDE_W, 15)) {
+            this.minecraft.keyboardHandler.setClipboard(draft().build().export());
+            say(tr("copied"), GOOD);
+            return true;
+        }
+        if (in(mx, my, sideX(), footY() + 15, SIDE_W, 15)) {
+            paste();
+            return true;
+        }
+        if (clickedInTab(mx, my)) return true;
+        return super.mouseClicked(mx, my, button);
+    }
+
+    private boolean clickedInTab(double mx, double my) {
+        switch (tab) {
+            case EFFECTS -> {
+                for (CustomEffect effect : CustomEffect.values()) {
+                    if (!in(mx, my, colX(effect.ordinal()), effectY(effect.ordinal()), COL_W, 20)) continue;
+                    if (!draft().toggle(effect)) say(tr("last_effect"), PRICE);
+                    return true;
+                }
+                for (HatsuCastMode mode : HatsuCastMode.values()) {
+                    if (in(mx, my, modeX(mode.ordinal()), modeY(), modeW(), 15)) {
+                        draft().setCastMode(mode);
+                        return true;
+                    }
+                }
+            }
+            case DIALS -> {
+                int cell = 0;
+                if (hasZone()) {
+                    for (NenZone.Kind kind : NenZone.Kind.values()) {
+                        if (shown(cell) && in(mx, my, zoneX(cell, kind), dialY(cell) + 3, 13, 12)) {
+                            draft().setZoneKind(kind);
+                            return true;
+                        }
+                    }
+                    cell++;
+                }
+                for (HatsuDial dial : draft().dials()) {
+                    int x = dialX(cell), y = dialY(cell);
+                    if (shown(cell++) && in(mx, my, x, y, dialW(), DIAL_ROW - 2)) {
+                        if (dial.isSwitch()) draft().set(dial, 1 - draft().get(dial));
+                        else {
+                            dragging = dial;
+                            slide(mx);
+                        }
+                        return true;
+                    }
+                }
+            }
+            case OATHS -> {
+                for (Counterpart oath : Counterpart.values()) {
+                    if (in(mx, my, colX(oath.ordinal()), oathY(oath.ordinal()), COL_W, OATH_ROW - 1)) {
+                        draft().toggle(oath);
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Lleva el ajuste que se arrastra adonde está el ratón. */
+    private void slide(double mx) {
+        int cell = draft().dials().indexOf(dragging) + (hasZone() ? 1 : 0);
+        double part = Mth.clamp((mx - dialX(cell) - 4) / trackW(), 0, 1);
+        draft().set(dragging, dragging.min + part * (dragging.max - dragging.min));
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (dragging == null) return super.mouseDragged(mx, my, button, dx, dy);
+        slide(mx);
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        dragging = null;
+        return super.mouseReleased(mx, my, button);
     }
 
     @Override
     public boolean mouseScrolled(double mx, double my, double dx, double dy) {
-        int step = (int) Math.signum(dy);
-        int c1 = colX(1); // columna de parámetros
-        if (mx >= c1 && mx < c1 + colW(1)) {
-            paramScroll = Math.max(0, Math.min(PARAM_COUNT - paramRows(), paramScroll - step));
-        } else {
-            cpScroll = Math.max(0, cpScroll - step);
-        }
+        if (tab == Tab.DIALS) scroll = Math.clamp(scroll - (int) Math.signum(dy), 0, maxScroll());
         return true;
     }
 
-    private void cycleStyle(int dir) {
-        var styles = com.myhunterxh.hatsu.custom.AnimStyle.values();
-        int i = (animStyle.ordinal() + dir + styles.length) % styles.length;
-        animStyle = styles[i];
-    }
-
-    private void adjust(int param, int dir) {
-        switch (param) {
-            case 0 -> damage = Math.max(0, Math.min(40, damage + dir));
-            case 1 -> range = Math.max(4, Math.min(60, range + dir * 2));
-            case 2 -> radius = Math.max(0, Math.min(12, radius + dir));
-            case 3 -> speed = Math.max(0.4F, Math.min(3.5F, speed + dir * 0.1F));
-            case 4 -> duration = Math.max(0, Math.min(240, duration + dir * 10));
-            case 5 -> pierce = Math.max(0, Math.min(8, pierce + dir));
-            case 6 -> jumps = Math.max(0, Math.min(8, jumps + dir));
-            case 7 -> homing = !homing;
-            case 8 -> lifesteal = Math.max(0.0F, Math.min(1.0F, lifesteal + dir * 0.1F));
-            case 9 -> pull = Math.max(0.0, Math.min(3.0, pull + dir * 0.2));
-            case 10 -> crater = Math.max(0, Math.min(4, crater + dir));
-            case 11 -> auraCost = Math.max(2.0F, Math.min(60.0F, auraCost + dir * 2));
-            case 12 -> cooldown = Math.max(0, Math.min(200, cooldown + dir * 10));
-            case 13 -> knockback = Math.max(0.0, Math.min(3.0, knockback + dir * 0.5));
-            case 14 -> multishot = Math.max(0, Math.min(4, multishot + dir));
-            case 15 -> selfHeal = Math.max(0.0F, Math.min(8.0F, selfHeal + dir));
-            case 16 -> selfBuff = !selfBuff;
+    /** Con las flechas, el ajuste que señala el ratón va de uno en uno. */
+    @Override
+    public boolean keyPressed(int key, int scan, int modifiers) {
+        int step = key == GLFW.GLFW_KEY_RIGHT ? 1 : key == GLFW.GLFW_KEY_LEFT ? -1 : 0;
+        if (step != 0 && pointed != null && !nameBox.isFocused()) {
+            draft().set(pointed, draft().get(pointed) + step * pointed.step);
+            return true;
         }
+        return super.keyPressed(key, scan, modifiers);
     }
 
-    private void doSave() {
-        PacketDistributor.sendToServer(new SaveCustomHatsuPacket(slot, build().export()));
+    private void save() {
+        savingSince = Util.getMillis();
+        PacketDistributor.sendToServer(new SaveCustomHatsuPacket(slot, draft().build().export()));
     }
 
-    private void doExport() {
-        Minecraft.getInstance().keyboardHandler.setClipboard(build().export());
+    private void paste() {
+        CustomHatsuData data = CustomHatsuData.importFrom(this.minecraft.keyboardHandler.getClipboard());
+        if (data == null) {
+            say(tr("bad_code"), BAD);
+            return;
+        }
+        drafts[slot] = HatsuDraft.from(data, type);
+        nameBox.setValue(draft().name());
+        say(tr("pasted"), GOOD);
     }
 
-    private void doImport() {
-        String code = Minecraft.getInstance().keyboardHandler.getClipboard();
-        CustomHatsuData d = CustomHatsuData.importFrom(code);
-        if (d == null) return;
-        effects.clear(); effects.addAll(d.effects());
-        counterparts.clear(); counterparts.addAll(d.counterparts());
-        castMode = d.castMode();
-        animStyle = d.animStyle();
-        zoneKind = d.zoneKind();
-        damage = d.damage(); range = d.range(); radius = d.radius();
-        speed = d.speed(); duration = d.durationTicks();
-        pierce = d.pierce(); jumps = d.jumps(); homing = d.homing();
-        lifesteal = d.lifesteal(); pull = d.pullStrength(); crater = d.craterRadius();
-        auraCost = d.baseCost(); cooldown = d.cooldownTicks();
-        knockback = d.knockback(); multishot = d.multishot(); selfHeal = d.selfHeal(); selfBuff = d.selfBuff();
-        beamAngle = d.beamAngle(); chainRange = d.chainRange();
-        if (nameBox != null) nameBox.setValue(d.name());
-    }
-
-    private int hunterLevel() {
-        INenCapability cap = ClientNenData.localPlayer();
-        return cap != null ? cap.getHunterLevel() : 0;
-    }
-
-    private static String fmt(float v) {
-        return (v == Math.floor(v)) ? String.valueOf((int) v) : String.format(java.util.Locale.ROOT, "%.1f", v);
-    }
-
-    private String trim(String s, int maxW) {
-        if (this.font.width(s) <= maxW) return s;
-        return this.font.plainSubstrByWidth(s, maxW - this.font.width("…")) + "…";
+    /** Vuelve al árbol. Con algo sin guardar, avisa la primera vez. */
+    @Override
+    public void onClose() {
+        if (!leaving && anyChanged()) {
+            leaving = true;
+            say(tr("leaving"), BAD);
+            return;
+        }
+        this.minecraft.setScreen(new UmbrellaTreeScreen());
     }
 
     @Override
