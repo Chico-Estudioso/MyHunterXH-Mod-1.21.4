@@ -29,6 +29,8 @@ public final class ModEntityRenderers {
         // partículas del servidor sigue emitiéndose aparte y lo complementa.
         event.registerEntityRenderer(ModEntities.NEN_PROJECTILE.get(), NenProjectileRenderer::new);
         event.registerEntityRenderer(ModEntities.SMOKE_SOLDIER.get(), SmokeSoldierRenderer::new);
+        event.registerEntityRenderer(ModEntities.CARCASS.get(), CarcassRenderer::new);
+        ModEntities.ALPHAS.forEach((kind, type) -> event.registerEntityRenderer(type.get(), context -> new AlphaRenderer(context, kind)));
         for (Supplier<EntityType<MentorEntity>> mentor : ModEntities.mentorTypes()) {
             event.registerEntityRenderer(mentor.get(), NenNpcRenderer::new);
         }

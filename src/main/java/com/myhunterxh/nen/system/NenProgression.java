@@ -80,6 +80,8 @@ public final class NenProgression {
         }
         // Ojo de Aura con los nodos abiertos.
         maxAura *= AuraEye.maxAuraMult(cap);
+        // Armadura de Espectro.
+        maxAura *= 1.0F + (float) cap.hunt().gearAura();
         cap.setMaxAura(maxAura);
     }
 

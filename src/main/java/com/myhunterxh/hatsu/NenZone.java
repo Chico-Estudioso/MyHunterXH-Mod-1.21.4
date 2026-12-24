@@ -38,6 +38,8 @@ public final class NenZone implements MauEffects.Active {
     private int ticksLeft;
     private int age = 0;
 
+    private final String technique = HatsuTechnique.casting(); // de qué Hatsu salió
+
     private NenZone(ServerLevel level, Vec3 center, double radius, int durationTicks, int interval,
                     int color, UUID ownerId, Kind kind, float damage) {
         this.level = level;
@@ -83,7 +85,7 @@ public final class NenZone implements MauEffects.Active {
         Player ownerP = ownerId != null ? level.getPlayerByUUID(ownerId) : null;
         DamageSource src = ownerP != null
                 ? ownerP.damageSources().playerAttack(ownerP) : level.damageSources().magic();
-        HatsuTechnique.asHatsu(() -> Aim.near(level, center, radius, ownerP).forEach(t -> touch(t, src)));
+        HatsuTechnique.asHatsu(technique, () -> Aim.near(level, center, radius, ownerP).forEach(t -> touch(t, src)));
     }
 
     private void touch(LivingEntity t, DamageSource src) {

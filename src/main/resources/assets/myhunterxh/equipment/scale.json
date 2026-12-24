@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "myhunterxh:scale"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "myhunterxh:scale"
+      }
+    ]
+  }
+}

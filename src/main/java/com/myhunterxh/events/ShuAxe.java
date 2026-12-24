@@ -86,8 +86,7 @@ public final class ShuAxe {
         ItemStack held = event.getItemStack();
         if (ShuEffects.active(player, held) != ShuApp.SKINNING) return;
 
-        // Placeholder: la mecánica de despellejar se implementará más adelante.
-        com.myhunterxh.shu.ShuMastery.record(player, com.myhunterxh.shu.ShuCategory.AXE);
-        player.displayClientMessage(Component.translatable("shu.myhunterxh.skinning_soon"), true);
+        // El despiece empieza al usarla sobre el cuerpo de una presa (hunt/Harvest). Aquí, al aire, solo lo recuerda.
+        player.displayClientMessage(Component.translatable("shu.myhunterxh.skinning_hint"), true);
     }
 }

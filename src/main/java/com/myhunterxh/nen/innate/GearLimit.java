@@ -2,6 +2,9 @@ package com.myhunterxh.nen.innate;
 
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.hunt.Grade;
+import com.myhunterxh.items.HuntGrade;
+import com.myhunterxh.items.HuntPartItem;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -36,6 +39,9 @@ public final class GearLimit {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (!id.getNamespace().equals(MyHunterXH.MOD_ID)) return null;
         String name = id.getPath();
+        // El equipo de caza pide tantas estrellas como letras lleva por encima de D.
+        Grade grade = stack.getItem() instanceof HuntPartItem ? null : HuntGrade.of(stack);
+        if (grade != null) return grade == Grade.D ? null : HunterRank.values()[HunterRank.STAR_1.ordinal() + grade.ordinal() - 1];
         if (THREE_STARS.contains(name)) return HunterRank.STAR_3;
         if (TWO_STARS.contains(name) || name.startsWith("talisman_") || name.startsWith("relic_")) return HunterRank.STAR_2;
         return ONE_STAR.contains(name) ? HunterRank.STAR_1 : null;

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "myhunterxh:beast"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "myhunterxh:beast"
+      }
+    ]
+  }
+}

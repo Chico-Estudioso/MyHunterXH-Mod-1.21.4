@@ -18,6 +18,41 @@ public final class NenConfig {
         SPEC = pair.getRight();
     }
 
+    // --- Caza (paquete hunt) ---
+    public final ModConfigSpec.BooleanValue huntGames;
+    public final ModConfigSpec.BooleanValue huntNeedsKnife;
+    public final ModConfigSpec.IntValue huntBodySeconds;
+    public final ModConfigSpec.IntValue huntStudiesPerReward;
+    public final ModConfigSpec.DoubleValue huntSpoil;
+    public final ModConfigSpec.DoubleValue huntWeaponClean;
+    public final ModConfigSpec.DoubleValue huntSkinningSteady;
+    /** XP, Jenny de una bolsa y reputación de una insignia, según la letra (de D a SS). */
+    public final ModConfigSpec.IntValue[] huntXp;
+    public final ModConfigSpec.IntValue[] huntJenny;
+    public final ModConfigSpec.IntValue[] huntReputation;
+    // Bestias alfa.
+    public final ModConfigSpec.IntValue alphaMargin;
+    public final ModConfigSpec.DoubleValue alphaHealth;
+    public final ModConfigSpec.DoubleValue alphaHealthPerLevel;
+    public final ModConfigSpec.DoubleValue alphaDamage;
+    public final ModConfigSpec.DoubleValue alphaDamagePerLevel;
+    public final ModConfigSpec.IntValue alphaRest;
+    public final ModConfigSpec.IntValue alphaBackMinutes;
+    public final ModConfigSpec.DoubleValue alphaXpPerLevel;
+    // Equipo de caza: lo que da cada armadura entera en SS, y la parte que da cada letra.
+    public final ModConfigSpec.DoubleValue huntBeastDamage;
+    public final ModConfigSpec.DoubleValue huntScaleKnockback;
+    public final ModConfigSpec.DoubleValue huntSilkSpeed;
+    public final ModConfigSpec.DoubleValue huntSpecterAura;
+    public final ModConfigSpec.DoubleValue[] huntGradeShare;
+    // Instintos.
+    public final ModConfigSpec.IntValue instinctEmberSeconds;
+    public final ModConfigSpec.IntValue instinctEmberRecharge;
+    public final ModConfigSpec.IntValue instinctTrailRadius;
+    public final ModConfigSpec.DoubleValue instinctClaw;
+    public final ModConfigSpec.DoubleValue instinctShell;
+    public final ModConfigSpec.IntValue instinctTremorRadius;
+
     // --- Enemigos corrientes que crecen con el jugador (FoeGrowth) ---
     public final ModConfigSpec.DoubleValue foePerPlayerLevel;
     public final ModConfigSpec.IntValue foeAwakenLevel;
@@ -1565,6 +1600,50 @@ public final class NenConfig {
         for (com.myhunterxh.card.CardRarity r : com.myhunterxh.card.CardRarity.values()) {
             cardRecharge.put(r, b.defineInRange(r.name().toLowerCase(java.util.Locale.ROOT), recharge[r.ordinal()], 0, 72000));
         }
+        b.pop();
+        b.pop();
+
+        b.comment("La caza: el cuerpo de la presa, los minijuegos y lo que se gana").push("hunt");
+        huntGames = b.comment("Minijuegos para sacar cada parte. Con false, cada parte sale a media nota sin jugar")
+                .define("minigames", true);
+        huntNeedsKnife = b.comment("Los animales y monstruos corrientes solo dejan su cuerpo si llevas un cuchillo de caza encima")
+                .define("common_prey_needs_knife", true);
+        huntBodySeconds = b.comment("Segundos que dura el cuerpo de una presa").defineInRange("body_seconds", 240, 10, 3600);
+        huntSpoil = b.comment("Cuanta nota se pierde si toda la vida se le ha quitado de la forma que estropea esa parte")
+                .defineInRange("spoil", 0.6, 0.0, 1.0);
+        huntWeaponClean = b.comment("Parte del dano de un arma de caza que no estropea nada").defineInRange("weapon_clean", 0.6, 0.0, 1.0);
+        huntSkinningSteady = b.comment("Lo que ensancha las zonas buenas el hacha con la aplicacion Despellejar")
+                .defineInRange("skinning_steady", 0.2, 0.0, 1.0);
+        huntStudiesPerReward = b.comment("Especies corrientes que hay que estudiar por cada punto. Las alfas y los colosos valen uno cada una")
+                .defineInRange("studies_per_reward", 3, 1, 100);
+        huntXp = ints(b, "part_xp", "XP de Cazador por una pieza de esa letra (de D a SS).", 0, 100000, 2, 4, 8, 16, 30, 50);
+        huntJenny = ints(b, "pouch_jenny", "Jenny de una bolsa, segun la letra (de D a SS).", 0, 1000000, 20, 50, 120, 250, 500, 900);
+        huntReputation = ints(b, "badge_reputation", "Reputacion por entregar una insignia, segun la letra (de D a SS).", 0, 1000, 1, 2, 4, 7, 10, 15);
+        b.comment("Las seis bestias alfa de Porpora").push("alphas");
+        alphaMargin = b.comment("Niveles por debajo del tuyo que tiene una alfa, sin bajar nunca del de su zona")
+                .defineInRange("level_margin", 10, 0, 100);
+        alphaHealth = b.comment("Vida de partida").defineInRange("health", 70.0, 1.0, 100000.0);
+        alphaHealthPerLevel = b.comment("Vida por nivel").defineInRange("health_per_level", 1.6, 0.0, 1000.0);
+        alphaDamage = b.comment("Golpe de partida").defineInRange("damage", 9.0, 0.0, 1000.0);
+        alphaDamagePerLevel = b.comment("Golpe por nivel").defineInRange("damage_per_level", 0.12, 0.0, 100.0);
+        alphaRest = b.comment("Ticks entre dos golpes (dos tercios por debajo de media vida)").defineInRange("rest_ticks", 26, 4, 400);
+        alphaBackMinutes = b.comment("Minutos de juego hasta que vuelve una alfa vencida").defineInRange("back_minutes", 20, 0, 10000);
+        alphaXpPerLevel = b.comment("XP de Cazador al vencer a una, por nivel suyo").defineInRange("xp_per_level", 1.5, 0.0, 1000.0);
+        b.pop();
+        b.comment("Lo que da cada armadura de caza entera, con las cuatro piezas en SS").push("gear");
+        huntBeastDamage = b.comment("Fiera: dano de los golpes").defineInRange("beast_damage", 0.16, 0.0, 5.0);
+        huntScaleKnockback = b.comment("Escama: resistencia al empuje").defineInRange("scale_knockback", 0.6, 0.0, 1.0);
+        huntSilkSpeed = b.comment("Seda: velocidad").defineInRange("silk_speed", 0.16, 0.0, 5.0);
+        huntSpecterAura = b.comment("Espectro: aura maxima").defineInRange("specter_aura", 0.20, 0.0, 5.0);
+        huntGradeShare = doubles(b, "grade_share", "Parte de eso que da una letra (de D a SS).", 0.15, 0.30, 0.45, 0.65, 0.82, 1.0);
+        b.pop();
+        b.comment("Instintos de las bestias alfa").push("instincts");
+        instinctEmberSeconds = b.comment("Ascua: segundos sin que el fuego te haga dano").defineInRange("ember_seconds", 8, 1, 600);
+        instinctEmberRecharge = b.comment("Ascua: segundos hasta que vuelve a protegerte").defineInRange("ember_recharge", 45, 0, 3600);
+        instinctTrailRadius = b.comment("Rastro: bloques a los que ves a quien tu has herido").defineInRange("trail_radius", 32, 1, 128);
+        instinctClaw = b.comment("Zarpa: dano extra del primer golpe a quien no te ha visto").defineInRange("claw_bonus", 0.35, 0.0, 10.0);
+        instinctShell = b.comment("Caparazon: parte del dano de un proyectil que paras agachado").defineInRange("shell_guard", 0.4, 0.0, 1.0);
+        instinctTremorRadius = b.comment("Temblor: bloques a los que notas lo que se mueve, agachado").defineInRange("tremor_radius", 20, 1, 64);
         b.pop();
         b.pop();
 

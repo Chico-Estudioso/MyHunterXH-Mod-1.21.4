@@ -57,9 +57,14 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F)
                     .sound(SoundType.WOOD));
 
-    public static final DeferredBlock<Block> NEN_FORGE = simple("nen_forge",
+    /** Forja de Nen: hace armas y armaduras con las piezas de la caza. */
+    public static final DeferredBlock<com.myhunterxh.block.NenForgeBlock> NEN_FORGE = BLOCKS.registerBlock("nen_forge",
+            com.myhunterxh.block.NenForgeBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.5F)
                     .requiresCorrectToolForDrops().sound(SoundType.STONE).lightLevel(s -> 8));
+
+    public static final DeferredItem<BlockItem> NEN_FORGE_ITEM =
+            ModItems.ITEMS.registerSimpleBlockItem("nen_forge", NEN_FORGE);
 
     /** Cámara Acorazada de Jenny: cajero del Banco (monedero <-> monedas físicas). */
     public static final DeferredBlock<JennyVaultBlock> JENNY_VAULT = BLOCKS.registerBlock("jenny_vault",

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C",
+    "GK"
+  ],
+  "key": {
+    "C": "myhunterxh:refined_nen_crystal",
+    "G": "myhunterxh:nen_gem",
+    "K": "myhunterxh:hunting_knife"
+  },
+  "result": {
+    "id": "myhunterxh:nen_knife",
+    "count": 1
+  }
+}

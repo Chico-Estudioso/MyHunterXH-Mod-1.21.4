@@ -23,7 +23,7 @@ public enum ShuApp {
     // ── Hacha ──
     FELL_TREE(ShuCategory.AXE, true),
     CUT_LINE(ShuCategory.AXE, true),
-    SKINNING(ShuCategory.AXE, false), // sin efecto todavía
+    SKINNING(ShuCategory.AXE, true),
     // ── Pala ──
     DIG_3X3(ShuCategory.SHOVEL, true),
     DIG_TUNNEL(ShuCategory.SHOVEL, true),

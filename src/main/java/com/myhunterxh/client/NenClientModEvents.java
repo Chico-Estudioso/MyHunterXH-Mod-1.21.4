@@ -43,6 +43,24 @@ public final class NenClientModEvents {
                 MyHunterXH.id("palace"), new com.myhunterxh.client.hud.PalaceOverlay());
     }
 
+    /** La letra de las piezas de caza, encima de su icono. */
+    @SubscribeEvent
+    public static void onItemDecorations(final net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent event) {
+        net.neoforged.neoforge.client.IItemDecorator letter = (g, font, stack, x, y) -> {
+            com.myhunterxh.hunt.Grade grade = com.myhunterxh.items.HuntGrade.of(stack);
+            if (grade == null) return false;
+            g.pose().pushPose();
+            g.pose().translate(x, y, 200);
+            g.pose().scale(0.7F, 0.7F, 1);
+            g.drawString(font, grade.name(), 0, 0, 0xFF000000 | grade.color, true);
+            g.pose().popPose();
+            return true;
+        };
+        com.myhunterxh.common.registry.ModItems.HUNT_PARTS.values().forEach(i -> event.register(i.get(), letter));
+        com.myhunterxh.common.registry.ModItems.HUNT_WEAPONS.values().forEach(i -> event.register(i.get(), letter));
+        com.myhunterxh.common.registry.ModItems.HUNT_ARMOR.values().forEach(i -> event.register(i.get(), letter));
+    }
+
     @SubscribeEvent
     public static void onRegisterParticleProviders(final RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.NEN_AURA.get(), AuraParticle.Provider::new);

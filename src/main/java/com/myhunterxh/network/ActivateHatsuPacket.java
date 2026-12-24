@@ -63,7 +63,7 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
             boolean executed;
             HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
                     * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, payload.techniqueId)
-                    * HatsuTechnique.auraScale(cap.getMaxAura()) * innate.damage());
+                    * HatsuTechnique.auraScale(cap.getMaxAura()) * innate.damage(), payload.techniqueId);
             HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, payload.techniqueId));
             try {
                 executed = tech.execute(player, cap);

@@ -50,6 +50,8 @@ public final class RivalSheets {
 
     /** Ticks entre dos ataques de un jefe, contando aviso y abertura. */
     private static final int BOSS_CAST = 70;
+    /** Lo mismo, de una bestia alfa. */
+    private static final int ALPHA_MOVE = 48;
 
     /** Bloques a los que Gyo lee a un rival, y lo centrado que hay que tenerlo en la mira. */
     private static final double READ_RANGE = 24.0;
@@ -87,7 +89,7 @@ public final class RivalSheets {
         }
         INenCapability cap = NenCapabilityProvider.getOrNull(e);
         boolean nen = cap != null && cap.isNenUnlocked();
-        int cast = nen && e instanceof WorldNpcEntity ? NenCombatGoal.AVERAGE_INTERVAL : 0;
+        int cast = e instanceof com.myhunterxh.hunt.alpha.AlphaEntity ? ALPHA_MOVE : nen && e instanceof WorldNpcEntity ? NenCombatGoal.AVERAGE_INTERVAL : 0;
         return new Stats(e.getHealth(), e.getMaxHealth(), attack, speed, follow, nen ? cap.getHunterLevel() : 0,
                 nen && cap.isNenActivated(), nen ? cap.getMaxAura() : 0, 0, cast, nen ? cap.getHunterLevel() : 0);
     }
@@ -107,6 +109,13 @@ public final class RivalSheets {
                     s.attack() * NenConfig.COMMON.mentorHatsuDamageFactor.get(),
                     (int) (NenConfig.COMMON.mentorHatsuIntervalTicks.get() * prof.hatsuIntervalMult()),
                     rankSenses(mentor.rank()));
+        }
+        com.myhunterxh.hunt.alpha.AlphaKind alpha = com.myhunterxh.hunt.alpha.AlphaKind.byId(entry.id());
+        if (alpha != null) {
+            int level = com.myhunterxh.hunt.alpha.AlphaEntity.levelAgainst(alpha, me.getHunterLevel());
+            double hp = com.myhunterxh.hunt.alpha.AlphaEntity.healthAt(alpha, level);
+            return new Stats(hp, hp, com.myhunterxh.hunt.alpha.AlphaEntity.attackAt(alpha, level), alpha.speed, follow, level, true,
+                    NenProgression.maxAuraForLevel(level), 0, ALPHA_MOVE, level);
         }
         ModWorldNpcs.NpcDef def = ModWorldNpcs.npcDef(entry.id());
         FoeGrowth.Grown now = def != null ? FoeGrowth.preview(entry.id(), def, me) : new FoeGrowth.Grown(0, false, 1.0, 1.0);

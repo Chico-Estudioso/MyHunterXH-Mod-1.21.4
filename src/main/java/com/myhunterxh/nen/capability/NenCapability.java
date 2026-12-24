@@ -112,6 +112,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private String storyChoice = "";
     private String islandAnswer = "";
     private final com.myhunterxh.nen.innate.InnateState innate = new com.myhunterxh.nen.innate.InnateState();
+    private final com.myhunterxh.hunt.HuntState hunt = new com.myhunterxh.hunt.HuntState();
     private final Map<String, Integer> trainingBest = new HashMap<>();
     private final Map<String, Long> trainingDay = new HashMap<>();
 
@@ -459,6 +460,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public void setStoryChoice(String choice) { this.storyChoice = choice == null ? "" : choice; }
 
     @Override public com.myhunterxh.nen.innate.InnateState innate() { return innate; }
+    @Override public com.myhunterxh.hunt.HuntState hunt() { return hunt; }
 
     @Override public String getIslandAnswer() { return islandAnswer; }
     @Override public void setIslandAnswer(String answer) { this.islandAnswer = answer == null ? "" : answer; }
@@ -599,6 +601,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.storyChoice = other.getStoryChoice();
         this.islandAnswer = other.getIslandAnswer();
         this.innate.load(other.innate().save());
+        this.hunt.load(other.hunt().save());
         for (IslandZone zone : IslandZone.sectors()) {
             this.trainingBest.put(zone.id, other.getTrainingBest(zone.id));
             this.trainingDay.put(zone.id, other.getTrainingDay(zone.id));
@@ -770,6 +773,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.putString("storyChoice", storyChoice);
         tag.putString("islandAnswer", islandAnswer);
         tag.put("innate", innate.save());
+        tag.put("hunt", hunt.save());
         CompoundTag training = new CompoundTag();
         for (IslandZone zone : IslandZone.sectors()) {
             if (getTrainingBest(zone.id) > 0) training.putInt(zone.id, getTrainingBest(zone.id));
@@ -959,6 +963,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         storyChoice = tag.getString("storyChoice");
         islandAnswer = tag.getString("islandAnswer");
         innate.load(tag.getCompound("innate"));
+        hunt.load(tag.getCompound("hunt"));
         CompoundTag training = tag.getCompound("islandTraining");
         trainingBest.clear();
         trainingDay.clear();

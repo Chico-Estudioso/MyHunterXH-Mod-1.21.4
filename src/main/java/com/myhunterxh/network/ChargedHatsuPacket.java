@@ -93,7 +93,7 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
         boolean executed;
         HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
                 * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, techniqueId)
-                * HatsuTechnique.auraScale(cap.getMaxAura()) * innate.damage());
+                * HatsuTechnique.auraScale(cap.getMaxAura()) * innate.damage(), techniqueId);
         HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, techniqueId));
         try {
             executed = tech.executeCharged(player, cap, pct);

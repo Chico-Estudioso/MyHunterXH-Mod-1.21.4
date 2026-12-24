@@ -28,6 +28,12 @@ public final class ClientNenData {
         }
     }
 
+    /** El cuaderno de caza del jugador local. */
+    public static void applyHunt(net.minecraft.nbt.CompoundTag data) {
+        INenCapability cap = localPlayer();
+        if (cap != null) cap.hunt().load(data);
+    }
+
     /** Capability de Nen del jugador local, o null si aun no hay mundo/jugador. */
     @Nullable
     public static INenCapability localPlayer() {

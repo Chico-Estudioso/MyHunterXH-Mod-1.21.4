@@ -39,7 +39,7 @@ public final class HatsuCasting {
                 if (cap.getCurrentAura() < cost) { endChannel(player, cap, tech, elapsed); return; }
                 if (cost > 0.0F) cap.consumeAura(cost, false);
                 boolean keepGoing;
-                HatsuTechnique.beginCast(HatsuTechnique.powerOf(cap, tech)); // canalizada pega con lo mismo que las demás
+                HatsuTechnique.beginCast(HatsuTechnique.powerOf(cap, tech), tech.id()); // canalizada pega con lo mismo que las demás
                 try {
                     keepGoing = tech.onChannelTick(player, cap, elapsed);
                 } finally {
@@ -97,7 +97,7 @@ public final class HatsuCasting {
         if (cap.getCurrentAura() >= cost) {
             HatsuTechnique.beginCast(HatsuMastery.damageMult(mastery)
                     * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, tech.id())
-                    * HatsuTechnique.auraScale(cap.getMaxAura()) * innate.damage());
+                    * HatsuTechnique.auraScale(cap.getMaxAura()) * innate.damage(), tech.id());
             HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, tech.id()));
             try {
                 executed = tech.execute(player, cap);
