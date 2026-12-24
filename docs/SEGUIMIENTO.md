@@ -293,6 +293,8 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Las vetas salen también en mundos que ya existían**: las pone el mod alrededor de quien reconoce el mineral, no el generador.
 - **Los demás ven piedra**, y piedra es lo que sacan si la pican. La mena es igual de dura que la roca que la rodea.
 - **Encontrado de paso:** la cabeza de la vaca salía cortada en la pantalla de despiece. Corregido.
+- **Y algo más viejo:** con Gyo o En, la mena de Nen no se veía a través de la roca, aunque el mod lo prometía. Lo enseñó la foto de la CI. Corregido, y
+  ahora la CI falla si vuelve a pasar.
 - **Decidido por mi cuenta, por confirmar:** los objetos de comodidad no dan fuerza, que va toda en el temple (un 5 % por grado). Y dentro de la montaña
   del Palacio se puede picar por debajo de la altura 90, porque ahí está la Alborita.
 - **Lo que no sé:** si buscar cada mineral se hace corto o largo. Los números salen del código, no de jugarlo (T85).

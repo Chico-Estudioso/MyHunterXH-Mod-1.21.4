@@ -608,7 +608,12 @@ public final class ClientCheck {
             mc.player.setYRot(0);
             mc.player.setXRot(4);
         });
-        then(40, () -> photo(mc, "minerales-gyo"));
+        then(40, () -> {
+            photo(mc, "minerales-gyo");
+            int marked = com.myhunterxh.client.render.NenOreRevealHandler.marked(), seen = pixels(mc, Mineral.BRASALMA.color);
+            MyHunterXH.LOGGER.info("CLIENTE: con Gyo se marcan {} menas y se ven {} píxeles de Brasalma", marked, seen);
+            if (marked != 3 || seen < 40) error("La mena no se ve a través de la roca: " + marked + " marcadas, " + seen + " píxeles");
+        });
         then(1, () -> server(p -> {
             for (BlockPos at : BlockPos.betweenClosed(p.blockPosition().offset(-4, 0, 6), p.blockPosition().offset(4, 3, 8))) p.level().removeBlock(at, false);
             p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(40), e -> !(e instanceof ServerPlayer)).forEach(net.minecraft.world.entity.Entity::discard);
@@ -779,6 +784,21 @@ public final class ClientCheck {
             }
         }
         return max - min < 12;
+    }
+
+    /** Píxeles de un color, más o menos, en el centro de la imagen: donde no llega la interfaz. */
+    private static int pixels(Minecraft mc, int color) {
+        int found = 0;
+        try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            for (int y = image.getHeight() / 7; y < image.getHeight() * 3 / 5; y++) {
+                for (int x = image.getWidth() / 5; x < image.getWidth() * 7 / 10; x++) {
+                    int c = image.getPixel(x, y);
+                    if (Math.abs((c >> 16 & 255) - (color >> 16 & 255)) < 45 && Math.abs((c >> 8 & 255) - (color >> 8 & 255)) < 30
+                            && Math.abs((c & 255) - (color & 255)) < 30) found++;
+                }
+            }
+        }
+        return found;
     }
 
     private static void finish(Minecraft mc) {

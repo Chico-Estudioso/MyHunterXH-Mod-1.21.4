@@ -30,6 +30,7 @@ tenías.
 - **B** cambia de barra de Hatsus si tienes la Memoria de combate.
 - El Libro de Nen explica la caza y, cuando has renacido, los minerales.
 - En la pantalla de despiece ya no se corta la cabeza de la vaca.
+- **Arreglado**: con Gyo o En, la mena de Nen no llegaba a verse a través de la roca. Tampoco con el Cristal.
 
 ## [0.74.0] — 2026-12-24 — La caza
 
