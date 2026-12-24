@@ -36,7 +36,12 @@ import com.myhunterxh.entity.AbstractNenNpc;
 import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.exam.QuestionBank;
 import com.myhunterxh.hatsu.CastFocus;
+import com.myhunterxh.hatsu.HatsuCastMode;
 import com.myhunterxh.hatsu.HatsuRegistry;
+import com.myhunterxh.hatsu.custom.Counterpart;
+import com.myhunterxh.hatsu.custom.CustomEffect;
+import com.myhunterxh.hatsu.custom.HatsuDial;
+import com.myhunterxh.hatsu.custom.HatsuDraft;
 import com.myhunterxh.nen.ElementAffinity;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
@@ -289,6 +294,12 @@ public final class ClientCheck {
         screen(mc, "equipar", HatsuLoadoutScreen::new);
         screen(mc, "arbol", HatsuTreeScreen::new);
         screen(mc, "creador", HatsuCreatorScreen::new);
+        screen(mc, "creador-efectos", () -> creator(HatsuCreatorScreen.Tab.EFFECTS, 53, HatsuCastMode.CHARGE,
+                List.of(CustomEffect.PROJECTILE, CustomEffect.IMPACT), List.of(Counterpart.NIGHT_ONLY, Counterpart.LONG_COOLDOWN)));
+        screen(mc, "creador-ajustes", () -> creator(HatsuCreatorScreen.Tab.DIALS, 22, HatsuCastMode.CHANNELED,
+                List.of(CustomEffect.BEAM, CustomEffect.ZONE, CustomEffect.CHAIN), List.of(Counterpart.LOW_HP_ONLY, Counterpart.NEN_FAST)));
+        screen(mc, "creador-contrapartes", () -> creator(HatsuCreatorScreen.Tab.OATHS, 40, HatsuCastMode.CAST_TIME,
+                List.of(CustomEffect.PULL, CustomEffect.ENSNARE), List.of(Counterpart.SNIPER, Counterpart.ONCE_PER_FIGHT, Counterpart.IMPRECISE)));
         screen(mc, "logros", AchievementsScreen::new);
         screen(mc, "telefono", () -> new HunterPhoneScreen("", "", "killua", "gon,killua,hisoka",
                 "FF6FCF6FEl Examen del Cazador\nAprende tu primer Hatsu con un mentor. El GPS te lleva al Puesto de Cazadores."));
@@ -346,6 +357,24 @@ public final class ClientCheck {
                 ModEntities.mentorType("killua").get().create(mc.level, EntitySpawnReason.LOAD), true));
         screen(mc, "examen", () -> new ExamQuizScreen(List.of(0, 1), List.of(QuestionBank.get(0), QuestionBank.get(1))));
         then(10, () -> finish(mc));
+    }
+
+    /** El Creador con una técnica a medio montar y la animación parada en el tick {@code at}. */
+    private static HatsuCreatorScreen creator(HatsuCreatorScreen.Tab tab, float at, HatsuCastMode mode, List<CustomEffect> effects,
+                                              List<Counterpart> oaths) {
+        HatsuDraft d = new HatsuDraft(NenType.EMITTER);
+        d.setName("Estrella de Pórpora");
+        d.setCastMode(mode);
+        for (CustomEffect e : effects) if (!d.effects().contains(e)) d.toggle(e);
+        if (!effects.contains(CustomEffect.PROJECTILE)) d.toggle(CustomEffect.PROJECTILE);
+        for (Counterpart oath : oaths) d.toggle(oath);
+        d.set(HatsuDial.DAMAGE, 9);
+        d.set(HatsuDial.MULTISHOT, 2);
+        d.set(HatsuDial.HOMING, 1);
+        d.set(HatsuDial.CRATER, 1);
+        d.set(HatsuDial.JUMPS, 3);
+        d.set(HatsuDial.RADIUS, 5);
+        return new HatsuCreatorScreen(d, tab, at);
     }
 
     private static void screen(Minecraft mc, String name, Supplier<Screen> open) {
