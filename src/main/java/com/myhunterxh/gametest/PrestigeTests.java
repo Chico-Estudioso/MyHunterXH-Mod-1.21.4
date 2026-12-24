@@ -302,8 +302,7 @@ public final class PrestigeTests {
         if (PrestigeGear.travel(p, cap, 2)) helper.fail("La baliza no descansa");
 
         // Mano: vuelven todos los puntos.
-        cap.setHunterXP(NenProgression.xpForLevel(30));
-        cap.setAttributePointsEarned(HunterAttributes.pointsEarnedNow(cap));
+        cap.setAttributePointsEarned(10);
         int free = HunterAttributes.pointsFree(cap);
         cap.setAttributePoints(HunterAttribute.FUERZA, 7);
         if (HunterAttributes.pointsFree(cap) != free - 7) helper.fail("Los puntos no se gastan");
@@ -320,6 +319,8 @@ public final class PrestigeTests {
         p.getInventory().setItem(4, new ItemStack(Items.DIAMOND, 9));
         p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
         p.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+        NenCapabilityProvider.sync(p); // da los logros que ya le tocan, que también suben experiencia
+        p.setExperiencePoints(0);
         p.setExperienceLevels(12);
         ServerLevel level = helper.getLevel();
         p.die(level.damageSources().genericKill());
