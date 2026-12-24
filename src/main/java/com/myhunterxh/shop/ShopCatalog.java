@@ -37,10 +37,7 @@ public final class ShopCatalog {
         new ShopEntry(new ItemStack(ModItems.NEN_ESSENCE.get(), 1), 4000, 200),
         new ShopEntry(new ItemStack(ModItems.BASE_RICE.get(), 4), 30, Integer.MIN_VALUE),
         new ShopEntry(new ItemStack(ModItems.AURA_WHEAT.get(), 4), 40, Integer.MIN_VALUE),
-        new ShopEntry(new ItemStack(ModItems.LIGHT_FATE_THREAD.get(), 2), 60, Integer.MIN_VALUE),
-        new ShopEntry(new ItemStack(ModItems.FIRE_ROACH_LEG.get(), 2), 45, Integer.MIN_VALUE),
         new ShopEntry(new ItemStack(ModItems.JASMINE_CRYSTAL.get(), 1), 70, Integer.MIN_VALUE),
-        new ShopEntry(new ItemStack(ModItems.SILVERWHITE_HIDE.get(), 1), 80, Integer.MIN_VALUE),
         new ShopEntry(new ItemStack(ModItems.SILVER_DISC.get(), 1), 55, Integer.MIN_VALUE),
         new ShopEntry(new ItemStack(ModItems.QUETELIN_CUBE.get(), 1), 90, Integer.MIN_VALUE)
     );
@@ -56,7 +53,15 @@ public final class ShopCatalog {
         new ShopEntry(new ItemStack(ModItems.STAR_FRAGMENT.get(), 1),       90, Integer.MIN_VALUE),
         new ShopEntry(new ItemStack(ModItems.REFINED_NEN_CRYSTAL.get(), 1), 120, Integer.MIN_VALUE),
         new ShopEntry(new ItemStack(ModItems.HUNTER_LICENSE_GOLD.get(), 1), 250, Integer.MIN_VALUE),
-        new ShopEntry(new ItemStack(ModItems.PHANTOM_BROOCH.get(), 1),      400, Integer.MIN_VALUE)
+        new ShopEntry(new ItemStack(ModItems.PHANTOM_BROOCH.get(), 1),      400, Integer.MIN_VALUE),
+        // Los objetos de las bestias alfa.
+        new ShopEntry(new ItemStack(ModItems.FIRE_ROACH_LEG.get(), 1),      300, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.LIGHT_FATE_THREAD.get(), 1),   300, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.NIGHT_FRAGMENT.get(), 1),      300, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.SILVERWHITE_HIDE.get(), 1),    300, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.WHITE_TIGER_CLAWS.get(), 1),   300, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.STALKER_JAW.get(), 1),         300, Integer.MIN_VALUE),
+        new ShopEntry(new ItemStack(ModItems.CRAWLING_WORM_TOOTH.get(), 1), 300, Integer.MIN_VALUE)
     );
 
     /** Catálogo del Mercader Temático (caro; requiere algo de reputación). */
@@ -95,8 +100,14 @@ public final class ShopCatalog {
         new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_SPECIALIST_MASTER.get(), 1), 1000, 80)
     );
 
-    /** Catálogo del Mercado Negro (Continente Oscuro / Pórpora): carísimo y con reputación alta. */
+    /**
+     * Catálogo del Mercado Negro (Continente Oscuro / Pórpora): carísimo y con reputación alta. Los siete primeros son los objetos de las
+     * bestias alfa: la forja pide uno para lo mejor, así que comprarlos tiene que salir mucho más caro que cazarlas.
+     */
     public static final List<ShopEntry> MERCADO_NEGRO = List.of(
+        new ShopEntry(new ItemStack(ModItems.FIRE_ROACH_LEG.get(), 1), 2500, 150),
+        new ShopEntry(new ItemStack(ModItems.LIGHT_FATE_THREAD.get(), 1), 2500, 150),
+        new ShopEntry(new ItemStack(ModItems.SILVERWHITE_HIDE.get(), 1), 3000, 180),
         new ShopEntry(new ItemStack(ModItems.NIGHT_FRAGMENT.get(), 1), 2500, 150),
         new ShopEntry(new ItemStack(ModItems.CRAWLING_WORM_TOOTH.get(), 1), 3000, 180),
         new ShopEntry(new ItemStack(ModItems.STALKER_JAW.get(), 1), 3500, 200),

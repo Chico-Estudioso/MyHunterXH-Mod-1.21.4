@@ -474,6 +474,92 @@ public final class ModItems {
     public static final DeferredItem<SpawnEggItem> CARMESI_SANGRADOR_EGG = ITEMS.registerItem(
             "carmesi_sangrador_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.CARMESI_SANGRADOR.get(), props));
 
+    // ── Caza ───────────────────────────────────────────────
+
+    /** Lo que pega un arma de caza de cada letra (D a SS), a qué ritmo y cuánto más lejos llega. */
+    public record HuntWeapon(com.myhunterxh.hunt.Wound wound, double speed, double reach, double... damage) {
+
+        public static HuntWeapon of(Item item) {
+            for (java.util.Map.Entry<String, HuntWeapon> e : WEAPON_STATS.entrySet()) if (HUNT_WEAPONS.get(e.getKey()).get() == item) return e.getValue();
+            return null;
+        }
+    }
+
+    /** Una pieza por cada parte que se puede sacar. La bolsa de una persona no tiene: da el Jenny al momento. */
+    public static final java.util.Map<com.myhunterxh.hunt.PartKind, DeferredHolder<Item, com.myhunterxh.items.HuntPartItem>> HUNT_PARTS =
+            new java.util.EnumMap<>(com.myhunterxh.hunt.PartKind.class);
+    private static final java.util.Map<String, HuntWeapon> WEAPON_STATS = new java.util.LinkedHashMap<>();
+    public static final java.util.Map<String, DeferredHolder<Item, com.myhunterxh.items.HuntWeaponItem>> HUNT_WEAPONS = new java.util.LinkedHashMap<>();
+    public static final java.util.Map<String, DeferredHolder<Item, com.myhunterxh.items.HuntArmorItem>> HUNT_ARMOR = new java.util.LinkedHashMap<>();
+    public static final java.util.Map<com.myhunterxh.hunt.alpha.AlphaKind, DeferredItem<SpawnEggItem>> ALPHA_EGGS =
+            new java.util.EnumMap<>(com.myhunterxh.hunt.alpha.AlphaKind.class);
+
+    public static final DeferredHolder<Item, com.myhunterxh.items.HuntKnifeItem> HUNTING_KNIFE = ITEMS.registerItem("hunting_knife",
+            props -> new com.myhunterxh.items.HuntKnifeItem(0, props.repairable(net.minecraft.world.item.Items.IRON_INGOT)),
+            new Item.Properties().durability(200));
+    public static final DeferredHolder<Item, com.myhunterxh.items.HuntKnifeItem> NEN_KNIFE = ITEMS.registerItem("nen_knife",
+            props -> new com.myhunterxh.items.HuntKnifeItem(0.2, props.repairable(repairTag("knife"))),
+            new Item.Properties().durability(900).rarity(net.minecraft.world.item.Rarity.RARE));
+
+    static {
+        for (com.myhunterxh.hunt.PartKind kind : com.myhunterxh.hunt.PartKind.values()) {
+            if (kind == com.myhunterxh.hunt.PartKind.POUCH) continue;
+            HUNT_PARTS.put(kind, ITEMS.registerItem("hunt_" + kind.id, props -> new com.myhunterxh.items.HuntPartItem(kind, props), new Item.Properties()));
+        }
+        huntWeapon("fang_dagger", new HuntWeapon(com.myhunterxh.hunt.Wound.BLADE, 2.0, 0, 4, 4.5, 5.5, 6.5, 7.25, 8));
+        huntWeapon("claw_blade", new HuntWeapon(com.myhunterxh.hunt.Wound.BLADE, 1.6, 0, 5, 6, 7, 8, 9, 10));
+        huntWeapon("horn_spear", new HuntWeapon(com.myhunterxh.hunt.Wound.POINT, 1.2, 1, 6, 7, 8.5, 9.5, 10.5, 12));
+        for (com.myhunterxh.hunt.HuntSet set : com.myhunterxh.hunt.HuntSet.values()) {
+            net.minecraft.world.item.equipment.ArmorMaterial material = set.material();
+            for (net.minecraft.world.item.equipment.ArmorType type : net.minecraft.world.item.equipment.ArmorType.values()) {
+                if (type == net.minecraft.world.item.equipment.ArmorType.BODY) continue;
+                String id = set.id + "_" + type.getName();
+                HUNT_ARMOR.put(id, ITEMS.registerItem(id,
+                        props -> new com.myhunterxh.items.HuntArmorItem(set, type, material.humanoidProperties(props, type)), new Item.Properties()));
+            }
+        }
+        for (com.myhunterxh.hunt.alpha.AlphaKind kind : com.myhunterxh.hunt.alpha.AlphaKind.values()) {
+            ALPHA_EGGS.put(kind, ITEMS.registerItem(kind.id + "_spawn_egg", props -> new SpawnEggItem(ModEntities.ALPHAS.get(kind).get(), props)));
+        }
+    }
+
+    private static void huntWeapon(String id, HuntWeapon stats) {
+        WEAPON_STATS.put(id, stats);
+        HUNT_WEAPONS.put(id, ITEMS.registerItem(id, props -> new com.myhunterxh.items.HuntWeaponItem(stats.wound(), props.repairable(repairTag(id))),
+                new Item.Properties().durability(250).enchantable(15)));
+    }
+
+    /** Con qué se repara en el yunque: las piezas de las que está hecho. Se pone al registrar: antes, la etiqueta aún no se puede leer. */
+    private static net.minecraft.tags.TagKey<Item> repairTag(String id) {
+        return net.minecraft.tags.TagKey.create(Registries.ITEM, MyHunterXH.id("hunt_repair_" + id));
+    }
+
+    /** La caza tiene su propia pestaña: con todas las letras no cabría en la otra. */
+    public static final Supplier<CreativeModeTab> HUNT_TAB = TABS.register("hunt_tab",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.myhunterxh.hunt_tab"))
+                    .icon(() -> HUNTING_KNIFE.get().getDefaultInstance())
+                    .withTabsBefore(MyHunterXH.id("nen_tab"))
+                    .displayItems((params, output) -> {
+                        output.accept(HUNTING_KNIFE.get());
+                        output.accept(NEN_KNIFE.get());
+                        output.accept(ModBlocks.NEN_FORGE.get());
+                        for (DeferredItem<SpawnEggItem> egg : ALPHA_EGGS.values()) output.accept(egg.get());
+                        for (com.myhunterxh.hunt.HuntForge.Recipe r : com.myhunterxh.hunt.HuntForge.recipes()) {
+                            for (com.myhunterxh.hunt.Grade grade : com.myhunterxh.hunt.Grade.values()) output.accept(r.preview(grade));
+                        }
+                        for (com.myhunterxh.hunt.PartKind kind : HUNT_PARTS.keySet()) {
+                            for (com.myhunterxh.hunt.Prey prey : com.myhunterxh.hunt.PreyBook.all()) {
+                                if (!prey.parts().contains(kind)) continue;
+                                for (com.myhunterxh.hunt.Grade grade : com.myhunterxh.hunt.Grade.values()) {
+                                    output.accept(com.myhunterxh.items.HuntPartItem.create(kind, prey.id(), grade, 1));
+                                }
+                                break;
+                            }
+                        }
+                    })
+                    .build());
+
     public static final Supplier<CreativeModeTab> NEN_TAB = TABS.register("nen_tab",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.myhunterxh.nen_tab"))

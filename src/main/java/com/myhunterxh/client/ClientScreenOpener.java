@@ -76,6 +76,26 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.IslandMapScreen(data));
     }
 
+    /** Abre el despiece de una presa. */
+    public static void openHarvest(com.myhunterxh.network.OpenHarvestPacket data) {
+        if (com.myhunterxh.hunt.PreyBook.byId(data.prey()) != null) Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.HarvestScreen(data));
+    }
+
+    /** Cómo ha salido la parte que se acaba de jugar. */
+    public static void harvestResult(com.myhunterxh.network.HarvestResultPacket result) {
+        if (Minecraft.getInstance().screen instanceof com.myhunterxh.client.screen.HarvestScreen screen) screen.result(result);
+    }
+
+    /** Abre el cuaderno de caza. */
+    public static void openHuntBook() {
+        Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.HuntBookScreen());
+    }
+
+    /** Abre la forja de caza. */
+    public static void openForge() {
+        Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.ForgeScreen());
+    }
+
     /** Abre la pantalla detallada de la Tarjeta de Cazador. */
     public static void openHunterCard() {
         Minecraft.getInstance().setScreen(new HunterCardScreen());

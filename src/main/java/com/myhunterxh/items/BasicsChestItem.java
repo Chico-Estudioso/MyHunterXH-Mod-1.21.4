@@ -29,8 +29,7 @@ public class BasicsChestItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide() && player instanceof ServerPlayer sp) {
             Item[] pool = {
-                    ModItems.BASE_RICE.get(), ModItems.AURA_WHEAT.get(), ModItems.LIGHT_FATE_THREAD.get(),
-                    ModItems.FIRE_ROACH_LEG.get(), ModItems.JASMINE_CRYSTAL.get(), ModItems.SILVERWHITE_HIDE.get(),
+                    ModItems.BASE_RICE.get(), ModItems.AURA_WHEAT.get(), ModItems.JASMINE_CRYSTAL.get(),
                     ModItems.SILVER_DISC.get(), ModItems.QUETELIN_CUBE.get()
             };
             RandomSource rng = sp.getRandom();

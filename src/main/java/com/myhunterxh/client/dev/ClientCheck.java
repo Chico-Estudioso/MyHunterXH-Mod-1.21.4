@@ -6,6 +6,24 @@ import com.myhunterxh.boss.BossMode;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.client.pose.CastPoses;
+import com.myhunterxh.client.screen.ForgeScreen;
+import com.myhunterxh.client.screen.HarvestScreen;
+import com.myhunterxh.client.screen.HuntBookScreen;
+import com.myhunterxh.entity.CarcassEntity;
+import com.myhunterxh.hunt.Grade;
+import com.myhunterxh.hunt.HuntForge;
+import com.myhunterxh.hunt.HuntSet;
+import com.myhunterxh.hunt.HuntState;
+import com.myhunterxh.hunt.PartKind;
+import com.myhunterxh.hunt.Prey;
+import com.myhunterxh.hunt.PreyBook;
+import com.myhunterxh.hunt.alpha.AlphaEntity;
+import com.myhunterxh.hunt.alpha.AlphaKind;
+import com.myhunterxh.items.HuntPartItem;
+import com.myhunterxh.network.HarvestResultPacket;
+import com.myhunterxh.network.HuntSyncPacket;
+import com.myhunterxh.network.OpenHarvestPacket;
+import net.minecraft.world.entity.LivingEntity;
 import com.myhunterxh.client.screen.AchievementsScreen;
 import com.myhunterxh.client.screen.AlchemyTableScreen;
 import com.myhunterxh.client.screen.BankScreen;
@@ -410,6 +428,7 @@ public final class ClientCheck {
         screen(mc, "mentor", () -> new TrainingScreen(
                 ModEntities.mentorType("killua").get().create(mc.level, EntitySpawnReason.LOAD), true));
         screen(mc, "examen", () -> new ExamQuizScreen(List.of(0, 1), List.of(QuestionBank.get(0), QuestionBank.get(1))));
+        hunt(mc);
         // Los siete jefes en su arena, cada uno con un ataque a punto de caer.
         String[][] shots = {{"illumi", "needle_fan"}, {"illumi", "shadow_needle"}, {"hisoka", "feint"}, {"razor", "serve"},
                 {"pouf", "decoys"}, {"uvogin", "big_bang"}, {"uvogin", "bull_charge"}, {"neferpitou", "doctor_blythe"},
@@ -417,6 +436,119 @@ public final class ClientCheck {
         for (String[] shot : shots) boss(mc, shot[0], shot[1], BossMode.NORMAL);
         boss(mc, "razor", "ball_rain", BossMode.EMPOWERED);
         then(10, () -> finish(mc));
+    }
+
+    /** La caza: las seis alfas y sus cuerpos en el mundo, el despiece con sus cinco minijuegos, el cuaderno y la forja. */
+    private static void hunt(Minecraft mc) {
+        then(5, () -> server(p -> {
+            p.server.setDifficulty(Difficulty.EASY, true); // en Pacífico se van solas
+            p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(40), e -> !(e instanceof ServerPlayer))
+                    .forEach(net.minecraft.world.entity.Entity::discard); // los de las fotos de antes
+            int n = 0;
+            for (AlphaKind kind : AlphaKind.values()) {
+                AlphaEntity alpha = ModEntities.ALPHAS.get(kind).get().create(p.serverLevel(), EntitySpawnReason.LOAD);
+                alpha.setNoAi(true);
+                alpha.moveTo(p.getX() - 9 + n % 3 * 5.5, p.getY(), p.getZ() + 4 + n / 3 * 6, 160, 0);
+                alpha.yBodyRot = alpha.yHeadRot = 160;
+                alpha.tune(60);
+                p.serverLevel().addFreshEntity(alpha);
+                n++;
+            }
+            String[] dead = {"minecraft:cow", "minecraft:spider", "myhunterxh:cazador_renegado", "myhunterxh:alpha_tiger", "myhunterxh:alpha_turtle"};
+            for (int i = 0; i < dead.length; i++) {
+                Prey prey = PreyBook.byId(dead[i]);
+                if (prey.type().create(p.serverLevel(), EntitySpawnReason.LOAD) instanceof LivingEntity body) {
+                    CarcassEntity.leave(p.serverLevel(), body, prey, 60, p, p.position().add(6 + i % 3 * 3.4, 0.2, 3 + i / 3 * 4), 1);
+                }
+            }
+        }));
+        then(30, () -> look(mc, new Vec3(-3.5, 4.2, -2), new Vec3(-3.5, 0.8, 7)));
+        then(20, () -> photo(mc, "caza-alfas"));
+        then(1, () -> look(mc, new Vec3(9.4, 3.8, -1), new Vec3(9.4, 0.2, 5)));
+        then(20, () -> photo(mc, "caza-cuerpos"));
+        then(1, () -> {
+            inside(mc);
+            server(p -> {
+                p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, p.getBoundingBox().inflate(40),
+                        e -> e instanceof AlphaEntity || e instanceof CarcassEntity).forEach(net.minecraft.world.entity.Entity::discard);
+                p.server.setDifficulty(Difficulty.PEACEFUL, true);
+                p.getInventory().clearContent();
+                p.setGameMode(GameType.SURVIVAL);
+                for (PartKind kind : new PartKind[] {PartKind.HIDE, PartKind.CLAW, PartKind.FANG, PartKind.BONE, PartKind.CORE}) {
+                    p.getInventory().add(HuntPartItem.create(kind, "myhunterxh:alpha_tiger", Grade.S, 3));
+                    p.getInventory().add(HuntPartItem.create(kind, "minecraft:hoglin", Grade.B, 4));
+                }
+                p.getInventory().add(new ItemStack(ModItems.WHITE_TIGER_CLAWS.get()));
+                HuntState hunt = NenCapabilityProvider.get(p).hunt();
+                int i = 0;
+                for (Prey prey : PreyBook.all()) {
+                    for (PartKind part : prey.parts()) {
+                        if (i++ % 4 != 3) hunt.record(prey.id(), part, Grade.of(Math.min(5, prey.goal().ordinal() + (i % 7 == 0 ? 1 : 0))));
+                    }
+                }
+                for (PartKind part : PreyBook.byId("myhunterxh:alpha_tiger").parts()) hunt.record("myhunterxh:alpha_tiger", part, Grade.S);
+                HuntSyncPacket.send(p);
+            });
+        });
+        ItemStack knife = new ItemStack(ModItems.NEN_KNIFE.get());
+        float[] fell = {30, 62, 0, 10, 0, 0};
+        int no = CarcassEntity.UNTOUCHED;
+        OpenHarvestPacket tiger = new OpenHarvestPacket(-1, "myhunterxh:alpha_tiger", 46, fell, false, new int[] {3, no, no, no, no}, 77L, 0.2, knife, 134, true, 0.6);
+        OpenHarvestPacket thug = new OpenHarvestPacket(-1, "myhunterxh:mercenario_elite", 30, new float[] {0, 20, 5, 0, 60, 15}, true,
+                new int[] {no, no, no}, 78L, 0, new ItemStack(ModItems.HUNTING_KNIFE.get()), 21, true, 0.6);
+        OpenHarvestPacket cow = new OpenHarvestPacket(-1, "minecraft:cow", 5, new float[] {10, 0, 0, 0, 0, 0}, false, new int[] {0, -1, no}, 79L, 0,
+                new ItemStack(ModItems.HUNTING_KNIFE.get()), 200, true, 0.6);
+        screen(mc, "despiece", () -> new HarvestScreen(tiger));
+        screen(mc, "despiece-vaca", () -> new HarvestScreen(cow));
+        screen(mc, "despiece-persona", () -> new HarvestScreen(thug));
+        screen(mc, "minijuego-corte", () -> new HarvestScreen(thug).demo(2, 2.0));
+        screen(mc, "minijuego-palanca", () -> new HarvestScreen(tiger).demo(1, 2.6));
+        screen(mc, "minijuego-aguja", () -> new HarvestScreen(tiger).demo(3, 4.0));
+        screen(mc, "minijuego-latido", () -> new HarvestScreen(tiger).demo(4, 3.4));
+        screen(mc, "minijuego-nodos", () -> new HarvestScreen(thug).demo(0, 3.6));
+        screen(mc, "despiece-resultado", () -> {
+            HarvestScreen s = new HarvestScreen(tiger).demo(1, 0.5);
+            s.result(new HarvestResultPacket(1, 93, Grade.A.ordinal(), 0, true, false));
+            return s;
+        });
+        screen(mc, "cuaderno", () -> new HuntBookScreen().at(2, 2));
+        screen(mc, "cuaderno-bestias", () -> new HuntBookScreen().at(0, 4));
+        screen(mc, "forja", () -> new ForgeScreen().at(1, 1, Grade.B));
+        screen(mc, "forja-armas", () -> new ForgeScreen().at(0, 1, Grade.S));
+        then(1, () -> server(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            p.getInventory().clearContent();
+            net.minecraft.world.entity.EquipmentSlot[] slots = {net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                    net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+            String[] pieces = {"helmet", "chestplate", "leggings", "boots"};
+            int n = 0;
+            for (HuntSet set : HuntSet.values()) {
+                ArmorStand stand = new ArmorStand(p.serverLevel(), p.getX() - 2.25 + n++ * 1.5, p.getY(), p.getZ() + 4);
+                for (int i = 0; i < 4; i++) stand.setItemSlot(slots[i], HuntForge.byId(set.id + "_" + pieces[i]).preview(Grade.S));
+                stand.setYRot(180);
+                p.serverLevel().addFreshEntity(stand);
+            }
+        }));
+        then(10, () -> look(mc, new Vec3(0, 2.0, 0.2), new Vec3(0, 0.9, 4)));
+        then(15, () -> photo(mc, "caza-armaduras"));
+        then(1, () -> {
+            inside(mc);
+            server(p -> p.serverLevel().getEntitiesOfClass(ArmorStand.class, p.getBoundingBox().inflate(20)).forEach(net.minecraft.world.entity.Entity::discard));
+        });
+    }
+
+    /** La cámara en un punto y mirando a otro, los dos contados desde el jugador. */
+    private static void look(Minecraft mc, Vec3 from, Vec3 to) {
+        mc.setScreen(null);
+        mc.options.hideGui = true;
+        mc.getToastManager().clear();
+        Vec3 at = mc.player.position().add(from).subtract(0, camera.getEyeHeight(), 0), dir = to.subtract(from);
+        float yaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z)), pitch = (float) -Math.toDegrees(Math.atan2(dir.y, Math.hypot(dir.x, dir.z)));
+        camera.absMoveTo(at.x, at.y, at.z, yaw, pitch);
+        camera.yHeadRot = camera.yHeadRotO = yaw;
+        camera.yBodyRot = camera.yBodyRotO = yaw;
+        mc.options.setCameraType(CameraType.FIRST_PERSON);
+        mc.setCameraEntity(camera);
     }
 
     /** Foto desde los ojos del jugador y desde arriba, con el aviso a medio llenar. */

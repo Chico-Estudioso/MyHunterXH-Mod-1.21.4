@@ -126,7 +126,20 @@ public final class Bestiary {
             new Entry("porpora_vidente", "Vidente de Pórpora", Category.AMENAZA, NenType.SPECIALIST,
                     "Sabe por dónde vas a atacar. La más fuerte de los guardianes."),
             new Entry("el_primero", "El Primero", Category.AMENAZA, null,
-                    "No tiene tipo de Nen. No cabe en ninguna ficha. El talismán era suyo."));
+                    "No tiene tipo de Nen. No cabe en ninguna ficha. El talismán era suyo."),
+            // ── Bestias alfa de Pórpora ───────────────────────────────────────
+            new Entry("alpha_roach", "Cucaracha de Fuego", Category.AMENAZA, NenType.ENHANCER,
+                    "Alfa de la Pradera. Embiste en línea recta y escupe brasas. Si arde el suelo, ya has llegado tarde."),
+            new Entry("alpha_wolf", "Lobo Hueco", Category.AMENAZA, NenType.ENHANCER,
+                    "Alfa del Bosque. Salta donde estás, no donde vas a estar: no te quedes quieto."),
+            new Entry("alpha_tiger", "Tigre Blanco", Category.AMENAZA, NenType.ENHANCER,
+                    "Alfa de la Sierra. Sus zarpas valen una fortuna. Los que lo saben no suelen volver."),
+            new Entry("alpha_turtle", "Tortuga de Guerra", Category.AMENAZA, NenType.ENHANCER,
+                    "Alfa de la Costa. Lenta y casi imposible de mover. Pégate a ella cuando gire la cola."),
+            new Entry("alpha_stalker", "Acechador", Category.AMENAZA, NenType.ENHANCER,
+                    "Alfa del Pantano. Primero la tela, luego el salto."),
+            new Entry("alpha_worm", "Gusano Reptante", Category.AMENAZA, NenType.ENHANCER,
+                    "Alfa del Altiplano. Si desaparece, mira al suelo y corre."));
 
     public static List<Entry> all() {
         return ENTRIES;

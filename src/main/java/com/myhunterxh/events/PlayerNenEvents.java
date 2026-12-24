@@ -207,6 +207,7 @@ public final class PlayerNenEvents {
             com.myhunterxh.nen.system.NenAttributes.update(player, cap);
             com.myhunterxh.nen.system.HunterAttributes.apply(player, cap);
             NenCapabilityProvider.sync(player);
+            com.myhunterxh.network.HuntSyncPacket.send(player);
 
             // Mundo nuevo / personaje sin crear: abre la creación de personaje automáticamente.
             if (!cap.isCharacterCreated()) {
@@ -237,6 +238,7 @@ public final class PlayerNenEvents {
             com.myhunterxh.nen.system.NenAttributes.update(player, cap);
             com.myhunterxh.nen.system.HunterAttributes.apply(player, cap);
             NenCapabilityProvider.sync(player);
+            com.myhunterxh.network.HuntSyncPacket.send(player);
         }
     }
 
@@ -252,6 +254,7 @@ public final class PlayerNenEvents {
     public static void onChangeDimension(final PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             NenCapabilityProvider.sync(player);
+            com.myhunterxh.network.HuntSyncPacket.send(player);
         }
     }
 }

@@ -72,6 +72,32 @@ public final class ModEntities {
                             .updateInterval(2)
                             .build(entityKey("nen_projectile")));
 
+    /** Cuerpo de una presa de caza: su tamaño depende de lo que fuera. */
+    public static final Supplier<EntityType<com.myhunterxh.entity.CarcassEntity>> CARCASS =
+            ENTITIES.register("carcass",
+                    () -> EntityType.Builder.<com.myhunterxh.entity.CarcassEntity>of(com.myhunterxh.entity.CarcassEntity::new, MobCategory.MISC)
+                            .sized(1.0F, 0.7F)
+                            .fireImmune()
+                            .clientTrackingRange(8)
+                            .build(entityKey("carcass")));
+
+    /** Las seis bestias alfa de Pórpora. */
+    public static final Map<com.myhunterxh.hunt.alpha.AlphaKind, Supplier<EntityType<com.myhunterxh.hunt.alpha.AlphaEntity>>> ALPHAS = alphas();
+
+    private static Map<com.myhunterxh.hunt.alpha.AlphaKind, Supplier<EntityType<com.myhunterxh.hunt.alpha.AlphaEntity>>> alphas() {
+        Map<com.myhunterxh.hunt.alpha.AlphaKind, Supplier<EntityType<com.myhunterxh.hunt.alpha.AlphaEntity>>> out =
+                new java.util.EnumMap<>(com.myhunterxh.hunt.alpha.AlphaKind.class);
+        for (com.myhunterxh.hunt.alpha.AlphaKind kind : com.myhunterxh.hunt.alpha.AlphaKind.values()) {
+            out.put(kind, ENTITIES.register(kind.id, () -> {
+                EntityType.Builder<com.myhunterxh.hunt.alpha.AlphaEntity> builder = EntityType.Builder.of(
+                        (type, level) -> new com.myhunterxh.hunt.alpha.AlphaEntity(kind, type, level), MobCategory.MONSTER);
+                if (kind == com.myhunterxh.hunt.alpha.AlphaKind.ROACH) builder.fireImmune();
+                return builder.sized(kind.width, kind.height).clientTrackingRange(10).build(entityKey(kind.id));
+            }));
+        }
+        return out;
+    }
+
     private static ResourceKey<EntityType<?>> entityKey(String name) {
         return ResourceKey.create(Registries.ENTITY_TYPE, MyHunterXH.id(name));
     }

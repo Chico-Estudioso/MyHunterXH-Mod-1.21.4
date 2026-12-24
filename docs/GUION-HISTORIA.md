@@ -335,3 +335,7 @@ adelante. 🟨 Semillas para no olvidarlas:
 - Los enemigos nuevos **no tienen tipo de Nen**. Gyo no los lee, el hexágono de tipos no sirve contra ellos y hay
   que fijarse en su ficha de atributos.
 - El Primero no es el último. Es el primero de una lista.
+- 🟦 **Renacer varias veces.** Cada vez aparece un mineral nuevo. 🟨 El Primero vuelve a abrir la puerta a quien le traiga *algo que no haya
+  visto*: una pieza de caza rara. Es la frase con la que te despide en el arco 4.
+- 🟦 **Pórpora crece hacia el Continente Oscuro**, muchísimo más grande. 🟨 La isla está en medio de un mar interior y el Continente lo rodea entero.
+- Detalle en [`DISENO-CAZA-Y-PRESTIGIO.md`](DISENO-CAZA-Y-PRESTIGIO.md).

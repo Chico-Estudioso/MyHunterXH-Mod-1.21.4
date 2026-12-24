@@ -49,7 +49,7 @@ public final class Rebirth {
             "hunterClan", "personalityLeaning", "characterCreated", "hunterRole", "rolePrestige",
             // Lo que ha visto y conseguido
             "bestiaryDiscovered", "completedAchievements", "renRecordTicks", "sparWins", "meditationXpTotal",
-            "arenaFloor", "missionsCompleted", "ownedCards", "phoneContacts", "islandTraining",
+            "arenaFloor", "missionsCompleted", "ownedCards", "phoneContacts", "islandTraining", "hunt",
             // Por dónde va la historia
             "storyStage", "storyChapter", "storyProgress", "storyChoice", "islandAnswer");
 
@@ -135,6 +135,7 @@ public final class Rebirth {
         HunterAttributes.apply(p, cap);
         p.setHealth(p.getMaxHealth());
         NenCapabilityProvider.sync(p);
+        com.myhunterxh.network.HuntSyncPacket.send(p);
     }
 
     // ── Copia de seguridad ────────────────────────────────────────────────────

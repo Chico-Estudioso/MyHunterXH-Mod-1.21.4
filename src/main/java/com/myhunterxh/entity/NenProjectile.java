@@ -91,6 +91,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
     private Consumer<LivingEntity> onReturn; // qué pasa cuando alguien lo devuelve
     private boolean powerSphere = false; // estilo "esfera de poder": nucleo grande + superficie orbital
     private net.minecraft.core.particles.ParticleOptions trailAccent = null; // acento tematico de la estela
+    private final String technique = HatsuTechnique.casting(); // de qué Hatsu salió
     private final Set<UUID> hitEntities = new HashSet<>();
 
     public NenProjectile(EntityType<? extends NenProjectile> type, Level level) {
@@ -498,7 +499,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
     private void strike(LivingEntity target, float amount) {
         if (amount <= 0.0F) return;
         if (volley) target.invulnerableTime = 0;
-        HatsuTechnique.asHatsu(() -> target.hurtServer((ServerLevel) level(), damageSource(), amount));
+        HatsuTechnique.asHatsu(technique, () -> target.hurtServer((ServerLevel) level(), damageSource(), amount));
     }
 
     private DamageSource damageSource() {

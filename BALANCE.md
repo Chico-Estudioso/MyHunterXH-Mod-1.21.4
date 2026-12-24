@@ -293,6 +293,61 @@ Son los topes que salen del código. **Cuánto se tarda de verdad está sin medi
 **Partidas que ya existían** (`BalanceUpdate`): al arrancar, cada número que siga en su valor de fábrica anterior pasa al nuevo. Lo que hayas
 cambiado a mano se respeta. La primera vez no hay con qué comparar: se ponen todos al día y el archivo viejo queda como `.anterior`.
 
+## 15. La caza (`hunt/`, sección `hunt` en `NenConfig`)
+**La letra de una pieza.** El techo lo pone el nivel de la presa: hasta 9, D · 10, C · 25, B · 45, A · 65, S · 85, SS. Luego
+`nota = pulso × (1 − 0,6 × parte de la vida quitada con lo que la estropea)`: desde 0,88 sale el techo; desde 0,68, una menos; desde 0,45, dos; desde
+0,20, tres. Por debajo, se pierde.
+
+| Presa de techo A, con un pulso perfecto | Piel | Colmillo | Núcleo |
+|---|---|---|---|
+| A puño | A | D | A si no te vio venir; si no, B |
+| A espada | D | A | igual |
+| Con un arma de caza de filo | B | A | igual |
+| Con Hatsus de aura pura (Bola, Onda…) | A | A | D |
+
+- **Un arma de caza** deja limpio el 60 % de su daño (`weapon_clean`).
+- **Que te viera venir** cuenta como un 45 % estropeado para el núcleo y el aura.
+- **Los minijuegos**, medidos en la CI con 25 partidas por nivel: quien juega perfecto saca 94 o más; quien no toca nada, 3 como mucho.
+
+**Las seis alfas.** Su nivel es el tuyo menos 10, sin bajar del de su zona. Medido en la CI (`HuntTests`, líneas `ALFA`) como en §13: golpes de espada que
+aguantan · parte de tu vida que quita uno suyo. Sus ataques especiales pegan entre ×0,8 y ×1,5 de eso, y todos avisan en el suelo.
+
+| Alfa | Su nivel | Tú 30 | Tú 45 | Tú 60 | Tú 80 | Tú 100 |
+|---|---|---|---|---|---|---|
+| Cucaracha de Fuego (Pradera) | 30 → 90 | 30 · 10,0 % | 27 · 8,9 % | 28 · 9,3 % | 26 · 8,5 % | 27 · 10,0 % |
+| Lobo Hueco (Bosque) | 34 → 90 | 29 · 11,5 % | 25 · 9,4 % | 25 · 9,8 % | 23 · 9,0 % | 24 · 10,5 % |
+| Tigre Blanco (Sierra) | 38 → 90 | 34 · 13,7 % | 28 · 11,0 % | 28 · 10,7 % | 26 · 9,8 % | 27 · 11,5 % |
+| Tortuga de Guerra (Costa) | 42 → 90 | 47 · 12,2 % | 40 · 9,8 % | 38 · 8,9 % | 35 · 8,1 % | 36 · 9,5 % |
+| Acechador (Pantano) | 46 → 90 | 35 · 14,6 % | 30 · 11,7 % | 27 · 9,8 % | 25 · 9,0 % | 25 · 10,5 % |
+| Gusano Reptante (Altiplano) | 50 → 90 | 44 · 16,5 % | 37 · 13,2 % | 32 · 10,3 % | 30 · 9,4 % | 30 · 11,0 % |
+
+Cuentan solo la espada: con Ko y Hatsus duran menos. Quien llega pronto a una zona del fondo encuentra una pelea larga, y es a propósito.
+
+**El equipo.** La letra es la peor de las piezas; de A en adelante gasta además el objeto único de una alfa. En el Mercado Negro cuestan de 2.500 a 4.000
+Jenny, y cualquier comerciante los compra por 300.
+
+| Armadura entera | D | C | B | A | S | SS |
+|---|---|---|---|---|---|---|
+| Defensa (la de netherita es 20) | 10 | 14 | 17 | 20 | 21 | 23 |
+| Dureza por pieza (la de netherita, 3) | 0 | 0 | 1 | 2 | 3 | 3,5 |
+| Fiera: daño de los golpes | 2,4 % | 4,8 % | 7,2 % | 10,4 % | 13,1 % | 16 % |
+| Escama: resistencia al empuje | 0,09 | 0,18 | 0,27 | 0,39 | 0,49 | 0,6 |
+| Seda: velocidad | 2,4 % | 4,8 % | 7,2 % | 10,4 % | 13,1 % | 16 % |
+| Espectro: aura máxima | 3 % | 6 % | 9 % | 13 % | 16,4 % | 20 % |
+
+| Arma (golpes por segundo) | D | C | B | A | S | SS |
+|---|---|---|---|---|---|---|
+| Daga de Colmillo (2,0) | 4 | 4,5 | 5,5 | 6,5 | 7,25 | 8 |
+| Hoja de Garra (1,6) | 5 | 6 | 7 | 8 | 9 | 10 |
+| Lanza de Cuerno (1,2, un bloque más lejos) | 6 | 7 | 8,5 | 9,5 | 10,5 | 12 |
+
+- La espada de netherita pega 8 a 1,6: **la alcanza la letra A** y la pasan la S y la SS.
+- **La Fiera no multiplica los Hatsus**: solo el golpe de tu mano, y Lanzamiento Guiado, que pega con tu arma.
+- **Tras renacer** pide estrellas: C ★1, B ★2, A ★3, S ★4 y SS ★5. La D, ninguna.
+
+**Lo que da cazar**: experiencia por pieza (2, 4, 8, 16, 30, 50, de D a SS), Jenny de una bolsa (20, 50, 120, 250, 500, 900) y reputación por una insignia
+(1, 2, 4, 7, 10, 15). Estudiar da un punto de ficha por alfa o coloso y otro por cada tres especies corrientes: **27 como mucho**.
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

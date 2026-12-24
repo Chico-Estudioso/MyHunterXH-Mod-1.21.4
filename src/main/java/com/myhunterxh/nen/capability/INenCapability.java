@@ -422,6 +422,11 @@ public interface INenCapability {
     /** Habilidad nata y todo lo que queda al renacer. */
     com.myhunterxh.nen.innate.InnateState innate();
 
+    // --- Caza ---
+
+    /** Cuaderno de caza: estudios de cada especie e instintos. */
+    com.myhunterxh.hunt.HuntState hunt();
+
     // --- Utilidades de aura ---
 
     /** Anade aura saturando entre 0 y maxAura. Devuelve el aura resultante. */

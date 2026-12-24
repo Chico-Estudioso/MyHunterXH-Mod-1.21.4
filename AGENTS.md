@@ -61,6 +61,9 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     `NenControl`; cegar, confundir y dominar, `nen/system/MobMinds` (en Minecraft esos efectos no le hacen nada a un enemigo). El daño
     que llega después de lanzar va dentro de `asHatsu`, y si no se puede usar, `return fail(p, "motivo")`. Cada técnica nueva se añade a
     `HatsuTests.TRIALS`: mirar su línea `HATSU` en la CI.
+27. **Caza**: una presa nueva es una línea en `hunt/PreyBook`; una parte nueva, en `PartKind` (minijuego y qué la estropea) con su objeto, dibujo y textos. Un
+    Hatsu que corte, pinche, golpee o queme se apunta en `Wounds.TECHNIQUES`; si no, cuenta como aura. Los minijuegos de `hunt/game/` van sin clases de
+    Minecraft y sin azar fuera de su semilla: el servidor los repite para poner la nota. Las alfas se calibran con sus líneas `ALFA` de la CI.
 
 ## Estado del proyecto (traspaso de sesión)
 

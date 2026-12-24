@@ -101,7 +101,7 @@ public final class HunterAttributes {
 
     // ── Puntos para repartir ──────────────────────────────────────────────────
 
-    /** Puntos ganados hasta ahora: nivel, entrenamiento, logros de Nen y jefes de Greed Island. */
+    /** Puntos ganados hasta ahora: nivel, entrenamiento, logros de Nen, jefes de Greed Island y estudios de caza. */
     public static int pointsEarnedNow(INenCapability cap) {
         int total = cap.getHunterLevel() / cfg().attrLevelsPerPoint.get();
         for (HunterAttribute a : HunterAttribute.values()) {
@@ -111,7 +111,7 @@ public final class HunterAttributes {
         for (var boss : Bosses.ordered()) {
             if (cap.hasDefeatedBoss(boss.id())) total++;
         }
-        return total;
+        return total + cap.hunt().rewards(cfg().huntStudiesPerReward.get());
     }
 
     public static int pointsFree(INenCapability cap) {

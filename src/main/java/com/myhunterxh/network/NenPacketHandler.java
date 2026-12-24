@@ -20,6 +20,11 @@ public final class NenPacketHandler {
                 SyncNenDataPacket.CODEC,
                 SyncNenDataPacket::handleClient);
 
+        registrar.playToClient(HuntSyncPacket.TYPE, HuntSyncPacket.CODEC, HuntSyncPacket::handleClient);
+        registrar.playToClient(OpenHarvestPacket.TYPE, OpenHarvestPacket.CODEC, OpenHarvestPacket::handleClient);
+        registrar.playToClient(HarvestResultPacket.TYPE, HarvestResultPacket.CODEC, HarvestResultPacket::handleClient);
+        registrar.playToServer(HarvestPartPacket.TYPE, HarvestPartPacket.CODEC, HarvestPartPacket::handleServer);
+        registrar.playToServer(HuntActionPacket.TYPE, HuntActionPacket.CODEC, HuntActionPacket::handleServer);
         registrar.playToClient(BossCuePacket.TYPE, BossCuePacket.CODEC, BossCuePacket::handleClient);
         registrar.playToClient(WindPacket.TYPE, WindPacket.CODEC, WindPacket::handleClient);
         registrar.playToClient(RebornPacket.TYPE, RebornPacket.CODEC, RebornPacket::handleClient);

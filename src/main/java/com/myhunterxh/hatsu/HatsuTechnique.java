@@ -240,24 +240,37 @@ public abstract class HatsuTechnique {
     // seguro (no hay reentrada ni concurrencia entre casts). Lo lee {@link #scaled}.
     private static float castDamageMult = 1.0F;
     private static boolean casting;
+    private static String castId = "";
 
     /** Fija el multiplicador de dano por maestria para el cast inmediato. */
-    public static void beginCast(float damageMult) {
+    public static void beginCast(float damageMult) { beginCast(damageMult, ""); }
+
+    public static void beginCast(float damageMult, String id) {
         castDamageMult = damageMult;
         casting = true;
+        castId = id;
     }
+
+    /** Id de la tecnica que esta haciendo dano ahora mismo, o "" si no es de una en concreto. */
+    public static String casting() { return casting ? castId : ""; }
 
     /** True mientras se ejecuta una tecnica: su dano no es un golpe cuerpo a cuerpo. */
     public static boolean isCasting() { return casting; }
 
     /** El daño de un Hatsu que sigue en marcha (un proyectil que llega, una zona que quema) tampoco es un golpe cuerpo a cuerpo. */
-    public static void asHatsu(Runnable strike) {
+    public static void asHatsu(Runnable strike) { asHatsu("", strike); }
+
+    /** Lo mismo, sabiendo de qué técnica viene. */
+    public static void asHatsu(String id, Runnable strike) {
         boolean before = casting;
+        String beforeId = castId;
         casting = true;
+        castId = id;
         try {
             strike.run();
         } finally {
             casting = before;
+            castId = beforeId;
         }
     }
 
