@@ -89,21 +89,23 @@ final class HisokaKit extends BossKit {
         b.sound("block.slime_block.place", 1.2F, 0.7F);
     }
 
-    /** Tres golpes (cuatro en la segunda fase). El penúltimo hace esperar. */
+    /** Tres golpes (cuatro en la segunda fase). El penúltimo hace esperar y el último, el fuerte, da tiempo a salir. */
     private static final int[] BEATS = {1, 15, 37, 51};
     private Vec3 start, goal;
     private int beat;
 
     private boolean combo(BossBrain b, int t) {
-        int last = b.phase() > 1 ? 4 : 3, wait = b.ticks(12);
+        int last = b.phase() > 1 ? 4 : 3;
         if (t == 1) beat = 0;
         if (beat < last && t == BEATS[beat]) {
             start = b.self();
             Vec3 lead = b.player().getDeltaMovement().multiply(4, 0, 4);
             goal = b.free(b.feet().add(lead.length() > 2 ? lead.normalize().scale(2) : lead));
-            b.blast(CueArea.circle(goal, 2.5), 12, beat == last - 1 ? 1.6 : 1.0, false, null);
+            boolean finisher = beat == last - 1;
+            b.blast(CueArea.circle(goal, 2.5), finisher ? 19 : 12, finisher ? 1.6 : 1.0, false, null);
             beat++;
         }
+        int wait = b.ticks(beat == last ? 19 : 12);
         if (start != null) {
             int since = t - BEATS[beat - 1];
             if (since > 0 && since <= wait) b.leap(start, goal, since, wait, 0.0);
@@ -114,6 +116,6 @@ final class HisokaKit extends BossKit {
                 start = null;
             }
         }
-        return t < BEATS[last - 1] + wait + 1;
+        return t < BEATS[last - 1] + b.ticks(19) + 1;
     }
 }

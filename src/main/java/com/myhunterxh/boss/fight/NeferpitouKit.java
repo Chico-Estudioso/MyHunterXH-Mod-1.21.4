@@ -46,7 +46,7 @@ final class NeferpitouKit extends BossKit {
                     }
                     return t < hits * 9;
                 });
-        move("tail", 14, 18, 90).range(0, 5).pose(Pose.GATHER)
+        move("tail", 20, 18, 90).range(0, 5).pose(Pose.GATHER)
                 .cue(b -> b.mark(CueArea.circle(b.self(), 4.7)))
                 .strike(b -> {
                     b.wave(b.self(), 5.0F);

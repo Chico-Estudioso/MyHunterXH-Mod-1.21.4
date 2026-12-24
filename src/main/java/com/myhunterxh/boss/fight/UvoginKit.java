@@ -52,19 +52,19 @@ final class UvoginKit extends BossKit {
         move("boulder", 22, 22, 120).range(0, 26).back(8).pose(Pose.SLAM)
                 .strike(b -> {
                     CueArea area = CueArea.circle(b.feet(), 3.2);
-                    int wait = b.ticks(16);
-                    b.blast(area, 16, 1.7, true, () -> b.push(0.7, 0.45));
+                    int wait = b.ticks(22);
+                    b.blast(area, 22, 1.7, true, () -> b.push(0.7, 0.45));
                     Vec3 from = b.boss.position().add(0, 2.4, 0), to = new Vec3(area.x(), area.y(), area.z());
                     b.spawned().add(NenProjectile.trainingBall(b.level, from, to.subtract(from).scale(1.0 / wait), 0xB4552D, 3.0F)
                             .setShape("bomb"));
                     b.later(wait, () -> quake(b, to, 3.6F));
                 })
-                .active((b, t) -> t < b.ticks(16) + 1);
-        move("roar", 26, 16, 280).range(0, 7).pose(Pose.GATHER)
-                .cue(b -> b.mark(CueArea.circle(b.self(), 6.5)))
+                .active((b, t) -> t < b.ticks(22) + 1);
+        move("roar", 28, 16, 280).range(0, 7).pose(Pose.GATHER)
+                .cue(b -> b.mark(CueArea.circle(b.self(), 5.5)))
                 .strike(b -> {
                     b.sound("entity.ravager.roar", 1.4F, 0.7F);
-                    b.wave(b.self(), 7.5F);
+                    b.wave(b.self(), 6.5F);
                     if (!b.hitMarks(0.6, true)) return;
                     b.push(1.6, 0.4);
                     b.player().addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
