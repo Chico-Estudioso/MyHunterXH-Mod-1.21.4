@@ -106,18 +106,19 @@ public class HuntBookScreen extends PickScreen {
         Prey prey = shown().get(i);
         HuntState state = hunt();
         int color = prey.alpha() != null ? prey.alpha().color : 0x78A0F0;
-        stage(g, x, y, w, 72, color);
-        actor.render(g, BuiltInRegistries.ENTITY_TYPE.getKey(prey.type()).toString(), x + 60, y + 2, x + w - 60, y + 70, mouseX, mouseY);
+        int tall = prey.instinct() == null ? 72 : 60; // debajo tiene que caber el instinto
+        stage(g, x, y, w, tall, color);
+        actor.render(g, BuiltInRegistries.ENTITY_TYPE.getKey(prey.type()).toString(), x + 60, y + 2, x + w - 60, y + tall - 2, mouseX, mouseY);
         g.drawString(this.font, Component.translatable("hunt.myhunterxh.kind." + prey.kind().name().toLowerCase(java.util.Locale.ROOT)), x + 5, y + 5,
                 0xFF000000 | NenUI.lerp(0xFFFFFFFF, 0xFF000000 | color, 0.5F), false);
         Component goal = Component.translatable("hunt.myhunterxh.book.goal", Component.literal(prey.goal().name()).withColor(prey.goal().color));
         g.drawString(this.font, goal, x + w - 5 - this.font.width(goal), y + 5, DIM, false);
         if (state.isStudied(prey)) {
             Component ok = Component.translatable("hunt.myhunterxh.book.complete").withStyle(ChatFormatting.BOLD);
-            g.drawString(this.font, ok, x + w - 5 - this.font.width(ok), y + 60, GOLD, false);
+            g.drawString(this.font, ok, x + w - 5 - this.font.width(ok), y + tall - 12, GOLD, false);
         }
 
-        int ty = y + 77, half = (w - 4) / 2;
+        int ty = y + tall + 5, half = (w - 4) / 2;
         for (int k = 0; k < prey.parts().size(); k++) {
             PartKind part = prey.parts().get(k);
             Grade best = state.best(prey.id(), part);

@@ -31,7 +31,7 @@ import java.util.List;
  */
 public class HarvestScreen extends NenScreen {
 
-    private static final int W = 440, H = 250, STAGE_W = 238, STAGE_H = 158, ROW = 23;
+    private static final int W = 440, H = 250, STAGE_W = 238, STAGE_H = 150, ROW = 23;
     private static final int GAME_W = MiniGame.W + 16, GAME_H = MiniGame.H + 56;
 
     private enum Step { CHOOSING, READY, PLAYING, WAITING, RESULT }
@@ -276,7 +276,7 @@ public class HarvestScreen extends NenScreen {
         int color = prey.alpha() != null ? prey.alpha().color : 0x78A0F0;
         stage(g, x, y, STAGE_W, STAGE_H, color);
         actor.render(g, BuiltInRegistries.ENTITY_TYPE.getKey(prey.type()).toString(), x + 6, y + 30, x + STAGE_W - 6, y + STAGE_H - 6,
-                x + STAGE_W / 2 + 34, y + STAGE_H / 2 - 14);
+                x + STAGE_W * 4, y + STAGE_H / 2 - 20); // mirando lejos a la derecha: de medio lado se le ve el cuerpo entero
         g.pose().pushPose();
         g.pose().translate(0, 0, 400); // los números, por delante de la figura
         // El mismo tamaño que le da NenUI.entityModel a la figura.
@@ -305,18 +305,18 @@ public class HarvestScreen extends NenScreen {
     /** Dónde queda cada parte, en anchos y altos de la criatura desde su centro y desde el suelo. */
     private static float[] spot(PartKind kind) {
         return switch (kind) {
-            case HIDE, SCALE -> new float[] {-0.42F, 0.46F};
-            case FEATHER -> new float[] {-0.45F, 0.58F};
-            case SILK -> new float[] {0.45F, 0.34F};
-            case CLAW -> new float[] {0.38F, 0.06F};
-            case HORN -> new float[] {0.24F, 1.02F};
-            case SHELL -> new float[] {-0.12F, 0.96F};
-            case FANG -> new float[] {0.12F, 0.66F};
-            case BONE -> new float[] {-0.38F, 0.12F};
-            case EYE -> new float[] {-0.14F, 0.80F};
-            case GLAND -> new float[] {0.42F, 0.58F};
+            case HIDE, SCALE -> new float[] {-0.36F, 0.50F};
+            case FEATHER -> new float[] {-0.40F, 0.58F};
+            case SILK -> new float[] {-0.45F, 0.34F};
+            case CLAW -> new float[] {0.26F, 0.05F};
+            case HORN -> new float[] {0.28F, 1.02F};
+            case SHELL -> new float[] {-0.15F, 0.96F};
+            case FANG -> new float[] {0.42F, 0.60F};
+            case BONE -> new float[] {-0.36F, 0.12F};
+            case EYE -> new float[] {0.30F, 0.82F};
+            case GLAND -> new float[] {0.12F, 0.56F};
             case INK -> new float[] {0.32F, 0.30F};
-            case CORE -> new float[] {0.02F, 0.38F};
+            case CORE -> new float[] {0.0F, 0.34F};
             case RESIDUE -> new float[] {0.0F, 0.62F};
             case POUCH -> new float[] {0.42F, 0.44F};
             case BADGE -> new float[] {-0.24F, 0.74F};

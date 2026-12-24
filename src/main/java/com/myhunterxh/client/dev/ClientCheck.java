@@ -442,6 +442,8 @@ public final class ClientCheck {
     private static void hunt(Minecraft mc) {
         then(5, () -> server(p -> {
             p.server.setDifficulty(Difficulty.EASY, true); // en Pacífico se van solas
+            p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(40), e -> !(e instanceof ServerPlayer))
+                    .forEach(net.minecraft.world.entity.Entity::discard); // los de las fotos de antes
             int n = 0;
             for (AlphaKind kind : AlphaKind.values()) {
                 AlphaEntity alpha = ModEntities.ALPHAS.get(kind).get().create(p.serverLevel(), EntitySpawnReason.LOAD);
@@ -460,9 +462,9 @@ public final class ClientCheck {
                 }
             }
         }));
-        then(30, () -> look(mc, new Vec3(-3.5, 4.2, -5), new Vec3(-3.5, 0.8, 7)));
+        then(30, () -> look(mc, new Vec3(-3.5, 4.2, -2), new Vec3(-3.5, 0.8, 7)));
         then(20, () -> photo(mc, "caza-alfas"));
-        then(1, () -> look(mc, new Vec3(9.4, 4.4, -2.5), new Vec3(9.4, 0, 5)));
+        then(1, () -> look(mc, new Vec3(9.4, 3.8, -1), new Vec3(9.4, 0.2, 5)));
         then(20, () -> photo(mc, "caza-cuerpos"));
         then(1, () -> {
             inside(mc);
@@ -499,7 +501,7 @@ public final class ClientCheck {
         screen(mc, "despiece", () -> new HarvestScreen(tiger));
         screen(mc, "despiece-vaca", () -> new HarvestScreen(cow));
         screen(mc, "despiece-persona", () -> new HarvestScreen(thug));
-        screen(mc, "minijuego-corte", () -> new HarvestScreen(tiger).demo(0, 2.0));
+        screen(mc, "minijuego-corte", () -> new HarvestScreen(thug).demo(2, 2.0));
         screen(mc, "minijuego-palanca", () -> new HarvestScreen(tiger).demo(1, 2.6));
         screen(mc, "minijuego-aguja", () -> new HarvestScreen(tiger).demo(3, 4.0));
         screen(mc, "minijuego-latido", () -> new HarvestScreen(tiger).demo(4, 3.4));
