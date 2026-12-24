@@ -82,7 +82,7 @@ public final class IslandTests {
         return (x + 512L) << 40 | (y + 512L) << 20 | z + 512L;
     }
 
-    /** Se entra al cerrar el arco 2 y cada zona se abre con su jefe; el centro, nunca. */
+    /** Se entra al cerrar el arco 2 y cada zona se abre con su jefe; el centro, con el último. */
     @GameTest(template = FLOOR)
     public static void zonesOpenWithBosses(GameTestHelper helper) {
         INenCapability cap = new NenCapability();
@@ -103,7 +103,9 @@ public final class IslandTests {
             }
             if (!IslandAccess.isOpen(cap, zone)) helper.fail(zone + " sigue cerrada");
         }
-        if (IslandAccess.isOpen(cap, IslandZone.CENTRO)) helper.fail("El centro no debería abrirse todavía");
+        if (IslandAccess.isOpen(cap, IslandZone.CENTRO)) helper.fail("El centro se abre sin vencer a Meruem");
+        cap.markBossDefeated("meruem");
+        if (!IslandAccess.isOpen(cap, IslandZone.CENTRO)) helper.fail("El centro sigue cerrado después de Meruem");
         helper.succeed();
     }
 

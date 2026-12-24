@@ -271,6 +271,10 @@ public final class AttributeTests {
                 helper.fail("El Bestiario nombra a una entidad que no existe: " + e.id());
             }
             RivalSheet s = RivalSheets.read(player, e);
+            if (e.id().equals("el_primero")) {
+                if (Arrays.stream(s.values()).anyMatch(v -> v != RivalSheet.BEYOND)) helper.fail("El Primero cabe en la ficha");
+                continue;
+            }
             if (Arrays.stream(s.values()).anyMatch(v -> v < 0 || v > 100) || s.maxHealth() <= 0) {
                 helper.fail("Ficha imposible de " + e.id() + ": " + Arrays.toString(s.values()));
             }
