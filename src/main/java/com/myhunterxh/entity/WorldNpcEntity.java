@@ -46,6 +46,12 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
                 .add(Attributes.FOLLOW_RANGE, 32.0);
     }
 
+    /** Ataca a los jugadores en cuanto los ve. */
+    public boolean isHostile() {
+        ModWorldNpcs.NpcDef def = def();
+        return def != null && def.hostile();
+    }
+
     protected ModWorldNpcs.NpcDef def() {
         ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(getType());
         return ModWorldNpcs.npcDef(key.getPath());

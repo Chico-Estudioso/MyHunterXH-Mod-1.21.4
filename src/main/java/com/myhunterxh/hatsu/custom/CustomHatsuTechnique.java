@@ -2,8 +2,8 @@ package com.myhunterxh.hatsu.custom;
 
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.entity.NenProjectile;
+import com.myhunterxh.hatsu.Aim;
 import com.myhunterxh.hatsu.HatsuCastMode;
-import com.myhunterxh.hatsu.HatsuImpact;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.MentorRank;
 import com.myhunterxh.hatsu.NenBeam;
@@ -19,7 +19,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**

@@ -9,6 +9,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+
 /**
  * Efecto continuo de <b>cono/aliento de aura</b> para tecnicas canalizadas (CHANNELED): cada tick
  * daña a los seres dentro de un cono frontal y dibuja un chorro de particulas del color del tipo de
