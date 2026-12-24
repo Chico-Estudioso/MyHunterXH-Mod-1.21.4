@@ -5,9 +5,23 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 ## [Próximo] — En preparación
 
-Todavía no cambia nada del juego. Diseñado, con las pantallas dibujadas, en `docs/DISENO-CAZA-Y-PRESTIGIO.md`:
+La historia del tercer acto. Guion en `docs/GUION-HISTORIA.md` (Parte 3) y reglas en `docs/DISENO-CONTINENTE-OSCURO.md`:
 
-- **De la isla de Pórpora al Continente Oscuro.**
+- **Al renacer por segunda vez**, las mafias buscan una semilla, Pórpora te recuerda y se abren las Puertas.
+- **Seis distritos que liberar** y cinco Alientos de Calamidad que reunir para renacer por tercera vez.
+
+## [0.76.0] — 2026-12-24 — El Continente Oscuro
+
+**Pórpora ya no se acaba en el mar.** A 2.300 bloques de la isla hay un muro, y detrás, un continente que lo rodea todo: casi 20 km de lado a lado. Todavía no se
+puede llegar jugando; con permisos de operador, `/hxh continente` y el nombre de un lugar.
+
+- **El Confín y las Puertas**: un muro que no se rompe y dos hojas de 90 bloques de alto con dos guardianes de piedra.
+- **Seis distritos** con su propio cielo, niebla, sonido y suelo: el Umbral, Tierra Roja, Dunas de Hueso, Selva Muda, la Grieta y Blanco Sin Fin.
+- **Otros tres detrás de la Segunda Muralla**, para la próxima gran actualización: las Fraguas, el Mar Colgante y la Tierra Viva.
+- **Nueve maravillas**: un titán en los huesos, una mano que sale del suelo, un ojo del tamaño de un pueblo, una ballena que flota…
+- **Cinco guaridas**, dieciocho sellos y seis faros, listos para la historia.
+- **27 bloques nuevos** y restos sueltos por todas partes: barcos partidos, vainas, zarpazos, setas gigantes, columnas de basalto…
+- La isla no cambia. En partidas que ya existían, el Continente sale donde el terreno aún no se había generado.
 
 ## [0.75.0] — 2026-12-24 — Los minerales del renacer
 

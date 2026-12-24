@@ -110,6 +110,12 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   - `dimension/island/`: la forma de la isla, las zonas y los planos. Sin clases de Minecraft: se puede dibujar fuera del juego.
   - `worldgen/island/`: lo que convierte eso en terreno, biomas y edificios.
   - `island/`: reglas de juego (fronteras, vecinos, enemigos, mapa, historia) y `island/training/`, un archivo por entrenamiento.
+- **Continente Oscuro** 🟡: lo que rodea la isla, en la misma dimensión. **Sin confirmar en juego** y sin historia todavía: se visita con `/hxh continente`.
+  Diseño: `DISENO-CONTINENTE-OSCURO.md`.
+  - `dimension/continent/`: `Realm` (distritos), `ContinentShape` (alturas, lava e islas flotantes), `ContinentSite` (42 lugares), los planos y `ContinentPaint`
+    (plantas). Sin clases de Minecraft.
+  - `worldgen/continent/`: una estructura para todo lo construido y dos *features*, una para el suelo y otra para los bosques.
+  - `expedition/ExpeditionAccess`: hasta dónde se puede llegar. `ArenaProtection`: qué no se rompe.
 - **La caza** 🟡 (`hunt/`), **sin confirmar en juego**. Diseño: `DISENO-CAZA-Y-PRESTIGIO.md`; cifras: `BALANCE.md` §15.
   - `PreyBook` lista las presas (una línea cada una) y `PartKind` qué se saca, con qué minijuego y qué lo estropea.
   - `Wounds` apunta en la propia presa con qué se le va quitando la vida; al morir, `HuntEvents` deja un `CarcassEntity`.

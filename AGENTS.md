@@ -67,6 +67,9 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 28. **Minerales y Equipo del Cazador**: un objeto nuevo es una línea en `prestige/PrestigeTool` y sus textos; lo que se le pide va en `PrestigeGear.act`, y lo que
     hace solo, en `PrestigeEvents`. Quien cuente o gaste piezas o minerales lo hace con `Pouch`, que mira también el zurrón. Son comodidad, no fuerza: la
     fuerza va en el temple. Para probar: `/hxh prestigio <n> equipo`.
+29. **Continente Oscuro**: todo sale de `dimension/continent/`, sin clases de Minecraft. Un lugar es una línea en `ContinentSite` y su plano; un resto suelto, un
+    método de `Landmark`. Los planos se dibujan con `Brush`, que recorta por chunk: nada de recorrer la figura entera a mano. La altura para asentar algo es
+    `ContinentShape.surface`, no `height`. Un bloque nuevo va en `ContinentBlocks`. **Ninguna entidad sin modelo de Blockbench.** Para verlo: `/hxh continente <lugar>`.
 
 ## Estado del proyecto (traspaso de sesión)
 
