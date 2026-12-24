@@ -8,6 +8,7 @@ import com.myhunterxh.card.CardCategory;
 import com.myhunterxh.card.CardDef;
 import com.myhunterxh.card.Cards;
 import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.client.ui.GuiActor;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -15,12 +16,11 @@ import com.myhunterxh.network.UseCardPacket;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -62,8 +62,7 @@ public class CardBookScreen extends NenScreen {
     private int row;
     private CardDef picked;
     private long pickedAt;
-    private LivingEntity boss;
-    private String bossId = "";
+    private final GuiActor boss = new GuiActor();
 
     public CardBookScreen() {
         super(Component.translatable("book.myhunterxh.title"));
@@ -196,8 +195,8 @@ public class CardBookScreen extends NenScreen {
         g.fill(x, t + 25, x + SIDE, t + 26, rgb);
         int cx = x + SIDE / 2, cy = t + 25 + box / 2;
         if (n > 0 || beaten) NenUI.glow(g, cx, cy, 40, rgb, 26, 5);
-        LivingEntity foe = c.category() == CardCategory.BOSS && (n > 0 || beaten) ? bossOf(c.id().substring("boss_".length())) : null;
-        if (foe != null && NenUI.entityModel(g, x + 2, t + 28, x + SIDE - 2, t + 24 + box, mouseX, mouseY, foe)) {
+        BossDef foe = c.category() == CardCategory.BOSS && (n > 0 || beaten) ? Bosses.byId(c.id().substring("boss_".length())) : null;
+        if (foe != null && boss.render(g, BuiltInRegistries.ENTITY_TYPE.getKey(foe.type().get()).toString(), x + 2, t + 28, x + SIDE - 2, t + 24 + box, mouseX, mouseY)) {
             g.pose().pushPose();
             g.pose().translate(0, 0, 250); // por delante del modelo
             card(g, c, x + 4, t + 81, ICON, true);
@@ -245,17 +244,6 @@ public class CardBookScreen extends NenScreen {
     private static boolean beaten(CardDef c) {
         INenCapability cap = ClientNenData.localPlayer();
         return c.category() == CardCategory.BOSS && cap != null && cap.hasDefeatedBoss(c.id().substring("boss_".length()));
-    }
-
-    private LivingEntity bossOf(String id) {
-        if (id.equals(bossId)) return boss;
-        bossId = id;
-        boss = null;
-        BossDef def = Bosses.byId(id);
-        if (def != null && this.minecraft != null && this.minecraft.level != null) {
-            boss = def.type().get().create(this.minecraft.level, EntitySpawnReason.LOAD);
-        }
-        return boss;
     }
 
     private int tabW() { return (COLS * CELL - 3) / TABS.length - 2; }

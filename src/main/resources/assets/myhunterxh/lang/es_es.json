@@ -1891,7 +1891,7 @@
   "screen.myhunterxh.tree.upgrades": "Mejoras: %s de %s",
   "screen.myhunterxh.tree.locked": "Gánate la confianza de su mentor.",
   "screen.myhunterxh.tree.points": "Puntos: %s",
-  "screen.myhunterxh.tree.bonus": "Daño +%s %% · coste -%s %% · recarga -%s %%",
+  "screen.myhunterxh.tree.bonus": "Daño +%s · coste -%s · recarga -%s",
   "screen.myhunterxh.tree.effect.damage": "+%s de daño",
   "screen.myhunterxh.tree.effect.aura": "-%s de coste de aura",
   "screen.myhunterxh.tree.effect.cooldown": "-%s de recarga",
@@ -1988,7 +1988,7 @@
   "guide.myhunterxh.techniques.text": "Solo puedes estar en una postura a la vez: Ten, Ren, Zetsu, Ken o Ryu. Gyo y En se suman a la que lleves. Al soltar Ren, Ken o Ryu vuelves a Ten.",
   "guide.myhunterxh.techniques.level": "  nivel %s · tecla %s",
   "guide.myhunterxh.keys": "Teclas",
-  "guide.myhunterxh.keys.text": "En modo Nen, las teclas 1 a 8 lanzan tus Hatsus. Todo se cambia en Opciones › Controles.",
+  "guide.myhunterxh.keys.text": "En modo Nen, las teclas 1 a 8 lanzan tus Hatsus.",
   "guide.myhunterxh.exam": "El Examen de Cazador",
   "guide.myhunterxh.exam.text": "Lo pone el Examinador, en su puesto. Son tres pruebas: un test de conocimiento, una arena por oleadas y una sala de ingenio.\n\nAl superarlo, Netero te entrega la Tarjeta de Cazador y despierta tu Nen. Después, la Copa con Hoja te dice tu tipo.",
   "guide.myhunterxh.levels": "Subir de nivel",
@@ -2012,8 +2012,10 @@
   "guide.myhunterxh.island": "Greed Island",
   "guide.myhunterxh.island.text": "Se entra con la Llave de la Pórpora. Cada zona entrena algo distinto, y casi todas se abren al vencer a un jefe.\n\nLas cartas se guardan en el Libro y se usan desde él. Las hay para viajar, para pelear y para el camino. Se consiguen venciendo jefes, en el Gacha y tratando con Naipe.",
   "guide.myhunterxh.bosses": "Los siete jefes",
-  "guide.myhunterxh.bosses.text": "Van en orden. Fabrica la carta del que toque, guárdala en el Libro y úsala: te lleva a su arena.\n\nTodos sus ataques avisan. Lo que se marca en el suelo es donde va a caer: sal de ahí. Un golpe con mucho Ken duele una tercera parte.\n\nEl aura les cubre casi todo el daño. Después de un ataque grande bajan la guardia: ese es el momento del Ko y de los Hatsus. Si les pegas fuerte entonces, se tambalean.\n\nCon los siete vencidos puedes repetirlos a plena potencia, y pagan mucho más. Dentro de la isla, escribe /porpora challenge y su nombre.",
+  "guide.myhunterxh.bosses.text": "Van en orden. Fabrica la carta del que toque, guárdala en el Libro y úsala: te lleva a su arena.\n\nTodos sus ataques avisan. Lo que se marca en el suelo es donde va a caer: sal de ahí. En Ken, un ataque fuerte duele una tercera parte.\n\nEl aura les cubre casi todo el daño. Después de un ataque grande bajan la guardia: ese es el momento del Ko y de los Hatsus. Si les pegas fuerte entonces, se tambalean.\n\nCon los siete vencidos puedes repetirlos a plena potencia, y pagan mucho más. Dentro de la isla, escribe /porpora challenge y su nombre.",
   "guide.myhunterxh.rebirth": "Renacer",
   "guide.myhunterxh.rebirth.text": "Volviste con lo que eres y sin lo que habías reunido. Hasta tu nivel de antes aprendes más deprisa.\n\nLa habilidad nata es tuya para siempre y no ocupa sitio en la barra. Se elige y se ajusta en la Tarjeta, y tiene su propia tecla.",
-  "guide.myhunterxh.tech": "%s · %s\n%s de aura · recarga %s s"
+  "guide.myhunterxh.tech": "%s · %s\n%s de aura · recarga %s s",
+  "island.myhunterxh.here": "Estás aquí",
+  "screen.myhunterxh.shop.no_use": "Pieza de colección: de momento no se fabrica nada con ella."
 }

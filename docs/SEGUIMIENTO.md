@@ -10,7 +10,7 @@
 |---|---|
 | **En curso** | Veinte cartas, el Libro como álbum y el resto de pantallas (#302) |
 | **Siguiente** | Modelos en Blockbench y las nueve criaturas · las cinco habilidades natas que faltan |
-| **Esperando al autor** | Acceso a Blockbench · probar T11 y T13–T66 |
+| **Esperando al autor** | Acceso a Blockbench · probar T11 y T13–T66 · qué hacer con los objetos de tienda sin uso |
 
 ## Cómo se lee
 
@@ -224,12 +224,14 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 
 ![Algunas de las pantallas rehechas](img/pantallas.png)
 
-- **Hecho:** J6, J7 y U1–U4. Veinte cartas, el Libro como álbum y otras diecinueve pantallas rehechas sobre las mismas piezas.
+- **Hecho:** J6, J7 y U1–U4. Veinte cartas, el Libro como álbum y otras veinte pantallas rehechas sobre las mismas piezas.
 - **La CI prueba cada carta** (`CardTests`): que haga lo que dice y que no se gaste cuando no sirve. Y retrata cada pantalla.
 - **Decidido por mi cuenta, por confirmar:** dos cartas como mucho por combate con un jefe, y Naipe no vende las de rareza A y B. Así
   una carta ayuda sin ganar el combate por ti.
 - **Encontrado de paso:** «Despellejar», del hacha, no hace nada; ahora sale como «Próximamente». `HatsuTreeScreen`, el árbol antiguo,
   ya no se abre desde ningún sitio: lo dejo hasta que digas si se borra.
+- **Por decidir:** el Mercado Negro entero y las 24 sedas y estatuas del Mercader Temático se venden por entre 200 y 6000 Jenny y **no sirven para
+  nada todavía**. Ahora la tienda lo avisa. Falta darles recetas o quitarlas de la venta.
 - **Sin probar en juego:** T61–T66.
 
 ### 2026-12-24 — Los siete jefes, de otra manera (#301)

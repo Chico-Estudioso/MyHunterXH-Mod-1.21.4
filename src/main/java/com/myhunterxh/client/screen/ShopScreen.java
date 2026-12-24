@@ -1,5 +1,6 @@
 package com.myhunterxh.client.screen;
 
+import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -8,9 +9,13 @@ import com.myhunterxh.network.SellItemPacket;
 import com.myhunterxh.shop.ShopCatalog;
 import com.myhunterxh.shop.ShopEntry;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -62,7 +67,7 @@ public class ShopScreen extends PickScreen {
     protected int count() { return entries().size(); }
 
     @Override
-    protected int headH() { return 40; }
+    protected int headH() { return HEAD + 20; }
 
     @Override
     protected int listW() { return 218; }
@@ -89,7 +94,7 @@ public class ShopScreen extends PickScreen {
 
     @Override
     protected boolean headClick(double mx, double my) {
-        int i = tabAt(2, left() + 8, top() + 20, 140, mx, my);
+        int i = tabAt(2, left() + 8, top() + HEAD, 140, mx, my);
         if (i < 0) return false;
         click();
         selling = i == 1;
@@ -130,6 +135,7 @@ public class ShopScreen extends PickScreen {
         int ty = lines(g, e.stack().getHoverName(), x, y + 81, w, 2, GOLD) + 2;
         // Lo que dice el propio objeto al pasarle el ratón, sin el nombre.
         List<Component> tips = e.stack().getTooltipLines(Item.TooltipContext.of(this.minecraft.level), this.minecraft.player, TooltipFlag.NORMAL);
+        if (tips.stream().skip(1).allMatch(c -> c.getString().isBlank())) ty = lines(g, about(e.stack()), x, ty, w, 5, DIM);
         for (int k = 1; k < tips.size() && ty < y + h - 62; k++) {
             if (tips.get(k).getString().isBlank()) continue;
             ty = lines(g, tips.get(k), x, ty, w, Math.max(1, (y + h - 54 - ty) / 10), DIM);
@@ -145,6 +151,14 @@ public class ShopScreen extends PickScreen {
             color = GOOD;
         }
         if (note != null) NenUI.fitText(g, this.font, note, x, by + 11, w, color);
+    }
+
+    /** Para los objetos que no cuentan nada por sí mismos: qué son y, si aún no sirven, que se sepa antes de pagarlos. */
+    private static Component about(ItemStack stack) {
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        String known = "jei.myhunterxh." + id.getPath() + ".info";
+        if (!id.getNamespace().equals(MyHunterXH.MOD_ID)) return Component.empty();
+        return Component.translatable(I18n.exists(known) ? known : "screen.myhunterxh.shop.no_use");
     }
 
     @Override

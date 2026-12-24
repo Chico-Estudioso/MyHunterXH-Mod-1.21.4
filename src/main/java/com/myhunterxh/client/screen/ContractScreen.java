@@ -30,7 +30,7 @@ import java.util.Map;
 abstract class ContractScreen extends NenScreen {
 
     protected static final int W = 440;
-    protected static final int H = 238;
+    protected static final int H = 250;
     private static final int GAP = 6;
 
     /** Un encargo que se puede aceptar. {@code locked}: por qué no, o null si se puede. */
@@ -106,7 +106,7 @@ abstract class ContractScreen extends NenScreen {
             lines(g, o.locked(), x + 6, ty + 13, w - 12, 4, DIM);
             return;
         }
-        ty = lines(g, o.what(), x + 6, ty + 12, w - 12, 2, TEXT);
+        ty = lines(g, o.what(), x + 6, ty + 12, w - 12, 3, TEXT);
         pay(g, o.pay(), o.fragment(), x + 6, Math.max(ty + 3, y + 119), w - 12, 1);
     }
 

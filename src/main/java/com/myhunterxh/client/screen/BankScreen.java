@@ -18,7 +18,7 @@ import java.util.List;
 public class BankScreen extends NenScreen {
 
     private static final int W = 380;
-    private static final int H = 206;
+    private static final int H = 209;
     private static final int HALF = (W - 24) / 2;
     private static final int[] TAKE = {1, 5, 10, 50};
     private static final int COIN = 0xFFFFC94A;
@@ -57,7 +57,7 @@ public class BankScreen extends NenScreen {
 
     /** Un montón de monedas tan alto como lo que hay, la cifra en grande y a cuánto equivale. */
     private void side(GuiGraphics g, int x, Component name, int amount, Component under, int color, int pile) {
-        int y = top() + 22;
+        int y = top() + HEAD;
         stage(g, x, y, HALF, 116, color);
         ItemStack coin = new ItemStack(ModItems.JENNY.get());
         NenUI.glow(g, x + HALF / 2, y + 40, 26, color, 60, 5);
@@ -83,7 +83,7 @@ public class BankScreen extends NenScreen {
     @Override
     protected List<Act> acts() {
         List<Act> out = new ArrayList<>();
-        int y = top() + 144, x = left() + 8, each = (HALF + GAP) / TAKE.length;
+        int y = top() + HEAD + 122, x = left() + 8, each = (HALF + GAP) / TAKE.length;
         for (int i = 0; i < TAKE.length; i++) {
             int n = TAKE[i];
             out.add(new Act(Component.translatable("screen.myhunterxh.bank.take", n), x + i * each, y + 14, each - GAP, 18,

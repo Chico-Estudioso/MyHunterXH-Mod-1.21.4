@@ -66,7 +66,7 @@ public class ShuSelectScreen extends PickScreen {
     protected int count() { return apps().size(); }
 
     @Override
-    protected int headH() { return 48; }
+    protected int headH() { return HEAD + 28; }
 
     @Override
     protected int rowH() { return 24; }
@@ -93,7 +93,7 @@ public class ShuSelectScreen extends PickScreen {
     protected boolean headClick(double mx, double my) {
         int each = (W - 16) / tools.size();
         for (int i = 0; i < tools.size(); i++) {
-            if (!hit(mx, my, left() + 8 + i * each, top() + 20, each - 2, TAB_H)) continue;
+            if (!hit(mx, my, left() + 8 + i * each, top() + HEAD, each - 2, TAB_H)) continue;
             click();
             tool = i;
             pickWorn();
@@ -140,7 +140,7 @@ public class ShuSelectScreen extends PickScreen {
     protected void late(GuiGraphics g, int over, int mouseX, int mouseY) {
         int each = (W - 16) / tools.size();
         for (int i = 0; i < tools.size(); i++) {
-            if (hit(mouseX, mouseY, left() + 8 + i * each, top() + 20, each - 2, TAB_H)) {
+            if (hit(mouseX, mouseY, left() + 8 + i * each, top() + HEAD, each - 2, TAB_H)) {
                 g.renderTooltip(this.font, Component.translatable(tools.get(i).displayKey()), mouseX, mouseY);
             }
         }

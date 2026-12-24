@@ -114,7 +114,7 @@ public class HatsuLoadoutScreen extends PickScreen {
     protected int count() { return list.size(); }
 
     @Override
-    protected int headH() { return 40; }
+    protected int headH() { return HEAD + 20; }
 
     @Override
     protected int footH() { return SLOT_H + 14; }
@@ -158,7 +158,7 @@ public class HatsuLoadoutScreen extends PickScreen {
             this.minecraft.setScreen(LINKS.get(i).open().get());
             return true;
         }
-        int tab = pages.isEmpty() ? -1 : tabAt(pages.size(), left() + 8, top() + 20, W - 16, mx, my);
+        int tab = pages.isEmpty() ? -1 : tabAt(pages.size(), left() + 8, top() + HEAD, W - 16, mx, my);
         if (tab < 0) return false;
         click();
         page = tab;

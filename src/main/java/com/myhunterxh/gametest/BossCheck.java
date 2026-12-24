@@ -430,7 +430,7 @@ final class BossCheck {
         cap.addCard("swiftness", most + 1);
         for (int i = 0; i < most; i++) expect.that(CardUse.use(p, "swiftness"), def.id() + ": no deja usar la carta " + (i + 1));
         expect.that(!CardUse.use(p, "swiftness"), def.id() + ": deja usar más de " + most + " cartas");
-        cap.consumeCard("swiftness", cap.getCardCount("swiftness"));
+        cap.consumeCard("swiftness", 1); // solo la que sobra: puede haber ganado otras a un jefe anterior
         p.removeAllEffects();
         p.setHealth(p.getMaxHealth());
     }

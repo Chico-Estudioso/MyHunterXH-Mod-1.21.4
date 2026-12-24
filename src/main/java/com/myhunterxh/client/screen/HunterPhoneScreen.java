@@ -122,7 +122,7 @@ public class HunterPhoneScreen extends PickScreen {
     }
 
     @Override
-    protected int headH() { return 40; }
+    protected int headH() { return HEAD + 20; }
 
     /** En contactos, abajo va lo que toca hacer en la historia. */
     @Override
@@ -137,8 +137,8 @@ public class HunterPhoneScreen extends PickScreen {
     @Override
     protected void head(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY) {
         int l = left(), t = top();
-        for (int gx = l + 16; gx < l + W - 4; gx += 16) g.fill(gx, t + 38, gx + 1, t + H - 4, GRID);
-        for (int gy = t + 48; gy < t + H - 4; gy += 16) g.fill(l + 4, gy, l + W - 4, gy + 1, GRID);
+        for (int gx = l + 16; gx < l + W - 4; gx += 16) g.fill(gx, t + HEAD + 18, gx + 1, t + H - 4, GRID);
+        for (int gy = t + HEAD + 28; gy < t + H - 4; gy += 16) g.fill(l + 4, gy, l + W - 4, gy + 1, GRID);
         for (int i = 0; i < 4; i++) g.fill(l + W - 28 + i * 5, t + 14 - i * 2, l + W - 25 + i * 5, t + 16, CYAN);
 
         List<Component> names = new ArrayList<>();
@@ -162,7 +162,7 @@ public class HunterPhoneScreen extends PickScreen {
 
     @Override
     protected boolean headClick(double mx, double my) {
-        int next = tabAt(Tab.values().length, left() + 8, top() + 20, W - 16, mx, my);
+        int next = tabAt(Tab.values().length, left() + 8, top() + HEAD, W - 16, mx, my);
         if (next < 0) return false;
         click();
         tab(next);
@@ -327,7 +327,7 @@ public class HunterPhoneScreen extends PickScreen {
 
     /** El encargo que llevas, esté de donde esté. */
     private void contract(GuiGraphics g, INenCapability cap, int mouseX, int mouseY) {
-        int x = left() + 8, y = top() + 40, h = H - 48, sw = 150, tx = x + sw + 14, tw = W - 16 - sw - 18;
+        int x = left() + 8, y = top() + HEAD + 20, h = H - HEAD - 28, sw = 150, tx = x + sw + 14, tw = W - 16 - sw - 18;
         boolean busy = cap.hasMission();
         int color = busy ? ContractScreen.color(cap.getMissionType()) : OFF;
         stage(g, x, y, sw, h, color);
@@ -349,7 +349,7 @@ public class HunterPhoneScreen extends PickScreen {
 
     /** Tu tarjeta, para cuando no lleves la de verdad encima. */
     private void card(GuiGraphics g, INenCapability cap, int mouseX, int mouseY) {
-        int x = left() + 8, y = top() + 40, h = H - 48, sw = 150, tx = x + sw + 14, tw = W - 16 - sw - 18;
+        int x = left() + 8, y = top() + HEAD + 20, h = H - HEAD - 28, sw = 150, tx = x + sw + 14, tw = W - 16 - sw - 18;
         boolean typed = cap.getNenType() != NenType.UNKNOWN;
         int color = typed ? 0xFF000000 | cap.getNenType().getColor() : 0xFFD8D8E4;
         stage(g, x, y, sw, h, color);
@@ -375,7 +375,7 @@ public class HunterPhoneScreen extends PickScreen {
         }
         int level = cap.getHunterLevel(), from = NenProgression.xpForLevel(level), to = NenProgression.xpForLevel(level + 1);
         g.drawString(this.font, tr("card.level", level), tx, ty + 4, CYAN, false);
-        String xp = cap.getHunterXP() + " / " + to + " XP";
+        String xp = (cap.getHunterXP() - from) + " / " + (to - from) + " XP";
         g.drawString(this.font, xp, tx + tw - this.font.width(xp), ty + 4, DIM, false);
         bar(g, tx, ty + 16, tw, 6, (cap.getHunterXP() - from) / (float) Math.max(1, to - from), CYAN);
     }

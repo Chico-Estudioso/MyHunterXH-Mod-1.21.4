@@ -23,7 +23,7 @@ import java.util.List;
 public class CharacterCreationScreen extends NenScreen {
 
     private static final int W = 440;
-    private static final int H = 240;
+    private static final int H = 245;
     private static final int STAGE_W = 126;
     private static final HunterClan[] CLANS = HunterClan.selectable();
 
@@ -84,8 +84,8 @@ public class CharacterCreationScreen extends NenScreen {
 
     private int left() { return (this.width - W) / 2; }
     private int top() { return (this.height - H) / 2; }
-    private int bodyY() { return top() + 40; }
-    private int bodyH() { return H - 48; }
+    private int bodyY() { return top() + HEAD + 20; }
+    private int bodyH() { return H - HEAD - 28; }
     private int textX() { return left() + 8 + STAGE_W + 12; }
     private int textW() { return W - STAGE_W - 28; }
 
@@ -102,9 +102,9 @@ public class CharacterCreationScreen extends NenScreen {
         for (Phase p : Phase.values()) {
             int x = l + 8 + p.ordinal() * each;
             boolean on = p == phase, done = p.ordinal() < phase.ordinal();
-            g.fill(x, t + 20, x + each - 3, t + 34, on ? TAB_ON : CELL);
-            g.fill(x, t + 33, x + each - 3, t + 34, on || done ? GOLD : 0xFF3A3448);
-            g.drawCenteredString(this.font, tr("step." + p.name().toLowerCase(java.util.Locale.ROOT)), x + (each - 3) / 2, t + 23,
+            g.fill(x, t + HEAD, x + each - 3, t + HEAD + 14, on ? TAB_ON : CELL);
+            g.fill(x, t + HEAD + 13, x + each - 3, t + HEAD + 14, on || done ? GOLD : 0xFF3A3448);
+            g.drawCenteredString(this.font, tr("step." + p.name().toLowerCase(java.util.Locale.ROOT)), x + (each - 3) / 2, t + HEAD + 3,
                     on ? GOLD : done ? TEXT : DIM);
         }
         switch (phase) {
@@ -143,11 +143,12 @@ public class CharacterCreationScreen extends NenScreen {
         }
     }
 
-    private static final int CLAN_W = 68;
-    private static final int CLAN_H = 50;
+    private static final int CLAN_COLS = 5;
+    private static final int CLAN_W = 54;
+    private static final int CLAN_H = 48;
 
-    private int clanX(int i) { return textX() - 2 + i % 3 * (CLAN_W + 3); }
-    private int clanY(int i) { return bodyY() + i / 3 * (CLAN_H + 3); }
+    private int clanX(int i) { return textX() + i % CLAN_COLS * (CLAN_W + 3); }
+    private int clanY(int i) { return bodyY() + i / CLAN_COLS * (CLAN_H + 3); }
 
     private void clans(GuiGraphics g, int mouseX, int mouseY) {
         HunterClan c = CLANS[clan];
@@ -162,9 +163,9 @@ public class CharacterCreationScreen extends NenScreen {
             int tw = Math.min(CLAN_W - 6, this.font.width(name));
             NenUI.fitText(g, this.font, name, x + (CLAN_W - tw) / 2, y + 36, CLAN_W - 6, on ? color(CLANS[i]) : TEXT);
         }
-        int x = clanX(2) + CLAN_W + 8, w = left() + W - 8 - x, y = bodyY();
-        lines(g, Component.translatable(c.getTranslationKey()), x, y + 2, w, 2, color(c));
-        lines(g, Component.translatable(c.getBonusKey()), x, y + 26, w, 11, TEXT);
+        int x = textX(), w = textW(), y = clanY(CLANS.length - 1) + CLAN_H + 9;
+        g.drawString(this.font, Component.translatable(c.getTranslationKey()), x, y, color(c), false);
+        lines(g, Component.translatable(c.getBonusKey()), x, y + 13, w, 4, TEXT);
     }
 
     private void summary(GuiGraphics g, int mouseX, int mouseY) {

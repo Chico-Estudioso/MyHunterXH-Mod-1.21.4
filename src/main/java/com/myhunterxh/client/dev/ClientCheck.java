@@ -323,6 +323,7 @@ public final class ClientCheck {
             screen(mc, tabs[i], () -> phone().tab(tab));
         }
         screen(mc, "mapa", () -> new IslandMapScreen(new OpenIslandMapPacket(0x7F, 1, 0b10, "palacio", 200)));
+        screen(mc, "mapa-lejos", () -> new IslandMapScreen(new OpenIslandMapPacket(0x7F, 1, 0b10, "", 200)));
         screen(mc, "pregunta", () -> new StoryChoiceScreen(new OpenStoryChoicePacket(1, "kurapika", "Kurapika",
                 "¿Qué haces con el Ojo de Aura?", List.of(Component.literal("Sellarlo"), Component.literal("Conservarlo")),
                 List.of(Component.literal("Más seguro, menos poder."), Component.literal("Más poder, y tú pagas.")))));
@@ -334,7 +335,7 @@ public final class ClientCheck {
         then(6, () -> { });
         screen(mc, "gacha", GachaScreen::new);
         screen(mc, "gacha-premio", () -> {
-            GachaScreen.reveal(new GachaPrize.Won(Component.literal("Carta: Guardián de Nen (S)"), new ItemStack(ModItems.CARD_BOOK.get()), 0xFFFFC94A));
+            GachaScreen.reveal(new GachaPrize.Won(Component.translatable("item.myhunterxh.card_beast_guardian"), new ItemStack(ModItems.UTILITY_CARDS.get("beast_guardian").get()), 0xFFFFC94A));
             return new GachaScreen();
         });
         // Arco 4: lo que se va, el eco y las tres habilidades natas.

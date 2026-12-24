@@ -18,7 +18,7 @@ import java.util.List;
 public class ExamQuizScreen extends NenScreen {
 
     private static final int W = 440;
-    private static final int H = 224;
+    private static final int H = 228;
     private static final int STAGE_W = 118;
     private static final int ROW = 28;
     private static final int SECONDS = 60;
@@ -77,23 +77,23 @@ public class ExamQuizScreen extends NenScreen {
         if (current >= questions.size()) return;
         int l = left(), t = top(), x = textX(), w = textW();
         frame(g, l, t, W, H, this.title, closeLabel(), mouseX, mouseY);
-        stage(g, l + 8, t + 22, STAGE_W, H - 30, GOLD);
-        examiner.render(g, "examiner", l + 8, t + 26, l + 8 + STAGE_W, t + H - 12, mouseX, mouseY);
+        stage(g, l + 8, t + HEAD, STAGE_W, H - HEAD - 8, GOLD);
+        examiner.render(g, "examiner", l + 8, t + HEAD + 4, l + 8 + STAGE_W, t + H - 12, mouseX, mouseY);
 
         // Por qué pregunta vas: una casilla por pregunta.
         int each = Math.min(20, w / questions.size());
         for (int i = 0; i < questions.size(); i++) {
-            g.fill(x + i * each, t + 24, x + (i + 1) * each - 2, t + 28, i < current ? GOLD : i == current ? TEXT : 0xFF2C2838);
+            g.fill(x + i * each, t + 27, x + (i + 1) * each - 2, t + 31, i < current ? GOLD : i == current ? TEXT : 0xFF2C2838);
         }
         int left = SECONDS - ticks / 20;
         int color = left <= 10 ? BAD : left <= 20 ? 0xFFFFB040 : GOOD;
         String clock = left + " s";
-        g.drawString(this.font, clock, x + w - this.font.width(clock), t + 23, color, false);
-        bar(g, x, t + 34, w, 3, 1 - (ticks + partial) / (SECONDS * 20.0F), color);
+        g.drawString(this.font, clock, x + w - this.font.width(clock), t + 26, color, false);
+        bar(g, x, t + 37, w, 3, 1 - (ticks + partial) / (SECONDS * 20.0F), color);
 
         QuestionBank.Question q = questions.get(current);
-        g.drawString(this.font, Component.translatable("screen.myhunterxh.exam_quiz.number", current + 1, questions.size()), x, t + 44, DIM, false);
-        lines(g, Component.literal(q.prompt()), x, t + 57, w, 4, GOLD);
+        g.drawString(this.font, Component.translatable("screen.myhunterxh.exam_quiz.number", current + 1, questions.size()), x, t + 47, DIM, false);
+        lines(g, Component.literal(q.prompt()), x, t + 60, w, 4, GOLD);
         for (int i = 0; i < 4; i++) {
             boolean hover = hit(mouseX, mouseY, x, rowY(i), w, ROW - 3);
             cell(g, x, rowY(i), w, ROW - 3, false, hover, hover ? GOLD : EDGE);

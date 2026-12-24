@@ -23,9 +23,9 @@ import java.util.List;
 public class GachaScreen extends NenScreen {
 
     private static final int W = 440;
-    private static final int H = 236;
+    private static final int H = 239;
     private static final int STAGE_W = 220;
-    private static final int STAGE_H = H - 56;
+    private static final int STAGE_H = H - HEAD - 34;
     /** Lo que dura la tirada antes de enseñar el premio, y lo que se espera si el servidor no contesta. */
     private static final int SPIN = 1500;
     private static final int GIVE_UP = 5000;
@@ -66,8 +66,8 @@ public class GachaScreen extends NenScreen {
         this.renderBackground(g, mouseX, mouseY, partial);
         int l = left(), t = top();
         frame(g, l, t, W, H, this.title, closeLabel(), mouseX, mouseY);
-        machine(g, l + 8, t + 22);
-        prizes(g, l + STAGE_W + 20, t + 22, W - STAGE_W - 28);
+        machine(g, l + 8, t + HEAD);
+        prizes(g, l + STAGE_W + 20, t + HEAD, W - STAGE_W - 28);
         drawActs(g, mouseX, mouseY);
         super.render(g, mouseX, mouseY, partial);
     }

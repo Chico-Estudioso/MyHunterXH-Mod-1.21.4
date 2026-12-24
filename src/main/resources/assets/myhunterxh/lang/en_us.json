@@ -1891,7 +1891,7 @@
   "screen.myhunterxh.tree.upgrades": "Upgrades: %s of %s",
   "screen.myhunterxh.tree.locked": "Earn the trust of its mentor.",
   "screen.myhunterxh.tree.points": "Points: %s",
-  "screen.myhunterxh.tree.bonus": "Damage +%s %% · cost -%s %% · cooldown -%s %%",
+  "screen.myhunterxh.tree.bonus": "Damage +%s · cost -%s · cooldown -%s",
   "screen.myhunterxh.tree.effect.damage": "+%s damage",
   "screen.myhunterxh.tree.effect.aura": "-%s aura cost",
   "screen.myhunterxh.tree.effect.cooldown": "-%s cooldown",
@@ -1988,7 +1988,7 @@
   "guide.myhunterxh.techniques.text": "You can hold only one stance at a time: Ten, Ren, Zetsu, Ken or Ryu. Gyo and En add to it. When you drop Ren, Ken or Ryu you return to Ten.",
   "guide.myhunterxh.techniques.level": "  level %s · key %s",
   "guide.myhunterxh.keys": "Keys",
-  "guide.myhunterxh.keys.text": "In Nen mode, keys 1 to 8 cast your Hatsu. Change any of them in Options › Controls.",
+  "guide.myhunterxh.keys.text": "In Nen mode, keys 1 to 8 cast your Hatsu.",
   "guide.myhunterxh.exam": "The Hunter Exam",
   "guide.myhunterxh.exam.text": "The Examiner holds it at their post. There are three trials: a knowledge test, an arena in waves and a room of wits.\n\nWhen you pass, Netero gives you the Hunter Card and awakens your Nen. Then the Cup with Leaf tells you your type.",
   "guide.myhunterxh.levels": "Levelling up",
@@ -2015,5 +2015,7 @@
   "guide.myhunterxh.bosses.text": "They come in order. Craft the card of the next one, keep it in the Book and use it: it takes you to their arena.\n\nAll their attacks give a warning. Whatever is marked on the ground is where it will land: get out. Under Ken, a hit hurts about a third.\n\nAura covers them from most damage. After a big attack they lower their guard: that is the moment for Ko and Hatsu. Hit hard then and they stagger.\n\nOnce all seven are beaten you can fight them again at full power, and they pay far more. On the island, type /porpora challenge and their name.",
   "guide.myhunterxh.rebirth": "Rebirth",
   "guide.myhunterxh.rebirth.text": "You came back with who you are and without what you had gathered. Up to your former level you learn faster.\n\nThe innate ability is yours forever and takes no slot on the bar. Choose and tune it on the Card; it has its own key.",
-  "guide.myhunterxh.tech": "%s · %s\n%s aura · %s s cooldown"
+  "guide.myhunterxh.tech": "%s · %s\n%s aura · %s s cooldown",
+  "island.myhunterxh.here": "You are here",
+  "screen.myhunterxh.shop.no_use": "A collectible: nothing is crafted with it for now."
 }

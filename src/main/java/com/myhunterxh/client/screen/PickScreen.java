@@ -11,7 +11,7 @@ import org.lwjgl.glfw.GLFW;
 public abstract class PickScreen extends NenScreen {
 
     protected static final int W = 440;
-    protected static final int H = 240;
+    protected static final int H = 245;
     protected static final int GAP = 3;
 
     protected int sel;
@@ -37,7 +37,7 @@ public abstract class PickScreen extends NenScreen {
     /** Al pinchar una fila; elegirla ya está hecho. {@code again}: ya lo estaba. */
     protected void picked(int i, int button, boolean again) {}
 
-    protected int headH() { return 24; }
+    protected int headH() { return HEAD; }
     protected int footH() { return 8; }
     protected int listW() { return 170; }
     protected int rowH() { return 20; }
@@ -87,7 +87,7 @@ public abstract class PickScreen extends NenScreen {
         scroll = Math.max(0, Math.min(scroll, maxScroll()));
         int l = left(), t = top();
         frame(g, l, t, W, H, this.title, backLabel(), mouseX, mouseY);
-        head(g, l + 8, t + 20, W - 16, mouseX, mouseY);
+        head(g, l + 8, t + HEAD, W - 16, mouseX, mouseY);
         int over = at(mouseX, mouseY);
         for (int i = scroll * cols(); i < Math.min(count(), (scroll + visible()) * cols()); i++) {
             row(g, i, cellX(i), cellY(i), cellW(), rowH() - GAP, i == sel, i == over);

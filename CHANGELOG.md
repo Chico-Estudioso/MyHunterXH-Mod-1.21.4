@@ -20,7 +20,7 @@ sombra.
 
 **Todas las pantallas del mod, con el mismo aspecto.** Rehechas: Árbol de paraguas, equipar Hatsus, Mau, Shu, mentor, Teléfono, tablón,
 Ordenador de Cazador, trabajos de la mafia, tienda, banco, Gacha, alquimia, logros, rol, creación de personaje, examen, revelación
-del tipo y Libro de Nen.
+del tipo, Libro de Nen y Mapa de la isla.
 
 - **Personajes y objetos en 3D**: el mentor que te enseña, a quién tienes que cazar, tu personaje con el rol que miras.
 - **Cada Mau y cada Shu explica qué hace.** Antes solo se veía el nombre.
@@ -28,7 +28,12 @@ del tipo y Libro de Nen.
 - **El Libro de Nen** es una guía por capítulos, con las teclas que tengas puestas de verdad y los Hatsus que ya sabes.
 - **Aceptar o cancelar un encargo** ya no cierra y vuelve a abrir la pantalla.
 
-**Arreglado**: el aviso de cambiar el Shu decía minutos y eran segundos.
+- **La tienda dice para qué sirve cada cosa**, también lo que aún no sirve para nada.
+
+**Arreglado**
+
+- Los personajes en 3D de las pantallas copiaban la postura del último PNJ que hubiera detrás: con un Guardián cerca, salían de rodillas.
+- El aviso de cambiar el Shu decía minutos y eran segundos.
 
 ## [0.70.0] — 2026-12-24 — Los siete jefes, de otra manera
 

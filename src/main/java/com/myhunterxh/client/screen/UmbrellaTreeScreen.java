@@ -35,7 +35,7 @@ import java.util.Map;
 public class UmbrellaTreeScreen extends NenScreen {
 
     private static final int W = 440;
-    private static final int H = 240;
+    private static final int H = 245;
     private static final int SHEET_W = 152;
     private static final int UPGRADE = 0xFFB07CFF;
 
@@ -117,13 +117,13 @@ public class UmbrellaTreeScreen extends NenScreen {
             return;
         }
         tabs(g, types.stream().map(n -> (Component) Component.translatable("nen.myhunterxh.type." + n.getSerialName())).toList(),
-                tab, l + 8, t + 20, W - 16, mouseX, mouseY);
+                tab, l + 8, t + HEAD, W - 16, mouseX, mouseY);
         int each = (W - 16) / types.size();
-        for (int i = 0; i < types.size(); i++) g.fill(l + 8 + i * each, t + 33, l + 6 + (i + 1) * each, t + 34, color(types.get(i)));
+        for (int i = 0; i < types.size(); i++) g.fill(l + 8 + i * each, t + HEAD + 13, l + 6 + (i + 1) * each, t + HEAD + 14, color(types.get(i)));
 
         List<HatsuUmbrellas.Umbrella> all = shown();
         for (int i = 0; i < all.size(); i++) {
-            int w = cardW(all.size()), x = cardX(i, all.size()), y = t + 40, h = H - 48;
+            int w = cardW(all.size()), x = cardX(i, all.size()), y = t + HEAD + 20, h = H - HEAD - 28;
             teacher(g, cap, all.get(i), x, y, w, h, hit(mouseX, mouseY, x, y, w, h), mouseX, mouseY);
         }
         if (!creatorOpen(cap) && inBackChip(mouseX, mouseY, creatorX(cap), t + 3, creator(cap))) {
@@ -140,7 +140,7 @@ public class UmbrellaTreeScreen extends NenScreen {
         int color = mine ? color(u.type()) : OFF, tall = 112;
         g.fill(x, y, x + w, y + h, hover ? CELL_ON : CELL);
         stage(g, x, y, w, tall, color);
-        mentor(g, u.mentorId(), x + 4, y + 6, x + w - 4, y + tall - 4, mouseX, mouseY);
+        mentor(g, u.mentorId(), x + 4, y + 15, x + w - 4, y + tall - 4, mouseX, mouseY);
         g.pose().pushPose();
         g.pose().translate(0, 0, 250);
         if (!mine) g.fill(x, y, x + w, y + tall - 1, 0xA00B0B12);
@@ -178,7 +178,7 @@ public class UmbrellaTreeScreen extends NenScreen {
      */
     private List<Spot> spots() {
         List<Spot> out = new ArrayList<>();
-        int l = left() + 8, t = top() + 20, w = areaW(), step = w / 5;
+        int l = left() + 8, t = top() + HEAD, w = areaW(), step = w / 5;
         int[] at = {w / 2, w / 6, w * 5 / 6};
         for (int i = 0; i < Math.min(3, open.nodes().size()); i++) {
             HatsuUmbrellas.Node n = open.nodes().get(i);
@@ -234,8 +234,8 @@ public class UmbrellaTreeScreen extends NenScreen {
         int l = left(), t = top(), color = color(open.type());
         Component points = tr("points", HatsuUpgrades.pointsAvailable(cap));
         g.drawString(this.font, points, l + W - 8 - this.font.width(points), t + 6, UPGRADE, false);
-        stage(g, l + 8, t + 20, areaW(), H - 28, color);
-        mentor(g, open.mentorId(), l + 6, t + 152, l + 58, t + H - 22, mouseX, mouseY);
+        stage(g, l + 8, t + HEAD, areaW(), H - HEAD - 8, color);
+        mentor(g, open.mentorId(), l + 6, t + HEAD + 132, l + 58, t + H - 22, mouseX, mouseY);
 
         List<Spot> spots = spots();
         Map<String, Spot> byId = new HashMap<>();
@@ -262,7 +262,7 @@ public class UmbrellaTreeScreen extends NenScreen {
                 g.pose().popPose();
             }
             if (s.r() == 9) continue; // la mejora propia de la raíz es pequeña: su nombre va en la ficha
-            Component name = name(s);
+            Component name = s.node() != null ? name(s) : Component.literal(gain(s.upgrade()));
             int room = s.node() != null ? areaW() / 3 - 6 : areaW() / 5 - 4, w = Math.min(room, this.font.width(name));
             NenUI.fitText(g, this.font, name, s.x() - w / 2, s.y() + s.r() + 4, room, owned ? TEXT : ready ? GOLD : DIM);
         }
@@ -270,6 +270,13 @@ public class UmbrellaTreeScreen extends NenScreen {
 
         for (Spot s : spots) if (s.id().equals(chosen)) sheet(g, cap, s);
         drawActs(g, mouseX, mouseY);
+        for (Spot s : spots) {
+            if (s.upgrade() == null || !over(s, mouseX, mouseY)) continue;
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 300);
+            g.renderTooltip(this.font, name(s), mouseX, mouseY);
+            g.pose().popPose();
+        }
     }
 
     private static boolean over(Spot s, double mx, double my) {
@@ -287,6 +294,16 @@ public class UmbrellaTreeScreen extends NenScreen {
     }
 
     private static String percent(float f) { return Math.round(f * 100) + " %"; }
+
+    private static String amount(HatsuUpgrades.Upgrade up) {
+        return up.kind() == HatsuUpgrades.Kind.MAX_AURA ? "" + Math.round(up.magnitude()) : percent(up.magnitude());
+    }
+
+    /** Lo que da una mejora, en corto: es lo que se lee debajo de su icono. */
+    private static String gain(HatsuUpgrades.Upgrade up) {
+        boolean less = up.kind() == HatsuUpgrades.Kind.AURA || up.kind() == HatsuUpgrades.Kind.COOLDOWN;
+        return (less ? "-" : "+") + amount(up);
+    }
 
     /** Lo que suman ya las mejoras compradas de este paraguas. */
     private Component bonus(INenCapability cap) {
@@ -308,7 +325,7 @@ public class UmbrellaTreeScreen extends NenScreen {
     private int sheetX() { return left() + W - 8 - SHEET_W; }
 
     private void sheet(GuiGraphics g, INenCapability cap, Spot s) {
-        int x = sheetX(), y = top() + 20, w = SHEET_W, color = s.node() != null ? color(open.type()) : UPGRADE;
+        int x = sheetX(), y = top() + HEAD, w = SHEET_W, color = s.node() != null ? color(open.type()) : UPGRADE;
         stage(g, x, y, w, 46, color);
         if (s.node() != null) HatsuIcons.draw(g, HatsuRegistry.get(s.id()), x + 7, y + 7, 32);
         else item(g, icon(s.upgrade()), x + 7, y + 7, 32);
@@ -316,7 +333,7 @@ public class UmbrellaTreeScreen extends NenScreen {
         y += 53;
         if (s.upgrade() != null) {
             HatsuUpgrades.Upgrade up = s.upgrade();
-            String amount = up.kind() == HatsuUpgrades.Kind.MAX_AURA ? "" + Math.round(up.magnitude()) : percent(up.magnitude());
+            String amount = amount(up);
             y = lines(g, tr("effect." + up.kind().name().toLowerCase(java.util.Locale.ROOT), amount), x, y, w, 3, TEXT);
             y = lines(g, tr(!up.targetTech().isEmpty() ? "only_root" : switch (up.kind()) {
                 case MAX_AURA, REGEN -> "always";
@@ -402,7 +419,7 @@ public class UmbrellaTreeScreen extends NenScreen {
             this.minecraft.setScreen(new HatsuCreatorScreen());
             return true;
         }
-        int next = types.isEmpty() ? -1 : tabAt(types.size(), l + 8, t + 20, W - 16, mx, my);
+        int next = types.isEmpty() ? -1 : tabAt(types.size(), l + 8, t + HEAD, W - 16, mx, my);
         if (next >= 0) {
             click();
             tab = next;
@@ -410,7 +427,7 @@ public class UmbrellaTreeScreen extends NenScreen {
         }
         List<HatsuUmbrellas.Umbrella> all = shown();
         for (int i = 0; i < all.size(); i++) {
-            if (!hit(mx, my, cardX(i, all.size()), t + 40, cardW(all.size()), H - 48)) continue;
+            if (!hit(mx, my, cardX(i, all.size()), t + HEAD + 20, cardW(all.size()), H - HEAD - 28)) continue;
             if (cap != null && cap.hasUnlockedUmbrella(all.get(i).id())) {
                 click();
                 open(all.get(i).mentorId());

@@ -65,7 +65,7 @@ public class TrainingScreen extends PickScreen {
     protected int rowH() { return 24; }
 
     @Override
-    protected int headH() { return 38; }
+    protected int headH() { return HEAD + 18; }
 
     @Override
     protected int footH() { return 26; }
@@ -74,8 +74,8 @@ public class TrainingScreen extends PickScreen {
     protected void head(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY) {
         int t = top(), color = color();
         INenCapability cap = ClientNenData.localPlayer();
-        stage(g, x, t + 20, SIDE, H - 28, color);
-        NenUI.entityModel(g, x + 2, t + 28, x + SIDE - 2, t + H - 34, mouseX, mouseY, mentor);
+        stage(g, x, y, SIDE, H - HEAD - 8, color);
+        NenUI.entityModel(g, x + 2, y + 8, x + SIDE - 2, t + H - 34, mouseX, mouseY, mentor);
         g.pose().pushPose();
         g.pose().translate(0, 0, 250);
         g.fillGradient(x, t + H - 40, x + SIDE, t + H - 9, 0x000E1120, 0xE00E1120);

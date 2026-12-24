@@ -44,6 +44,9 @@ public abstract class NenScreen extends Screen {
     protected static final int TAB_ON = 0xFF3A2E12;
     protected static final int STAGE = 0xFF0E1120;
 
+    /** Donde empieza el contenido, debajo de la cabecera de {@link #frame}: deja un respiro con la línea dorada. */
+    protected static final int HEAD = 25;
+
     protected NenScreen(Component title) {
         super(title);
     }

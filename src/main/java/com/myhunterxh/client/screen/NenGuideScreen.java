@@ -228,13 +228,13 @@ public class NenGuideScreen extends PickScreen {
         for (KeyMapping key : all) {
             Component bound = key.getTranslatedKeyMessage();
             int tw = this.font.width(bound) + 8;
-            g.fill(x, y + 10, x + w, y + 11, 0xFF221E2E);
+            g.fill(x, y + 10, x + w - tw - 4, y + 11, 0xFF221E2E);
             NenUI.fitText(g, this.font, Component.translatable(key.getName()), x + 2, y, w - tw - 8, TEXT);
-            g.fill(x + w - tw, y - 2, x + w, y + 9, 0xFF2A2440);
+            g.fill(x + w - tw, y - 1, x + w, y + 9, 0xFF2A2440);
             g.drawString(this.font, bound, x + w - tw + 4, y, GOLD, false);
-            y += 11;
+            y += 12;
         }
-        lines(g, tr("keys.text"), x, y + 3, w, 2, DIM);
+        NenUI.fitText(g, this.font, tr("keys.text"), x, y + 4, w, DIM);
     }
 
     @Override
