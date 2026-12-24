@@ -14,7 +14,9 @@ va a gastar de verdad, cuánto tarda en recargarse y cuánto en cargarse. Cada c
 
 **Más justo:**
 
-- Las técnicas **canalizadas** daban veinte golpes por segundo. Ahora dan uno cada medio segundo, y curan una sola vez.
+- Las técnicas **canalizadas** se repetían enteras veinte veces por segundo: te curaban otras tantas y lo llenaban todo de
+  proyectiles y zonas. Ahora van a un golpe cada medio segundo y curan una vez. El daño de un rayo apenas cambia.
+- El **conjuro** pega el doble con la misma aura. Antes tardaba dos segundos para hacer lo mismo que un toque rápido.
 - Las canalizadas y las de conjuro ya **pagan todas sus contrapartes**. Antes se libraban de casi todas.
 - **Francotirador** te deja clavado también mientras cargas.
 - Los ajustes que no se usan ya no cuestan puntos, y las contrapartes que no te quitan nada ya no los dan.

@@ -82,8 +82,8 @@ public final class HatsuStage {
         }
         boolean flying = flight >= 0 && flight <= 1;
 
+        g.enableScissor(left, top, right, bottom);
         backdrop(frame == null ? 0 : frame.energy());
-        g.enableScissor(left, top + 1, right, bottom);
 
         int floor = bottom - 14, mid = floor - 38;
         float dash = !has(CustomEffect.DASH) || released < 0 ? 0 : channel && released >= PULSE ? 1
@@ -177,7 +177,7 @@ public final class HatsuStage {
                 float bx = Mth.lerp(at, handX, rivalX), by = Mth.lerp(at, handY, rivalY) + (float) Math.tan(side) * (bx - handX) * 0.7F;
                 if (k == 0 && d.homing()) by -= Mth.sin(Math.min(1, at) * Mth.PI) * 16;
                 if (i > 0) dot(bx, by, 2, NenUI.withAlpha(color, 170 - i * 28));
-                else ball(bx, by, k == 0 ? 3 : 2, color);
+                else ball(bx, by, (k == 0 ? 3 : 2) + (int) Math.min(3, d.damage() / 10), color); // cuanto más daño, más grande
             }
         }
         float after = (p - arrive) / 0.35F;

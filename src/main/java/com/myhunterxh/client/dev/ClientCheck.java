@@ -296,10 +296,14 @@ public final class ClientCheck {
         screen(mc, "creador", HatsuCreatorScreen::new);
         screen(mc, "creador-efectos", () -> creator(HatsuCreatorScreen.Tab.EFFECTS, 53, HatsuCastMode.CHARGE,
                 List.of(CustomEffect.PROJECTILE, CustomEffect.IMPACT), List.of(Counterpart.NIGHT_ONLY, Counterpart.LONG_COOLDOWN)));
-        screen(mc, "creador-ajustes", () -> creator(HatsuCreatorScreen.Tab.DIALS, 22, HatsuCastMode.CHANNELED,
+        screen(mc, "creador-ajustes", () -> creator(HatsuCreatorScreen.Tab.DIALS, 15, HatsuCastMode.CHANNELED,
                 List.of(CustomEffect.BEAM, CustomEffect.ZONE, CustomEffect.CHAIN), List.of(Counterpart.LOW_HP_ONLY, Counterpart.NEN_FAST)));
         screen(mc, "creador-contrapartes", () -> creator(HatsuCreatorScreen.Tab.OATHS, 40, HatsuCastMode.CAST_TIME,
                 List.of(CustomEffect.PULL, CustomEffect.ENSNARE), List.of(Counterpart.SNIPER, Counterpart.ONCE_PER_FIGHT, Counterpart.IMPRECISE)));
+        screen(mc, "creador-atrapa", () -> creator(HatsuCreatorScreen.Tab.OATHS, 52, HatsuCastMode.CAST_TIME,
+                List.of(CustomEffect.PULL, CustomEffect.ENSNARE), List.of(Counterpart.SNIPER, Counterpart.ONCE_PER_FIGHT)));
+        screen(mc, "creador-cadena", () -> creator(HatsuCreatorScreen.Tab.EFFECTS, 17, HatsuCastMode.INSTANT,
+                List.of(CustomEffect.CHAIN, CustomEffect.DASH), List.of(Counterpart.NEN_FAST, Counterpart.LOW_HP_ONLY)));
         screen(mc, "logros", AchievementsScreen::new);
         screen(mc, "telefono", () -> new HunterPhoneScreen("", "", "killua", "gon,killua,hisoka",
                 "FF6FCF6FEl Examen del Cazador\nAprende tu primer Hatsu con un mentor. El GPS te lleva al Puesto de Cazadores."));
@@ -379,7 +383,8 @@ public final class ClientCheck {
 
     private static void screen(Minecraft mc, String name, Supplier<Screen> open) {
         then(4, () -> mc.setScreen(open.get()));
-        then(14, () -> photo(mc, "gui-" + name));
+        then(14, () -> { mc.getToastManager().clear(); }); // un aviso de receta taparía la esquina
+        then(1, () -> photo(mc, "gui-" + name));
         then(1, () -> mc.setScreen(null));
     }
 

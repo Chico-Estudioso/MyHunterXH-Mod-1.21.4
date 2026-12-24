@@ -48,7 +48,9 @@ public class CustomHatsuTechnique extends HatsuTechnique {
 
     @Override
     public boolean execute(ServerPlayer player, INenCapability cap) {
-        return apply(player, scaled(data.damage()), true);
+        // Un conjuro tarda y se puede cortar: a cambio, pega más con la misma aura. Nunca tanto como una carga completa.
+        float power = data.castMode() == HatsuCastMode.CAST_TIME ? NenConfig.COMMON.customCastTimeDamage.get().floatValue() : 1.0F;
+        return apply(player, scaled(data.damage() * power), true);
     }
 
     @Override

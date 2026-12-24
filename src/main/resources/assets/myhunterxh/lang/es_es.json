@@ -592,7 +592,7 @@
   "screen.myhunterxh.creator.mode.instant.desc": "Sale nada más pulsar. Cuesta %s puntos.",
   "screen.myhunterxh.creator.mode.charge.desc": "Mantén pulsado para cargar y suelta. Cuanto más cargues, más daño y más aura.",
   "screen.myhunterxh.creator.mode.channeled.desc": "Mientras mantengas pulsado, un golpe cada medio segundo. Gasta aura sin parar.",
-  "screen.myhunterxh.creator.mode.cast_time.desc": "Aguanta 2 segundos y sale sola, siempre con la misma fuerza. Si sueltas antes, se corta.",
+  "screen.myhunterxh.creator.mode.cast_time.desc": "Aguanta 2 segundos y sale sola: más daño por la misma aura. Si sueltas antes, se corta.",
   "screen.myhunterxh.creator.effect.projectile": "Una bola de aura que vuela hacia donde miras y estalla al dar.",
   "screen.myhunterxh.creator.effect.beam": "Un cono que sale de ti y da a todo lo que tengas delante.",
   "screen.myhunterxh.creator.effect.zone": "Un círculo en el suelo que hace daño a quien lo pisa.",

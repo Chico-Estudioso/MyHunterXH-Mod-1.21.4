@@ -510,6 +510,7 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue hatsuChannelMaxTicks;
     public final ModConfigSpec.IntValue hatsuCastTimeTicks;
     public final ModConfigSpec.IntValue customChannelPulse;
+    public final ModConfigSpec.DoubleValue customCastTimeDamage;
 
     // --- Talismanes de Nen (bonus por tipo, escalado por afinidad) ---
     public final ModConfigSpec.DoubleValue talHealth;
@@ -1084,6 +1085,8 @@ public final class NenConfig {
                 .defineInRange("channel_max_ticks", 200, 1, 6000);
         customChannelPulse = b.comment("Hatsu propio canalizado: ticks entre un golpe y el siguiente (10 = medio segundo)")
                 .defineInRange("custom_channel_pulse_ticks", 10, 1, 200);
+        customCastTimeDamage = b.comment("Daño de un Hatsu propio de conjuro respecto a uno al instante: tarda, pero aprovecha mejor el aura.")
+                .defineInRange("custom_cast_time_damage", 2.0, 1.0, 10.0);
         hatsuCastTimeTicks = b.comment("Ticks por defecto del tiempo de conjuro de una tecnica CAST_TIME (30 = 1.5s)")
                 .defineInRange("cast_time_ticks", 30, 1, 600);
         b.pop();

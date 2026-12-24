@@ -346,7 +346,9 @@ public class HatsuCreatorScreen extends NenScreen {
         g.fill(x, y, x + w, y + DIAL_ROW - 2, over ? CELL_ON : CELL);
         Component text = valueText(dial, value);
         int tw = this.font.width(text);
-        NenUI.fitText(g, this.font, Component.translatable(dial.key()), x + 4, y + 2, w - tw - 12, over ? GOLD : TEXT);
+        Component name = Component.translatable(dial.key());
+        if (cost > 0.004) name = Component.empty().append(name).append(Component.literal(" +" + number(cost)).withColor(PRICE & 0xFFFFFF));
+        NenUI.fitText(g, this.font, name, x + 4, y + 2, w - tw - 12, over ? GOLD : TEXT);
         g.drawString(this.font, text, x + w - 4 - tw, y + 2, 0xFFFFFFFF, false);
 
         int bx = x + 4, bw = trackW(), by = y + 13;
@@ -362,17 +364,13 @@ public class HatsuCreatorScreen extends NenScreen {
             g.fill(free, by - 2, free + 1, by + 4, DIM); // hasta aquí es gratis
             g.fill(at - 1, by - 2, at + 2, by + 4, over ? GOLD : 0xFFFFFFFF);
         }
-        if (cost > 0.004) {
-            String price = number(cost);
-            g.drawString(this.font, price, x + w - 4 - this.font.width(price), y + 10, PRICE, false);
-        }
         if (over) {
             pointed = dial;
             hint = Component.empty().append(Component.translatable(dial.key() + ".desc")).append(" ").append(affinity(dial.dim));
         }
     }
 
-    private int trackW() { return dialW() - 32; }
+    private int trackW() { return dialW() - 8; }
 
     /** A quién le sale barato, si es que le sale a alguien. */
     private Component affinity(AdvantageDim dim) {

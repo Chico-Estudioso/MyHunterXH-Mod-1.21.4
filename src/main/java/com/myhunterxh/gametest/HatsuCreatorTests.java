@@ -103,6 +103,37 @@ public final class HatsuCreatorTests {
         helper.succeed();
     }
 
+    /** Esperar tiene premio: el conjuro pega más que al instante, y menos que una carga completa. */
+    @GameTest(template = FLOOR)
+    public static void waitingPaysOff(GameTestHelper helper) {
+        float instant = damageOf(helper, HatsuCastMode.INSTANT, 0), tap = damageOf(helper, HatsuCastMode.CHARGE, 0);
+        float incantation = damageOf(helper, HatsuCastMode.CAST_TIME, 0), full = damageOf(helper, HatsuCastMode.CHARGE, 1);
+        if (instant <= 0 || Math.abs(instant - tap) > 0.01) helper.fail("Al instante " + instant + ", un toque " + tap);
+        if (!(incantation > instant && incantation < full)) {
+            helper.fail("Al instante " + instant + ", conjuro " + incantation + ", carga completa " + full);
+        }
+        helper.succeed();
+    }
+
+    /** Lo que quita de verdad un rayo propio a un muñeco que está delante. */
+    private static float damageOf(GameTestHelper helper, HatsuCastMode mode, float charge) {
+        ServerPlayer p = MockPlayers.connect(helper.getLevel());
+        Vec3 spot = helper.absoluteVec(new Vec3(3.5, 2, 1.5));
+        p.moveTo(spot.x, spot.y, spot.z, 0, 0);
+        var dummy = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.IRON_GOLEM, new Vec3(3.5, 2, 4.5));
+        float before = dummy.getHealth();
+        HatsuDraft beam = draft(mode, CustomEffect.BEAM);
+        beam.set(HatsuDial.RANGE, 4); // que no llegue a las pruebas de al lado
+        CustomHatsuTechnique tech = new CustomHatsuTechnique(HatsuLookup.slotId(0), beam.build());
+        INenCapability cap = NenCapabilityProvider.get(p);
+        if (mode == HatsuCastMode.CHARGE) tech.executeCharged(p, cap, charge);
+        else tech.execute(p, cap);
+        float taken = before - dummy.getHealth();
+        dummy.discard();
+        p.server.getPlayerList().remove(p);
+        return taken;
+    }
+
     /** Canalizada: golpea a pulsos, cura una sola vez y paga sus contrapartes al soltar. */
     @GameTest(template = FLOOR, timeoutTicks = 100)
     public static void channelledOwnHatsuIsFair(GameTestHelper helper) {

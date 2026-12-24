@@ -184,7 +184,7 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T49 | Objetos que piden rango | #299 | 🔀 | Recién renacido, con un talismán o una Esencia de Nen |
 | T50 | Creador de Hatsus nuevo | #300 | 🔀 | ¿Se entiende sin explicaciones? ¿Cabe con tu escala de GUI? ¿Se ve bien tu personaje? |
 | T51 | Lo que enseña el escenario | #300 | 🔀 | Guarda una técnica y lánzala: ¿se parece a lo que habías visto? |
-| T52 | Hatsus propios canalizados | #300 | 🔀 | Ahora dan un golpe cada medio segundo en vez de veinte por segundo. ¿Se quedan cortos? |
+| T52 | Hatsus propios canalizados | #300 | 🔀 | Ahora van a un golpe cada medio segundo. Con daño 4 y coste 20 son 14 de daño y 60 de aura por segundo. ¿Se quedan cortos? |
 | T53 | Francotirador al cargar | #300 | 🔀 | Te tiene que dejar clavado mientras cargas |
 
 ---
@@ -199,12 +199,14 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
   montando; a la derecha, tres pestañas (qué hace, con cuánta fuerza, a cambio de qué); abajo, la balanza.
 - **Solo se enseña lo que cuenta:** los ajustes que tu técnica no usa no aparecen ni cuestan puntos, y una contraparte que no
   le quita nada sale apagada y no da puntos.
-- **Fallos encontrados al escribir lo que hace cada cosa:** las técnicas canalizadas golpeaban veinte veces por segundo y se
+- **Fallos encontrados al escribir lo que hace cada cosa:** las técnicas canalizadas se repetían enteras veinte veces por segundo y se
   libraban de casi todas las contrapartes; «Francotirador» no te clavaba al cargar; un código retocado a mano podía traer
   valores imposibles. Corregidos y con prueba en la CI.
+- **El conjuro pega el doble** (`hatsu_cast.custom_cast_time_damage`): costaba lo mismo que un toque de la cargada, hacía lo
+  mismo y tardaba dos segundos.
 - **Los Hatsus ya guardados siguen valiendo.** Al volver a guardarlos se les aplican las cuentas nuevas.
 - **Por decidir:** el diseño dice que el Creador se abre al vencer a Illumi, Hisoka y Razor, pero el primer hueco ha estado
-  siempre abierto. Lo he dejado como estaba.
+  siempre abierto. Lo he dejado como estaba. Y «Al instante» cuesta 5 puntos por hacer lo mismo que un toque de la cargada.
 - **Sin probar en juego:** T50–T53.
 
 ### 2026-12-24 — El Palacio y el renacer (#299)

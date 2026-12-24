@@ -592,7 +592,7 @@
   "screen.myhunterxh.creator.mode.instant.desc": "Comes out as soon as you press. Costs %s points.",
   "screen.myhunterxh.creator.mode.charge.desc": "Hold to charge, then let go. The longer you charge, the more damage and aura.",
   "screen.myhunterxh.creator.mode.channeled.desc": "While you hold, one blow every half second. Drains aura all the time.",
-  "screen.myhunterxh.creator.mode.cast_time.desc": "Hold for 2 seconds and it goes off, always with the same strength. Let go early and it fails.",
+  "screen.myhunterxh.creator.mode.cast_time.desc": "Hold for 2 seconds and it goes off: more damage for the same aura. Let go early and it fails.",
   "screen.myhunterxh.creator.effect.projectile": "A ball of aura that flies where you look and bursts on hit.",
   "screen.myhunterxh.creator.effect.beam": "A cone from your body that hits everything in front of you.",
   "screen.myhunterxh.creator.effect.zone": "A circle on the ground that hurts anyone standing in it.",
