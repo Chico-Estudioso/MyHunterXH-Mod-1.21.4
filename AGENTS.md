@@ -39,6 +39,9 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 17. **Bloques de quita y pon** (salas, arenas): con `story/BlockKeeper`, que devuelve también lo que guardaran los cofres.
 18. **Qué toca ahora**: `story/StoryGuide` es la única fuente. Un arco nuevo añade ahí sus pasos.
 
+19. **Renacer**: un campo nuevo del jugador se pierde al renacer salvo que se apunte en `nen/innate/Rebirth.KEPT`. Las reglas de las
+    habilidades natas viven solo en `nen/innate/Innate`; quien lanza una técnica pregunta `boost` antes y avisa con `afterCast`.
+
 ## Estado del proyecto (traspaso de sesión)
 
 > **📍 Mapa maestro al día:** ver **[`docs/ESTADO-DEL-MOD.md`](docs/ESTADO-DEL-MOD.md)** — estado de TODOS los
@@ -440,7 +443,7 @@ animations, sounds.json, patchouli_books/nen_guide).
 de percepción (En **XOR** Gyo; activar uno cancela el otro). Zetsu apaga ambos overlays;
 activar En o Gyo levanta el Zetsu. Postura y overlay sí coexisten (p.ej. Ren+Gyo).
 
-`TOGGLE_AURA` (V) enciende el aura base sin técnica. **Hatsu**: **LALT** alterna la
+`TOGGLE_AURA` (V) enciende el aura base sin técnica. **J** usa la habilidad nata, tras renacer. **Hatsu**: **LALT** alterna la
 **barra de combate** (modo Nen) y **H** abre el **loadout** (ver Fase 8 abajo). Desde el
 loadout, el botón «Árbol» abre el **Árbol de Hatsu** (`HatsuTreeScreen`): auto-entrena las
 técnicas de tu tipo (+ adyacentes) por tiers, gated por rango (igual que mentores). **Cada

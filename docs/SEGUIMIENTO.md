@@ -2,15 +2,15 @@
 
 **La página para saber en qué punto está todo.** Se actualiza en **cada PR**, sin excepción.
 
-Última actualización: **2026-12-23**
+Última actualización: **2026-12-24**
 
 ## Ahora mismo
 
 | | |
 |---|---|
-| **En curso** | Bloque C: cargar, balance y repaso (#298) |
-| **Siguiente** | Bloque 4: Palacio y renacer (P1–P6) |
-| **Esperando al autor** | Acceso a Blockbench · probar T11 y T13–T42 |
+| **En curso** | Bloque 4: Palacio y renacer (#299) |
+| **Siguiente** | Rehacer la pantalla del Creador de Hatsus (U3) |
+| **Esperando al autor** | Acceso a Blockbench · probar T11 y T13–T49 |
 
 ## Cómo se lee
 
@@ -102,12 +102,12 @@ Pedido por el autor antes del arco 4.
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| P1 | Palacio | 🎨 | |
-| P2 | Combate contra el Primero | 🎨 | |
-| P3 | Reinicio del personaje | 🎨 | |
-| P4 | Creador de habilidad nata | 🎨 | |
-| P5 | Primeras habilidades natas | 🎨 | |
-| P6 | Prestigio y límite de equipo | 🎨 | |
+| P1 | Palacio | 🔀 | #299 |
+| P2 | Combate contra el Primero | 🔀 | #299 |
+| P3 | Reinicio del personaje | 🔀 | #299 |
+| P4 | Creador de habilidad nata | 🔀 | #299 |
+| P5 | Primeras habilidades natas | 🔀 | #299 |
+| P6 | Prestigio y límite de equipo | 🔀 | #299 |
 
 ### En paralelo
 
@@ -175,12 +175,33 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T40 | El Teléfono dice qué toca | #298 | 🔀 | ¿En algún momento no sabes qué hacer? |
 | T41 | Creador, tienda y mentor | #298 | 🔀 | Que quepan con tu escala de GUI |
 | T42 | Objetos con icono nuevo | #298 | 🔀 | Si alguno no te convence, dímelo o cámbialo: están en `textures/item/` |
+| T43 | El Palacio | #299 | 🔀 | Tras vencer a Meruem, o con `/hxh isla palacio`. ¿Impresiona al llegar? ¿Se arrodillan los Guardianes? |
+| T44 | El Primero | #299 | 🔀 | ¿Se entiende que no se puede ganar, o parece un fallo? ¿Dura lo justo? |
+| T45 | Renacer | #299 | 🔀 | Compara antes y después con la tabla del guion. `/hxh renacer restaurar` lo deshace |
+| T46 | Las tres habilidades natas | #299 | 🔀 | `/hxh nata` deja elegir otra vez. ¿Alguna se queda corta o se pasa? |
+| T47 | Pulso perfecto con retraso | #299 | 🔀 | En un servidor: ¿el aro y el golpe van a la vez? |
+| T48 | Volver a subir | #299 | 🔀 | ¿Se hace pesado hasta el nivel de antes? |
+| T49 | Objetos que piden rango | #299 | 🔀 | Recién renacido, con un talismán o una Esencia de Nen |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-24 — El Palacio y el renacer (#299)
+
+- **Hecho:** P1–P6 en un solo PR. Con esto la Parte 1 se puede jugar de principio a fin.
+- **Tres habilidades natas de las ocho del guion:** Devorador, Señor del elemento y Pulso perfecto. Son las que cambian más
+  cómo se juega y no necesitan modelos. Las otras cinco siguen en la lista del guion.
+- **Copia de seguridad:** antes de borrar nada se guarda en la carpeta del mundo, en `myhunterxh_renacer/`. Con
+  `/hxh renacer restaurar` se vuelve atrás.
+- **Añadido por mi cuenta, por confirmar:** la experiencia cuenta doble hasta tu nivel de antes, el rol se conserva y los
+  puntos que dan los logros vuelven. Todo está en `NenConfig`, sección `rebirth`, o en `Rebirth.KEPT`.
+- **La CI juega el arco entero:** entra en el Palacio, comprueba que los Guardianes se arrodillan, pierde contra el Primero,
+  renace, restaura la copia, vuelve a renacer, elige habilidad y despierta en casa.
+- **Aspecto provisional:** el Primero usa el modelo normal con una piel propia hasta tener Blockbench (E2).
+- **Sin probar en juego:** T43–T49.
 
 ### 2026-12-24 — Cargar de verdad y repaso (#298)
 

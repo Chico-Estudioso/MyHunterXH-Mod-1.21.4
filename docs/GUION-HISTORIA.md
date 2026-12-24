@@ -300,13 +300,15 @@ elemento con mucha más facilidad.
 | **Sangre de asesino** | Inmune a venenos y rayos; el primer golpe sin ser visto es crítico | Los Zoldyck | Pasiva del clan (solo veneno) |
 | **Pulso perfecto** | Si actúas en el momento exacto, la técnica sale gratis | Netero | — |
 
+Hechas en #299: **Devorador**, **Señor del elemento** y **Pulso perfecto**. El resto, después.
+
 Cómo se elige: **un núcleo** de esta lista + **ajuste con puntos y contrapartes**, con las mismas reglas que el
 Creador de Hatsus. Así no hay dos iguales y ninguna sale gratis.
 
 ### Qué se pierde y qué se queda 🟨
 
-**Provisional (D2, 2026-12-23).** Es la propuesta con la que se sigue mientras el autor no diga otra cosa. No hay
-nada programado todavía, así que cambiarla no cuesta nada.
+**Aprobada por el autor (D2, 2026-12-23) y hecha en #299.** Un dato nuevo del jugador se pierde salvo que se apunte en
+`nen/innate/Rebirth.KEPT`.
 
 | Se reinicia | Se queda |
 |---|---|

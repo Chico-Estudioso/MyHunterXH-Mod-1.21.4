@@ -1,6 +1,6 @@
 # Pórpora — la isla del arco 3
 
-Estado: hecho en #297, **sin confirmar en juego** (T28–T34). Falta el Palacio, en el centro (P1–P2).
+Estado: hecho en #297, **sin confirmar en juego** (T28–T34). El Palacio, en el centro, llegó en #299 (T43).
 
 ![Mapa de la isla, boceto](img/porpora-mapa.png)
 
