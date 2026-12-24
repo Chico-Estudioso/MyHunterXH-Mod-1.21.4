@@ -301,7 +301,8 @@ public class CardBookScreen extends NenScreen {
         pickedAt = System.currentTimeMillis();
     }
 
-    private void click() {
+    @Override
+    protected void click() {
         if (this.minecraft != null) {
             this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.vanilla("item.book.page_turn"), 1.2F));
         }
