@@ -117,12 +117,12 @@ public class ZeroScreen extends NenScreen {
             g.drawString(this.font, label, tx, i == 0 ? y - 8 : i == 3 ? y + 1 : y - 4, value == 0 ? 0xFF5A5668 : TEXT, false);
         }
 
-        int y = t + 134;
+        int y = t + 139;
         stat(g, "level", (int) Math.round(Mth.lerp(all, lost.level(), 1)), l + 12, y, all);
         stat(g, "hatsus", (int) Math.round(Mth.lerp(all, lost.hatsus(), lost.kept().isEmpty() ? 0 : 1)), l + 112, y, all);
         stat(g, "jenny", (int) Math.round(Mth.lerp(all, lost.jenny(), lost.jenny() / 2.0)), l + 212, y, all);
         if (!lost.kept().isEmpty() && all >= 1) {
-            g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.zero.kept", lost.kept()), l + W / 2, y + 13, GOLD);
+            g.drawCenteredString(this.font, Component.translatable("screen.myhunterxh.zero.kept", lost.kept()), l + W / 2, y + 12, GOLD);
         }
         g.fill(l + 10, t + 164, l + W - 10, t + 165, 0xFF46425C);
         int line = now >= SPEAK_3 ? 2 : now >= SPEAK_2 ? 1 : 0;

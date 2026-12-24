@@ -1328,7 +1328,7 @@
   "innate.myhunterxh.dormant.sheet": "%s (asleep until ★2)",
   "innate.myhunterxh.devorador": "Devourer",
   "innate.myhunterxh.devorador.short": "You keep what you defeat",
-  "innate.myhunterxh.devorador.desc": "You absorb every Nen enemy you defeat: you train what they were best at and keep one of their techniques.",
+  "innate.myhunterxh.devorador.desc": "You absorb each Nen enemy you defeat: you train their best trait and keep one of their techniques.",
   "innate.myhunterxh.devorador.use": "%s: cast the stored technique. Finish while sneaking to swap it.",
   "innate.myhunterxh.devorador.took": "§cDevoured: §f%s §7(%s uses)",
   "innate.myhunterxh.devorador.empty": "§7You have not devoured any technique",

@@ -312,7 +312,7 @@ public final class ClientCheck {
         then(1, () -> server(p -> {
             INenCapability cap = NenCapabilityProvider.get(p);
             cap.innate().setRebirths(1);
-            cap.innate().setBuild(new InnateBuild(InnateAbility.PULSO, new int[] {3, 2, 0}, Set.of(InnateOath.SIN_ZETSU), ElementAffinity.NONE));
+            cap.innate().setBuild(new InnateBuild(InnateAbility.PULSO, new int[] {2, 2, 0}, Set.of(InnateOath.SIN_ZETSU), ElementAffinity.NONE));
             NenCapabilityProvider.sync(p);
         }));
         screen(mc, "tarjeta-renacido", HunterCardScreen::new);

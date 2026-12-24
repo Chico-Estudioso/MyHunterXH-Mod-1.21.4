@@ -98,8 +98,8 @@ public class InnateCreatorScreen extends NenScreen {
 
         int x = rx(), w = rw();
         g.drawString(this.font, Component.translatable(ability.key()), x, t + 24, ability.color(), false);
-        wrap(g, Component.translatable(ability.key() + ".desc"), x, t + 35, w, 2, TEXT);
-        wrap(g, Component.translatable(ability.key() + ".use", Component.keybind("key.myhunterxh.innate")), x, t + 56, w, 1, DIM);
+        wrap(g, Component.translatable(ability.key() + ".desc"), x, t + 34, w, 2, TEXT);
+        wrap(g, Component.translatable(ability.key() + ".use", Component.keybind("key.myhunterxh.innate")), x, t + 54, w, 2, DIM);
         for (int i = 0; i < InnateAbility.DIALS; i++) dial(g, i, mouseX, mouseY);
         if (ability == InnateAbility.ELEMENTO) elements(g, mouseX, mouseY);
 
@@ -134,7 +134,7 @@ public class InnateCreatorScreen extends NenScreen {
         g.fill(x, y, x + SIDE, y + CORE_H, on ? CELL_ON : CELL);
         g.fill(x, y, x + 2, y + CORE_H, on || hover ? a.color() : BORDER);
         emblem(g, a, x + 17, y + CORE_H / 2, on);
-        g.drawString(this.font, Component.translatable(a.key()), x + 33, y + 5, on ? a.color() : hover ? TEXT : DIM, false);
+        NenUI.fitText(g, this.font, Component.translatable(a.key()), x + 33, y + 5, SIDE - 36, on ? a.color() : hover ? TEXT : DIM);
         wrap(g, Component.translatable(a.key() + ".short"), x + 33, y + 15, SIDE - 35, 2, on ? TEXT : DIM);
     }
 

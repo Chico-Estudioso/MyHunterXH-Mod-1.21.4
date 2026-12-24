@@ -292,6 +292,17 @@ public final class NenUI {
                 Math.max(10, (int) (scale * 0.85F)), faceX, faceY, player);
     }
 
+    /** Texto a la izquierda que, si no cabe en {@code maxW}, se encoge en vez de cortarse o salirse. */
+    public static void fitText(GuiGraphics g, net.minecraft.client.gui.Font font, net.minecraft.network.chat.Component text,
+                               int x, int y, int maxW, int color) {
+        float scale = Math.min(1.0F, maxW / (float) Math.max(1, font.width(text)));
+        g.pose().pushPose();
+        g.pose().translate(x, y + 4 * (1 - scale), 0);
+        g.pose().scale(scale, scale, 1);
+        g.drawString(font, text, 0, 0, color, false);
+        g.pose().popPose();
+    }
+
     /** Botón del mod: placa oscura con filo dorado, que se enciende con el ratón o el teclado encima. */
     public static void button(GuiGraphics g, net.minecraft.client.gui.Font font, net.minecraft.network.chat.Component label,
                               int x, int y, int w, int h, boolean active, boolean lit) {

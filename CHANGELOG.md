@@ -20,7 +20,11 @@ contrapartes, como en el Creador de Hatsus:
 - **Pulso perfecto**: un aro late alrededor de la mira. Si sueltas la técnica justo en el latido, sale gratis y pega más.
 
 La Tarjeta enseña tu habilidad y cuántas veces has renacido. Antes de borrar nada se guarda una copia:
-`/hxh renacer restaurar` la recupera. Para probar: `/hxh isla palacio`, `/hxh renacer` y `/hxh nata`.
+`/hxh renacer restaurar` la recupera.
+
+**De paso:** en primera persona, tu propia aura ya no te tapa la vista.
+
+Para probar: `/hxh isla palacio`, `/hxh renacer` y `/hxh nata`.
 
 ## [0.67.0] — 2026-12-24 — Cargar de verdad
 

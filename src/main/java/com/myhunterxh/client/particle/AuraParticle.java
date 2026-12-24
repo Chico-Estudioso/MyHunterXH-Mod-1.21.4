@@ -1,5 +1,8 @@
 package com.myhunterxh.client.particle;
 
+import net.minecraft.util.Mth;
+import net.minecraft.client.Camera;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.myhunterxh.particle.AuraParticleOptions;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -55,6 +58,16 @@ public class AuraParticle extends TextureSheetParticle {
         // Se atenua al final de su vida para fundirse suavemente.
         float life = (float) this.age / (float) this.lifetime;
         this.alpha = 1.0F - life * life;
+    }
+
+    /** De lejos se ve entera; pegada a los ojos, casi nada: tu propia aura no puede taparte la vista en primera persona. */
+    @Override
+    public void render(VertexConsumer buffer, Camera camera, float partialTick) {
+        float whole = this.alpha;
+        float away = (float) Math.sqrt(camera.getPosition().distanceToSqr(this.x, this.y, this.z));
+        this.alpha = whole * Mth.clamp((away - 0.5F) / 1.5F, 0.1F, 1.0F);
+        super.render(buffer, camera, partialTick);
+        this.alpha = whole;
     }
 
     /** Provider de cliente: crea la particula a partir del color empaquetado en las opciones. */
