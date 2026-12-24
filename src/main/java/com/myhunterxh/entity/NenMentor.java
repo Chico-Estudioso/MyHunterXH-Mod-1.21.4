@@ -131,6 +131,7 @@ public abstract class NenMentor extends AbstractNenNpc {
     public void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         if (!rankStatsApplied) applyStats(null, false);
+        if (isBoss()) return;
         if (sparring) {
             tickSpar(level);
             // Los retadores de Nen (Coliseo 200+) lanzan Hatsu durante el duelo (no letal).
@@ -214,23 +215,61 @@ public abstract class NenMentor extends AbstractNenNpc {
         setHealth((float) hp);
     }
 
+    // ── Jefe ──────────────────────────────────────────────────────────────────
+
+    /** Vida máxima que admite Minecraft para un ser vivo. */
+    private static final double HEALTH_CAP = 1024.0;
+    /** Parte del daño que para su aura ahora mismo. Negativo = no es un jefe. */
+    private float auraGuard = -1.0F;
+    /** Cuántas veces más vida tiene de la que cabe en su barra: el resto se resta de los golpes. */
+    private float toughness = 1.0F;
+
+    public boolean isBoss() { return auraGuard >= 0.0F; }
+    public float getAuraGuard() { return auraGuard; }
+    public void setAuraGuard(float guard) { this.auraGuard = guard; }
+    public float toughness() { return toughness; }
+
     /**
-     * Convierte a este mentor en un <b>jefe</b> de Greed Island: combate real (letal), perfil canon
-     * escalado al jugador y un refuerzo adicional de vida/daño propio del jefe. Fija al jugador como
-     * objetivo y hace al mentor persistente para que no despawnee durante el combate.
+     * Convierte a este mentor en un <b>jefe</b>: perfil canon escalado al jugador, vida y daño propios y <b>aura de verdad</b>
+     * (nivel, Ten y las mismas reglas de golpes que un jugador). Lo que hace en el combate lo decide su
+     * {@link com.myhunterxh.boss.fight.BossBrain}, así que se le quitan las metas de Minecraft.
      */
-    public void startBossFight(ServerPlayer challenger, double hpMult, double flatAttack) {
+    public void startBossFight(ServerPlayer challenger, double hpMult, double attack, double speed, double scale) {
         this.sparring = false;
         setHostile(true);
         applyStats(challenger, true);
+        double health = getAttributeValue(Attributes.MAX_HEALTH);
         var hpAttr = getAttribute(Attributes.MAX_HEALTH);
-        if (hpAttr != null) hpAttr.setBaseValue(hpAttr.getBaseValue() * hpMult);
-        // Daño PLANO controlado (no multiplicador) para evitar instakill por apilado de perfiles.
-        var atkAttr = getAttribute(Attributes.ATTACK_DAMAGE);
-        if (atkAttr != null) atkAttr.setBaseValue(flatAttack);
+        // El valor base no está recortado; el que devuelve el atributo, sí.
+        if (hpAttr != null) health = hpAttr.getBaseValue() * hpMult;
+        toughness = (float) Math.max(1.0, health / HEALTH_CAP);
+        base(Attributes.MAX_HEALTH, Math.min(health, HEALTH_CAP));
+        base(Attributes.ATTACK_DAMAGE, attack);
+        base(Attributes.MOVEMENT_SPEED, speed);
+        base(Attributes.KNOCKBACK_RESISTANCE, 1.0);
+        base(Attributes.FOLLOW_RANGE, 64.0);
+        base(Attributes.SCALE, scale);
         setHealth(getMaxHealth());
         setPersistenceRequired();
+
+        INenCapability cap = NenCapabilityProvider.get(this);
+        cap.setNenUnlocked(true);
+        cap.setNenType(getMentorType());
+        cap.setHunterXP(com.myhunterxh.nen.system.NenProgression.xpForLevel(
+                Math.max(NenConfig.COMMON.bossMinLevel.get(), NenCapabilityProvider.get(challenger).getHunterLevel())));
+        com.myhunterxh.nen.system.NenProgression.recalculate(cap);
+        cap.setCurrentAura(cap.getMaxAura());
+        com.myhunterxh.nen.technique.Stances.enter(this, cap, com.myhunterxh.nen.NenTechnique.TEN);
+        auraGuard = NenConfig.COMMON.bossGuard.get().floatValue();
+
+        goalSelector.removeAllGoals(goal -> true);
+        targetSelector.removeAllGoals(goal -> true);
         setTarget(challenger);
+    }
+
+    private void base(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double value) {
+        var instance = getAttribute(attribute);
+        if (instance != null) instance.setBaseValue(value);
     }
 
     /**

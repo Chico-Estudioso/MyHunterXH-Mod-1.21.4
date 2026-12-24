@@ -13,17 +13,17 @@ import java.util.function.Supplier;
  * de mid-game accesible. En {@link BossMode#EMPOWERED} (Pórpora) el jefe está a <b>máximo poder</b>
  * por Lore, con recompensas mayores y rejugable.</p>
  *
- * <p>El daño es <b>plano</b> (no multiplicador) para controlar con precisión que no haya instakill:
- * {@code normalAtk}/{@code empAtk} son directamente el ATTACK_DAMAGE del jefe.</p>
+ * <p>El daño es el de un golpe normal suyo ({@code normalAtk}/{@code empAtk}); cada ataque lo multiplica, y encima van el
+ * nivel, su Ten y la postura del jugador, como en cualquier golpe con aura. Los números, en {@code BALANCE.md} §6.</p>
  *
  * @param id          id estable del jefe (clave en la capability y las traducciones)
  * @param type        tipo de entidad mentor a invocar como jefe
  * @param hpMult      multiplicador de vida nerfeado (Greed Island)
- * @param normalAtk   daño de ataque plano nerfeado (Greed Island)
+ * @param normalAtk   daño de un golpe normal (Greed Island)
  * @param xpReward    XP de Cazador al vencerlo en normal
  * @param jennyReward Jenny al vencerlo en normal
  * @param empHpMult   multiplicador de vida a máximo poder (Pórpora)
- * @param empAtk      daño de ataque plano a máximo poder (Pórpora)
+ * @param empAtk      daño de un golpe normal a máximo poder (Pórpora)
  * @param empXp       XP de Cazador al vencerlo en la Pórpora
  * @param empJenny    Jenny al vencerlo en la Pórpora
  */

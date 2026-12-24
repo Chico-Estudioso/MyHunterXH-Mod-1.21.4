@@ -44,6 +44,9 @@ public abstract class AbstractNenNpc extends PathfinderMob implements GeoEntity 
     private static final RawAnimation KNEEL = RawAnimation.begin().thenLoop("kneel");
     private static final RawAnimation SIT = RawAnimation.begin().thenLoop("sit");
 
+    private static final String[] WINDS = {"wind_jab", "wind_throw", "wind_slam", "wind_crouch", "wind_gather", "wind_aim"};
+    private static final String[] HITS = {"hit_throw", "hit_slam", "hit_leap", "hit_release", "hit_aim", "stagger", "neutral"};
+
     /** Cómo está colocado cuando no hace nada. */
     public enum Posture { NONE, KNEEL, SIT }
 
@@ -99,10 +102,14 @@ public abstract class AbstractNenNpc extends PathfinderMob implements GeoEntity 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "move", 4, this::moveController));
-        controllers.add(new AnimationController<>(this, "action", 0, state -> PlayState.STOP)
+        AnimationController<AbstractNenNpc> action = new AnimationController<>(this, "action", 2, state -> PlayState.STOP)
                 .triggerableAnim("greet", GREET)
                 .triggerableAnim("attack", ATTACK)
-                .triggerableAnim("cast", CAST));
+                .triggerableAnim("cast", CAST);
+        // Peleas de jefe: el aviso se queda en la última postura hasta que cae el golpe.
+        for (String wind : WINDS) action.triggerableAnim(wind, RawAnimation.begin().thenPlayAndHold(wind));
+        for (String hit : HITS) action.triggerableAnim(hit, RawAnimation.begin().thenPlay(hit));
+        controllers.add(action);
     }
 
     private PlayState moveController(AnimationState<AbstractNenNpc> state) {

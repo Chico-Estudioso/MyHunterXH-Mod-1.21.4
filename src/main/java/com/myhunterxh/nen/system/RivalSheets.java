@@ -48,6 +48,9 @@ public final class RivalSheets {
 
     private RivalSheets() {}
 
+    /** Ticks entre dos ataques de un jefe, contando aviso y abertura. */
+    private static final int BOSS_CAST = 70;
+
     /** Bloques a los que Gyo lee a un rival, y lo centrado que hay que tenerlo en la mira. */
     private static final double READ_RANGE = 24.0;
     private static final double READ_AIM = 0.96;
@@ -68,6 +71,15 @@ public final class RivalSheets {
         double attack = attr(e, Attributes.ATTACK_DAMAGE);
         double speed = attr(e, Attributes.MOVEMENT_SPEED);
         double follow = attr(e, Attributes.FOLLOW_RANGE);
+        if (e instanceof NenMentor m && m.isBoss()) {
+            // En su combate pelea con aura: nivel, Ten y golpes como los de un jugador.
+            INenCapability cap = NenCapabilityProvider.get(e);
+            NenConfig cfg = NenConfig.COMMON;
+            double strike = attack * cfg.tenOffenseMultiplier.get() * cfg.combatDamageTen.get()
+                    * NenProgression.nenDamageScale(cap.getHunterLevel());
+            return new Stats(e.getHealth() * m.toughness(), e.getMaxHealth() * m.toughness(), attack, speed, follow,
+                    cap.getHunterLevel(), true, cap.getMaxAura(), strike, BOSS_CAST, rankSenses(m.getMentorRank()));
+        }
         if (e instanceof NenMentor m) {
             return new Stats(e.getHealth(), e.getMaxHealth(), attack, speed, follow, 0, false, 0,
                     attack * NenConfig.COMMON.mentorHatsuDamageFactor.get(), m.hatsuIntervalTicks(),
@@ -243,7 +255,8 @@ public final class RivalSheets {
                 : foeCap != null && foeCap.isNenUnlocked() ? foeCap.getNenType() : null;
         return sheet(me, cap, BuiltInRegistries.ENTITY_TYPE.getKey(foe.getType()).getPath(), foe.getDisplayName(), type, stats,
                 player ? HunterAttributes.values(foeCap) : hexagon(stats),
-                player ? HunterAttributes.auraDefense(foe, foeCap) : 1.0F);
+                player ? HunterAttributes.auraDefense(foe, foeCap) : foe instanceof NenMentor m && m.isBoss()
+                        ? m.getAuraGuard() / NenTier.fromLevel(stats.level).tenResistance() : 1.0F);
     }
 
     /** Ficha de un rival del Bestiario. */

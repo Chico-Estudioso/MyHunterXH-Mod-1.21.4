@@ -20,6 +20,7 @@ public final class NenPacketHandler {
                 SyncNenDataPacket.CODEC,
                 SyncNenDataPacket::handleClient);
 
+        registrar.playToClient(BossCuePacket.TYPE, BossCuePacket.CODEC, BossCuePacket::handleClient);
         registrar.playToClient(WindPacket.TYPE, WindPacket.CODEC, WindPacket::handleClient);
         registrar.playToClient(RebornPacket.TYPE, RebornPacket.CODEC, RebornPacket::handleClient);
         registrar.playToServer(InnateChoicePacket.TYPE, InnateChoicePacket.CODEC, InnateChoicePacket::handleServer);

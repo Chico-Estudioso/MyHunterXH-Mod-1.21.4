@@ -1,5 +1,6 @@
 package com.myhunterxh.entity;
 
+import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.hatsu.HatsuImpact;
 import com.myhunterxh.hatsu.NenImpact;
@@ -32,6 +33,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Proyectil de aura de Nen: bola de aura que vuela dejando una <b>estela de aura</b> del color del
@@ -51,6 +53,10 @@ public class NenProjectile extends Projectile implements GeoEntity {
     /** Escala visual del modelo 3D (1.0 = normal). La usan los proyectiles cargados para salir más grandes. */
     private static final EntityDataAccessor<Float> DATA_SCALE =
             SynchedEntityData.defineId(NenProjectile.class, EntityDataSerializers.FLOAT);
+
+    /** Se puede devolver de un golpe (balones de Razor). El cliente lo necesita para poder apuntarle. */
+    private static final EntityDataAccessor<Boolean> DATA_RETURNABLE =
+            SynchedEntityData.defineId(NenProjectile.class, EntityDataSerializers.BOOLEAN);
 
     // Modelo 3D GeckoLib (orbe de aura): gira y late en bucle.
     private static final RawAnimation SPIN = RawAnimation.begin().thenLoop("spin");
@@ -74,6 +80,9 @@ public class NenProjectile extends Projectile implements GeoEntity {
     private int pierce = 0; // golpes extra antes de disiparse
     private float lifesteal = 0.0F; // fraccion del dano que cura al dueno (0..1)
     private boolean harmless = false; // ni daña ni deja huella
+    private boolean fromBoss = false; // no deja huella en la arena ni toca a quien lo lanza
+    private Consumer<LivingEntity> onStrike; // qué hace al dar, en vez de su daño
+    private Consumer<LivingEntity> onReturn; // qué pasa cuando alguien lo devuelve
     private boolean powerSphere = false; // estilo "esfera de poder": nucleo grande + superficie orbital
     private net.minecraft.core.particles.ParticleOptions trailAccent = null; // acento tematico de la estela
     private final Set<UUID> hitEntities = new HashSet<>();
@@ -157,6 +166,19 @@ public class NenProjectile extends Projectile implements GeoEntity {
         return proj;
     }
 
+    /** Proyectil de un jefe: hace daño a su manera y no rompe ni quema nada. */
+    public static NenProjectile bossShot(LivingEntity boss, Vec3 pos, Vec3 velocity, float damage, int color) {
+        NenProjectile proj = new NenProjectile(ModEntities.NEN_PROJECTILE.get(), boss.level());
+        proj.fromBoss = true;
+        proj.setOwner(boss);
+        proj.damage = damage;
+        proj.setColor(color);
+        proj.setPos(pos.x, pos.y, pos.z);
+        proj.setDeltaMovement(velocity);
+        boss.level().addFreshEntity(proj);
+        return proj;
+    }
+
     /** Crea un proyectil en una posicion dada con velocidad inicial (p.ej. lluvia que cae). */
     public static NenProjectile spawnAt(ServerPlayer shooter, NenType type, float damage,
                                         Vec3 pos, Vec3 velocity, boolean impactCrater) {
@@ -173,6 +195,42 @@ public class NenProjectile extends Projectile implements GeoEntity {
     }
 
     // Configuracion fluida (servidor, justo tras crear el proyectil).
+    public NenProjectile onStrike(Consumer<LivingEntity> action) { this.onStrike = action; return this; }
+
+    /** Deja que se devuelva pegándole. {@code action} recibe a quien lo ha devuelto y decide adónde va ahora. */
+    public NenProjectile returnable(Consumer<LivingEntity> action) {
+        this.onReturn = action;
+        this.entityData.set(DATA_RETURNABLE, true);
+        return this;
+    }
+
+    public boolean isReturnable() { return this.entityData.get(DATA_RETURNABLE); }
+
+    /** Cambia de dueño y de rumbo: ya no puede dar a su nuevo dueño y sí a los demás. */
+    public void redirect(Entity newOwner, Vec3 velocity) {
+        setOwner(newOwner);
+        hitEntities.clear();
+        this.tickCount = 0;
+        setDeltaMovement(velocity);
+        this.hasImpulse = true;
+    }
+
+    @Override
+    public boolean isPickable() { return isReturnable() || super.isPickable(); }
+
+    /** Se le puede dar aunque no se le acierte de lleno: viene deprisa. */
+    @Override
+    public float getPickRadius() { return isReturnable() ? 1.1F : super.getPickRadius(); }
+
+    @Override
+    public boolean skipAttackInteraction(Entity attacker) {
+        if (!isReturnable()) return super.skipAttackInteraction(attacker);
+        if (!level().isClientSide && onReturn != null && attacker != getOwner() && attacker instanceof LivingEntity who) {
+            onReturn.accept(who);
+        }
+        return true;
+    }
+
     public NenProjectile setHoming(boolean value) { this.homing = value; return this; }
     public NenProjectile setGravity(boolean value) { this.gravity = value; return this; }
     public NenProjectile setPierce(int hits) { this.pierce = Math.max(0, hits); return this; }
@@ -208,10 +266,12 @@ public class NenProjectile extends Projectile implements GeoEntity {
         builder.define(DATA_COLOR, 0xFFFFFF);
         builder.define(DATA_SHAPE, "orb");
         builder.define(DATA_SCALE, 1.0F);
+        builder.define(DATA_RETURNABLE, false);
     }
 
     @Override
     protected boolean canHitEntity(Entity entity) {
+        if (fromBoss && (entity == getOwner() || entity.getPersistentData().getBoolean(BossBrain.MINION))) return false;
         return !harmless && super.canHitEntity(entity) && !hitEntities.contains(entity.getUUID());
     }
 
@@ -375,6 +435,11 @@ public class NenProjectile extends Projectile implements GeoEntity {
         if (level().isClientSide) return;
         Entity target = result.getEntity();
         hitEntities.add(target.getUUID());
+        if (onStrike != null && target instanceof LivingEntity struck) {
+            onStrike.accept(struck);
+            if (!isRemoved() && getOwner() != struck) discard();
+            return;
+        }
         if (target instanceof LivingEntity living) {
             living.hurtServer((ServerLevel) level(), damageSource(), damage);
             if (lifesteal > 0.0F && getOwner() instanceof LivingEntity owner) {
@@ -405,6 +470,11 @@ public class NenProjectile extends Projectile implements GeoEntity {
 
     private void impact(Vec3 pos) {
         if (level() instanceof ServerLevel sl) {
+            if (fromBoss) {
+                sl.sendParticles(new com.myhunterxh.particle.SparkParticleOptions(getColor(), 0.4F),
+                        getX(), getY(), getZ(), 8, 0.2, 0.2, 0.2, 0.12);
+                return;
+            }
             ServerPlayer owner = getOwner() instanceof ServerPlayer sp ? sp : null;
             NenImpact.apply(sl, pos, nenType, owner, damage);
             if (craterRadius > 0) HatsuImpact.crater(sl, net.minecraft.core.BlockPos.containing(pos), craterRadius);
@@ -439,7 +509,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
         tag.putInt("Pierce", pierce);
         tag.putFloat("Lifesteal", lifesteal);
         tag.putBoolean("PowerSphere", powerSphere);
-        tag.putBoolean("Harmless", harmless);
+        tag.putBoolean("Harmless", harmless || fromBoss); // un proyectil de un combate a medias no vuelve a hacer daño
     }
 
     @Override

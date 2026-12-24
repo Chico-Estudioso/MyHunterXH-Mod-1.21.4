@@ -1,36 +1,34 @@
 package com.myhunterxh.boss;
 
+import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.entity.NenMentor;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerBossEvent;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.UUID;
 
-/** Estado de un combate de jefe en curso: jugador, definición, modo, entidad, barra y retorno. */
+/** Estado de un combate de jefe en curso. */
 final class BossFight {
+
+    /** Ticks que se queda uno en la arena después de ganar. */
+    static final int LEAVE = 60;
 
     final UUID playerId;
     final BossDef def;
     final BossMode mode;
     final NenMentor boss;
+    final BossBrain brain;
     final ServerBossEvent bar;
-    final ResourceKey<Level> returnDim;
-    final Vec3 returnPos;
-    final float returnYaw;
-    final float returnPitch;
+    /** El jugador ha caído: se resuelve en el siguiente tick, no en mitad del golpe. */
+    boolean fallen;
+    /** Cuenta atrás para volver tras ganar; -1 mientras se pelea. */
+    int leaving = -1;
 
-    BossFight(UUID playerId, BossDef def, BossMode mode, NenMentor boss, ServerBossEvent bar,
-              ResourceKey<Level> returnDim, Vec3 returnPos, float returnYaw, float returnPitch) {
+    BossFight(UUID playerId, BossDef def, BossMode mode, NenMentor boss, BossBrain brain, ServerBossEvent bar) {
         this.playerId = playerId;
         this.def = def;
         this.mode = mode;
         this.boss = boss;
+        this.brain = brain;
         this.bar = bar;
-        this.returnDim = returnDim;
-        this.returnPos = returnPos;
-        this.returnYaw = returnYaw;
-        this.returnPitch = returnPitch;
     }
 }

@@ -1,6 +1,7 @@
 package com.myhunterxh.nen.technique;
 
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenTier;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -77,6 +78,8 @@ public final class Stances {
     public static float defense(LivingEntity entity, INenCapability cap) {
         NenTechnique stance = cap.getActiveTechnique();
         if (!cap.isNenActivated() || stance == NenTechnique.NONE || stance == NenTechnique.ZETSU) return 0.0F;
+        // Un jefe no va por tramos de nivel: su aguante depende de si está entero, abierto o aturdido.
+        if (entity instanceof NenMentor boss && boss.isBoss()) return boss.getAuraGuard();
         NenTier tier = NenTier.fromLevel(cap.getHunterLevel());
         float guard = guard(stance);
         float resist = tier.tenResistance() + (tier.kenResistance() - tier.tenResistance()) * guard;
