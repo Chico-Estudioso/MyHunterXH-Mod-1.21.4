@@ -102,8 +102,10 @@ public final class RebirthTests {
         if (after.getJenny() != 450) helper.fail("Jenny después de renacer: " + after.getJenny());
         if (after.getHunterXP() != 0 || after.getHunterLevel() != 1) helper.fail("Se conserva el nivel");
         if (after.getAttributePoints(HunterAttribute.FUERZA) != 0) helper.fail("Se conservan los atributos");
-        if (!after.getDefeatedBosses().isEmpty() || !after.getMentorContacts().isEmpty() || after.getReputationMafia() != 0) {
-            helper.fail("Se conservan jefes, mentores o reputación");
+        int freshMafia = new NenCapability().getReputationMafia(); // la mafia no empieza en cero: de entrada te miran mal
+        if (!after.getDefeatedBosses().isEmpty() || !after.getMentorContacts().isEmpty() || after.getReputationMafia() != freshMafia) {
+            helper.fail("Se conservan jefes " + after.getDefeatedBosses() + ", mentores " + after.getMentorContacts()
+                    + " o reputación " + after.getReputationMafia());
         }
         String slot = HatsuLookup.slotId(0);
         if (!after.getLearnedHatsu().equals(Set.of(slot)) || !after.getCustomHatsus().keySet().equals(Set.of(slot))

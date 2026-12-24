@@ -80,7 +80,8 @@ public final class InnateState {
         tag.putString("ability", build.ability() == null ? "" : build.ability().id());
         tag.putIntArray("levels", build.levels());
         ListTag oaths = new ListTag();
-        for (InnateOath oath : build.oaths()) oaths.add(StringTag.valueOf(oath.id()));
+        // En el orden de la lista: así lo mismo se guarda siempre igual.
+        for (InnateOath oath : InnateOath.values()) if (build.oaths().contains(oath)) oaths.add(StringTag.valueOf(oath.id()));
         tag.put("oaths", oaths);
         tag.putString("element", build.element().getSerialName());
         return tag;
