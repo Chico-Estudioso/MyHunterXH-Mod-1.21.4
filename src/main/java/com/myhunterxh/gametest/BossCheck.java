@@ -72,6 +72,8 @@ final class BossCheck {
     private static int hits, swings, staggers, cards, knownFor;
     private static Map<BlockPos, BlockState> built = Map.of();
     private static State before;
+    /** Cuánto quita cada golpe suyo según cómo pille al jefe. */
+    private static final Map<String, double[]> blows = new java.util.TreeMap<>();
     private static final java.util.Set<String> strangers = new java.util.TreeSet<>();
     private static List<Move> moves = List.of();
     /** Por ataque: veces que lo pilla dentro, veces que no había tiempo de salir y golpes que da. */
@@ -167,6 +169,7 @@ final class BossCheck {
         ticks = moveAt = moveTicks = tries = hits = swings = staggers = knownFor = 0;
         lost = worst = total = 0;
         tally.clear();
+        blows.clear();
         lastSeen = null;
         spent = 0;
         before = State.INTRO;
@@ -301,6 +304,12 @@ final class BossCheck {
             StringBuilder each = new StringBuilder();
             tally.forEach((id, n) -> each.append(' ').append(id).append(' ').append(n[0]).append('/').append(n[1]).append('/').append(n[2]));
             MyHunterXH.LOGGER.info("JEFE {} {} ataques (dentro/sin salida/golpes):{}; {} s sin aura", def.id(), mode, each, spent / 20);
+            StringBuilder dealt = new StringBuilder();
+            blows.forEach((k, n) -> dealt.append(String.format(Locale.ROOT, " %s %d×%.1f", k, (int) n[0], n[1] / n[0])));
+            MyHunterXH.LOGGER.info("JEFE {} {} golpes suyos (guardia y postura, cuántos×daño):{}; ataque {}, cadencia {}; quitado {}",
+                    def.id(), mode, dealt, String.format(Locale.ROOT, "%.2f", p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)),
+                    String.format(Locale.ROOT, "%.2f", p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED)),
+                    b == null ? "?" : String.format(Locale.ROOT, "%.2f de %.0f", b.damageTaken(), b.boss.getMaxHealth()));
             // La vida vuelve a tope cada tick, así que perder es que un solo golpe se la quita entera.
             expect.that(b != null, def.id() + " " + mode + ": mata de un solo golpe");
             expect.that(ticks < LIMIT, def.id() + " " + mode + ": no se le gana en cinco minutos");
@@ -483,8 +492,16 @@ final class BossCheck {
             if (target == null && !(e instanceof NenProjectile) && e.distanceTo(p) < 3.2) target = e;
         }
         if (target == null) return;
+        double had = b.damageTaken();
+        String when = (int) Math.round(b.boss.getAuraGuard() * 100) + "%" + NenCapabilityProvider.get(p).getActiveTechnique().name().charAt(0)
+                + (p.fallDistance > 0 && !p.onGround() ? "c" : "") + (p.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS) ? "d" : "");
         p.attack(target);
         p.resetAttackStrengthTicker();
-        if (target == b.boss) swings++;
+        if (target != b.boss) return;
+        swings++;
+        double did = (b.damageTaken() - had) * b.boss.getMaxHealth();
+        double[] sum = blows.computeIfAbsent(did <= 0 ? when + "-nada" : when, k -> new double[2]);
+        sum[0]++;
+        sum[1] += did;
     }
 }
