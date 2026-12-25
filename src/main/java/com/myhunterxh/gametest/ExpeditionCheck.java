@@ -84,6 +84,11 @@ final class ExpeditionCheck {
         };
     }
 
+    /** La prueba va acelerada y no espera al terreno: lo que hay alrededor de un lugar se carga antes de ir. */
+    private static void load(ContinentSite site) {
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) p().serverLevel().getChunk((site.x >> 4) + x, (site.z >> 4) + z);
+    }
+
     private static ServerPlayer p() { return who.get(); }
     private static INenCapability cap() { return NenCapabilityProvider.get(p()); }
     private static ExpeditionState state() { return cap().expedition(); }
@@ -151,10 +156,13 @@ final class ExpeditionCheck {
             expect.accept(cap().innate().rebirths() == Districts.ACT_THREE, "Expedición: el Primero pelea en vez de hablar");
             StoryDialogue.clear(p());
             p().setNoGravity(true);
+            load(ContinentSite.GATE);
             place.at(ContinentSite.GATE.x + 0.5, ContinentShape.SEA + 6, ContinentSite.GATE.z - 40);
         }));
         steps.add(until("las Puertas no se abren del todo", 400, () -> GateDoors.openColumns(p().serverLevel()) > GateDoors.LEAF));
         steps.add(once(() -> {
+            int open = GateDoors.openColumns(p().serverLevel());
+            MyHunterXH.LOGGER.info("EXPEDICION Puertas: {} columnas abiertas a cada lado", open);
             BlockPos way = new BlockPos(ContinentSite.GATE.x, ContinentShape.SEA + 6, ContinentSite.GATE.z);
             for (int dz = -3; dz <= 3; dz++) expect.accept(!p().serverLevel().getBlockState(way.offset(0, 0, dz)).blocksMotion(), "Expedición: algo tapa las Puertas abiertas");
             state().setOpen(false);
