@@ -76,6 +76,15 @@ public final class NenCommand {
                                 .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
                                         com.myhunterxh.dimension.continent.ContinentSite.all().stream().map(s -> s.id), b))
                                 .executes(ctx -> continent(ctx.getSource(), StringArgumentType.getString(ctx, "lugar")))))
+                // /hxh expedicion <distrito> [guarida]  → en el tercer acto, con todo lo anterior hecho; con «guarida», ya con los sellos
+                .then(Commands.literal("expedicion")
+                        .requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("distrito", StringArgumentType.word())
+                                .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        java.util.Arrays.stream(com.myhunterxh.dimension.continent.Realm.inner()).map(r -> r.id), b))
+                                .executes(ctx -> expedition(ctx.getSource(), StringArgumentType.getString(ctx, "distrito"), false))
+                                .then(Commands.literal("guarida")
+                                        .executes(ctx -> expedition(ctx.getSource(), StringArgumentType.getString(ctx, "distrito"), true)))))
                 // /hxh renacer  → el renacer sin pasar por el Palacio; /hxh renacer restaurar → deshace el último
                 .then(Commands.literal("renacer")
                         .requires(s -> s.hasPermission(2))
@@ -180,6 +189,35 @@ public final class NenCommand {
         return 1;
     }
 
+    /** El tercer acto por el distrito que se pida. No quita nada de lo que ya se tuviera. Para probar. */
+    private static int expedition(CommandSourceStack source, String id, boolean lair) {
+        ServerPlayer player = source.getPlayer();
+        var realm = com.myhunterxh.dimension.continent.Realm.byId(id);
+        if (player == null || realm == null || !realm.isDistrict() || realm.belt != com.myhunterxh.dimension.continent.Realm.Belt.INNER) {
+            source.sendFailure(Component.literal("No existe ese distrito: " + id));
+            return 0;
+        }
+        INenCapability cap = NenCapabilityProvider.get(player);
+        int act = com.myhunterxh.expedition.Districts.ACT_THREE;
+        if (cap.innate().rebirths() < act) prestige(source, act, false);
+        com.myhunterxh.expedition.Districts.reach(cap.expedition(), realm);
+        com.myhunterxh.boss.Bosses.ordered().forEach(b -> cap.markBossDefeated(b.id()));
+        var target = com.myhunterxh.expedition.Districts.beacon(realm);
+        if (lair && !realm.calamity.isEmpty()) {
+            com.myhunterxh.expedition.Districts.seals(realm).forEach(cap.expedition()::light);
+            target = com.myhunterxh.dimension.continent.ContinentSite.of(realm, com.myhunterxh.dimension.continent.ContinentSite.Kind.LAIR);
+        }
+        NenCapabilityProvider.sync(player);
+        com.myhunterxh.network.ExpeditionSyncPacket.send(player);
+        if (com.myhunterxh.story.StoryEncounters.isFighting(player) || com.myhunterxh.boss.BossArena.isInFight(player.getUUID())) {
+            source.sendFailure(Component.literal("Ahora no se puede ir: termina antes el combate."));
+            return 0;
+        }
+        com.myhunterxh.expedition.ExpeditionAccess.travel(player, target);
+        source.sendSuccess(() -> Component.translatable(realm.key()), true);
+        return 1;
+    }
+
     private static int rebirth(CommandSourceStack source, boolean undo) {
         ServerPlayer player = source.getPlayer();
         if (player == null) {
@@ -208,6 +246,7 @@ public final class NenCommand {
         INenCapability cap = NenCapabilityProvider.get(player);
         if (!cap.isNenUnlocked()) debug(source);
         cap.innate().setRebirths(times);
+        cap.expedition().beginLap(times); // en el tercer acto, los capítulos de las mafias ya buscan la semilla
         cap.innate().setBuild(cap.innate().build()); // con menos renaceres puede que ya no le lleguen los puntos
         if (gear) {
             for (var tool : com.myhunterxh.prestige.PrestigeTool.values()) if (tool.mineral.isKnownWith(times)) cap.prestige().add(tool);

@@ -62,6 +62,8 @@ Entre un lugar y otro hay restos sueltos de unas 30 clases, uno cada 176 bloques
 
 ## Cómo se avanza 🟨
 
+Hecho en #308. Cifras: `BALANCE.md` §17.
+
 1. **El aire** 🟦. Desde el Confín hacia fuera no se respira. Hace falta haber comido el fruto del árbol; sin él, te ahogas como bajo el agua.
 2. **La presión.** Cada distrito empuja con su Nen. Hay una técnica básica que lo aguanta; sin ella, la presión sube hasta hacer daño. En el campamento, los faros y los
    distritos liberados no hay.
@@ -94,7 +96,9 @@ personajes.
 - `dimension/continent/`: forma, lugares, planos y pintura, **sin clases de Minecraft**. Se cambian ahí.
 - `worldgen/continent/`: lo que lo pone en el mundo. Un chunk cuesta menos de 3 ms de más.
 - `ContinentCheck` genera en la CI los 42 lugares y un resto por distrito, y los compara bloque a bloque con su plano.
-- Para verlo: `/hxh continente <lugar>`.
+- Para verlo: `/hxh continente <lugar>`. Para jugar un distrito con todo lo anterior hecho: `/hxh expedicion <distrito> [guarida]`.
+- `expedition/`: las reglas del tercer acto. El orden de los distritos, en `Districts`; lo que lleva hecho cada jugador, en `ExpeditionState`.
+- `ExpeditionCheck` lo juega entero en la CI, y las cinco guaridas dos veces: quieto y reaccionando.
 
 ## Por confirmar
 

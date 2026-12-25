@@ -16,9 +16,9 @@ Estado de cada pieza: [`SEGUIMIENTO.md`](SEGUIMIENTO.md). Trabajo que implica: [
 | 1 | **3. Greed Island** | El mundo de las cartas: entrenar, ganar dinero, vencer a los 7 jefes | ★3 → ★5 | 🟦 Jefes y cartas hechos · el mundo es Pórpora, falta ampliarlo |
 | 1 | **4. El Palacio** | Un enemigo con un Nen nunca visto te derrota y te hace empezar de cero | ★5 | 🟦 Idea fijada · por hacer |
 | 2 | **5. Acto 2 de la Nueva Era** | Vuelves a empezar, con una habilidad nata y enemigos nuevos | Primer renacer | 🟦 Idea fijada · se elabora más adelante |
-| 3 | **6. La semilla** | Las mafias otra vez, pero ahora buscan una semilla | Segundo renacer · ★1 → ★3 | 🟦 Idea fijada · guion abajo |
-| 3 | **7. La isla que recuerda** | Greed Island y Pórpora saben quién eres | ★3 → ★5 | 🟦 Idea fijada |
-| 3 | **8. La expedición** | El Continente Oscuro: seis distritos y las cinco calamidades | ★5 | 🟦 Idea fijada · el mundo ya está hecho |
+| 3 | **6. La semilla** | Las mafias otra vez, pero ahora buscan una semilla | Segundo renacer · ★1 → ★3 | 🟦 Hecho (#308) |
+| 3 | **7. La isla que recuerda** | Greed Island y Pórpora saben quién eres | ★3 → ★5 | 🟦 Hecho (#308) |
+| 3 | **8. La expedición** | El Continente Oscuro: seis distritos y las cinco calamidades | ★5 | 🟦 Hecho sin entidades (#307, #308) |
 
 ### El hilo que lo une todo 🟨
 
@@ -457,6 +457,12 @@ La semilla se planta donde quieras. **Solo crece con tu aura**: cinco veces, un 
 > **Hisoka:** Mmm. Tus golpes son nuevos, pero los esquivo como si los conociera. ¿Cuántas veces me has matado ya?
 >
 > **Meruem:** Esta partida ya la hemos jugado. Mueve tú primero.
+>
+> **Uvogin:** ¡Otra vez! No sé por qué he dicho «otra vez». ¡Otra vez!
+>
+> **Un vecino:** ¿Tú no te habías marchado? No, espera. Aún no habías venido.
+
+Cada jefe tiene su frase al empezar el combate, y los vecinos de las poblaciones, diez entre todos. Las cuatro últimas solo salen en el tercer acto y hablan del mar.
 
 ### Escena 11 — Las Puertas 🟨
 

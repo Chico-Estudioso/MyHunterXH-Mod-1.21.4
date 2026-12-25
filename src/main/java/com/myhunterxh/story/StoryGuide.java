@@ -3,6 +3,9 @@ package com.myhunterxh.story;
 import com.myhunterxh.boss.BossDef;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.dimension.continent.Realm;
+import com.myhunterxh.expedition.Districts;
+import com.myhunterxh.expedition.ExpeditionState;
 import com.myhunterxh.hunt.Grade;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenType;
@@ -12,7 +15,6 @@ import com.myhunterxh.prestige.Offering;
 import com.myhunterxh.prestige.PrestigeState;
 import com.myhunterxh.story.underworld.UnderworldChapter;
 import com.myhunterxh.story.underworld.UnderworldEnding;
-import com.myhunterxh.story.underworld.UnderworldStory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -29,13 +31,22 @@ public final class StoryGuide {
     /** Paso actual. La clave cambia cuando cambia lo que hay que hacer; el texto puede llevar cuentas. */
     public record Step(String key, int color, String title, String text) {}
 
-    private static final int EXAM = 0xFF6FCF6F, UNDERWORLD = 0xFFE0263C, ISLAND = 0xFF44D6A8, PALACE = 0xFFF2EAD0;
+    private static final int EXAM = 0xFF6FCF6F, UNDERWORLD = 0xFFE0263C, ISLAND = 0xFF44D6A8, PALACE = 0xFFF2EAD0, CONTINENT = 0xFFE0A95C;
     private static final String WAITING = "_rango";
     private static final String SEEN = "myhunterxh_story_step";
 
     private StoryGuide() {}
 
     public static Step current(INenCapability cap) {
+        Step now = step(cap);
+        // En el tercer acto se va siempre a lo mismo: los cinco Alientos y volver a renacer. Que no se pierda de vista.
+        if (!Districts.needsBreaths(cap) || cap.innate().mustChoose()) return now;
+        String text = now.key.startsWith("a5_") ? now.text : now.title + ". " + now.text;
+        return new Step(now.key, CONTINENT, "Tercer acto · Alientos " + cap.expedition().breaths() + "/" + Districts.BREATHS, text);
+    }
+
+    private static Step step(INenCapability cap) {
+        if (cap.innate().mustChoose()) return palace(cap);
         UnderworldChapter chapter = UnderworldChapter.of(cap);
         if (chapter == null) return firstArc(cap);
         if (chapter != UnderworldChapter.FIN) {
@@ -88,6 +99,39 @@ public final class StoryGuide {
                 "El talismán tira de ti hacia el centro de la isla. Ve al Palacio, y ve con todo lo que tengas.");
     }
 
+    /** Arcos 6 a 8: el fruto, la isla que recuerda, las Puertas y los seis distritos. Null si no le queda nada de eso. */
+    private static Step continent(INenCapability cap) {
+        if (!Districts.isActThree(cap)) return null;
+        ExpeditionState s = cap.expedition();
+        if (s.isSeedFound() && !s.hasLungs()) {
+            return far("fruto", "Planta la semilla, riégala con tu aura (clic derecho) hasta que dé fruto y cómetelo. Sin él no se respira en el Continente.");
+        }
+        boolean goal = Districts.needsBreaths(cap);
+        if (!Bosses.allDefeated(cap)) {
+            if (!goal) return null;
+            int done = (int) Bosses.ordered().stream().filter(b -> cap.hasDefeatedBoss(b.id())).count();
+            return far("jefes", "Vuelve a Greed Island y vence a los siete jefes (" + done + "/" + Bosses.ordered().size()
+                    + "). La isla te recuerda: son algo más duros que la última vez.");
+        }
+        if (!s.isOpen()) return far("palacio", "El mar se ha retirado. Ve al Palacio: el Primero te está esperando.");
+        if (!goal) return null;
+        Realm realm = Districts.current(s);
+        if (realm == null) return far("renacer", "Tienes los cinco Alientos. Vuelve al Palacio y habla con el Primero: puedes renacer por tercera vez.");
+        String name = Component.translatable(realm.key()).getString(), how = Component.translatable(Districts.answer(realm).key()).getString();
+        if (!s.hasBeacon(Districts.beacon(realm))) {
+            return far("faro_" + realm.id, realm == Realm.UMBRAL ? "Cruza las Puertas del Confín y llega al campamento de la expedición."
+                    : "Entra en " + name + " y enciende su faro. Allí la presión se aguanta con " + how + ".");
+        }
+        int lit = Districts.sealsLit(s, realm);
+        if (lit < Districts.SEALS) {
+            return far("sellos_" + realm.id, "Enciende los sellos de " + name + " (" + lit + "/" + Districts.SEALS + "): quédate junto a cada uno con " + how + ".");
+        }
+        return far("guarida_" + realm.id, "La guarida de " + name + " está abierta. Pon la mano en el altar y aguanta el Aliento de "
+                + Component.translatable("calamity.myhunterxh." + realm.calamity).getString() + ".");
+    }
+
+    private static Step far(String key, String text) { return new Step("a5_" + key, CONTINENT, "El Continente Oscuro", text); }
+
     /** Segunda vuelta: hasta el nivel de antes, volver a subir; después, los jefes otra vez. */
     private static Step reborn(INenCapability cap) {
         int former = cap.innate().formerLevel();
@@ -118,6 +162,8 @@ public final class StoryGuide {
     private static Step island(INenCapability cap) {
         Step palace = palace(cap);
         if (palace != null) return palace;
+        Step far = continent(cap);
+        if (far != null) return far;
         if (cap.innate().isReborn()) return reborn(cap);
         if (cap.getIslandAnswer().isEmpty() && Bosses.ordered().stream().noneMatch(b -> cap.hasDefeatedBoss(b.id()))) {
             return new Step("a3_llave", ISLAND, "Greed Island", "Usa la Llave de la Pórpora para entrar en la isla.");

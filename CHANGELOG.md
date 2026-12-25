@@ -5,10 +5,27 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 ## [Próximo] — En preparación
 
-La historia del tercer acto. Guion en `docs/GUION-HISTORIA.md` (Parte 3) y reglas en `docs/DISENO-CONTINENTE-OSCURO.md`:
+Las bestias, las personas y las cinco Calamidades del Continente, en cuanto haya Blockbench. Detrás de la Segunda Muralla, la próxima gran actualización.
 
-- **Al renacer por segunda vez**, las mafias buscan una semilla, Pórpora te recuerda y se abren las Puertas.
-- **Seis distritos que liberar** y cinco Alientos de Calamidad que reunir para renacer por tercera vez.
+## [0.77.0] — 2026-12-25 — El tercer acto
+
+**Al renacer por segunda vez, Netero te lo dice claro: la verdadera amenaza aún estaba por llegar.** Empieza la expedición al Continente Oscuro, y su final es
+renacer por tercera vez.
+
+- **La historia vuelve a empezar en cada vuelta.** Las mafias se repiten al renacer, con frases distintas. En la tercera buscan otra cosa: una **semilla**.
+- **El árbol del aliento**: planta la semilla, riégala con tu aura y cómete un fruto. Sin él no se respira más allá del Confín. Los frutos vuelven a salir, y después
+  quitan la presión y devuelven aura.
+- **Pórpora te recuerda.** Enemigos y jefes tienen un 10 % más de vida y de daño por cada vez que has renacido, y los siete jefes te lo dicen a la cara. A los vecinos también se les escapa.
+- **Las Puertas se abren.** Vence otra vez a los siete jefes, vuelve al Palacio y el Primero te da el paso y un **mapa del Continente**: casi todo en blanco, se dibuja al
+  andarlo. Se acerca, se arrastra y enseña cada lugar en relieve 3D.
+- **Seis distritos, uno detrás de otro.** Cada uno se aguanta con una técnica (Ten, Ren, Zetsu, Gyo, Ken, Ryu); sin ella, la presión te aplasta. Enciende su faro y
+  tres sellos, y se abre la guarida.
+- **Cinco guaridas, cinco Alientos**: Brion, Hellbell, Ai, Pap y Zobae. No son peleas: hay que aguantar de pie, leer el suelo y ponerse lo que piden a tiempo. Perder no mata.
+- **Distrito liberado**: sin presión y con las **cartas de Pórpora** funcionando allí. Antes, no.
+- **Seis faros** para viajar y para volver al morir, y siete hojas del cuaderno de la primera expedición.
+- **El tercer renacer** ya no pide una pieza de caza: pide los cinco Alientos.
+- **Partidas que ya existían**: si ya habías renacido dos o más veces, las mafias te esperan con la semilla.
+- Para probar: `/hxh expedicion <distrito> [guarida]`.
 
 ## [0.76.0] — 2026-12-24 — El Continente Oscuro
 

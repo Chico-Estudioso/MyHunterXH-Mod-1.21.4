@@ -76,6 +76,11 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.IslandMapScreen(data));
     }
 
+    /** Abre el mapa del Continente. */
+    public static void openContinentMap(com.myhunterxh.network.OpenContinentMapPacket data) {
+        Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.ContinentMapScreen(data));
+    }
+
     /** Abre el despiece de una presa. */
     public static void openHarvest(com.myhunterxh.network.OpenHarvestPacket data) {
         if (com.myhunterxh.hunt.PreyBook.byId(data.prey()) != null) Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.HarvestScreen(data));

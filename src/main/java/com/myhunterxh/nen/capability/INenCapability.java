@@ -432,6 +432,9 @@ public interface INenCapability {
     /** Lo ganado renaciendo: ofrendas y Equipo del Cazador. */
     com.myhunterxh.prestige.PrestigeState prestige();
 
+    /** El tercer acto: la expedición al Continente Oscuro. */
+    com.myhunterxh.expedition.ExpeditionState expedition();
+
     // --- Utilidades de aura ---
 
     /** Anade aura saturando entre 0 y maxAura. Devuelve el aura resultante. */

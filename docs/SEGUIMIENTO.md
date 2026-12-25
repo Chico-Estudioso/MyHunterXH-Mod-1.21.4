@@ -2,15 +2,15 @@
 
 **La página para saber en qué punto está todo.** Se actualiza en **cada PR**, sin excepción.
 
-Última actualización: **2026-12-24**
+Última actualización: **2026-12-25**
 
 ## Ahora mismo
 
 | | |
 |---|---|
-| **Recién hecho** | El mundo del Continente Oscuro (#307): se ve con `/hxh continente` |
-| **Siguiente** | La historia del tercer acto (C3–C9): [guion](GUION-HISTORIA.md), Parte 3 |
-| **Esperando al autor** | D8–D15 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T97 |
+| **Recién hecho** | El tercer acto entero, de la semilla al tercer renacer (#308) |
+| **Siguiente** | Lo que vive en el Continente (bloque 10): bestias y Calamidades, con Blockbench |
+| **Esperando al autor** | D8–D15 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T108 |
 
 ## Cómo se lee
 
@@ -161,13 +161,13 @@ Diseño y mapa: [`DISENO-CONTINENTE-OSCURO.md`](DISENO-CONTINENTE-OSCURO.md).
 |---|---|---|---|
 | C1 | El mundo exterior: mar, Confín, Puertas y nueve distritos | 🔀 | #307 |
 | C2 | Guaridas, sellos, faros, maravillas y restos | 🔀 | #307 |
-| C3 | El arco 2 se repite; en la tercera vuelta, con la semilla | 🎨 | |
-| C4 | El árbol, el fruto y el aire | 🎨 | |
-| C5 | La isla recuerda | 🎨 | |
-| C6 | Las Puertas, los sellos, la presión y las guaridas | 🎨 | |
-| C7 | Mapa del Continente y viaje entre faros | 🎨 | |
-| C8 | Cartas en los distritos liberados | 🎨 | |
-| C9 | Tercer renacer con los cinco Alientos | 🎨 | |
+| C3 | El arco 2 se repite; en la tercera vuelta, con la semilla | 🔀 | #308 |
+| C4 | El árbol, el fruto y el aire | 🔀 | #308 |
+| C5 | La isla recuerda | 🔀 | #308 |
+| C6 | Las Puertas, los sellos, la presión y las guaridas | 🔀 | #308 |
+| C7 | Mapa del Continente y viaje entre faros | 🔀 | #308 |
+| C8 | Cartas en los distritos liberados | 🔀 | #308 |
+| C9 | Tercer renacer con los cinco Alientos | 🔀 | #308 |
 
 ### Bloque 10 — Lo que vive ahí
 
@@ -298,12 +298,33 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T95 | Las Puertas desde el mar | #307 | 🔀 | `/hxh continente puertas`. ¿Impresionan? |
 | T96 | Las nueve maravillas | #307 | 🔀 | `maravilla_…`. ¿Cuál se queda corta? |
 | T97 | Una partida antigua | #307 | 🔀 | Que la isla siga igual y que el Continente salga alrededor |
+| T98 | Renacer por segunda vez | #308 | 🔀 | `/hxh prestigio 2`. Al llegar a ★1, Netero avisa de lo que viene. ¿Queda claro cuál es la meta? |
+| T99 | Las mafias con la semilla | #308 | 🔀 | `/hxh prestigio 2` y `/hxh capitulo 1`. ¿Se siente distinto o repetido? |
+| T100 | El árbol | #308 | 🔀 | Planta la semilla, riégala cinco veces, coge un fruto. ¿Se entiende sin leer nada? |
+| T101 | La isla que recuerda | #308 | 🔀 | ¿Un 10 % más por renacer se nota y no cansa? |
+| T102 | Cruzar el mar | #308 | 🔀 | Del puerto a las Puertas en barco: unos cinco minutos. ¿Emociona o aburre? |
+| T103 | La presión | #308 | 🔀 | `/hxh expedicion umbral`. ¿El aviso de arriba se entiende? ¿Agobia lo justo? |
+| T104 | Las cinco guaridas | #308 | 🔀 | **Lo más importante.** `/hxh expedicion <distrito> guarida`. ¿Se sabe qué pide cada una? ¿Alguna es injusta? |
+| T105 | El mapa del Continente | #308 | 🔀 | Rueda, arrastrar y pinchar un sitio. ¿Cabe con tu escala de GUI? ¿Da ganas de ir? |
+| T106 | Cartas en un distrito | #308 | 🔀 | Antes de liberarlo no deben funcionar; después, sí |
+| T107 | El tercer renacer | #308 | 🔀 | Con los cinco Alientos, en el Palacio |
+| T108 | Una partida que ya había renacido | #308 | 🔀 | Que las mafias esperen con la semilla y no se pierda nada |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-25 — El tercer acto (#308)
+
+- **Hecho:** C3–C9. Se juega entero: segundo renacer, mafias con la semilla, árbol, Pórpora que recuerda, Puertas, seis distritos, cinco guaridas y tercer renacer.
+- **La meta se dice en cada paso**: el aviso de Netero, el objetivo del HUD («Alientos n/5»), la cabecera del mapa, cada guarida ganada y el Primero.
+- **Sin entidades**: las Calamidades no se ven. Su guarida es el suelo que marca, el gas, el tirón, y el nombre en la barra de arriba.
+- **La CI lo juega**: abre las Puertas, enciende sellos y pasa las cinco guaridas dos veces, quieto (tiene que perder) y reaccionando (tiene que ganar). Cifras en
+  `BALANCE.md` §17.
+- **Decidido por mi cuenta, por confirmar:** D13–D15, el 10 % más por renacer, que al morir en el Continente se vuelva al último faro, y que los frutos se puedan volver a coger.
+- **Sin probar en juego:** T98–T108.
 
 ### 2026-12-24 — El mundo del Continente Oscuro (#307)
 

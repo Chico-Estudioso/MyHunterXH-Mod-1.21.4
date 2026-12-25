@@ -110,12 +110,19 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   - `dimension/island/`: la forma de la isla, las zonas y los planos. Sin clases de Minecraft: se puede dibujar fuera del juego.
   - `worldgen/island/`: lo que convierte eso en terreno, biomas y edificios.
   - `island/`: reglas de juego (fronteras, vecinos, enemigos, mapa, historia) y `island/training/`, un archivo por entrenamiento.
-- **Continente Oscuro** 🟡: lo que rodea la isla, en la misma dimensión. **Sin confirmar en juego** y sin historia todavía: se visita con `/hxh continente`.
+- **Continente Oscuro** 🟡: lo que rodea la isla, en la misma dimensión. **Sin confirmar en juego.** Se visita con `/hxh continente <lugar>`.
   Diseño: `DISENO-CONTINENTE-OSCURO.md`.
   - `dimension/continent/`: `Realm` (distritos), `ContinentShape` (alturas, lava e islas flotantes), `ContinentSite` (42 lugares), los planos y `ContinentPaint`
     (plantas). Sin clases de Minecraft.
   - `worldgen/continent/`: una estructura para todo lo construido y dos *features*, una para el suelo y otra para los bosques.
-  - `expedition/ExpeditionAccess`: hasta dónde se puede llegar. `ArenaProtection`: qué no se rompe.
+  - `ArenaProtection`: qué no se rompe.
+- **La expedición** 🟡 (`expedition/`), el tercer acto. **Sin confirmar en juego.** Cifras: `BALANCE.md` §17. Se prueba con `/hxh expedicion <distrito> [guarida]`.
+  - `ExpeditionState` (en la capability, se conserva al renacer): pulmones, Puertas, sellos, faros, Alientos y lo explorado. `Districts`: todas las reglas de orden.
+  - `ExpeditionAccess`: hasta dónde se puede llegar y dónde se aparece. `Expedition`: presión, sellos, faros, cuadernos y viajes, cada medio segundo.
+  - `ActThree`: lo que dicen Netero y el Primero, y el tercer renacer. `BreathEncounter`: las cinco guaridas. `GateDoors`: las Puertas.
+  - `BreathSeed`, `BreathTree` y sus bloques: la semilla, el árbol y el fruto.
+  - `dimension/continent/ContinentChart` y `Relief`: el mapa y su relieve, sin clases de Minecraft. La pantalla es `ContinentMapScreen`.
+  - `ExpeditionCheck` lo juega entero en la CI; líneas `ALIENTO` y `EXPEDICION`.
 - **La caza** 🟡 (`hunt/`), **sin confirmar en juego**. Diseño: `DISENO-CAZA-Y-PRESTIGIO.md`; cifras: `BALANCE.md` §15.
   - `PreyBook` lista las presas (una línea cada una) y `PartKind` qué se saca, con qué minijuego y qué lo estropea.
   - `Wounds` apunta en la propia presa con qué se le va quitando la vida; al morir, `HuntEvents` deja un `CarcassEntity`.
@@ -138,11 +145,11 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   en el mapa de las de Hatsu, con la clave `card_<id>`. `CardTests` las prueba todas en la CI.
 - **Historia** 🟡: arco 1 (Examen) completo. Arco 2 (mafias) completo en 10 capítulos, **sin confirmar en
   juego**. Arco 3: mundo, entrada y cierre hechos, **sin confirmar en juego**. Arco 4 (Palacio y
-  renacer) completo, **sin confirmar en juego**. Guion: `GUION-HISTORIA.md`.
+  renacer) y tercer acto (arcos 6 a 8) completos, **sin confirmar en juego**. Guion: `GUION-HISTORIA.md`.
   - Piezas para cualquier arco (`story/`): `StoryEncounter` (un combate de historia; cada capítulo hereda de aquí),
     `StoryDialogue` (diálogos por chat), `StoryChoices` (preguntas con respuesta), `StoryPlaces` (lugares y GPS).
   - Arco 2 (`story/underworld/`): `UnderworldChapter` (orden y objetivos), `UnderworldStory` (el hilo, los premios y el
-    final) y un `*Encounter` por combate.
+    final) y un `*Encounter` por combate. `Lap` dice qué vuelta es (primera, otra o la de la semilla) y `Retold`, lo que cambia en cada una.
   - Arco 4 (`story/palace/`): `PalaceStory` (del latido al despertar) y `PrimeroEncounter` (el combate que no se gana).
   - **Renacer** (`nen/innate/Rebirth`): parte de un jugador nuevo y le devuelve solo lo de `KEPT`. Guarda antes una copia en
     `<mundo>/myhunterxh_renacer/`.
@@ -187,7 +194,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - `PLAN-NUEVA-ERA.md` — todo el trabajo que viene, con códigos.
 - `GUION-HISTORIA.md` — la historia completa.
 - `DISENO-ATRIBUTOS-FICHA.md` — ficha, hexágono y comparación.
-- `DISENO-CAZA-Y-PRESTIGIO.md` — la caza, los minerales de cada renacer y el Continente Oscuro. La caza y los minerales están hechos; el Continente, solo diseño.
+- `DISENO-CAZA-Y-PRESTIGIO.md` — la caza, los minerales de cada renacer y el Continente Oscuro. La caza y los minerales están hechos; el Continente tiene su propio documento.
 - `ESTADO-DEL-MOD.md` — **este**: qué hay y cómo funciona.
 - `DISENO-ARCO-INFRAMUNDO.md`, `DISENO-PORPORA.md`, `DISENO-GACHA.md` — sistemas recientes.
 - `PLAN-3D-GECKOLIB.md` — modelos/efectos 3D + criaturas.

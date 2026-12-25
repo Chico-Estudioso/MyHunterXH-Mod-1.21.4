@@ -376,6 +376,53 @@ Los porcentajes de Fiera multiplican el golpe de la mano, igual que en §15: no 
 | Fragua de bolsillo | Un punto de reparación cada 6 s. Con Toque de seda no funde |
 | Mano del origen | No se usa en combate |
 
+## 17. El tercer acto (`expedition/`, sección `expedition` en `NenConfig`)
+
+**Pórpora te recuerda**: vida y daño de enemigos y jefes ×(1 + 0,10 por renacer). En la tercera vuelta, ×1,2. Va encima de `FoeGrowth` (§13) y de los números de §6.
+
+**La semilla**: cada riego cuesta el 15 % del aura máxima y espera 20 s; son cinco, así que un árbol tarda minuto y medio. Un fruto devuelve el 35 % del aura cada
+60 s: menos que un vial, y no se fabrica.
+
+**El aire** sin el fruto: se aguanta la mitad que bajo el agua (7,5 s) y luego quita un 10 % de la vida máxima por segundo. Unos 17 s de margen en total.
+
+**Cada distrito aprieta más que el anterior.** Sin su técnica, la presión se llena; llena, quita un 4 % de vida y un 5 % de aura por segundo, y **la postura no la
+frena**: si no, Ken serviría para todos. Con la técnica se vacía en 12 s.
+
+| Distrito | Técnica | Se llena en | Cada sello |
+|---|---|---|---|
+| El Umbral | Ten | 120 s | 10 s |
+| Tierra Roja | Ren | 105 s | 12 s |
+| Dunas de Hueso | Zetsu | 95 s | 14 s |
+| Selva Muda | Gyo | 85 s | 16 s |
+| La Grieta | Ken | 75 s | 18 s |
+| Blanco Sin Fin | Ryu | 65 s | 20 s |
+
+**Las guaridas** miden reacción, no nivel: el daño es una parte de tu vida máxima, así que ni sobra ni falta por llevar mejor equipo. Un golpe entero es fallar la
+técnica que piden; las marcas del suelo quitan la mitad.
+
+| Guarida | Dura | Un golpe entero, antes de tu defensa |
+|---|---|---|
+| Brion | 70 s | 30 % |
+| Hellbell | 75 s | 34 % |
+| Ai | 80 s | 38 % |
+| Pap | 85 s | 42 % |
+| Zobae | 95 s | 46 % |
+
+Jugadas en el servidor de pruebas (`ExpeditionCheck`), una vez sin moverse y otra reaccionando a lo que avisa:
+
+| Guarida | Sin moverse | Reaccionando |
+|---|---|---|
+| Brion | pierde en 44 s, 16 golpes | gana, 0 golpes |
+| Hellbell | pierde en 62 s, 14 golpes | gana, 0 golpes |
+| Ai | pierde en 42 s, 11 golpes | gana, 0 golpes |
+| Pap | pierde en 28 s, 11 golpes | gana, 0 golpes |
+| Zobae | pierde en 102 s, 28 golpes: levanta dos veces a quien cae | gana, 0 golpes |
+
+Todo se puede esquivar, y nadie gana quedándose quieto. Una persona fallará algo: ahí está la dificultad, y es lo que falta por ver jugando (T105).
+
+**Premio** por liberar: 2.500 de experiencia y 400 Jenny por el número del distrito. Los seis suman 52.500. Quien llega
+con nivel 60 sube a 65, 74, 86, 99 y 100: el quinto distrito ya lo deja en lo más alto.
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

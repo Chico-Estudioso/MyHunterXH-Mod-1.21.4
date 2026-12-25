@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "fed=0": {
+      "model": "myhunterxh:block/breath_sapling_0"
+    },
+    "fed=1": {
+      "model": "myhunterxh:block/breath_sapling_1"
+    },
+    "fed=2": {
+      "model": "myhunterxh:block/breath_sapling_2"
+    },
+    "fed=3": {
+      "model": "myhunterxh:block/breath_sapling_3"
+    },
+    "fed=4": {
+      "model": "myhunterxh:block/breath_sapling_4"
+    }
+  }
+}

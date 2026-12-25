@@ -138,10 +138,10 @@ public final class PrestigeTests {
 
     // ── La ofrenda ────────────────────────────────────────────
 
-    /** Cada vez pide más, nunca dos veces la misma especie, y no hay sexta. */
+    /** La tercera vez no pide partes, sino los Alientos del Continente. Cada vez pide más, nunca dos veces la misma especie, y no hay sexta. */
     @GameTest(template = FLOOR)
     public static void theFirstAsksForMore(GameTestHelper helper) {
-        Grade[] asked = {null, Grade.A, Grade.S, Grade.S, Grade.SS, null};
+        Grade[] asked = {null, Grade.A, null, Grade.S, Grade.SS, null};
         for (int i = 0; i < asked.length; i++) if (PrestigeState.asked(i) != asked[i]) helper.fail("Con " + i + " renaceres pide " + PrestigeState.asked(i));
         ServerPlayer p = reborn(helper, 1);
         INenCapability cap = NenCapabilityProvider.get(p);

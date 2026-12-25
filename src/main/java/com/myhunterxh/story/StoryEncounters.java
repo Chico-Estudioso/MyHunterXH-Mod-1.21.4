@@ -89,7 +89,8 @@ public final class StoryEncounters {
         return entity.getPersistentData().contains(StoryEncounter.OWNER);
     }
 
-    static void forget(ServerPlayer p) {
+    /** Lo termina sin darlo por ganado ni por perdido. */
+    public static void forget(ServerPlayer p) {
         StoryEncounter e = current(p);
         if (e != null) end(e);
         LAST_LOSS.remove(p.getUUID());

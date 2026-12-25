@@ -10,7 +10,20 @@ import com.myhunterxh.client.screen.ForgeScreen;
 import com.myhunterxh.client.screen.GearScreen;
 import com.myhunterxh.client.screen.HarvestScreen;
 import com.myhunterxh.client.screen.HuntBookScreen;
+import com.myhunterxh.client.screen.ContinentMapScreen;
+import com.myhunterxh.common.registry.ContinentBlocks;
 import com.myhunterxh.dimension.continent.ContinentSite;
+import com.myhunterxh.dimension.continent.Realm;
+import com.myhunterxh.dimension.island.IslandShape;
+import com.myhunterxh.expedition.BreathEncounter;
+import com.myhunterxh.expedition.BreathSaplingBlock;
+import com.myhunterxh.expedition.BreathTree;
+import com.myhunterxh.expedition.Districts;
+import com.myhunterxh.expedition.ExpeditionEvents;
+import com.myhunterxh.expedition.ExpeditionState;
+import com.myhunterxh.network.ExpeditionSyncPacket;
+import com.myhunterxh.network.OpenContinentMapPacket;
+import com.myhunterxh.story.StoryEncounters;
 import com.myhunterxh.entity.CarcassEntity;
 import com.myhunterxh.expedition.ExpeditionAccess;
 import com.myhunterxh.hunt.Grade;
@@ -462,7 +475,9 @@ public final class ClientCheck {
                 {"meruem", "aura_beam"}, {"meruem", "gungi"}, {"meruem", "supernova"}};
         for (String[] shot : shots) boss(mc, shot[0], shot[1], BossMode.NORMAL);
         boss(mc, "razor", "ball_rain", BossMode.EMPOWERED);
+        expedition(mc);
         continent(mc);
+        trials(mc);
         then(10, () -> finish(mc));
     }
 
@@ -646,6 +661,121 @@ public final class ClientCheck {
         }));
     }
 
+    /** El tercer acto hasta las puertas de un distrito, con todo lo de antes andado y dos de sus tres sellos. */
+    private static void reach(ServerPlayer p, Realm realm) {
+        INenCapability cap = NenCapabilityProvider.get(p);
+        cap.innate().setRebirths(Districts.ACT_THREE);
+        ExpeditionState state = cap.expedition();
+        state.load(new net.minecraft.nbt.CompoundTag());
+        state.beginLap(Districts.ACT_THREE);
+        Districts.reach(state, realm);
+        Districts.seals(realm).stream().limit(2).forEach(state::light);
+        for (ContinentSite s : ContinentSite.all()) {
+            if (s == ContinentSite.GATE || Districts.isReached(state, s.realm)) state.explore(s.x, s.z, 5);
+        }
+        for (int z = IslandShape.CENTER_Z; z < ContinentSite.GATE.z; z += 400) state.explore(IslandShape.CENTER_X, z, 3);
+        NenCapabilityProvider.sync(p);
+        ExpeditionSyncPacket.send(p);
+    }
+
+    /** El árbol del aliento con sus cinco brotes, y el mapa grande de lejos, de cerca y por lo que aún no se ha pisado. */
+    private static void expedition(Minecraft mc) {
+        then(5, () -> server(p -> {
+            if (BossArena.isInFight(p.getUUID())) BossArena.forfeit(p);
+        }));
+        then(40, () -> server(p -> {
+            reach(p, Realm.SELVA);
+            BreathTree.grow(p.serverLevel(), p.blockPosition().offset(0, 0, 9));
+            for (int i = 0; i < 5; i++) {
+                p.level().setBlockAndUpdate(p.blockPosition().offset(i * 2 - 4, 0, 3),
+                        ContinentBlocks.BREATH_SAPLING.get().defaultBlockState().setValue(BreathSaplingBlock.FED, i));
+            }
+        }));
+        then(20, () -> {
+            Vec3 at = mc.player.position();
+            camera = new ArmorStand(mc.level, at.x, at.y, at.z);
+            look(mc, new Vec3(-3, 3.4, -4.5), new Vec3(0, 3.6, 9));
+        });
+        then(20, () -> photo(mc, "arbol-aliento"));
+        then(1, () -> inside(mc));
+        ContinentMapScreen[] map = {null};
+        BooleanSupplier drawn = () -> map[0].isReady();
+        then(4, () -> mc.setScreen(map[0] = new ContinentMapScreen(new OpenContinentMapPacket(ContinentSite.CAMP.id))));
+        when(drawn, GROUND_WAIT, () -> {
+            if (!map[0].isReady()) error("El mapa del Continente no se dibuja");
+        });
+        then(8, () -> photo(mc, "gui-continente"));
+        then(1, () -> map[0].look(Realm.SELVA, 2.6F));
+        when(drawn, GROUND_WAIT, () -> { });
+        then(4, () -> photo(mc, "gui-continente-distrito"));
+        then(1, () -> map[0].look(Realm.FRAGUAS, 2.0F));
+        when(drawn, GROUND_WAIT, () -> { });
+        then(4, () -> photo(mc, "gui-continente-lejos"));
+        then(1, () -> mc.setScreen(null));
+    }
+
+    /** La presión junto a un sello, y dos Calamidades a media prueba. */
+    private static void trials(Minecraft mc) {
+        ContinentSite seal = Districts.seals(Realm.SELVA).get(2);
+        then(5, () -> server(p -> {
+            reach(p, Realm.SELVA);
+            ExpeditionAccess.travel(p, seal);
+        }));
+        when(() -> isGroundLoaded(mc, seal), GROUND_WAIT, () -> server(p -> {
+            NenCapabilityProvider.get(p).expedition().setGuest(false);
+            p.setGameMode(GameType.SURVIVAL);
+            p.setInvulnerable(true);
+            p.teleportTo(p.serverLevel(), seal.x + 0.5, seal.floor, seal.z + 5, java.util.Set.of(), 180, -12, true);
+        }));
+        // Primero sin Gyo, para que la presión suba un poco; luego, con él, se va encendiendo el sello.
+        when(drawn(mc), DRAW_WAIT, () -> server(p -> {
+            NenCapabilityProvider.get(p).setGyoActiveTicks(600);
+            NenCapabilityProvider.sync(p);
+        }));
+        then(90, () -> {
+            inside(mc);
+            photo(mc, "presion");
+        });
+        trial(mc, Realm.TIERRA_ROJA, 108);
+        trial(mc, Realm.SELVA, 60);
+    }
+
+    /** Una guarida {@code at} ticks después de empezar a aguantar, desde los ojos y desde arriba. */
+    private static void trial(Minecraft mc, Realm realm, int at) {
+        ContinentSite lair = ContinentSite.of(realm, ContinentSite.Kind.LAIR);
+        BreathEncounter[] now = {null};
+        then(5, () -> server(p -> {
+            reach(p, realm);
+            Districts.seals(realm).forEach(NenCapabilityProvider.get(p).expedition()::light);
+            ExpeditionAccess.travel(p, lair);
+        }));
+        when(() -> isGroundLoaded(mc, lair), GROUND_WAIT, () -> server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            p.setInvulnerable(true);
+            NenCapabilityProvider.get(p).setGyoActiveTicks(1200);
+            ExpeditionEvents.challenge(p, lair);
+            now[0] = StoryEncounters.current(p) instanceof BreathEncounter b ? b : null;
+        }));
+        when(() -> now[0] != null && now[0].hasBegun(), 20 * 60, () -> {
+            if (now[0] == null || !now[0].hasBegun()) error("La guarida de " + realm.id + " no empieza");
+            mc.setScreen(null);
+            mc.player.setYRot(180);
+            mc.player.setXRot(10);
+        });
+        then(at, () -> photo(mc, "aliento-" + realm.calamity));
+        then(1, () -> {
+            Vec3 me = mc.player.position(), middle = new Vec3(lair.x + 0.5, lair.floor, lair.z + 0.5).subtract(me);
+            camera = new ArmorStand(mc.level, me.x, me.y, me.z);
+            look(mc, middle.add(7, 10, 8), middle);
+        });
+        then(2, () -> photo(mc, "aliento-" + realm.calamity + "-arriba"));
+        then(1, () -> {
+            inside(mc);
+            server(StoryEncounters::forget);
+        });
+        then(60, () -> { }); // que se le pase la espera de haber perdido
+    }
+
     /** El Continente Oscuro tal como lo dibuja el juego, desde lejos: hace falta más distancia de visión que en el resto. */
     private static void continent(Minecraft mc) {
         then(5, () -> server(p -> {
@@ -657,16 +787,28 @@ public final class ClientCheck {
         place(mc, "maravilla_tierra_roja", new Vec3(-74, 40, 40), new Vec3(0, 40, -70));
         place(mc, "guarida_dunas_hueso", new Vec3(-52, 26, 44), new Vec3(0, 24, -10));
         place(mc, "maravilla_selva_muda", new Vec3(-60, 34, 66), new Vec3(0, 60, -70));
-        place(mc, "faro_grieta", new Vec3(-40, 30, 60), new Vec3(10, 4, -40));
+        place(mc, "faro_grieta", new Vec3(-17, 50, 36), new Vec3(0, 6, -10));
         place(mc, "maravilla_blanco_sin_fin", new Vec3(-20, 66, 40), new Vec3(0, 0, -70));
         place(mc, "maravilla_fraguas", new Vec3(-60, 30, 40), new Vec3(0, 30, -70));
-        place(mc, "maravilla_mar_colgante", new Vec3(-90, 26, 90), new Vec3(0, -10, 0));
+        place(mc, "maravilla_mar_colgante", new Vec3(-66, -34, 78), new Vec3(4, -14, 0));
         place(mc, "maravilla_tierra_viva", new Vec3(-60, 50, 30), new Vec3(0, 0, -70));
         then(1, () -> mc.options.renderDistance().set(4));
     }
 
     /** Hasta dónde tiene que haber terreno para hacer la foto, en chunks, y cuánto se espera por él. */
     private static final int GROUND = 9, GROUND_WAIT = 20 * 40;
+
+    /** Tiempo que se le da a dibujar todo lo que se ve: aquí no hay tarjeta gráfica. */
+    private static final int DRAW_WAIT = 20 * 20;
+
+    /** ¿Lleva un segundo sin tener nada pendiente de dibujar? A veces se queda sin trabajo un instante antes de acabar. */
+    private static BooleanSupplier drawn(Minecraft mc) {
+        int[] calm = {0};
+        return () -> {
+            calm[0] = mc.levelRenderer.hasRenderedAllSections() ? calm[0] + 1 : 0;
+            return calm[0] >= 20;
+        };
+    }
 
     private static boolean isGroundLoaded(Minecraft mc, ContinentSite site) {
         for (int x = -GROUND; x <= GROUND; x++) {
@@ -693,7 +835,7 @@ public final class ClientCheck {
             camera = new ArmorStand(mc.level, at.x, at.y, at.z);
             look(mc, from, to);
         });
-        then(60, () -> photo(mc, "continente-" + id));
+        when(drawn(mc), DRAW_WAIT, () -> photo(mc, "continente-" + id));
         then(1, () -> inside(mc));
     }
 

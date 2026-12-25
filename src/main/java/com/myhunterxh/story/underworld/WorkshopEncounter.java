@@ -54,10 +54,10 @@ final class WorkshopEncounter extends StoryEncounter {
             return;
         }
         freeze(sangrador, true);
-        scene(p, List.of(
+        scene(p, Retold.of(p, "taller", List.of(
                 Voices.scene("Máquinas que respiran. En cada una, un frasco lleno de algo que brilla."),
                 Voices.sangrador("No toques nada. Cada frasco es una persona, y están etiquetadas."),
-                Voices.corredor("Mientras esas máquinas funcionen, lo que le quites se lo devuelven. ¡Rómpelas!")), () -> {
+                Voices.corredor("Mientras esas máquinas funcionen, lo que le quites se lo devuelven. ¡Rómpelas!"))), () -> {
             freeze(sangrador, false);
             ring(p, ModWorldNpcs.CARMESI_PURPURA.get(), center, MACHINE_DISTANCE, 0, 2);
             fightTicks = 0;
@@ -131,10 +131,10 @@ final class WorkshopEncounter extends StoryEncounter {
 
     @Override
     protected void onWin(ServerPlayer p) {
-        UnderworldStory.complete(p, UnderworldChapter.TALLER, List.of(
+        UnderworldStory.complete(p, UnderworldChapter.TALLER, Retold.of(p, "taller_fin", List.of(
                 Voices.sangrador("Ella vendrá a por el Ojo... En la subasta... No llegaréis a pujar..."),
                 Voices.corredor("Entre los papeles hay una fórmula para la Mesa de Alquimia. Ellos la usaban con personas; "
                         + "tú, con viales."),
-                Voices.corredor("Y ya sabemos dónde venden el Ojo de Aura. Ponte algo elegante y llámame.")));
+                Voices.corredor("Y ya sabemos dónde venden el Ojo de Aura. Ponte algo elegante y llámame."))));
     }
 }

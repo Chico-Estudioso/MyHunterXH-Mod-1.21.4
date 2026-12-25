@@ -74,6 +74,7 @@ public class NenGuideScreen extends PickScreen {
             chapter("rebirth", () -> new ItemStack(Items.TOTEM_OF_UNDYING));
             chapter("minerals", () -> new ItemStack(Mineral.ECOLITA.item()));
         }
+        if (com.myhunterxh.expedition.Districts.isActThree(cap)) chapter("continent", () -> new ItemStack(ModItems.CONTINENT_MAP.get()));
         for (HatsuTechnique t : HatsuRegistry.all()) if (cap.hasLearnedHatsu(t.id())) chapters.add(new Chapter(t.id(), null, t));
     }
 

@@ -4,6 +4,9 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.hatsu.TwoStep;
 import com.myhunterxh.hatsu.custom.HatsuLookup;
+import com.myhunterxh.expedition.ExpeditionState;
+import com.myhunterxh.story.underworld.UnderworldChapter;
+import com.myhunterxh.story.underworld.UnderworldStory;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -49,9 +52,7 @@ public final class Rebirth {
             "hunterClan", "personalityLeaning", "characterCreated", "hunterRole", "rolePrestige",
             // Lo que ha visto y conseguido
             "bestiaryDiscovered", "completedAchievements", "renRecordTicks", "sparWins", "meditationXpTotal",
-            "arenaFloor", "missionsCompleted", "ownedCards", "phoneContacts", "islandTraining", "hunt", "prestige",
-            // Por dónde va la historia
-            "storyStage", "storyChapter", "storyProgress", "storyChoice", "islandAnswer");
+            "arenaFloor", "missionsCompleted", "ownedCards", "phoneContacts", "islandTraining", "hunt", "prestige", "expedition");
 
     private static final String FOLDER = "myhunterxh_renacer";
     /** En la copia: si llevaba el Ojo de Aura, que es un objeto y no está en sus datos. */
@@ -94,6 +95,14 @@ public final class Rebirth {
             state.setDormantHatsu(slot);
         }
         after.put("innate", state.save());
+
+        // La historia vuelve a empezar por las mafias. Desde el segundo renacer, con otro objetivo.
+        ExpeditionState trip = new ExpeditionState();
+        trip.load(before.getCompound("expedition"));
+        trip.beginLap(state.rebirths());
+        after.put("expedition", trip.save());
+        after.putInt("storyStage", UnderworldStory.START_STAGE);
+        after.putString("storyChapter", UnderworldChapter.ENCARGO.id());
         return after;
     }
 
@@ -138,6 +147,7 @@ public final class Rebirth {
         NenCapabilityProvider.sync(p);
         com.myhunterxh.network.HuntSyncPacket.send(p);
         com.myhunterxh.network.PrestigeSyncPacket.send(p);
+        com.myhunterxh.network.ExpeditionSyncPacket.send(p);
     }
 
     // ── Copia de seguridad ────────────────────────────────────────────────────

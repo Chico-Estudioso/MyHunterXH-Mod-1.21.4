@@ -67,7 +67,7 @@ public final class StoryChoices {
     }
 
     /** Número de la pregunta que tiene abierta, o 0. */
-    static int openTicket(ServerPlayer p) {
+    public static int openTicket(ServerPlayer p) {
         Pending pending = PENDING.get(p.getUUID());
         return pending == null ? 0 : pending.ticket;
     }

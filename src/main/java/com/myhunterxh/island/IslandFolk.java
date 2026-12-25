@@ -21,6 +21,8 @@ public final class IslandFolk {
 
     private static final String TAG = "IslandRole";
     private static final int HINTS = 8;
+    /** Lo que se les escapa a los que ya te han visto: primero lo de cualquier vuelta y después lo del tercer acto. */
+    public static final int AGAIN = 6, SEA = 4;
 
     private IslandFolk() {}
 
@@ -55,14 +57,20 @@ public final class IslandFolk {
             case "contratos" -> Missions.interact(p);
             case "barquero" -> ferry(p, npc);
             case "vecino" -> p.sendSystemMessage(Component.translatable("island.myhunterxh.hint",
-                    npc.getDisplayName(),
-                    Component.translatable("island.myhunterxh.hint" + (1 + p.getRandom().nextInt(HINTS)))));
+                    npc.getDisplayName(), Component.translatable(says(p))));
             case "maestro" -> teach(p, npc);
-            case "primero" -> com.myhunterxh.prestige.Offering.open(p);
+            case "primero" -> { if (!com.myhunterxh.expedition.ActThree.talk(p)) com.myhunterxh.prestige.Offering.open(p); }
             case "guardian" -> p.displayClientMessage(Component.translatable("island.myhunterxh.guardian"), true);
             default -> { return false; }
         }
         return true;
+    }
+
+    /** Un consejo o, a quien ya ha renacido, la mitad de las veces algo que no debería recordar. */
+    private static String says(ServerPlayer p) {
+        var cap = com.myhunterxh.nen.capability.NenCapabilityProvider.get(p);
+        if (!cap.innate().isReborn() || p.getRandom().nextBoolean()) return "island.myhunterxh.hint" + (1 + p.getRandom().nextInt(HINTS));
+        return "island.myhunterxh.again" + (1 + p.getRandom().nextInt(com.myhunterxh.expedition.Districts.isActThree(cap) ? AGAIN + SEA : AGAIN));
     }
 
     private static String entityId(Entity npc) {

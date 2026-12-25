@@ -2,6 +2,7 @@ package com.myhunterxh.story.underworld;
 
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.expedition.BreathSeed;
 import com.myhunterxh.hatsu.HatsuCategory;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
@@ -94,33 +95,33 @@ public final class UnderworldStory {
             return;
         }
         switch (chapter) {
-            case ENCARGO -> complete(p, chapter, List.of(
+            case ENCARGO -> complete(p, chapter, Retold.of(p, "encargo", List.of(
                     Voices.corredor("Así que te manda Netero. El puerto bajo es un polvorín: las viejas familias caen una a una."),
                     Voices.corredor("Es el §cCorazón Carmesí§f. El núcleo viste de rojo; su gente, de púrpura. No roban oro: roban §baura§f."),
                     Voices.corredor("Primero hazte un nombre. El §fJefe Mafioso§f de una guarida te dará trabajo: le he dicho "
-                            + "que vienes de mi parte. Si prefieres dormir tranquilo, los contratos de la Asociación también cuentan.")));
+                            + "que vienes de mi parte. Si prefieres dormir tranquilo, los contratos de la Asociación también cuentan."))));
             case PUERTO -> {
                 if (cap.getStoryProgress() >= NenConfig.COMMON.storyJobs.get()) finishJobs(p);
                 else line(p, Voices.corredor("Todavía eres una cara más. " + chapter.objective(cap)));
             }
             case CUERPO_VACIO -> travel(p, chapter, StoryPlaces.LAIR, "la guarida de la mafia",
-                    "En una guarida han encontrado a alguien... raro. Ve y míralo tú, porque yo no quiero.");
+                    Retold.text(p, "cuerpo_viaje", "En una guarida han encontrado a alguien... raro. Ve y míralo tú, porque yo no quiero."));
             case SOREDE -> askKurapika(p);
             case CARAVANA -> line(p, Voices.corredor("La caravana es cosa de los Sorède. Llámalos a ellos."));
             case VENA -> StoryEncounters.start(p, new VeinDuel(p, p.blockPosition()));
             case TALLER -> {
                 if (rewardPending(cap)) askVeinReward(p);
                 else travel(p, chapter, StoryPlaces.WORKSHOP, "el taller",
-                        "Tienen un taller en un refugio de la mafia. Allí es donde sacan el aura. Llévate algo que rompa cosas.");
+                        Retold.text(p, "taller_viaje", "Tienen un taller en un refugio de la mafia. Allí es donde sacan el aura. Llévate algo que rompa cosas."));
             }
             case SUBASTA -> {
                 if (rewardPending(cap)) askVeinReward(p);
                 else travel(p, chapter, StoryPlaces.AUCTION, "la casa de subastas",
-                        "Esta noche se subasta el Ojo de Aura. La casa acepta Jenny, joyas y silencio.");
+                        Retold.text(p, "subasta_viaje", "Esta noche se subasta el Ojo de Aura. La casa acepta Jenny, joyas y silencio."));
             }
             case NODOS -> StoryEncounters.start(p, new NodesEncounter(p, p.blockPosition()));
             case CORAZON -> travel(p, chapter, StoryPlaces.AUCTION, "la casa de subastas",
-                    "Te espera en la casa de subastas. Cuando abra los nodos, corre. Cuando se le cierren, no.");
+                    Retold.text(p, "corazon_viaje", "Te espera en la casa de subastas. Cuando abra los nodos, corre. Cuando se le cierren, no."));
             case FIN -> callAfterArc(p, cap);
         }
     }
@@ -209,9 +210,9 @@ public final class UnderworldStory {
     }
 
     private static void finishJobs(ServerPlayer p) {
-        complete(p, UnderworldChapter.PUERTO, List.of(
+        complete(p, UnderworldChapter.PUERTO, Retold.of(p, "puerto_fin", List.of(
                 Voices.corredor("Ya hay quien baja la voz cuando pasas. Bien."),
-                Voices.corredor("Llámame. Han encontrado algo en una guarida y no sé explicarlo por teléfono.")));
+                Voices.corredor("Llámame. Han encontrado algo en una guarida y no sé explicarlo por teléfono."))));
     }
 
     /**
@@ -252,11 +253,15 @@ public final class UnderworldStory {
     // ── Capítulo 4: Kurapika ────────────────────────────────────────────────────
 
     private static void askKurapika(ServerPlayer p) {
-        kurapika(p, "Trabajo para la Familia Sorède. Custodiaban lo que el Corazón Carmesí está buscando. "
-                + "Pregunta lo que quieras: prefiero que lo sepas antes de meterte.");
+        kurapika(p, Retold.text(p, "kurapika", "Trabajo para la Familia Sorède. Custodiaban lo que el Corazón Carmesí está buscando. "
+                + "Pregunta lo que quieras: prefiero que lo sepas antes de meterte."));
     }
 
     private static void kurapika(ServerPlayer p, String text) {
+        if (Lap.isSeed(p)) {
+            askAboutSeed(p, text);
+            return;
+        }
         StoryChoices.ask(p, "kurapika", "Kurapika", text, List.of(
                 new StoryChoices.Option("nodos", "¿Qué le hicieron a ese chico?", ""),
                 new StoryChoices.Option("ojo", "¿Qué es el Ojo de Aura?", ""),
@@ -268,11 +273,34 @@ public final class UnderworldStory {
                 case "ojo" -> kurapika(pl, "El Ojo los abre de par en par. Un momento. Luego se cierran y te pasa la factura. "
                         + "Dáselo a un ejército y tendrás cien usuarios de Nen durante un minuto. Cien muertos, después.");
                 case "quien" -> kurapika(pl, "Nadie lo sabe. Los Sorède lo guardaban porque les daba miedo, no porque fuera suyo.");
-                default -> complete(pl, UnderworldChapter.SOREDE, List.of(
-                        Voices.kurapika("Los Sorède sacan esta semana lo que les queda. Una caravana, sin escolta: nadie quiere el trabajo."),
-                        Voices.kurapika("Te doy su número. Diles que vas de mi parte... y que me debes una.")));
+                default -> helpSorede(pl);
             }
         }, null);
+    }
+
+    /** Lo mismo en la tercera vuelta: qué es la semilla y para qué sirve. */
+    private static void askAboutSeed(ServerPlayer p, String text) {
+        StoryChoices.ask(p, "kurapika", "Kurapika", text, List.of(
+                new StoryChoices.Option("aire", "¿Qué le pasa a ese hombre?", ""),
+                new StoryChoices.Option("semilla", "¿Qué es la semilla?", ""),
+                new StoryChoices.Option("fuera", "¿De dónde salió?", ""),
+                new StoryChoices.Option("ayudar", "¿En qué puedo ayudar?", "Continúa la historia")), (pl, id) -> {
+            switch (id) {
+                case "aire" -> askAboutSeed(pl, "Respiró aire del Continente Oscuro. No está hecho para nosotros: entras, respiras dos veces y te "
+                        + "ahogas de pie. A él se lo trajeron en un frasco.");
+                case "semilla" -> askAboutSeed(pl, "De ella sale un árbol, y el árbol da un fruto. Quien lo come respira en los dos sitios. Es la "
+                        + "única forma de entrar ahí fuera y volver.");
+                case "fuera" -> askAboutSeed(pl, "Hace cincuenta años volvieron tres de una expedición. Uno la traía en el puño. Los Sorède la guardaron "
+                        + "por miedo a que alguien quisiera ir otra vez.");
+                default -> helpSorede(pl);
+            }
+        }, null);
+    }
+
+    private static void helpSorede(ServerPlayer p) {
+        complete(p, UnderworldChapter.SOREDE, Retold.of(p, "sorede_fin", List.of(
+                Voices.kurapika("Los Sorède sacan esta semana lo que les queda. Una caravana, sin escolta: nadie quiere el trabajo."),
+                Voices.kurapika("Te doy su número. Diles que vas de mi parte... y que me debes una."))));
     }
 
     // ── Capítulo 6: premio de La Vena ───────────────────────────────────────────
@@ -349,10 +377,10 @@ public final class UnderworldStory {
     /** Ha caído el Corazón Escarlata. */
     static void finishArc(ServerPlayer p) {
         if (UnderworldChapter.of(NenCapabilityProvider.get(p)) != UnderworldChapter.CORAZON) return;
-        complete(p, UnderworldChapter.CORAZON, List.of(
+        complete(p, UnderworldChapter.CORAZON, Retold.of(p, "corazon_fin", List.of(
                 Voices.corazon("Creíamos que lo habíamos robado..."),
                 Voices.scene("Se ríe."),
-                Voices.corazon("Se dejó llevar.")));
+                Voices.corazon("Se dejó llevar."))));
         NenCapabilityProvider.get(p).addJenny(NenConfig.COMMON.storyFinalJenny.get());
         NenCapabilityProvider.sync(p);
         give(p, new ItemStack(ModItems.GACHA_TOKEN.get()));
@@ -361,14 +389,15 @@ public final class UnderworldStory {
 
     private static void askEnding(ServerPlayer p) {
         if (UnderworldEnding.of(NenCapabilityProvider.get(p)) != null) return;
+        boolean seed = Lap.isSeed(p);
         List<StoryChoices.Option> options = new ArrayList<>();
         for (UnderworldEnding e : UnderworldEnding.values()) {
-            options.add(new StoryChoices.Option(e.id, e.label, e.detail));
+            options.add(new StoryChoices.Option(e.id, seed ? e.seedLabel : e.label, e.detail));
         }
-        StoryChoices.ask(p, "kurapika", "Kurapika", "Ha caído, y el Ojo sigue latiendo. Alguien tiene que hacerse cargo de él. "
-                        + "Lo has abierto y sigues en pie, así que decides tú.",
+        StoryChoices.ask(p, "kurapika", "Kurapika", Retold.text(p, "decision", "Ha caído, y el Ojo sigue latiendo. Alguien tiene que hacerse cargo de él. "
+                        + "Lo has abierto y sigues en pie, así que decides tú."),
                 options, UnderworldStory::applyEnding,
-                () -> line(p, Voices.corredor("Tómate tu tiempo. Llámame cuando sepas qué hacer con él.")));
+                () -> line(p, Voices.corredor("Tómate tu tiempo. Llámame cuando lo tengas claro.")));
     }
 
     private static void applyEnding(ServerPlayer p, String id) {
@@ -379,14 +408,19 @@ public final class UnderworldStory {
         cap.setStoryChoice(ending.id);
         int rep = NenConfig.COMMON.endingRep.get();
         List<String> lines = new ArrayList<>();
+        boolean seed = Lap.of(cap) == Lap.SEED;
         switch (ending) {
+            case ASOCIACION -> cap.addReputationAssociation(rep);
+            case FAMILIAS -> cap.addReputationMafia(rep);
+            case PROPIO -> { }
+        }
+        if (seed) lines.addAll(Retold.of(p, "final_" + ending.id, List.of()));
+        else switch (ending) {
             case ASOCIACION -> {
-                cap.addReputationAssociation(rep);
                 lines.add("§9[Netero] §fMe lo he quedado una noche. No he dormido. Toma: lo he sellado y prefiero que lo lleves tú.");
                 lines.add(Voices.kurapika("Bien hecho. Es más de lo que yo habría sabido hacer."));
             }
             case FAMILIAS -> {
-                cap.addReputationMafia(rep);
                 lines.add(Voices.sorede("Lo sellamos y se lo devolvemos. Esta casa ya no tiene muros para guardarlo."));
                 lines.add(Voices.corredor("El puerto bajo es tuyo. Si necesitas algo que no exista, llámame."));
             }
@@ -395,9 +429,23 @@ public final class UnderworldStory {
                 lines.add(Voices.corredor("Sin sellar. Vaya. Voy a cobrar por no saber dónde vives."));
             }
         }
+        if (seed) cap.expedition().setSeedFound(true);
         NenCapabilityProvider.sync(p);
         AuraEye.give(p);
         IslandAccess.giveKey(p);
+        if (seed) {
+            BreathSeed.give(p);
+            lines.add("§8[Objetivo] §fPlanta la §asemilla§f y riégala con tu aura (clic derecho) hasta que dé fruto. Sin él no se respira en el Continente.");
+            lines.add("§8[Objetivo] §fLa §dLlave de la Pórpora§f vuelve a funcionar: los siete jefes te esperan.");
+            StoryDialogue.play(p, lines);
+            return;
+        }
+        if (cap.innate().isReborn()) {
+            lines.add(Voices.corredor("La llave ya la tienes, ¿no? No sé cómo lo sé."));
+            lines.add("§8[Objetivo] §fVuelve a §aGreed Island§f y vence otra vez a los siete jefes.");
+            StoryDialogue.play(p, lines);
+            return;
+        }
         lines.add(Voices.scene("Entre lo que llevaba encima hay una carta. La sostienes junto al Ojo."));
         lines.add(Voices.corredor("Qué raro. Al lado de esa carta... late más fuerte."));
         lines.add(Voices.corredor("Y esta llave venía pegada a la carta. No abre ninguna puerta que yo conozca."));
@@ -411,6 +459,11 @@ public final class UnderworldStory {
         if (ending == null) {
             AuraEye.give(p);
             askEnding(p);
+            return;
+        }
+        if (cap.expedition().isSeedFound() && !cap.expedition().hasLungs() && !BreathSeed.carries(p) && !BreathSeed.isGrowing(p)) {
+            BreathSeed.give(p);
+            line(p, Voices.corredor("¿Has perdido la semilla? Estaba en mi escalera. Creo que ha venido andando."));
             return;
         }
         if (!AuraEye.carries(p)) {
@@ -427,6 +480,30 @@ public final class UnderworldStory {
         } else {
             line(p, Voices.corredor("El puerto está tranquilo. Eso me preocupa. Sigue tu camino: Greed Island te espera."));
         }
+    }
+
+    // ── Lo que buscan todos ─────────────────────────────────────────────────────
+
+    /** El Ojo de Aura o, en la tercera vuelta, la semilla. */
+    static void giveWanted(ServerPlayer p) {
+        if (Lap.isSeed(p)) BreathSeed.give(p);
+        else AuraEye.give(p);
+    }
+
+    static void takeWanted(ServerPlayer p) {
+        AuraEye.take(p);
+        if (Lap.isSeed(p)) BreathSeed.take(p);
+    }
+
+    /** ¿Está en el combate en el que la semilla se abre en la mano? */
+    public static boolean canCrackSeed(ServerPlayer p) { return StoryEncounters.current(p) instanceof NodesEncounter; }
+
+    /** Vuelve al principio del arco, como al renacer. */
+    public static void restart(INenCapability cap) {
+        cap.setStoryStage(START_STAGE);
+        cap.setStoryChapter(UnderworldChapter.ENCARGO.id());
+        cap.setStoryProgress(0);
+        cap.setStoryChoice("");
     }
 
     // ── Utilidades ──────────────────────────────────────────────────────────────

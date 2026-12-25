@@ -1,0 +1,419 @@
+package com.myhunterxh.expedition;
+
+import com.myhunterxh.boss.fight.CueArea;
+import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.common.registry.ModSounds;
+import com.myhunterxh.dimension.continent.ContinentSite;
+import com.myhunterxh.dimension.continent.LairPlan;
+import com.myhunterxh.dimension.continent.Realm;
+import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.network.BossCuePacket;
+import com.myhunterxh.network.WindPacket;
+import com.myhunterxh.story.BlockKeeper;
+import com.myhunterxh.story.StoryDialogue;
+import com.myhunterxh.story.StoryEncounter;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * El Aliento de una Calamidad. No hay enemigo: se aguanta de pie, dentro del círculo de su guarida, hasta que vuelve a dormirse.
+ * Cada una pide su técnica y castiga a su manera; las zonas del suelo son exactamente las que hacen daño ({@link CueArea}).
+ */
+public final class BreathEncounter extends StoryEncounter {
+
+    private static final int DANGER = 0xFFFF5A3C, SAFE = 0xFF5CE08A;
+    /** Lo que se aplana en el centro mientras dura: la tarima del altar. */
+    private static final int STAGE = 6;
+    /** Recarga que como mucho le queda a la técnica que se pide aquí: el aire de una guarida está lleno de aura. */
+    private static final int EASE = 50;
+    /** Las veces que Zobae te levanta, y cuánto alarga la prueba cada una. */
+    private static final int REVIVES = 4, REVIVE_TICKS = 160;
+    /** Quieto: lo que se puede mover uno mientras suena la campana. */
+    private static final double STILL = 0.4;
+
+    private record Strike(CueArea area, int made, int at, float share, ParticleOptions dust) {}
+
+    private final Realm realm;
+    private final Districts.Answer answer;
+    private final int index;
+    private final Vec3 middle;
+    private final BlockKeeper ground;
+    private final RandomSource random;
+    private final List<Strike> strikes = new ArrayList<>();
+    private int began = -1;
+    private int goal;
+    private boolean fallen;
+    private int revived;
+    // La técnica que está pidiendo ahora.
+    private Districts.Answer asked;
+    private int askedAt;
+    private boolean still;
+    private Vec3 stood = Vec3.ZERO;
+    // El gas de Ai.
+    private final List<CueArea> pockets = new ArrayList<>();
+    private int gasAt = -1;
+    private boolean seenPockets;
+
+    BreathEncounter(ServerPlayer p, ContinentSite site) {
+        super(p, new BlockPos(site.x, site.floor, site.z), "", BossEvent.BossBarColor.YELLOW);
+        this.realm = site.realm;
+        this.answer = Districts.answer(realm);
+        this.index = Math.max(0, realm.order() - 2);
+        this.middle = new Vec3(site.x + 0.5, site.floor, site.z + 0.5);
+        this.ground = new BlockKeeper(level);
+        this.random = level.getRandom();
+        this.goal = NenConfig.COMMON.trialSeconds[index].get() * 20;
+    }
+
+    private String key() { return "calamity.myhunterxh." + realm.calamity; }
+
+    public static Item breath(Realm realm) {
+        return switch (realm) {
+            case TIERRA_ROJA -> ModItems.CALAMITY_BREATH_BRION.get();
+            case DUNAS -> ModItems.CALAMITY_BREATH_HELLBELL.get();
+            case SELVA -> ModItems.CALAMITY_BREATH_AI.get();
+            case GRIETA -> ModItems.CALAMITY_BREATH_PAP.get();
+            default -> ModItems.CALAMITY_BREATH_ZOBAE.get();
+        };
+    }
+
+    // ── Empezar y acabar ──────────────────────────────────────────────────────
+
+    @Override
+    protected void begin(ServerPlayer p) {
+        barName(Component.translatable(key()));
+        // La tarima se hunde y el altar, que no se rompe, se queda flotando encima.
+        for (int x = -STAGE; x <= STAGE; x++) {
+            for (int z = -STAGE; z <= STAGE; z++) {
+                for (int y = 0; y < LairPlan.ALTAR_Y; y++) if (x * x + z * z <= STAGE * STAGE) ground.set(center.offset(x, y, z), Blocks.AIR.defaultBlockState());
+            }
+        }
+        Expedition.title(p, Component.translatable(key()).withColor(0xFFB35C), Component.translatable(key() + ".tag"));
+        sound(p, "block.end_portal_frame.fill", 2.0F, 0.5F);
+        scene(p, opening(), () -> {
+            began = ticks();
+            StoryDialogue.play(p, List.of());
+        });
+    }
+
+    private List<String> opening() {
+        return switch (realm) {
+            case TIERRA_ROJA -> List.of("§8§o(El suelo se aparta. Debajo no hay tierra: hay raíces, y todas apuntan hacia ti.)",
+                    "§8[Objetivo] §fSal de lo que marca el suelo y pon §cRen§f cuando te lo pida. Lo débil se lo bebe.");
+            case DUNAS -> List.of("§8§o(No hay campana a la vista. Aun así, el aire tiembla como si acabara de sonar.)",
+                    "§8[Objetivo] §fCruza los anillos. Cuando toque, §fZetsu§f y §lquieto§r§f: oye el aura y oye los pasos.");
+            case SELVA -> List.of("§8§o(Dejas de oír tu propia respiración.)",
+                    "§8[Objetivo] §fEl gas lo llena todo menos unos huecos, y los huecos solo se ven con §bGyo§f.");
+            case GRIETA -> List.of("§8§o(Algo muy grande se acurruca a tu alrededor. No aprieta. Todavía no.)",
+                    "§8[Objetivo] §fTira de ti hacia el centro. No te dejes. Cuando te abrace, §6Ken§f.");
+            default -> List.of("§8§o(Aquí no se muere nadie. Lo entiendes demasiado tarde.)",
+                    "§8[Objetivo] §fPide una técnica distinta cada vez. Si caes te levanta, y vuelve a empezar a contar un poco más atrás.");
+        };
+    }
+
+    @Override
+    protected void cleanup() { ground.restore(); }
+
+    @Override
+    protected void onWin(ServerPlayer p) {
+        INenCapability cap = NenCapabilityProvider.get(p);
+        if (cap.expedition().hasBreath(realm)) return;
+        cap.expedition().addBreath(realm);
+        ItemStack breath = new ItemStack(breath(realm));
+        if (!p.getInventory().add(breath)) p.drop(breath, false);
+        PacketDistributor.sendToPlayer(p, BossCuePacket.CLEAR);
+        burst(ParticleTypes.END_ROD, 160, 5);
+        Expedition.freed(p, cap, realm);
+        ActThree.onBreath(p, cap, realm);
+    }
+
+    @Override
+    protected void onLose(ServerPlayer p) {
+        PacketDistributor.sendToPlayer(p, BossCuePacket.CLEAR);
+        if (!p.isAlive()) return;
+        p.setHealth(Math.max(p.getHealth(), p.getMaxHealth() * 0.4F));
+        Expedition.calm(p);
+    }
+
+    /** Nadie muere en una guarida: el Aliento te echa. */
+    @Override
+    protected boolean savesPlayer(ServerPlayer p) {
+        fallen = true;
+        return true;
+    }
+
+    @Override
+    protected double radius() { return LairPlan.CLEAR + 3; }
+
+    @Override
+    protected int fleeSeconds() { return 4; }
+
+    @Override
+    protected int maxSeconds() { return goal / 20 + 60; }
+
+    @Override
+    protected float progress() { return began < 0 ? 1 : 1 - (ticks() - began) / (float) goal; }
+
+    // ── Cada tick ─────────────────────────────────────────────────────────────
+
+    @Override
+    protected void tick(ServerPlayer p) {
+        if (fallen && !stand(p)) return;
+        if (began < 0) return;
+        int t = ticks() - began;
+        if (t >= goal) {
+            win(p);
+            return;
+        }
+        ease(p);
+        if (t % 20 == 0) {
+            int left = (goal - t) / 20;
+            barName(Component.translatable("expedition.myhunterxh.endure", Component.translatable(key()), String.format(java.util.Locale.ROOT, "%d:%02d", left / 60, left % 60)));
+        }
+        for (Strike s : List.copyOf(strikes)) if (ticks() >= s.at) land(p, s);
+        judge(p);
+        gas(p);
+        boolean late = t > goal / 2;
+        switch (realm) {
+            case TIERRA_ROJA -> brion(p, t, late);
+            case DUNAS -> hellbell(p, t, late);
+            case SELVA -> ai(p, t, late);
+            case GRIETA -> pap(p, t, late);
+            default -> zobae(p, t, late);
+        }
+    }
+
+    /** Ha caído. Zobae lo levanta unas cuantas veces; los demás lo echan. */
+    private boolean stand(ServerPlayer p) {
+        fallen = false;
+        if (realm != Realm.BLANCO || began < 0 || ++revived > REVIVES) {
+            lose(p, "El Aliento te echa. Puedes volver a intentarlo.");
+            return false;
+        }
+        p.setHealth(p.getMaxHealth() * 0.6F);
+        goal += REVIVE_TICKS;
+        sound(p, "item.totem.use", 0.7F, 0.6F);
+        p.displayClientMessage(Component.translatable("expedition.myhunterxh.not_dead", REVIVES - revived), true);
+        return true;
+    }
+
+    private void ease(ServerPlayer p) {
+        INenCapability cap = NenCapabilityProvider.get(p);
+        if (cap.getGyoCooldownTicks() > EASE) cap.setGyoCooldownTicks(EASE);
+        if (cap.getRenCooldownTicks() > EASE) cap.setRenCooldownTicks(EASE);
+    }
+
+    // ── Las cinco ─────────────────────────────────────────────────────────────
+
+    /** Raíces bajo los pies, radios de púas y la sed: sin Ren, bebe. */
+    private void brion(ServerPlayer p, int t, boolean late) {
+        if (t % 44 == 10) {
+            mark(p, under(p, 2.4), 26, 0.5F, ParticleTypes.CRIMSON_SPORE);
+            for (int i = 0; i < (late ? 5 : 3); i++) mark(p, somewhere(2.4), 30, 0.5F, ParticleTypes.CRIMSON_SPORE);
+        }
+        if (t % 200 == 100) spokes(p, late ? 6 : 4, ParticleTypes.CRIMSON_SPORE);
+        if (t % 200 == 30) ask(p, answer, 46, false);
+    }
+
+    /** Anillos que salen del centro uno tras otro y, cada poco, el tañido: ni aura ni pasos. */
+    private void hellbell(ServerPlayer p, int t, boolean late) {
+        int c = t % 240;
+        if (c == 10 || late && c == 75) rings(p, c == 75);
+        if (c == 60) mark(p, under(p, 2.6), 24, 0.5F, ParticleTypes.SCULK_SOUL);
+        if (c == 150) ask(p, answer, 54, true);
+        if (c == 150 || c == 168 || c == 186) sound(p, "block.bell.use", 3.0F, 0.5F);
+    }
+
+    /** Todo es gas menos unos huecos. */
+    private void ai(ServerPlayer p, int t, boolean late) {
+        int c = t % 300;
+        if (c == 20 || c == 120) {
+            pockets.clear();
+            for (int i = 0; i < (late ? 2 : 3); i++) pockets.add(somewhere(2.7));
+            gasAt = ticks() + 74;
+            seenPockets = false;
+            sound(p, "block.fire.extinguish", 1.2F, 0.5F);
+            p.displayClientMessage(Component.translatable("expedition.myhunterxh.gas", answer.label(NenCapabilityProvider.get(p))), true);
+        }
+        if (c >= 205 && t % 30 == 0) {
+            mark(p, under(p, 2.4), 26, 0.5F, ParticleTypes.SPORE_BLOSSOM_AIR);
+            if (late) mark(p, somewhere(2.8), 26, 0.5F, ParticleTypes.SPORE_BLOSSOM_AIR);
+        }
+    }
+
+    /** Tira hacia el centro, que quema, y de vez en cuando abraza. */
+    private void pap(ServerPlayer p, int t, boolean late) {
+        Vec3 in = middle.subtract(p.position());
+        double d = Math.hypot(in.x, in.z), push = late ? 0.042 : 0.032;
+        if (d > 0.8) PacketDistributor.sendToPlayer(p, new WindPacket((float) (in.x / d * push), (float) (in.z / d * push)));
+        CueArea maw = CueArea.circle(middle, 3.4);
+        if (t % 100 == 0) PacketDistributor.sendToPlayer(p, new BossCuePacket(maw, 100, 0xFFB85CFF, true));
+        if (t % 12 == 0 && maw.contains(p.position())) hurt(p, 0.3F);
+        if (t % 3 == 0) level.sendParticles(ParticleTypes.PORTAL, middle.x, middle.y + 1, middle.z, 10, 2.4, 0.8, 2.4, 0.3);
+        if (t % 36 == 8) {
+            mark(p, under(p, 2.3), 26, 0.5F, ParticleTypes.WITCH);
+            if (late) mark(p, somewhere(2.6), 26, 0.5F, ParticleTypes.WITCH);
+        }
+        if (t % 220 == 120) ask(p, answer, 48, false);
+    }
+
+    /** Un poco de todas, y cada vez otra técnica. */
+    private void zobae(ServerPlayer p, int t, boolean late) {
+        if (t % 100 == 15) {
+            Districts.Answer[] all = {Districts.Answer.RYU, Districts.Answer.TEN, Districts.Answer.REN, Districts.Answer.ZETSU, Districts.Answer.KEN};
+            Districts.Answer next = all[random.nextInt(all.length)];
+            if (next == asked || next.isHeld(NenCapabilityProvider.get(p))) next = all[(next.ordinal() + 1 + random.nextInt(3)) % all.length];
+            ask(p, next, 48, false);
+        }
+        if (t % 100 != 66) return;
+        switch (random.nextInt(3)) {
+            case 0 -> spokes(p, late ? 6 : 4, ParticleTypes.WHITE_ASH);
+            case 1 -> rings(p, random.nextBoolean());
+            default -> {
+                mark(p, under(p, 2.6), 24, 0.5F, ParticleTypes.WHITE_ASH);
+                for (int i = 0; i < (late ? 6 : 4); i++) mark(p, somewhere(2.6), 28, 0.5F, ParticleTypes.WHITE_ASH);
+            }
+        }
+    }
+
+    // ── Para quien la mire desde fuera (la CI la juega entera) ────────────────
+
+    /** Ha acabado la escena y ya se está aguantando. */
+    public boolean hasBegun() { return began >= 0; }
+
+    /** La técnica que está pidiendo, o null. */
+    public Districts.Answer asking() { return askedAt > 0 ? asked : null; }
+
+    /** Ahora mismo no hay que moverse. */
+    public boolean wantsStillness() { return askedAt > 0 && still && askedAt - ticks() <= 14; }
+
+    /** Cae gas y aún no se le ven los huecos. */
+    public boolean isGasUnseen() { return gasAt >= 0 && !seenPockets; }
+
+    /** ¿Dolería estar ahí? Solo cuenta lo que lleva a la vista al menos {@code react} ticks. */
+    public boolean isDanger(Vec3 at, int react) {
+        for (Strike s : strikes) if (s.made <= ticks() - react && s.area.contains(at)) return true;
+        if (realm == Realm.GRIETA && at.distanceTo(middle) < 4) return true;
+        return gasAt >= 0 && seenPockets && pockets.stream().noneMatch(h -> h.contains(at));
+    }
+
+    // ── Herramientas ──────────────────────────────────────────────────────────
+
+    /** Avisa de una zona que recibirá un golpe dentro de {@code delay} ticks. */
+    private void mark(ServerPlayer p, CueArea area, int delay, float share, ParticleOptions dust) {
+        strikes.add(new Strike(area, ticks(), ticks() + delay, share, dust));
+        PacketDistributor.sendToPlayer(p, new BossCuePacket(area, delay, DANGER, false));
+    }
+
+    private void land(ServerPlayer p, Strike s) {
+        strikes.remove(s);
+        CueArea a = s.area;
+        for (int i = 0; i < 26; i++) {
+            Vec3 at = new Vec3(a.x() + (random.nextDouble() * 2 - 1) * LairPlan.CLEAR, a.y() + 0.2, a.z() + (random.nextDouble() * 2 - 1) * LairPlan.CLEAR);
+            if (a.contains(at)) level.sendParticles(s.dust, at.x, at.y + 0.4, at.z, 6, 0.3, 0.5, 0.3, 0.06);
+        }
+        if (a.shape() == CueArea.Shape.CIRCLE) level.sendParticles(s.dust, a.x(), a.y() + 0.5, a.z(), 40, a.a() / 2, 0.6, a.a() / 2, 0.08);
+        if (a.contains(p.position())) hurt(p, s.share);
+    }
+
+    private void hurt(ServerPlayer p, float share) {
+        p.hurtServer(level, level.damageSources().magic(), p.getMaxHealth() * share * NenConfig.COMMON.trialDamage[index].get().floatValue());
+    }
+
+    private CueArea under(ServerPlayer p, double radius) { return CueArea.circle(new Vec3(p.getX(), middle.y, p.getZ()), radius); }
+
+    private CueArea somewhere(double radius) {
+        double a = random.nextDouble() * Math.PI * 2, d = 2.5 + random.nextDouble() * (LairPlan.CLEAR - 4.5);
+        return CueArea.circle(middle.add(Math.cos(a) * d, 0, Math.sin(a) * d), radius);
+    }
+
+    private void spokes(ServerPlayer p, int count, ParticleOptions dust) {
+        float turn = random.nextFloat() * 360;
+        for (int i = 0; i < count; i++) mark(p, CueArea.line(middle, turn + i * 360.0F / count, LairPlan.CLEAR + 1, 2.4), 34, 0.7F, dust);
+    }
+
+    /** Cuatro anillos seguidos: hay que cruzar al hueco que deja el anterior. */
+    private void rings(ServerPlayer p, boolean inwards) {
+        for (int i = 0; i < 4; i++) {
+            int k = inwards ? 3 - i : i;
+            mark(p, CueArea.ring(middle, k * 3.6, k * 3.6 + 2.8), 26 + i * 10, 0.55F, ParticleTypes.SCULK_SOUL);
+        }
+        sound(p, "block.bell.resonate", 1.6F, 0.6F);
+    }
+
+    /** Pide una técnica: hay que tenerla puesta cuando se acabe el tiempo. {@code quiet}, además, sin moverse. */
+    private void ask(ServerPlayer p, Districts.Answer what, int window, boolean quiet) {
+        asked = what;
+        askedAt = ticks() + window;
+        still = quiet;
+        Component name = what.label(NenCapabilityProvider.get(p));
+        Expedition.title(p, name.copy().withColor(0xFFE27A), Component.translatable(quiet ? "expedition.myhunterxh.ask.still" : "expedition.myhunterxh.ask"));
+        sound(p, "block.note_block.bell", 1.5F, 0.7F);
+    }
+
+    private void judge(ServerPlayer p) {
+        if (askedAt <= 0) return;
+        if (ticks() == askedAt - 12) {
+            stood = p.position();
+            sound(p, "block.note_block.hat", 1.5F, 0.7F);
+        }
+        if (ticks() < askedAt) return;
+        askedAt = 0;
+        boolean held = asked.isHeld(NenCapabilityProvider.get(p)), moved = still && stood.distanceTo(p.position()) > STILL;
+        if (held && !moved) {
+            sound(p, "block.amethyst_block.resonate", 1.2F, 1.3F);
+            level.sendParticles(ParticleTypes.GLOW, p.getX(), p.getY(0.6), p.getZ(), 24, 0.4, 0.7, 0.4, 0.05);
+            return;
+        }
+        p.displayClientMessage(Component.translatable(moved && held ? "expedition.myhunterxh.ask.moved" : "expedition.myhunterxh.ask.missed",
+                asked.label(NenCapabilityProvider.get(p))), true);
+        sound(p, "entity.warden.sonic_boom", 0.9F, 0.7F);
+        burst(ParticleTypes.SCULK_SOUL, 80, 4);
+        hurt(p, 1);
+    }
+
+    /** Los huecos del gas solo se mandan a quien los mira con Gyo. Al acabar la cuenta, fuera de ellos no se respira. */
+    private void gas(ServerPlayer p) {
+        if (gasAt < 0) return;
+        int left = gasAt - ticks();
+        if (!seenPockets && left > 4 && Districts.Answer.GYO.isHeld(NenCapabilityProvider.get(p))) {
+            seenPockets = true;
+            for (CueArea hole : pockets) PacketDistributor.sendToPlayer(p, new BossCuePacket(hole, left, SAFE, true));
+        }
+        if (left % 4 == 0) level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, middle.x, middle.y + 1.5, middle.z, 40, LairPlan.CLEAR / 2.0, 1.2, LairPlan.CLEAR / 2.0, 0.02);
+        if (left > 0) return;
+        gasAt = -1;
+        for (int i = 0; i < 60; i++) {
+            CueArea at = somewhere(1);
+            if (pockets.stream().noneMatch(h -> h.contains(new Vec3(at.x(), at.y(), at.z())))) {
+                level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x(), at.y() + 0.6, at.z(), 2, 0.6, 0.5, 0.6, 0.01);
+            }
+        }
+        if (pockets.stream().noneMatch(h -> h.contains(p.position()))) {
+            hurt(p, 1);
+            p.setAirSupply(0);
+        } else sound(p, "block.amethyst_block.resonate", 1.2F, 1.3F);
+    }
+
+    private void burst(ParticleOptions dust, int count, double spread) { level.sendParticles(dust, middle.x, middle.y + 1.5, middle.z, count, spread, 1.2, spread, 0.08); }
+
+    private void sound(ServerPlayer p, String id, float volume, float pitch) {
+        level.playSound(null, p.blockPosition(), ModSounds.vanilla(id), SoundSource.HOSTILE, volume, pitch);
+    }
+}

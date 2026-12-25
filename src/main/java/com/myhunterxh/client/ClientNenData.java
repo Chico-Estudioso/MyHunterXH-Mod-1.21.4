@@ -40,6 +40,25 @@ public final class ClientNenData {
         if (cap != null) cap.prestige().load(data, Minecraft.getInstance().player.registryAccess());
     }
 
+    /** Lo que lleva hecho de la expedición el jugador local. */
+    public static void applyExpedition(net.minecraft.nbt.CompoundTag data) {
+        INenCapability cap = localPlayer();
+        if (cap != null) cap.expedition().load(data);
+    }
+
+    @Nullable
+    private static com.myhunterxh.network.PressurePacket pressure;
+    private static long pressureUntil;
+
+    public static void applyPressure(com.myhunterxh.network.PressurePacket now) {
+        pressure = now;
+        pressureUntil = net.minecraft.Util.getMillis() + 1500; // el servidor lo repite dos veces por segundo
+    }
+
+    /** La presión del distrito en el que está, o null si no está en ninguno. */
+    @Nullable
+    public static com.myhunterxh.network.PressurePacket pressure() { return net.minecraft.Util.getMillis() > pressureUntil ? null : pressure; }
+
     /** Capability de Nen del jugador local, o null si aun no hay mundo/jugador. */
     @Nullable
     public static INenCapability localPlayer() {

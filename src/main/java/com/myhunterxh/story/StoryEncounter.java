@@ -98,6 +98,10 @@ public abstract class StoryEncounter {
         return max <= 0 ? 1.0F : health / max;
     }
 
+    /** Hasta dónde se puede alejar del centro, y cuántos segundos tiene para volver. */
+    protected double radius() { return NenConfig.COMMON.storyRadius.get(); }
+    protected int fleeSeconds() { return NenConfig.COMMON.storyFleeSeconds.get(); }
+
     /** Duración máxima en segundos. */
     protected int maxSeconds() { return NenConfig.COMMON.storyMaxSeconds.get(); }
 
@@ -124,6 +128,9 @@ public abstract class StoryEncounter {
     protected final boolean isOver() { return over; }
 
     protected final void title(String title) { bar.setName(Component.literal(title)); }
+
+    /** El nombre de la barra, con textos traducibles. */
+    protected final void barName(Component name) { bar.setName(name); }
 
     protected final void color(BossEvent.BossBarColor color) { bar.setColor(color); }
 
@@ -232,7 +239,7 @@ public abstract class StoryEncounter {
 
     /** Avisa al alejarse y da unos segundos para volver. True si ya ha perdido. */
     private boolean tooFar(ServerPlayer p) {
-        double radius = NenConfig.COMMON.storyRadius.get();
+        double radius = radius();
         if (p.blockPosition().distSqr(center) <= radius * radius) {
             awayTicks = 0;
             return false;
@@ -240,7 +247,7 @@ public abstract class StoryEncounter {
         if (awayTicks++ == 0) {
             p.displayClientMessage(Component.literal("§c¡Vuelve o perderás el combate!"), true);
         }
-        if (awayTicks <= NenConfig.COMMON.storyFleeSeconds.get() * 20) return false;
+        if (awayTicks <= fleeSeconds() * 20) return false;
         lose(p, "Te has alejado demasiado. Puedes volver a intentarlo.");
         return true;
     }

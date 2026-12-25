@@ -52,9 +52,9 @@ final class CaravanEncounter extends StoryEncounter {
             freeze(llama, true);
         }
 
-        scene(p, List.of(
+        scene(p, Retold.of(p, "caravana", List.of(
                 Voices.sorede("Tres cajas y un carretero que no sabe callarse. Que lleguen los cuatro."),
-                "§6[Carretero] §fMe dijeron que sería un paseo. Oye... ¿esas capas moradas son amigos tuyos?"), () -> {
+                "§6[Carretero] §fMe dijeron que sería un paseo. Oye... ¿esas capas moradas son amigos tuyos?")), () -> {
             talking = false;
             startWave(p);
         });
@@ -127,9 +127,9 @@ final class CaravanEncounter extends StoryEncounter {
 
     @Override
     protected void onWin(ServerPlayer p) {
-        UnderworldStory.complete(p, UnderworldChapter.CARAVANA, List.of(
+        UnderworldStory.complete(p, UnderworldChapter.CARAVANA, Retold.of(p, "caravana_fin", List.of(
                 "§6[Carretero] §fNo pienso volver a quejarme de los bandidos normales.",
                 Voices.sorede("La mercancía ha llegado entera. Los Sorède no olvidan."),
-                Voices.corredor("Has hecho ruido. Alguien del núcleo ha preguntado por ti... y corre mucho. Llámame.")));
+                Voices.corredor("Has hecho ruido. Alguien del núcleo ha preguntado por ti... y corre mucho. Llámame."))));
     }
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "myhunterxh:block/breath_sapling_3"
+  },
+  "render_type": "minecraft:cutout"
+}
