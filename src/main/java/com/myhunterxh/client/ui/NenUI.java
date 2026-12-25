@@ -298,6 +298,31 @@ public final class NenUI {
         return player != null && model(g, x1, y1, x2, y2, scale, faceX, faceY, player);
     }
 
+    /** El propio jugador en la caja, girado los grados que se le digan: 0 de frente, 180 de espaldas. */
+    public static boolean playerTurned(GuiGraphics g, int x1, int y1, int x2, int y2, int scale, float degrees) {
+        net.minecraft.client.player.LocalPlayer p = net.minecraft.client.Minecraft.getInstance().player;
+        if (p == null) return false;
+        float[] was = {p.yBodyRot, p.getYRot(), p.getXRot(), p.yHeadRot, p.yHeadRotO};
+        p.yBodyRot = 180 + degrees;
+        p.setYRot(p.yBodyRot);
+        p.setXRot(0);
+        p.yHeadRot = p.yHeadRotO = p.yBodyRot;
+        g.flush(); // como en model(): lo de antes se dibuja antes de recortar
+        g.enableScissor(x1, y1, x2, y2);
+        try {
+            net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(g, (x1 + x2) / 2.0F, (y1 + y2) / 2.0F, scale,
+                    new org.joml.Vector3f(0, p.getBbHeight() / 2 + 0.0625F, 0), new org.joml.Quaternionf().rotateZ((float) Math.PI), null, p);
+        } finally {
+            g.disableScissor();
+            p.yBodyRot = was[0];
+            p.setYRot(was[1]);
+            p.setXRot(was[2]);
+            p.yHeadRot = was[3];
+            p.yHeadRotO = was[4];
+        }
+        return true;
+    }
+
     /** Texto a la izquierda que, si no cabe en {@code maxW}, se encoge en vez de cortarse o salirse. */
     public static void fitText(GuiGraphics g, net.minecraft.client.gui.Font font, net.minecraft.network.chat.Component text,
                                int x, int y, int maxW, int color) {

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "W W",
+    "WGW",
+    "WWW"
+  ],
+  "key": {
+    "W": "#minecraft:wool",
+    "G": "myhunterxh:nen_gem"
+  },
+  "result": {
+    "id": "myhunterxh:hunter_robe",
+    "count": 1
+  }
+}

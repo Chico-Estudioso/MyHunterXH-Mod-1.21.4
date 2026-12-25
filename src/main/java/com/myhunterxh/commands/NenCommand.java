@@ -121,6 +121,10 @@ public final class NenCommand {
                 .then(Commands.literal("voto")
                         .requires(s -> s.hasPermission(2))
                         .executes(ctx -> vow(ctx.getSource())))
+                // /hxh tunica  → la túnica y todas las pegatinas, para probar el taller
+                .then(Commands.literal("tunica")
+                        .requires(s -> s.hasPermission(2))
+                        .executes(ctx -> robe(ctx.getSource())))
                 // /hxh nata  → abre otra vez la elección de habilidad nata
                 .then(Commands.literal("nata")
                         .requires(s -> s.hasPermission(2))
@@ -289,6 +293,17 @@ public final class NenCommand {
         }
         if (!NenCapabilityProvider.get(player).isNenUnlocked()) debug(source);
         com.myhunterxh.story.palace.PalaceStory.fall(player, "");
+        return 1;
+    }
+
+    private static int robe(CommandSourceStack source) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
+            return 0;
+        }
+        for (com.myhunterxh.robe.Sticker s : com.myhunterxh.robe.Sticker.values()) NenCapabilityProvider.get(player).robe().earn(s);
+        com.myhunterxh.robe.Robes.give(player);
         return 1;
     }
 

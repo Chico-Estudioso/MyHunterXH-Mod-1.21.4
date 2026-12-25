@@ -256,6 +256,9 @@ public final class ModItems {
             ITEMS.registerItem("silver_disc", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("quimera.myhunterxh.basic", com.myhunterxh.quimera.Prep.LENTE.label()), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> QUETELIN_CUBE =
             ITEMS.registerItem("quetelin_cube", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("quimera.myhunterxh.basic", com.myhunterxh.quimera.Prep.GOMINOLA.label()), p), new Item.Properties());
+    public static final DeferredHolder<Item, com.myhunterxh.items.RobeItem> HUNTER_ROBE =
+            ITEMS.registerItem("hunter_robe", com.myhunterxh.items.RobeItem::new, new Item.Properties().stacksTo(1));
+
     public static final DeferredHolder<Item, com.myhunterxh.items.BasicsChestItem> BASICS_CHEST =
             ITEMS.registerItem("basics_chest", com.myhunterxh.items.BasicsChestItem::new,
                     new Item.Properties().stacksTo(16));
@@ -660,6 +663,7 @@ public final class ModItems {
                         output.accept(SILVER_DISC.get());
                         output.accept(QUETELIN_CUBE.get());
                         output.accept(BASICS_CHEST.get());
+                        output.accept(HUNTER_ROBE.get());
                         output.accept(LIGAMENT_SILK_ENHANCER.get());
                         output.accept(LIGAMENT_SILK_TRANSMUTER.get());
                         output.accept(LIGAMENT_SILK_EMITTER.get());

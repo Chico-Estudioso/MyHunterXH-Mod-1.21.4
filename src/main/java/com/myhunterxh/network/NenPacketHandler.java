@@ -30,6 +30,8 @@ public final class NenPacketHandler {
         registrar.playToClient(ExpeditionSyncPacket.TYPE, ExpeditionSyncPacket.CODEC, ExpeditionSyncPacket::handleClient);
         registrar.playToClient(NamelessSyncPacket.TYPE, NamelessSyncPacket.CODEC, NamelessSyncPacket::handleClient);
         registrar.playToClient(AuraLookPacket.TYPE, AuraLookPacket.CODEC, AuraLookPacket::handleClient);
+        registrar.playToClient(RobeLookPacket.TYPE, RobeLookPacket.CODEC, RobeLookPacket::handleClient);
+        registrar.playToServer(SaveRobePacket.TYPE, SaveRobePacket.CODEC, SaveRobePacket::handleServer);
         registrar.playToServer(NamelessActionPacket.TYPE, NamelessActionPacket.CODEC, NamelessActionPacket::handleServer);
         registrar.playToClient(PressurePacket.TYPE, PressurePacket.CODEC, PressurePacket::handleClient);
         registrar.playToClient(OpenContinentMapPacket.TYPE, OpenContinentMapPacket.CODEC, OpenContinentMapPacket::handleClient);
