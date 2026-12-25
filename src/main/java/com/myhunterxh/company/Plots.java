@@ -42,7 +42,7 @@ public final class Plots {
             int floor = Integer.MIN_VALUE;
             for (int y = top - 1; y >= -STEEP; y--) {
                 BlockState s = level.getBlockState(at.set(origin.getX() + x, origin.getY() + y, origin.getZ() + z));
-                if (!s.isAir() && !isWild(s)) return Clan.tr("plot.built", s.getBlock().getName());
+                if (!s.isAir() && !isWild(s) && !(y < 0 && s.is(net.minecraft.world.level.block.Blocks.BEDROCK))) return Clan.tr("plot.built", s.getBlock().getName());
                 if (y == 0 && !s.getFluidState().isEmpty()) wet++;
                 if (floor == Integer.MIN_VALUE && !s.canBeReplaced() && !s.is(BlockTags.LEAVES) && !s.is(BlockTags.LOGS)) floor = y;
             }

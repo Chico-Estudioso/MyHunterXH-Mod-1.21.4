@@ -2,15 +2,11 @@ package com.myhunterxh.client.hud;
 
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.NenCombatBar;
-import com.myhunterxh.client.NenKeyMappings;
 import com.myhunterxh.client.ui.HatsuIcons;
 import com.myhunterxh.client.ui.NenUI;
-import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.HunterRank;
-import com.myhunterxh.nen.NenTechnique;
-import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.NenTier;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -22,18 +18,10 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
 
 /**
- * HUD del aura con estética Hunter x Hunter (code-drawn):
- *  - Orbe de aura con gradiente del tipo, glow al respirar y agrietado rojo al colapsar.
- *  - Anillo de técnicas alrededor del orbe (Ten/Ren/Ko/Ken/En/Gyo): la activa brilla,
- *    las que están en cooldown muestran un barrido radial.
- *  - Insignia de rango + tier (Principiante→Élite).
- *  - Barra de impregnación e indicador de Gyo (viñeta de bordes).
+ * Lo que se ve siempre en pantalla: el medallón de aura y técnicas ({@link AuraMedallion}), la insignia de rango, lo que queda de
+ * entrenamiento hoy, las viñetas de Ko y Gyo y la barra de Hatsus del modo Nen.
  */
 public final class NenHudRenderer implements LayeredDraw.Layer {
-
-    private static final int ORB_R   = 18;
-    private static final int RING_R  = ORB_R + 12; // radio donde se colocan los chips
-    private static final int CHIP_R  = 7;
 
     @Override
     public void render(GuiGraphics g, DeltaTracker delta) {
@@ -46,70 +34,14 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
         Font font = mc.font;
         int tick = mc.player.tickCount;
         NenType type = cap.getNenType();
-        // El tipo permanece oculto hasta la prueba de la Copa con Hoja: orbe blanco + "???".
-        boolean hidden = type == NenType.UNKNOWN;
-        int[] grad = NenUI.auraGradient(type);
-        int typeColor = 0xFF000000 | type.getColor();
-
-        int cx = 48;
-        int cy = g.guiHeight() - 60;
-
-        float ratio = cap.getMaxAura() > 0 ? cap.getCurrentAura() / cap.getMaxAura() : 0f;
-        ratio = Math.max(0f, Math.min(1f, ratio));
-        boolean collapsing = cap.getCollapseLockout() > 0;
-        boolean active = cap.isNenActivated();
-
-        // --- glow del orbe (respira si el aura está activa) ---
-        if (active) {
-            float breathe = 0.5f + 0.5f * (float) Math.sin(tick * 0.15);
-            int glowA = (int) (40 + 50 * breathe);
-            int glowRgb = collapsing ? 0xFF3020 : type.getColor();
-            NenUI.glow(g, cx, cy, ORB_R, glowRgb, glowA, 4);
-        }
-
-        // --- orbe de aura ---
-        int[] orbGrad = collapsing && (tick / 4) % 2 == 0
-                ? new int[]{0xFF5A0000, 0xFFFF3020} : grad;
-        NenUI.orbGauge(g, cx, cy, ORB_R, ratio, orbGrad, 0xCC0C0C10);
-        // borde del orbe
-        NenUI.ring(g, cx, cy, ORB_R + 1, 1, active ? NenUI.GOLD : 0xFF555555);
-
-        // --- Transmutador: anillo + etiqueta del elemento (afinidad), para que SE NOTE ---
-        if (!hidden && type == NenType.TRANSMUTER) {
-            com.myhunterxh.nen.ElementAffinity ea = cap.getElementAffinity();
-            if (ea != null && ea != com.myhunterxh.nen.ElementAffinity.NONE) {
-                int eaColor = 0xFF000000 | ea.getColor();
-                NenUI.ring(g, cx, cy, ORB_R + 3, 1, eaColor);
-                String el = "✦ " + ea.getDisplayName();
-                g.drawString(font, el, cx - font.width(el) / 2, cy + ORB_R + 6, eaColor, true);
-            }
-        }
-
-        // --- número de aura centrado en el orbe (o "???" si el tipo está oculto) ---
-        if (hidden) {
-            String q = "???";
-            g.drawString(font, q, cx - font.width(q) / 2, cy - 3, 0xFFFFFFFF, true);
-        } else {
-            String auraNum = String.valueOf((int) cap.getCurrentAura());
-            g.drawString(font, auraNum, cx - font.width(auraNum) / 2, cy - 8, 0xFFFFFFFF, true);
-            String maxNum = "/" + (int) cap.getMaxAura();
-            g.drawString(font, maxNum, cx - font.width(maxNum) / 2, cy + 2, 0xFFB0B0B0, true);
-        }
-
-        // --- anillo de técnicas ---
-        drawTechniqueRing(g, font, cap, cx, cy, tick, typeColor);
-
-        // --- presupuesto de XP por daño de Nen (barra fina bajo el anillo) + pulso al mantener ---
-        drawXpBudget(g, font, cap, cx, cy, tick);
+        // --- medallón: aura, técnicas y qué hay puesto ---
+        AuraMedallion.render(g, mc, cap, delta.getGameTimeDeltaPartialTick(false));
 
         // --- insignia de rango + tier ---
         drawRankBadge(g, font, cap, type);
 
         // --- panel de entrenamiento (récord de Ren, meditación del día, cooldowns) ---
         drawTrainingInfo(g, font, cap);
-
-        // --- barra de impregnación (item en mano) ---
-        drawImbueBar(g, font, mc, cx, cy);
 
         // --- Ko armado: viñeta dorada pulsante en los bordes ---
         if (cap.isKoArmed()) {
@@ -249,87 +181,6 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
         }
     }
 
-    /**
-     * Barra fina bajo el anillo con el presupuesto de XP por daño de Nen disponible
-     * (se gasta al golpear con Nen, se rellena solo). Un "+" pulsante aparece mientras
-     * mantienes Ren/Ken/En (ganas XP por sostenerlas).
-     */
-    private void drawXpBudget(GuiGraphics g, Font font, INenCapability cap, int cx, int cy, int tick) {
-        int xpCap = NenConfig.COMMON.xpNenDamageCap.get();
-        if (xpCap <= 0) return;
-        int avail = com.myhunterxh.nen.system.NenXp.availableDamageBudget(cap);
-        float frac = Math.max(0f, Math.min(1f, avail / (float) xpCap));
-        int bw = RING_R + ORB_R; // ancho moderado, centrado en el orbe
-        int bx = cx - bw / 2;
-        int by = cy + RING_R + 11;
-        g.fill(bx, by, bx + bw, by + 2, 0xAA12121E);
-        int col = frac > 0.25f ? 0xFFFFE15A : 0xFFFF6644;
-        g.fill(bx, by, bx + (int) (bw * frac), by + 2, col);
-        if (com.myhunterxh.nen.system.NenXp.isSustaining(cap)) {
-            float p = 0.5f + 0.5f * (float) Math.sin(tick * 0.3);
-            g.drawString(font, "+XP", bx + bw + 3, by - 3,
-                    NenUI.withAlpha(0x66FF66, (int) (90 + 130 * p)), true);
-        }
-    }
-
-    // ── anillo de técnicas ──────────────────────────────────────────────────
-
-    private void drawTechniqueRing(GuiGraphics g, Font font, INenCapability cap,
-                                   int cx, int cy, int tick, int typeColor) {
-        NenTechnique tech = cap.getActiveTechnique();
-        // Ocho chips en sentido horario desde arriba: primero las posturas, luego Ko y las de percibir. La etiqueta es
-        // la tecla asignada de verdad. Lo que aún no se puede usar por nivel sale apagado.
-        chip(g, font, cx, cy, 0, NenKeyMappings.TEN, SkillTree.TEN.isUnlocked(cap), tech == NenTechnique.TEN, 0f, typeColor, tick);
-        renPeak = cap.getRenCooldownTicks() > 0 ? Math.max(renPeak, cap.getRenCooldownTicks()) : 0;
-        chip(g, font, cx, cy, 1, NenKeyMappings.REN, SkillTree.REN.isUnlocked(cap), cap.getRenActiveTicks() > 0,
-                renPeak > 0 ? cap.getRenCooldownTicks() / (float) renPeak : 0f, 0xFFFF7A2A, tick);
-        chip(g, font, cx, cy, 2, NenKeyMappings.KEN, SkillTree.KEN.isUnlocked(cap), tech == NenTechnique.KEN, 0f, 0xFF44AAFF, tick);
-        chip(g, font, cx, cy, 3, NenKeyMappings.RYU, SkillTree.RYU.isUnlocked(cap), tech == NenTechnique.RYU, 0f, 0xFF40D8C0, tick);
-        chip(g, font, cx, cy, 4, NenKeyMappings.ZETSU, SkillTree.ZETSU.isUnlocked(cap), tech == NenTechnique.ZETSU, 0f, 0xFF9098B0, tick);
-        chip(g, font, cx, cy, 5, NenKeyMappings.KO, SkillTree.KO.isUnlocked(cap), cap.isKoArmed(),
-                cap.getKoCooldownTicks() / (float) Math.max(1, NenConfig.COMMON.koCooldownTicks.get()), 0xFFFFD23C, tick);
-        chip(g, font, cx, cy, 6, NenKeyMappings.GYO, SkillTree.GYO.isUnlocked(cap), cap.getGyoActiveTicks() > 0,
-                cap.getGyoCooldownTicks() / (float) Math.max(1, NenConfig.COMMON.gyoCooldownTicks.get()), typeColor, tick);
-        chip(g, font, cx, cy, 7, NenKeyMappings.EN, SkillTree.EN.isUnlocked(cap), cap.isEnActive(), 0f, typeColor, tick);
-    }
-
-    /** Recarga más larga vista desde que empezó la del Ren: ya no es fija, depende de lo aguantado. */
-    private static int renPeak;
-
-    /** Etiqueta corta de la tecla asignada a una técnica (mayúscula, p. ej. "X", "N"). */
-    private static String keyLabel(net.minecraft.client.KeyMapping mapping) {
-        return mapping.getKey().getDisplayName().getString().toUpperCase(java.util.Locale.ROOT);
-    }
-
-    /**
-     * Dibuja un chip de técnica en la posición {@code slot} (0–7) del anillo.
-     * Estado: activo (glow + relleno color), recarga (barrido gris), listo (tenue) o aún cerrado (casi invisible).
-     */
-    private void chip(GuiGraphics g, Font font, int cx, int cy, int slot, net.minecraft.client.KeyMapping key,
-                      boolean unlocked, boolean activeState, float cdFrac, int color, int tick) {
-        String label = keyLabel(key);
-        boolean onCooldown = cdFrac > 0f;
-        double ang = -Math.PI / 2 + slot * (Math.PI / 4); // empieza arriba, paso 45°
-        int px = cx + (int) Math.round(Math.cos(ang) * RING_R);
-        int py = cy + (int) Math.round(Math.sin(ang) * RING_R);
-
-        if (activeState) {
-            float p = 0.5f + 0.5f * (float) Math.sin(tick * 0.25);
-            NenUI.glow(g, px, py, CHIP_R, color & 0xFFFFFF, (int) (40 + 40 * p), 2);
-            NenUI.disc(g, px, py, CHIP_R, NenUI.withAlpha(color & 0xFFFFFF, 0xCC));
-            NenUI.ring(g, px, py, CHIP_R, 1, NenUI.GOLD);
-        } else {
-            NenUI.disc(g, px, py, CHIP_R, unlocked ? 0xCC141418 : 0x66141418);
-            NenUI.ring(g, px, py, CHIP_R, 1, unlocked ? 0xFF3A3A40 : 0x553A3A40);
-        }
-        if (onCooldown) {
-            // barrido gris que se vacía: rellena la fracción restante del cooldown
-            NenUI.arc(g, px, py, CHIP_R, 2, 0f, Math.min(1f, cdFrac), 0xCCAAAAAA);
-        }
-        int textColor = activeState ? 0xFFFFFFFF : !unlocked ? 0x66888890 : (onCooldown ? 0xFF888888 : 0xFFCFCFD6);
-        g.drawString(font, label, px - font.width(label) / 2, py - 4, textColor, true);
-    }
-
     // ── insignia de rango ─────────────────────────────────────────────────────
 
     private void drawRankBadge(GuiGraphics g, Font font, INenCapability cap, NenType type) {
@@ -347,41 +198,26 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
     }
 
     /**
-     * Panel compacto de progreso de entrenamiento bajo la insignia de rango. Solo muestra
-     * las líneas relevantes: estado/récord de Ren (Prueba de Ren), progreso de meditación
-     * del día y los cooldowns activos (Ren, sparring). Se oculta si no hay nada que mostrar.
+     * Bajo la insignia de rango: lo meditado hoy y lo que falta para otro duelo. Si no hay nada que contar, no sale.
      */
     private void drawTrainingInfo(GuiGraphics g, Font font, INenCapability cap) {
         java.util.ArrayList<String> lines = new java.util.ArrayList<>();
         java.util.ArrayList<Integer> cols = new java.util.ArrayList<>();
 
-        // Ren: tiempo aguantado en directo, o cooldown, o mejor marca en reposo.
-        int rec = cap.getRenRecordTicks() / 20;
-        if (cap.getRenActiveTicks() > 0) {
-            lines.add("Ren " + (cap.getRenActiveTicks() / 20) + "s  récord " + rec + "s");
-            cols.add(0xFFFFD23C);
-        } else if (cap.getRenCooldownTicks() > 0) {
-            lines.add("Ren CD " + ((cap.getRenCooldownTicks() + 19) / 20) + "s");
-            cols.add(0xFF9090A0);
-        } else if (rec > 0) {
-            lines.add("Ren récord " + rec + "s");
-            cols.add(0xFFB0B0C0);
-        }
-
         // Meditación: progreso del día o tope diario alcanzado (su "cooldown").
         int medCap = NenConfig.COMMON.meditationDailyXpCap.get();
         int medToday = cap.getMeditationXpToday();
         if (medCap > 0 && medToday >= medCap) {
-            lines.add("Meditación: tope diario");
+            lines.add(tr("meditation_top").getString());
             cols.add(0xFF66CC66);
         } else if (medToday > 0) {
-            lines.add("Meditación " + medToday + "/" + medCap);
+            lines.add(tr("meditation", medToday, medCap).getString());
             cols.add(0xFF8FD0FF);
         }
 
         // Sparring: cooldown entre duelos.
         if (cap.getSparCooldownTicks() > 0) {
-            lines.add("Sparring CD " + ((cap.getSparCooldownTicks() + 19) / 20) + "s");
+            lines.add(tr("spar", (cap.getSparCooldownTicks() + 19) / 20).getString());
             cols.add(0xFF9090A0);
         }
 
@@ -409,32 +245,10 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
         };
     }
 
-    private static String tierLabel(NenTier tier) {
-        return switch (tier) {
-            case PRINCIPIANTE -> "Principiante";
-            case AVANZADO     -> "Avanzado";
-            case EXPERTO      -> "Experto";
-            case ELITE        -> "Élite";
-        };
-    }
+    private static String tierLabel(NenTier tier) { return tr("tier." + tier.name().toLowerCase(java.util.Locale.ROOT)).getString(); }
 
-    // ── impregnación ────────────────────────────────────────────────────────
-
-    private void drawImbueBar(GuiGraphics g, Font font, Minecraft mc, int cx, int cy) {
-        if (mc.level == null) return;
-        net.minecraft.world.item.ItemStack held = mc.player.getMainHandItem();
-        long gt = mc.level.getGameTime();
-        if (!com.myhunterxh.items.NenImbuedItem.isImbued(held, gt)) return;
-
-        long remaining = com.myhunterxh.items.NenImbuedItem.remainingTicks(held, gt);
-        long total = NenConfig.COMMON.imbueDurationTicks.get();
-        float r = total > 0 ? remaining / (float) total : 0f;
-        int color = 0xFF000000 | com.myhunterxh.items.NenImbuedItem.imbuedType(held).getColor();
-
-        int bx = cx + RING_R + 12, by = cy - 3, bw = 60, bh = 7;
-        NenUI.panel(g, bx - 1, by - 1, bw + 2, bh + 2, NenUI.PANEL_BG, NenUI.GOLD_DARK);
-        g.fill(bx, by, bx + (int) (bw * r), by + bh, color);
-        g.drawString(font, "NEN ✦ " + ((remaining + 19) / 20) + "s", bx, by - 11, color, true);
+    static net.minecraft.network.chat.MutableComponent tr(String key, Object... args) {
+        return net.minecraft.network.chat.Component.translatable("hud.myhunterxh." + key, args);
     }
 
     // ── utilidades ─────────────────────────────────────────────────────────────

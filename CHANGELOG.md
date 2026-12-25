@@ -7,6 +7,31 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las cinco Calamidades del Continente, en cuanto haya Blockbench. Detrás de la Segunda Muralla, la próxima gran actualización.
 
+## [0.78.0] — 2026-12-25 — Instructores de verdad y tu propio clan
+
+**Los instructores, rehechos.** Antes salían repetidos por los bosques, se les podía matar por experiencia y enseñaban a cualquiera que les hablase.
+
+- **Hay uno de cada y no se mueren.** Si les bajas toda la vida, hincan la rodilla y ahí acaba. Viven en su casa, en un Puesto, o te los presentan.
+- **Cada uno enseña cuando toca en la historia.** Gon te pasa el número de tu primer instructor, sea cual sea tu tipo. Los jefes de Greed Island enseñan **al vencerlos**:
+  ganar a Meruem abre su rama. El Especialista ya tiene a quién acudir en ★2.
+- **Vínculo de 0 a 100** con cada uno, con cinco nombres: Sin trato, Trato, Enseñanza, Confianza y Amistad. Te presentan a colegas, sus técnicas gastan menos y se recargan antes.
+- **Seis lecciones que se juegan**, de medio minuto: Golpes, Aguante, Pilla, Posturas, Descarga y Sombras. Bronce, plata u oro.
+- **Teléfono**: llamar ya no es invocar. Llegan andando, se quedan cinco minutos y avisan al irse. La agenda enseña a los dieciocho; a quien no conoces, en sombra y con lo
+  que falta. La cama, siempre en el GPS.
+- **Coliseo** con luchadores propios. Hisoka te espera en el piso 200.
+
+**Tu clan.** Con dos renaceres y 250.000 Jenny. Netero te da un estandarte: plántalo donde quieras.
+
+- **Un pueblo que se levanta solo.** Eliges un edificio, lo ves entero en su sitio antes de pagarlo y quien construye lo pone bloque a bloque. Diez edificios, tres niveles.
+- **Gente con cara y con carácter**, sin dos iguales. Vienen a buscar sitio y hay que convencerles hablando de lo que les importa. Prometer una cama que no hay no cuela.
+- **Nueve oficios** que se ven y se cuentan: cultivar, talar, picar, fundir, vender, curar, construir, enseñar y aprender. Cobran y comen todos los días.
+- **Dojo**: tú das clase a quien instruye, con las mismas lecciones que te dan a ti, y ellos entrenan a los demás. Un instructor tuyo con Amistad puede venir a dar clase.
+- **Exámenes**: tres pruebas y seis rangos, de Cazador a ★5. Al aprobar el primero descubren su Nen.
+- **Veinte encargos**, de guardar una cola a las expediciones al Continente, a los distritos cuyo faro hayas encendido. Vuelven con lo que pasó. Nadie muere.
+- **No se pierde al renacer**, y se puede mudar. No da niveles, atributos ni Hatsus: da gente, dinero y materiales, más despacio que jugando.
+- Lo que antes se llamaba «clan» al crear el personaje ahora es tu **linaje**.
+- Para probar: `/hxh clan pueblo 2`, `/hxh clan dia 5`.
+
 ## [0.77.0] — 2026-12-25 — El tercer acto
 
 **Al renacer por segunda vez, Netero te lo dice claro: la verdadera amenaza aún estaba por llegar.** Empieza la expedición al Continente Oscuro, y su final es

@@ -176,6 +176,13 @@ public final class NenClientGameEvents {
         }
     }
 
+    /** El chat pasa por encima del medallón de aura en vez de taparlo. Con el chat abierto no hace falta: el medallón se aparta. */
+    @SubscribeEvent
+    public static void onChatPosition(final net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.Chat event) {
+        var window = event.getWindow();
+        event.setPosY(com.myhunterxh.client.hud.AuraMedallion.chatBottom(window.getGuiScaledWidth(), window.getGuiScaledHeight(), event.getPosY()));
+    }
+
     /** True si la tecla de hotbar de la ranura {@code i} está físicamente pulsada. */
     private static boolean isSlotKeyDown(Minecraft mc, int i) {
         if (i < 0 || i >= mc.options.keyHotbarSlots.length) return false;

@@ -362,6 +362,25 @@ public final class ClientCheck {
         }
         then(1, () -> { inside(mc); server(p -> Stances.rest(p, NenCapabilityProvider.get(p))); });
         then(10, () -> photo(mc, "hud"));
+        then(1, () -> server(p -> { // gastando, con dos cosas a la vez y un mensaje en el chat
+            INenCapability cap = NenCapabilityProvider.get(p);
+            cap.setRenCooldownTicks(0);
+            cap.setCurrentAura(cap.getMaxAura() * 0.6F);
+            RenHandler.activate(p, cap);
+            cap.setGyoActiveTicks(300);
+            cap.setKoCooldownTicks(180);
+            p.sendSystemMessage(Component.literal("[Gon] ¡Aguanta el Ren un poco más, que ya casi lo tienes!"));
+            NenCapabilityProvider.sync(p);
+        }));
+        then(70, () -> photo(mc, "hud-ren"));
+        then(1, () -> server(p -> {
+            INenCapability cap = NenCapabilityProvider.get(p);
+            cap.setGyoActiveTicks(0);
+            cap.setKoCooldownTicks(0);
+            Stances.rest(p, cap);
+            cap.setCurrentAura(cap.getMaxAura());
+            NenCapabilityProvider.sync(p);
+        }));
         then(1, () -> server(p -> {
             p.getInventory().clearContent();
             int slot = 0;

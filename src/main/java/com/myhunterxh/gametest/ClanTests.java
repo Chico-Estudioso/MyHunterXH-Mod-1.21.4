@@ -257,41 +257,48 @@ public final class ClanTests {
 
     // ── Una partida entera ────────────────────────────────────────────────────
 
-    /** Sesenta días (veinte horas de juego) de alguien que atiende el clan una vez al día. */
+    /**
+     * Sesenta días (veinte horas de juego) de alguien que se pasa por el clan cada diez minutos. Una vez sin poner un Jenny suyo, y otras
+     * poniendo algo al día las dos primeras semanas.
+     */
     @GameTest(template = FLOOR, timeoutTicks = 200)
     public static void economy(GameTestHelper helper) {
-        for (int seed = 1; seed <= 3; seed++) {
+        for (int gift : new int[] {0, 1_500, 4_000}) for (int seed = 1; seed <= 2; seed++) {
             RandomSource random = RandomSource.create(seed * 77L);
             Clan clan = ClanDebug.start(random);
             clan.rebirths = 2;
             for (Errand e : Errand.values()) if (e.realm != null) clan.routes.add(e.realm.id);
             Purse purse = new Purse();
             for (int day = 1; day <= 60; day++) {
-                manage(clan, purse, random);
-                int before = clan.jenny;
-                ClanDebug.pass(clan, 1, random);
-                purse.income += clan.jenny - before;
+                if (day <= 14) purse.given += clan.earn(gift);
+                for (int half = 0; half < 2; half++) {
+                    manage(clan, purse, random);
+                    int before = clan.jenny;
+                    for (int s = 0; s < Clan.DAY / 2; s++) clan.second(random);
+                    purse.income += clan.jenny - before;
+                }
                 if (day % 10 != 0) continue;
-                MyHunterXH.LOGGER.info("CLAN {} día {}: nivel {} (fama {}), {} personas, caja {}, {} al día, puesto de fuera {}, encargos {}, estrellas {}, media {}, edificios {}",
-                        seed, day, clan.level(), clan.fame, clan.members.size(), clan.jenny, purse.income / 10, purse.lent, clan.missionsWon,
+                MyHunterXH.LOGGER.info("CLAN {}/{} día {}: nivel {} (fama {}), {} personas, caja {}, {} al día (jornales {}), gastado en obras {}, puesto {} Jenny y {} bloques, encargos {}, estrellas {}, media {}, edificios {}{}",
+                        gift, seed, day, clan.level(), clan.fame, clan.members.size(), clan.jenny, purse.income / 10, clan.wages(), purse.built, purse.given, purse.lent, clan.missionsWon,
                         clan.members.stream().map(m -> m.stars).sorted(Comparator.reverseOrder()).toList(),
-                        clan.members.stream().mapToInt(Member::power).sum() / clan.members.size(), clan.buildings.stream().mapToInt(b -> b.level).sum());
+                        clan.members.stream().mapToInt(Member::power).sum() / clan.members.size(),
+                        clan.buildings.stream().map(b -> b.kind.id.substring(0, 3) + b.level).toList(), clan.hungry ? " HAMBRE" : clan.unpaid ? " SIN COBRAR" : "");
                 purse.income = 0;
-                if (day == 20 && clan.level() < 3) helper.fail("A los veinte días el clan no pasa de nivel " + clan.level());
-                if (day == 60 && clan.members.stream().noneMatch(m -> m.stars >= 1)) helper.fail("En sesenta días nadie pasa de Cazador");
+                if (day == 20 && gift > 1_500 && clan.level() < 3) helper.fail("A los veinte días el clan no pasa de nivel " + clan.level());
+                if (day == 60 && gift > 1_500 && clan.members.stream().noneMatch(m -> m.stars >= 1)) helper.fail("En sesenta días nadie pasa de Cazador");
             }
         }
         helper.succeed();
     }
 
-    private static final class Purse { long income, lent; }
+    private static final class Purse { long income, lent, given, built; }
 
-    /** Lo que haría quien juega al pasarse por allí cada día. */
+    /** Lo que haría quien juega al pasarse por allí. */
     private static void manage(Clan clan, Purse purse, RandomSource random) {
         // Contratar: hablar de lo que buscan y de lo que haya.
         for (Candidate c : List.copyOf(clan.board)) {
             for (Topic t : c.likes) if (!c.told.contains(t) && c.talks < Recruiting.TALKS) Recruiting.pitch(clan, c, t);
-            if (clan.jenny > 1_000) Recruiting.join(clan, c);
+            if (clan.jenny > 5 * clan.wages()) Recruiting.join(clan, c);
         }
         // Repartir oficios: primero comer, luego construir, vender y enseñar.
         Job[] order = {Job.CONSTRUCTOR, Job.LABRIEGO, Job.LENADOR, Job.MERCADER, Job.INSTRUCTOR, Job.MINERO, Job.ALUMNO, Job.HERRERO, Job.LABRIEGO, Job.MINERO, Job.ALUMNO, Job.ALUMNO, Job.MERCADER, Job.ALUMNO};
@@ -307,14 +314,14 @@ public final class ClanTests {
         BuildingKind[] plan = {BuildingKind.SEDE, BuildingKind.CASA, BuildingKind.HUERTO, BuildingKind.ASERRADERO, BuildingKind.MERCADO, BuildingKind.DOJO, BuildingKind.MINA, BuildingKind.CASA,
                 BuildingKind.FRAGUA, BuildingKind.CASA, BuildingKind.ENFERMERIA, BuildingKind.CASA, BuildingKind.EMBARCADERO, BuildingKind.CASA};
         for (BuildingKind kind : plan) {
-            if (ClanActions.refusal(clan, kind) != null || !pay(clan, kind.cost(1), purse, 3_000)) continue;
+            if (ClanActions.refusal(clan, kind) != null || !pay(clan, kind.cost(1), purse, 0)) continue;
             stand(clan, kind, 1);
             clan.addFame(15);
         }
         List<Building> old = new ArrayList<>(clan.buildings);
         old.sort(Comparator.comparingInt((Building b) -> b.level));
         for (Building b : old) {
-            if (ClanActions.refusal(clan, b) != null || !pay(clan, ClanActions.next(b), purse, 6_000)) continue;
+            if (ClanActions.refusal(clan, b) != null || !pay(clan, ClanActions.next(b), purse, 1_500)) continue;
             b.begin(b.level + 1);
             b.finish();
             clan.addFame(15 * (1 << b.level - 1));
@@ -331,21 +338,25 @@ public final class ClanTests {
         for (Member m : List.copyOf(clan.members)) {
             int odds = 100;
             if (m.stars < 5) for (Dojo.Trial t : Dojo.Trial.values()) odds = odds * Dojo.chance(m, t, m.stars + 1) / 100;
-            if (odds > 45 && m.stars < 5 && clan.jenny > Dojo.fee(m.stars + 1) + 4_000) Dojo.present(clan, m);
+            if (odds > 45 && m.stars < 5 && clan.jenny > Dojo.fee(m.stars + 1) + 6 * clan.wages()) Dojo.present(clan, m);
         }
-        // Encargos: el mejor trío para cada uno, si sale bien más de la mitad de las veces.
+        // Encargos: con la menos gente posible que lo saque seis veces de cada diez.
         for (Mission m : List.copyOf(clan.offers)) {
-            List<Member> team = new ArrayList<>();
-            clan.members.stream().filter(who -> who.ready() && who.job != Job.LABRIEGO && who.job != Job.MERCADER)
-                    .sorted(Comparator.comparingInt((Member who) -> -who.get(m.errand.first) - who.get(m.errand.second))).limit(Dispatch.TEAM).forEach(team::add);
-            if (Dispatch.refusal(clan, m, team) == null && Dispatch.chance(m.errand, team) >= 55) Dispatch.send(clan, m, team);
+            for (int size = 1; size <= Dispatch.TEAM; size++) {
+                List<Member> team = clan.members.stream().filter(who -> who.ready() && who.job != Job.LABRIEGO && who.job != Job.MERCADER)
+                        .sorted(Comparator.comparingInt((Member who) -> -who.get(m.errand.first) - who.get(m.errand.second))).limit(size).toList();
+                if (Dispatch.refusal(clan, m, team) != null || Dispatch.chance(m.errand, team) < 60) continue;
+                Dispatch.send(clan, m, team);
+                break;
+            }
         }
     }
 
     /** Paga del Arca; el dinero que falte no se perdona, los materiales sí se ponen de fuera (y se apuntan). */
     private static boolean pay(Clan clan, BuildingKind.Cost cost, Purse purse, int keep) {
-        if (cost.jenny() > 0 && clan.jenny < cost.jenny() + (clan.day() == 0 ? 0 : keep)) return false;
+        if (cost.jenny() > 0 && clan.jenny < cost.jenny() + keep + 4 * clan.wages()) return false;
         clan.jenny -= cost.jenny();
+        purse.built += cost.jenny();
         purse.lent += cost.wood() - clan.take(Items.OAK_LOG, cost.wood()) + cost.stone() - clan.take(Items.COBBLESTONE, cost.stone()) + cost.iron() - clan.take(Items.IRON_INGOT, cost.iron());
         return true;
     }

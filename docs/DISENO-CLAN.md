@@ -12,7 +12,9 @@ sigue donde lo dejaste, con tu nombre en la puerta.
 | Cuándo | Con **2 renaceres** |
 | Cuánto | **250.000 Jenny**. A ★5 un encargo da unos 7.000: son treinta y tantos encargos buenos |
 | Dónde | Se planta el **Estandarte del Clan** en el mundo normal. Lo que hay a 48 bloques es vuestro |
-| Quién lo cuenta | El Teléfono, al llegar a la segunda vuelta |
+| Quién lo cuenta | Netero, al llegar a la segunda vuelta. Te da el estandarte; si lo pierdes, se fabrica |
+| Con qué se empieza | 6.000 Jenny en la caja y dos personas que ya te seguían: una construye y la otra aprende rápido |
+| Mudarse | Desde la Sede. Te llevas el estandarte, la gente, la caja y el Arca; lo construido se queda |
 
 ## La gente
 
@@ -35,7 +37,8 @@ de una semilla, así que no hay dos iguales y no hacen falta texturas.
 
 **El trabajo se ve y se cuenta aparte.** Se les ve ir a su puesto, picar, talar o martillear, y al caer la noche volver a casa. Pero no
 tocan tu mundo: lo que producen sale del **tiempo**, estés delante o no. Mientras el mundo está abierto, cuenta. Cobran un sueldo diario de
-la caja; si no hay, dejan de trabajar. Comen de lo que da el huerto; si falta, rinden la mitad.
+la caja; si no hay, dejan de trabajar. Comen de lo que da el huerto; si falta, rinden la mitad. Un día del clan son 20 minutos y solo cuenta
+mientras estás conectado.
 
 ## Las obras
 
@@ -53,12 +56,12 @@ Tú  ──lección──▶  Instructores  ──cada día──▶  Alumnos  �
 ```
 
 1. **Tú instruyes a los instructores.** La misma lección que te dan a ti tus mentores, al revés. Según salga, sube su maestría en ese atributo,
-   de 0 a 5.
+   de 0 a 5. Una clase al día con cada uno, y hace falta que **tú** sepas: 15 en el atributo por cada nivel de maestría.
 2. **Ellos entrenan a los alumnos**, solos, cada día. Un alumno no pasa de lo que sabe su instructor: maestría 1 llega a 25 en ese atributo,
    maestría 5 a 100.
 3. **Tú los presentas al examen.** Tres pruebas, como la tuya: conocimiento, arena e ingenio. Antes de pagar la inscripción se ve qué opciones
    tiene en cada una. Aprobar el primero revela su tipo de Nen. Los siguientes son las estrellas, de ★1 a ★5.
-4. Un instructor tuyo con vínculo de **Compañero** puede dar clase: es un instructor con maestría 5 en lo suyo.
+4. Un instructor tuyo con vínculo de **Amistad** puede dar clase: es un instructor con maestría 5 en lo suyo.
 
 ## Las misiones
 
