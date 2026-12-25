@@ -28,7 +28,8 @@ public enum Sticker {
     /** Cinco honduras del Sin Nombre. */
     HONDURA(p -> cap(p).nameless().best() >= 5),
     /** Fundar un clan. */
-    CLAN(p -> Clans.of(p.getServer()).owned(p) != null);
+    CLAN(p -> Clans.of(p.getServer()).owned(p) != null),
+    TIZNE(calamity(Realm.FRAGUAS)), NUMA(calamity(Realm.MAR_COLGANTE)), NANA(calamity(Realm.TIERRA_VIVA));
 
     /** Lado de una pegatina, en píxeles del patrón, y cuántas caben en una túnica. */
     public static final int SIZE = 12, MAX = 3;

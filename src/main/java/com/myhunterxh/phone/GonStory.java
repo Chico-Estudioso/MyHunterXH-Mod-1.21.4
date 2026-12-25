@@ -81,6 +81,7 @@ public final class GonStory {
         if (now.startsWith("a1_")) say(sp, "chat_exam");
         else if (now.startsWith("a2_")) say(sp, UnderworldChapter.reached(cap, UnderworldChapter.VENA) ? "chat_talisman" : "chat_harbour");
         else if (now.startsWith("a5_")) say(sp, "chat_continent");
+        else if (now.startsWith("a6_")) say(sp, "chat_wall");
         else if (cap.innate().isReborn()) say(sp, "chat_reborn");
         else if (now.startsWith("a4_")) say(sp, "chat_palace");
         else say(sp, "chat_island");

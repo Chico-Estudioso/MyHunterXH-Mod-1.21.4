@@ -42,7 +42,7 @@ public final class ExpeditionAccess {
         if (!realm.isContinent() || realm == Realm.CONFIN && far < THRESHOLD) return null;
         if (!state.isOpen()) return Component.translatable("expedition.myhunterxh.gates_closed");
         if (realm == Realm.CONFIN || realm == Realm.MURALLA || Districts.isReached(state, realm)) return null;
-        if (realm.belt == Realm.Belt.OUTER) return Component.translatable("expedition.myhunterxh.next_update");
+        if (realm.belt == Realm.Belt.OUTER) return Component.translatable(Districts.isActFour(cap) ? "expedition.myhunterxh.wall_shut" : "expedition.myhunterxh.wall_silent");
         Realm now = Districts.current(state);
         return Component.translatable("expedition.myhunterxh.district_locked", Component.translatable(realm.key()),
                 Component.translatable((now == null ? Realm.UMBRAL : now).key()));

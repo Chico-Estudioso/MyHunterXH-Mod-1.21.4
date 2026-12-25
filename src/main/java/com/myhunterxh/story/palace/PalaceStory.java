@@ -6,6 +6,7 @@ import com.myhunterxh.dimension.island.IslandSite;
 import com.myhunterxh.dimension.island.PalacePlan;
 import com.myhunterxh.entity.AbstractNenNpc.Posture;
 import com.myhunterxh.entity.WorldNpcEntity;
+import com.myhunterxh.expedition.ActFour;
 import com.myhunterxh.expedition.ActThree;
 import com.myhunterxh.island.IslandFolk;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -71,7 +72,7 @@ public final class PalaceStory {
             if (!Offering.isWaiting(cap)) return;
             StoryDialogue.play(p, List.of(
                     scene("El latido otra vez. Ahora sabes de quién es."),
-                    "§8[Objetivo] §fEl Primero espera en el §bPalacio§f. Quiere algo que no haya visto: una pieza §e"
+                    "§8[Objetivo] §f" + ActFour.host(cap) + " espera en el §bPalacio§f. Quiere algo que no haya visto: una pieza §e"
                             + PrestigeState.asked(cap.innate()).name() + "§f de una especie nueva para él."), PalaceStory::guide);
             return;
         }
@@ -108,7 +109,7 @@ public final class PalaceStory {
                 if (!inHall || ActThree.hall(p, cap)) continue;
                 if (Offering.isWaiting(cap)) once(p, cap, InnateState.SEEN_RETURN, List.of(
                         scene("Está sentado en el mismo escalón. Esta vez levanta la vista antes de que llegues."),
-                        first("Dijiste que me traerías algo que no hubiera visto. Enséñamelo.")));
+                        "§f[" + ActFour.host(cap) + "] Dijiste que me traerías algo que no hubiera visto. Enséñamelo."));
                 else if (!cap.innate().mustChoose()) once(p, cap, InnateState.SEEN_EMPTY, List.of(
                         scene("La sala está vacía. El escalón todavía está tibio.")));
                 continue;
@@ -142,7 +143,8 @@ public final class PalaceStory {
         WorldNpcEntity first = ModWorldNpcs.EL_PRIMERO.get().create(island, EntitySpawnReason.EVENT);
         if (first == null) return;
         first.moveTo(seat.x, seat.y, seat.z, 0.0F, 0.0F);
-        IslandFolk.settle(first, HOST, "§fEl Primero", 0);
+        boolean known = near.stream().map(NenCapabilityProvider::get).filter(PalaceStory::isAwaited).allMatch(cap -> ActFour.host(cap).equals("Iven"));
+        IslandFolk.settle(first, HOST, known ? "§fIven" : "§fEl Primero", 0);
         first.setPosture(Posture.SIT);
         island.addFreshEntity(first);
     }
@@ -238,7 +240,7 @@ public final class PalaceStory {
                     Component.translatable(mineral.item().getDescriptionId()).withColor(mineral.color), Component.translatable(mineral.key() + ".where")));
         }
         if (cap.innate().rebirths() > 1) {
-            StoryDialogue.play(p, ActThree.awakening(cap.innate().rebirths()));
+            StoryDialogue.play(p, ActThree.awakening(cap));
             return;
         }
         StoryDialogue.play(p, List.of(

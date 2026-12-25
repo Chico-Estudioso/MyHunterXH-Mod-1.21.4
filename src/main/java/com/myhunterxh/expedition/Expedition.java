@@ -12,7 +12,6 @@ import com.myhunterxh.dimension.island.IslandSite;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenProgression;
-import com.myhunterxh.nen.technique.Stances;
 import com.myhunterxh.network.ExpeditionSyncPacket;
 import com.myhunterxh.network.GpsTargetPacket;
 import com.myhunterxh.network.OpenContinentMapPacket;
@@ -29,7 +28,6 @@ import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.damagesource.DamageSource;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.HashMap;
@@ -38,8 +36,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Estar en el Continente: descubrir el mapa, encender faros y sellos, aguantar la presión de cada distrito y moverse de un faro a
- * otro. Qué está abierto lo dice {@link Districts}; las guaridas son de {@link BreathEncounter}.
+ * Estar en el Continente: descubrir el mapa, encender faros y sellos, encontrar recuerdos y moverse de un faro a otro. Qué está abierto lo
+ * dice {@link Districts}; lo que aprieta, {@link Pressure}; y las guaridas son de {@link BreathEncounter}.
  */
 public final class Expedition {
 
@@ -49,13 +47,17 @@ public final class Expedition {
     private static final double CALM = 40;
     /** A qué distancia se enciende un faro y se sostiene un sello. */
     private static final double BEACON_REACH = 12, SEAL_REACH = 5.5;
+    /** A qué distancia de un recuerdo se dice que se toque. */
+    private static final double TOUCH = 7;
     /** Viajar también se puede desde el puerto y el santuario de la isla, y hacia el puerto. */
     public static final String HARBOUR = "puerto";
+    /** Desde donde se viaja con la cuerda de nudos de Beyra. */
+    private static final String CORD = "cuerda";
 
     /** Lo que solo importa mientras se está allí. */
     private static final class Trip {
         private Realm realm;
-        private float pressure;
+        private final Pressure pressure = new Pressure();
         private ContinentSite seal;
         private float charge;
     }
@@ -68,10 +70,16 @@ public final class Expedition {
 
     static void forgetAll() { TRIPS.clear(); }
 
+    /** Cuánta lleva encima, de 0 a 1. */
+    public static float pressure(ServerPlayer p) {
+        Trip trip = TRIPS.get(p.getUUID());
+        return trip == null ? 0 : trip.pressure.amount();
+    }
+
     /** La presión se va de golpe. */
     public static void calm(ServerPlayer p) {
         Trip trip = TRIPS.get(p.getUUID());
-        if (trip != null) trip.pressure = 0;
+        if (trip != null) trip.pressure.clear();
     }
 
     // ── Cada medio segundo ────────────────────────────────────────────────────
@@ -93,18 +101,18 @@ public final class Expedition {
             trip.realm = realm;
         }
         ContinentSite site = ContinentSite.near(x, z, 0);
-        if (site != null && (site.kind == ContinentSite.Kind.BEACON || site.kind == ContinentSite.Kind.CAMP) && !state.hasBeacon(site)
+        if (site != null && isBeacon(site) && !state.hasBeacon(site) && Math.abs(p.getY() - site.floor) < 20
                 && site.distance(x, z) <= (site.kind == ContinentSite.Kind.CAMP ? site.kind.reach : BEACON_REACH)) lightBeacon(p, state, site);
+        if (site != null) ActFour.visit(p, cap, site);
         Districts.Answer answer = Districts.answer(realm);
         if (answer == null) {
-            trip.pressure = 0;
+            trip.pressure.clear();
             trip.seal = null;
             return;
         }
-        boolean held = answer.isHeld(cap), calm = isCalm(state, realm, x, z) || StoryEncounters.isFighting(p);
-        float seal = seal(p, cap, trip, site, realm, held);
-        press(p, cap, trip, realm, held, calm);
-        PacketDistributor.sendToPlayer(p, new PressurePacket(realm.ordinal(), trip.pressure, seal, held, calm));
+        boolean calm = isCalm(state, realm, x, z) || StoryEncounters.isFighting(p), held = trip.pressure.tick(p, cap, realm.order(), answer, calm);
+        float seal = Districts.isOuter(realm) ? memory(p, state, realm) : seal(p, cap, trip, site, realm, held);
+        PacketDistributor.sendToPlayer(p, new PressurePacket(realm.ordinal(), trip.pressure.amount(), seal, held, calm));
     }
 
     private static void arrive(ServerPlayer p, INenCapability cap, Realm realm) {
@@ -115,6 +123,7 @@ public final class Expedition {
                 : Component.translatable("expedition.myhunterxh.arrive", answer.label(cap));
         title(p, Component.translatable(realm.key()).withColor(realm.color | 0x303030), line);
         p.playNotifySound(ModSounds.vanilla("ambient.cave"), SoundSource.AMBIENT, 0.8F, 0.7F);
+        if (Districts.isOuter(realm) && !state.hasBeacon(Districts.beacon(realm))) p.sendSystemMessage(Component.translatable("expedition.myhunterxh.how." + realm.id));
         if (answer == null || state.hasSeen(ExpeditionState.SEEN_PRESSURE)) return;
         state.see(ExpeditionState.SEEN_PRESSURE);
         StoryDialogue.play(p, List.of(
@@ -127,34 +136,6 @@ public final class Expedition {
         if (Districts.isFree(state, realm)) return true;
         ContinentSite beacon = Districts.beacon(realm);
         return beacon != null && state.hasBeacon(beacon) && beacon.distance(x, z) <= CALM;
-    }
-
-    /** Sube sin la técnica del distrito y baja con ella. Llena, duele. */
-    private static void press(ServerPlayer p, INenCapability cap, Trip trip, Realm realm, boolean held, boolean calm) {
-        NenConfig c = NenConfig.COMMON;
-        if (calm || held) {
-            trip.pressure = Math.max(0, trip.pressure - STEP / (20.0F * c.pressureRelief.get() * (calm ? 0.4F : 1.0F)));
-            return;
-        }
-        if (p.isCreative()) return;
-        float before = trip.pressure;
-        trip.pressure = Math.min(1, before + STEP / (20.0F * c.pressureSeconds[realm.order() - 1].get()));
-        Component need = Districts.answer(realm).label(cap);
-        if (before < 0.6F && trip.pressure >= 0.6F) p.displayClientMessage(Component.translatable("expedition.myhunterxh.pressing", need), true);
-        if (trip.pressure > 0.6F && p.tickCount % 40 < STEP) {
-            p.playNotifySound(ModSounds.vanilla("entity.warden.heartbeat"), SoundSource.AMBIENT, trip.pressure * 1.4F, 0.6F + trip.pressure * 0.4F);
-        }
-        if (trip.pressure < 1 || p.tickCount % 20 >= STEP) return;
-        p.displayClientMessage(Component.translatable("expedition.myhunterxh.crushed", need), true);
-        cap.setCurrentAura(Math.max(0, cap.getCurrentAura() - cap.getMaxAura() * c.pressureAura.get().floatValue()));
-        pain(p, p.damageSources().magic(), c.pressureDamage.get().floatValue());
-    }
-
-    /** Quita justo esa parte de la vida máxima: del aire y de la presión no te protege la postura que lleves. */
-    static void pain(ServerPlayer p, DamageSource source, float share) { p.hurtServer(p.serverLevel(), source, painOf(p, share)); }
-
-    static float painOf(ServerPlayer p, float share) {
-        return p.getMaxHealth() * share / Math.max(0.05F, 1.0F - Stances.defense(p, NenCapabilityProvider.get(p)));
     }
 
     // ── Sellos ────────────────────────────────────────────────────────────────
@@ -186,6 +167,65 @@ public final class Expedition {
         return 1;
     }
 
+    // ── Recuerdos ─────────────────────────────────────────────────────────────
+
+    /** Lo cerca que está del recuerdo más cercano que le falta, de 0 a 1, o -1 si no hay ninguno. Suena más deprisa cuanto más cerca. */
+    private static float memory(ServerPlayer p, ExpeditionState state, Realm realm) {
+        if (StoryEncounters.isFighting(p)) return -1;
+        int reach = NenConfig.COMMON.memoryReach.get();
+        ContinentSite near = null;
+        double best = reach;
+        for (ContinentSite s : Districts.seals(realm)) {
+            double d = s.distance(p.getX(), p.getZ());
+            if (state.hasSeal(s) || d >= best) continue;
+            near = s;
+            best = d;
+        }
+        if (near == null) return -1;
+        float close = (float) (1 - best / reach);
+        int every = STEP * (1 + Math.round(6 * (1 - close)));
+        if (p.server.getTickCount() % every < STEP) p.playNotifySound(ModSounds.vanilla("block.amethyst_block.chime"), SoundSource.AMBIENT, 0.5F + close, 0.6F + close);
+        if (best < TOUCH && Math.abs(p.getY() - near.floor) < 6) p.displayClientMessage(Component.translatable("expedition.myhunterxh.memory.touch"), true);
+        return close;
+    }
+
+    /** Ha tocado un recuerdo. */
+    public static void remember(ServerPlayer p, ContinentSite site) {
+        INenCapability cap = NenCapabilityProvider.get(p);
+        ExpeditionState state = cap.expedition();
+        Component who = Component.translatable(site.key()).withColor(0xFFC36B), what = Component.translatable("memory.myhunterxh." + site.id).withColor(0xE8DDC0);
+        if (state.hasSeal(site) || !Districts.isReached(state, site.realm)) {
+            if (state.hasSeal(site)) p.sendSystemMessage(Component.translatable("expedition.myhunterxh.memory", who, what));
+            return;
+        }
+        state.light(site);
+        int have = Districts.sealsLit(state, site.realm), all = Districts.seals(site.realm).size();
+        ServerLevel level = p.serverLevel();
+        level.playSound(null, site.x, site.floor + 1, site.z, ModSounds.vanilla("block.respawn_anchor.set_spawn"), SoundSource.BLOCKS, 1.4F, 1.4F);
+        level.sendParticles(ParticleTypes.WHITE_ASH, site.x + 0.5, site.floor + 2, site.z + 0.5, 120, 1.2, 1.0, 1.2, 0.1);
+        level.sendParticles(ParticleTypes.END_ROD, site.x + 0.5, site.floor + 2, site.z + 0.5, 30, 0.3, 1.6, 0.3, 0.03);
+        title(p, who, Component.translatable("expedition.myhunterxh.memory.count", have, all));
+        p.sendSystemMessage(Component.translatable("expedition.myhunterxh.memory", who, what));
+        ActFour.onMemory(p, cap, site.realm, have);
+        if (have == Districts.MEMORIES) openLair(p, site.realm);
+        if (have == all) {
+            int jenny = NenConfig.COMMON.memoryJenny.get();
+            cap.addJenny(jenny);
+            NenCapabilityProvider.sync(p);
+            p.sendSystemMessage(Component.translatable("expedition.myhunterxh.memory.all", Component.translatable(site.realm.key()), jenny));
+        }
+        ExpeditionSyncPacket.send(p);
+    }
+
+    /** La guarida de un distrito acaba de abrirse. */
+    private static void openLair(ServerPlayer p, Realm realm) {
+        title(p, Component.translatable("site.myhunterxh.guarida_" + realm.id).withColor(0xFFB35C), Component.translatable("expedition.myhunterxh.lair_open"));
+        p.sendSystemMessage(Component.translatable(Districts.isOuter(realm) ? "expedition.myhunterxh.lair_open.outer" : "expedition.myhunterxh.lair_open.long", Component.translatable("calamity.myhunterxh." + realm.calamity)));
+        guideTo(p, ContinentSite.of(realm, ContinentSite.Kind.LAIR));
+    }
+
+    // ── Sellos encendidos y distritos liberados ───────────────────────────────
+
     static void lightSeal(ServerPlayer p, INenCapability cap, ContinentSite site) {
         ExpeditionState state = cap.expedition();
         Realm realm = site.realm;
@@ -200,10 +240,7 @@ public final class Expedition {
         } else if (Districts.isFree(state, realm)) {
             freed(p, cap, realm);
         } else if (!realm.calamity.isEmpty()) {
-            title(p, Component.translatable("site.myhunterxh.guarida_" + realm.id).withColor(0xFFB35C),
-                    Component.translatable("expedition.myhunterxh.lair_open"));
-            p.sendSystemMessage(Component.translatable("expedition.myhunterxh.lair_open.long", Component.translatable("calamity.myhunterxh." + realm.calamity)));
-            guideTo(p, ContinentSite.of(realm, ContinentSite.Kind.LAIR));
+            openLair(p, realm);
         }
         ExpeditionSyncPacket.send(p);
     }
@@ -219,14 +256,23 @@ public final class Expedition {
         title(p, Component.translatable(realm.key()).withColor(0x8FE6A0), Component.translatable("expedition.myhunterxh.freed"));
         p.playNotifySound(ModSounds.vanilla("ui.toast.challenge_complete"), SoundSource.PLAYERS, 1.0F, 0.9F);
         p.sendSystemMessage(Component.translatable("expedition.myhunterxh.freed.long", Component.translatable(realm.key()), xp, jenny));
-        Realm next = Districts.current(cap.expedition());
+        Realm next = Districts.now(cap);
         if (next == null) return;
         MutableComponent name = Component.translatable(next.key());
+        if (Districts.isOuter(next)) {
+            p.sendSystemMessage(Component.translatable("expedition.myhunterxh.next_door", name));
+            guideTo(p, Districts.door(next));
+            return;
+        }
         p.sendSystemMessage(Component.translatable("expedition.myhunterxh.next", name, Districts.answer(next).label(cap)));
         guideTo(p, Districts.beacon(next));
     }
 
     // ── Faros y cuadernos ─────────────────────────────────────────────────────
+
+    private static boolean isBeacon(ContinentSite site) {
+        return site.kind == ContinentSite.Kind.BEACON || site.kind == ContinentSite.Kind.CAMP || site.kind == ContinentSite.Kind.BONFIRE;
+    }
 
     private static void lightBeacon(ServerPlayer p, ExpeditionState state, ContinentSite site) {
         state.light(site);
@@ -235,6 +281,10 @@ public final class Expedition {
         level.sendParticles(ParticleTypes.FLAME, site.x + 0.5, site.floor + 4, site.z + 0.5, 60, 0.8, 1.5, 0.8, 0.05);
         title(p, Component.translatable(site.key()).withColor(0xFFC36B), Component.translatable("expedition.myhunterxh.beacon"));
         read(p, site);
+        if (site.kind == ContinentSite.Kind.BONFIRE) {
+            p.sendSystemMessage(Component.translatable("expedition.myhunterxh.memory.look", Districts.MEMORIES));
+            guideTo(p, Districts.seals(site.realm).stream().filter(s -> !state.hasSeal(s)).findFirst().orElse(null));
+        }
         ExpeditionSyncPacket.send(p);
     }
 
@@ -243,13 +293,13 @@ public final class Expedition {
         if (!hasLog(site)) return false;
         if (StoryDialogue.isPlaying(p)) return true;
         p.playNotifySound(ModSounds.vanilla("item.book.page_turn"), SoundSource.PLAYERS, 1.0F, 0.9F);
-        p.sendSystemMessage(Component.translatable("expedition.myhunterxh.log", Component.translatable("log.myhunterxh." + site.id).withColor(0xE8DDC0)));
+        p.sendSystemMessage(Component.translatable(site.kind == ContinentSite.Kind.BONFIRE ? "expedition.myhunterxh.log.beyra" : "expedition.myhunterxh.log", Component.translatable("log.myhunterxh." + site.id).withColor(0xE8DDC0)));
         return true;
     }
 
-    /** Hay una hoja en cada faro, en el campamento y en la guarida de Zobae. */
+    /** Hay una hoja en cada faro, en el campamento, en las hogueras de Beyra y en la guarida de Zobae. */
     public static boolean hasLog(ContinentSite site) {
-        return site != null && (site.kind == ContinentSite.Kind.BEACON || site.kind == ContinentSite.Kind.CAMP
+        return site != null && (isBeacon(site)
                 || site.kind == ContinentSite.Kind.LAIR && site.realm == Realm.BLANCO);
     }
 
@@ -262,7 +312,8 @@ public final class Expedition {
         IslandSite home = IslandSite.near(x, z, 8);
         if (home == IslandSite.PUERTO || home == IslandSite.SANTUARIO) return HARBOUR;
         ContinentSite site = ContinentSite.near(x, z, 4);
-        return site != null && state.hasBeacon(site) ? site.id : "";
+        if (site != null && state.hasBeacon(site)) return site.id;
+        return ActFour.carriesCord(p) && ContinentShape.inWorld(x, z) && ContinentShape.realmAt(x, z).isContinent() ? CORD : "";
     }
 
     public static void openMap(ServerPlayer p) {
@@ -308,12 +359,21 @@ public final class Expedition {
         p.playNotifySound(ModSounds.vanilla("entity.enderman.teleport"), SoundSource.PLAYERS, 0.7F, 0.7F);
     }
 
+    /** Pone la brújula hacia un lugar. De un recuerdo sin encontrar solo se sabe la zona, y no de quién es. */
     static void guideTo(ServerPlayer p, ContinentSite site) {
-        if (site != null) PacketDistributor.sendToPlayer(p, new GpsTargetPacket(new BlockPos(site.x, site.floor, site.z), false, site.key()));
+        if (site == null) return;
+        boolean lost = site.kind == ContinentSite.Kind.MEMORY && !NenCapabilityProvider.get(p).expedition().hasSeal(site);
+        PacketDistributor.sendToPlayer(p, new GpsTargetPacket(new BlockPos(lost ? site.zoneX() : site.x, site.floor, lost ? site.zoneZ() : site.z), false,
+                lost ? "expedition.myhunterxh.memory.lost" : site.key()));
     }
 
-    static void title(ServerPlayer p, Component title, Component line) {
-        p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
+    /** Un cartel corto: el siguiente no tarda. */
+    static void flash(ServerPlayer p, Component title, Component line) { title(p, title, line, 2, 18, 4); }
+
+    static void title(ServerPlayer p, Component title, Component line) { title(p, title, line, 10, 60, 20); }
+
+    private static void title(ServerPlayer p, Component title, Component line, int in, int stay, int out) {
+        p.connection.send(new ClientboundSetTitlesAnimationPacket(in, stay, out));
         p.connection.send(new ClientboundSetSubtitleTextPacket(line));
         p.connection.send(new ClientboundSetTitleTextPacket(title));
     }

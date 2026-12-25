@@ -13,7 +13,7 @@ import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/** Lo que un jugador lleva hecho del tercer acto. Se queda al renacer. Las reglas están en {@link Districts}. */
+/** Lo que un jugador lleva hecho del Continente: el tercer acto y el cuarto. Se queda al renacer. Las reglas están en {@link Districts}. */
 public final class ExpeditionState {
 
     /** El mapa se descubre por casillas de este lado, en bloques. */
@@ -22,7 +22,9 @@ public final class ExpeditionState {
     public static final int GRID = 78;
 
     /** Escenas que ya ha visto. */
-    public static final int SEEN_THREAT = 1, SEEN_GATE = 2, SEEN_AIR = 4, SEEN_BREATHS = 8, SEEN_PRESSURE = 16, SEEN_FAREWELL = 32, SEEN_VOW = 64;
+    public static final int SEEN_THREAT = 1, SEEN_GATE = 2, SEEN_AIR = 4, SEEN_BREATHS = 8, SEEN_PRESSURE = 16, SEEN_FAREWELL = 32, SEEN_VOW = 64,
+            SEEN_WALL = 128, SEEN_NAME = 256, SEEN_NOBODY = 512,
+            SEEN_COUNT = 1024, SEEN_KNOCK = 2048; // Las tres puertas: 2048, 4096 y 8192.
 
     /** Ha comido el fruto: respira en el Continente. */
     private boolean lungs;
@@ -37,6 +39,9 @@ public final class ExpeditionState {
     private final Set<String> seals = new LinkedHashSet<>();
     private final Set<String> beacons = new LinkedHashSet<>();
     private final EnumSet<Realm> breaths = EnumSet.noneOf(Realm.class);
+    /** Puertas de la Segunda Muralla a las que ha llamado y le han abierto, por el distrito al que dan. */
+    private final EnumSet<Realm> doors = EnumSet.noneOf(Realm.class);
+    private Tally tally = Tally.NONE;
     private BitSet seen = new BitSet(GRID * GRID);
     private int scenes;
     private Vow vow = Vow.NONE;
@@ -79,7 +84,25 @@ public final class ExpeditionState {
 
     public boolean hasSeal(ContinentSite site) { return seals.contains(site.id); }
     public void light(ContinentSite site) {
-        (site.kind == ContinentSite.Kind.SEAL ? seals : beacons).add(site.id);
+        (site.kind == ContinentSite.Kind.SEAL || site.kind == ContinentSite.Kind.MEMORY ? seals : beacons).add(site.id);
+        dirty = true;
+    }
+
+    /** Como si no se hubiera encendido ninguno de los de ese distrito. Para probar. */
+    public void forgetSeals(Realm realm) {
+        Districts.seals(realm).forEach(site -> seals.remove(site.id));
+        dirty = true;
+    }
+
+    public boolean hasDoor(Realm realm) { return doors.contains(realm); }
+    public void openDoor(Realm realm) {
+        doors.add(realm);
+        dirty = true;
+    }
+
+    public Tally tally() { return tally; }
+    public void setTally(Tally value) {
+        tally = value;
         dirty = true;
     }
 
@@ -97,7 +120,12 @@ public final class ExpeditionState {
     public java.util.List<ContinentSite> litBeacons() { return beacons.stream().map(ContinentSite::byId).toList(); }
 
     public boolean hasBreath(Realm realm) { return breaths.contains(realm); }
-    public int breaths() { return breaths.size(); }
+    /** Los que pide el Primero: los de dentro. */
+    public int breaths() { return count(Realm.Belt.INNER); }
+    public int outerBreaths() { return count(Realm.Belt.OUTER); }
+
+    private int count(Realm.Belt belt) { return (int) breaths.stream().filter(r -> r.belt == belt).count(); }
+
     public void addBreath(Realm realm) { breaths.add(realm); dirty = true; }
 
     public boolean hasSeen(int scene) { return (scenes & scene) != 0; }
@@ -162,6 +190,8 @@ public final class ExpeditionState {
         tag.put("seals", strings(seals));
         tag.put("beacons", strings(beacons));
         tag.put("breaths", strings(breaths.stream().map(r -> r.id).toList()));
+        tag.put("doors", strings(doors.stream().map(r -> r.id).toList()));
+        tag.putString("tally", tally.name());
         tag.putByteArray("seen", seen.toByteArray());
         return tag;
     }
@@ -184,15 +214,21 @@ public final class ExpeditionState {
         vow = Vow.byName(tag.getString("vow"));
         seals.clear();
         beacons.clear();
-        breaths.clear();
+        tally = Tally.byName(tag.getString("tally"));
         // Un lugar que ya no existiera no cuenta.
         for (Tag t : tag.getList("seals", Tag.TAG_STRING)) if (ContinentSite.byId(t.getAsString()) != null) seals.add(t.getAsString());
         for (Tag t : tag.getList("beacons", Tag.TAG_STRING)) if (ContinentSite.byId(t.getAsString()) != null) beacons.add(t.getAsString());
-        for (Tag t : tag.getList("breaths", Tag.TAG_STRING)) {
-            Realm realm = Realm.byId(t.getAsString());
-            if (realm != null) breaths.add(realm);
-        }
+        realms(tag, "breaths", breaths);
+        realms(tag, "doors", doors);
         seen = BitSet.valueOf(tag.getByteArray("seen"));
+    }
+
+    private static void realms(CompoundTag tag, String key, Set<Realm> into) {
+        into.clear();
+        for (Tag t : tag.getList(key, Tag.TAG_STRING)) {
+            Realm realm = Realm.byId(t.getAsString());
+            if (realm != null) into.add(realm);
+        }
     }
 
     public void copyFrom(ExpeditionState other) {

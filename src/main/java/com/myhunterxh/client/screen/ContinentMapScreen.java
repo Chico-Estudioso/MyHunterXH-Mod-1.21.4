@@ -64,7 +64,8 @@ public class ContinentMapScreen extends NenScreen {
         this.here = data.here();
         if (chart == null) chart = CompletableFuture.supplyAsync(ContinentChart::new, Util.backgroundExecutor());
         ContinentSite at = ContinentSite.byId(here);
-        Realm now = Districts.current(state());
+        INenCapability cap = ClientNenData.localPlayer();
+        Realm now = cap == null ? null : Districts.now(cap);
         if (at != null) select(at);
         else select(now == null ? Realm.UMBRAL : now);
         u = v = ContinentChart.SIZE / 2.0;
@@ -83,9 +84,10 @@ public class ContinentMapScreen extends NenScreen {
     }
 
     private void select(ContinentSite next) {
-        realm = next.realm;
+        // Una puerta de la Segunda Muralla se mira con el distrito al que da.
+        realm = next.kind == ContinentSite.Kind.SEALED_GATE ? Districts.behind(next) : next.realm;
         site = next;
-        relief(next.x, next.z, next.kind == ContinentSite.Kind.WONDER || next.kind == ContinentSite.Kind.GATE ? 900 : 560);
+        relief(mapX(next), mapZ(next), next.kind == ContinentSite.Kind.WONDER || next.kind == ContinentSite.Kind.GATE ? 900 : 560);
     }
 
     private void relief(double x, double z, double span) {
@@ -93,6 +95,12 @@ public class ContinentMapScreen extends NenScreen {
     }
 
     // ── Dónde está cada cosa ──────────────────────────────────────────────────
+
+    /** De un recuerdo sin encontrar solo se sabe la zona, y no de quién es. */
+    private static boolean isLost(ContinentSite s) { return s.kind == ContinentSite.Kind.MEMORY && !state().hasSeal(s) && !state().isGuest(); }
+    private static int mapX(ContinentSite s) { return isLost(s) ? s.zoneX() : s.x; }
+    private static int mapZ(ContinentSite s) { return isLost(s) ? s.zoneZ() : s.z; }
+    private static Component name(ContinentSite s) { return Component.translatable(isLost(s) ? "expedition.myhunterxh.memory.lost" : s.key()); }
 
     private int left() { return (this.width - W) / 2; }
     private int top() { return (this.height - H) / 2; }
@@ -128,13 +136,13 @@ public class ContinentMapScreen extends NenScreen {
         super.render(g, mouseX, mouseY, partialTick);
     }
 
-    /** Los cinco Alientos, siempre a la vista: es a lo que se viene. */
+    /** Los cinco Alientos, siempre a la vista: es a lo que se viene. Y, desde el cuarto acto, los tres de fuera. */
     private void breaths(GuiGraphics g) {
         ExpeditionState state = state();
-        int x = left() + W - 10;
-        for (int i = Realm.inner().length - 1; i >= 0; i--) {
-            Realm r = Realm.inner()[i];
-            if (r.calamity.isEmpty()) continue;
+        int x = left() + W - 10, last = Realm.values().length - 1;
+        for (int i = last; i >= 0; i--) {
+            Realm r = Realm.values()[i];
+            if (r.calamity.isEmpty() || Districts.isOuter(r) && !isActFour()) continue;
             boolean have = state.hasBreath(r);
             NenUI.disc(g, x - 4, top() + 10, 4, have ? ACCENT : 0xFF2C2838);
             NenUI.ring(g, x - 4, top() + 10, 4, 1, have ? GOLD : OFF);
@@ -192,21 +200,28 @@ public class ContinentMapScreen extends NenScreen {
         label(g, dots, Component.translatable("island.myhunterxh.map.name"), IslandShape.CENTER_X, IslandShape.CENTER_Z + 1_750, 0xFFF2EAD0);
         for (Realm r : Realm.values()) {
             if (!r.isDistrict()) continue;
+            boolean known = r.belt != Realm.Belt.OUTER || isActFour();
             double a = Math.toRadians(r.angle), far = r.belt == Realm.Belt.OUTER ? 7_900 : 5_000;
-            Component name = Component.literal(r.belt == Realm.Belt.OUTER ? "" : r.order() + " · ").append(Component.translatable(r.key()));
+            Component name = Component.literal(known ? r.order() + " · " : "").append(Component.translatable(r.key()));
             label(g, dots, name, IslandShape.CENTER_X + Math.cos(a) * far, IslandShape.CENTER_Z + Math.sin(a) * far, color(state, r));
         }
     }
 
+    /** ¿Ya se puede llamar a las puertas de la Segunda Muralla? */
+    private static boolean isActFour() {
+        INenCapability cap = ClientNenData.localPlayer();
+        return cap != null && (Districts.isActFour(cap) || cap.expedition().isGuest());
+    }
+
     private int color(ExpeditionState state, Realm r) {
-        if (r.belt == Realm.Belt.OUTER) return 0xFFB6A6A0;
+        if (r.belt == Realm.Belt.OUTER && !isActFour()) return 0xFFB6A6A0;
         return Districts.isFree(state, r) ? GOOD : Districts.isReached(state, r) ? GOLD : 0xFFD8D0C0;
     }
 
     /** Dónde cae cada lugar que se enseña, en la pantalla. */
     private List<int[]> dots(ExpeditionState state) {
         List<int[]> dots = new ArrayList<>();
-        for (ContinentSite s : ContinentSite.all()) if (isShown(state, s)) dots.add(new int[]{(int) sx(s.x), (int) sy(s.z)});
+        for (ContinentSite s : ContinentSite.all()) if (isShown(state, s)) dots.add(new int[]{(int) sx(mapX(s)), (int) sy(mapZ(s))});
         return dots;
     }
 
@@ -233,7 +248,8 @@ public class ContinentMapScreen extends NenScreen {
     private boolean isShown(ExpeditionState state, ContinentSite s) {
         return switch (s.kind) {
             case GATE -> true;
-            case WONDER, SEALED_GATE -> state.isExplored(ExpeditionState.cell(s.x, s.z)) || state.isGuest();
+            case SEALED_GATE -> isActFour() || state.isExplored(ExpeditionState.cell(s.x, s.z));
+            case WONDER -> state.isExplored(ExpeditionState.cell(s.x, s.z)) || state.isGuest();
             case SEAL, MEMORY -> zoom >= 1.8F && (state.isGuest() || Districts.isReached(state, s.realm));
             default -> state.isGuest() || Districts.isReached(state, s.realm);
         };
@@ -243,19 +259,27 @@ public class ContinentMapScreen extends NenScreen {
         ContinentSite hovered = onMap(mouseX, mouseY) ? siteAt(mouseX, mouseY) : null;
         for (ContinentSite s : ContinentSite.all()) {
             if (!isShown(state, s)) continue;
-            int cx = (int) Math.round(sx(s.x)), cy = (int) Math.round(sy(s.z));
+            int cx = (int) Math.round(sx(mapX(s))), cy = (int) Math.round(sy(mapZ(s)));
             boolean strong = s == site || s == hovered;
             int color = mark(state, s), r = s.kind == ContinentSite.Kind.SEAL || s.kind == ContinentSite.Kind.MEMORY ? 2 : 3;
             g.pose().pushPose();
             g.pose().translate(0, 0, 20);
+            if (isLost(s)) {
+                // La zona en la que está, no el punto.
+                int wide = (int) Math.round(ContinentSite.ZONE * 0.75 * scale() * ContinentChart.SIZE / ContinentChart.SPAN);
+                NenUI.disc(g, cx, cy, Math.max(wide, 3), 0x40FFC36B);
+                NenUI.ring(g, cx, cy, Math.max(wide, 3), 1, strong ? 0xFFFFFFFF : 0xFFFFC36B);
+                g.pose().popPose();
+                continue;
+            }
             NenUI.disc(g, cx, cy, r + (strong ? 2 : 1), strong ? 0xFFFFFFFF : 0xFF12101C);
             NenUI.disc(g, cx, cy, r, color);
             g.pose().popPose();
         }
         if (hovered == null) return;
-        Component name = Component.translatable(hovered.key());
+        Component name = name(hovered);
         int w = this.font.width(name) + 6;
-        int tx = Math.clamp((int) sx(hovered.x) - w / 2, mapX(), mapX() + MAP_W - w), ty = Math.max(mapY(), (int) sy(hovered.z) - 17);
+        int tx = Math.clamp((int) sx(mapX(hovered)) - w / 2, mapX(), mapX() + MAP_W - w), ty = Math.max(mapY(), (int) sy(mapZ(hovered)) - 17);
         g.pose().pushPose();
         g.pose().translate(0, 0, 30);
         g.fill(tx, ty, tx + w, ty + 11, 0xF0100E18);
@@ -266,13 +290,12 @@ public class ContinentMapScreen extends NenScreen {
     private int mark(ExpeditionState state, ContinentSite s) {
         return switch (s.kind) {
             case GATE -> state.isOpen() ? GOLD : 0xFF6A6478;
-            case CAMP, BEACON -> state.hasBeacon(s) ? 0xFFFF9A3C : 0xFF6A5A4A;
+            case CAMP, BEACON, BONFIRE -> state.hasBeacon(s) ? 0xFFFF9A3C : 0xFF6A5A4A;
             case SEAL -> state.hasSeal(s) ? 0xFF5FE0E8 : 0xFF3E5A64;
             case LAIR -> state.hasBreath(s.realm) ? GOOD : Districts.isLairOpen(state, s.realm) ? 0xFFFF5A4A : 0xFF6A3A3A;
             case WONDER -> 0xFFD8A0FF;
-            case SEALED_GATE -> 0xFF8A8496;
-            case BONFIRE -> 0xFF6A5A4A;
-            case MEMORY -> 0xFF8A6A3A;
+            case SEALED_GATE -> state.hasDoor(Districts.behind(s)) ? GOLD : 0xFF8A8496;
+            case MEMORY -> state.hasSeal(s) ? 0xFFFFC36B : 0xFF8A6A3A;
         };
     }
 
@@ -297,13 +320,16 @@ public class ContinentMapScreen extends NenScreen {
         stage(g, x, y, w, STAGE_H, 0xFF000000 | realm.color);
         if (relief.isDone() && !relief.isCompletedExceptionally()) terrain(g, relief.join(), x, y, w);
         int ty = y + STAGE_H + 7;
-        NenUI.fitText(g, this.font, Component.translatable(site == null ? realm.key() : site.key()), x, ty, w, GOLD);
+        NenUI.fitText(g, this.font, site == null ? Component.translatable(realm.key()) : name(site), x, ty, w, GOLD);
         ty += 12;
         ty = site == null ? district(g, state, x, ty, w) : place(g, state, x, ty, w);
         // La meta, abajo del todo, mientras haga falta.
         INenCapability cap = ClientNenData.localPlayer();
         if (cap != null && Districts.needsBreaths(cap) && ty < top() + H - 52) {
             lines(g, Component.translatable("expedition.myhunterxh.map.goal", state.breaths(), Districts.BREATHS), x, top() + H - 50, w, 2, ACCENT);
+        } else if (cap != null && Districts.needsName(cap) && ty < top() + H - 52) {
+            lines(g, Component.translatable(state.tally() == com.myhunterxh.expedition.Tally.NONE ? "expedition.myhunterxh.map.goal.four" : "expedition.myhunterxh.map.goal.name",
+                    state.outerBreaths(), Realm.outer().length), x, top() + H - 50, w, 2, ACCENT);
         }
     }
 
@@ -316,18 +342,19 @@ public class ContinentMapScreen extends NenScreen {
 
     private int district(GuiGraphics g, ExpeditionState state, int x, int y, int w) {
         Districts.Answer answer = Districts.answer(realm);
-        boolean outer = realm.belt == Realm.Belt.OUTER, free = Districts.isFree(state, realm), open = Districts.isReached(state, realm);
-        String now = outer ? "later" : free ? "free" : open ? "open" : "closed";
+        boolean outer = realm.belt == Realm.Belt.OUTER, hidden = outer && !isActFour(), free = Districts.isFree(state, realm), open = Districts.isReached(state, realm);
+        String now = hidden ? "silent" : free ? "free" : open ? "open" : "closed";
         y = row(g, Component.translatable("expedition.myhunterxh.map.state"), Component.translatable("expedition.myhunterxh.map." + now), x, y, w,
-                free ? GOOD : open ? GOLD : outer ? DIM : BAD);
+                free ? GOOD : open ? GOLD : hidden ? DIM : BAD);
+        if (hidden) return lines(g, Component.translatable(realm.key() + ".desc"), x, y + 2, w, 3, TEXT);
         if (answer != null) y = row(g, Component.translatable("expedition.myhunterxh.map.hold"), answer.label(ClientNenData.localPlayer()), x, y, w, TEXT);
         if (answer != null) {
             int lit = Districts.sealsLit(state, realm);
-            y = row(g, Component.translatable("expedition.myhunterxh.map.seals"), Component.literal(lit + "/" + Districts.SEALS), x, y, w, lit >= Districts.SEALS ? GOOD : TEXT);
+            y = row(g, Component.translatable(outer ? "expedition.myhunterxh.map.memories" : "expedition.myhunterxh.map.seals"),
+                    Component.literal(lit + "/" + Districts.seals(realm).size()), x, y, w, lit >= Districts.needed(realm) ? GOOD : TEXT);
         }
         if (!realm.calamity.isEmpty()) {
-            y = row(g, Component.translatable("expedition.myhunterxh.map.calamity"), outer && !state.isGuest() ? Component.literal("???")
-                    : Component.translatable("calamity.myhunterxh." + realm.calamity), x, y, w, state.hasBreath(realm) ? GOOD : 0xFFFF9A7A);
+            y = row(g, Component.translatable("expedition.myhunterxh.map.calamity"), Component.translatable("calamity.myhunterxh." + realm.calamity), x, y, w, state.hasBreath(realm) ? GOOD : 0xFFFF9A7A);
         }
         return lines(g, Component.translatable(realm.key() + ".desc"), x, y + 2, w, 3, TEXT);
     }
@@ -335,20 +362,22 @@ public class ContinentMapScreen extends NenScreen {
     private int place(GuiGraphics g, ExpeditionState state, int x, int y, int w) {
         g.drawString(this.font, Component.translatable(realm.key()), x, y, DIM, false);
         String now = switch (site.kind) {
-            case CAMP, BEACON -> state.hasBeacon(site) ? "lit" : "unlit";
+            case CAMP, BEACON, BONFIRE -> state.hasBeacon(site) ? "lit" : "unlit";
             case SEAL -> state.hasSeal(site) ? "lit" : "unlit";
             case LAIR -> state.hasBreath(realm) ? "endured" : Districts.isLairOpen(state, realm) ? "open" : "sealed";
             case GATE -> state.isOpen() ? "open" : "closed";
             case WONDER -> "";
-            case SEALED_GATE, BONFIRE, MEMORY -> "later";
+            case SEALED_GATE -> state.hasDoor(realm) ? "open" : "closed";
+            case MEMORY -> state.hasSeal(site) ? "found" : "lost";
         };
         if (!now.isEmpty()) {
             Component text = Component.translatable("expedition.myhunterxh.map." + now);
-            g.drawString(this.font, text, x + w - this.font.width(text), y, now.equals("lit") || now.equals("endured") ? GOOD : now.equals("open") ? GOLD : DIM, false);
+            g.drawString(this.font, text, x + w - this.font.width(text), y, now.equals("lit") || now.equals("endured") || now.equals("found") ? GOOD : now.equals("open") ? GOLD : DIM, false);
         }
         String key = switch (site.kind) {
             case WONDER -> site.key() + ".desc";
             case LAIR -> "calamity.myhunterxh." + realm.calamity + ".desc";
+            case MEMORY -> state.hasSeal(site) ? "memory.myhunterxh." + site.id : "expedition.myhunterxh.kind.memory";
             default -> "expedition.myhunterxh.kind." + site.kind.name().toLowerCase(java.util.Locale.ROOT);
         };
         y = lines(g, Component.translatable(key), x, y + 14, w, 5, TEXT);
@@ -389,7 +418,7 @@ public class ContinentMapScreen extends NenScreen {
         });
         if (site != null) {
             // Una chincheta en el lugar elegido, que está justo en medio.
-            int tip = (int) (oy - r.heightAt(site.x, site.z) * size * 0.86), top = tip - 16 - (int) Math.round(Math.sin(Util.getMillis() / 350.0) * 2);
+            int tip = (int) (oy - r.heightAt(mapX(site), mapZ(site)) * size * 0.86), top = tip - 16 - (int) Math.round(Math.sin(Util.getMillis() / 350.0) * 2);
             g.fill((int) ox, top, (int) ox + 1, tip, 0xFFFFFFFF);
             NenUI.disc(g, (int) ox, top, 3, 0xFFFFFFFF);
             NenUI.disc(g, (int) ox, top, 2, mark(state(), site));
@@ -413,11 +442,12 @@ public class ContinentMapScreen extends NenScreen {
         ExpeditionState state = state();
         int x = panelX(), w = panelW(), half = (w - 4) / 2;
         List<Act> acts = new ArrayList<>();
-        ContinentSite to = site != null ? site : Districts.beacon(realm);
-        boolean open = to != null && (to.kind == ContinentSite.Kind.GATE || state.isGuest() || Districts.isReached(state, to.realm)
+        // De un distrito de fuera al que aún no se ha entrado, lo que hay que encontrar es su puerta.
+        ContinentSite to = site != null ? site : Districts.isOuter(realm) && !Districts.isReached(state, realm) ? Districts.door(realm) : Districts.beacon(realm);
+        boolean open = to != null && (to.kind == ContinentSite.Kind.GATE || to.kind == ContinentSite.Kind.SEALED_GATE && isActFour() || state.isGuest() || Districts.isReached(state, to.realm)
                 || to.kind == ContinentSite.Kind.WONDER && state.isExplored(ExpeditionState.cell(to.x, to.z)));
         if (to != null) acts.add(act("guide", "guide:" + to.id, x, half, open, true));
-        boolean stop = to != null && (to.kind == ContinentSite.Kind.BEACON || to.kind == ContinentSite.Kind.CAMP);
+        boolean stop = to != null && (to.kind == ContinentSite.Kind.BEACON || to.kind == ContinentSite.Kind.CAMP || to.kind == ContinentSite.Kind.BONFIRE);
         if (stop && !to.id.equals(here)) acts.add(act("travel", "travel:" + to.id, x + half + 4, half, !here.isEmpty() && state.hasBeacon(to), true));
         // Ya está en ese faro (o no es un sitio al que se viaje): lo útil es volver a la isla.
         else acts.add(act("home", "travel:" + Expedition.HARBOUR, x + half + 4, half, !here.isEmpty() && !here.equals(Expedition.HARBOUR), true));
@@ -430,7 +460,7 @@ public class ContinentMapScreen extends NenScreen {
         double near = 7;
         for (ContinentSite s : ContinentSite.all()) {
             if (!isShown(state, s)) continue;
-            double d = Math.hypot(mx - sx(s.x), my - sy(s.z));
+            double d = Math.hypot(mx - sx(mapX(s)), my - sy(mapZ(s)));
             if (d < near) {
                 best = s;
                 near = d;

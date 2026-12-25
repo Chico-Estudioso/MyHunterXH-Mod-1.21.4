@@ -4,6 +4,7 @@ import com.myhunterxh.boss.BossDef;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.dimension.continent.Realm;
+import com.myhunterxh.expedition.ActFour;
 import com.myhunterxh.expedition.Districts;
 import com.myhunterxh.expedition.ExpeditionState;
 import com.myhunterxh.hatsu.MentorRank;
@@ -13,6 +14,7 @@ import com.myhunterxh.mentor.Teacher;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.phone.GonStory;
 import com.myhunterxh.prestige.Offering;
 import com.myhunterxh.prestige.PrestigeState;
@@ -42,6 +44,11 @@ public final class StoryGuide {
 
     public static Step current(INenCapability cap) {
         Step now = step(cap);
+        if (Districts.needsName(cap) && !cap.innate().mustChoose()) {
+            int have = cap.expedition().outerBreaths();
+            return new Step(now.key, CONTINENT, ActFour.knowsName(cap) ? "Cuarto acto · Un nombre para el Primero" : "Cuarto acto · Los que se quedaron " + have + "/" + Realm.outer().length,
+                    now.key.startsWith("a6_") ? now.text : now.title + ". " + now.text);
+        }
         // En el tercer acto se va siempre a lo mismo: los cinco Alientos y volver a renacer. Que no se pierda de vista.
         if (!Districts.needsBreaths(cap) || cap.innate().mustChoose()) return now;
         String text = now.key.startsWith("a5_") ? now.text : now.title + ". " + now.text;
@@ -109,6 +116,7 @@ public final class StoryGuide {
     /** Arcos 6 a 8: el fruto, la isla que recuerda, las Puertas y los seis distritos. Null si no le queda nada de eso. */
     private static Step continent(INenCapability cap) {
         if (!Districts.isActThree(cap)) return null;
+        if (Districts.needsName(cap) && cap.expedition().isOpen()) return wall(cap);
         ExpeditionState s = cap.expedition();
         if (s.isSeedFound() && !s.hasLungs()) {
             return far("fruto", "Planta la semilla, riégala con tu aura (clic derecho) hasta que dé fruto y cómetelo. Sin él no se respira en el Continente.");
@@ -136,6 +144,41 @@ public final class StoryGuide {
         return far("guarida_" + realm.id, "La guarida de " + name + " está abierta. Pon la mano en el altar y aguanta el Aliento de "
                 + Component.translatable("calamity.myhunterxh." + realm.calamity).getString() + ".");
     }
+
+    /** Arcos 9 a 11: las tres puertas de la Segunda Muralla, los que se quedaron y el nombre del Primero. */
+    private static Step wall(INenCapability cap) {
+        ExpeditionState s = cap.expedition();
+        if (ActFour.knowsName(cap)) {
+            if (Bosses.allDefeated(cap)) return outer("nombre", "Ve al Palacio y dile al Primero cómo se llamaba. Eso vale por la ofrenda: puedes renacer por cuarta vez.");
+            int done = (int) Bosses.ordered().stream().filter(b -> cap.hasDefeatedBoss(b.id())).count();
+            return outer("jefes", "Sabes cómo se llamaba el Primero. Vence otra vez a los jefes de Greed Island (" + done + "/" + Bosses.ordered().size()
+                    + ") para entrar en el Palacio y decírselo.");
+        }
+        if (cap.getHunterRank().ordinal() < HunterRank.STAR_1.ordinal()) {
+            return outer("estrella", "Vuelve a ser " + HunterRank.STAR_1.getDisplayName() + " (" + cap.getHunterXP() + "/" + HunterRank.STAR_1.getXpThreshold()
+                    + " XP): Netero tiene otra historia que contarte.");
+        }
+        Realm realm = Districts.now(cap);
+        if (realm == null) return outer("cuenta", "Beyra te espera al borde de la Boca, en la Tierra Viva. Está terminando de contar.");
+        String name = Component.translatable(realm.key()).getString();
+        if (!s.hasDoor(realm)) {
+            if (!SkillTree.KEN.isUnlocked(cap)) {
+                return outer("subir", "Vuelve a subir hasta el nivel " + SkillTree.KEN.getRequiredLevel() + " (tienes " + cap.getHunterLevel()
+                        + "): para contestar a las puertas de la Segunda Muralla hacen falta Ten, Ren, Zetsu y Ken.");
+            }
+            return outer("puerta_" + realm.id, "Ve a la puerta de " + name + ", en la Segunda Muralla. Pon la mano en ella, mira la serie de técnicas que enseña y repítela en el mismo orden.");
+        }
+        if (!s.hasBeacon(Districts.beacon(realm))) return outer("hoguera_" + realm.id, "Cruza el desfiladero y busca la hoguera de " + name + ". Allí no hay presión.");
+        int have = Districts.sealsLit(s, realm);
+        if (have < Districts.MEMORIES) {
+            return outer("recuerdos_" + realm.id, "Busca a los que se quedaron en " + name + " (" + have + "/" + Districts.MEMORIES
+                    + "). El mapa enseña la zona de cada uno, y el sonido va más deprisa cuanto más cerca estás.");
+        }
+        return outer("guarida_" + realm.id, "La guarida de " + name + " está abierta. Pon la mano en el altar y aguanta el Aliento de "
+                + Component.translatable("calamity.myhunterxh." + realm.calamity).getString() + ".");
+    }
+
+    private static Step outer(String key, String text) { return new Step("a6_" + key, CONTINENT, "Los que se quedaron", text); }
 
     private static Step far(String key, String text) { return new Step("a5_" + key, CONTINENT, "El Continente Oscuro", text); }
 

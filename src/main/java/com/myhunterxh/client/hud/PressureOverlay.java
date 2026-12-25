@@ -12,7 +12,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.network.chat.Component;
 
-/** En un distrito del Continente: cuánto aprieta, qué técnica lo aguanta y, junto a un sello, cuánto le falta. */
+/** En un distrito del Continente: cuánto aprieta, qué lo aguanta y, junto a un sello, cuánto le falta; o lo cerca que está un recuerdo. */
 public final class PressureOverlay implements LayeredDraw.Layer {
 
     private static final int W = 138, TOP = 28;
@@ -41,7 +41,7 @@ public final class PressureOverlay implements LayeredDraw.Layer {
         NenUI.fitText(g, mc.font, how, x + W - 5 - tw, y + 4, room, color);
         gauge(g, x + 6, y + 16, W - 11, p, color);
         if (now.seal() < 0) return;
-        Component seal = Component.translatable("expedition.myhunterxh.hud.seal");
+        Component seal = Component.translatable(Districts.isOuter(realm) ? "expedition.myhunterxh.hud.memory" : "expedition.myhunterxh.hud.seal");
         g.drawString(mc.font, seal, x + 6, y + 25, SEAL, false);
         int from = x + 12 + mc.font.width(seal);
         gauge(g, from, y + 27, x + W - 5 - from, now.seal(), SEAL);

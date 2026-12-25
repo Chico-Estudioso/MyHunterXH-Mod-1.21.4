@@ -134,6 +134,9 @@ public final class ModItems {
     public static final DeferredHolder<Item, com.myhunterxh.items.ContinentMapItem> CONTINENT_MAP =
             ITEMS.registerItem("continent_map", com.myhunterxh.items.ContinentMapItem::new,
                     new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC));
+    public static final DeferredHolder<Item, com.myhunterxh.items.KnottedCordItem> KNOTTED_CORD =
+            ITEMS.registerItem("knotted_cord", com.myhunterxh.items.KnottedCordItem::new,
+                    new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC));
     public static final DeferredHolder<Item, com.myhunterxh.items.NamelessCompassItem> NAMELESS_COMPASS =
             ITEMS.registerItem("nameless_compass", com.myhunterxh.items.NamelessCompassItem::new,
                     new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC));
@@ -292,6 +295,12 @@ public final class ModItems {
             ITEMS.registerItem("calamity_breath_brion", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.breathText("brion"), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> CALAMITY_BREATH_HELLBELL =
             ITEMS.registerItem("calamity_breath_hellbell", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.breathText("hellbell"), p), new Item.Properties());
+    public static final DeferredHolder<Item, Item> CALAMITY_BREATH_TIZNE =
+            ITEMS.registerItem("calamity_breath_tizne", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.breathText("tizne"), p), new Item.Properties());
+    public static final DeferredHolder<Item, Item> CALAMITY_BREATH_NUMA =
+            ITEMS.registerItem("calamity_breath_numa", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.breathText("numa"), p), new Item.Properties());
+    public static final DeferredHolder<Item, Item> CALAMITY_BREATH_NANA =
+            ITEMS.registerItem("calamity_breath_nana", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.breathText("nana"), p), new Item.Properties());
 
     // ── 18 estatuas de esencia (tipo x rango) ──
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_ENHANCER =
@@ -623,6 +632,7 @@ public final class ModItems {
                         output.accept(BREATH_SEED.get());
                         output.accept(BREATH_FRUIT.get());
                         output.accept(CONTINENT_MAP.get());
+                        output.accept(KNOTTED_CORD.get());
                         output.accept(NAMELESS_COMPASS.get());
                         ModBlocks.TROPHIES.values().forEach(output::accept);
                         output.accept(GACHA_TOKEN.get());
@@ -679,6 +689,9 @@ public final class ModItems {
                         output.accept(CALAMITY_BREATH_PAP.get());
                         output.accept(CALAMITY_BREATH_BRION.get());
                         output.accept(CALAMITY_BREATH_HELLBELL.get());
+                        output.accept(CALAMITY_BREATH_TIZNE.get());
+                        output.accept(CALAMITY_BREATH_NUMA.get());
+                        output.accept(CALAMITY_BREATH_NANA.get());
                         output.accept(ESSENCE_STATUE_ENHANCER.get());
                         output.accept(ESSENCE_STATUE_ENHANCER_ADVANCED.get());
                         output.accept(ESSENCE_STATUE_ENHANCER_MASTER.get());

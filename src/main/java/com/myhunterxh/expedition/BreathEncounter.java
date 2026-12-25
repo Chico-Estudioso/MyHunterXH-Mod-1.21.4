@@ -7,6 +7,7 @@ import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.dimension.continent.ContinentSite;
 import com.myhunterxh.dimension.continent.LairPlan;
 import com.myhunterxh.dimension.continent.Realm;
+import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.network.BossCuePacket;
@@ -25,6 +26,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -37,7 +39,7 @@ import java.util.List;
  */
 public final class BreathEncounter extends StoryEncounter {
 
-    private static final int DANGER = 0xFFFF5A3C, SAFE = 0xFF5CE08A;
+    private static final int DANGER = 0xFFFF5A3C, SAFE = 0xFF5CE08A, TRUE = 0xFF5FE0E8;
     /** Lo que se aplana en el centro mientras dura: la tarima del altar. */
     private static final int STAGE = 6;
     /** Recarga que como mucho le queda a la técnica que se pide aquí: el aire de una guarida está lleno de aura. */
@@ -46,6 +48,8 @@ public final class BreathEncounter extends StoryEncounter {
     private static final int REVIVES = 4, REVIVE_TICKS = 160;
     /** Quieto: lo que se puede mover uno mientras suena la campana. */
     private static final double STILL = 0.4;
+    /** La nana: ticks que se ve cada técnica, los que hay para devolverla y lo que dura una estrofa sin contar la serie. */
+    private static final int SHOW = 22, REPLY = 56, VERSE = 290;
 
     private record Strike(CueArea area, int made, int at, float share, ParticleOptions dust) {}
 
@@ -71,6 +75,15 @@ public final class BreathEncounter extends StoryEncounter {
     private final List<CueArea> pockets = new ArrayList<>();
     private int gasAt = -1;
     private boolean seenPockets;
+    // La postura que ha tiznado Tizne.
+    private NenTechnique tarred = NenTechnique.NONE;
+    // Los golpes de Numa que de momento solo se ven reflejados.
+    private final List<Strike> mirrored = new ArrayList<>();
+    // La estrofa de Nana: por dónde va, y la serie que está enseñando o esperando.
+    private int verse;
+    private Chant chant;
+    private int chantAt;
+    private int shown;
 
     BreathEncounter(ServerPlayer p, ContinentSite site, boolean awake) {
         super(p, new BlockPos(site.x, site.floor, site.z), "", BossEvent.BossBarColor.YELLOW);
@@ -94,6 +107,9 @@ public final class BreathEncounter extends StoryEncounter {
             case DUNAS -> ModItems.CALAMITY_BREATH_HELLBELL.get();
             case SELVA -> ModItems.CALAMITY_BREATH_AI.get();
             case GRIETA -> ModItems.CALAMITY_BREATH_PAP.get();
+            case FRAGUAS -> ModItems.CALAMITY_BREATH_TIZNE.get();
+            case MAR_COLGANTE -> ModItems.CALAMITY_BREATH_NUMA.get();
+            case TIERRA_VIVA -> ModItems.CALAMITY_BREATH_NANA.get();
             default -> ModItems.CALAMITY_BREATH_ZOBAE.get();
         };
     }
@@ -127,6 +143,12 @@ public final class BreathEncounter extends StoryEncounter {
                     "§8[Objetivo] §fEl gas lo llena todo menos unos huecos, y los huecos solo se ven con §bGyo§f.");
             case GRIETA -> List.of("§8§o(Algo muy grande se acurruca a tu alrededor. No aprieta. Todavía no.)",
                     "§8[Objetivo] §fTira de ti hacia el centro. No te dejes. Cuando te abrace, §6Ken§f.");
+            case FRAGUAS -> List.of("§8§o(El martillo no para. Nunca ha parado. Sube otra vez, y esta vez te mira a ti.)",
+                    "§8[Objetivo] §fPega de tres en tres. Y cada poco §6tizna la postura§f que llevas: §lcámbiala§r§f antes de que baje.");
+            case MAR_COLGANTE -> List.of("§8§o(El agua no se mueve. Tú sí te mueves, y tu reflejo llega tarde.)",
+                    "§8[Objetivo] §fLo que ves en el suelo es el §breflejo§f: el golpe cae §ljusto al otro lado§r§f del círculo. Con el §bEn§f ves también el de verdad.");
+            case TIERRA_VIVA -> List.of("§8§o(Es una nana. La conoces. No sabes de qué, porque de ti tampoco se acuerda ya nadie que te la cantara.)",
+                    "§8[Objetivo] §fEn el tiempo fuerte, §lquieto§r§f. Al final de cada estrofa te enseña una serie de técnicas: devuélvesela en el mismo orden.");
             default -> List.of("§8§o(Aquí no se muere nadie. Lo entiendes demasiado tarde.)",
                     "§8[Objetivo] §fPide una técnica distinta cada vez. Si caes te levanta, y vuelve a empezar a contar un poco más atrás.");
         };
@@ -200,12 +222,16 @@ public final class BreathEncounter extends StoryEncounter {
         for (Strike s : List.copyOf(strikes)) if (ticks() >= s.at) land(p, s);
         judge(p);
         gas(p);
+        reveal(p);
         boolean late = awake || t > goal / 2;
         switch (realm) {
             case TIERRA_ROJA -> brion(p, t, late);
             case DUNAS -> hellbell(p, t, late);
             case SELVA -> ai(p, t, late);
             case GRIETA -> pap(p, t, late);
+            case FRAGUAS -> tizne(p, t, late);
+            case MAR_COLGANTE -> numa(p, t, late);
+            case TIERRA_VIVA -> nana(p, late);
             default -> zobae(p, t, late);
         }
     }
@@ -230,7 +256,7 @@ public final class BreathEncounter extends StoryEncounter {
         if (cap.getRenCooldownTicks() > EASE) cap.setRenCooldownTicks(EASE);
     }
 
-    // ── Las cinco ─────────────────────────────────────────────────────────────
+    // ── Las cinco de dentro ───────────────────────────────────────────────────
 
     /** Raíces bajo los pies, radios de púas y la sed: sin Ren, bebe. */
     private void brion(ServerPlayer p, int t, boolean late) {
@@ -303,13 +329,119 @@ public final class BreathEncounter extends StoryEncounter {
         }
     }
 
+    // ── Las tres de detrás de la muralla ──────────────────────────────────────
+
+    /** Tres martillazos seguidos, chorros de metal y, cada poco, la postura tiznada: hay que cambiarla antes de que baje. */
+    private void tizne(ServerPlayer p, int t, boolean late) {
+        int c = t % 110;
+        if (c == 8 || c == 22 || c == 36) {
+            mark(p, under(p, c == 36 ? 3.4 : 2.4), 28, 0.5F, ParticleTypes.LAVA);
+            if (late) mark(p, somewhere(2.6), 30, 0.5F, ParticleTypes.LAVA);
+            sound(p, "block.chain.place", 1.6F, 0.5F);
+        }
+        if (t % 220 == 92) spokes(p, late ? 6 : 4, ParticleTypes.FLAME);
+        if (t % 220 == 150) {
+            tarred = NenCapabilityProvider.get(p).getActiveTechnique();
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, p.getX(), p.getY(0.5), p.getZ(), 50, 0.4, 0.8, 0.4, 0.02);
+            ask(p, Districts.Answer.CHANGE, 52, false);
+        }
+    }
+
+    /** Todo se ve al revés. A ratos hay que mirarla con el En, y a ratos que ella no te vea a ti. */
+    private void numa(ServerPlayer p, int t, boolean late) {
+        if (t % 56 == 8) {
+            reflect(p, under(p, 2.6), 38, 0.5F);
+            for (int i = 0; i < (late ? 3 : 1); i++) reflect(p, somewhere(2.6), 42, 0.5F);
+        }
+        int c = t % 260;
+        if (c == 30) ask(p, Districts.Answer.EN, 54, false);
+        if (c == 120) {
+            float yaw = (float) Math.toDegrees(Math.atan2(-(p.getX() - middle.x), p.getZ() - middle.z));
+            reflect(p, CueArea.cone(middle, yaw, LairPlan.CLEAR + 1, late ? 130 : 100), 46, 0.7F);
+            sound(p, "block.conduit.ambient", 2.0F, 0.6F);
+        }
+        if (c == 190) ask(p, Districts.Answer.ZETSU, 54, false);
+    }
+
+    /** Juguetes que caen, el tiempo fuerte en el que no hay que moverse y, al final de cada estrofa, una serie que devolver. */
+    private void nana(ServerPlayer p, boolean late) {
+        if (chant != null) {
+            sing(p);
+            return;
+        }
+        int c = verse++ % VERSE;
+        if (c == 24 || c == 104 || c == 184) ask(p, Districts.Answer.PULSE, 48, true);
+        if (c == 0 || c == 78 || c == 158) {
+            mark(p, under(p, 2.4), 22, 0.5F, ParticleTypes.NOTE);
+            for (int i = 0; i < (late ? 4 : 2); i++) mark(p, somewhere(2.6), 24, 0.5F, ParticleTypes.NOTE);
+        }
+        if (c != VERSE - 40) return;
+        chant = Chant.of(late ? 4 : 3, random);
+        chantAt = ticks();
+        shown = 0;
+    }
+
+    /** La serie de Nana: primero la enseña y luego escucha. */
+    private void sing(ServerPlayer p) {
+        INenCapability cap = NenCapabilityProvider.get(p);
+        Chant.ease(cap);
+        int t = ticks() - chantAt;
+        if (shown <= chant.size()) {
+            if (t % SHOW != 0) return;
+            if (shown < chant.size()) chant.show(p, shown);
+            else {
+                chant.begin(cap);
+                chantAt = ticks();
+                Expedition.flash(p, Component.translatable("expedition.myhunterxh.call.you").withColor(0xFFFFFF), Component.translatable("expedition.myhunterxh.call.same"));
+            }
+            shown++;
+            return;
+        }
+        switch (t > REPLY ? Chant.Reply.WRONG : chant.hear(cap)) {
+            case RIGHT -> {
+                chant.echo(p);
+                chantAt = ticks();
+                p.displayClientMessage(Component.translatable("expedition.myhunterxh.call.right", chant.given(), chant.size()), true);
+            }
+            case DONE -> {
+                chant.echo(p);
+                chant = null;
+                right(p);
+            }
+            case WRONG -> {
+                chant = null;
+                wrong(p, Component.translatable("expedition.myhunterxh.call.lost"));
+            }
+            default -> { }
+        }
+    }
+
+    /** Un golpe de Numa: lo que se avisa es su reflejo, al otro lado del centro. */
+    private void reflect(ServerPlayer p, CueArea area, int delay, float share) {
+        Strike s = new Strike(area, ticks(), ticks() + delay, share, ParticleTypes.SPLASH);
+        strikes.add(s);
+        mirrored.add(s);
+        PacketDistributor.sendToPlayer(p, new BossCuePacket(new CueArea(area.shape(), middle.x * 2 - area.x(), area.y(), middle.z * 2 - area.z(),
+                Mth.wrapDegrees(area.yaw() + 180), area.a(), area.b()), delay, DANGER, false));
+    }
+
+    /** Con el En puesto se ve dónde van a caer de verdad los que queden. */
+    private void reveal(ServerPlayer p) {
+        if (mirrored.isEmpty() || !Districts.Answer.EN.isHeld(NenCapabilityProvider.get(p))) return;
+        for (Strike s : mirrored) if (s.at > ticks()) PacketDistributor.sendToPlayer(p, new BossCuePacket(s.area, s.at - ticks(), TRUE, false));
+        mirrored.clear();
+    }
+
     // ── Para quien la mire desde fuera (la CI la juega entera) ────────────────
 
     /** Ha acabado la escena y ya se está aguantando. */
     public boolean hasBegun() { return began >= 0; }
 
     /** La técnica que está pidiendo, o null. */
-    public Districts.Answer asking() { return askedAt > 0 ? asked : null; }
+    public Districts.Answer asking() {
+        if (chant != null) return shown > chant.size() ? chant.next() : null;
+        return askedAt > 0 ? asked : null;
+    }
 
     /** Ahora mismo no hay que moverse. */
     public boolean wantsStillness() { return askedAt > 0 && still && askedAt - ticks() <= 14; }
@@ -334,7 +466,9 @@ public final class BreathEncounter extends StoryEncounter {
 
     private void land(ServerPlayer p, Strike s) {
         strikes.remove(s);
+        mirrored.remove(s);
         CueArea a = s.area;
+        if (realm == Realm.FRAGUAS && a.shape() == CueArea.Shape.CIRCLE) sound(p, "block.anvil.land", 1.0F, a.a() > 3 ? 0.4F : 0.6F);
         for (int i = 0; i < 26; i++) {
             Vec3 at = new Vec3(a.x() + (random.nextDouble() * 2 - 1) * LairPlan.CLEAR, a.y() + 0.2, a.z() + (random.nextDouble() * 2 - 1) * LairPlan.CLEAR);
             if (a.contains(at)) level.sendParticles(s.dust, at.x, at.y + 0.4, at.z, 6, 0.3, 0.5, 0.3, 0.06);
@@ -374,6 +508,13 @@ public final class BreathEncounter extends StoryEncounter {
         asked = what;
         askedAt = ticks() + window;
         still = quiet;
+        if (!what.isTechnique()) {
+            String key = "expedition.myhunterxh.ask." + what.name().toLowerCase(java.util.Locale.ROOT);
+            Component held = tarred == NenTechnique.NONE ? Component.translatable("expedition.myhunterxh.ask.bare") : Component.translatable(tarred.getTranslationKey());
+            Expedition.title(p, Component.translatable(key).withColor(0xFFE27A), Component.translatable(key + ".how", held));
+            sound(p, "block.note_block.bell", 1.5F, 0.7F);
+            return;
+        }
         Component name = what.label(NenCapabilityProvider.get(p));
         Expedition.title(p, name.copy().withColor(0xFFE27A), Component.translatable(quiet ? "expedition.myhunterxh.ask.still" : "expedition.myhunterxh.ask"));
         sound(p, "block.note_block.bell", 1.5F, 0.7F);
@@ -387,14 +528,28 @@ public final class BreathEncounter extends StoryEncounter {
         }
         if (ticks() < askedAt) return;
         askedAt = 0;
-        boolean held = asked.isHeld(NenCapabilityProvider.get(p)), moved = still && stood.distanceTo(p.position()) > STILL;
-        if (held && !moved) {
-            sound(p, "block.amethyst_block.resonate", 1.2F, 1.3F);
-            level.sendParticles(ParticleTypes.GLOW, p.getX(), p.getY(0.6), p.getZ(), 24, 0.4, 0.7, 0.4, 0.05);
-            return;
-        }
-        p.displayClientMessage(Component.translatable(moved && held ? "expedition.myhunterxh.ask.moved" : "expedition.myhunterxh.ask.missed",
-                asked.label(NenCapabilityProvider.get(p))), true);
+        boolean held = isHeld(NenCapabilityProvider.get(p)), moved = still && stood.distanceTo(p.position()) > STILL;
+        if (held && !moved) right(p);
+        else wrong(p, Component.translatable(moved && held ? "expedition.myhunterxh.ask.moved" : asked == Districts.Answer.CHANGE ? "expedition.myhunterxh.ask.tarred"
+                : "expedition.myhunterxh.ask.missed", asked.label(NenCapabilityProvider.get(p))));
+    }
+
+    private boolean isHeld(INenCapability cap) {
+        NenTechnique now = cap.isNenActivated() ? cap.getActiveTechnique() : NenTechnique.NONE;
+        return switch (asked) {
+            case CHANGE -> now != NenTechnique.NONE && now != tarred;
+            case PULSE -> true;
+            default -> asked.isHeld(cap);
+        };
+    }
+
+    private void right(ServerPlayer p) {
+        sound(p, "block.amethyst_block.resonate", 1.2F, 1.3F);
+        level.sendParticles(ParticleTypes.GLOW, p.getX(), p.getY(0.6), p.getZ(), 24, 0.4, 0.7, 0.4, 0.05);
+    }
+
+    private void wrong(ServerPlayer p, Component why) {
+        p.displayClientMessage(why, true);
         sound(p, "entity.warden.sonic_boom", 0.9F, 0.7F);
         burst(ParticleTypes.SCULK_SOUL, 80, 4);
         hurt(p, 1);
