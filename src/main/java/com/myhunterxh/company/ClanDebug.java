@@ -5,6 +5,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.myhunterxh.common.registry.ModBlocks;
+import com.myhunterxh.entity.ClanMemberEntity;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -15,6 +16,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 
@@ -120,6 +122,17 @@ public final class ClanDebug {
         clan.jenny = Math.max(clan.jenny, 40_000);
         clan.settle();
         Dispatch.refresh(clan, random);
+    }
+
+    /** Quién del clan no está a la vista, con su oficio y qué le ha pasado. */
+    public static List<String> missing(ServerLevel level, Clan clan, List<ClanMemberEntity> seen) {
+        List<String> out = new ArrayList<>();
+        for (Member m : clan.members) {
+            if (seen.stream().anyMatch(e -> m.id.equals(e.memberId()))) continue;
+            ClanMemberEntity e = Townsfolk.figure(m);
+            out.add(m.job + (m.away != 0 ? " fuera" : "") + (e == null ? " sin figura" : e.isRemoved() ? " quitado: " + e.getRemovalReason() : " en " + e.blockPosition().subtract(clan.banner)));
+        }
+        return out;
     }
 
     /** Gente nueva, que todavía no es del clan. */

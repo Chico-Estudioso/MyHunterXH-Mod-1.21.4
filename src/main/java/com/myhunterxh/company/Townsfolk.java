@@ -67,6 +67,8 @@ public final class Townsfolk {
         return e;
     }
 
+    static ClanMemberEntity figure(Member m) { return SEEN.get(m.id); }
+
     static void clear(Clan clan) {
         for (Member m : clan.members) {
             ClanMemberEntity e = SEEN.remove(m.id);

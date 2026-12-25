@@ -220,7 +220,7 @@ public final class ClanTests {
         for (int i = 1; i < 12; i++) helper.runAfterDelay(i * 10L, p::doTick);
         helper.runAfterDelay(120, () -> {
             List<ClanMemberEntity> all = level.getEntitiesOfClass(ClanMemberEntity.class, new AABB(at).inflate(60));
-            if (all.size() != clan.members.size()) helper.fail("Son " + clan.members.size() + " y se ven " + all.size());
+            if (all.size() != clan.members.size()) helper.fail("Son " + clan.members.size() + " y se ven " + all.size() + ": " + ClanDebug.missing(level, clan, all));
             Member pupil = clan.members.stream().filter(m -> m.job == Job.INSTRUCTOR).findFirst().orElseThrow();
             Building dojo = clan.first(BuildingKind.DOJO);
             BlockPos yard = dojo.at(dojo.kind.width / 2, 1, 3);
