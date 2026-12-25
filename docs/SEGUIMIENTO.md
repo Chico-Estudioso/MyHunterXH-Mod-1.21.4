@@ -510,6 +510,7 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Lo que salió al jugarlo en la CI:** un zarpazo que se pasaba de largo, la lluvia del Dragón tapada por el techo, el peso que no llegaba a tirar al suelo y la cabeza suelta de la
   Hidra, que moría en la primera pared. Fundido tampoco se podían devolver los balones de Razor: ahora lo hacen los golpes y la ráfaga. Y contra un jefe, siete de las nueve parejas
   quitaban menos que la espada sola. Arreglado todo; los números, en `BALANCE.md` §25.
+- **La vara de medir también fallaba:** a la espada no se le contaba lo que Neferpitou se cura y hay que volver a quitarle. Contra ella, fundirse parecía el doble de bueno, y no lo era.
 - **Decidido por mi cuenta:** un minuto fundido quita casi lo mismo que las dos mejores técnicas y la espada juntas, y nunca más. Contra un jefe, de media, algo más que la espada sola.
 - **Falta:** el modelo de cada bestia. Sin él no se elige al renacer, no hay bestia suelta (Y2) y la armonía no sube sola: se pone con el comando.
 - **Sin probar en juego:** T172–T177.

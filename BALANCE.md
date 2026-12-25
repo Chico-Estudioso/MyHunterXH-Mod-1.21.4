@@ -677,22 +677,25 @@ Se mide en **puntos**. Un punto es un golpe de base 1, que ya lleva el multiplic
 |---|---|---|---|---|---|---|---|---|
 | 91 % | 86 % | 97 % | 97 % | 90 % | 87 % | 97 % | 99 % | 94 % |
 
-**Contra los jefes**, cada uno al nivel con el que se llega a él. Entre paréntesis, lo que quita la espada sola en ese mismo tiempo; con un `+`, el jefe potenciado:
+**Contra los jefes**, cada uno al nivel con el que se llega a él. Es la media de dos tandas. Entre paréntesis, lo que quita la
+espada sola en ese mismo tiempo; con un `+`, el jefe potenciado:
 
 | Pareja | | | | | | | Frente a la espada |
 |---|---|---|---|---|---|---|---|
-| Fénix | Illumi: 100 % (79) | Neferpitou: 53 % (43) | Pouf+: 34 % (32) | Hisoka: 78 % (74) | Meruem: 35 % (32) | Uvogin+: 39 % (34) | ×1,15 |
-| Kukulkán | Hisoka: 84 % (75) | Meruem: 41 % (32) | Uvogin+: 41 % (33) | Razor: 75 % (72) | Illumi+: 59 % (54) | Neferpitou+: 51 % (27) | ×1,20 |
-| Kraken | Razor: 76 % (70) | Illumi+: 49 % (53) | Neferpitou+: 46 % (25) | Pouf: 66 % (45) | Hisoka+: 36 % (45) | Meruem+: 29 % (27) | ×1,13 |
-| Bloop | Pouf: 58 % (45) | Hisoka+: 47 % (44) | Meruem+: 31 % (26) | Uvogin: 49 % (45) | Razor+: 43 % (44) | Illumi: 100 % (66) | ×1,22 |
-| Dragón | Uvogin: 51 % (46) | Razor+: 45 % (44) | Illumi: 100 % (76) | Neferpitou: 41 % (41) | Pouf+: 49 % (32) | Hisoka: 67 % (72) | ×1,14 |
-| Grifo | Neferpitou: 55 % (40) | Pouf+: 40 % (30) | Hisoka: 62 % (70) | Meruem: 35 % (30) | Uvogin+: 36 % (32) | Razor: 75 % (69) | ×1,12 |
-| Cerbero | Meruem: 37 % (31) | Uvogin+: 36 % (32) | Razor: 69 % (69) | Illumi+: 55 % (53) | Neferpitou+: 39 % (25) | Pouf: 65 % (45) | ×1,19 |
-| Hidra | Illumi+: 51 % (52) | Neferpitou+: 40 % (25) | Pouf: 69 % (44) | Hisoka+: 44 % (43) | Meruem+: 27 % (27) | Uvogin: 51 % (45) | ×1,19 |
-| Pegaso | Hisoka+: 47 % (45) | Meruem+: 29 % (28) | Uvogin: 56 % (47) | Razor+: 38 % (45) | Illumi: 100 % (77) | Neferpitou: 50 % (43) | ×1,13 |
+| Fénix | Illumi: 99 % (90) | Neferpitou: 52 % (56) | Pouf+: 36 % (35) | Hisoka: 68 % (74) | Meruem: 36 % (31) | Uvogin+: 35 % (32) | ×1,02 |
+| Kukulkán | Hisoka: 84 % (75) | Meruem: 39 % (31) | Uvogin+: 41 % (31) | Razor: 78 % (73) | Illumi+: 64 % (55) | Neferpitou+: 48 % (45) | ×1,15 |
+| Kraken | Razor: 73 % (70) | Illumi+: 52 % (55) | Neferpitou+: 42 % (43) | Pouf: 62 % (47) | Hisoka+: 40 % (45) | Meruem+: 30 % (25) | ×1,05 |
+| Bloop | Pouf: 68 % (47) | Hisoka+: 48 % (44) | Meruem+: 29 % (25) | Uvogin: 50 % (44) | Razor+: 46 % (41) | Illumi: 100 % (67) | ×1,27 |
+| Dragón | Uvogin: 51 % (46) | Razor+: 41 % (42) | Illumi: 100 % (76) | Neferpitou: 48 % (55) | Pouf+: 44 % (34) | Hisoka: 67 % (72) | ×1,07 |
+| Grifo | Neferpitou: 54 % (54) | Pouf+: 40 % (33) | Hisoka: 62 % (70) | Meruem: 36 % (30) | Uvogin+: 33 % (30) | Razor: 64 % (69) | ×1,01 |
+| Cerbero | Meruem: 36 % (30) | Uvogin+: 34 % (30) | Razor: 68 % (70) | Illumi+: 52 % (54) | Neferpitou+: 38 % (42) | Pouf: 62 % (47) | ×1,07 |
+| Hidra | Illumi+: 51 % (53) | Neferpitou+: 40 % (42) | Pouf: 64 % (46) | Hisoka+: 45 % (44) | Meruem+: 26 % (24) | Uvogin: 50 % (45) | ×1,08 |
+| Pegaso | Hisoka+: 48 % (46) | Meruem+: 28 % (26) | Uvogin: 54 % (46) | Razor+: 42 % (43) | Illumi: 100 % (87) | Neferpitou: 55 % (58) | ×1,07 |
 
-De media, ×1,16. Un jefe no pelea dos veces igual y la misma pareja baila un 15 % de una tanda a otra, así que las diferencias pequeñas de la última columna son suerte. La CI
-pide que la media no baje de 1, y que ninguna se salga de entre 0,8 y 1,5.
+De media, ×1,09. Fénix y Grifo quedan casi a la par de la espada: lo que dan es otra manera de pelear. Un jefe no pelea dos veces igual y la misma pareja baila un 15 % de una
+tanda a otra, así que las diferencias pequeñas de la última columna son suerte. La CI pide que la media no baje de 1, y que ninguna se salga de entre 0,8 y 1,5.
+
+Neferpitou se cura a mitad del combate, así que hay que quitarle más de una vida entera (entre 1,3 y 1,9). Se cuenta igual para la espada que para la fusión.
 
 Se rinde menos que contra el muñeco porque un jefe se mueve, y fuera de su alcance se pierde más con una ráfaga que con un tajo.
 

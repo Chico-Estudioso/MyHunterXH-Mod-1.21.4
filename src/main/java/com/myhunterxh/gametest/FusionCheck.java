@@ -125,7 +125,7 @@ final class FusionCheck {
 
     private static void conclude(Pair pair, BossDef def, BossMode mode, BossBrain b) {
         String name = pair.id + " contra " + def.id() + " " + mode;
-        double took = b == null ? 1 : Math.min(1, b.damageTaken()), sword = since / (double) Math.max(1, BossCheck.swordTicks(def, mode));
+        double took = b == null ? 1 : Math.min(1, b.damageTaken()), sword = BossCheck.sword(def, mode, since);
         MyHunterXH.LOGGER.info("FUSION {}: {} s fundido, le quita {} % (solo con la espada, {} %)", name, since / 20,
                 String.format(Locale.ROOT, "%.0f", 100 * took), String.format(Locale.ROOT, "%.0f", 100 * sword));
         MyHunterXH.LOGGER.info("FUSION {}: a su alcance el {} % del tiempo; por partes: {}", name, 100 * near / Math.max(1, since), hands == null ? "" : hands.sources());
