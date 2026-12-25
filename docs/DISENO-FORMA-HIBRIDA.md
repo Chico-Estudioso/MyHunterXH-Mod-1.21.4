@@ -174,7 +174,7 @@ archivo suyo. Se quitan en la configuración con `fusion_screen_effects`, junto 
 5. Lo que para el tiempo se carga antes, y un golpe mientras se carga lo corta. Lo pegado con el tiempo parado no quita más de un 30 % de la vida de nadie.
 6. Dar un paso atrás no devuelve recargas, objetos ni bloques, y no levanta a quien haya muerto.
 
-La CI lo juega: cada ataque suelto, una fusión entera de cada pareja al lado del mismo minuto sin fundirse, y veintisiete peleas que tocan los catorce combates de jefe. Son las líneas
+La CI lo juega: cada ataque suelto, una fusión entera de cada pareja al lado del mismo minuto sin fundirse, y cincuenta y cuatro peleas que tocan los catorce combates de jefe. Son las líneas
 `PAREJA` y `FUSION`.
 
 ## Lo que hace falta de Blockbench

@@ -16,6 +16,7 @@ elegir al renacer. Para probarla ya, `/hxh fusion <pareja>` y la **J**.
 - **Poderes que no hay en otro sitio.** El Fénix devuelve lo que se ha roto. Kukulkán cambia cosas de sitio. El Kraken desarma. El Bloop calla a todos, también a ti. El Dragón hace que
   algo pese como una montaña o como una pluma. El Grifo pone reglas que también le obligan a él. Cerbero hace tres cosas a la vez. La Hidra devuelve los golpes. El Pegaso vuelve tres segundos atrás.
 - **Los golpes de todas:** tres seguidos, una ráfaga, un golpe pesado, agarrar a alguien o un bloque y lanzarlo, y rebotar en las paredes.
+  Con ellos también se devuelven los balones de Razor.
 - **El choque:** si dos ráfagas se encuentran, se traban. Gana quien lleve mejor el compás. También contra un jefe que suelte la suya.
 - **Cuatro estados nuevos:** Desangrarse, Desequilibrio, Derretirse y Al descubierto.
 - **Su propia barra** mientras dura, y una ficha con todo lo que hace la pareja, agachándote y pulsando la J.

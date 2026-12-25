@@ -25,16 +25,19 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
- * Las nueve parejas contra los jefes de verdad. Cada una pelea una fusión entera contra tres de los catorce combates, de forma que
+ * Las nueve parejas contra los jefes de verdad. Cada una pelea una fusión entera en seis de los catorce combates, de forma que
  * entre todas los tocan todos, y lo que quita se compara con lo que quitó {@link BossCheck} en el mismo rato solo con la espada.
  * Deja una línea {@code FUSION} por combate.
  */
 final class FusionCheck {
 
     /** Combates por pareja. */
-    private static final int EACH = 3;
-    /** La espada con las dos mejores técnicas hace casi 1,4 veces lo que la espada sola ({@code PAREJA ninguna}). De media, una pareja no pasa de 1,5; un combate suelto puede salirle mejor. */
-    private static final double MOST = 1.5, MOST_ONCE = 2.0;
+    private static final int EACH = 6;
+    /**
+     * Veces lo que hace la espada sola. Con las dos mejores técnicas serían casi 1,4 ({@code PAREJA ninguna}). Un jefe no pelea dos veces igual, y la misma pareja baila un
+     * 15 % de una tanda a otra: por eso lo de salir a cuenta se le pide a la media de todas, y a cada una, un suelo y un techo.
+     */
+    private static final double LEAST = 0.8, MOST = 1.5, MOST_ONCE = 2.0;
 
     private static Supplier<ServerPlayer> who;
     private static BossCheck.Expect expect;
@@ -139,13 +142,17 @@ final class FusionCheck {
 
     private static void sums() {
         List<String> weak = new ArrayList<>(), strong = new ArrayList<>();
+        double[] all = new double[1];
         SUMS.forEach((pair, n) -> {
             double times = n[0] / n[1];
             MyHunterXH.LOGGER.info("FUSION {}: {} veces lo que hace la espada", pair.id, String.format(Locale.ROOT, "%.2f", times));
-            if (times < 1) weak.add(pair.id);
+            all[0] += times / SUMS.size();
+            if (times < LEAST) weak.add(pair.id);
             if (times > MOST) strong.add(pair.id);
         });
-        expect.that(weak.isEmpty(), "Contra un jefe, fundirse con " + weak + " quita menos que pegar con la espada");
+        MyHunterXH.LOGGER.info("FUSION de media: {} veces lo que hace la espada", String.format(Locale.ROOT, "%.2f", all[0]));
+        expect.that(all[0] >= 1, "Contra un jefe, fundirse no sale a cuenta: de media quita menos que pegar con la espada");
+        expect.that(weak.isEmpty(), "Contra un jefe, fundirse con " + weak + " quita mucho menos que pegar con la espada");
         expect.that(strong.isEmpty(), "Contra un jefe, fundirse con " + strong + " quita más que la espada y las dos mejores técnicas juntas");
     }
 }

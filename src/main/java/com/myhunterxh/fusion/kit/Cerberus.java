@@ -41,7 +41,7 @@ public final class Cerberus extends PairKit {
             f.refresh();
             return true;
         }
-        boolean done = slot == 0 ? scent(1) : howl(1);
+        boolean done = slot == 0 ? scent(1) : howl();
         if (done) others(slot);
         return done;
     }
@@ -65,7 +65,7 @@ public final class Cerberus extends PairKit {
         paths = 0;
         f.after(8, () -> {
             if (did != 0) scent(0.5);
-            if (did != 1) howl(0.5);
+            if (did != 1) howl();
             if (did != 2) bite(1, 0.5);
         });
     }
@@ -97,7 +97,7 @@ public final class Cerberus extends PairKit {
     // ── Aullido ───────────────────────────────────────────────────────────────
 
     /** Todos van a por él, dejan a los suyos en paz y se olvidan de cubrirse. */
-    private boolean howl(double share) {
+    private boolean howl() {
         List<LivingEntity> near = f.near(p.position(), 14).stream().filter(e -> e instanceof Mob && (Aim.hostile(e) || ((Mob) e).getTarget() != null)).toList();
         f.sound("entity.wolf.howl", 1.6F, 0.8F);
         f.wave(p.position().add(0, 1, 0), 10);
