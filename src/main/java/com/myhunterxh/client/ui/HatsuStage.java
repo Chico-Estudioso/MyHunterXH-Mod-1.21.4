@@ -106,6 +106,7 @@ public final class HatsuStage {
         if (flying) {
             if (firstPulse) style(d.animStyle(), casterX, mid, flight);
             for (CustomEffect effect : d.effects()) effect(effect, flight, floor);
+            if (d.mirror()) mirror(casterX - 20, mid - 6, flight);
             if (firstPulse) self(casterX, mid, flight);
         }
         if (d.castMode() != HatsuCastMode.INSTANT && frame != null && released < Math.max(held, 0.01F)) {
@@ -161,6 +162,17 @@ public final class HatsuStage {
             case CHAIN -> chain(p);
             case DASH -> afterimage(p, floor);
             case SEED -> seed(p, floor);
+        }
+    }
+
+    /** Lo mismo, hacia atrás. */
+    private void mirror(int x, int y, float p) {
+        for (int i = 5; i >= 0; i--) {
+            float at = p * 2 - i * 0.08F;
+            if (at < 0 || at > 1.4F) continue;
+            float bx = Mth.lerp(at, x, left);
+            if (i > 0) dot(bx, y, 2, NenUI.withAlpha(color, 170 - i * 28));
+            else ball(bx, y, 3, color);
         }
     }
 

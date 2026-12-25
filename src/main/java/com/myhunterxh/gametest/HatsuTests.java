@@ -473,13 +473,17 @@ public final class HatsuTests {
 
     /**
      * Los Hatsus propios más fuertes que deja montar el Creador, sin contar los puntos, al lado de las técnicas más fuertes del mod. Sin
-     * Calamidades no pasan de media tabla; con las cinco, por encima de casi todas y por debajo de la más fuerte. Líneas {@code CREADOR}.
+     * Calamidades no pasan de media tabla; con las ocho, por encima de casi todas y por debajo de la más fuerte. Líneas {@code CREADOR}.
      */
     @GameTest(template = FLOOR, batch = "hatsus_propios", timeoutTicks = 12_000)
     public static void ownTechniquesKnowTheirPlace(GameTestHelper helper) {
         CustomEffect[] five = {CustomEffect.PROJECTILE, CustomEffect.BEAM, CustomEffect.IMPACT, CustomEffect.CHAIN, CustomEffect.ZONE};
         CustomEffect[] six = {CustomEffect.PROJECTILE, CustomEffect.BEAM, CustomEffect.IMPACT, CustomEffect.CHAIN, CustomEffect.ZONE, CustomEffect.SEED};
-        Consumer<HatsuDraft> longest = d -> d.set(HatsuDial.DURATION, 240), echo = d -> d.set(HatsuDial.ECHO, 0.4);
+        Consumer<HatsuDraft> longest = d -> d.set(HatsuDial.DURATION, 240), echo = d -> {
+            d.set(HatsuDial.ECHO, 0.4);
+            d.set(HatsuDial.EMBER, 0.2);
+            d.set(HatsuDial.MIRROR, 1);
+        };
         List<Own> made = List.of(
                 own("proyectil", 0, HatsuCastMode.CHARGE, d -> {}, CustomEffect.PROJECTILE),
                 own("cinco proyectiles", 0, HatsuCastMode.CHARGE, d -> d.set(HatsuDial.MULTISHOT, 4), CustomEffect.PROJECTILE),
@@ -488,11 +492,11 @@ public final class HatsuTests {
                 own("todo", 0, HatsuCastMode.CHARGE, longest, five),
                 own("rayo canalizado", 0, HatsuCastMode.CHANNELED, d -> {}, CustomEffect.BEAM),
                 own("zona canalizada", 0, HatsuCastMode.CHANNELED, longest, CustomEffect.ZONE),
-                own("proyectil", 5, HatsuCastMode.CHARGE, echo, CustomEffect.PROJECTILE),
-                own("semilla", 5, HatsuCastMode.CHARGE, echo, CustomEffect.SEED),
-                own("todo", 5, HatsuCastMode.CHARGE, longest.andThen(echo), six),
-                own("rayo canalizado", 5, HatsuCastMode.CHANNELED, echo, CustomEffect.BEAM),
-                own("todo canalizado", 5, HatsuCastMode.CHANNELED, longest.andThen(echo), six));
+                own("proyectil", 8, HatsuCastMode.CHARGE, echo, CustomEffect.PROJECTILE),
+                own("semilla", 8, HatsuCastMode.CHARGE, echo, CustomEffect.SEED),
+                own("todo", 8, HatsuCastMode.CHARGE, longest.andThen(echo), six),
+                own("rayo canalizado", 8, HatsuCastMode.CHANNELED, echo, CustomEffect.BEAM),
+                own("todo canalizado", 8, HatsuCastMode.CHANNELED, longest.andThen(echo), six));
         List<String> wrong = new ArrayList<>(), known = List.of("nen_ball", "ripper_cyclotron", "double_orb", "big_bang_impact", "rose_bomb");
         boolean breaks = NenConfig.COMMON.impactBlockDamage.get();
         NenConfig.COMMON.impactBlockDamage.set(false);
@@ -510,9 +514,9 @@ public final class HatsuTests {
                 float strongest = known.stream().map(hits::get).max(Float::compare).orElse(0F);
                 hits.forEach((name, hit) -> {
                     if (name.startsWith("0 ") && hit > hits.get("ripper_cyclotron")) wrong.add(name + " quita " + hit + " sin ninguna Calamidad");
-                    if (name.startsWith("5 ") && hit > strongest) wrong.add(name + " quita " + hit + ", más que la técnica más fuerte (" + strongest + ")");
+                    if (name.startsWith("8 ") && hit > strongest) wrong.add(name + " quita " + hit + ", más que la técnica más fuerte (" + strongest + ")");
                 });
-                if (hits.get("5 todo") < hits.get("ripper_cyclotron")) wrong.add("Ni con las cinco Calamidades pasa de " + hits.get("5 todo"));
+                if (hits.get("8 todo") < hits.get("ripper_cyclotron")) wrong.add("Ni con todas las Calamidades pasa de " + hits.get("8 todo"));
                 if (!wrong.isEmpty()) helper.fail(String.join(" | ", wrong));
                 helper.succeed();
                 return;

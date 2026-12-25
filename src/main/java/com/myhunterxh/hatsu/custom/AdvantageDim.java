@@ -42,7 +42,9 @@ public enum AdvantageDim {
     CHAIN_RANGE(6.0, 0.6, NenType.EMITTER, null, CustomHatsuData::chainRange),
     ECHO(0.0, 25.0, NenType.TRANSMUTER, NenType.SPECIALIST, d -> d.echo()),
     MARK(0.0, 40.0, NenType.MANIPULATOR, NenType.SPECIALIST, d -> d.mark()),
-    SHIELD(0.0, 3.0, NenType.ENHANCER, NenType.CONJURER, d -> d.shield());
+    SHIELD(0.0, 3.0, NenType.ENHANCER, NenType.CONJURER, d -> d.shield()),
+    EMBER(0.0, 40.0, NenType.TRANSMUTER, NenType.ENHANCER, d -> d.ember()),
+    MIRROR(0.0, 5.0, NenType.CONJURER, NenType.MANIPULATOR, d -> d.mirror() ? 1 : 0);
 
     private final double baseline;
     private final double costPerUnit;

@@ -38,7 +38,9 @@ public enum Counterpart {
     POST_LOCK(7),         // bloqueo de otras técnicas tras usarla
     ANNOUNCE(6),          // retardo obligatorio (la "declaras")
     /** No gasta aura: gasta vida. */
-    BLOOD(8, Teaching.SANGRE);
+    BLOOD(8, Teaching.SANGRE),
+    /** Fuera de compás sale a la mitad. */
+    COMPASS(6, Teaching.COMPAS);
 
     private final int credit;
     /** Quién la enseña, o null si la sabe todo el mundo. */
@@ -63,6 +65,7 @@ public enum Counterpart {
             case SNIPER -> d.castMode() != HatsuCastMode.INSTANT; // al instante no hay nada que preparar
             case FRAGILE -> d.castMode() == HatsuCastMode.CHANNELED || d.castMode() == HatsuCastMode.CAST_TIME;
             case LONG_CHARGE -> d.castMode() == HatsuCastMode.CHARGE;
+            case COMPASS -> d.castMode() != HatsuCastMode.CHANNELED;
             case IMPRECISE -> d.effects().contains(CustomEffect.PROJECTILE);
             case SHORT_RANGE -> HatsuDial.RANGE.usedBy(d.effects());
             case SINGLE_TARGET -> d.effects().contains(CustomEffect.PROJECTILE) && d.multishot() > 0

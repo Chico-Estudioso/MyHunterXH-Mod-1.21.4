@@ -84,13 +84,13 @@ public final class HatsuBalance {
 
     /** El aura que cuesta: la elegida, y nunca menos de lo que pide lo que hace. */
     public static float aura(CustomHatsuData d) {
-        double least = 2 * power(d) + 1.5 * d.selfHeal() + 4 * d.shield() + (d.selfBuff() ? 5 : 0) + (d.effects().contains(CustomEffect.DASH) ? d.range() / 4 : 0);
+        double least = (d.mirror() ? 2.5 : 2) * power(d) + 1.5 * d.selfHeal() + 4 * d.shield() + (d.selfBuff() ? 5 : 0) + (d.effects().contains(CustomEffect.DASH) ? d.range() / 4 : 0);
         return (float) Math.max(d.baseCost(), Math.round(least));
     }
 
     /** Los ticks que tarda en recargarse: los elegidos, y nunca menos de los que pide lo que hace. */
     public static int rest(CustomHatsuData d) {
-        double least = 7 * power(d) + 8 * d.selfHeal() + 40 * d.shield() + 200 * d.mark() + (d.selfBuff() ? 60 : 0);
+        double least = 7 * power(d) + 8 * d.selfHeal() + 40 * d.shield() + 200 * d.mark() + 200 * d.ember() + (d.selfBuff() ? 60 : 0);
         if (d.effects().contains(CustomEffect.DASH)) least = Math.max(least, 20 + d.range());
         if (d.effects().contains(CustomEffect.PULL)) least = Math.max(least, 40);
         if (d.effects().contains(CustomEffect.ENSNARE)) least = Math.max(least, d.durationTicks() * 1.25); // que nadie se quede clavado para siempre

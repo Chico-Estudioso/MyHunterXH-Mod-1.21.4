@@ -20,7 +20,13 @@ public enum Teaching {
     /** Pap se cierra sobre lo que quiere. */
     CORAZA(Realm.GRIETA),
     /** Zobae no deja morir a cambio de no dejar vivir. */
-    SANGRE(Realm.BLANCO);
+    SANGRE(Realm.BLANCO),
+    /** Tizne tizna lo que se repite. */
+    BRASA(Realm.FRAGUAS),
+    /** De Numa se ve el reflejo, y el golpe cae al otro lado. */
+    REFLEJO(Realm.MAR_COLGANTE),
+    /** Nana canta, y hay que entrar a tiempo. */
+    COMPAS(Realm.TIERRA_VIVA);
 
     public final Realm realm;
 
@@ -31,6 +37,9 @@ public enum Teaching {
         for (Teaching t : values()) if (t.realm == realm) return t;
         return null;
     }
+
+    /** Las tres de detrás de la Segunda Muralla enseñan maneras de usar un Hatsu, no a pegar más. */
+    public boolean isOuter() { return realm.belt == Realm.Belt.OUTER; }
 
     private String key() { return "hatsu.myhunterxh.custom.teaching." + name().toLowerCase(Locale.ROOT); }
 

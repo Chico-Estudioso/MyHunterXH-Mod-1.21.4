@@ -37,6 +37,10 @@ public enum HatsuDial {
     MARK(Teaching.MARCA, AdvantageDim.MARK, 0, 0.3, 0.05, 0, CustomHatsuData::mark, PROJECTILE, BEAM, ZONE, IMPACT, CHAIN, SEED),
     /** Corazones dorados al lanzarla, de dos en dos. */
     SHIELD(Teaching.CORAZA, AdvantageDim.SHIELD, 0, 4, 1, 0, CustomHatsuData::shield),
+    /** Lo que de más le quita la misma técnica a quien ya le diste con ella hace poco. */
+    EMBER(Teaching.BRASA, AdvantageDim.EMBER, 0, 0.2, 0.05, 0, CustomHatsuData::ember, PROJECTILE, BEAM, ZONE, IMPACT, CHAIN, SEED),
+    /** Sale también hacia atrás. */
+    MIRROR(Teaching.REFLEJO, AdvantageDim.MIRROR, 0, 1, 1, 0, d -> d.mirror() ? 1 : 0, PROJECTILE, BEAM),
     AURA_COST(AdvantageDim.CHEAP, 2, 60, 2, 20, CustomHatsuData::baseCost),
     COOLDOWN(AdvantageDim.FAST_COOLDOWN, 0, 200, 10, 60, CustomHatsuData::cooldownTicks);
 

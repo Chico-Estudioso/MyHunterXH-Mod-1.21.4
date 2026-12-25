@@ -50,7 +50,9 @@ public record CustomHatsuData(
         double chainRange,
         float echo,
         float mark,
-        int shield) {
+        int shield,
+        float ember,
+        boolean mirror) {
 
     /** Una técnica nueva del tipo dado (ver {@link HatsuDraft}). */
     public static CustomHatsuData defaultFor(NenType type) { return new HatsuDraft(type).build(); }
@@ -91,6 +93,8 @@ public record CustomHatsuData(
         t.putFloat("echo", echo);
         t.putFloat("mark", mark);
         t.putInt("shield", shield);
+        t.putFloat("ember", ember);
+        t.putBoolean("mirror", mirror);
         return t;
     }
 
@@ -139,7 +143,9 @@ public record CustomHatsuData(
                 t.contains("chainRange") ? t.getDouble("chainRange") : 6.0,
                 t.getFloat("echo"),
                 t.getFloat("mark"),
-                t.getInt("shield"));
+                t.getInt("shield"),
+                t.getFloat("ember"),
+                t.getBoolean("mirror"));
     }
 
     /** Código compartible (Base64 del NBT en formato texto SNBT). */
