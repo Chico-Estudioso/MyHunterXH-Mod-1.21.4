@@ -7,6 +7,7 @@ import com.myhunterxh.client.ui.GuiActor;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.common.registry.ModEntities;
+import com.myhunterxh.company.Advice;
 import com.myhunterxh.company.Building;
 import com.myhunterxh.company.BuildingKind;
 import com.myhunterxh.company.Candidate;
@@ -20,6 +21,7 @@ import com.myhunterxh.company.Member;
 import com.myhunterxh.company.Mission;
 import com.myhunterxh.company.Recruiting;
 import com.myhunterxh.company.Report;
+import com.myhunterxh.company.Staff;
 import com.myhunterxh.company.Stock;
 import com.myhunterxh.company.Topic;
 import com.myhunterxh.company.Works;
@@ -80,6 +82,8 @@ public class ClanScreen extends PickScreen {
             tab = m != null && (m.job == Job.INSTRUCTOR || m.job == Job.ALUMNO) ? Tab.DOJO : Tab.GENTE;
             rows = list();
             sel = Math.max(0, rows.indexOf(m));
+        } else if (focus.startsWith("candidate:")) {
+            go("GENTE", focus.substring(10));
         }
         rows = list();
     }
@@ -101,6 +105,12 @@ public class ClanScreen extends PickScreen {
         note = CommonComponents.EMPTY;
         sure = null;
         return this;
+    }
+
+    /** Lleva a una pestaña y a lo que tenga ese nombre, si está. */
+    private void go(String to, String id) {
+        show(Tab.valueOf(to));
+        for (int i = 0; i < rows.size(); i++) if (String.valueOf(key(rows.get(i))).equals(id)) select(i);
     }
 
     /** Para las fotos: elige esa fila. */
@@ -152,7 +162,7 @@ public class ClanScreen extends PickScreen {
     }
 
     private static void ask(String action) { PacketDistributor.sendToServer(new ClanActionPacket(action)); }
-    private static Component ui(String key, Object... args) { return Clan.tr("ui." + key, args); }
+    private static net.minecraft.network.chat.MutableComponent ui(String key, Object... args) { return Clan.tr("ui." + key, args); }
     private static String money(long n) { return String.format("%,d", n); }
 
     @Override
@@ -180,10 +190,12 @@ public class ClanScreen extends PickScreen {
         int fy = top() + H - 24;
         Component low = !note.getString().isEmpty() ? note : clan.banner == null ? Clan.tr("moving") : clan.unpaid ? ui("unpaid", money(clan.wages()))
                 : clan.hungry ? ui("hungry") : CommonComponents.EMPTY;
+        Report read = tab == Tab.SEDE && low.getString().isEmpty() && current() instanceof Report r ? r : null;
+        if (read != null) low = ui("day_short", read.day()).append(" · ").append(read.text());
         g.fill(x, fy - 1, x + w, fy, 0xFF2C2838);
-        boolean alarm = note.getString().isEmpty();
-        if (this.font.width(low) <= w) g.drawCenteredString(this.font, low, x + w / 2, fy + 6, alarm ? BAD : GOLD);
-        else lines(g, low, x, fy + 2, w, 2, alarm ? BAD : GOLD);
+        int color = !note.getString().isEmpty() ? GOLD : read == null || read.tone() < 0 ? BAD : read.tone() > 0 ? GOOD : TEXT;
+        if (this.font.width(low) <= w) g.drawCenteredString(this.font, low, x + w / 2, fy + 6, color);
+        else lines(g, low, x, fy + 2, w, 2, color);
         if (rows.isEmpty()) g.drawCenteredString(this.font, ui("empty." + tab.name().toLowerCase(Locale.ROOT)), left() + W / 2, top() + H / 2, DIM);
     }
 
@@ -235,8 +247,8 @@ public class ClanScreen extends PickScreen {
         } else if (row instanceof Candidate c) {
             cell(g, x, y, w, h, on, hover, OFF);
             NenUI.fitText(g, this.font, Component.literal(c.who.name), x + 7, ty, 56, color);
-            Component state = ui(Recruiting.convinced(c) ? "convinced" : "candidate");
-            NenUI.fitText(g, this.font, state, x + 66, ty, w - 70, Recruiting.convinced(c) ? GOOD : DIM);
+            boolean ready = Recruiting.ready(clan, c);
+            NenUI.fitText(g, this.font, ui(ready ? "convinced" : "candidate"), x + 66, ty, w - 70, ready ? GOOD : DIM);
         } else if (row instanceof Building b) {
             cell(g, x, y, w, h, on, hover, b.broken ? BAD : b.works ? GOLD : GOOD);
             item(g, new ItemStack(b.kind.icon()), x + 5, y + 1, 16);
@@ -283,7 +295,7 @@ public class ClanScreen extends PickScreen {
     @Override
     protected void detail(GuiGraphics g, int i, int x, int y, int w, int h, int mouseX, int mouseY) {
         Object row = rows.get(i);
-        if (tab == Tab.SEDE) seat(g, (Report) row, x, y, w, h);
+        if (tab == Tab.SEDE) seat(g, x, y, w);
         else if (tab == Tab.DOJO && row instanceof Member m) pupil(g, m, x, y, w);
         else if (row instanceof Member m) member(g, m, x, y, w, mouseX, mouseY);
         else if (row instanceof Candidate c) candidate(g, c, x, y, w, mouseX, mouseY);
@@ -294,8 +306,10 @@ public class ClanScreen extends PickScreen {
         else ark(g, row, x, y, w);
     }
 
-    /** Cómo va el clan, y entero lo que dice el libro. */
-    private void seat(GuiGraphics g, Report r, int x, int y, int w, int h) {
+    private Advice advice() { return Advice.next(clan, ClientNenData.localPlayer(), this.minecraft.player == null ? null : this.minecraft.player.getInventory()); }
+
+    /** Cómo va el clan, y qué conviene hacer ahora. */
+    private void seat(GuiGraphics g, int x, int y, int w) {
         int level = clan.level();
         stage(g, x, y, w, 46, PURPLE);
         showcase(g, new ItemStack(ModBlocks.CLAN_BANNER.get()), x + 24, y + 24, 32, PURPLE);
@@ -316,8 +330,8 @@ public class ClanScreen extends PickScreen {
             g.drawString(this.font, facts[i][1], fx + each - 5 - this.font.width(facts[i][1]), fy + 4, bad ? BAD : TEXT, false);
             NenUI.fitText(g, this.font, ui(facts[i][0]), fx + 7, fy + 4, each - 16 - this.font.width(facts[i][1]), DIM);
         }
-        g.drawString(this.font, ui("day_short", r.day()), x, y + 113, DIM, false);
-        lines(g, r.text(), x, y + 124, w, 3, r.tone() < 0 ? BAD : r.tone() > 0 ? GOOD : TEXT);
+        cell(g, x, y + 110, w, 42, true, false, GOLD);
+        lines(g, advice().text(), x + 8, y + 115, w - 14, 3, TEXT);
     }
 
     private void face(GuiGraphics g, Member m, int x, int y, int w, int h, int mouseX, int mouseY) {
@@ -343,10 +357,11 @@ public class ClanScreen extends PickScreen {
     private void member(GuiGraphics g, Member m, int x, int y, int w, int mouseX, int mouseY) {
         face(g, m, x, y, 74, 100, mouseX, mouseY);
         int tx = x + 80, tw = w - 80, ty = about(g, m, tx, y + 1, tw - 78);
+        Clan.Doing doing = clan.doing(m);
         Component state = m.away != 0 ? ui("back_in", clock(clan.mission(m.away) == null ? 0 : clan.mission(m.away).ends - clan.clock))
-                : m.hurt > 0 ? ui("hurt_for", clock(m.hurt)) : m.job == Job.NINGUNO ? ui("idle") : clan.works(m) ? ui("output", Math.round(clan.output(m) * 100)) : ui("stopped");
-        lines(g, state, tx, ty + 2, tw - 78, 2, m.hurt > 0 ? BAD : m.away != 0 ? 0xFF5FC8FF : clan.works(m) ? GOOD : DIM);
-        lines(g, ui("record", m.days, m.missions), tx, ty + 28, tw - 78, 2, DIM);
+                : m.hurt > 0 ? ui("hurt_for", clock(m.hurt)) : doing.text();
+        lines(g, state, tx, ty + 2, tw - 78, 4, m.hurt > 0 ? BAD : m.away != 0 ? 0xFF5FC8FF : doing.fine() ? GOOD : GOLD);
+        lines(g, ui("record", m.days, m.missions), tx, ty + 46, tw - 78, 2, DIM);
         hexagon(g, m, x + w - 38, y + 48, 30);
         lines(g, m.job.what(), x, y + 104, w, 2, TEXT);
     }
@@ -370,13 +385,21 @@ public class ClanScreen extends PickScreen {
         int tx = x + 80, tw = w - 80;
         about(g, c.who, tx, y + 1, tw - 78);
         hexagon(g, c.who, x + w - 38, y + 38, 24);
-        Component stays = ui("stays", Math.max(1, c.until - clan.day() + 1));
-        NenUI.fitText(g, this.font, stays, tx, y + 38, tw - 78, DIM);
-        NenUI.fitText(g, this.font, ui("talks", Recruiting.TALKS - c.talks), tx, y + 49, tw - 78, c.talks < Recruiting.TALKS ? TEXT : BAD);
-        bar(g, tx, y + 67, tw - 78, 5, Recruiting.convinced(c) ? 1 : c.interest / (float) Candidate.CONVINCED, Recruiting.convinced(c) ? GOOD : GOLD);
-        // Lo que busca lo deja caer; lo que no, hay que descubrirlo.
-        int ty = y + 81;
-        for (Topic t : c.likes) ty = lines(g, Component.literal("«").append(t.hint()).append("»"), x, ty, w, 2, c.told.contains(t) ? GOOD : TEXT);
+        NenUI.fitText(g, this.font, ui("talent"), tx, y + 40, tw - 78, DIM);
+        Job talent = Staff.talent(c.who);
+        NenUI.fitText(g, this.font, talent.label(), tx, y + 51, tw - 78, talent.color);
+        // Lo que hace falta para que se quede: lo que hay, en verde; lo que no, con cómo conseguirlo.
+        Component no = Recruiting.noRoom(clan);
+        int ty = ask(g, Topic.CASA, no == null, no, x, y + 82, w);
+        for (Topic t : c.asks) if (t != Topic.CASA) ty = ask(g, t, t.backedBy(clan), t.how(clan), x, ty, w);
+    }
+
+    private int ask(GuiGraphics g, Topic t, boolean has, Component how, int x, int y, int w) {
+        cell(g, x, y, w, 22, false, false, has ? GOOD : BAD);
+        g.drawString(this.font, has ? "✔" : "✘", x + 6, y + 7, has ? GOOD : BAD, false);
+        g.drawString(this.font, t.label(), x + 18, y + 2, has ? GOOD : TEXT, false);
+        NenUI.fitText(g, this.font, has ? Component.literal("«").append(t.hint()).append("»") : how, x + 18, y + 12, w - 22, has ? DIM : GOLD);
+        return y + 24;
     }
 
     private void works(GuiGraphics g, BuildingKind kind, Building b, int x, int y, int w) {
@@ -399,7 +422,8 @@ public class ClanScreen extends PickScreen {
         if (b != null && b.works) {
             bar(g, x, ty + 5, w, 6, Works.progress(b), GOLD);
             long hands = clan.members.stream().filter(m -> m.job == Job.CONSTRUCTOR && clan.works(m)).count();
-            lines(g, hands == 0 ? ui("no_builders") : ui("building", Math.round(Works.progress(b) * 100), hands), x, ty + 16, w, 2, hands == 0 ? BAD : GOLD);
+            boolean waits = clan.buildings.stream().filter(o -> o.works).findFirst().orElse(b) != b;
+            lines(g, waits ? ui("queued") : hands == 0 ? ui("no_builders") : ui("building", Math.round(Works.progress(b) * 100), hands), x, ty + 16, w, 2, GOLD);
         } else if (cost == null) {
             g.drawString(this.font, Clan.tr("build.top"), x, ty + 3, GOOD, false);
         } else {
@@ -572,8 +596,18 @@ public class ClanScreen extends PickScreen {
         int x = detailX(), w = detailW(), y = listY() + bodyH() - 17, half = w / 2 - 2;
         Object row = current();
         if (tab == Tab.SEDE) {
-            out.add(new Act(ui("rename"), x, y, half, 16, true, () -> this.minecraft.setScreen(new ClanNameScreen(this, clan.name))));
-            out.add(new Act(ui(sure == PURSE ? "move_sure" : "move"), x + half + 4, y, half, 16, clan.banner != null, () -> twice(PURSE, "move")));
+            String todo = advice().action();
+            int each = w / 4;
+            out.add(new Act(ui("do." + (todo.isEmpty() ? "wait" : todo.substring(0, todo.indexOf('|') < 0 ? todo.length() : todo.indexOf('|')))), x, y, 2 * each - 2, 16, !todo.isEmpty(), () -> {
+                String[] a = todo.split("\\|", -1);
+                if (a[0].equals("tab")) go(a[1], a[2]);
+                else ask(todo);
+            }));
+            out.add(new Act(ui("rename"), x + 2 * each, y, each - 2, 16, true, () -> this.minecraft.setScreen(new ClanNameScreen(this, clan.name))));
+            out.add(new Act(ui(sure == PURSE ? "sure" : "move"), x + 3 * each, y, each, 16, clan.banner != null, () -> {
+                if (sure != PURSE) note = ui("move_sure");
+                twice(PURSE, "move");
+            }));
         } else if (tab == Tab.DOJO && row instanceof Member m) {
             INenCapability cap = ClientNenData.localPlayer();
             if (m.job == Job.INSTRUCTOR && cap != null) for (HunterAttribute a : HunterAttribute.values()) {
@@ -589,19 +623,16 @@ public class ClanScreen extends PickScreen {
                 out.add(new Act(j == m.job ? Component.literal("• ").append(j.label()) : j.label(), x + i % 5 * each, listY() + 126 + i / 5 * 16, each - 2, 14,
                         free && m.away == 0, () -> ask("job|" + m.id + "|" + j.name())));
             }
+            out.add(new Act(ui(m.chosen ? "free" : "free_on"), x, y + 1, half, 14, m.chosen && m.away == 0, () -> ask("free|" + m.id)));
             out.add(new Act(ui(m.id.equals(sure) ? "dismiss_sure" : "dismiss"), x + half + 4, y + 1, half, 14, m.away == 0, () -> twice(m.id, "dismiss|" + m.id)));
         } else if (row instanceof Candidate c) {
-            int each = w / 3;
-            for (Topic t : Topic.values()) {
-                int i = t.ordinal();
-                out.add(new Act(t.label(), x + i % 3 * each, listY() + 124 + i / 3 * 16, each - 2, 14, !c.told.contains(t) && c.talks < Recruiting.TALKS && !Recruiting.convinced(c),
-                        () -> ask("talk|" + c.who.id + "|" + t.name())));
-            }
-            out.add(new Act(ui("ad", money(Recruiting.AD)), x, y, half, 16, clan.jenny >= Recruiting.AD, () -> ask("ad")));
-            out.add(new Act(ui("join"), x + half + 4, y, half, 16, Recruiting.convinced(c), () -> ask("join|" + c.who.id)));
+            int ad = Recruiting.adPrice(clan), price = Recruiting.price(clan, c);
+            out.add(new Act(ad == 0 ? ui("ad_free") : ui("ad", money(ad)), x, y, half, 16, clan.jenny >= ad, () -> ask("ad")));
+            out.add(new Act(price == 0 ? ui("join") : ui("join_paid", money(price)), x + half + 4, y, half, 16, Recruiting.noRoom(clan) == null && clan.jenny >= price, () -> ask("join|" + c.who.id)));
         } else if (row instanceof BuildingKind k) {
             boolean can = ClanActions.refusal(clan, k) == null && Stock.covers(clan, this.minecraft.player.getInventory(), k.cost(1));
-            out.add(new Act(ui("build"), x, y, w, 16, can, () -> {
+            out.add(new Act(ui("raise"), x, y, half, 16, can, () -> ask("raise|" + k)));
+            out.add(new Act(ui("build"), x + half + 4, y, half, 16, can, () -> {
                 PlotPlacer.begin(clan, k);
                 onClose();
             }));
@@ -615,11 +646,17 @@ public class ClanScreen extends PickScreen {
             List<Member> team = team();
             Component no = Dispatch.refusal(clan, m, team);
             Component label = no != null ? team.isEmpty() ? ui("pick", Dispatch.TEAM) : no : ui("send", Dispatch.chance(m.errand, team));
-            out.add(new Act(label, x, y, w, 16, no == null, () -> {
+            out.add(new Act(ui("auto_team"), x, y, w / 3 - 2, 16, true, () -> {
+                List<Member> go = Dispatch.pick(clan, m);
+                this.team.clear();
+                (go.isEmpty() ? Dispatch.strongest(clan, m.errand, Dispatch.TEAM) : go).forEach(who -> this.team.add(who.id));
+            }));
+            out.add(new Act(label, x + w / 3 + 2, y, w - w / 3 - 2, 16, no == null, () -> {
                 ask("send|" + m.id + "|" + String.join(",", this.team.stream().map(UUID::toString).toList()));
                 this.team.clear();
             }));
         } else if (row == PURSE) {
+            out.add(new Act(ui("store"), x, y - 36, w, 16, true, () -> ask("store")));
             INenCapability cap = ClientNenData.localPlayer();
             int pocket = cap == null ? 0 : cap.getJenny(), room = Math.max(0, clan.jennyRoom() - clan.jenny), each = w / 3;
             int[] steps = {1_000, 10_000, 0};
@@ -629,7 +666,8 @@ public class ClanScreen extends PickScreen {
                 out.add(new Act(steps[i] == 0 ? ui("all_out") : Component.literal("− " + money(away)), x + i * each, y, each - 2, 16, away > 0 && clan.jenny >= away, () -> ask("withdraw|" + away)));
             }
         } else if (row instanceof Item item) {
-            out.add(new Act(ui("take", Math.min(clan.stock(item), 64)), x, y, w, 16, clan.stock(item) > 0,
+            out.add(new Act(ui("store"), x + half + 4, y, half, 16, true, () -> ask("store")));
+            out.add(new Act(ui("take", Math.min(clan.stock(item), 64)), x, y, half, 16, clan.stock(item) > 0,
                     () -> ask("take|" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item))));
         }
         return out;

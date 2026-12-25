@@ -21,6 +21,8 @@ public final class Building {
     double due;
     /** Falta su puesto de trabajo: quien trabaja aquí para. */
     public boolean broken;
+    /** Cuánto lleva roto, en repasos: al rato lo reponen solos. */
+    int mend;
 
     public Building(int id, BuildingKind kind, BlockPos origin, Rotation turn) {
         this.id = id;
@@ -63,6 +65,11 @@ public final class Building {
             case CLOCKWISE_180 -> origin.offset(w - x, y, d - z);
             case COUNTERCLOCKWISE_90 -> origin.offset(z, y, w - x);
         };
+    }
+
+    /** ¿Cae esa columna dentro de la huella, más {@code margin}? */
+    public boolean covers(int x, int z, int margin) {
+        return x >= origin.getX() - margin && x < origin.getX() + sizeX() + margin && z >= origin.getZ() - margin && z < origin.getZ() + sizeZ() + margin;
     }
 
     public BlockPos middle() { return origin.offset(sizeX() / 2, 1, sizeZ() / 2); }

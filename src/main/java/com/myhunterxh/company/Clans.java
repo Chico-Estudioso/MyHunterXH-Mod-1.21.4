@@ -173,6 +173,32 @@ public final class Clans extends SavedData {
         ClanViewPacket.open(p, clan, focus);
     }
 
+    /** Al hablar con alguien: su ficha, si es de los tuyos o ha venido a verte. */
+    public static void talk(ServerPlayer p, UUID who) {
+        for (Clan clan : of(p.server).everyone()) {
+            boolean visitor = clan.board.stream().anyMatch(c -> c.who.id.equals(who));
+            if (!visitor && clan.member(who) == null) continue;
+            if (clan.owner.equals(p.getUUID())) open(p, (visitor ? "candidate:" : "member:") + who);
+            else p.displayClientMessage(Clan.tr("theirs", clan.name, clan.members.size(), clan.level()), true);
+            return;
+        }
+    }
+
+    /** Hablarle del clan a alguien que se cruza uno por el mundo: va a verlo, una persona al día. False si no hay clan del que hablar. */
+    public static boolean invite(ServerPlayer p, net.minecraft.world.entity.Mob who) {
+        Clan clan = of(p.server).owned(p);
+        if (clan == null || clan.banner == null || who.isPersistenceRequired()) return false;
+        if (!Recruiting.invite(clan, p.getRandom())) {
+            p.displayClientMessage(Clan.tr("invite.tomorrow"), true);
+            return true;
+        }
+        of(p.server).setDirty();
+        p.displayClientMessage(Clan.tr("invite.goes", clan.name), false);
+        p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, who.getX(), who.getY() + 1, who.getZ(), 12, 0.2, 0.5, 0.2, 0.02);
+        who.discard();
+        return true;
+    }
+
     static void close(ServerPlayer p) { WATCHING.remove(p.getUUID()); }
 
     // ── El tiempo ─────────────────────────────────────────────────────────────
@@ -227,6 +253,16 @@ public final class Clans extends SavedData {
         if (event.getEntity() instanceof ServerPlayer p) invite(p);
     }
 
+    /** Una explosión no se lleva por delante lo que ha levantado un clan. */
+    @SubscribeEvent
+    public static void onExplosion(final net.neoforged.neoforge.event.level.ExplosionEvent.Detonate event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
+        for (Clan clan : of(level.getServer()).everyone()) {
+            if (clan.banner == null || !clan.banner.closerThan(BlockPos.containing(event.getExplosion().center()), Clan.RADIUS + 24)) continue;
+            event.getAffectedBlocks().removeIf(at -> Roads.isLamp(clan, at) || clan.buildings.stream().anyMatch(b -> b.covers(at.getX(), at.getZ(), 0)));
+        }
+    }
+
     @SubscribeEvent
     public static void onLogout(final PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) close(p);
@@ -236,5 +272,6 @@ public final class Clans extends SavedData {
     public static void onServerStopped(final ServerStoppedEvent event) {
         WATCHING.clear();
         Townsfolk.forgetAll();
+        Roads.forgetAll();
     }
 }

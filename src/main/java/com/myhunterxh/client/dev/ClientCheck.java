@@ -1122,6 +1122,17 @@ public final class ClientCheck {
                 p.teleportTo(p.getX() + 400, p.getY(), p.getZ());
             });
         });
+        // Recién fundado: la hoguera, quien ha venido a ver y lo primero que aconseja la guía.
+        then(1, () -> server(p -> {
+            p.serverLevel().setDayTime(3_000);
+            Clan clan = ClanDebug.found(p, p.blockPosition().offset(3, 0, 0));
+            clan.name = "Los del Puente";
+            Clans.open(p, "");
+        }));
+        then(160, () -> photo(mc, "gui-clan-nuevo"));
+        then(1, () -> mc.setScreen(null));
+        then(1, () -> look(mc, new Vec3(-7, 5, -7), new Vec3(3, 0, 0)));
+        then(60, () -> photo(mc, "clan-hoguera"));
         screen(mc, "clan-fundar", () -> new ClanNameScreen(mc.player.blockPosition(), net.minecraft.network.chat.CommonComponents.EMPTY));
         then(60, () -> server(p -> {
             Clan clan = ClanDebug.found(p, p.blockPosition().offset(3, 0, 0));
@@ -1147,7 +1158,9 @@ public final class ClientCheck {
         then(1, () -> { if (mc.screen instanceof ClanScreen s) s.show(ClanScreen.Tab.MISIONES).row(s.rows() - 1); });
         then(20, () -> photo(mc, "gui-clan-encargo"));
         then(1, () -> { if (mc.screen instanceof ClanScreen s) s.show(ClanScreen.Tab.OBRAS).row(0); });
-        then(20, () -> photo(mc, "gui-clan-sede"));
+        then(20, () -> photo(mc, "gui-clan-obra-sede"));
+        then(1, () -> { if (mc.screen instanceof ClanScreen s) s.show(ClanScreen.Tab.OBRAS).row(s.rows() - 1); });
+        then(20, () -> photo(mc, "gui-clan-obra-nueva"));
         then(1, () -> mc.setScreen(null));
         then(120, () -> look(mc, new Vec3(-30, 26, -30), new Vec3(6, 0, 2)));
         then(60, () -> photo(mc, "clan-pueblo"));

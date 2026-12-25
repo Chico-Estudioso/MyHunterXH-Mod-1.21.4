@@ -23,6 +23,8 @@ public final class Member {
     public final long seed;
     public final Nature nature;
     public Job job = Job.NINGUNO;
+    /** El oficio se lo has puesto tú: no se cambia solo. */
+    public boolean chosen;
     /** Los seis atributos, en el orden del hexágono de la Tarjeta. */
     public final int[] attributes = new int[HunterAttribute.COUNT];
     /** -1 sin examen; de 0 a 5, sus estrellas. */
@@ -88,6 +90,7 @@ public final class Member {
         tag.putString("name", name);
         tag.putLong("seed", seed);
         tag.putString("job", job.id);
+        tag.putBoolean("chosen", chosen);
         tag.putIntArray("attributes", attributes);
         tag.putInt("stars", stars);
         tag.putString("type", type.getSerialName());
@@ -106,6 +109,7 @@ public final class Member {
     static Member load(CompoundTag tag) {
         Member m = new Member(tag.getUUID("id"), tag.getString("name"), tag.getLong("seed"));
         m.job = Job.byId(tag.getString("job"));
+        m.chosen = tag.getBoolean("chosen");
         fill(m.attributes, tag.getIntArray("attributes"));
         m.stars = tag.getInt("stars");
         m.type = NenType.byName(tag.getString("type"));

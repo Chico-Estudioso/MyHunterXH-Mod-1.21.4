@@ -2,6 +2,7 @@ package com.myhunterxh.company;
 
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.mentor.Teacher;
+import com.myhunterxh.nen.HunterAttribute;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.Items;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
@@ -43,11 +45,19 @@ public final class Clan {
     static final int PURSE = 6_000;
     private static final int TENTS = 2;
     private static final int LOG = 40;
+    /** Hasta este día comen de lo que traían. */
+    private static final int EATS_FROM = 3;
 
     public final UUID owner;
     public String name;
     /** Null mientras se está mudando. */
     public BlockPos banner;
+    /** La hoguera donde espera quien busca sitio y se sienta quien aún no tiene casa. Null hasta que se enciende. */
+    public BlockPos fire;
+    /** Farolas de los caminos: se pueden quitar para construir. */
+    public final Set<Long> lamps = new LinkedHashSet<>();
+    /** Último día en que se buscó gente sin pagar, y en que se invitó a alguien por el mundo. */
+    long adDay = -1, inviteDay = -1;
     public int fame, missionsWon;
     public long clock;
     public int jenny = PURSE;
@@ -172,8 +182,16 @@ public final class Clan {
         if (m.away != 0) return tr("mission.not_ready");
         if (taken(job) >= places(job)) return tr("job.full", job.label());
         m.job = job;
+        m.chosen = true;
         settle();
         return null;
+    }
+
+    /** Que vuelva a ponerse a lo que haga falta. */
+    public void free(Member m) {
+        m.chosen = false;
+        if (m.away == 0) m.job = Job.NINGUNO;
+        Staff.place(this);
     }
 
     /** Reparte camas y puestos. Se llama cuando cambia la gente o los edificios. */
@@ -191,7 +209,7 @@ public final class Clan {
 
     /** ¿Está haciendo su trabajo ahora mismo? */
     public boolean works(Member m) {
-        if (m.job == Job.NINGUNO || unpaid || !m.ready()) return false;
+        if (m.job == Job.NINGUNO || !m.ready()) return false;
         if (m.job == Job.CONSTRUCTOR) return true;
         Building b = building(m.workplace);
         return b != null && b.open();
@@ -201,7 +219,40 @@ public final class Clan {
     public double output(Member m) {
         if (!works(m)) return 0;
         double skill = m.job.attribute == null ? 1 : 0.6 + 0.8 * m.get(m.job.attribute) / 100.0;
-        return skill * (hungry ? 0.5 : 1) * (0.9 + 0.1 * Math.max(1, levelOf(m.job.place)));
+        return skill * spirits() * (0.9 + 0.1 * Math.max(1, levelOf(m.job.place)));
+    }
+
+    /** Con qué ánimo se trabaja: con hambre o sin cobrar, la mitad. Nunca se para del todo, así que siempre hay salida. */
+    public double spirits() { return (hungry ? 0.5 : 1) * (unpaid ? 0.5 : 1); }
+
+    /** Qué hace ahora mismo o por qué no hace nada, y si eso está bien. Lo de estar fuera o en cama lo cuenta la pantalla. */
+    public record Doing(Component text, boolean fine) {}
+
+    public Doing doing(Member m) {
+        if (m.job == Job.NINGUNO) {
+            if (m.chosen) return new Doing(tr("doing.rest"), false);
+            return new Doing(tr(openPlaces() > 0 ? "doing.soon" : "doing.full"), false);
+        }
+        if (!works(m)) return new Doing(tr("doing.broken", m.job.place.label()), false);
+        long pct = Math.round(output(m) * 100);
+        switch (m.job) {
+            case CONSTRUCTOR -> { if (buildings.stream().noneMatch(b -> b.works)) return new Doing(tr("doing.no_works"), true); }
+            case ALUMNO -> {
+                boolean taught = Arrays.stream(HunterAttribute.values()).anyMatch(a -> Member.cap(Dojo.best(this, a)) > m.get(a));
+                return new Doing(tr(taught ? "doing.learns" : members.stream().anyMatch(o -> o.job == Job.INSTRUCTOR) ? "doing.no_teacher_ready" : "doing.no_teacher"), taught);
+            }
+            case INSTRUCTOR -> {
+                boolean knows = Arrays.stream(m.mastery).anyMatch(n -> n > 0);
+                return new Doing(tr(knows ? "doing.teaches" : "doing.untaught"), knows);
+            }
+            case HERRERO -> {
+                if (stock(Items.RAW_IRON) + stock(Items.RAW_GOLD) == 0) return new Doing(tr("doing.no_ore"), false);
+                if (stock(Items.COAL) == 0) return new Doing(tr("doing.no_coal"), false);
+            }
+            case MERCADER -> { if (Goods.wares().stream().allMatch(w -> stock(w.item()) <= w.keep())) return new Doing(tr("doing.no_wares"), false); }
+            default -> { }
+        }
+        return new Doing(tr(hungry ? "doing.hungry" : unpaid ? "doing.unpaid" : "doing.output", pct), !hungry && !unpaid);
     }
 
     // ── El Arca ───────────────────────────────────────────────────────────────
@@ -241,7 +292,15 @@ public final class Clan {
     public void second(RandomSource random) {
         clock++;
         boolean healer = members.stream().anyMatch(m -> m.job == Job.SANADOR && works(m));
+        if (clock % 5 == 0) Staff.place(this);
+        if (hungry && eat()) report(0, "fed");
+        if (unpaid && jenny >= wages()) { // se cobra en cuanto entra dinero, sin esperar a mañana
+            unpaid = false;
+            jenny -= (int) wages();
+            report(0, "paid");
+        }
         for (Member m : members) {
+            if (m.away != 0 && mission(m.away) == null) m.away = 0; // que nadie se pierda por el camino
             if (m.hurt > 0 && (m.hurt -= healer ? 2 : 1) <= 0) report(0, "healed", m.name);
             work(m);
         }
@@ -291,12 +350,19 @@ public final class Clan {
         sold = Math.min(sold, 45); // sin género no se guarda lo que habría vendido
     }
 
+    /** Comen, si hay para todos. */
+    private boolean eat() {
+        int need = members.size() * Goods.RATION;
+        if (Goods.food().stream().mapToInt(this::stock).sum() < need) return false;
+        for (Item food : Goods.food()) need -= take(food, need);
+        hungry = false;
+        return true;
+    }
+
     private void newDay(RandomSource random) {
         // Comer y cobrar.
-        int hunger = members.size() * Goods.RATION;
-        for (Item food : Goods.food()) hunger -= take(food, hunger);
         boolean wasHungry = hungry, wasUnpaid = unpaid;
-        hungry = hunger > 0 && day() > 1; // el primer día traen comida
+        hungry = !eat() && day() > EATS_FROM; // los primeros días traen comida
         long wages = wages();
         unpaid = jenny < wages;
         if (!unpaid) jenny -= (int) wages;
@@ -304,7 +370,7 @@ public final class Clan {
         if (unpaid && !wasUnpaid) report(-1, "unpaid", "" + wages);
 
         for (Member m : members) m.days++;
-        if (!unpaid) Dojo.train(this);
+        Dojo.train(this);
         Recruiting.refresh(this, random);
         Dispatch.refresh(this, random);
     }
@@ -316,6 +382,10 @@ public final class Clan {
         tag.putUUID("owner", owner);
         tag.putString("name", name);
         if (banner != null) tag.putLong("banner", banner.asLong());
+        if (fire != null) tag.putLong("fire", fire.asLong());
+        tag.putLongArray("lamps", lamps.stream().mapToLong(Long::longValue).toArray());
+        tag.putLong("adDay", adDay);
+        tag.putLong("inviteDay", inviteDay);
         tag.putInt("fame", fame);
         tag.putInt("missionsWon", missionsWon);
         tag.putLong("clock", clock);
@@ -357,6 +427,10 @@ public final class Clan {
     public static Clan load(CompoundTag tag) {
         Clan c = new Clan(tag.getUUID("owner"), tag.getString("name"));
         if (tag.contains("banner")) c.banner = BlockPos.of(tag.getLong("banner"));
+        if (tag.contains("fire")) c.fire = BlockPos.of(tag.getLong("fire"));
+        for (long lamp : tag.getLongArray("lamps")) c.lamps.add(lamp);
+        if (tag.contains("adDay")) c.adDay = tag.getLong("adDay");
+        if (tag.contains("inviteDay")) c.inviteDay = tag.getLong("inviteDay");
         c.fame = tag.getInt("fame");
         c.missionsWon = tag.getInt("missionsWon");
         c.clock = tag.getLong("clock");

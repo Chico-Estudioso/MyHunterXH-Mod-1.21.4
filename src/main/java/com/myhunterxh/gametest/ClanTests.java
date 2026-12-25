@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModBlocks;
+import com.myhunterxh.company.Advice;
 import com.myhunterxh.company.Building;
 import com.myhunterxh.company.BuildingKind;
 import com.myhunterxh.company.Candidate;
@@ -35,6 +36,7 @@ import com.myhunterxh.nen.system.HunterAttributes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -87,7 +89,9 @@ public final class ClanTests {
         for (Job j : Job.values()) keys.addAll(List.of("job." + j.id, "job." + j.id + ".what"));
         for (BuildingKind k : BuildingKind.values()) keys.addAll(List.of("building." + k.id, "building." + k.id + ".what"));
         for (Nature n : Nature.values()) keys.add("nature." + n.id);
-        for (Topic t : Topic.values()) keys.addAll(List.of("topic." + t.id, "topic." + t.id + ".hint", "reply.backed." + t.id, "reply.doubt." + t.id));
+        for (Topic t : Topic.values()) keys.addAll(List.of("topic." + t.id, "topic." + t.id + ".hint"));
+        for (Topic t : Topic.values()) if (t != Topic.CASA) keys.add("topic." + t.id + ".how");
+        for (String a : List.of("raise", "upgrade", "deposit", "store", "join", "exam", "send", "tab", "wait")) keys.add("ui.do." + a);
         for (Stock s : Stock.values()) keys.add("stock." + s.name().toLowerCase(java.util.Locale.ROOT));
         for (Dojo.Trial t : Dojo.Trial.values()) keys.add("trial." + t.name().toLowerCase(java.util.Locale.ROOT));
         for (Errand e : Errand.values()) {
@@ -115,7 +119,7 @@ public final class ClanTests {
         helper.succeed();
     }
 
-    /** Sin comida se trabaja la mitad; sin dinero, nada. Y nadie se muere de hambre. */
+    /** Sin comida se trabaja la mitad, y sin dinero también: nunca se para del todo. En cuanto hay, se come y se cobra. */
     @GameTest(template = FLOOR)
     public static void hungerAndWages(GameTestHelper helper) {
         Clan clan = paper(2);
@@ -123,16 +127,69 @@ public final class ClanTests {
         double fed = clan.output(miner);
         clan.members.forEach(m -> { if (m.job == Job.LABRIEGO) m.job = Job.NINGUNO; });
         clan.ark.clear();
-        ClanDebug.pass(clan, 3, RandomSource.create(1));
+        ClanDebug.pass(clan, 5, RandomSource.create(1));
         if (!clan.hungry || clan.output(miner) > fed * 0.6) helper.fail("Con hambre rinde " + clan.output(miner) + " y sin ella " + fed);
         clan.jenny = 0;
         clan.ark.clear();
         clan.members.forEach(m -> { if (m.job == Job.MERCADER) m.job = Job.NINGUNO; });
         ClanDebug.pass(clan, 1, RandomSource.create(1));
-        if (!clan.unpaid || clan.works(miner)) helper.fail("Sin cobrar se sigue trabajando");
+        if (!clan.unpaid || clan.output(miner) > fed * 0.3 || clan.output(miner) <= 0) helper.fail("Con hambre y sin cobrar rinde " + clan.output(miner));
         clan.jenny = 10_000;
-        ClanDebug.pass(clan, 1, RandomSource.create(1));
-        if (clan.unpaid || !clan.works(miner)) helper.fail("Con dinero otra vez, nadie vuelve al trabajo");
+        clan.store(Items.BREAD, 64);
+        clan.second(RandomSource.create(1));
+        if (clan.unpaid || clan.hungry || clan.output(miner) < fed * 0.99) helper.fail("Con dinero y comida otra vez, no se vuelve a lo de siempre");
+        helper.succeed();
+    }
+
+    /** Quien entra se pone solo a lo que falta, lo elegido a mano no se mueve y nadie se queda parado habiendo sitio. */
+    @GameTest(template = FLOOR)
+    public static void jobsFillThemselves(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(4);
+        Clan clan = ClanDebug.start(random);
+        for (BuildingKind kind : List.of(BuildingKind.SEDE, BuildingKind.CASA, BuildingKind.CASA, BuildingKind.CASA)) stand(clan, kind, 1);
+        clan.fame = Clan.fameFor(6);
+        while (clan.members.size() < 7) {
+            clan.jenny = 20_000;
+            if (clan.board.isEmpty()) Recruiting.advertise(clan, random);
+            Component no = Recruiting.join(clan, clan.board.get(0));
+            if (no != null) {
+                helper.fail("No entra nadie: " + no.getString());
+                return;
+            }
+        }
+        for (BuildingKind kind : List.of(BuildingKind.HUERTO, BuildingKind.DOJO, BuildingKind.MERCADO, BuildingKind.MINA, BuildingKind.FRAGUA)) {
+            stand(clan, kind, 1);
+            for (int i = 0; i < 5; i++) clan.second(random);
+            long idle = clan.members.stream().filter(m -> m.job == Job.NINGUNO).count();
+            if (idle > 0 && clan.openPlaces() > 0) helper.fail("Con " + kind + " hay " + clan.openPlaces() + " puestos libres y " + idle + " personas paradas");
+            if (clan.taken(kind == BuildingKind.HUERTO ? Job.LABRIEGO : kind == BuildingKind.DOJO ? Job.INSTRUCTOR : Job.CONSTRUCTOR) == 0) helper.fail("Nadie se pone con " + kind);
+        }
+        Member me = clan.members.get(3);
+        clan.assign(me, Job.NINGUNO);
+        for (int i = 0; i < 20; i++) clan.second(random);
+        if (me.job != Job.NINGUNO) helper.fail("A quien se le ha pedido que descanse se le pone a trabajar");
+        clan.free(me);
+        if (me.job == Job.NINGUNO && clan.openPlaces() > 0) helper.fail("Al dejarle elegir no elige nada");
+        helper.succeed();
+    }
+
+    /** Nadie pide lo que el clan aún no puede tener, y siempre hay alguien que solo quiere una cama. */
+    @GameTest(template = FLOOR)
+    public static void nobodyAsksTheImpossible(GameTestHelper helper) {
+        for (int seed = 0; seed < 60; seed++) {
+            RandomSource random = RandomSource.create(seed);
+            Clan clan = ClanDebug.start(random);
+            clan.fame = Clan.fameFor(1 + seed % 8);
+            Recruiting.advertise(clan, random);
+            if (clan.board.stream().noneMatch(c -> c.missing(clan).isEmpty())) helper.fail("Con la semilla " + seed + " no hay nadie fácil de contentar");
+            for (Candidate c : clan.board) {
+                if (c.asks.contains(Topic.SEGURIDAD) && clan.level() < BuildingKind.ENFERMERIA.needs(1)) helper.fail("Piden una enfermería que aún no se puede levantar");
+                if (c.asks.contains(Topic.COMPANIA)) helper.fail("Piden compañía en un clan de dos");
+            }
+            stand(clan, BuildingKind.CASA, 1);
+            Candidate easy = clan.board.stream().filter(c -> c.missing(clan).isEmpty()).findFirst().orElseThrow();
+            if (Recruiting.join(clan, easy) != null) helper.fail("Hay cama y no se queda");
+        }
         helper.succeed();
     }
 
@@ -160,7 +217,7 @@ public final class ClanTests {
     // ── En el mundo ───────────────────────────────────────────────────────────
 
     /** Fundar pide lo que tiene que pedir; el pueblo entero queda como en los planos y se llega andando a todas partes. */
-    @GameTest(template = FLOOR, timeoutTicks = 1200)
+    @GameTest(template = FLOOR, timeoutTicks = 2400)
     public static void townStands(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer p = MockPlayers.connect(level);
@@ -220,7 +277,8 @@ public final class ClanTests {
         for (int i = 1; i < 12; i++) helper.runAfterDelay(i * 10L, p::doTick);
         helper.runAfterDelay(120, () -> {
             List<ClanMemberEntity> all = level.getEntitiesOfClass(ClanMemberEntity.class, new AABB(at).inflate(60));
-            if (all.size() != clan.members.size()) helper.fail("Son " + clan.members.size() + " y se ven " + all.size() + ": " + ClanDebug.missing(level, clan, all));
+            int people = clan.members.size() + clan.board.size();
+            if (all.size() != people) helper.fail("Son " + people + " y se ven " + all.size() + ": " + ClanDebug.missing(level, clan, all));
             Member pupil = clan.members.stream().filter(m -> m.job == Job.INSTRUCTOR).findFirst().orElseThrow();
             Building dojo = clan.first(BuildingKind.DOJO);
             BlockPos yard = dojo.at(dojo.kind.width / 2, 1, 3);
@@ -243,8 +301,10 @@ public final class ClanTests {
             Building forge = clan.first(BuildingKind.FRAGUA);
             Plan plan = Plans.of(forge.kind, forge.level);
             level.removeBlock(forge.at(plan.coreX, plan.coreY, plan.coreZ), false);
-            helper.runAfterDelay(200, () -> {
-                if (!forge.broken) helper.fail("Sin su yunque de forja, la fragua sigue abierta");
+            helper.runAfterDelay(200, () -> { if (!forge.broken) helper.fail("Sin su yunque de forja, la fragua sigue abierta"); });
+            helper.runAfterDelay(1_100, () -> {
+                if (forge.broken || ClanDebug.faults(level, forge).stream().anyMatch(f -> f.contains("anvil"))) helper.fail("Nadie repone el yunque de la fragua");
+                if (clan.fire == null || !level.getBlockState(clan.fire).is(Blocks.CAMPFIRE)) helper.fail("No hay hoguera");
                 ClanActions.act(p, "move", BlockPos.ZERO);
                 if (clan.banner != null && p.distanceToSqr(at.getCenter()) < 24 * 24) helper.fail("No se puede mudar");
                 ClanDebug.forget(p);
@@ -291,6 +351,77 @@ public final class ClanTests {
         helper.succeed();
     }
 
+    /**
+     * Sesenta días de alguien que solo pulsa el botón de la guía, cuatro veces al día, y trae los materiales que le pide. Tiene que bastar:
+     * si aquí el pueblo se atasca, a quien juega también se le atascaría.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = 200)
+    public static void adviceIsEnough(GameTestHelper helper) {
+        for (int seed = 1; seed <= 3; seed++) {
+            RandomSource random = RandomSource.create(seed * 131L);
+            Clan clan = ClanDebug.start(random);
+            clan.rebirths = 2;
+            for (Errand e : Errand.values()) if (e.realm != null) clan.routes.add(e.realm.id);
+            Purse purse = new Purse();
+            int bad = 0;
+            String last = "";
+            for (int day = 1; day <= 60; day++) {
+                for (int visit = 0; visit < 4; visit++) {
+                    for (int press = 0; press < 12; press++) {
+                        last = Advice.next(clan, null, null).action();
+                        if (!follow(clan, last, purse)) break;
+                    }
+                    teach(clan);
+                    for (int s = 0; s < Clan.DAY / 4; s++) clan.second(random);
+                }
+                if (clan.hungry || clan.unpaid) bad++;
+                if (day % 10 != 0) continue;
+                MyHunterXH.LOGGER.info("CLAN guía/{} día {}: nivel {} (fama {}), {} personas, caja {}, materiales traídos {}, encargos {}, estrellas {}, días malos {}, edificios {}, ahora {}",
+                        seed, day, clan.level(), clan.fame, clan.members.size(), clan.jenny, purse.lent, clan.missionsWon, clan.members.stream().map(m -> m.stars).sorted(Comparator.reverseOrder()).toList(),
+                        bad, clan.buildings.stream().map(b -> b.kind.id.substring(0, 3) + b.level).toList(), last);
+            }
+            if (clan.level() < 4 || clan.members.size() < 7) helper.fail("Siguiendo la guía, a los sesenta días el clan es de nivel " + clan.level() + " y son " + clan.members.size());
+            if (bad > 20) helper.fail("Siguiendo la guía hay " + bad + " días de hambre o sin cobrar");
+        }
+        helper.succeed();
+    }
+
+    /** Hace lo que dice la guía. False si no queda más que esperar. */
+    private static boolean follow(Clan clan, String action, Purse purse) {
+        String[] a = action.split("\\|", -1);
+        switch (a[0]) {
+            case "raise" -> {
+                BuildingKind kind = BuildingKind.valueOf(a[1]);
+                Stock.payFor(clan, kind.cost(1));
+                stand(clan, kind, 1);
+                clan.addFame(15);
+            }
+            case "upgrade" -> {
+                Building b = clan.building(Integer.parseInt(a[1]));
+                Stock.payFor(clan, ClanActions.next(b));
+                b.begin(b.level + 1);
+                b.finish();
+                clan.addFame(15 * (1 << b.level - 1));
+                clan.settle();
+            }
+            case "join" -> Recruiting.join(clan, clan.board.stream().filter(c -> c.who.id.toString().equals(a[1])).findFirst().orElseThrow());
+            case "exam" -> Dojo.present(clan, clan.member(UUID.fromString(a[1])));
+            case "send" -> Dispatch.send(clan, clan.mission(Integer.parseInt(a[1])), java.util.Arrays.stream(a[2].split(",")).map(id -> clan.member(UUID.fromString(id))).toList());
+            case "tab" -> {
+                // Lo que falta de madera, piedra y hierro lo trae quien juega; el dinero, no.
+                if (!a[1].equals("OBRAS")) return false;
+                for (net.minecraft.world.item.Item i : List.of(Items.OAK_LOG, Items.COBBLESTONE, Items.IRON_INGOT)) {
+                    int more = Math.max(0, 64 - clan.stock(i));
+                    clan.store(i, more);
+                    purse.lent += more;
+                }
+                return false;
+            }
+            default -> { return false; }
+        }
+        return true;
+    }
+
     private static final class Purse { long income, lent, given, built; }
 
     /** Un alumno al que todavía le pueden enseñar algo. */
@@ -302,20 +433,9 @@ public final class ClanTests {
 
     /** Lo que haría quien juega al pasarse por allí. */
     private static void manage(Clan clan, Purse purse, RandomSource random) {
-        // Contratar: hablar de lo que buscan y de lo que haya.
+        // Contratar a quien se pueda pagar. Los oficios se los reparten solos.
         for (Candidate c : List.copyOf(clan.board)) {
-            for (Topic t : c.likes) if (!c.told.contains(t) && c.talks < Recruiting.TALKS) Recruiting.pitch(clan, c, t);
-            if (clan.jenny > 5 * clan.wages()) Recruiting.join(clan, c);
-        }
-        // Repartir oficios: primero comer, luego construir y llenar el dojo.
-        Job[] order = {Job.CONSTRUCTOR, Job.LABRIEGO, Job.INSTRUCTOR, Job.ALUMNO, Job.ALUMNO, Job.MERCADER, Job.LENADOR, Job.MINERO, Job.LABRIEGO, Job.HERRERO, Job.INSTRUCTOR, Job.ALUMNO, Job.ALUMNO, Job.MINERO, Job.MERCADER};
-        List<Member> free = new ArrayList<>(clan.members);
-        free.removeIf(m -> m.away != 0);
-        free.sort(Comparator.comparing((Member m) -> m.job == Job.NINGUNO));
-        for (Job j : order) {
-            if (clan.places(j) <= clan.taken(j) || free.stream().noneMatch(m -> m.job == Job.NINGUNO)) continue;
-            Member m = free.stream().filter(x -> x.job == Job.NINGUNO).findFirst().orElseThrow();
-            clan.assign(m, j);
+            if (clan.jenny > Recruiting.price(clan, c) + 5 * clan.wages()) Recruiting.join(clan, c);
         }
         // Obras: lo más barato que se pueda pagar, con los materiales puestos de fuera solo el primer día.
         BuildingKind[] plan = {BuildingKind.SEDE, BuildingKind.CASA, BuildingKind.HUERTO, BuildingKind.DOJO, BuildingKind.MINA, BuildingKind.MERCADO, BuildingKind.CASA, BuildingKind.ASERRADERO,
@@ -339,16 +459,7 @@ public final class ClanTests {
             clan.settle();
             break;
         }
-        // Una clase al día por instructor, repartiéndose los atributos, con plata de media.
-        List<Member> teachers = clan.members.stream().filter(m -> m.job == Job.INSTRUCTOR).toList();
-        for (Member m : teachers) {
-            if (!m.ready() || m.classDay == clan.day()) continue;
-            int mine = teachers.indexOf(m), pick = -1;
-            for (int i = 0; i < m.mastery.length; i++) {
-                if (m.mastery[i] < Member.MASTERY && (pick < 0 || m.mastery[i] + (i % teachers.size() == mine ? 0 : 9) < m.mastery[pick] + (pick % teachers.size() == mine ? 0 : 9))) pick = i;
-            }
-            if (pick >= 0) Dojo.learn(clan, m, pick, 2);
-        }
+        teach(clan);
         for (Member m : List.copyOf(clan.members)) {
             int odds = 100;
             if (m.stars < 5) for (Dojo.Trial t : Dojo.Trial.values()) odds = odds * Dojo.chance(m, t, m.stars + 1) / 100;
@@ -363,6 +474,19 @@ public final class ClanTests {
                 Dispatch.send(clan, m, team);
                 break;
             }
+        }
+    }
+
+    /** Una clase al día por instructor, repartiéndose los atributos, con plata de media. */
+    private static void teach(Clan clan) {
+        List<Member> teachers = clan.members.stream().filter(m -> m.job == Job.INSTRUCTOR).toList();
+        for (Member m : teachers) {
+            if (!m.ready() || m.classDay == clan.day()) continue;
+            int mine = teachers.indexOf(m), pick = -1;
+            for (int i = 0; i < m.mastery.length; i++) {
+                if (m.mastery[i] < Member.MASTERY && (pick < 0 || m.mastery[i] + (i % teachers.size() == mine ? 0 : 9) < m.mastery[pick] + (pick % teachers.size() == mine ? 0 : 9))) pick = i;
+            }
+            if (pick >= 0) Dojo.learn(clan, m, pick, 2);
         }
     }
 

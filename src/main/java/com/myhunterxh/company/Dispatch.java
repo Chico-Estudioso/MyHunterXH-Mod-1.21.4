@@ -85,6 +85,27 @@ public final class Dispatch {
 
     public static boolean hasLeader(Errand e, List<Member> team) { return team.stream().anyMatch(m -> m.stars >= e.stars); }
 
+    /** Con esta probabilidad ya compensa salir. */
+    private static final int WORTH = 65;
+
+    /** Quién iría a ese encargo sin dejar el pueblo sin comer: la menos gente que lo saque bien. Vacío si no merece la pena. */
+    public static List<Member> pick(Clan clan, Mission m) {
+        for (int size = 1; size <= TEAM; size++) {
+            List<Member> team = strongest(clan, m.errand, size);
+            if (refusal(clan, m, team) == null && chance(m.errand, team) >= WORTH) return team;
+        }
+        return List.of();
+    }
+
+    /** Los que mejor lo harían de los que pueden ir, con alguien que tenga el rango que piden. */
+    public static List<Member> strongest(Clan clan, Errand e, int size) {
+        List<Member> can = clan.members.stream().filter(m -> m.ready() && m.job != Job.LABRIEGO)
+                .sorted(java.util.Comparator.comparingInt((Member m) -> -m.get(e.first) - m.get(e.second))).toList();
+        List<Member> team = new ArrayList<>(can.subList(0, Math.min(size, can.size())));
+        if (!team.isEmpty() && !hasLeader(e, team)) can.stream().filter(m -> m.stars >= e.stars).findFirst().ifPresent(m -> team.set(team.size() - 1, m));
+        return team;
+    }
+
     // ── Salir y volver ────────────────────────────────────────────────────────
 
     /** Por qué no pueden salir, o null. */
