@@ -108,7 +108,7 @@ Salen de Roundabout, adaptados a cada bestia. La última columna dice dónde est
 | **Dragón** | Llamarada | Un chorro de fuego mientras lo mantengas | `PowersMagiciansRed` |
 | | Lluvia | Piedras ardiendo que caen hacia ti y pegan a lo que haya en medio. No rompen el terreno | `PowersPlanetWaves` |
 | | Fuego enterrado | Un fuego que se mete en el suelo y busca a tu último objetivo | `PowersMagiciansRed` |
-| **Grifo** | Embestida | La bestia sale volando por delante y abre heridas a lo que toca. Cuanto más lejos, más | `PowersTheWorld` |
+| **Grifo** | Embestida | La bestia sale volando por delante y abre heridas a lo que toca. Cuanto más rato vuela, más fuerte pega | `PowersTheWorld` |
 | | Zarpazo | Avanzas y lanzas a alguien hacia arriba | `PowersAnubis` |
 | | Abanico | Cargas hasta diez plumas y las sueltas de golpe | `PowersTusk` |
 | **Cerbero** | Rastro | Te quedas con el olor de alguien y lo ves a través de las paredes, vaya donde vaya | `PowersKingNothing` |
