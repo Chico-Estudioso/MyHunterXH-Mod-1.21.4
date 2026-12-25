@@ -122,7 +122,9 @@ final class ContinentCheck {
         for (BlockPos at : chests) expect.accept(level.getBlockState(at).is(Blocks.CHEST), s.name + ": falta un cofre en " + at.toShortString());
         double bad = wanted.isEmpty() ? 0 : 100.0 * wrong / wanted.size();
         String biome = level.getBiome(new BlockPos(s.x, 80, s.z)).unwrapKey().map(k -> k.location().getPath()).orElse("?");
-        expect.accept(biome.equals(s.realm.biome()), s.name + ": bioma " + biome + ", se esperaba " + s.realm.biome());
+        // El del suelo que pisa: las puertas selladas son del muro, pero su centro ya cae en el distrito.
+        String expected = ContinentShape.realmAt(s.x, s.z).biome();
+        expect.accept(biome.equals(expected), s.name + ": bioma " + biome + ", se esperaba " + expected);
         expect.accept(solid > 0, s.name + ": no se construye nada en su centro");
         expect.accept(bad < 2, s.name + ": " + String.format("%.1f", bad) + " % distinto del plano (" + first + ")");
         MyHunterXH.LOGGER.info("CONTINENTE: {} · {} bloques, {} % distintos · y {}", s.name, solid, String.format("%.2f", bad), s.y);

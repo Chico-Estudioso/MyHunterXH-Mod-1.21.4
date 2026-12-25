@@ -132,6 +132,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.imageio.ImageIO;
@@ -145,9 +146,10 @@ import javax.imageio.ImageIO;
 public final class ClientCheck {
 
     private static final boolean ON = Boolean.getBoolean("myhunterxh.clientCheck");
-    private static final int MAX_TICKS = 20 * 60 * 15;
+    private static final int MAX_TICKS = 20 * 60 * 20;
 
-    private record Step(int delay, Runnable action) {}
+    /** Espera {@code delay} ticks y, si hay algo que comprobar, hasta que se cumpla o pasen {@code most}. */
+    private record Step(int delay, BooleanSupplier ready, int most, Runnable action) {}
 
     private static final List<Step> STEPS = new ArrayList<>();
     private static final List<String> ERRORS = new ArrayList<>();
@@ -187,7 +189,7 @@ public final class ClientCheck {
         }
         if (step >= STEPS.size()) return;
         Step now = STEPS.get(step);
-        if (waited++ < now.delay) return;
+        if (waited++ < now.delay || waited < now.most && !now.ready.getAsBoolean()) return;
         waited = 0;
         step++;
         try {
@@ -209,7 +211,9 @@ public final class ClientCheck {
 
     // ── Guion ─────────────────────────────────────────────────────────────────
 
-    private static void then(int delay, Runnable action) { STEPS.add(new Step(delay, action)); }
+    private static void then(int delay, Runnable action) { STEPS.add(new Step(delay, () -> true, 0, action)); }
+
+    private static void when(BooleanSupplier ready, int most, Runnable action) { STEPS.add(new Step(20, ready, most, action)); }
 
     private static void server(Consumer<ServerPlayer> action) {
         Minecraft mc = Minecraft.getInstance();
@@ -631,7 +635,10 @@ public final class ClientCheck {
 
     /** El Continente Oscuro tal como lo dibuja el juego, desde lejos: hace falta más distancia de visión que en el resto. */
     private static void continent(Minecraft mc) {
-        then(1, () -> mc.options.renderDistance().set(12));
+        then(5, () -> server(p -> {
+            if (BossArena.isInFight(p.getUUID())) BossArena.forfeit(p);
+        }));
+        then(40, () -> mc.options.renderDistance().set(12));
         place(mc, "puertas", new Vec3(-52, 34, -84), new Vec3(4, 34, 40));
         place(mc, "campamento", new Vec3(-30, 26, 44), new Vec3(2, 6, -6));
         place(mc, "maravilla_tierra_roja", new Vec3(-74, 40, 40), new Vec3(0, 40, -70));
@@ -645,20 +652,34 @@ public final class ClientCheck {
         then(1, () -> mc.options.renderDistance().set(4));
     }
 
+    /** Hasta dónde tiene que haber terreno para hacer la foto, en chunks, y cuánto se espera por él. */
+    private static final int GROUND = 9, GROUND_WAIT = 20 * 40;
+
+    private static boolean isGroundLoaded(Minecraft mc, ContinentSite site) {
+        for (int x = -GROUND; x <= GROUND; x++) {
+            for (int z = -GROUND; z <= GROUND; z++) if (!mc.level.getChunkSource().hasChunk((site.x >> 4) + x, (site.z >> 4) + z)) return false;
+        }
+        return true;
+    }
+
     private static void place(Minecraft mc, String id, Vec3 from, Vec3 to) {
+        ContinentSite site = ContinentSite.byId(id);
         then(5, () -> server(p -> {
             p.setGameMode(GameType.CREATIVE);
-            if (!ExpeditionAccess.visit(p, ContinentSite.byId(id))) error("No se puede ir a " + id);
+            if (!ExpeditionAccess.visit(p, site)) error("No se puede ir a " + id);
             p.getAbilities().flying = true;
             p.onUpdateAbilities();
         }));
-        then(260, () -> {
+        when(() -> isGroundLoaded(mc, site), GROUND_WAIT, () -> {
+            // Sin esto, la foto de otro sitio pasaba por buena.
+            double away = site.distance(mc.player.getX(), mc.player.getZ());
+            if (away > 130 || !mc.level.getChunkSource().hasChunk(site.x >> 4, site.z >> 4)) error(id + ": la foto no es de ahí (a " + (int) away + " bloques)");
             mc.setScreen(null);
             Vec3 at = mc.player.position();
             camera = new ArmorStand(mc.level, at.x, at.y, at.z);
             look(mc, from, to);
         });
-        then(40, () -> photo(mc, "continente-" + id));
+        then(60, () -> photo(mc, "continente-" + id));
         then(1, () -> inside(mc));
     }
 

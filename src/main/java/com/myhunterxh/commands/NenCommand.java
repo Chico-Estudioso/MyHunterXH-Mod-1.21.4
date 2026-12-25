@@ -172,7 +172,10 @@ public final class NenCommand {
             return 0;
         }
         if (!NenCapabilityProvider.get(player).isNenUnlocked()) debug(source);
-        if (!com.myhunterxh.expedition.ExpeditionAccess.visit(player, site)) return 0;
+        if (!com.myhunterxh.expedition.ExpeditionAccess.visit(player, site)) {
+            source.sendFailure(Component.literal("Ahora no se puede ir: termina antes el combate."));
+            return 0;
+        }
         source.sendSuccess(() -> Component.literal(site.id + " · " + site.x + ", " + site.floor + ", " + site.z), true);
         return 1;
     }

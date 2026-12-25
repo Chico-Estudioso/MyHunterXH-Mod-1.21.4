@@ -1,6 +1,8 @@
 package com.myhunterxh.expedition;
 
+import com.myhunterxh.boss.BossArena;
 import com.myhunterxh.dimension.Porpora;
+import com.myhunterxh.story.StoryEncounters;
 import com.myhunterxh.dimension.continent.ContinentShape;
 import com.myhunterxh.dimension.continent.ContinentSite;
 import com.myhunterxh.dimension.continent.Realm;
@@ -32,8 +34,9 @@ public final class ExpeditionAccess {
         return Component.translatable("expedition.myhunterxh.sea_closed");
     }
 
-    /** Lleva a un lugar del Continente con todo abierto. Para probar. */
+    /** Lleva a un lugar del Continente con todo abierto. Para probar. False si está en medio de un combate, que lo devolvería. */
     public static boolean visit(ServerPlayer p, ContinentSite site) {
+        if (BossArena.isInFight(p.getUUID()) || StoryEncounters.isFighting(p)) return false;
         if (!Porpora.isInside(p) && !Porpora.enter(p)) return false;
         VISITORS.add(p.getUUID());
         travel(p, site);
