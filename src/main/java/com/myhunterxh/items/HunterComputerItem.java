@@ -34,7 +34,7 @@ public class HunterComputerItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("§7[Clic derecho: contratos de Cazador]"));
-        tooltip.add(Component.translatable("item.myhunterxh.hunter_computer.desc"));
+        tooltip.add(Component.translatable("item.myhunterxh.hunter_computer.use"));
+        Lore.add(tooltip, Component.translatable("item.myhunterxh.hunter_computer.desc"));
     }
 }

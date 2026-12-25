@@ -79,7 +79,7 @@ public class HuntPartItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
         HuntGrade.line(stack, tooltip);
         if (kind == PartKind.BADGE) {
-            tooltip.add(Component.translatable("hunt.myhunterxh.badge_use").withStyle(ChatFormatting.GRAY));
+            Lore.add(tooltip, Component.translatable("hunt.myhunterxh.badge_use").withStyle(ChatFormatting.GRAY));
             return;
         }
         for (Component use : HuntForge.usesOf(kind)) tooltip.add(Component.literal("· ").append(use).withStyle(ChatFormatting.GRAY));

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "myhunterxh:item/ligament_wrap_conjurer"
+  }
+}

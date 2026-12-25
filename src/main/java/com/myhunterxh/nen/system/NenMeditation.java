@@ -3,6 +3,7 @@ package com.myhunterxh.nen.system;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.quimera.Preps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,7 +38,8 @@ public final class NenMeditation {
                 NenConfig.COMMON.attrEffortMeditation.get());
 
         // Regen de aura (siempre que falte aura).
-        float auraGain = NenConfig.COMMON.meditationAuraPerInterval.get().floatValue();
+        float more = Preps.meditationMult(cap);
+        float auraGain = NenConfig.COMMON.meditationAuraPerInterval.get().floatValue() * more;
         if (auraGain > 0.0F && cap.getCurrentAura() < cap.getMaxAura()) {
             cap.addAura(auraGain);
             changed = true;
@@ -45,7 +47,7 @@ public final class NenMeditation {
 
         // XP de Cazador, limitada por el tope diario.
         int dailyCap = NenConfig.COMMON.meditationDailyXpCap.get();
-        int perInterval = NenConfig.COMMON.meditationXpPerInterval.get();
+        int perInterval = Math.round(NenConfig.COMMON.meditationXpPerInterval.get() * more);
         if (perInterval > 0 && cap.getMeditationXpToday() < dailyCap) {
             int grant = Math.min(perInterval, dailyCap - cap.getMeditationXpToday());
             if (grant > 0) {
@@ -59,8 +61,8 @@ public final class NenMeditation {
 
         if (changed) {
             boolean capped = cap.getMeditationXpToday() >= dailyCap;
-            player.displayClientMessage(Component.literal(
-                    capped ? "§5Meditando... §7(tope de XP diario alcanzado)" : "§5Meditando... §d+aura +XP"),
+            player.displayClientMessage(Component.translatable(
+                    capped ? "nen.myhunterxh.meditating.capped" : "nen.myhunterxh.meditating"),
                     true);
         }
         return changed;

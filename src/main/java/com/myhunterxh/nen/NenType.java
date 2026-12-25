@@ -91,12 +91,15 @@ public enum NenType {
         return Math.min(diff, n - diff);
     }
 
+    /** Lo que sube el coste cada paso en el hexágono. */
+    public static final float STEP_COST = 0.5F;
+
     /**
      * Multiplicador de coste por aprender/usar una tecnica de {@code other} segun la
      * adyacencia en el hexagono: mismo 1.0, adyacente 1.5, dos pasos 2.0, opuesto 2.5.
      */
     public float costMultiplier(NenType other) {
-        return 1.0F + 0.5F * hexDistance(other);
+        return 1.0F + STEP_COST * hexDistance(other);
     }
 
     public boolean isAdjacentTo(NenType other) {

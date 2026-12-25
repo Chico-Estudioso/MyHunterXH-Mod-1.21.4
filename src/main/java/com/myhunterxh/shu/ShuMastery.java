@@ -24,7 +24,7 @@ public final class ShuMastery {
         INenCapability cap = NenCapabilityProvider.getOrNull(player);
         if (cap == null) return;
 
-        int total = cap.addShuMastery(category.key(), 1);
+        int total = cap.addShuMastery(category.key(), com.myhunterxh.quimera.Preps.shuUses(cap));
         String flag = "shu_emblem_" + category.key();
         if (total >= EMBLEM_THRESHOLD && cap.getAbilityUsage(flag) == 0) {
             cap.incrementAbilityUsage(flag);

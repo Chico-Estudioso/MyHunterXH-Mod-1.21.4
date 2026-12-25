@@ -35,7 +35,7 @@ public class HunterPhoneItem extends Item {
                 HunterPhone.bind(stack, sp);
             }
             if (!HunterPhone.isOwner(stack, sp)) {
-                sp.sendSystemMessage(Component.literal("§cEste teléfono no te pertenece."));
+                sp.sendSystemMessage(Component.translatable("item.myhunterxh.hunter_phone.not_yours"));
                 return InteractionResult.FAIL;
             }
             INenCapability cap = NenCapabilityProvider.get(sp);

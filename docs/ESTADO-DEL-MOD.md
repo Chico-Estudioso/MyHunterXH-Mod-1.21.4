@@ -88,11 +88,11 @@ Técnicas de firma por tipo (Shift+clic derecho con la mano vacía): `MauRegistr
 - **114 ítems** (`items/`): armas de Nen, **Manzana de Nen**, viales de aura, talismanes/reliquias, teléfono, cartas, etc.
 - **Bloques** (`block/`): `AlchemyTableBlock` (Ciencia Quimera), `JennyVaultBlock` (banco), `MissionBoardBlock` + mena de Nen.
 
-## 7. Ciencia Quimera 🟡
+## 7. Ciencia Quimera 🔀
 
-`quimera/`: recetas, carga de viales y `QuimeraGrant`, más `AlchemyTableBlock`/`AlchemyTableScreen`. **4 recetas**:
-Vial de Aura Máxima, Libro de Cartas, Manzana de Nen y Mau Quimera de tu tipo. Falta contenido. Doc:
-`DISENO-CIENCIA-QUIMERA.md`.
+`quimera/`: recetas, carga de viales y `QuimeraGrant`, más `AlchemyTableBlock`/`AlchemyTableScreen`. **16 recetas** en tres pestañas: cinco esencias, cinco
+preparados y seis vendas de ligamento. Lo que hace cada preparado y cada venda vive solo en `Preps`; lo que se lleva puesto se guarda en las recargas del jugador.
+Las sedas y las estatuas, en `Essences`. Devolver un Aliento, en `expedition/Offering`. Doc: `DISENO-CIENCIA-QUIMERA.md`.
 
 ## 8. Gacha ✅
 
@@ -201,9 +201,9 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 
 ## Pendientes / placeholders conocidos (por sistema)
 
-- **Ciencia Quimera** — solo 5 recetas; faltan las complejas (`AlchemyRecipes.java`). `AlchemyTableBlock` abre panel sin BlockEntity.
+- **Ciencia Quimera** — `AlchemyTableBlock` abre panel sin BlockEntity.
 - **Habilidades natas** — 7 de las 8 del guion. Cuerpo de quimera espera a Blockbench.
-- **Ítems placeholder** — ~40 ítems del lote Ciencia Quimera con textura provisional negro/rosa (`ModItems.java:203-296`); ítems de mercader también.
+- **Iconos** — ninguno en negro y rosa. Los provisionales, en `TEXTURAS-PENDIENTES.md`.
 - **Sonidos** — `SoundEvents` registrados sin audio real (placeholder, `ModSounds.java:14`).
 - **Criaturas 3D** — 9 bestias diseñadas fuera del repo (E3); falta animación de patas y variantes por tipo.
 - **Enganche** — `PlayerNenEvents.java:106` desbloqueo de Maus/entrega de mesa por afinar.

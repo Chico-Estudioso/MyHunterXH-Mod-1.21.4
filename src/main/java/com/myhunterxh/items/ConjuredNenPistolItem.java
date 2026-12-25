@@ -106,10 +106,10 @@ public class ConjuredNenPistolItem extends Item {
         remaining--;
         if (remaining <= 0) {
             stack.shrink(1);
-            sp.displayClientMessage(Component.literal("§7La pistola de Nen se disipa."), true);
+            sp.displayClientMessage(Component.translatable("item.myhunterxh.nen_pistol.gone"), true);
         } else {
             setAmmo(stack, remaining);
-            sp.displayClientMessage(Component.literal("§aBalas: " + remaining + "/" + MAX_AMMO), true);
+            sp.displayClientMessage(Component.translatable("item.myhunterxh.nen_pistol.left", remaining, MAX_AMMO), true);
         }
         return InteractionResult.SUCCESS;
     }
@@ -117,6 +117,6 @@ public class ConjuredNenPistolItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip,
                                 net.minecraft.world.item.TooltipFlag flag) {
-        tooltip.add(Component.literal("§bBalas de aura: " + ammo(stack) + "/" + MAX_AMMO));
+        tooltip.add(Component.translatable("item.myhunterxh.nen_pistol.ammo", ammo(stack), MAX_AMMO));
     }
 }

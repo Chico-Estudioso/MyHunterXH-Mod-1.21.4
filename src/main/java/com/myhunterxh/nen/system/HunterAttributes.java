@@ -158,7 +158,7 @@ public final class HunterAttributes {
         }
         int before = trained(cap, a);
         int valueBefore = value(cap, a);
-        if (addEffort(cap, a, effort) <= 0) return;
+        if (addEffort(cap, a, com.myhunterxh.quimera.Preps.effort(cap, effort)) <= 0) return;
         if (trained(cap, a) > before) {
             player.displayClientMessage(Component.translatable("attribute.myhunterxh.up",
                     Component.translatable(a.key()), value(cap, a)), true);

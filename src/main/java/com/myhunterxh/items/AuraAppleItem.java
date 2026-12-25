@@ -67,6 +67,6 @@ public class AuraAppleItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.myhunterxh.nen_apple.desc"));
+        Lore.add(tooltip, Component.translatable("item.myhunterxh.nen_apple.desc"));
     }
 }

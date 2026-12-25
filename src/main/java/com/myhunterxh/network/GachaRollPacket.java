@@ -30,7 +30,7 @@ public record GachaRollPacket() implements CustomPacketPayload {
             if (!cap.isNenUnlocked()) return;
 
             if (Gacha.tokens(player) < Gacha.ROLL_COST) {
-                player.displayClientMessage(Component.literal("§7No tienes Fichas de Gacha."), true);
+                player.displayClientMessage(Component.translatable("notice.myhunterxh.no_tokens"), true);
                 return;
             }
             Gacha.consumeTokens(player, Gacha.ROLL_COST);

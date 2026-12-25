@@ -12,6 +12,7 @@ import com.myhunterxh.hatsu.umbrella.HatsuUmbrellas.Umbrella;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.network.EpicUnlockPacket;
+import com.myhunterxh.quimera.Essences;
 import com.myhunterxh.story.Tutorial;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -63,13 +64,19 @@ public final class Learning {
         Component name = before == null ? Component.empty() : Component.translatable(before.nameKey());
         // Un Hatsu copiado también cuenta usos: hay que saberse la anterior de verdad.
         if (!cap.hasLearnedHatsu(node.parentTechniqueId())) out.add(new Need(tr("before", name), "", false));
-        else out.add(Need.of(tr("uses", name), cap.getAbilityUsage(node.parentTechniqueId()), cfg.branchUses.get() * node.depth()));
+        else if (needsStatue(cap, node) && Essences.carriesStatue(p, tech.type(), tech.rank())) out.add(new Need(tr("statue"), "", true));
+        else out.add(Need.of(tr("uses", name), cap.getAbilityUsage(node.parentTechniqueId()), uses(node)));
         out.add(Need.of(tr("loyalty"), Bonds.points(cap, teacher), cfg.branchBond.get() * node.depth()));
         carried(out, p, ModItems.NEN_GEM.get(), gems(tech.rank()));
         carried(out, p, ModItems.STAR_FRAGMENT.get(), fragments(tech.rank()));
         out.add(Need.of(tr("aura"), (int) cap.getCurrentAura(), Math.round(tech.trainingCost())));
         return out;
     }
+
+    private static int uses(Node node) { return NenConfig.COMMON.branchUses.get() * node.depth(); }
+
+    /** Le faltan usos de la técnica anterior: es lo que ahorra una estatua de esencia. */
+    private static boolean needsStatue(INenCapability cap, Node node) { return cap.getAbilityUsage(node.parentTechniqueId()) < uses(node); }
 
     private static void carried(List<Need> out, Player p, Item item, int count) {
         if (count > 0) out.add(Need.of(new ItemStack(item).getHoverName(), p.getInventory().countItem(item), count));
@@ -116,6 +123,7 @@ public final class Learning {
         if (!node.isRoot()) {
             take(p, ModItems.NEN_GEM.get(), gems(tech.rank()));
             take(p, ModItems.STAR_FRAGMENT.get(), fragments(tech.rank()));
+            if (needsStatue(cap, node)) take(p, Essences.statue(tech.type(), tech.rank()), 1);
             cap.consumeAura(tech.trainingCost(), false);
         }
         cap.learnHatsu(techniqueId);

@@ -12,7 +12,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
 /**
@@ -21,12 +20,12 @@ import net.minecraft.world.level.Level;
  * por la afinidad con TU tipo de Nen (ver {@link TalismanAttributes}). Volver a usarlo lo
  * retira. No hace falta llevarlo encima una vez sintonizado.
  */
-public class TalismanItem extends Item {
+public class TalismanItem extends DescribedItem {
 
     private final NenType type;
 
     public TalismanItem(NenType type, Properties properties) {
-        super(properties);
+        super(() -> Component.translatable("item.myhunterxh.talisman.desc", Component.translatable("nen.myhunterxh.type." + type.getSerialName())), properties);
         this.type = type;
     }
 

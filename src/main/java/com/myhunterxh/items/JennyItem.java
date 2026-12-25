@@ -16,7 +16,7 @@ public class JennyItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("§7La moneda oficial de la Asociación de Cazadores."));
-        tooltip.add(Component.literal("§7Se obtiene completando misiones y se gasta en NPCs."));
+        tooltip.add(Component.translatable("item.myhunterxh.jenny.desc"));
+        tooltip.add(Component.translatable("item.myhunterxh.jenny.desc2"));
     }
 }

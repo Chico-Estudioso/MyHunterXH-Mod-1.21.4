@@ -17,6 +17,8 @@ sustituir el PNG de la ruta indicada por otro del mismo tamaño.
 ## Items de la Ciencia Quimera
 - `textures/item/crystal_vial.png` — Vial de Cristal
 - `textures/item/aura_max_vial.png` — Vial de Aura Máxima
+- `textures/item/rice_ball.png`, `aura_bread.png`, `jasmine_tea.png`, `silver_lens.png`, `quetelin_gum.png` — los cinco preparados
+- `textures/item/ligament_wrap_*.png` — vendas de ligamento, una por tipo
 
 ## Mercader Ambulante
 - `textures/item/base_rice.png` — Arroz Base
@@ -69,7 +71,7 @@ sustituir el PNG de la ruta indicada por otro del mismo tamaño.
 - `textures/item/essence_statue_specialist_master.png` — Estatua de Esencia de Especialista Maestro
 
 ## Varios
-- `textures/item/gacha_token.png`, `ojo_de_aura.png`, `nen_apple.png`, `blood_vial.png`
+- `textures/item/nen_imbued_token.png`, `silva_card.png`, `gacha_token.png`, `ojo_de_aura.png`, `nen_apple.png`, `blood_vial.png`
 - `textures/item/shu_emblem.png`, `shu_seal.png`, `ore_fragment.png`, `ore_seed.png`, `planting_seed.png`, `seed_essence.png`
 - `textures/item/card_emblem_*.png` — dibujo de las cartas de bestia y cosméticas; el marco es `boss_card_frame.png`
 

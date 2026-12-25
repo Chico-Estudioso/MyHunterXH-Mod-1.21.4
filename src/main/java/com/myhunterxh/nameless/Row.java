@@ -341,7 +341,7 @@ public final class Row {
             if (burden == Burden.MEDIA_AURA && cap.getCurrentAura() > cap.getMaxAura() / 2) cap.setCurrentAura(cap.getMaxAura() / 2);
             int spring = count(Favor.MANANTIAL), haste = count(Favor.PRISA);
             if (spring > 0 && p.tickCount % 20 == 0) cap.setCurrentAura(Math.min(cap.getMaxAura(), cap.getCurrentAura() + cap.getMaxAura() * 0.012F * spring));
-            if (haste > 0 && p.tickCount % 5 < haste) cap.getHatsuCooldowns().replaceAll((id, left) -> Math.max(1, left - 1));
+            if (haste > 0 && p.tickCount % 5 < haste) cap.getHatsuCooldowns().replaceAll((id, left) -> id.startsWith("prep_") ? left : Math.max(1, left - 1));
             if (haste > 0 && p.tickCount % 40 == 0) NenCapabilityProvider.sync(p);
         }
 

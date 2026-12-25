@@ -34,8 +34,7 @@ public final class NenRenTest {
         int gained = reachedMilestones - oldMilestones;
         if (gained <= 0) {
             if (newRecord) {
-                player.displayClientMessage(Component.literal(
-                        "§bPrueba de Ren: §fnuevo récord §a" + seconds(heldTicks) + "s"), true);
+                player.displayClientMessage(Component.translatable("nen.myhunterxh.ren_test.record", seconds(heldTicks)), true);
             }
             return;
         }
@@ -50,20 +49,9 @@ public final class NenRenTest {
         float before = cap.getBonusMaxAura();
         float gainedAura = cap.addBonusMaxAura(auraInc, auraCap) - before;
 
-        StringBuilder msg = new StringBuilder("§b¡Prueba de Ren superada! §fRécord: §a")
-                .append(seconds(heldTicks)).append("s §7(");
-        boolean any = false;
-        if (xp > 0) { msg.append("+").append(xp).append(" XP"); any = true; }
-        if (gainedAura >= 0.5F) {
-            if (any) msg.append(", ");
-            msg.append("+").append((int) gainedAura).append(" aura máx");
-            any = true;
-        } else if (auraInc > 0.0F) {
-            if (any) msg.append(", ");
-            msg.append("aura máx al tope");
-        }
-        msg.append("§7)");
-        player.displayClientMessage(Component.literal(msg.toString()), true);
+        Component aura = gainedAura >= 0.5F ? Component.translatable("nen.myhunterxh.ren_test.aura", (int) gainedAura)
+                : Component.translatable("nen.myhunterxh.ren_test.capped");
+        player.displayClientMessage(Component.translatable("nen.myhunterxh.ren_test.passed", seconds(heldTicks), xp, aura), true);
 
         player.level().playSound(null, player.blockPosition(),
                 ModSounds.vanilla("entity.player.levelup"), SoundSource.PLAYERS, 0.6F, 1.4F);

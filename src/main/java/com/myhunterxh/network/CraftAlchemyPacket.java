@@ -42,11 +42,11 @@ public record CraftAlchemyPacket(String recipeId) implements CustomPacketPayload
                         com.myhunterxh.nen.capability.NenCapabilityProvider.get(player);
                 String q = cap.getNenType().getSerialName() + "_quimera";
                 if (!com.myhunterxh.nen.mau.MauRegistry.exists(q)) {
-                    player.displayClientMessage(Component.literal("§7Tu tipo de Nen no tiene Mau Quimera."), true);
+                    player.displayClientMessage(Component.translatable("quimera.myhunterxh.mau_none"), true);
                     return;
                 }
                 if (cap.getUnlockedMaus().contains(q)) {
-                    player.displayClientMessage(Component.literal("§7Ya dominas tu Mau Quimera."), true);
+                    player.displayClientMessage(Component.translatable("quimera.myhunterxh.mau_known"), true);
                     return;
                 }
                 AlchemyRecipes.consume(player, recipe);

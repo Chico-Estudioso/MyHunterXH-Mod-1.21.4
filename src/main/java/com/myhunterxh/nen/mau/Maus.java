@@ -120,8 +120,7 @@ public final class Maus {
                 // Estela del proyectil tematizada por el elemento + aviso del elemento (que se note).
                 line(level, trailParticle(ea), p.getEyePosition(), impact, 0.5);
                 if (ea != null && ea != com.myhunterxh.nen.ElementAffinity.NONE) {
-                    p.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                            "§b✦ Mau elemental: §f" + ea.getDisplayName()), true);
+                    p.displayClientMessage(net.minecraft.network.chat.Component.translatable("mau.myhunterxh.elemental", ea.getDisplayName()), true);
                 }
                 BlockPos at = BlockPos.containing(impact);
                 List<LivingEntity> near = livingAround(p, impact, 4.0);
@@ -355,7 +354,7 @@ public final class Maus {
                 // Solo una pistola conjurada a la vez.
                 for (ItemStack s : p.getInventory().items) {
                     if (s.getItem() instanceof ConjuredNenPistolItem) {
-                        p.displayClientMessage(Component.literal("§7Ya tienes una pistola de Nen conjurada."), true);
+                        p.displayClientMessage(Component.translatable("mau.myhunterxh.pistol_out"), true);
                         return false;
                     }
                 }
@@ -436,7 +435,7 @@ public final class Maus {
                         return true;
                     }
                 }
-                p.displayClientMessage(Component.literal("§7No hay objetivo para manipular."), true);
+                p.displayClientMessage(Component.translatable("mau.myhunterxh.no_puppet"), true);
                 return false;
             }
         });
@@ -572,7 +571,7 @@ public final class Maus {
             @Override public boolean execute(ServerPlayer p, INenCapability cap) {
                 for (ItemStack s : p.getInventory().items) {
                     if (s.getItem() instanceof ConjuredNenPistolItem) {
-                        p.displayClientMessage(Component.literal("§7Ya tienes una pistola de Nen conjurada."), true);
+                        p.displayClientMessage(Component.translatable("mau.myhunterxh.pistol_out"), true);
                         return false;
                     }
                 }
@@ -585,7 +584,7 @@ public final class Maus {
                 p.level().playSound(null, p.blockPosition(),
                         com.myhunterxh.common.registry.ModSounds.vanilla("block.amethyst_block.chime"),
                         SoundSource.PLAYERS, 1.0F, 1.0F);
-                p.displayClientMessage(Component.literal("§bRevólver reforzado: potencia aumentada."), true);
+                p.displayClientMessage(Component.translatable("mau.myhunterxh.revolver"), true);
                 return true;
             }
         });
@@ -598,7 +597,7 @@ public final class Maus {
                 Vec3 focus = blockRayEnd(p, 12.0);
                 final List<LivingEntity> targets = livingAround(p, focus, 5.0);
                 if (targets.isEmpty()) {
-                    p.displayClientMessage(Component.literal("§7No hay objetivos para manipular."), true);
+                    p.displayClientMessage(Component.translatable("mau.myhunterxh.no_puppet"), true);
                     return false;
                 }
                 for (LivingEntity tgt : targets) {
@@ -724,7 +723,7 @@ public final class Maus {
                 cap.setPunoCerteroUntilTick(p.tickCount + 60);
                 p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 60, 1, false, true));
                 p.serverLevel().sendParticles(ParticleTypes.CRIT, p.getX(), p.getEyeY(), p.getZ(), 20, 0.5, 0.5, 0.5, 0.1);
-                p.displayClientMessage(Component.literal("§6¡Puño certero! Tus golpes a puño serán críticos unos segundos."), true);
+                p.displayClientMessage(Component.translatable("mau.myhunterxh.sure_fist"), true);
                 return true;
             }
         });
@@ -781,7 +780,7 @@ public final class Maus {
                         return t < dur;
                     }
                 });
-                p.displayClientMessage(Component.literal("§bManto elemental activo: represalia al ser golpeado."), true);
+                p.displayClientMessage(Component.translatable("mau.myhunterxh.mantle"), true);
                 return true;
             }
         });
@@ -830,7 +829,7 @@ public final class Maus {
                         placed.add(pos);
                     }
                 }
-                if (placed.isEmpty()) { p.displayClientMessage(Component.literal("§7No hay sitio para el muro."), true); return false; }
+                if (placed.isEmpty()) { p.displayClientMessage(Component.translatable("mau.myhunterxh.no_room_wall"), true); return false; }
                 level.playSound(null, base, com.myhunterxh.common.registry.ModSounds.vanilla("block.amethyst_block.chime"),
                         SoundSource.PLAYERS, 1.0F, 0.9F);
                 scheduleRevert(level, placed, Blocks.GLASS, 200);
@@ -843,7 +842,7 @@ public final class Maus {
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 160, 1, false, true));
                 p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 160, 0, false, true));
                 p.serverLevel().sendParticles(ParticleTypes.WAX_ON, p.getX(), p.getEyeY(), p.getZ(), 24, 0.4, 0.4, 0.4, 0.02);
-                p.displayClientMessage(Component.literal("§aHoja conjurada: tus golpes cortan más."), true);
+                p.displayClientMessage(Component.translatable("mau.myhunterxh.blade"), true);
                 return true;
             }
         });
@@ -855,7 +854,7 @@ public final class Maus {
                 ServerLevel level = p.serverLevel();
                 BlockPos pos = lookedBlock(p, 8.0);
                 if (pos == null || !fundir(level, pos)) {
-                    p.displayClientMessage(Component.literal("§7Ese material no se puede fundir."), true);
+                    p.displayClientMessage(Component.translatable("mau.myhunterxh.no_melt"), true);
                     return false;
                 }
                 level.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 16, 0.3, 0.3, 0.3, 0.02);
@@ -876,7 +875,7 @@ public final class Maus {
                     level.playSound(null, tgt.blockPosition(),
                             com.myhunterxh.common.registry.ModSounds.vanilla("entity.arrow.hit"), SoundSource.PLAYERS, 1.0F, 1.5F);
                 } else {
-                    p.displayClientMessage(Component.literal("§7No hay objetivo para la aguja."), true);
+                    p.displayClientMessage(Component.translatable("mau.myhunterxh.no_needle"), true);
                     return false;
                 }
                 return true;
@@ -904,7 +903,7 @@ public final class Maus {
                 for (BlockPos tp : new BlockPos[]{c.offset(2, 0, 0), c.offset(-2, 0, 0), c.offset(0, 0, 2), c.offset(0, 0, -2)}) {
                     if (level.getBlockState(tp).isAir()) { level.setBlockAndUpdate(tp, Blocks.TORCH.defaultBlockState()); placed.add(tp); }
                 }
-                if (placed.isEmpty()) { p.displayClientMessage(Component.literal("§7No hay sitio para la cúpula."), true); return false; }
+                if (placed.isEmpty()) { p.displayClientMessage(Component.translatable("mau.myhunterxh.no_room_dome"), true); return false; }
                 level.playSound(null, c, com.myhunterxh.common.registry.ModSounds.vanilla("block.stone.place"),
                         SoundSource.PLAYERS, 1.0F, 0.6F);
                 scheduleRevert(level, placed, null, 300);

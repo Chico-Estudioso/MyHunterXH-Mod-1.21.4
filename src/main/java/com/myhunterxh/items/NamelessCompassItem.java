@@ -29,6 +29,6 @@ public class NamelessCompassItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.myhunterxh.nameless_compass.desc"));
+        Lore.add(tooltip, Component.translatable("item.myhunterxh.nameless_compass.desc"));
     }
 }

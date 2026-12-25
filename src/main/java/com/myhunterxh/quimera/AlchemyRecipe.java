@@ -13,7 +13,11 @@ import java.util.function.Supplier;
  * cantidad) y una salida. Diseñada para ampliarse a recetas complejas (hasta 3 viales + 3
  * ingredientes + 3 cristales, con cantidades altas).
  */
-public record AlchemyRecipe(String id, List<Ingredient> ingredients, Supplier<ItemStack> output) {
+public record AlchemyRecipe(String id, Group group, List<Ingredient> ingredients, Supplier<ItemStack> output) {
+
+    /** Las pestañas de la Mesa. */
+    public enum Group { ESENCIAS, PREPARADOS, VENDAS }
+
 
     /** Un ingrediente temático: qué acepta, qué mostrar y cuánto hace falta. */
     public record Ingredient(Predicate<ItemStack> match, Item display, int count) {

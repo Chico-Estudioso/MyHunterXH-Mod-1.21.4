@@ -22,6 +22,7 @@ import com.myhunterxh.nen.system.RivalSheets;
 import com.myhunterxh.nen.technique.Stances;
 import com.myhunterxh.particle.GlowParticleOptions;
 import com.myhunterxh.particle.WaveParticleOptions;
+import com.myhunterxh.quimera.Preps;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -92,7 +93,9 @@ public final class Innate {
     public static float costMult(LivingEntity who, INenCapability cap, HatsuTechnique tech) {
         if (works(who, cap, InnateAbility.ELEMENTO)) return (float) Math.max(0.0, 1.0 - value(cap, 0) / 100.0);
         // Con los ojos encendidos, ningún tipo es ajeno: se descuenta lo que el hexágono hubiera subido.
-        if (works(who, cap, InnateAbility.OJOS) && ScarletEyes.isLit(cap)) return 1.0F / cap.getNenType().costMultiplier(tech.type());
+        if (works(who, cap, InnateAbility.OJOS) && ScarletEyes.isLit(cap)) {
+            return 1.0F / (cap.getNenType().costMultiplier(tech.type()) * Preps.costMult(cap, tech.type()));
+        }
         return 1.0F;
     }
 

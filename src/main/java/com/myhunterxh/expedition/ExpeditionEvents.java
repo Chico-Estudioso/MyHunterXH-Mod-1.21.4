@@ -112,11 +112,11 @@ public final class ExpeditionEvents {
         if (site.realm.calamity.isEmpty() || !Districts.isReached(state, site.realm)) {
             p.displayClientMessage(Component.translatable("expedition.myhunterxh.altar.far"), true);
         } else if (state.hasBreath(site.realm)) {
-            p.displayClientMessage(Component.translatable("expedition.myhunterxh.altar.done", name), true);
+            if (!StoryEncounters.recentlyLost(p) && !Offering.wake(p, site)) p.displayClientMessage(Component.translatable("expedition.myhunterxh.altar.done", name), true);
         } else if (!Districts.isLairOpen(state, site.realm)) {
             p.displayClientMessage(Component.translatable("expedition.myhunterxh.altar.sealed", Districts.sealsLit(state, site.realm), Districts.SEALS), true);
         } else if (!StoryEncounters.recentlyLost(p)) {
-            StoryEncounters.start(p, new BreathEncounter(p, site));
+            StoryEncounters.start(p, new BreathEncounter(p, site, false));
         }
     }
 

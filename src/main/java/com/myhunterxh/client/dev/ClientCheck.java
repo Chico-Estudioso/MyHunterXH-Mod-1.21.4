@@ -143,6 +143,8 @@ import com.myhunterxh.prestige.Mineral;
 import com.myhunterxh.prestige.PrestigeGear;
 import com.myhunterxh.prestige.PrestigeState;
 import com.myhunterxh.prestige.PrestigeTool;
+import com.myhunterxh.quimera.Prep;
+import com.myhunterxh.quimera.Preps;
 import com.myhunterxh.shu.ShuApp;
 import com.myhunterxh.shu.ShuCategory;
 import net.minecraft.client.CameraType;
@@ -170,6 +172,7 @@ import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -512,11 +515,24 @@ public final class ClientCheck {
         }
         screen(mc, "revelacion", () -> new NenRevealScreen(NenType.TRANSMUTER));
         screen(mc, "banco", BankScreen::new);
+        then(1, () -> ShopScreen.unexplained().forEach(id -> error("Se vende sin decir para qué sirve: " + id)));
         screen(mc, "tienda", () -> new ShopScreen("mercado_negro"));
+        screen(mc, "tienda-tematica", () -> new ShopScreen("tematico").at(ModItems.ESSENCE_STATUE_EMITTER_MASTER.get()));
         screen(mc, "tienda-cartas", () -> new ShopScreen("naipe"));
         screen(mc, "mau", MauSelectScreen::new);
         screen(mc, "shu", ShuSelectScreen::new);
         screen(mc, "alquimia", AlchemyTableScreen::new);
+        then(1, () -> server(p -> {
+            for (Item basic : List.of(ModItems.BASE_RICE.get(), ModItems.AURA_WHEAT.get(), ModItems.JASMINE_CRYSTAL.get(), ModItems.SILVER_DISC.get())) {
+                p.getInventory().add(new ItemStack(basic, 4));
+            }
+            p.getInventory().add(new ItemStack(ModItems.AURA_VIAL.get(), 2));
+            Preps.take(p, Prep.LENTE);
+        }));
+        screen(mc, "alquimia-preparados", () -> new AlchemyTableScreen().at(Prep.PAN.id));
+        screen(mc, "alquimia-vendas", () -> new AlchemyTableScreen().at(Prep.VENDA_TRANSMUTADOR.id));
+        then(1, () -> inside(mc));
+        then(20, () -> photo(mc, "hud-preparado"));
         screen(mc, "paraguas", UmbrellaTreeScreen::new);
         screen(mc, "paraguas-abierto", () -> new UmbrellaTreeScreen().open("killua"));
         mentors(mc);

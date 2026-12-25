@@ -34,7 +34,7 @@ public class GachaTokenItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("§7Clic derecho: abre el §dGacha de Nen"));
-        tooltip.add(Component.literal("§8Gasta fichas para desbloquear Maus de tu tipo."));
+        tooltip.add(Component.translatable("item.myhunterxh.gacha_token.use"));
+        tooltip.add(Component.translatable("item.myhunterxh.gacha_token.use2"));
     }
 }

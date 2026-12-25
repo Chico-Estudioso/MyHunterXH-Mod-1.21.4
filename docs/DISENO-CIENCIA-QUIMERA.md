@@ -124,3 +124,54 @@ Bucle de economía:
   imbuición/tinte.
 - **Recetas**: sistema propio data-driven (JSON en `data/`), no el crafteo vanilla, para poder
   gatear por rango/puntos y consumir aura.
+
+---
+
+# Que todo lo que se vende sirva (bloque 15 del plan)
+
+Hoy los mercaderes venden **34 objetos que no hacen nada**: cinco básicos, seis sedas, dieciocho estatuas y los cinco Alientos. Las estatuas cuestan lo mismo de Principiante que
+de Maestro. Aquí se le da un uso a cada uno.
+
+**La regla:** el dinero compra **tiempo y comodidad**, no golpes más fuertes. Nada de esto hace falta para la historia.
+
+## Q1 — Preparados
+
+Cinco cosas de comer y beber que salen de la Mesa de Alquimia. Cada una ayuda en **una actividad**, dura cinco minutos y **solo se lleva una puesta**: tomar otra cambia la que había.
+
+| Preparado | Sale de | Qué hace |
+|---|---|---|
+| **Bola de arroz** | 4 Arroz Base + 1 vial de aura | No pasas hambre |
+| **Pan de Aura** | 4 Trigo de Aura + 1 vial de aura | Entrenas los atributos un 25 % más deprisa. El tope diario no cambia |
+| **Té de jazmín** | 1 Cristal de Jazmín + 1 vial de aura | Te quita lo malo sin tocar lo bueno, y meditar da el doble. El tope diario no cambia |
+| **Lente de plata** | 1 Disco de Plata + 1 vial de aura | Tu En llega un 50 % más lejos |
+| **Gominola de Quetelín** | 1 Cubo Rosa + 1 vial de aura | La maestría de Shu sube el doble |
+
+## Q2 — Vendas de ligamento
+
+Cada seda es de un tipo. Con dos Vendas de Nen se hace una **venda de ligamento** de ese tipo: durante tres minutos, los Hatsus de ese tipo te cuestan **como si estuviera un paso más cerca** en el
+hexágono. El opuesto cuesta como a dos pasos, y el de al lado, como el tuyo. No cambia el daño ni lo que hace falta para aprenderlos. Ocupa el mismo sitio que un preparado.
+
+Además, una seda es un buen regalo para un instructor de su tipo.
+
+## Q3 — Estatuas de esencia
+
+Guardan cómo se mueve el aura de alguien que ya domina una técnica. Al aprender un Hatsu **de ese tipo y ese rango**, la estatua **vale por los usos** que pide la técnica anterior de la rama. Sigue haciendo
+falta el rango, el vínculo con el instructor, las gemas y el aura. Se gasta al aprender.
+
+El precio pasa a depender del rango: 1.000, 3.000 y 8.000 Jenny.
+
+## Q4 — Despertar a una Calamidad
+
+El Aliento que se gana en una guarida se puede **devolver a su altar**. La Calamidad despierta de verdad: la prueba dura más y pega más. Aguantarla da minerales, fichas y, la primera vez,
+el **color de aura** de esa Calamidad. Cada intento gasta un Aliento, así que el Mercado Negro, que los vende a 6.000, por fin tiene sentido.
+
+## Q5 — La Mesa
+
+La lista se parte en tres pestañas: **Esencias**, **Preparados** y **Vendas**. Las recetas que hoy llevan el texto escrito en el código pasan a los dos idiomas.
+
+## Para decidir
+
+| # | Pregunta | Por defecto |
+|---|---|---|
+| **D22** | ¿Vale que una estatua ahorre los usos de la técnica anterior? | Sí |
+| **D23** | ¿Uno puesto a la vez, sea preparado o venda? | Sí |

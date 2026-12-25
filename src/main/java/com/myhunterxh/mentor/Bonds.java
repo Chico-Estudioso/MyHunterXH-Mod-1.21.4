@@ -12,6 +12,7 @@ import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.HunterAttributes;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.phone.Bestiary;
+import com.myhunterxh.quimera.Essences;
 import com.myhunterxh.story.underworld.UnderworldEnding;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -236,6 +237,7 @@ public final class Bonds {
     /** Lo que vale un objeto como regalo. 0 = no es un regalo. */
     public static int giftValue(Teacher t, ItemStack stack) {
         if (stack.is(t.favourite())) return NenConfig.COMMON.bondFavourite.get();
+        if (stack.is(Essences.silk(t.type()))) return NenConfig.COMMON.bondSilk.get();
         int i = GIFTS.indexOf(stack.getItem());
         return stack.isEmpty() || i < 0 ? 0 : NenConfig.COMMON.bondGift[i].get();
     }

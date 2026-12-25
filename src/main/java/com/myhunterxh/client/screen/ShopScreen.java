@@ -3,11 +3,13 @@ package com.myhunterxh.client.screen;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ui.NenUI;
+import com.myhunterxh.items.Lore;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.BuyItemPacket;
 import com.myhunterxh.network.SellItemPacket;
 import com.myhunterxh.shop.ShopCatalog;
 import com.myhunterxh.shop.ShopEntry;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,8 +21,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Comprar y vender a un comerciante: el género en estantes y, a la derecha, el objeto en grande con lo que hace y su precio. */
 public class ShopScreen extends PickScreen {
@@ -40,7 +44,7 @@ public class ShopScreen extends PickScreen {
     }
 
     private static int have(ShopEntry e) {
-        Player p = net.minecraft.client.Minecraft.getInstance().player;
+        Player p = Minecraft.getInstance().player;
         return p == null ? 0 : p.getInventory().countItem(e.stack().getItem());
     }
 
@@ -134,8 +138,8 @@ public class ShopScreen extends PickScreen {
         showcase(g, e.stack(), x + w / 2, y + 37, 48, GOLD);
         int ty = lines(g, e.stack().getHoverName(), x, y + 81, w, 2, GOLD) + 2;
         // Lo que dice el propio objeto al pasarle el ratón, sin el nombre.
-        List<Component> tips = e.stack().getTooltipLines(Item.TooltipContext.of(this.minecraft.level), this.minecraft.player, TooltipFlag.NORMAL);
-        if (tips.stream().skip(1).allMatch(c -> c.getString().isBlank())) ty = lines(g, about(e.stack()), x, ty, w, 5, DIM);
+        List<Component> tips = tips(e.stack());
+        if (isMute(tips)) ty = lines(g, about(e.stack()), x, ty, w, 5, DIM);
         for (int k = 1; k < tips.size() && ty < y + h - 62; k++) {
             if (tips.get(k).getString().isBlank()) continue;
             ty = lines(g, tips.get(k), x, ty, w, Math.max(1, (y + h - 54 - ty) / 10), DIM);
@@ -153,12 +157,37 @@ public class ShopScreen extends PickScreen {
         if (note != null) NenUI.fitText(g, this.font, note, x, by + 11, w, color);
     }
 
-    /** Para los objetos que no cuentan nada por sí mismos: qué son y, si aún no sirven, que se sepa antes de pagarlos. */
+    private static List<Component> tips(ItemStack stack) {
+        Minecraft mc = Minecraft.getInstance();
+        return Lore.whole(() -> stack.getTooltipLines(Item.TooltipContext.of(mc.level), mc.player, TooltipFlag.NORMAL));
+    }
+
+    private static boolean isMute(List<Component> tips) { return tips.stream().skip(1).allMatch(c -> c.getString().isBlank()); }
+
+    /** Para los objetos que no cuentan nada por sí mismos: qué son. */
     private static Component about(ItemStack stack) {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         String known = "jei.myhunterxh." + id.getPath() + ".info";
-        if (!id.getNamespace().equals(MyHunterXH.MOD_ID)) return Component.empty();
-        return Component.translatable(I18n.exists(known) ? known : "screen.myhunterxh.shop.no_use");
+        return id.getNamespace().equals(MyHunterXH.MOD_ID) && I18n.exists(known) ? Component.translatable(known) : Component.empty();
+    }
+
+    /** Lo del mod que se compra o se vende sin que nada diga para qué sirve. La CI no lo deja pasar. */
+    public static List<String> unexplained() {
+        List<String> out = new ArrayList<>();
+        for (String vendor : List.of("comerciante", "ambulante", "tematico", "mercado_negro", "naipe")) {
+            for (ShopEntry e : Stream.concat(ShopCatalog.forVendor(vendor).stream(), ShopCatalog.sellListFor(vendor).stream()).toList()) {
+                ResourceLocation id = BuiltInRegistries.ITEM.getKey(e.stack().getItem());
+                if (id.getNamespace().equals(MyHunterXH.MOD_ID) && isMute(tips(e.stack())) && about(e.stack()).getString().isBlank()) out.add(vendor + ": " + id.getPath());
+            }
+        }
+        return out;
+    }
+
+    /** Para las fotos: abre por ese objeto. */
+    public ShopScreen at(Item item) {
+        List<ShopEntry> all = entries();
+        for (int i = 0; i < all.size(); i++) if (all.get(i).stack().is(item)) select(i);
+        return this;
     }
 
     @Override

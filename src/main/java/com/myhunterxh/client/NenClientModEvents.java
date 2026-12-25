@@ -43,6 +43,9 @@ public final class NenClientModEvents {
         // Habilidad nata: recarga y, con el Pulso, el aro de la mira.
         event.registerAbove(MyHunterXH.id("aura_eye"),
                 MyHunterXH.id("innate"), new com.myhunterxh.client.hud.InnateOverlay());
+        // Preparado o venda de la Ciencia Quimera, y lo que le queda.
+        event.registerAbove(MyHunterXH.id("innate"),
+                MyHunterXH.id("prep"), new com.myhunterxh.client.hud.PrepOverlay());
         // Ojo rastreador: la presa más cercana y cómo va la que se caza.
         event.registerAbove(MyHunterXH.id("innate"),
                 MyHunterXH.id("tracker"), new com.myhunterxh.client.hud.TrackerOverlay());
