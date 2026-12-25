@@ -26,6 +26,8 @@ public final class ArenaProtection {
 
     public static boolean isProtected(Level level, BlockPos pos) {
         if (level.dimension() == GreedIsland.DIM) return true;
+        // En el Sin Nombre, la llegada y las grietas. Su forma solo la sabe el servidor.
+        if (Nameless.isHere(level)) return !level.isClientSide() && Nameless.shape().occupied(pos.getX(), pos.getZ(), 3);
         if (level.dimension() != Porpora.DIM) return false;
         int x = pos.getX(), z = pos.getZ();
         if (!IslandShape.isNear(x, z)) return isExpedition(x, z);

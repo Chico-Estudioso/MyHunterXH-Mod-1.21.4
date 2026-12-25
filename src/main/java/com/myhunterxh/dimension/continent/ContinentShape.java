@@ -103,18 +103,8 @@ public final class ContinentShape {
 
     // ── Altura ────────────────────────────────────────────────────────────────
 
-    /**
-     * La altura que de verdad queda en el mundo: el generador mide cada cuatro bloques y une los puntos. Con esta se asienta
-     * todo lo construido, para que nada flote ni quede enterrado.
-     */
-    public static double surface(int x, int z) {
-        int x0 = Math.floorDiv(x, 4) * 4, z0 = Math.floorDiv(z, 4) * 4;
-        double tx = (x - x0) / 4.0, tz = (z - z0) / 4.0;
-        double a = height(x0, z0), b = tx == 0 ? a : height(x0 + 4, z0);
-        if (tz == 0) return lerp(tx, a, b);
-        double c = height(x0, z0 + 4), d = tx == 0 ? c : height(x0 + 4, z0 + 4);
-        return lerp(tz, lerp(tx, a, b), lerp(tx, c, d));
-    }
+    /** La altura que de verdad queda en el mundo. Ver {@link Terrain#surface}. */
+    public static double surface(int x, int z) { return Terrain.CONTINENT.surface(x, z); }
 
     /** Altura del terreno en toda la dimensión, isla incluida. */
     public static double height(double x, double z) {
@@ -219,7 +209,8 @@ public final class ContinentShape {
         return ridge <= 0 ? ground : ground + ridge * (46 + 22 * fbm(x / 60, z / 60, 3, 239));
     }
 
-    private static double land(Realm realm, double x, double z) {
+    /** El suelo de una región, sin mirar dónde acaba. */
+    public static double land(Realm realm, double x, double z) {
         return switch (realm) {
             case UMBRAL -> {
                 // Lomas negras con aletas de roca.
@@ -362,12 +353,28 @@ public final class ContinentShape {
         return false;
     }
 
+    private static Range range(Realm realm) {
+        return realm == Realm.TIERRA_ROJA ? RED_VOLCANOES : realm == Realm.FRAGUAS ? ASH_VOLCANOES : null;
+    }
+
+    /** Si ese punto de la región está en la falda de un volcán. */
+    public static boolean onVolcano(Realm realm, double x, double z) {
+        Volcano v = range(realm) == null ? null : volcanoAt(x, z, range(realm));
+        return v != null && v.at(x, z) < 1;
+    }
+
+    /** El cráter en el que cae un punto: centro y radio, o null. */
+    public static double[] crater(Realm realm, double x, double z) {
+        Volcano v = range(realm) == null ? null : volcanoAt(x, z, range(realm));
+        return v == null || v.at(x, z) >= CRATER ? null : new double[] {v.x, v.z, v.radius * CRATER};
+    }
+
     /**
      * Nivel de la lava en un punto: el bloque más alto de lava es el de justo debajo. {@link #NONE} si ahí no hay.
      * En los cráteres llena hasta su nivel; en los ríos, solo la zanja.
      */
     public static double lava(Realm realm, double x, double z, double ground) {
-        Range range = realm == Realm.TIERRA_ROJA ? RED_VOLCANOES : realm == Realm.FRAGUAS ? ASH_VOLCANOES : null;
+        Range range = range(realm);
         if (range == null) return NONE;
         Volcano v = volcanoAt(x, z, range);
         double t = v == null ? 9 : v.at(x, z);
@@ -391,16 +398,21 @@ public final class ContinentShape {
         double far = Math.hypot(dx(x), dz(z));
         if (far < RIM_OUT || far > LIMIT) return Slab.EMPTY;
         Realm realm = realmAt(x, z);
-        if (realm == Realm.GRIETA) return bridge(x, z);
-        return realm == Realm.MAR_COLGANTE ? floating(x, z) : Slab.EMPTY;
+        return hanging(realm, x, z, 0);
     }
 
-    private static Slab bridge(double x, double z) {
+    /** Lo que cuelga en una región. {@code squeeze}: de 0 a 1, cuánto encoge, para que nada quede cortado en la frontera. */
+    public static Slab hanging(Realm realm, double x, double z, double squeeze) {
+        if (squeeze >= 1) return Slab.EMPTY;
+        return realm == Realm.GRIETA ? bridge(x, z, squeeze) : realm == Realm.MAR_COLGANTE ? floating(x, z, squeeze) : Slab.EMPTY;
+    }
+
+    private static Slab bridge(double x, double z, double squeeze) {
         double deep = canyon(x, z);
         if (deep <= 0.05) return Slab.EMPTY;
         // Donde este ruido pasa cerca de cero cruza un puente; en el medio es más fino, como un arco.
         double off = Math.abs(noise(x / 210, z / 210, 347 + 60) + 0.05 * noise(x / 30, z / 30, 408));
-        double wide = 0.05;
+        double wide = 0.05 * (1 - squeeze);
         if (off > wide) return Slab.EMPTY;
         double top = 176 - 9 * smooth(deep) + 3 * noise(x / 40, z / 40, 409);
         double thick = (7 + 26 * (1 - smooth(deep * 1.5))) * Math.sqrt(1 - off / wide);
@@ -413,12 +425,12 @@ public final class ContinentShape {
         static final double Z = ContinentSite.of(Realm.MAR_COLGANTE, ContinentSite.Kind.WONDER).z;
     }
 
-    private static Slab floating(double x, double z) {
-        Slab big = floating(x, z, 640, 0.62, 110, 215, 128, 176, 441);
-        return big.exists() ? big : floating(x, z, 215, 0.6, 20, 72, 112, 206, 431);
+    private static Slab floating(double x, double z, double squeeze) {
+        Slab big = floating(x, z, squeeze, 640, 0.62, 110, 215, 128, 176, 441);
+        return big.exists() ? big : floating(x, z, squeeze, 215, 0.6, 20, 72, 112, 206, 431);
     }
 
-    private static Slab floating(double x, double z, double grid, double odds, double small, double large, double low, double high, int seed) {
+    private static Slab floating(double x, double z, double squeeze, double grid, double odds, double small, double large, double low, double high, int seed) {
         int cx = (int) Math.floor(x / grid), cz = (int) Math.floor(z / grid);
         for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {
@@ -428,7 +440,7 @@ public final class ContinentShape {
                 double size = chance(gx, gz, seed + 3), radius = lerp(size * size, small, large);
                 // La Ballena flota sola.
                 if (Math.hypot(px - Whale.X, pz - Whale.Z) < radius + 150) continue;
-                double t = Math.hypot(x - px, z - pz) / radius + 0.3 * fbm(x / (radius * 0.9), z / (radius * 0.9), 4, seed + 4);
+                double t = squeeze + Math.hypot(x - px, z - pz) / radius + 0.3 * fbm(x / (radius * 0.9), z / (radius * 0.9), 4, seed + 4);
                 if (t >= 1) continue;
                 double y = lerp(chance(gx, gz, seed + 5), low, high);
                 double top = y + 7 * smooth((1 - t) * 2) + 7 * fbm(x / 50, z / 50, 3, seed + 6);

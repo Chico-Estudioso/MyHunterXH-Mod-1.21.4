@@ -17,19 +17,18 @@ public final class ContinentPaint {
     // ── Terreno ───────────────────────────────────────────────────────────────
 
     /** Una columna. {@code top}: último bloque sólido del terreno. */
-    public static void column(int x, int z, int top, Brush.Out out) {
-        Realm realm = ContinentShape.realmAt(x, z);
-        ContinentShape.Slab slab = ContinentShape.sky(x, z);
+    public static void column(Terrain land, int x, int z, int top, Brush.Out out) {
+        Realm realm = land.realmAt(x, z);
+        ContinentShape.Slab slab = land.sky(x, z);
         if (slab.exists()) floating(realm, x, z, slab, out);
-        double lava = ContinentShape.lava(realm, x, z, top + 1);
+        double lava = land.lava(realm, x, z, top + 1);
         int level = (int) Math.ceil(lava);
         if (lava != ContinentShape.NONE && level >= top) {
             out.set(x, Math.min(top, level - 1) - 1, z, "magma_block");
             for (int y = Math.min(top, level - 1); y < level; y++) out.set(x, y, z, "lava");
             return;
         }
-        // Sobre lo construido no crece nada, y el Ojo no se tapa de nieve.
-        if (realm == Realm.BLANCO ? ContinentSite.near(x, z, 0) == null : !ContinentSite.occupied(x, z, 0)) cover(realm, x, top + 1, z, slab.exists(), out);
+        if (land.isBare(realm, x, z)) cover(realm, x, top + 1, z, slab.exists(), out);
     }
 
     private static void floating(Realm realm, int x, int z, ContinentShape.Slab slab, Brush.Out out) {
@@ -116,15 +115,15 @@ public final class ContinentPaint {
     }
 
     /** Las plantas cuyo pie está en el chunk. El pincel va en coordenadas del mundo y sabe dónde está el suelo. */
-    public static void flora(int chunkX, int chunkZ, Brush b) {
-        double wanted = density(ContinentShape.realmAt(chunkX * 16 + 8, chunkZ * 16 + 8));
+    public static void flora(Terrain land, int chunkX, int chunkZ, Brush b) {
+        double wanted = density(land.realmAt(chunkX * 16 + 8, chunkZ * 16 + 8));
         int count = (int) wanted + (chance(chunkX, chunkZ, 620) < wanted % 1 ? 1 : 0);
         for (int i = 0; i < count; i++) {
             int x = chunkX * 16 + (int) (16 * chance(chunkX + i * 91, chunkZ, 621)), z = chunkZ * 16 + (int) (16 * chance(chunkX, chunkZ + i * 91, 622));
-            Realm realm = ContinentShape.realmAt(x, z);
-            if (ContinentSite.occupied(x, z, 8) || Landmark.occupied(x, z)) continue;
+            Realm realm = land.realmAt(x, z);
+            if (land.occupied(x, z, 8) || Landmark.occupied(land, x, z)) continue;
             int y = b.ground(x, z) + 1;
-            if (y <= ContinentShape.SEA + 1 || ContinentShape.lava(realm, x, z, y) != ContinentShape.NONE) continue;
+            if (y <= ContinentShape.SEA + 1 || land.lava(realm, x, z, y) != ContinentShape.NONE) continue;
             plant(realm, b, x, y, z, chance(x, z, 623), chance(x, z, 624));
         }
     }

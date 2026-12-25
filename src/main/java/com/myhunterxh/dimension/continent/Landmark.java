@@ -1,6 +1,5 @@
 package com.myhunterxh.dimension.continent;
 
-import com.myhunterxh.dimension.island.IslandShape;
 
 import static com.myhunterxh.dimension.ShapeNoise.chance;
 import static com.myhunterxh.dimension.ShapeNoise.noise;
@@ -36,32 +35,30 @@ public final class Landmark {
     }
 
     /** El que tiene su centro en un chunk, o null. */
-    public static Landmark at(int chunkX, int chunkZ) {
-        int cellX = Math.floorDiv(chunkX, CELL), cellZ = Math.floorDiv(chunkZ, CELL);
-        int inX = (int) (chance(cellX, cellZ, 501) * (CELL - 3)), inZ = (int) (chance(cellX, cellZ, 502) * (CELL - 3));
+    public static Landmark at(Terrain land, int chunkX, int chunkZ) {
+        int cellX = Math.floorDiv(chunkX, CELL), cellZ = Math.floorDiv(chunkZ, CELL), salt = land.salt();
+        int inX = (int) (chance(cellX, cellZ, salt + 501) * (CELL - 3)), inZ = (int) (chance(cellX, cellZ, salt + 502) * (CELL - 3));
         if (Math.floorMod(chunkX, CELL) != inX || Math.floorMod(chunkZ, CELL) != inZ) return null;
         int x = chunkX * 16 + 8, z = chunkZ * 16 + 8;
-        double far = Math.hypot(x - IslandShape.CENTER_X, z - IslandShape.CENTER_Z);
-        if (far < 2_000 || far > ContinentShape.LIMIT) return null;
-        Realm realm = ContinentShape.realmAt(x, z);
-        if (variants(realm) == 0 || chance(cellX, cellZ, 503) > (realm == Realm.MAR ? 0.35 : 0.86)) return null;
-        if (ContinentSite.near(x, z, REACH + 6) != null) return null;
-        int seed = (int) (chance(cellX, cellZ, 504) * 100_000), variant = (int) (chance(cellX, cellZ, 505) * variants(realm));
-        ContinentShape.Slab slab = realm == Realm.MAR_COLGANTE ? ContinentShape.sky(x, z) : null;
-        double ground = slab != null ? slab.top() : ContinentShape.surface(x, z);
+        if (!land.holdsLandmark(x, z)) return null;
+        Realm realm = land.realmAt(x, z);
+        if (variants(realm) == 0 || chance(cellX, cellZ, salt + 503) > (realm == Realm.MAR ? 0.35 : 0.86)) return null;
+        int seed = (int) (chance(cellX, cellZ, salt + 504) * 100_000), variant = (int) (chance(cellX, cellZ, salt + 505) * variants(realm));
+        ContinentShape.Slab slab = realm == Realm.MAR_COLGANTE ? land.sky(x, z) : null;
+        double ground = slab != null ? slab.top() : land.surface(x, z);
         if (slab != null && !slab.exists()) return null;
         if (slab == null && realm != Realm.MAR && ground < ContinentShape.SEA + 2) return null;
         // Ni en una ladera ni en la lava: que se apoye.
-        if (slab == null && (Math.abs(ContinentShape.height(x + 9, z) - ContinentShape.height(x - 9, z)) > 12
-                || Math.abs(ContinentShape.height(x, z + 9) - ContinentShape.height(x, z - 9)) > 12
-                || ContinentShape.lava(realm, x, z, ground) != ContinentShape.NONE)) return null;
+        if (slab == null && (Math.abs(land.height(x + 9, z) - land.height(x - 9, z)) > 12
+                || Math.abs(land.height(x, z + 9) - land.height(x, z - 9)) > 12
+                || land.lava(realm, x, z, ground) != ContinentShape.NONE)) return null;
         return new Landmark(realm, variant, seed, x, z, realm == Realm.MAR ? ContinentShape.SEA : (int) Math.ceil(ground));
     }
 
     /** Si hay uno tan cerca que estorbaría a un árbol. */
-    static boolean occupied(int x, int z) {
-        int cellX = Math.floorDiv(x >> 4, CELL), cellZ = Math.floorDiv(z >> 4, CELL);
-        Landmark here = at(cellX * CELL + (int) (chance(cellX, cellZ, 501) * (CELL - 3)), cellZ * CELL + (int) (chance(cellX, cellZ, 502) * (CELL - 3)));
+    static boolean occupied(Terrain land, int x, int z) {
+        int cellX = Math.floorDiv(x >> 4, CELL), cellZ = Math.floorDiv(z >> 4, CELL), salt = land.salt();
+        Landmark here = at(land, cellX * CELL + (int) (chance(cellX, cellZ, salt + 501) * (CELL - 3)), cellZ * CELL + (int) (chance(cellX, cellZ, salt + 502) * (CELL - 3)));
         return here != null && Math.hypot(x - here.x, z - here.z) < 24;
     }
 

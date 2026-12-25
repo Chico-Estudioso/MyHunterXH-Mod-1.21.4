@@ -1,0 +1,10 @@
+{
+  "type": "myhunterxh:sin_nombre",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "myhunterxh:sin_nombre",
+    "biome_source": {
+      "type": "myhunterxh:nameless"
+    }
+  }
+}
