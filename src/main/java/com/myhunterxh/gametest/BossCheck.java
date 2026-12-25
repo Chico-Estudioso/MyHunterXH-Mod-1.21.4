@@ -82,6 +82,8 @@ final class BossCheck {
     private static List<Move> moves = List.of();
     /** Por ataque: veces que lo pilla dentro, veces que no había tiempo de salir y golpes que da. */
     private static final Map<String, int[]> tally = new java.util.TreeMap<>();
+    /** Lo que ha quitado la espada por tick en cada combate jugado, en partes de la vida del jefe. */
+    private static final Map<String, Double> SWORD = new HashMap<>();
     private static BossBrain.Threat lastSeen;
     private static int spent;
     /** Último tick propio del jefe y cuántos lleva peleando sin que Minecraft lo mueva: sus golpes no contarían. */
@@ -122,11 +124,11 @@ final class BossCheck {
         }
     }
 
-    private static BooleanSupplier once(Runnable action) {
+    static BooleanSupplier once(Runnable action) {
         return () -> { action.run(); return true; };
     }
 
-    private static BooleanSupplier wait(int n) {
+    static BooleanSupplier wait(int n) {
         int[] left = {n};
         return () -> {
             settle();
@@ -164,7 +166,13 @@ final class BossCheck {
         p.setHealth(p.getMaxHealth());
     }
 
-    private static void begin(BossDef def, BossMode mode) {
+    /** Nivel con el que se llega a ese combate. */
+    static int level(BossDef def, BossMode mode) { return (mode == BossMode.NORMAL ? LEVELS : EMPOWERED_LEVELS)[Bosses.ordered().indexOf(def)]; }
+
+    /** Lo que quita solo la espada en ese rato, de media en todo el combate. Cuenta también lo que el jefe se cura y hay que volver a quitarle, como Neferpitou. */
+    static double sword(BossDef def, BossMode mode, int time) { return time * SWORD.getOrDefault(def.id() + mode, 1.0 / LIMIT); }
+
+    static void begin(BossDef def, BossMode mode) {
         ServerPlayer p = p();
         home = p.position();
         INenCapability cap = NenCapabilityProvider.get(p);
@@ -338,6 +346,7 @@ final class BossCheck {
         if (b == null || !b.boss.isAlive() || ticks >= LIMIT) {
             expect.that(strangers.isEmpty(), def.id() + " " + mode + ": se cuelan en la arena " + strangers);
             strangers.clear();
+            SWORD.putIfAbsent(def.id() + mode, (b == null ? 1 : b.damageTaken()) / ticks);
             expect.that(frozen == 0, def.id() + " " + mode + ": pelea " + frozen + " ticks sin que Minecraft lo mueva");
             MyHunterXH.LOGGER.info("JEFE {} {} jugado a nivel {}: {} s, {} golpes suyos, {} recibidos, el mayor {} %, vidas {}, aturdido {} veces, {}",
                     def.id(), mode, NenCapabilityProvider.get(p).getHunterLevel(), ticks / 20, swings, hits, percent(worst),
@@ -370,6 +379,17 @@ final class BossCheck {
         walk(p, b);
         strike(p, b);
         return false;
+    }
+
+    /** Un tick de quien sabe pelear, sin pegar: se aparta de lo marcado, se arrima y cambia de postura si hace falta. */
+    static void dodge(ServerPlayer p, BossBrain b) {
+        ticks++;
+        p.getFoodData().setFoodLevel(20);
+        for (EquipmentSlot slot : EquipmentSlot.values()) p.getItemBySlot(slot).setDamageValue(0);
+        judge(p, b);
+        bleed();
+        change(p, b);
+        walk(p, b);
     }
 
     /** Pouf se aprende la postura: a los dos segundos de verlo escrito, cambia; cuando se le olvida, vuelve a Ten. */

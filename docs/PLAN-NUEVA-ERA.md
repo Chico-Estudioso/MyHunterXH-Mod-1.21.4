@@ -30,7 +30,7 @@ Blockbench. **Primero se prepara, luego se construye.**
 | **16. Detrás de la Segunda Muralla** | S1–S7 | El cuarto acto. Sin entidades, como el tercero |
 | **17. El Creador y las Calamidades** | CH1–CH4 | Le da al Creador un sitio en la segunda mitad del juego |
 | **18. La túnica del clan** | V1–V5 | Se lleva puesta, la pinta cada uno y la ven los demás |
-| **19. La forma híbrida** | Y1–Y4 | Necesita las bestias de Blockbench |
+| **19. La forma híbrida** | Y1–Y4 | Los ataques, hechos (#317). El cuerpo y elegirla al renacer necesitan las bestias de Blockbench |
 | **20. Bloque extra, modular** | J1–J2 | El otro bloque de ideas del autor, cuando lo pase |
 | **En paralelo** | E1–E6 (Blockbench) y U1–U4 (pantallas) | Avanzan a la vez que el bloque que las usa |
 
@@ -271,7 +271,7 @@ Pedido por el autor el 2026-12-25. Un traje de cuerpo entero que represente a tu
 
 ## Bloque 19 — La forma híbrida
 
-Pedido por el autor el 2026-12-25. **Espera a las bestias de Blockbench.** Diseño: [`DISENO-FORMA-HIBRIDA.md`](DISENO-FORMA-HIBRIDA.md).
+Pedido por el autor el 2026-12-25. Los ataques están hechos (#317); **el cuerpo y elegirla al renacer esperan a las bestias de Blockbench.** Diseño: [`DISENO-FORMA-HIBRIDA.md`](DISENO-FORMA-HIBRIDA.md).
 
 | Código | Qué |
 |---|---|

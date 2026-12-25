@@ -53,7 +53,7 @@ final class HisokaKit extends BossKit {
                     b.wave(b.self(), 6.0F);
                     if (real.contains(b.player().position()) && b.hit(1.6, true)) b.push(0.9, 0.3);
                 });
-        move("combo", 8, 26, 130).range(0, 11).pose(Pose.CROUCH).active(this::combo);
+        move("combo", 8, 26, 130).range(0, 11).flurry().pose(Pose.CROUCH).active(this::combo);
     }
 
     private int feintEnd;

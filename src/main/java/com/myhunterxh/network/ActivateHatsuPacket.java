@@ -33,7 +33,7 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
             if (tech == null || !cap.hasLearnedHatsu(payload.techniqueId)) return;
 
             if (com.myhunterxh.expedition.Vow.sleeps(cap, tech)) {
-                player.displayClientMessage(Component.translatable(com.myhunterxh.expedition.Vow.ASLEEP), true);
+                player.displayClientMessage(Component.translatable(com.myhunterxh.expedition.Vow.why(cap)), true);
                 return;
             }
             // Contrapartes del Hatsu propio: condiciones/juramentos que pueden bloquear el lanzamiento.

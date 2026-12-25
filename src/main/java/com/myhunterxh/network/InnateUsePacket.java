@@ -1,6 +1,8 @@
 package com.myhunterxh.network;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.fusion.Fusions;
+import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.innate.Innate;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -17,7 +19,9 @@ public record InnateUsePacket() implements CustomPacketPayload {
 
     public static void handleServer(InnateUsePacket payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer p) Innate.use(p);
+            if (!(context.player() instanceof ServerPlayer p)) return;
+            if (NenCapabilityProvider.get(p).fusion().pair() != null) Fusions.toggle(p);
+            else Innate.use(p);
         });
     }
 

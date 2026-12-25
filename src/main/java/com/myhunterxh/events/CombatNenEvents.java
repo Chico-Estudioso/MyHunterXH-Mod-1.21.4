@@ -40,7 +40,7 @@ public final class CombatNenEvents {
     @SubscribeEvent
     public static void onIncomingDamage(final LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
-        if (target.level().isClientSide()) return;
+        if (target.level().isClientSide() || com.myhunterxh.fusion.Blow.isExact()) return;
 
         // Fuerza 90 necesita saber si la pelea empieza con este golpe: se mira antes de marcarla.
         INenCapability openerCap = event.getSource().getEntity() instanceof ServerPlayer opener
@@ -234,7 +234,7 @@ public final class CombatNenEvents {
         // Defensa del objetivo: Ken es la que más aguanta, luego Ryu, y al final Ten y Ren. Crece con el tier del
         // portador y con su Resistencia (ver Stances.defense).
         INenCapability targetCap = NenCapabilityProvider.getOrNull(target);
-        if (targetCap != null && targetCap.isNenActivated()) {
+        if (targetCap != null) {
             float resist = com.myhunterxh.nen.technique.Stances.defense(target, targetCap);
             if (NenControl.isSilenced(target)) resist *= NenConfig.COMMON.hatsuSilencedGuard.get().floatValue();
             if (resist > 0.0f) {

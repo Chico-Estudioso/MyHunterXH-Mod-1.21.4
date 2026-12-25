@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Recién hecho** | El cuarto acto entero: las tres puertas de la Segunda Muralla y lo que hay detrás (#315) |
-| **Siguiente** | La forma híbrida (bloque 19) en cuanto haya una bestia de Blockbench, o el próximo bloque de ideas del autor (20) |
-| **Esperando al autor** | D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T171 |
+| **Recién hecho** | Los ataques de las nueve parejas de la forma híbrida, a falta del cuerpo (#317) |
+| **Siguiente** | Lo que falta de la forma híbrida (Y1 y Y2) en cuanto haya una bestia de Blockbench, o el próximo bloque de ideas del autor (20) |
+| **Esperando al autor** | D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T177 |
 
 ## Cómo se lee
 
@@ -280,7 +280,10 @@ Diseño en [`DISENO-SEGUNDA-MURALLA.md`](DISENO-SEGUNDA-MURALLA.md).
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| Y1–Y4 | Fundirte con una bestia de Nen, en vez de habilidad nata ([diseño](DISENO-FORMA-HIBRIDA.md)) | 🎨 Diseñado y decidido. ⛔ Falta Blockbench | |
+| Y1 | Elegir la pareja al renacer, en vez de una habilidad nata ([diseño](DISENO-FORMA-HIBRIDA.md)) | ⛔ Falta una bestia de Blockbench | |
+| Y2 | La bestia suelta, luchando a tu lado con un solo Hatsu tuyo | ⛔ Falta Blockbench | |
+| Y3 | Fundirse con la J, la armonía que abre cada cosa, la barra y la ficha | 🔀 Falta cómo **sube** la armonía: es luchando con la bestia (Y2) | #317 |
+| Y4 | Los ataques, el poder, el remate y el movimiento de las nueve parejas | 🔀 Sin el cuerpo | #317 |
 
 ### Bloque 20 — Bloque extra, modular
 
@@ -484,12 +487,35 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T169 | Beyra y el cuarto renacer | #315 | 🔀 | `/hxh expedicion tierra_viva fin`, la Boca, la pregunta y el Palacio. Y volver luego a la Boca |
 | T170 | Brasa, Reflejo y Compás | #315 | 🔀 | Las tres en el Creador. ¿El Compás se oye? |
 | T171 | El clan con tu túnica | #315 | 🔀 | Vestuario → Qué se ve → La gente de tu clan. Trabajando, sentados y durmiendo |
+| T172 | Fundirse y separarse | #317 | 🔀 | `/hxh fusion dragon` y la J. ¿Se entiende la barra? Agachado y J, la ficha. `/hxh fusion fuera` para quitarlo |
+| T173 | Los golpes de todas | #317 | 🔀 | Clic, clic mantenido, clic derecho mantenido y soltar, 6 dos veces, y Espacio contra una pared en el aire |
+| T174 | Las nueve parejas | #317 | 🔀 | Fenix, kukulkan, kraken, bloop, dragon, grifo, cerbero, hidra y pegaso. ¿Cuál aburre? ¿Cuál no se entiende? |
+| T175 | El choque de ráfagas | #317 | 🔀 | Contra Hisoka o Neferpitou cuando sueltan la suya. Clic al compás del aro |
+| T176 | Tres segundos parados | #317 | 🔀 | `/hxh fusion pegaso` y el 5. ¿Se ve bien el gris? ¿Da tiempo a colocarse? |
+| T177 | Dos jugadores fundidos | #317 | 🔀 | Que se vean los efectos del otro, y el choque entre los dos |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-25 — Dos en uno (#317)
+
+- **Pedido por el autor:** programar ya los ataques de la forma híbrida y dejar los modelos de Blockbench para más adelante.
+- **Hecho:** Y3 y Y4 sin el cuerpo. Las nueve parejas con sus tres ataques, su poder, su remate y su movimiento, los golpes de todas, el choque de ráfagas, los cuatro estados,
+  la barra y la ficha.
+- **Roundabout:** se le cita de forma general en el README y en los créditos del mod, como se acordó. El mundo en gris del tiempo parado es un efecto propio, así que no hace falta
+  citar aparte el de la burbuja: tiene otra licencia y no se ha copiado nada de él.
+- **Lo que salió al jugarlo en la CI:** un zarpazo que se pasaba de largo, la lluvia del Dragón tapada por el techo, el peso que no llegaba a tirar al suelo y la cabeza suelta de la
+  Hidra, que moría en la primera pared. Fundido tampoco se podían devolver los balones de Razor: ahora lo hacen los golpes y la ráfaga. Y contra un jefe, siete de las nueve parejas
+  quitaban menos que la espada sola. Arreglado todo; los números, en `BALANCE.md` §25.
+- **La vara de medir también fallaba:** a la espada no se le contaba lo que Neferpitou se cura y hay que volver a quitarle. Contra ella, fundirse parecía el doble de bueno, y no lo era.
+- **Un fallo que ya estaba en el juego:** Illumi escondido en Zetsu se quedaba sin nada de aura y le entraba todo ocho veces más fuerte. Lo destapó el Bloop, que lo tumbó en veinte segundos.
+  Ahora cuenta como aturdido.
+- **Decidido por mi cuenta:** un minuto fundido quita casi lo mismo que las dos mejores técnicas y la espada juntas, y nunca más. Contra un jefe, de media, algo más que la espada sola.
+- **Falta:** el modelo de cada bestia. Sin él no se elige al renacer, no hay bestia suelta (Y2) y la armonía no sube sola: se pone con el comando.
+- **Sin probar en juego:** T172–T177.
 
 ### 2026-12-25 — Tres decisiones y un mod por dentro (#316)
 

@@ -511,6 +511,31 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue gpsSearchRadiusChunks;
 
     // --- El Sin Nombre ---
+    // Fusión con una bestia de Nen
+    public final ModConfigSpec.IntValue fusionSeconds;
+    public final ModConfigSpec.IntValue fusionLongSeconds;
+    public final ModConfigSpec.IntValue fusionWait;
+    public final ModConfigSpec.IntValue fusionHarmony;
+    public final ModConfigSpec.IntValue fusionPowerHarmony;
+    public final ModConfigSpec.IntValue fusionThirdHarmony;
+    public final ModConfigSpec.IntValue fusionFinishHarmony;
+    public final ModConfigSpec.DoubleValue fusionDamage;
+    public final ModConfigSpec.DoubleValue fusionRest;
+    public final ModConfigSpec.DoubleValue fusionBossShare;
+    public final ModConfigSpec.DoubleValue fusionSeparateHealth;
+    public final ModConfigSpec.DoubleValue fusionCut;
+    public final ModConfigSpec.IntValue fusionRushWind;
+    public final ModConfigSpec.IntValue fusionRushTicks;
+    public final ModConfigSpec.DoubleValue fusionRushRest;
+    public final ModConfigSpec.IntValue fusionClashTicks;
+    public final ModConfigSpec.IntValue fusionClashBeat;
+    public final ModConfigSpec.IntValue fusionClashBoss;
+    public final ModConfigSpec.IntValue fusionStopTicks;
+    public final ModConfigSpec.DoubleValue fusionStopCap;
+    public final ModConfigSpec.IntValue fusionRewindTicks;
+    public final ModConfigSpec.IntValue fusionAilmentTicks;
+    public final ModConfigSpec.DoubleValue fusionExposed;
+    public final ModConfigSpec.BooleanValue fusionScreen;
     public final ModConfigSpec.IntValue namelessRebirths;
     public final ModConfigSpec.IntValue namelessLevel;
     public final ModConfigSpec.DoubleValue echoHealth;
@@ -1871,6 +1896,32 @@ public final class NenConfig {
         clanBuildRate = b.comment("Bloques por segundo que pone un constructor normal.").defineInRange("build_rate", 2.0, 0.1, 1000.0);
         b.pop();
 
+        b.comment("Fundirse con una bestia de Nen").push("fusion");
+        fusionSeconds = b.comment("Segundos que dura con poca armonia.").defineInRange("seconds", 30, 1, 3600);
+        fusionLongSeconds = b.comment("Segundos que dura desde «third_harmony».").defineInRange("long_seconds", 60, 1, 3600);
+        fusionWait = b.comment("Segundos de espera al separarse.").defineInRange("wait_seconds", 300, 0, 86400);
+        fusionHarmony = b.comment("Armonia que hace falta para fundirse.").defineInRange("harmony", 40, 0, 100);
+        fusionPowerHarmony = b.comment("Armonia que abre el poder de la pareja.").defineInRange("power_harmony", 60, 0, 100);
+        fusionThirdHarmony = b.comment("Armonia que abre el tercer ataque y la fusion larga.").defineInRange("third_harmony", 80, 0, 100);
+        fusionFinishHarmony = b.comment("Armonia que abre el remate.").defineInRange("finish_harmony", 100, 0, 100);
+        fusionDamage = b.comment("Multiplica todo el dano de la fusion.").defineInRange("damage", 1.35, 0.0, 100.0);
+        fusionRest = b.comment("Multiplica todas las recargas de la fusion.").defineInRange("recharge", 1.0, 0.0, 100.0);
+        fusionBossShare = b.comment("Parte de lo que dura contra un jefe lo que para, mueve de sitio, desarma o deja un estado.").defineInRange("boss_share", 0.33, 0.0, 1.0);
+        fusionSeparateHealth = b.comment("Parte de la vida con la que se sigue si te tumban fundido.").defineInRange("separate_health", 0.25, 0.0, 1.0);
+        fusionCut = b.comment("Rafaga: parte de tu vida que tiene que quitar un golpe para cortarla.").defineInRange("rush_cut", 0.10, 0.0, 1.0);
+        fusionRushWind = b.comment("Rafaga: ticks de arranque.").defineInRange("rush_windup_ticks", 10, 0, 200);
+        fusionRushTicks = b.comment("Rafaga: ticks de golpes.").defineInRange("rush_ticks", 30, 2, 400);
+        fusionRushRest = b.comment("Rafaga: segundos de recarga.").defineInRange("rush_seconds", 5.0, 0.0, 600.0);
+        fusionClashTicks = b.comment("Choque de rafagas: ticks que dura.").defineInRange("clash_ticks", 60, 10, 600);
+        fusionClashBeat = b.comment("Choque de rafagas: ticks entre dos compases.").defineInRange("clash_beat_ticks", 12, 6, 100);
+        fusionClashBoss = b.comment("Choque de rafagas: compases que acierta un jefe.").defineInRange("clash_boss_beats", 3, 0, 100);
+        fusionStopTicks = b.comment("Remate del Pegaso: ticks que se para el tiempo.").defineInRange("stop_ticks", 60, 1, 600);
+        fusionStopCap = b.comment("Remate del Pegaso: parte de la vida que puede quitar como mucho lo pegado con el tiempo parado.").defineInRange("stop_cap", 0.30, 0.0, 1.0);
+        fusionRewindTicks = b.comment("Un paso atras: ticks que se vuelve.").defineInRange("rewind_ticks", 60, 1, 600);
+        fusionAilmentTicks = b.comment("Ticks que duran los estados que dejan sus ataques.").defineInRange("ailment_ticks", 160, 1, 6000);
+        fusionExposed = b.comment("Al descubierto: cuanto mas duele todo por cada nivel.").defineInRange("exposed", 0.15, 0.0, 10.0);
+        b.pop();
+
         b.comment("El Sin Nombre: los ecos, la ceniza y la Fila de jefes").push("nameless");
         namelessRebirths = b.comment("Veces que hay que haber renacido para que el Primero de la Brujula sin Norte.").defineInRange("rebirths", 3, 0, 100);
         namelessLevel = b.comment("Nivel que hace falta para entrar.").defineInRange("min_level", 100, 1, 100);
@@ -1909,6 +1960,8 @@ public final class NenConfig {
                 .define("enable_3d_charge_orb", true);
         castAnimations = b.comment("El cuerpo adopta una postura al cargar y lanzar tecnicas (tercera y primera persona).")
                 .define("cast_animations", true);
+        fusionScreen = b.comment("Efectos de pantalla de la fusion: el mundo en gris con el tiempo parado, la imagen que ondula y el aire que se dobla.")
+                .define("fusion_screen_effects", true);
         b.pop();
     }
 

@@ -27,7 +27,13 @@ import com.myhunterxh.company.Clans;
 import com.myhunterxh.company.Dispatch;
 import com.myhunterxh.company.Member;
 import com.myhunterxh.company.Mission;
+import com.myhunterxh.client.fusion.ClientFusion;
+import com.myhunterxh.client.fusion.FusionScreenFx;
 import com.myhunterxh.client.screen.ForgeScreen;
+import com.myhunterxh.client.screen.FusionScreen;
+import com.myhunterxh.fusion.Fusions;
+import com.myhunterxh.fusion.Pair;
+import com.myhunterxh.network.FusionActionPacket;
 import com.myhunterxh.client.screen.GearScreen;
 import com.myhunterxh.client.screen.MirrorScreen;
 import com.myhunterxh.client.screen.HarvestScreen;
@@ -355,6 +361,7 @@ public final class ClientCheck {
             nameless(mc);
         }
         if (does("guaridas")) {
+            fusion(mc);
             expedition(mc);
             trials(mc);
             wall(mc);
@@ -1408,6 +1415,74 @@ public final class ClientCheck {
             });
         });
         then(10, () -> { });
+    }
+
+    /** La ficha de la pareja, la barra, las siluetas y los efectos de pantalla. Todo por la red, como en una partida. */
+    private static void fusion(Minecraft mc) {
+        then(1, () -> {
+            inside(mc);
+            if (FusionScreenFx.chain() == null) error("El sombreador de la fusión no se carga");
+            server(p -> {
+                p.server.setDifficulty(Difficulty.NORMAL, true); // en Pacífico no hay con quién pelear
+                for (int i = 0; i < 3; i++) {
+                    var foe = EntityType.HUSK.create(p.serverLevel(), EntitySpawnReason.EVENT);
+                    foe.moveTo(p.getX() + 2.4 - 2.4 * i, p.getY(), p.getZ() + 5.5 + i % 2, 180, 0);
+                    foe.setYHeadRot(180);
+                    foe.setYBodyRot(180);
+                    foe.setNoAi(true);
+                    foe.setPersistenceRequired();
+                    p.serverLevel().addFreshEntity(foe);
+                    foe.setTarget(p);
+                }
+                pair(p, Pair.DRAGON, 70);
+            });
+        });
+        then(20, () -> photo(mc, "fusion-tecla"));
+        screen(mc, "pareja", () -> new FusionScreen(Pair.DRAGON).at(3));
+        screen(mc, "pareja-cerrado", () -> new FusionScreen(Pair.DRAGON).at(4));
+        then(1, () -> server(p -> pair(p, Pair.PEGASO, 100)));
+        then(20, () -> { });
+        screen(mc, "pareja-pegaso", () -> new FusionScreen(Pair.PEGASO).at(5));
+        then(1, () -> server(p -> pair(p, Pair.DRAGON, 100)));
+        then(20, () -> PacketDistributor.sendToServer(new InnateUsePacket()));
+        then(12, () -> {
+            if (!ClientFusion.isFused()) error("La tecla no funde");
+            PacketDistributor.sendToServer(new FusionActionPacket(0, true));
+        });
+        then(14, () -> photo(mc, "fusion-llamarada"));
+        then(1, () -> PacketDistributor.sendToServer(new FusionActionPacket(0, false)));
+        then(2, () -> PacketDistributor.sendToServer(new FusionActionPacket(1, true)));
+        then(28, () -> photo(mc, "fusion-lluvia"));
+        then(10, () -> server(p -> pair(p, Pair.PEGASO, 100)));
+        then(10, () -> PacketDistributor.sendToServer(new InnateUsePacket()));
+        then(30, () -> PacketDistributor.sendToServer(new FusionActionPacket(0, true)));
+        then(14, () -> photo(mc, "fusion-siluetas"));
+        then(1, () -> PacketDistributor.sendToServer(new FusionActionPacket(0, true)));
+        then(4, () -> server(p -> p.teleportTo(p.getX(), p.getY(), p.getZ() - 4)));
+        then(12, () -> photo(mc, "fusion-un-paso-atras"));
+        then(50, () -> server(p -> p.teleportTo(p.getX(), p.getY(), p.getZ() + 4)));
+        then(4, () -> PacketDistributor.sendToServer(new FusionActionPacket(Pair.FINISH, true)));
+        then(29, () -> photo(mc, "fusion-burbuja"));
+        then(12, () -> photo(mc, "fusion-parado"));
+        then(90, () -> {
+            if (ClientFusion.isFused()) error("El remate no acaba con la fusión");
+            photo(mc, "fusion-espera");
+        });
+        then(1, () -> server(p -> {
+            pair(p, null, 0);
+            for (var e : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(40))) e.discard();
+            p.server.setDifficulty(Difficulty.PEACEFUL, true);
+        }));
+        then(20, () -> { });
+    }
+
+    private static void pair(ServerPlayer p, Pair pair, int harmony) {
+        INenCapability cap = NenCapabilityProvider.get(p);
+        Fusions.separate(p);
+        cap.fusion().setPair(pair);
+        if (pair != null) cap.fusion().setHarmony(pair, harmony);
+        cap.fusion().setWait(0);
+        Fusions.sync(p);
     }
 
     /** Una túnica con de todo: motivo, filo, un dibujo a mano y tres pegatinas. */

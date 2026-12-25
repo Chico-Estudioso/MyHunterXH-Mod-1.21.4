@@ -111,6 +111,7 @@ fijo por jefe y cada ataque lo multiplica.
 
 **Su aura para casi todo.** El 80 % del daño mientras pelea, el 70 % recién terminado un ataque y el 50 % aturdido
 (`boss_fight.aura_guard`, `open_guard`, `stagger_guard`). O sea: pegar en la abertura rinde ×1,5 y con el jefe aturdido ×2,5.
+Illumi escondido en Zetsu cuenta como aturdido. Hasta 0.85 se quedaba sin nada y cualquier golpe le entraba ×8,3: un Ko o un Hatsu cargado le quitaba más de un tercio de la vida.
 
 **Medido en la CI** (`BossCheck`, versión `b33451a`). Un jugador de prueba juega los catorce combates con espada y Ten, con equipo
 de diamante en la isla y de netherita a plena potencia. Tarda 0,35 s en reaccionar, corre lo que corre una persona y no usa Hatsus. «Vidas» es el daño total recibido partido por la vida
@@ -663,6 +664,58 @@ donde se paga de una vez en cada latido (20 % de vida). La Llamada, fallando una
 
 **Lo que se gana** no pega más fuerte: experiencia y Jenny por número de distrito (del séptimo al noveno), 5.000 Jenny por juntar los siete recuerdos de uno, títulos, colores
 y un viaje más cómodo. En el Creador, la Brasa es lo único que suma daño: hasta un 20 %, solo al repetir y nunca en el mismo lanzamiento.
+
+## 25. La forma híbrida (`fusion/`, sección `fusion` en `NenConfig`)
+
+**Las dos reglas.** Un minuto fundido no quita más que un minuto con la espada y las dos mejores técnicas, y contra un jefe, de media, quita más que la espada sola. La CI falla si se rompe
+cualquiera de las dos. El margen es estrecho: la espada sola ya hace el 73 % de lo primero.
+
+Se mide en **puntos**. Un punto es un golpe de base 1, que ya lleva el multiplicador de la fusión (`fusion.damage`, 1,35) y crece con el aura, la postura y el nivel igual que un Hatsu.
+
+**Contra un muñeco, un minuto con todo abierto.** Sin fundirse salen 364 puntos: 265 de la espada de diamante y el resto de Doble Orbe y Pozo de Gravedad.
+
+| Fénix | Kukulkán | Kraken | Bloop | Dragón | Grifo | Cerbero | Hidra | Pegaso |
+|---|---|---|---|---|---|---|---|---|
+| 91 % | 86 % | 97 % | 97 % | 90 % | 87 % | 97 % | 99 % | 94 % |
+
+**Contra los jefes**, cada uno al nivel con el que se llega a él. Es la media de dos tandas. Entre paréntesis, lo que quita la
+espada sola en ese mismo tiempo; con un `+`, el jefe potenciado:
+
+| Pareja | | | | | | | Frente a la espada |
+|---|---|---|---|---|---|---|---|
+| Fénix | Illumi: 99 % (90) | Neferpitou: 52 % (56) | Pouf+: 36 % (35) | Hisoka: 68 % (74) | Meruem: 36 % (31) | Uvogin+: 35 % (32) | ×1,02 |
+| Kukulkán | Hisoka: 84 % (75) | Meruem: 39 % (31) | Uvogin+: 41 % (31) | Razor: 78 % (73) | Illumi+: 64 % (55) | Neferpitou+: 48 % (45) | ×1,15 |
+| Kraken | Razor: 73 % (70) | Illumi+: 52 % (55) | Neferpitou+: 42 % (43) | Pouf: 62 % (47) | Hisoka+: 40 % (45) | Meruem+: 30 % (25) | ×1,05 |
+| Bloop | Pouf: 68 % (47) | Hisoka+: 48 % (44) | Meruem+: 29 % (25) | Uvogin: 50 % (44) | Razor+: 46 % (41) | Illumi: 100 % (67) | ×1,27 |
+| Dragón | Uvogin: 51 % (46) | Razor+: 41 % (42) | Illumi: 100 % (76) | Neferpitou: 48 % (55) | Pouf+: 44 % (34) | Hisoka: 67 % (72) | ×1,07 |
+| Grifo | Neferpitou: 54 % (54) | Pouf+: 40 % (33) | Hisoka: 62 % (70) | Meruem: 36 % (30) | Uvogin+: 33 % (30) | Razor: 64 % (69) | ×1,01 |
+| Cerbero | Meruem: 36 % (30) | Uvogin+: 34 % (30) | Razor: 68 % (70) | Illumi+: 52 % (54) | Neferpitou+: 38 % (42) | Pouf: 62 % (47) | ×1,07 |
+| Hidra | Illumi+: 51 % (53) | Neferpitou+: 40 % (42) | Pouf: 64 % (46) | Hisoka+: 45 % (44) | Meruem+: 26 % (24) | Uvogin: 50 % (45) | ×1,08 |
+| Pegaso | Hisoka+: 48 % (46) | Meruem+: 28 % (26) | Uvogin: 54 % (46) | Razor+: 42 % (43) | Illumi: 100 % (87) | Neferpitou: 55 % (58) | ×1,07 |
+
+De media, ×1,09. Fénix y Grifo quedan casi a la par de la espada: lo que dan es otra manera de pelear. Un jefe no pelea dos veces igual y la misma pareja baila un 15 % de una
+tanda a otra, así que las diferencias pequeñas de la última columna son suerte. La CI pide que la media no baje de 1, y que ninguna se salga de entre 0,8 y 1,5.
+
+Neferpitou se cura a mitad del combate, así que hay que quitarle más de una vida entera (entre 1,3 y 1,9). Se cuenta igual para la espada que para la fusión.
+Las de Illumi son de antes de arreglar su Zetsu (sección 6): ahora aguanta algo más, con espada y fundido.
+
+Se rinde menos que contra el muñeco porque un jefe se mueve, y fuera de su alcance se pierde más con una ráfaga que con un tajo.
+
+**Los golpes de todas**, en puntos: tres seguidos de 1,5, 1,5 y 2,5 (uno cada 8 ticks como mucho); ráfaga de 1,5 s, 0,42 por golpe y 3,2 al cerrar, cada 5 s; golpe pesado de 1,5 a 6,0
+según se cargue, cada 3 s; lanzar a alguien, 3,0. Son dos tercios o más de lo que quita una pareja (en el Bloop, la mitad): los ataques
+propios están para lo que hacen, no para pegar más.
+
+**Lo que se abre con la armonía:** a los 40, fundirse y dos ataques; a los 60, el poder; a los 80, el tercer ataque y pasar de 30 a 60 s; a los 100, el remate. Después, cinco minutos de espera.
+
+**Topes que no cambian con el nivel**
+
+| | |
+|---|---|
+| Contra un jefe | Lo que para, mueve, desarma o deja un estado dura un tercio |
+| Tres segundos (Pegaso) | Lo pegado con el tiempo parado quita como mucho un 30 % de la vida, y la carga se puede cortar |
+| Un paso atrás (Pegaso) | No devuelve recargas, objetos ni bloques, ni resucita |
+| Al descubierto | Todo duele un 15 % más por nivel |
+| Si te tumban fundido | Os separáis y sigues con un 25 % de la vida |
 
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).

@@ -84,6 +84,9 @@ public final class BossBrain {
     private double haste = 1.0;
     /** Lo deprisa que va en este combate, aparte de lo que diga su kit. */
     private double tempo = 1.0;
+    /** Trabado en un choque de ráfagas, y ticks que le quedan sin sostener bien su aura. */
+    private boolean locked;
+    private int hushed;
     private double damageTaken;
     private int landed;
 
@@ -110,6 +113,12 @@ public final class BossBrain {
 
     public void tick(ServerPlayer player) {
         this.player = player;
+        if (com.myhunterxh.fusion.Stillness.holds(boss)) return; // para él no pasa el tiempo
+        if (locked) {
+            face(yawToPlayer());
+            return;
+        }
+        if (hushed > 0 && --hushed == 0) guard(state == State.STAGGER);
         age++;
         runLater();
         tickHazards();
@@ -173,7 +182,7 @@ public final class BossBrain {
     private void guard(boolean broken) {
         NenConfig cfg = NenConfig.COMMON;
         double guard = broken ? cfg.bossStaggerGuard.get()
-                : state == State.RECOVER ? cfg.bossOpenGuard.get()
+                : state == State.RECOVER || hushed > 0 ? cfg.bossOpenGuard.get()
                 : state == State.SHIFT || state == State.INTRO ? 0.95 : cfg.bossGuard.get();
         boss.setAuraGuard((float) guard);
     }
@@ -300,6 +309,23 @@ public final class BossBrain {
         if (distance() < 5.0) push(1.3, 0.35);
         say("phase" + phase);
         kit.onPhase(this, phase);
+    }
+
+    // ── Lo que le hace quien va fundido ───────────────────────────────────────
+
+    /** Está en mitad de una ráfaga de golpes: es lo que choca con otra. */
+    public boolean isFlurrying() { return state == State.ACTIVE && move != null && move.flurry; }
+
+    /** Trabado en un choque: ni sigue ni acaba lo que estaba haciendo. Al soltarlo, queda abierto. */
+    public void lock(boolean on) {
+        if (locked && !on && state != State.STAGGER) recover();
+        locked = on;
+    }
+
+    /** Sin sonido no sostiene bien su aura: durante esos ticks se queda como después de fallar. */
+    public void hush(int ticks) {
+        hushed = Math.max(hushed, ticks);
+        guard(state == State.STAGGER);
     }
 
     // ── Lo que usan los ataques ───────────────────────────────────────────────

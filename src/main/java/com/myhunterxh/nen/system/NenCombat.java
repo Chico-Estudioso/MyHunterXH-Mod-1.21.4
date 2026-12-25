@@ -22,7 +22,7 @@ public final class NenCombat {
     public static float targetDamageMultiplier(LivingEntity target) {
         INenCapability cap = NenCapabilityProvider.getOrNull(target);
         return cap == null ? NenConfig.COMMON.combatDamageNoNen.get().floatValue()
-                : com.myhunterxh.nen.technique.Stances.exposure(cap);
+                : com.myhunterxh.nen.technique.Stances.exposure(target, cap);
     }
 
     /**

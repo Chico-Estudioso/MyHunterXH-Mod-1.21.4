@@ -435,6 +435,9 @@ public interface INenCapability {
     /** Lo que lleva hecho en el Sin Nombre. */
     com.myhunterxh.nameless.NamelessState nameless();
 
+    /** Con qué bestia de Nen se funde y cómo se llevan. */
+    com.myhunterxh.fusion.FusionState fusion();
+
     /** Su túnica, sus pegatinas y lo que ha decidido no enseñar. */
     com.myhunterxh.robe.RobeState robe();
 

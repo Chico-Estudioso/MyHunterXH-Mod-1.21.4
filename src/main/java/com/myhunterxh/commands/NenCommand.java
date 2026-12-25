@@ -128,6 +128,17 @@ public final class NenCommand {
                 .then(Commands.literal("tunica")
                         .requires(s -> s.hasPermission(2))
                         .executes(ctx -> robe(ctx.getSource())))
+                // /hxh fusion <pareja> [armonía]  → te da esa pareja para probarla con la tecla de la habilidad nata; fuera → la quita
+                .then(Commands.literal("fusion")
+                        .requires(s -> s.hasPermission(2))
+                        .then(Commands.literal("fuera").executes(ctx -> fusion(ctx.getSource(), "", 0)))
+                        .then(Commands.argument("pareja", StringArgumentType.word())
+                                .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        java.util.Arrays.stream(com.myhunterxh.fusion.Pair.values()).map(x -> x.id), b))
+                                .executes(ctx -> fusion(ctx.getSource(), StringArgumentType.getString(ctx, "pareja"), 100))
+                                .then(Commands.argument("armonia", IntegerArgumentType.integer(0, 100))
+                                        .executes(ctx -> fusion(ctx.getSource(), StringArgumentType.getString(ctx, "pareja"),
+                                                IntegerArgumentType.getInteger(ctx, "armonia"))))))
                 // /hxh nata  → abre otra vez la elección de habilidad nata
                 .then(Commands.literal("nata")
                         .requires(s -> s.hasPermission(2))
@@ -300,6 +311,30 @@ public final class NenCommand {
         }
         if (!NenCapabilityProvider.get(player).isNenUnlocked()) debug(source);
         com.myhunterxh.story.palace.PalaceStory.fall(player, "");
+        return 1;
+    }
+
+    /** Una pareja sin tener todavía la bestia. Para probar: hasta que haya modelo no se puede elegir al renacer. */
+    private static int fusion(CommandSourceStack source, String id, int harmony) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
+            return 0;
+        }
+        INenCapability cap = NenCapabilityProvider.get(player);
+        com.myhunterxh.fusion.Pair pair = com.myhunterxh.fusion.Pair.byId(id);
+        if (pair == null && !id.isEmpty()) {
+            source.sendFailure(Component.translatable("fusion.myhunterxh.no.pair"));
+            return 0;
+        }
+        if (!cap.isNenUnlocked()) debug(source);
+        com.myhunterxh.fusion.Fusions.separate(player);
+        cap.fusion().setPair(pair);
+        cap.fusion().setWait(0);
+        if (pair != null) cap.fusion().setHarmony(pair, harmony);
+        com.myhunterxh.fusion.Fusions.sync(player);
+        source.sendSuccess(() -> pair == null ? Component.translatable("cmd.myhunterxh.fusion.none")
+                : Component.translatable("cmd.myhunterxh.fusion.set", Component.translatable(pair.key()), harmony), true);
         return 1;
     }
 

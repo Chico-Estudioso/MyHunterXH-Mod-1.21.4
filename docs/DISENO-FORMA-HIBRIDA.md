@@ -2,7 +2,14 @@
 
 Bloque 19 del [plan](PLAN-NUEVA-ERA.md), códigos **Y1–Y4**. Pedido por el autor el 2026-12-25.
 
-**Solo es diseño.** No se construye hasta tener las bestias de Blockbench. Los números son de partida.
+| Parte | Cómo está |
+|---|---|
+| Los ataques, el poder, el remate y el movimiento de las nueve parejas | 🔀 Hechos (#317). Lo medido, en [`BALANCE.md`](../BALANCE.md) §25 |
+| La barra, la ficha, las siluetas y los efectos de pantalla | 🔀 Hechos (#317) |
+| El cuerpo: la bestia suelta y las piezas de fusión | ⛔ Blockbench |
+| Elegir la pareja al renacer, sus tres ajustes y cómo sube la armonía | ⬜ Con la primera bestia |
+
+Para probarlo ya: `/hxh fusion <pareja> [armonía]` y la **J**. Agachándote y pulsando la J se abre su ficha. `/hxh fusion fuera` lo quita.
 
 ## La idea
 
@@ -121,7 +128,19 @@ Salen de Roundabout, adaptados a cada bestia. La última columna dice dónde est
 | | Pluma de luz | Un disparo que atraviesa y rebota una vez | `PowersSilverChariot` |
 | | Sin cuerpo | Durante un segundo nada te toca, y tú tampoco puedes pegar | `PowersCatchTheRainbow` |
 
-El **Juicio** del Grifo se queda con las tres reglas de `PowersCalifornia`: no pisar un sitio, no alejarse y no pegarte. Quien rompe una, además del golpe, te olvida un momento.
+El **Juicio** del Grifo se queda con las tres reglas de `PowersCalifornia`: no pisar un sitio, no alejarse y no pegarte. Quien rompe una, además del golpe, te olvida un momento. Cuál se pone depende
+de a dónde mires: a alguien, «no me pegues»; al suelo, «no pises aquí»; agachándote, «no te alejes». Duran veinte segundos y caben dos.
+
+### Lo que se añadió al construirlos
+
+| Ataque | Qué más hace |
+|---|---|
+| **Rastro** | El primer golpe que des a quien hueles lo hace sangrar |
+| **Aullido** | Además, a todos les cuesta cubrirse: quedan al descubierto |
+| **Trueque** | Con un proyectil que viene hacia ti, lo manda a quien lo tiró. Agachándote, cambia entre sí a los dos últimos enemigos. A un jefe no lo mueve: apareces a su espalda |
+| **Tesoro** | De pie, pesa como una montaña y suma peso para el Aliento (hasta cinco). Agachándote, como una pluma |
+| **Adelanto** | Al aceptarlo, los que saltan quedan aturdidos y a ti te falta segundo y medio menos para todo |
+| **Rescoldo** | Cura un cuarto a ti y a los tuyos, levanta a tus mascotas y arregla lo que lleves en la mano. Ni menas, ni cofres, ni bloques de este mod |
 
 ### Lo que dejan encima
 
@@ -138,23 +157,25 @@ En un jefe, cada uno dura un tercio, como dice la regla 2.
 
 | Efecto | Para qué | De quién |
 |---|---|---|
-| Una burbuja que crece y deja el mundo en gris | El tiempo parado del Pegaso | GoldenGate9, licencia CC BY-SA 4.0 |
-| La pantalla ondula y cada enemigo tiene su silueta | Adelanto y Un paso atrás | Roundabout |
-| El cuerpo se deshace | Sin cuerpo | NotSoGreeeen, dominio público |
-| El aire se dobla como una lente | Golpe pesado y Silencio | Roundabout |
+| Una burbuja que crece y deja el mundo en gris | El tiempo parado del Pegaso | Nuestro |
+| La pantalla ondula y cada enemigo tiene su silueta | Adelanto y Un paso atrás | Nuestro, con la idea de Roundabout |
+| El cuerpo desaparece entre motas de luz | Sin cuerpo | Nuestro |
+| El aire se dobla como una lente | Golpe pesado, Silencio y el remate del Bloop | Nuestro, con la idea de Roundabout |
 
-Los cuatro están hechos para otra versión de Minecraft: hay que rehacer cómo se cargan. Todos se podrán quitar en la configuración, junto a `visuals_3d`.
+Los de Roundabout son para otra versión de Minecraft, así que hay **un sombreador propio** que hace los tres de pantalla (`shaders/post/fusion.fsh`). No se ha usado ningún
+archivo suyo. Se quitan en la configuración con `fusion_screen_effects`, junto a `visuals_3d`.
 
 ## Reglas para que no se desorbite
 
-1. En una fusión entera no se quita más de lo que quitarían tus dos mejores técnicas en ese mismo tiempo. Tener más ataques da más maneras de pelear, no más daño.
+1. En una fusión entera no se quita más de lo que quitarían tus dos mejores técnicas en ese mismo tiempo, contando en los dos lados los golpes normales. Tener más ataques da más maneras de pelear, no más daño.
 2. En combates de jefe, lo que para el tiempo, mueve de sitio o quita el arma dura un tercio.
 3. Contra otros jugadores no se paran segundos ni se quitan objetos.
 4. Cada poder tiene una manera de esquivarlo, y se ve venir.
 5. Lo que para el tiempo se carga antes, y un golpe mientras se carga lo corta. Lo pegado con el tiempo parado no quita más de un 30 % de la vida de nadie.
 6. Dar un paso atrás no devuelve recargas, objetos ni bloques, y no levanta a quien haya muerto.
 
-La CI jugará cada pareja contra los catorce jefes, como hace con los Hatsus y el Creador.
+La CI lo juega: cada ataque suelto, una fusión entera de cada pareja al lado del mismo minuto sin fundirse, y cincuenta y cuatro peleas que tocan los catorce combates de jefe. Son las líneas
+`PAREJA` y `FUSION`.
 
 ## Lo que hace falta de Blockbench
 
@@ -187,8 +208,9 @@ hizo** y respetar lo que pida sobre la distribución. El autor de MyHunterXH le 
 
 > Los ataques y efectos de la forma híbrida están basados en [Roundabout](https://github.com/Hydraheads/RoundaboutMod), de Hydraheads y su equipo. Gracias.
 
-**Una excepción.** La burbuja del tiempo parado es de **GoldenGate9** y tiene su propia licencia, CC BY-SA 4.0. Si se usa, hay que nombrar a GoldenGate9 aparte, decir qué se
-ha cambiado y dejar ese archivo con la misma licencia. No afecta al resto del mod.
+Ya está puesta en los dos sitios.
+
+**La burbuja del tiempo parado** de Roundabout es de GoldenGate9 y tiene su propia licencia (CC BY-SA 4.0). No se ha usado: la nuestra está hecha desde cero.
 
 **Lo de la serie no entra.** Quien hizo Roundabout avisa de que JoJo no es suyo, así que su permiso no cubre nombres, caras, voces ni música. Las parejas son nuestras.
 
