@@ -37,14 +37,16 @@ public final class RiftBeams {
         double most = Math.max(48, mc.options.getEffectiveRenderDistance() * 16 * 0.75), shown = Math.min(far, most);
         float scale = (float) (shown / far), time = (mc.level.getGameTime() % 24_000 + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false)) * 0.05F;
         // Lejos no se vería de fino que es: nunca menos de un ancho.
-        float wide = Math.max(0.55F * scale, (float) shown * 0.006F), base = (float) (at.getInt("y") - cam.y) * scale, tall = Math.max(TALL * scale, 60);
+        // Y de cerca se afina y se apaga: la prueba se pelea ahí mismo y taparía la mitad de la pantalla.
+        float near = (float) Math.clamp((far - 6) / 20, 0, 1), thin = 0.3F + 0.7F * near, light = 0.4F + 0.6F * near;
+        float wide = Math.max(0.55F * scale, (float) shown * 0.006F) * thin, base = (float) (at.getInt("y") - cam.y) * scale, tall = Math.max(TALL * scale, 60);
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
         pose.translate(dx * scale, base, dz * scale);
         pose.mulPose(com.mojang.math.Axis.YP.rotation(time * 0.4F));
-        float pulse = 0.85F + 0.15F * (float) Math.sin(time * 2);
+        float pulse = (0.85F + 0.15F * (float) Math.sin(time * 2)) * light;
         prism(vc, pose.last(), wide * 2.4F, tall, COLOR, (int) (46 * pulse));
         prism(vc, pose.last(), wide * 1.2F, tall, COLOR, (int) (90 * pulse));
         prism(vc, pose.last(), wide * 0.45F, tall, CORE, (int) (190 * pulse));

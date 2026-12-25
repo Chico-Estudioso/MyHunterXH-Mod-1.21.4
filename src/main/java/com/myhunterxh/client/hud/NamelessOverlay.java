@@ -19,7 +19,7 @@ import net.minecraft.util.Mth;
 /** En el Sin Nombre: la hondura, la ceniza y hacia dónde queda la grieta más cercana. En la Fila, cuántos van y los favores. */
 public final class NamelessOverlay implements LayeredDraw.Layer {
 
-    private static final int W = 112, BONE = 0xFFF2EAD0, ASH = 0xFFD8D2C8, VIOLET = 0xFFB95AFF, DIM = 0xFF9A9AAC, BAD = 0xFFFF7A70;
+    private static final int X = 10, Y = 26, W = 112, BONE = 0xFFF2EAD0, ASH = 0xFFD8D2C8, VIOLET = 0xFFB95AFF, DIM = 0xFF9A9AAC, BAD = 0xFFFF7A70;
 
     @Override
     public void render(GuiGraphics g, DeltaTracker delta) {
@@ -31,10 +31,13 @@ public final class NamelessOverlay implements LayeredDraw.Layer {
         else if (Nameless.isHere(mc.level)) place(g, mc, cap.nameless(), data);
     }
 
+    /** ¿Ocupa ahora mismo su esquina? Lo del entrenamiento va en el mismo sitio y allí no hace falta. */
+    static boolean isShown(Minecraft mc) { return mc.level != null && Nameless.isHere(mc.level) || ClientNenData.nameless().contains("row"); }
+
     private static Component tr(String key, Object... args) { return Component.translatable("nameless.myhunterxh." + key, args); }
 
     private static void place(GuiGraphics g, Minecraft mc, NamelessState state, CompoundTag data) {
-        int x = 6, y = 6, depth = NamelessShape.depthAt(mc.player.getX(), mc.player.getZ());
+        int x = X, y = Y, depth = NamelessShape.depthAt(mc.player.getX(), mc.player.getZ());
         boolean near = data.contains("near"), over = depth > state.gate();
         int h = near ? 48 : 26;
         g.fill(x, y, x + W, y + h, 0xB00C0A12);
@@ -70,7 +73,7 @@ public final class NamelessOverlay implements LayeredDraw.Layer {
     private static void row(GuiGraphics g, Minecraft mc, CompoundTag row) {
         Row.Mode mode = Row.Mode.byId(row.getString("mode"));
         if (mode == null) return;
-        int x = 6, y = 6, beaten = row.getInt("beaten");
+        int x = X, y = Y, beaten = row.getInt("beaten");
         g.fill(x, y, x + W, y + 24, 0xB00C0A12);
         g.fill(x, y, x + 2, y + 24, 0xFFE0A95C);
         NenUI.fitText(g, mc.font, mode.label(), x + 7, y + 4, W - 12, BONE);

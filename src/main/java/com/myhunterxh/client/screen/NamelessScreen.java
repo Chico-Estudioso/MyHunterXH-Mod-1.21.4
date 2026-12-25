@@ -195,15 +195,15 @@ public class NamelessScreen extends PickScreen {
         if (mode == null) return;
         NamelessState s = state();
         int color = mode == Row.Mode.LINE ? 0xE0A95C : mode == Row.Mode.TWISTED ? VIOLET : 0xE0263C;
-        stage(g, x, y, w, 88, color);
+        stage(g, x, y, w, 84, color);
         List<BossDef> all = Bosses.ordered();
         int each = (w - 8) / all.size();
         for (int i = 0; i < all.size(); i++) {
             // La torcida los enseña desordenados.
             int slot = mode == Row.Mode.TWISTED ? (i * 3 + 2) % 7 : i;
-            row[i].render(g, all.get(i).id(), x + 4 + slot * each, y + 12 + (mode == Row.Mode.ENDLESS ? (6 - i) * 3 : 0), x + 4 + slot * each + each, y + 86, mouseX, mouseY);
+            row[i].render(g, all.get(i).id(), x + 4 + slot * each, y + 12 + (mode == Row.Mode.ENDLESS ? (6 - i) * 3 : 0), x + 4 + slot * each + each, y + 82, mouseX, mouseY);
         }
-        int ty = lines(g, tr("row." + mode.id + ".text"), x, y + 95, w, 4, TEXT) + 5;
+        int ty = lines(g, tr("row." + mode.id + ".text"), x, y + 91, w, 4, TEXT) + 5;
         int medal = s.medal(mode), record = s.record(mode);
         g.drawString(this.font, tr("row.mark"), x, ty, DIM, false);
         Component best = record == 0 ? tr("row.none") : mode == Row.Mode.ENDLESS ? tr("row.count", record) : Component.literal(Row.time(record));
