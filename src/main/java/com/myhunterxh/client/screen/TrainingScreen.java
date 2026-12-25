@@ -80,7 +80,9 @@ public class TrainingScreen extends PickScreen {
         g.pose().pushPose();
         g.pose().translate(0, 0, 250);
         g.fillGradient(x, foot - 58, x + SIDE, foot - 1, 0x000E1120, 0xF00E1120);
-        g.drawCenteredString(this.font, Component.translatable(teacher.rank().getTranslationKey()), mid, foot - 45, color);
+        Component rank = Component.translatable(teacher.rank().getTranslationKey());
+        int wide = Math.min(SIDE - 8, this.font.width(rank));
+        NenUI.fitText(g, this.font, rank, mid - wide / 2, foot - 45, wide, color);
         if (cap != null) {
             Bonds.Level level = Bonds.level(cap, teacher), next = level.next();
             int points = Bonds.points(cap, teacher);

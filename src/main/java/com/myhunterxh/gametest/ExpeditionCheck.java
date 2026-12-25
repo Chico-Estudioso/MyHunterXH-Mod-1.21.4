@@ -31,12 +31,14 @@ import com.myhunterxh.story.StoryChoices;
 import com.myhunterxh.story.StoryDialogue;
 import com.myhunterxh.story.StoryEncounters;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
@@ -85,8 +87,20 @@ final class ExpeditionCheck {
     }
 
     /** La prueba va acelerada y no espera al terreno: lo que hay alrededor de un lugar se carga antes de ir. */
+    /** Terreno que se retiene: los ticks van tan deprisa que se descargaría antes de que lo sostenga el jugador. */
+    private static ContinentSite held;
+
     private static void load(ContinentSite site) {
-        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) p().serverLevel().getChunk((site.x >> 4) + x, (site.z >> 4) + z);
+        hold(false);
+        held = site;
+        hold(true);
+    }
+
+    private static void hold(boolean on) {
+        if (held == null) return;
+        ServerLevel land = Objects.requireNonNull(p().server.getLevel(Porpora.DIM));
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) land.setChunkForced((held.x >> 4) + x, (held.z >> 4) + z, on);
+        if (!on) held = null;
     }
 
     private static ServerPlayer p() { return who.get(); }
@@ -168,7 +182,10 @@ final class ExpeditionCheck {
             state().setOpen(false);
         }));
         steps.add(until("las Puertas no se cierran", 200, () -> GateDoors.openColumns(p().serverLevel()) == 0));
-        steps.add(once(() -> state().setOpen(true)));
+        steps.add(once(() -> {
+            state().setOpen(true);
+            hold(false);
+        }));
     }
 
     // ── El Umbral ─────────────────────────────────────────────────────────────

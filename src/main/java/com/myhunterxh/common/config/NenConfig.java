@@ -1290,11 +1290,11 @@ public final class NenConfig {
         lessonsWithXp = b.comment("Lecciones al dia que dan experiencia, contandolas todas.").defineInRange("with_xp_per_day", 2, 0, 100);
         lessonEffort = ints(b, "effort", "Esfuerzo del atributo, por marca. Cuenta para el tope diario.", 0, 100000, 30, 50, 80);
         lessonMarks = new ModConfigSpec.IntValue[][] {
-                ints(b, "marks_golpes", "Golpes: golpes acertados.", 1, 1000, 14, 20, 27),
+                ints(b, "marks_golpes", "Golpes: golpes acertados.", 1, 1000, 16, 25, 34),
                 ints(b, "marks_aguante", "Aguante: segundos dentro del circulo.", 1, 1000, 20, 25, 29),
-                ints(b, "marks_pilla", "Pilla: veces que se le toca.", 1, 1000, 5, 8, 11),
+                ints(b, "marks_pilla", "Pilla: veces que se le toca.", 1, 1000, 6, 10, 15),
                 ints(b, "marks_posturas", "Posturas: aciertos de diez.", 1, 1000, 6, 8, 10),
-                ints(b, "marks_descarga", "Descarga: marcas reventadas.", 1, 1000, 8, 12, 16),
+                ints(b, "marks_descarga", "Descarga: marcas reventadas.", 1, 1000, 9, 14, 20),
                 ints(b, "marks_sombras", "Sombras: aciertos de ocho.", 1, 1000, 4, 6, 8)};
         b.pop();
         b.pop();
