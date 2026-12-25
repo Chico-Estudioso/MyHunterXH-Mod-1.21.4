@@ -96,6 +96,9 @@ public final class IslandCheck {
     private static int rock;
     private static float auraAtEnd;
     private static int ready;
+    /** Ticks que lleva muerto. Lo de después ya no vale, así que se para. */
+    private static int dead;
+    private static final int DEAD = 400;
 
     private IslandCheck() {}
 
@@ -118,7 +121,7 @@ public final class IslandCheck {
             finish(server);
             return;
         }
-        server.tickRateManager().requestGameToSprint(200_000);
+        server.tickRateManager().requestGameToSprint(2_000_000); // de sobra: si se acaban, sigue a velocidad normal y no termina nunca
         List<BlockPos> wild = wildSpots();
         for (IslandSite site : IslandSite.values()) force(island, site.x, site.z, SitePlan.reach(site) / 16 + 1);
         for (BlockPos pos : wild) force(island, pos.getX(), pos.getZ(), WILD_CHUNKS);
@@ -150,6 +153,14 @@ public final class IslandCheck {
         MinecraftServer server = event.getServer();
         try {
             if (player != null) player.doTick(); // sin conexión real nadie le hace avanzar
+            dead = player == null || player.isAlive() ? 0 : dead + 1;
+            if (dead > DEAD) {
+                error("El jugador de prueba ha muerto y nadie lo levanta, en el paso " + step + ": " + player.getCombatTracker().getDeathMessage().getString()
+                        + ", en " + player.blockPosition().toShortString());
+                STEPS.clear();
+                finish(server);
+                return;
+            }
             waited++;
             if (STEPS.get(step).getAsBoolean()) {
                 step++;

@@ -30,9 +30,11 @@ import com.myhunterxh.nen.technique.Stances;
 import com.myhunterxh.story.StoryChoices;
 import com.myhunterxh.story.StoryDialogue;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
@@ -150,7 +152,7 @@ final class WallCheck {
         List<ContinentSite> memories = Districts.seals(realm);
         ContinentSite first = memories.getFirst();
         int[] t = {0};
-        float[] before = {0};
+        float[] before = {0}, low = {1};
         steps.add(once(() -> {
             load(fire);
             ExpeditionAccess.travel(p(), fire);
@@ -160,24 +162,29 @@ final class WallCheck {
         steps.add(once(() -> {
             StoryDialogue.clear(p());
             load(first);
-            stand(first, 0, 5);
+            place.at(first.x + 0.5, first.floor + 14, first.z + 0.5); // por encima, hasta ver qué hay
             t[0] = 0;
         }));
         steps.add(until("no está el recuerdo de " + first.id, 2_000, () -> p().serverLevel()
                 .getBlockState(new BlockPos(first.x, first.floor + LostPlan.MARK_Y, first.z)).is(ContinentBlocks.MEMORY_PLATE.get())));
         // Primero, aguantándola bien: no puede llegar a doler.
         steps.add(once(() -> {
+            spots = around(first);
+            expect.accept(spots.size() > 1, "Muralla: no hay dónde ponerse de pie junto a " + first.id);
+            walk(0);
             BossCheck.dress(LEVEL, true);
             before[0] = 0;
             t[0] = 0;
         }));
         steps.add(() -> {
             endure(realm, t[0]);
+            low[0] = Math.min(low[0], p().getHealth() / p().getMaxHealth());
             before[0] = Math.max(before[0], Expedition.pressure(p()));
             return ++t[0] > GOOD;
         });
         steps.add(once(() -> {
             expect.accept(before[0] < 0.6F, "Muralla: en " + realm.id + " la presión llega al " + (int) (before[0] * 100) + " % aguantándola bien");
+            expect.accept(low[0] > 0.9F, "Muralla: en " + realm.id + " aguantándola bien se baja al " + (int) (low[0] * 100) + " % de vida");
             MyHunterXH.LOGGER.info("MURALLA {}: aguantándola bien, la presión llega como mucho al {} %", realm.id, (int) (before[0] * 100));
             cap().setEnActive(false);
             Stances.enter(p(), cap(), NenTechnique.TEN);
@@ -189,7 +196,7 @@ final class WallCheck {
             t[0]++;
             p().getFoodData().setFoodLevel(10);
             before[0] = Math.max(before[0], p().getHealth());
-            if (realm == Realm.TIERRA_VIVA) stand(first, t[0] / 10 % 2 * 2, 5); // sin parar quieto
+            if (realm == Realm.TIERRA_VIVA) walk(t[0] / 10); // sin parar quieto
             return p().getHealth() < before[0] - 0.5F;
         }));
         steps.add(once(() -> {
@@ -220,6 +227,32 @@ final class WallCheck {
         }));
     }
 
+    /** Dónde se puede estar de pie alrededor del recuerdo que se mira. */
+    private static List<Vec3> spots = List.of();
+
+    /** Un paso a un lado y otro al otro. */
+    private static void walk(int turn) {
+        Vec3 at = turn % 2 == 0 ? spots.getFirst() : spots.getLast();
+        place.at(at.x, at.y, at.z);
+    }
+
+    /** Los sitios con suelo debajo y sitio para la cabeza, a cinco pasos: cada recuerdo tiene lo suyo alrededor. */
+    private static List<Vec3> around(ContinentSite site) {
+        ServerLevel level = p().serverLevel();
+        List<Vec3> found = new ArrayList<>();
+        for (int i = 0; i < 16; i++) {
+            double a = i * Math.PI / 8;
+            for (int y = site.floor - 1; y <= site.floor + 4; y++) {
+                BlockPos feet = BlockPos.containing(site.x + 0.5 + Math.cos(a) * 4.7, y, site.z + 0.5 + Math.sin(a) * 4.7);
+                if (level.getBlockState(feet.below()).blocksMotion() && level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()) {
+                    found.add(Vec3.atBottomCenterOf(feet));
+                    break;
+                }
+            }
+        }
+        return found;
+    }
+
     /** Lo que haría quien ha entendido el distrito. */
     private static void endure(Realm realm, int t) {
         switch (realm) {
@@ -229,7 +262,7 @@ final class WallCheck {
             case MAR_COLGANTE -> cap().setEnActive(true);
             default -> {
                 // Anda entre latido y latido, y se para cuando avisa.
-                if (p().server.getTickCount() % 100 < 65) stand(Districts.seals(realm).getFirst(), t / 5 % 2 * 2, 5);
+                if (p().server.getTickCount() % 100 < 65) walk(t / 5);
             }
         }
     }

@@ -58,7 +58,7 @@ jobs:
           mkdir -p run-island
           echo "eula=true" > run-island/eula.txt
           printf 'online-mode=false\nmax-tick-time=-1\nlevel-type=minecraft\\:flat\nlevel-seed=287\nview-distance=8\n' > run-island/server.properties
-          ./gradlew runIslandCheck --no-daemon --stacktrace 2>&1 | tee isla.log | grep -v "ISLA_PNG" || true
+          ./gradlew runIslandCheck --no-daemon --stacktrace 2>&1 | tee isla.log | grep --line-buffered -v "ISLA_PNG" || true
           if ! grep -q "ISLA OK" isla.log; then
             echo "::error::La isla no pasa la comprobación. Busca «ISLA ERROR» en el registro de este paso."
             exit 1
@@ -114,7 +114,7 @@ jobs:
           printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:4\nsimulationDistance:5\nguiScale:2\nlang:es_es\nsoundCategory_master:0.0\nenableVsync:false\nmaxFps:60\ngraphicsMode:1\nnarrator:0\n' > run-client/options.txt
           printf 'earlyWindowControl = false\n' > run-client/config/fml.toml
           LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe xvfb-run -a -s "-screen 0 1280x720x24" \
-            ./gradlew runClientCheck -Pfotos=${{ matrix.parte }} --no-daemon --stacktrace 2>&1 | tee cliente.log | grep -v "CLIENTE_JPG" || true
+            ./gradlew runClientCheck -Pfotos=${{ matrix.parte }} --no-daemon --stacktrace 2>&1 | tee cliente.log | grep --line-buffered -v "CLIENTE_JPG" || true
           grep -a -o "CLIENTE_JPG:.*" cliente.log || true
           if ! grep -q "CLIENTE OK" cliente.log; then
             echo "::error::El cliente no pasa la comprobación. Busca «CLIENTE ERROR» en el registro de este paso."
