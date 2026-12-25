@@ -6,10 +6,18 @@
     "GSG"
   ],
   "key": {
-    "W": "minecraft:purple_wool",
-    "N": "myhunterxh:refined_nen_crystal",
-    "G": "minecraft:gold_ingot",
-    "S": "minecraft:stick"
+    "W": {
+      "item": "minecraft:purple_wool"
+    },
+    "N": {
+      "item": "myhunterxh:refined_nen_crystal"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
   },
   "result": {
     "id": "myhunterxh:clan_banner",

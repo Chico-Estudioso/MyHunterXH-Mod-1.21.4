@@ -4,7 +4,6 @@ import com.myhunterxh.entity.AbstractNenNpc;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.EntitySpawnReason;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,7 +24,7 @@ final class ShadesLesson extends Lesson {
     @Override
     protected void begin() {
         for (int i = 0; i < FAKES; i++) {
-            if (!(teacher.getType().create(level, EntitySpawnReason.EVENT) instanceof AbstractNenNpc fake)) continue;
+            if (!(teacher.getType().create(level) instanceof AbstractNenNpc fake)) continue;
             ((Coach) fake).makeShade(this, teacher);
             fake.moveTo(middle);
             level.addFreshEntity(fake);

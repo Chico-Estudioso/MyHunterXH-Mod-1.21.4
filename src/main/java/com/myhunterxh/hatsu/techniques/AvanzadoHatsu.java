@@ -6,6 +6,7 @@ import com.myhunterxh.dimension.ArenaProtection;
 import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.entity.NenProjectile;
 import com.myhunterxh.hatsu.Aim;
+import com.myhunterxh.hatsu.Dust;
 import com.myhunterxh.hatsu.HatsuCastMode;
 import com.myhunterxh.hatsu.HatsuImpact;
 import com.myhunterxh.hatsu.HatsuRegistry;
@@ -77,7 +78,7 @@ public final class AvanzadoHatsu {
                     what = "puppet";
                 } else if (t instanceof Animal || t instanceof WaterAnimal) {
                     if (t instanceof OwnableEntity pet && pet.getOwnerUUID() != null) return fail(p, "will"); // la mascota de otro
-                    t.hurtServer(level, p.damageSources().playerAttack(p), t.getMaxHealth() * 4.0F + 1000.0F);
+                    t.hurt(p.damageSources().playerAttack(p), t.getMaxHealth() * 4.0F + 1000.0F);
                     what = "slain";
                 } else {
                     NenControl.stun(t, 80);
@@ -85,7 +86,7 @@ public final class AvanzadoHatsu {
                     what = "stunned";
                 }
                 cast(p, aura(0x9B30FF), 5);
-                NenFlavor.tetherToEntity(p, t, new DustParticleOptions(0x9B30FF, 0.9F));
+                NenFlavor.tetherToEntity(p, t, Dust.of(0x9B30FF, 0.9F));
                 NenProjectile.needleDart(p, t, 0x9B30FF); // dardo 3D teledirigido
                 burst(p, t.position(), 0x9B30FF, 20);
                 p.displayClientMessage(Component.translatable("hatsu.myhunterxh.hypnotic_needle." + what, t.getDisplayName()), true);
@@ -138,7 +139,7 @@ public final class AvanzadoHatsu {
                 if (t != null) {
                     anchor = t.getBoundingBox().getCenter();
                     t.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 40, 0)); // Oscuridad 2s
-                    com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, t, new DustParticleOptions(0x1E90FF, 1.2F));
+                    com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, t, Dust.of(0x1E90FF, 1.2F));
                 } else {
                     anchor = Aim.point(p, 40.0);
                 }
@@ -153,7 +154,7 @@ public final class AvanzadoHatsu {
                 Vec3 eye = p.getEyePosition();
                 Vec3 seg = anchor.subtract(eye);
                 int n = Math.max(4, (int) seg.length());
-                DustParticleOptions thread = new DustParticleOptions(0x1E90FF, 1.0F);
+                DustParticleOptions thread = Dust.of(0x1E90FF, 1.0F);
                 for (int i = 1; i <= n; i++) {
                     Vec3 q = eye.add(seg.scale((double) i / n));
                     level.sendParticles(thread, q.x, q.y, q.z, 1, 0.0, 0.0, 0.0, 0.0);
@@ -196,7 +197,7 @@ public final class AvanzadoHatsu {
                         com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, speed, pct > 0.5F);
                 pr.setPowerSphere(true); // Bola de aura de Razor: esfera de poder en vuelo.
                 pr.setRenderScale(0.85F + pct * 0.7F); // más grande cuanto más se cargó
-                pr.setTrailAccent(new DustParticleOptions(type().getColor(), 1.6F));
+                pr.setTrailAccent(Dust.of(type().getColor(), 1.6F));
                 burst(p, p.getEyePosition().add(p.getLookAngle().scale(0.8)), type().getColor(), 16);
                 return true;
             }
@@ -264,7 +265,7 @@ public final class AvanzadoHatsu {
                 p.removeEffect(MobEffects.WITHER);
                 float drained = 0.0F;
                 for (LivingEntity e : Aim.near(p, 4.0)) {
-                    if (e.hurtServer(level, p.damageSources().indirectMagic(p, p), scaled(1.0F))) drained += 1.0F;
+                    if (e.hurt(p.damageSources().indirectMagic(p, p), scaled(1.0F))) drained += 1.0F;
                 }
                 if (drained > 0.0F) p.heal(Math.min(3.0F, drained));
                 cast(p, aura(0x32CD32), 4);
@@ -385,12 +386,12 @@ public final class AvanzadoHatsu {
                 ServerLevel level = p.serverLevel();
                 boolean imbued = held.isEnchanted() || NenImbuedItem.isImbued(held, level.getGameTime());
                 float dmg = scaled(0.8F * (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE) + (imbued ? 4.0F : 2.0F));
-                t.hurtServer(level, p.damageSources().playerAttack(p), dmg);
+                t.hurt(p.damageSources().playerAttack(p), dmg);
                 // Estela del arma "volando" hacia el objetivo.
                 Vec3 eye = p.getEyePosition();
                 Vec3 seg = t.getBoundingBox().getCenter().subtract(eye);
                 int n = Math.max(3, (int) seg.length());
-                DustParticleOptions trail = new DustParticleOptions(0x9B30FF, 1.2F);
+                DustParticleOptions trail = Dust.of(0x9B30FF, 1.2F);
                 for (int i = 1; i <= n; i++) {
                     Vec3 q = eye.add(seg.scale((double) i / n));
                     level.sendParticles(trail, q.x, q.y, q.z, 1, 0.0, 0.0, 0.0, 0.0);
@@ -434,7 +435,7 @@ public final class AvanzadoHatsu {
 
     private static void burst(ServerPlayer p, Vec3 pos, int rgb, int count) {
         ServerLevel level = p.serverLevel();
-        DustParticleOptions dust = new DustParticleOptions(rgb, 1.2F);
+        DustParticleOptions dust = Dust.of(rgb, 1.2F);
         level.sendParticles(dust, pos.x, pos.y + 1.0, pos.z, count, 0.4, 0.6, 0.4, 0.01);
     }
 

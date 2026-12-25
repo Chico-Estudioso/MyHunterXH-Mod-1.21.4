@@ -8,7 +8,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -55,7 +54,7 @@ public final class NenBeasts {
             return;
         }
 
-        NenBeastEntity beast = ModEntities.NEN_BEAST.get().create(level, EntitySpawnReason.MOB_SUMMONED);
+        NenBeastEntity beast = ModEntities.NEN_BEAST.get().create(level);
         if (beast == null) return;
         Vec3 pos = player.position().add(player.getLookAngle().scale(1.5)).add(0, 0, 0);
         beast.moveTo(pos.x, player.getY(), pos.z, player.getYRot(), 0);

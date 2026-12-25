@@ -52,7 +52,7 @@ final class RobeModel {
         root.addOrReplaceChild(name, CubeListBuilder.create().texOffs(u / 2, v / 2).addBox(x, y, z, w, h, d, grow), PartPose.ZERO);
     }
 
-    void render(PlayerModel body, RobeCut cut, boolean withCollar, PoseStack pose, VertexConsumer out, int light, int overlay) {
+    void render(PlayerModel<?> body, RobeCut cut, boolean withCollar, PoseStack pose, VertexConsumer out, int light, int overlay) {
         if (cut != RobeCut.HAIR) follow(hood, body.head, pose, out, light, overlay);
         follow(torso, body.body, pose, out, light, overlay);
         if (withCollar) follow(collar, body.body, pose, out, light, overlay);

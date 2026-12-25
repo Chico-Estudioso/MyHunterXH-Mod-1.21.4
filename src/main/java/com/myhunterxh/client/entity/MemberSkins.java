@@ -2,6 +2,7 @@ package com.myhunterxh.client.entity;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.client.render.Pixels;
 import com.myhunterxh.company.Huntmaster;
 import com.myhunterxh.company.Job;
 import com.myhunterxh.company.Look;
@@ -62,7 +63,7 @@ public final class MemberSkins {
             int c = p.color(face, x, y);
             if (c == 0) continue;
             float f = 0.94F + noise.nextFloat() * 0.12F; // un poco de grano para que no quede plano
-            image.setPixel(x0 + x, y0 + y, 0xFF000000 | shade(c >> 16, f) << 16 | shade(c >> 8, f) << 8 | shade(c, f));
+            Pixels.set(image, x0 + x, y0 + y, 0xFF000000 | shade(c >> 16, f) << 16 | shade(c >> 8, f) << 8 | shade(c, f));
         }
     }
 

@@ -1,17 +1,23 @@
 {
-    "type": "minecraft:crafting_shaped",
-    "pattern": [
-        "GDG",
-        "DND",
-        "GDG"
-    ],
-    "key": {
-        "G": "minecraft:gold_ingot",
-        "D": "minecraft:diamond",
-        "N": "minecraft:netherite_ingot"
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GDG",
+    "DND",
+    "GDG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
     },
-    "result": {
-        "id": "myhunterxh:silva_card",
-        "count": 1
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
     }
+  },
+  "result": {
+    "id": "myhunterxh:silva_card",
+    "count": 1
+  }
 }

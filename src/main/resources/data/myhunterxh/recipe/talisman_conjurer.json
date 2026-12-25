@@ -6,9 +6,18 @@
     " D "
   ],
   "key": {
-    "g": "minecraft:gold_nugget",
-    "C": "myhunterxh:refined_nen_crystal",
-    "D": "minecraft:lime_dye"
+    "g": {
+      "item": "minecraft:gold_nugget"
+    },
+    "C": {
+      "item": "myhunterxh:refined_nen_crystal"
+    },
+    "D": {
+      "item": "minecraft:lime_dye"
+    }
   },
-  "result": { "id": "myhunterxh:talisman_conjurer", "count": 1 }
+  "result": {
+    "id": "myhunterxh:talisman_conjurer",
+    "count": 1
+  }
 }

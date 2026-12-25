@@ -370,6 +370,17 @@ public final class NenUI {
         return model(g, x1, y1 - spare, x2, y2 + spare, Math.max(8, (int) Math.min(tall, wide)), faceX, faceY, entity);
     }
 
+    /** Un trozo de una imagen, ajustado a {@code w × h} y teñido de ese color. Respeta lo transparente. */
+    public static void image(GuiGraphics g, net.minecraft.resources.ResourceLocation texture, int x, int y, int w, int h,
+                             float u, float v, int pieceW, int pieceH, int textureW, int textureH, int argb) {
+        g.setColor((argb >> 16 & 255) / 255.0F, (argb >> 8 & 255) / 255.0F, (argb & 255) / 255.0F, (argb >>> 24) / 255.0F);
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        g.blit(texture, x, y, w, h, u, v, pieceW, pieceH, textureW, textureH);
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+        g.setColor(1, 1, 1, 1);
+    }
+
     private static boolean model(GuiGraphics g, int x1, int y1, int x2, int y2, int scale,
                                  float faceX, float faceY, net.minecraft.world.entity.LivingEntity entity) {
         try {
@@ -399,7 +410,7 @@ public final class NenUI {
     private static void puppet(GuiGraphics g, int x1, int y1, int x2, int y2, int scale, float faceX, float faceY,
                                net.minecraft.world.entity.LivingEntity e) {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false) + (nudge = (nudge + 1) % 64) * 0.001F;
+        float partial = mc.getTimer().getGameTimeDeltaPartialTick(false) + (nudge = (nudge + 1) % 64) * 0.001F;
         float cx = (x1 + x2) / 2.0F, cy = (y1 + y2) / 2.0F;
         float yaw = (float) Math.atan((cx - faceX) / 40.0F), pitch = (float) Math.atan((cy - faceY) / 40.0F);
         org.joml.Quaternionf tilt = new org.joml.Quaternionf().rotateX(pitch * 20 * (float) (Math.PI / 180));
@@ -425,7 +436,7 @@ public final class NenUI {
         drawer.overrideCameraOrientation(tilt.conjugate(new org.joml.Quaternionf()).rotateY((float) Math.PI));
         drawer.setRenderShadow(false);
         try {
-            drawer.render(e, 0, 0, 0, partial, g.pose(), mc.renderBuffers().bufferSource(), 0xF000F0);
+            drawer.render(e, 0, 0, 0, 0, partial, g.pose(), mc.renderBuffers().bufferSource(), 0xF000F0);
             g.flush();
         } finally {
             drawer.setRenderShadow(true);

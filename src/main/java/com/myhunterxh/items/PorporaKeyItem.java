@@ -13,9 +13,10 @@ import com.myhunterxh.story.StoryEncounters;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
@@ -28,25 +29,25 @@ public class PorporaKeyItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide() || !(player instanceof ServerPlayer sp)) {
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.success(player.getItemInHand(hand));
         }
         if (Porpora.isInside(sp)) {
             // Mar adentro el plano de la isla no sirve: se abre el del Continente.
             if (Districts.isActThree(NenCapabilityProvider.get(sp)) && !IslandShape.isNear(sp.getX(), sp.getZ())) Expedition.openMap(sp);
             else IslandMap.open(sp);
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.success(player.getItemInHand(hand));
         }
         INenCapability cap = NenCapabilityProvider.get(sp);
         if (!IslandAccess.canEnter(cap)) {
             sp.displayClientMessage(Component.translatable("porpora.myhunterxh.locked"), true);
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
         if (BossArena.isInFight(sp.getUUID()) || StoryEncounters.isFighting(sp)) {
             sp.displayClientMessage(Component.translatable("porpora.myhunterxh.busy"), true);
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
-        return IslandMap.enter(sp) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+        return IslandMap.enter(sp) ? InteractionResultHolder.success(player.getItemInHand(hand)) : InteractionResultHolder.fail(player.getItemInHand(hand));
     }
 }

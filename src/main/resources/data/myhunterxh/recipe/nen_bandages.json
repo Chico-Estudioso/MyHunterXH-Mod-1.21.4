@@ -1,5 +1,24 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "ingredients": [ "minecraft:string", "minecraft:string", "minecraft:string", "minecraft:string", "myhunterxh:nen_gem" ],
-  "result": { "id": "myhunterxh:nen_bandages", "count": 2 }
+  "ingredients": [
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "item": "myhunterxh:nen_gem"
+    }
+  ],
+  "result": {
+    "id": "myhunterxh:nen_bandages",
+    "count": 2
+  }
 }

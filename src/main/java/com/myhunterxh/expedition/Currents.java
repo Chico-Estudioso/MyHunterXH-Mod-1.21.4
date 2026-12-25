@@ -96,8 +96,7 @@ public final class Currents {
             int tall = s.floor - ContinentShape.SEA;
             for (int i = 0; i < 9; i++) {
                 double turn = now * 0.13 + i * 2.1, y = ContinentShape.SEA + tall * (i + now % 40 / 40.0) / 9.0;
-                level.sendParticles(p, i % 3 == 0 ? ParticleTypes.END_ROD : ParticleTypes.CLOUD, true, true,
-                        cx + Math.cos(turn) * 1.8, y, cz + Math.sin(turn) * 1.8, 0, 0, 1, 0, 0.35);
+                level.sendParticles(p, i % 3 == 0 ? ParticleTypes.END_ROD : ParticleTypes.CLOUD, true, cx + Math.cos(turn) * 1.8, y, cz + Math.sin(turn) * 1.8, 0, 0, 1, 0, 0.35);
             }
         }
     }

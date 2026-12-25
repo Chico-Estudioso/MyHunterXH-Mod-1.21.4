@@ -10,10 +10,14 @@ import com.myhunterxh.items.NenImbuedItem;
 import com.myhunterxh.items.SilverCupLeafItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -25,6 +29,10 @@ public final class ModItems {
 
     public static final DeferredRegister.Items ITEMS =
             DeferredRegister.createItems(MyHunterXH.MOD_ID);
+
+    /** Las armaduras de caza: de aquí salen su aspecto, su sonido y con qué se reparan. */
+    public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
+            DeferredRegister.create(Registries.ARMOR_MATERIAL, MyHunterXH.MOD_ID);
 
     public static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MyHunterXH.MOD_ID);
@@ -393,117 +401,116 @@ public final class ModItems {
                 new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON));
     }
 
-    // Los colores de los huevos se definen como tints en los modelos de item
-    // (assets/myhunterxh/items/<huevo>.json) — en 1.21.4 ya no van en el constructor.
+    // Huevos: los dos colores son el del personaje y el de su tipo de Nen.
     public static final DeferredItem<SpawnEggItem> EXAMINER_SPAWN_EGG =
             ITEMS.registerItem("examiner_spawn_egg",
-                    props -> new SpawnEggItem(ModEntities.EXAMINER.get(), props));
+                    props -> new DeferredSpawnEggItem(ModEntities.EXAMINER, 0x2B2B33, 0xE8C24A, props));
 
     public static final DeferredItem<SpawnEggItem> CANDIDATE_SPAWN_EGG =
             ITEMS.registerItem("candidate_spawn_egg",
-                    props -> new SpawnEggItem(ModEntities.CANDIDATE.get(), props));
+                    props -> new DeferredSpawnEggItem(ModEntities.CANDIDATE, 0x9AA0A6, 0xCFD6DC, props));
 
     public static final DeferredItem<SpawnEggItem> NETERO_SPAWN_EGG =
             ITEMS.registerItem("netero_spawn_egg",
-                    props -> new SpawnEggItem(ModEntities.NETERO.get(), props));
+                    props -> new DeferredSpawnEggItem(ModEntities.NETERO, 0x7A1F1F, 0xE8C24A, props));
 
     // Huevos de mentores PRINCIPIANTE (fase 4.2)
     public static final DeferredItem<SpawnEggItem> GON_SPAWN_EGG =
-            ITEMS.registerItem("gon_spawn_egg", props -> new SpawnEggItem(ModEntities.GON.get(), props));
+            ITEMS.registerItem("gon_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.GON, 0x2F7A2F, 0xFFD700, props));
     public static final DeferredItem<SpawnEggItem> KILLUA_SPAWN_EGG =
-            ITEMS.registerItem("killua_spawn_egg", props -> new SpawnEggItem(ModEntities.KILLUA.get(), props));
+            ITEMS.registerItem("killua_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.KILLUA, 0x5B7FA6, 0x1E90FF, props));
     public static final DeferredItem<SpawnEggItem> LEORIO_SPAWN_EGG =
-            ITEMS.registerItem("leorio_spawn_egg", props -> new SpawnEggItem(ModEntities.LEORIO.get(), props));
+            ITEMS.registerItem("leorio_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.LEORIO, 0x8A6E4B, 0xFF2020, props));
     public static final DeferredItem<SpawnEggItem> KURAPIKA_SPAWN_EGG =
-            ITEMS.registerItem("kurapika_spawn_egg", props -> new SpawnEggItem(ModEntities.KURAPIKA.get(), props));
+            ITEMS.registerItem("kurapika_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.KURAPIKA, 0xCBA135, 0x32CD32, props));
     public static final DeferredItem<SpawnEggItem> ILLUMI_SPAWN_EGG =
-            ITEMS.registerItem("illumi_spawn_egg", props -> new SpawnEggItem(ModEntities.ILLUMI.get(), props));
+            ITEMS.registerItem("illumi_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.ILLUMI, 0x1A1A1F, 0x9B30FF, props));
     public static final DeferredItem<SpawnEggItem> PAIRO_SPAWN_EGG =
-            ITEMS.registerItem("pairo_spawn_egg", props -> new SpawnEggItem(ModEntities.PAIRO.get(), props));
+            ITEMS.registerItem("pairo_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.PAIRO, 0x6B4A2F, 0xFF69B4, props));
 
     // Huevos de mentores AVANZADO (fase 4.3)
     public static final DeferredItem<SpawnEggItem> BISCUIT_SPAWN_EGG =
-            ITEMS.registerItem("biscuit_spawn_egg", props -> new SpawnEggItem(ModEntities.BISCUIT.get(), props));
+            ITEMS.registerItem("biscuit_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.BISCUIT, 0xE89AB0, 0xFFD700, props));
     public static final DeferredItem<SpawnEggItem> HISOKA_SPAWN_EGG =
-            ITEMS.registerItem("hisoka_spawn_egg", props -> new SpawnEggItem(ModEntities.HISOKA.get(), props));
+            ITEMS.registerItem("hisoka_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.HISOKA, 0xB02A5A, 0x1E90FF, props));
     public static final DeferredItem<SpawnEggItem> RAZOR_SPAWN_EGG =
-            ITEMS.registerItem("razor_spawn_egg", props -> new SpawnEggItem(ModEntities.RAZOR.get(), props));
+            ITEMS.registerItem("razor_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.RAZOR, 0x356E8F, 0xFF2020, props));
     public static final DeferredItem<SpawnEggItem> SHIZUKU_SPAWN_EGG =
-            ITEMS.registerItem("shizuku_spawn_egg", props -> new SpawnEggItem(ModEntities.SHIZUKU.get(), props));
+            ITEMS.registerItem("shizuku_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.SHIZUKU, 0x2B2B33, 0x32CD32, props));
     public static final DeferredItem<SpawnEggItem> KORTOPI_SPAWN_EGG =
-            ITEMS.registerItem("kortopi_spawn_egg", props -> new SpawnEggItem(ModEntities.KORTOPI.get(), props));
+            ITEMS.registerItem("kortopi_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.KORTOPI, 0x4A3A2A, 0x32CD32, props));
     public static final DeferredItem<SpawnEggItem> POUF_SPAWN_EGG =
-            ITEMS.registerItem("pouf_spawn_egg", props -> new SpawnEggItem(ModEntities.POUF.get(), props));
+            ITEMS.registerItem("pouf_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.POUF, 0x2A2D6E, 0x9B30FF, props));
 
     // Huevos de mentores MAESTRO (fase 4.4)
     public static final DeferredItem<SpawnEggItem> UVOGIN_SPAWN_EGG =
-            ITEMS.registerItem("uvogin_spawn_egg", props -> new SpawnEggItem(ModEntities.UVOGIN.get(), props));
+            ITEMS.registerItem("uvogin_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.UVOGIN, 0x6B4A2F, 0xFFD700, props));
     public static final DeferredItem<SpawnEggItem> SILVA_SPAWN_EGG =
-            ITEMS.registerItem("silva_spawn_egg", props -> new SpawnEggItem(ModEntities.SILVA.get(), props));
+            ITEMS.registerItem("silva_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.SILVA, 0xCFCFD6, 0x1E90FF, props));
     public static final DeferredItem<SpawnEggItem> MERUEM_SPAWN_EGG =
-            ITEMS.registerItem("meruem_spawn_egg", props -> new SpawnEggItem(ModEntities.MERUEM.get(), props));
+            ITEMS.registerItem("meruem_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.MERUEM, 0x4B6B4B, 0xFF2020, props));
     public static final DeferredItem<SpawnEggItem> NEFERPITOU_SPAWN_EGG =
-            ITEMS.registerItem("neferpitou_spawn_egg", props -> new SpawnEggItem(ModEntities.NEFERPITOU.get(), props));
+            ITEMS.registerItem("neferpitou_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.NEFERPITOU, 0xE6E6E6, 0x32CD32, props));
     public static final DeferredItem<SpawnEggItem> MOREL_SPAWN_EGG =
-            ITEMS.registerItem("morel_spawn_egg", props -> new SpawnEggItem(ModEntities.MOREL.get(), props));
+            ITEMS.registerItem("morel_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.MOREL, 0x2A2A2A, 0x9B30FF, props));
     public static final DeferredItem<SpawnEggItem> GING_SPAWN_EGG =
-            ITEMS.registerItem("ging_spawn_egg", props -> new SpawnEggItem(ModEntities.GING.get(), props));
+            ITEMS.registerItem("ging_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.GING, 0x4A6B2F, 0xFF69B4, props));
 
     // Spawn eggs de NPCs del mundo (para testing y modo creativo)
     public static final DeferredItem<SpawnEggItem> MERCADER_TEMATICO_EGG =
             ITEMS.registerItem("mercader_tematico_spawn_egg",
-                    props -> new SpawnEggItem(ModWorldNpcs.MERCADER_TEMATICO.get(), props));
+                    props -> new DeferredSpawnEggItem(ModWorldNpcs.MERCADER_TEMATICO, 0x3A6A8A, 0xFFD700, props));
     public static final DeferredItem<SpawnEggItem> MERCADO_NEGRO_EGG =
             ITEMS.registerItem("mercado_negro_spawn_egg",
-                    props -> new SpawnEggItem(ModWorldNpcs.MERCADO_NEGRO.get(), props));
+                    props -> new DeferredSpawnEggItem(ModWorldNpcs.MERCADO_NEGRO, 0x181818, 0xC09030, props));
     public static final DeferredItem<SpawnEggItem> CAZADOR_NOVEL_EGG =
             ITEMS.registerItem("cazador_novel_spawn_egg",
-                    props -> new SpawnEggItem(ModWorldNpcs.CAZADOR_NOVEL.get(), props));
+                    props -> new DeferredSpawnEggItem(ModWorldNpcs.CAZADOR_NOVEL, 0x4B6B2F, 0xE8C24A, props));
     public static final DeferredItem<SpawnEggItem> CAZADOR_EXPERIMENTADO_EGG =
             ITEMS.registerItem("cazador_experimentado_spawn_egg",
-                    props -> new SpawnEggItem(ModWorldNpcs.CAZADOR_EXPERIMENTADO.get(), props));
+                    props -> new DeferredSpawnEggItem(ModWorldNpcs.CAZADOR_EXPERIMENTADO, 0x2F5F4F, 0xE8C24A, props));
     public static final DeferredItem<SpawnEggItem> CAZADOR_ELITE_EGG =
             ITEMS.registerItem("cazador_elite_spawn_egg",
-                    props -> new SpawnEggItem(ModWorldNpcs.CAZADOR_ELITE.get(), props));
+                    props -> new DeferredSpawnEggItem(ModWorldNpcs.CAZADOR_ELITE, 0x1E3A6E, 0xFFD700, props));
     public static final DeferredItem<SpawnEggItem> MAFIA_GUARD_EGG =
             ITEMS.registerItem("mafia_guard_spawn_egg",
-                    props -> new SpawnEggItem(ModWorldNpcs.MAFIA_GUARD.get(), props));
+                    props -> new DeferredSpawnEggItem(ModWorldNpcs.MAFIA_GUARD, 0x1A1A1A, 0x8A0000, props));
     public static final DeferredItem<SpawnEggItem> JEFE_MAFIOSO_EGG =
             ITEMS.registerItem("jefe_mafioso_spawn_egg",
-                    props -> new SpawnEggItem(ModWorldNpcs.JEFE_MAFIOSO.get(), props));
+                    props -> new DeferredSpawnEggItem(ModWorldNpcs.JEFE_MAFIOSO, 0x241A14, 0xE8C24A, props));
     public static final DeferredItem<SpawnEggItem> CAZADOR_RENEGADO_EGG =
             ITEMS.registerItem("cazador_renegado_spawn_egg",
-                    props -> new SpawnEggItem(ModWorldNpcs.CAZADOR_RENEGADO.get(), props));
+                    props -> new DeferredSpawnEggItem(ModWorldNpcs.CAZADOR_RENEGADO, 0x5A1E1E, 0xFF2020, props));
 
     // Huevos de los Guardianes de Pórpora (enemigos de la dimensión).
     public static final DeferredItem<SpawnEggItem> PORPORA_CENTINELA_EGG = ITEMS.registerItem(
-            "porpora_centinela_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.PORPORA_CENTINELA.get(), props));
+            "porpora_centinela_spawn_egg", props -> new DeferredSpawnEggItem(ModWorldNpcs.PORPORA_CENTINELA, 0x6A3AA0, 0xFFD700, props));
     public static final DeferredItem<SpawnEggItem> PORPORA_ALQUIMISTA_EGG = ITEMS.registerItem(
-            "porpora_alquimista_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.PORPORA_ALQUIMISTA.get(), props));
+            "porpora_alquimista_spawn_egg", props -> new DeferredSpawnEggItem(ModWorldNpcs.PORPORA_ALQUIMISTA, 0x6A3AA0, 0x1E90FF, props));
     public static final DeferredItem<SpawnEggItem> PORPORA_ESPECTRO_EGG = ITEMS.registerItem(
-            "porpora_espectro_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.PORPORA_ESPECTRO.get(), props));
+            "porpora_espectro_spawn_egg", props -> new DeferredSpawnEggItem(ModWorldNpcs.PORPORA_ESPECTRO, 0x6A3AA0, 0xFF2020, props));
     public static final DeferredItem<SpawnEggItem> PORPORA_CONJURADOR_EGG = ITEMS.registerItem(
-            "porpora_conjurador_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.PORPORA_CONJURADOR.get(), props));
+            "porpora_conjurador_spawn_egg", props -> new DeferredSpawnEggItem(ModWorldNpcs.PORPORA_CONJURADOR, 0x6A3AA0, 0x32CD32, props));
     public static final DeferredItem<SpawnEggItem> PORPORA_TITIRITERO_EGG = ITEMS.registerItem(
-            "porpora_titiritero_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.PORPORA_TITIRITERO.get(), props));
+            "porpora_titiritero_spawn_egg", props -> new DeferredSpawnEggItem(ModWorldNpcs.PORPORA_TITIRITERO, 0x4A2070, 0x9B30FF, props));
     public static final DeferredItem<SpawnEggItem> PORPORA_VIDENTE_EGG = ITEMS.registerItem(
-            "porpora_vidente_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.PORPORA_VIDENTE.get(), props));
+            "porpora_vidente_spawn_egg", props -> new DeferredSpawnEggItem(ModWorldNpcs.PORPORA_VIDENTE, 0x6A3AA0, 0xFF69B4, props));
 
     // Corazón Carmesí (arco del Inframundo).
     public static final DeferredItem<SpawnEggItem> CARMESI_PURPURA_EGG = ITEMS.registerItem(
-            "carmesi_purpura_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.CARMESI_PURPURA.get(), props));
+            "carmesi_purpura_spawn_egg", props -> new DeferredSpawnEggItem(ModWorldNpcs.CARMESI_PURPURA, 0x5A00B0, 0xE0263C, props));
     public static final DeferredItem<SpawnEggItem> CARMESI_VERDUGO_EGG = ITEMS.registerItem(
-            "carmesi_verdugo_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.CARMESI_VERDUGO.get(), props));
+            "carmesi_verdugo_spawn_egg", props -> new DeferredSpawnEggItem(ModWorldNpcs.CARMESI_VERDUGO, 0x3A0070, 0xE0263C, props));
     public static final DeferredItem<SpawnEggItem> CARMESI_ARTERIA_EGG = ITEMS.registerItem(
-            "carmesi_arteria_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.CARMESI_ARTERIA.get(), props));
+            "carmesi_arteria_spawn_egg", props -> new DeferredSpawnEggItem(ModWorldNpcs.CARMESI_ARTERIA, 0x8A1024, 0xFF4650, props));
     public static final DeferredItem<SpawnEggItem> CARMESI_CORAZON_EGG = ITEMS.registerItem(
-            "carmesi_corazon_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.CARMESI_CORAZON.get(), props));
+            "carmesi_corazon_spawn_egg", props -> new DeferredSpawnEggItem(ModWorldNpcs.CARMESI_CORAZON, 0xB00020, 0xFFD23C, props));
     public static final DeferredItem<SpawnEggItem> FORZADO_EGG = ITEMS.registerItem(
-            "forzado_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.FORZADO.get(), props));
+            "forzado_spawn_egg", props -> new DeferredSpawnEggItem(ModWorldNpcs.FORZADO, 0xB8A8A0, 0xD62034, props));
     public static final DeferredItem<SpawnEggItem> CARMESI_VENA_EGG = ITEMS.registerItem(
-            "carmesi_vena_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.CARMESI_VENA.get(), props));
+            "carmesi_vena_spawn_egg", props -> new DeferredSpawnEggItem(ModWorldNpcs.CARMESI_VENA, 0xA01440, 0x78BEFF, props));
     public static final DeferredItem<SpawnEggItem> CARMESI_SANGRADOR_EGG = ITEMS.registerItem(
-            "carmesi_sangrador_spawn_egg", props -> new SpawnEggItem(ModWorldNpcs.CARMESI_SANGRADOR.get(), props));
+            "carmesi_sangrador_spawn_egg", props -> new DeferredSpawnEggItem(ModWorldNpcs.CARMESI_SANGRADOR, 0xE8E0E0, 0x8A1024, props));
 
     // ── Caza ───────────────────────────────────────────────
 
@@ -526,10 +533,10 @@ public final class ModItems {
             new java.util.EnumMap<>(com.myhunterxh.hunt.alpha.AlphaKind.class);
 
     public static final DeferredHolder<Item, com.myhunterxh.items.HuntKnifeItem> HUNTING_KNIFE = ITEMS.registerItem("hunting_knife",
-            props -> new com.myhunterxh.items.HuntKnifeItem(0, props.repairable(net.minecraft.world.item.Items.IRON_INGOT)),
+            props -> new com.myhunterxh.items.HuntKnifeItem(0, () -> Ingredient.of(net.minecraft.world.item.Items.IRON_INGOT), props),
             new Item.Properties().durability(200));
     public static final DeferredHolder<Item, com.myhunterxh.items.HuntKnifeItem> NEN_KNIFE = ITEMS.registerItem("nen_knife",
-            props -> new com.myhunterxh.items.HuntKnifeItem(0.2, props.repairable(repairTag("knife"))),
+            props -> new com.myhunterxh.items.HuntKnifeItem(0.2, () -> Ingredient.of(repairTag("knife")), props),
             new Item.Properties().durability(900).rarity(net.minecraft.world.item.Rarity.RARE));
 
     static {
@@ -541,23 +548,23 @@ public final class ModItems {
         huntWeapon("claw_blade", new HuntWeapon(com.myhunterxh.hunt.Wound.BLADE, 1.6, 0, 5, 6, 7, 8, 9, 10));
         huntWeapon("horn_spear", new HuntWeapon(com.myhunterxh.hunt.Wound.POINT, 1.2, 1, 6, 7, 8.5, 9.5, 10.5, 12));
         for (com.myhunterxh.hunt.HuntSet set : com.myhunterxh.hunt.HuntSet.values()) {
-            net.minecraft.world.item.equipment.ArmorMaterial material = set.material();
-            for (net.minecraft.world.item.equipment.ArmorType type : net.minecraft.world.item.equipment.ArmorType.values()) {
-                if (type == net.minecraft.world.item.equipment.ArmorType.BODY) continue;
+            DeferredHolder<ArmorMaterial, ArmorMaterial> material = ARMOR_MATERIALS.register(set.id, set::material);
+            for (ArmorItem.Type type : ArmorItem.Type.values()) {
+                if (type == ArmorItem.Type.BODY) continue;
                 String id = set.id + "_" + type.getName();
                 HUNT_ARMOR.put(id, ITEMS.registerItem(id,
-                        props -> new com.myhunterxh.items.HuntArmorItem(set, type, material.humanoidProperties(props, type)), new Item.Properties()));
+                        props -> new com.myhunterxh.items.HuntArmorItem(set, material, type, props), new Item.Properties().durability(type.getDurability(15))));
             }
         }
         for (com.myhunterxh.hunt.alpha.AlphaKind kind : com.myhunterxh.hunt.alpha.AlphaKind.values()) {
-            ALPHA_EGGS.put(kind, ITEMS.registerItem(kind.id + "_spawn_egg", props -> new SpawnEggItem(ModEntities.ALPHAS.get(kind).get(), props)));
+            ALPHA_EGGS.put(kind, ITEMS.registerItem(kind.id + "_spawn_egg", props -> new DeferredSpawnEggItem(ModEntities.ALPHAS.get(kind), kind.egg[0], kind.egg[1], props)));
         }
     }
 
     private static void huntWeapon(String id, HuntWeapon stats) {
         WEAPON_STATS.put(id, stats);
-        HUNT_WEAPONS.put(id, ITEMS.registerItem(id, props -> new com.myhunterxh.items.HuntWeaponItem(stats.wound(), props.repairable(repairTag(id))),
-                new Item.Properties().durability(250).enchantable(15)));
+        HUNT_WEAPONS.put(id, ITEMS.registerItem(id, props -> new com.myhunterxh.items.HuntWeaponItem(stats.wound(), () -> Ingredient.of(repairTag(id)), props),
+                new Item.Properties().durability(250)));
     }
 
     /** Con qué se repara en el yunque: las piezas de las que está hecho. Se pone al registrar: antes, la etiqueta aún no se puede leer. */
@@ -799,6 +806,7 @@ public final class ModItems {
     private ModItems() {}
 
     public static void register(IEventBus modBus) {
+        ARMOR_MATERIALS.register(modBus);
         ITEMS.register(modBus);
         TABS.register(modBus);
     }

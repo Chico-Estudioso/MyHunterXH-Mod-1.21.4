@@ -10,7 +10,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import java.util.function.Supplier;
 
 /**
- * Registro de la "capability" de Nen como Data Attachment de NeoForge 1.21.4.
+ * Registro de la "capability" de Nen como Data Attachment de NeoForge 1.21.1.
  * Se serializa a NBT y se copia tras la muerte para conservar el progreso del Nen.
  */
 public final class ModCapabilities {

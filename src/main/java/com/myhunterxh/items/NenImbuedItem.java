@@ -8,9 +8,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.CustomModelData;
-
-import java.util.List;
 
 /**
  * Mecanica de items impregnados de Nen. El item registrado sirve de "token"; la logica
@@ -40,16 +37,22 @@ public class NenImbuedItem extends Item {
         tag.putString(TAG_TYPE, cap.getNenType().getSerialName());
         tag.putLong(TAG_EXPIRY, expiry);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        // Aplica el color del Nen como tinte de textura (data-driven, 1.21.4).
-        // Los modelos vanilla sobrescritos por el mod leen colors[0] vía custom_model_data.
-        applyTint(stack, 0xFF000000 | cap.getNenType().getColor());
         return true;
     }
 
-    /** Escribe el color de tinte en el componente custom_model_data (colors[0]). */
-    private static void applyTint(ItemStack stack, int argb) {
-        stack.set(DataComponents.CUSTOM_MODEL_DATA,
-                new CustomModelData(List.of(), List.of(), List.of(), List.of(argb)));
+    /** Si lleva aura puesta, aunque ya haya caducado. Se pregunta muy a menudo: no copia nada. */
+    @SuppressWarnings("deprecation")
+    public static boolean hasImbue(ItemStack stack) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        return data != null && data.getUnsafe().contains(TAG_TYPE);
+    }
+
+    /** El color con el que se pinta: el del tipo de Nen que lleva puesto, o blanco si no lleva. Lo usa el cliente. */
+    @SuppressWarnings("deprecation")
+    public static int tint(ItemStack stack) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null || !data.getUnsafe().contains(TAG_TYPE)) return -1;
+        return 0xFF000000 | NenType.byName(data.getUnsafe().getString(TAG_TYPE)).getColor();
     }
 
     /**
@@ -61,7 +64,6 @@ public class NenImbuedItem extends Item {
         tag.putString(TAG_TYPE, type.getSerialName());
         tag.putLong(TAG_EXPIRY, Long.MAX_VALUE);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        applyTint(stack, 0xFF000000 | type.getColor());
     }
 
     /** True si la impregnación es permanente (Sello de Shu). */
@@ -97,8 +99,6 @@ public class NenImbuedItem extends Item {
         } else {
             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         }
-        // Retira el tinte de textura.
-        stack.remove(DataComponents.CUSTOM_MODEL_DATA);
     }
 
     /**

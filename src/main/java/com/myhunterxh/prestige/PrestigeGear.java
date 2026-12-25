@@ -30,7 +30,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.phys.Vec3;
@@ -149,7 +148,7 @@ public final class PrestigeGear {
         smoke(p);
         Porpora.rememberReturn(p, level);
         p.stopRiding();
-        p.teleportTo(level, at.x, at.y, at.z, Set.<Relative>of(), to.yaw(), 0.0F, true);
+        p.teleportTo(level, at.x, at.y, at.z, Set.of(), to.yaw(), 0.0F);
         p.resetFallDistance();
         smoke(p);
         cap.setHatsuCooldown(BEACON_REST, NenConfig.COMMON.beaconSeconds.get() * 20);

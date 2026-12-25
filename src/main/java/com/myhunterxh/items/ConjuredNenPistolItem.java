@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -60,15 +60,15 @@ public class ConjuredNenPistolItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide() || !(player instanceof net.minecraft.server.level.ServerPlayer sp)) {
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.success(player.getItemInHand(hand));
         }
         int remaining = ammo(stack);
         if (remaining <= 0) {
             stack.shrink(1);
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
 
         ServerLevel server = sp.serverLevel();
@@ -87,7 +87,7 @@ public class ConjuredNenPistolItem extends Item {
         for (Entity e : level.getEntities(sp, box, x -> x instanceof LivingEntity && x.isAlive())) {
             if (e.getBoundingBox().inflate(0.3).clip(eye, end)
                     .filter(hit -> eye.distanceTo(hit) <= stopDist + 0.5).isPresent()) {
-                e.hurtServer(server, sp.damageSources().playerAttack(sp), BULLET_DAMAGE);
+                e.hurt(sp.damageSources().playerAttack(sp), BULLET_DAMAGE);
             }
         }
 
@@ -111,7 +111,7 @@ public class ConjuredNenPistolItem extends Item {
             setAmmo(stack, remaining);
             sp.displayClientMessage(Component.translatable("item.myhunterxh.nen_pistol.left", remaining, MAX_AMMO), true);
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
     @Override

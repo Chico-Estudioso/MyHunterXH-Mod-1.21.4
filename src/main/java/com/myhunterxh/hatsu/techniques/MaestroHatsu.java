@@ -5,6 +5,7 @@ import com.myhunterxh.common.registry.ModEffects;
 import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.entity.SmokeSoldierEntity;
 import com.myhunterxh.hatsu.Aim;
+import com.myhunterxh.hatsu.Dust;
 import com.myhunterxh.hatsu.HatsuCastMode;
 import com.myhunterxh.hatsu.HatsuImpact;
 import com.myhunterxh.hatsu.HatsuRegistry;
@@ -52,7 +53,7 @@ public final class MaestroHatsu {
                         3.0 + pct * 2.0, aura(0xFFD700), 30);
                 double radius = 10.0 + pct * 4.0;
                 for (LivingEntity t : Aim.near(p, radius)) {
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(30.0F, pct));
+                    t.hurt(p.damageSources().playerAttack(p), scaledCharged(30.0F, pct));
                     pushAway(p, t, 2.5 + pct * 1.5);
                     t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 3));
                 }
@@ -84,14 +85,14 @@ public final class MaestroHatsu {
                     // Solo los que caen sobre la línea del puñetazo.
                     Optional<Vec3> clip = t.getBoundingBox().inflate(0.4).clip(eye, end);
                     if (clip.isEmpty()) continue;
-                    t.hurtServer(level, p.damageSources().playerAttack(p), dmg);
+                    t.hurt(p.damageSources().playerAttack(p), dmg);
                     pushAway(p, t, 1.6);
                 }
                 com.myhunterxh.hatsu.HatsuImpact.crater(level, net.minecraft.core.BlockPos.containing(end), 4);
                 // Rayo/haz de aura dorada del puño al punto de impacto.
                 Vec3 seg = end.subtract(eye);
                 int n = Math.max(4, (int) seg.length());
-                DustParticleOptions beam = new DustParticleOptions(0xFFD700, 1.4F);
+                DustParticleOptions beam = Dust.of(0xFFD700, 1.4F);
                 for (int i = 1; i <= n; i++) {
                     Vec3 q = eye.add(seg.scale((double) i / n));
                     level.sendParticles(beam, q.x, q.y, q.z, 1, 0.05, 0.05, 0.05, 0.0);
@@ -123,7 +124,7 @@ public final class MaestroHatsu {
                     pr.setSplash(2.5, 0.5F).setVolley(true);
                     pr.setPowerSphere(true);
                     pr.setRenderScale(0.9F + pct * 0.6F); // más grande cuanto más se cargó
-                    pr.setTrailAccent(new DustParticleOptions(type().getColor(), 1.6F + pct));
+                    pr.setTrailAccent(Dust.of(type().getColor(), 1.6F + pct));
                     pr.setDeltaMovement(at.subtract(from).normalize().scale(1.4 + pct * 0.6));
                 }
                 return true;
@@ -140,7 +141,7 @@ public final class MaestroHatsu {
                 pr.setPowerSphere(true);
                 pr.setSplash(4.0, 0.6F);
                 pr.setCraterRadius(6);
-                pr.setTrailAccent(new DustParticleOptions(0x8A2BE2, 1.8F));
+                pr.setTrailAccent(Dust.of(0x8A2BE2, 1.8F));
                 burst(p, p.getEyePosition().add(p.getLookAngle().scale(0.8)), 0x8A2BE2, 24);
                 return true;
             }
@@ -162,7 +163,7 @@ public final class MaestroHatsu {
                 int poisonAmp = 1 + (int) (pct * 3);          // Veneno II..V
                 int poisonDur = 100 + (int) (pct * 60);        // 5..8 s
                 for (LivingEntity t : Aim.near(p, 5.0 + pct * 4.0)) {
-                    t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaledCharged(12.0F, pct));
+                    t.hurt(p.damageSources().playerAttack(p), scaledCharged(12.0F, pct));
                     t.addEffect(new MobEffectInstance(MobEffects.POISON, poisonDur, poisonAmp));
                 }
                 burst(p, p.position(), 0xFF2020, 60 + (int) (pct * 60));
@@ -178,7 +179,7 @@ public final class MaestroHatsu {
                 if (t == null) return fail(p, "target");
                 // Absorción: haz rojo que conecta al objetivo con la mano y le drena el aura.
                 cast(p, aura(0xFF2020), 6);
-                com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, t, new DustParticleOptions(0xFF2020, 1.2F));
+                com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, t, Dust.of(0xFF2020, 1.2F));
                 // A quien tiene Nen le quita el 40 % del aura (a un jefe, el 10 %); de quien no tiene se saca poco: su vitalidad.
                 // Nunca más del 40 % de la que cabe en ti.
                 INenCapability tc = t.getData(ModCapabilities.NEN);
@@ -192,7 +193,7 @@ public final class MaestroHatsu {
                     cap.addAura(cap.getMaxAura() * 0.08F);
                 }
                 NenControl.bind(t, 30);
-                t.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), scaled(6.0F));
+                t.hurt(p.damageSources().playerAttack(p), scaled(6.0F));
                 burst(p, t.position(), 0xFF2020, 25);
                 return true;
             }
@@ -275,7 +276,7 @@ public final class MaestroHatsu {
                 MauEffects.add(() -> {
                     if (--left[0] < 0 || !t.isAlive()) return false;
                     if (left[0] % 20 == 0) {
-                        asHatsu(() -> t.hurtServer(level, p.damageSources().indirectMagic(p, p), choke));
+                        asHatsu(() -> t.hurt(p.damageSources().indirectMagic(p, p), choke));
                         level.sendParticles(ParticleTypes.LARGE_SMOKE, t.getX(), t.getY() + 1.0, t.getZ(), 14, 0.5, 0.7, 0.5, 0.01);
                     }
                     return true;
@@ -364,7 +365,7 @@ public final class MaestroHatsu {
 
     private static void burst(ServerPlayer p, Vec3 pos, int rgb, int count) {
         ServerLevel level = p.serverLevel();
-        DustParticleOptions dust = new DustParticleOptions(rgb, 1.2F);
+        DustParticleOptions dust = Dust.of(rgb, 1.2F);
         level.sendParticles(dust, pos.x, pos.y + 1.0, pos.z, count, 0.5, 0.7, 0.5, 0.02);
     }
 

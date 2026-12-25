@@ -24,7 +24,7 @@ public final class Blow {
         target.invulnerableTime = 0;
         exact = gentle ? Sparring.clampNonLethal(target, amount) : amount;
         try {
-            target.hurtServer(by.serverLevel(), by.damageSources().playerAttack(by), Math.max(1, exact));
+            target.hurt(by.damageSources().playerAttack(by), Math.max(1, exact));
         } finally {
             exact = -1;
         }

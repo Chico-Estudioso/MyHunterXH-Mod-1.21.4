@@ -252,7 +252,7 @@ public final class CastPoses {
             s.fromWeight = 1.0F;
             s.fromEnergy = 1.0F;
         }
-        return at(s, t, ticks + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        return at(s, t, ticks + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
     }
 
     /** Lo que hace {@code player} ahora mismo, o null si nada. */

@@ -9,7 +9,7 @@ import com.myhunterxh.nen.technique.ZetsuHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
@@ -106,7 +106,7 @@ final class IllumiKit extends BossKit {
     private void summon(BossBrain b) {
         for (int side : new int[]{-1, 1}) {
             Vec3 at = b.free(b.boss.position().add(BossBrain.forward(b.aim() + 90 * side).scale(3)));
-            WorldNpcEntity puppet = ModWorldNpcs.MAFIOSO_ARMADO.get().spawn(b.level, BlockPos.containing(at), EntitySpawnReason.EVENT);
+            WorldNpcEntity puppet = ModWorldNpcs.MAFIOSO_ARMADO.get().spawn(b.level, BlockPos.containing(at), MobSpawnType.EVENT);
             if (puppet == null) continue;
             puppet.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(b.damage(1.2));
             puppet.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.30);

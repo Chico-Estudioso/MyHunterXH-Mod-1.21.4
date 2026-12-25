@@ -8,6 +8,7 @@ import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.client.pose.CastPoses;
 import com.myhunterxh.client.render.HeraldText;
 import com.myhunterxh.client.render.Trails;
+import com.myhunterxh.client.render.Pixels;
 import com.myhunterxh.client.render.PlotPlacer;
 import com.myhunterxh.client.screen.ClanNameScreen;
 import com.myhunterxh.client.screen.ClanScreen;
@@ -189,7 +190,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -205,7 +205,7 @@ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
@@ -308,7 +308,7 @@ public final class ClientCheck {
     // ── Guion ─────────────────────────────────────────────────────────────────
 
     /** El mundo plano sin aldeas, que se colarían en las fotos; las demás dimensiones, con todo lo construido. */
-    private static WorldDimensions dimensions(HolderLookup.Provider registries) {
+    private static WorldDimensions dimensions(RegistryAccess registries) {
         WorldDimensions all = registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions();
         FlatLevelGeneratorSettings flat = ((FlatLevelSource) all.overworld()).settings();
         return all.replaceOverworldGenerator(registries, new FlatLevelSource(flat.withBiomeAndLayers(flat.getLayersInfo(),
@@ -633,7 +633,7 @@ public final class ClientCheck {
                     .forEach(net.minecraft.world.entity.Entity::discard); // los de las fotos de antes
             int n = 0;
             for (AlphaKind kind : AlphaKind.values()) {
-                AlphaEntity alpha = ModEntities.ALPHAS.get(kind).get().create(p.serverLevel(), EntitySpawnReason.LOAD);
+                AlphaEntity alpha = ModEntities.ALPHAS.get(kind).get().create(p.serverLevel());
                 alpha.setNoAi(true);
                 alpha.moveTo(p.getX() - 9 + n % 3 * 5.5, p.getY(), p.getZ() + 4 + n / 3 * 6, 160, 0);
                 alpha.yBodyRot = alpha.yHeadRot = 160;
@@ -644,7 +644,7 @@ public final class ClientCheck {
             String[] dead = {"minecraft:cow", "minecraft:spider", "myhunterxh:cazador_renegado", "myhunterxh:alpha_tiger", "myhunterxh:alpha_turtle"};
             for (int i = 0; i < dead.length; i++) {
                 Prey prey = PreyBook.byId(dead[i]);
-                if (prey.type().create(p.serverLevel(), EntitySpawnReason.LOAD) instanceof LivingEntity body) {
+                if (prey.type().create(p.serverLevel()) instanceof LivingEntity body) {
                     CarcassEntity.leave(p.serverLevel(), body, prey, 60, p, p.position().add(6 + i % 3 * 3.4, 0.2, 3 + i / 3 * 4), 1);
                 }
             }
@@ -774,11 +774,11 @@ public final class ClientCheck {
             cap.setGyoActiveTicks(400);
             NenCapabilityProvider.sync(p);
             PrestigeSyncPacket.send(p);
-            if (EntityType.COW.create(p.serverLevel(), EntitySpawnReason.LOAD) instanceof LivingEntity cow) {
+            if (EntityType.COW.create(p.serverLevel()) instanceof LivingEntity cow) {
                 cow.moveTo(p.getX() + 3, p.getY(), p.getZ() + 4, 90, 0);
                 ((net.minecraft.world.entity.Mob) cow).setNoAi(true);
                 p.serverLevel().addFreshEntity(cow);
-                cow.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 3);
+                cow.hurt(p.damageSources().playerAttack(p), 3);
                 p.setLastHurtMob(cow);
             }
         }));
@@ -869,7 +869,7 @@ public final class ClientCheck {
             NenCapabilityProvider.get(p).expedition().setGuest(false);
             p.setGameMode(GameType.SURVIVAL);
             p.setInvulnerable(true);
-            p.teleportTo(p.serverLevel(), seal.x + 0.5, seal.floor, seal.z + 5, java.util.Set.of(), 180, -12, true);
+            p.teleportTo(p.serverLevel(), seal.x + 0.5, seal.floor, seal.z + 5, java.util.Set.of(), 180, -12);
         }));
         // Primero sin Gyo, para que la presión suba un poco; luego, con él, se va encendiendo el sello.
         when(drawn(mc), DRAW_WAIT, () -> server(p -> {
@@ -901,8 +901,7 @@ public final class ClientCheck {
             NenCapabilityProvider.get(p).expedition().setGuest(false);
             p.setGameMode(GameType.SURVIVAL);
             p.setInvulnerable(true);
-            p.teleportTo(p.serverLevel(), door.x + 0.5 + dx * 20, door.floor, door.z + 0.5 + dz * 20, java.util.Set.of(),
-                    (float) Math.toDegrees(Math.atan2(dx, -dz)), -14, true);
+            p.teleportTo(p.serverLevel(), door.x + 0.5 + dx * 20, door.floor, door.z + 0.5 + dz * 20, java.util.Set.of(), (float) Math.toDegrees(Math.atan2(dx, -dz)), -14);
         }));
         when(drawn(mc), DRAW_WAIT, () -> {
             inside(mc);
@@ -1000,7 +999,7 @@ public final class ClientCheck {
             NamelessDebug.riches(p);
             Echoes.Kind[] kinds = {Echoes.Kind.GUARDIA, Echoes.Kind.MERCENARIO, Echoes.Kind.ALQUIMISTA, Echoes.Kind.CENTINELA, Echoes.Kind.VIDENTE};
             for (int i = 0; i < kinds.length; i++) {
-                WorldNpcEntity foe = kinds[i].type().create(p.serverLevel(), EntitySpawnReason.LOAD);
+                WorldNpcEntity foe = kinds[i].type().create(p.serverLevel());
                 Echoes.make(foe, kinds[i], 6, i == 2);
                 foe.setNoAi(true);
                 double x = p.getX() - 4 + i * 2, z = p.getZ() + 6 + (i % 2) * 1.5;
@@ -1239,7 +1238,7 @@ public final class ClientCheck {
         }));
         then(10, () -> { });
         for (Teacher t : List.of(Teacher.GON, Teacher.KILLUA, Teacher.ILLUMI, Teacher.RAZOR)) {
-            screen(mc, "mentor-" + t.id, () -> new TrainingScreen(t.entity().create(mc.level, EntitySpawnReason.LOAD)));
+            screen(mc, "mentor-" + t.id, () -> new TrainingScreen(t.entity().create(mc.level)));
         }
         for (Teacher t : List.of(Teacher.GON, Teacher.KILLUA, Teacher.SHIZUKU, Teacher.MERUEM)) {
             screen(mc, "agenda-" + t.id, () -> phone().show(t));
@@ -1504,7 +1503,7 @@ public final class ClientCheck {
     /** Una lección a medias, vista desde los ojos de quien aprende. */
     private static void lesson(Minecraft mc, Teacher t, String name) {
         then(5, () -> server(p -> {
-            NenMentor mentor = t.entity().create(p.serverLevel(), EntitySpawnReason.LOAD);
+            NenMentor mentor = t.entity().create(p.serverLevel());
             Vec3 at = p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(3));
             mentor.moveTo(at.x, p.getY(), at.z, p.getYRot() + 180, 0);
             p.serverLevel().addFreshEntity(mentor);
@@ -1594,7 +1593,7 @@ public final class ClientCheck {
             server(p -> {
                 p.server.setDifficulty(Difficulty.NORMAL, true); // en Pacífico no hay con quién pelear
                 for (int i = 0; i < 3; i++) {
-                    var foe = EntityType.HUSK.create(p.serverLevel(), EntitySpawnReason.EVENT);
+                    var foe = EntityType.HUSK.create(p.serverLevel());
                     foe.moveTo(p.getX() + 2.4 - 2.4 * i, p.getY(), p.getZ() + 5.5 + i % 2, 180, 0);
                     foe.setYHeadRot(180);
                     foe.setYBodyRot(180);
@@ -1730,7 +1729,7 @@ public final class ClientCheck {
     }
 
     private static void npc(ServerPlayer p, EntityType<WorldNpcEntity> type, double dx, double dz, float yaw, AbstractNenNpc.Posture posture) {
-        WorldNpcEntity e = type.create(p.serverLevel(), EntitySpawnReason.LOAD);
+        WorldNpcEntity e = type.create(p.serverLevel());
         e.moveTo(p.getX() + dx, p.getY(), p.getZ() + dz, yaw, 0.0F);
         e.setYHeadRot(yaw);
         e.setYBodyRot(yaw);
@@ -1805,7 +1804,7 @@ public final class ClientCheck {
         try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
             for (int y = image.getHeight() / 7; y < image.getHeight() * 3 / 5; y++) {
                 for (int x = image.getWidth() / 5; x < image.getWidth() * 7 / 10; x++) {
-                    int c = image.getPixel(x, y);
+                    int c = Pixels.get(image, x, y);
                     if (Math.abs((c >> 16 & 255) - (color >> 16 & 255)) < 45 && Math.abs((c >> 8 & 255) - (color >> 8 & 255)) < 30
                             && Math.abs((c & 255) - (color & 255)) < 30) found++;
                 }

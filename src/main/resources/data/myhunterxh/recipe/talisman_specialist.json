@@ -6,9 +6,18 @@
     " D "
   ],
   "key": {
-    "g": "minecraft:gold_nugget",
-    "C": "myhunterxh:refined_nen_crystal",
-    "D": "minecraft:pink_dye"
+    "g": {
+      "item": "minecraft:gold_nugget"
+    },
+    "C": {
+      "item": "myhunterxh:refined_nen_crystal"
+    },
+    "D": {
+      "item": "minecraft:pink_dye"
+    }
   },
-  "result": { "id": "myhunterxh:talisman_specialist", "count": 1 }
+  "result": {
+    "id": "myhunterxh:talisman_specialist",
+    "count": 1
+  }
 }

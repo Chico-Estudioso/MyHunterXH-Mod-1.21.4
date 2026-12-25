@@ -72,7 +72,7 @@ abstract class ContractScreen extends NenScreen {
     }
 
     static ItemStack stackOf(String id) {
-        return new ItemStack(BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(id)));
+        return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)));
     }
 
     protected int left() { return (this.width - W) / 2; }

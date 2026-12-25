@@ -9,8 +9,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -41,8 +41,8 @@ public class MafiaBossEntity extends WorldNpcEntity {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        boolean result = super.hurtServer(level, source, amount);
+    public boolean hurt(DamageSource source, float amount) {
+        boolean result = super.hurt(source, amount);
         if (result && reinforcementWaves < 3 && getHealth() < getMaxHealth() * (0.75F - reinforcementWaves * 0.2F)) {
             summonGuards(level);
             reinforcementWaves++;
@@ -66,7 +66,7 @@ public class MafiaBossEntity extends WorldNpcEntity {
         EntityType<WorldNpcEntity> guard = ModWorldNpcs.MAFIA_GUARD.get();
         for (int i = 0; i < 2; i++) {
             BlockPos pos = blockPosition().offset(level.random.nextInt(5) - 2, 0, level.random.nextInt(5) - 2);
-            guard.spawn(level, pos, EntitySpawnReason.MOB_SUMMONED);
+            guard.spawn(level, pos, MobSpawnType.MOB_SUMMONED);
         }
     }
 }

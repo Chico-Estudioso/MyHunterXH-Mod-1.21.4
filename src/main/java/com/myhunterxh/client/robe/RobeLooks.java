@@ -2,6 +2,7 @@ package com.myhunterxh.client.robe;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.client.render.Pixels;
 import com.myhunterxh.client.screen.RobeScreen;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.network.RobeLookPacket;
@@ -120,7 +121,7 @@ public final class RobeLooks {
         NativeImage image = cloth.getPixels();
         if (image == null) return;
         int[] pixels = RobePattern.sew(design, RobeLooks::art);
-        for (int y = 0; y < RobePattern.SIZE; y++) for (int x = 0; x < RobePattern.SIZE; x++) image.setPixel(x, y, pixels[y * RobePattern.SIZE + x]);
+        for (int y = 0; y < RobePattern.SIZE; y++) for (int x = 0; x < RobePattern.SIZE; x++) Pixels.set(image, x, y, pixels[y * RobePattern.SIZE + x]);
         cloth.upload();
     }
 
@@ -135,7 +136,7 @@ public final class RobeLooks {
         int[][] out = new int[n][size * size];
         try (InputStream in = Minecraft.getInstance().getResourceManager().open(STICKERS); NativeImage image = NativeImage.read(in)) {
             for (int i = 0; i < n; i++) {
-                for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) out[i][y * size + x] = image.getPixel(i * size + x, y);
+                for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) out[i][y * size + x] = Pixels.get(image, i * size + x, y);
             }
         } catch (IOException | RuntimeException e) {
             MyHunterXH.LOGGER.error("No se pueden leer las pegatinas de {}", STICKERS, e);

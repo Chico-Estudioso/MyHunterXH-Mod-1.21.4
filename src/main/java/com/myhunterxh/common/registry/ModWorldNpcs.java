@@ -6,7 +6,6 @@ import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenType;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -40,9 +39,7 @@ public final class ModWorldNpcs {
     private static final Map<String, NpcDef> DEFS = new HashMap<>();
     private static final List<Supplier<EntityType<WorldNpcEntity>>> NPC_TYPES = new ArrayList<>();
 
-    private static ResourceKey<EntityType<?>> key(String name) {
-        return ResourceKey.create(Registries.ENTITY_TYPE, MyHunterXH.id(name));
-    }
+    private static String key(String name) { return MyHunterXH.id(name).toString(); }
 
     private static Supplier<EntityType<WorldNpcEntity>> register(
             String name, MobCategory category, boolean hostile, boolean ranged,

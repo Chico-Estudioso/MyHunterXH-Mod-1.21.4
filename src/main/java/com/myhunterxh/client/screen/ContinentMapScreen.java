@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.client.render.Pixels;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.dimension.continent.ContinentChart;
 import com.myhunterxh.dimension.continent.ContinentShape;
@@ -164,7 +165,7 @@ public class ContinentMapScreen extends NenScreen {
             g.pose().pushPose();
             g.pose().translate(x + MAP_W / 2.0 - u * scale(), y + MAP_H / 2.0 - v * scale(), 0);
             g.pose().scale((float) scale(), (float) scale(), 1);
-            g.blit(RenderType::guiTextured, TEXTURE, 0, 0, 0, 0, ContinentChart.SIZE, ContinentChart.SIZE, ContinentChart.SIZE, ContinentChart.SIZE);
+            NenUI.image(g, TEXTURE, 0, 0, ContinentChart.SIZE, ContinentChart.SIZE, 0, 0, ContinentChart.SIZE, ContinentChart.SIZE, ContinentChart.SIZE, ContinentChart.SIZE, 0xFFFFFFFF);
             g.pose().popPose();
             names(g, state);
             marks(g, state, mouseX, mouseY);
@@ -189,7 +190,7 @@ public class ContinentMapScreen extends NenScreen {
         painted = stamp;
         NativeImage image = new NativeImage(ContinentChart.SIZE, ContinentChart.SIZE, false);
         for (int row = 0; row < ContinentChart.SIZE; row++) {
-            for (int col = 0; col < ContinentChart.SIZE; col++) image.setPixel(col, row, c.color(col, row, state::known));
+            for (int col = 0; col < ContinentChart.SIZE; col++) Pixels.set(image, col, row, c.color(col, row, state::known));
         }
         this.minecraft.getTextureManager().register(TEXTURE, new DynamicTexture(image));
     }
@@ -403,19 +404,19 @@ public class ContinentMapScreen extends NenScreen {
                 py[row][col] = (float) (oy + (a * sin + b * cos) * size * 0.5 - r.height(col, row) * size * 0.86);
             }
         }
-        g.drawSpecial(buffers -> {
-            VertexConsumer vc = buffers.getBuffer(RenderType.gui());
-            Matrix4f m = g.pose().last().pose();
-            for (int i = 0; i < n; i++) {
-                for (int j = 0; j < n; j++) {
-                    int col = sin > 0 ? i : n - 1 - i, row = cos > 0 ? j : n - 1 - j, c = r.color(col, row);
-                    vertex(vc, m, px[row][col], py[row][col], c);
-                    vertex(vc, m, px[row + 1][col], py[row + 1][col], c);
-                    vertex(vc, m, px[row + 1][col + 1], py[row + 1][col + 1], c);
-                    vertex(vc, m, px[row][col + 1], py[row][col + 1], c);
-                }
+        g.flush();
+        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f m = g.pose().last().pose();
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                int col = sin > 0 ? i : n - 1 - i, row = cos > 0 ? j : n - 1 - j, c = r.color(col, row);
+                vertex(vc, m, px[row][col], py[row][col], c);
+                vertex(vc, m, px[row + 1][col], py[row + 1][col], c);
+                vertex(vc, m, px[row + 1][col + 1], py[row + 1][col + 1], c);
+                vertex(vc, m, px[row][col + 1], py[row][col + 1], c);
             }
-        });
+        }
+        g.flush();
         if (site != null) {
             // Una chincheta en el lugar elegido, que está justo en medio.
             int tip = (int) (oy - r.heightAt(mapX(site), mapZ(site)) * size * 0.86), top = tip - 16 - (int) Math.round(Math.sin(Util.getMillis() / 350.0) * 2);

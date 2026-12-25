@@ -27,7 +27,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -127,7 +127,7 @@ public final class ComfortTests {
         }
         Set<String> made = new TreeSet<>();
         for (var holder : helper.getLevel().getServer().getRecipeManager().getRecipes()) {
-            var id = holder.id().location();
+            var id = holder.id();
             if (!id.getNamespace().equals(MyHunterXH.MOD_ID)) continue;
             // La Gema de Nen tiene cuatro recetas y el Cristal refinado, dos: todas empiezan por su nombre.
             String of = id.getPath();
@@ -158,12 +158,12 @@ public final class ComfortTests {
     public static void homeIsSafe(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos rel = new BlockPos(2, 2, 2), at = helper.absolutePos(rel);
-        if (!ModSpawns.isOpen(level, EntitySpawnReason.NATURAL, at)) helper.fail("A cielo abierto no puede aparecer nadie");
+        if (!ModSpawns.isOpen(level, MobSpawnType.NATURAL, at)) helper.fail("A cielo abierto no puede aparecer nadie");
         helper.setBlock(rel.above(3), Blocks.OAK_PLANKS);
-        if (ModSpawns.isOpen(level, EntitySpawnReason.NATURAL, at)) helper.fail("Aparece gente bajo techo");
-        if (!ModSpawns.isOpen(level, EntitySpawnReason.COMMAND, at)) helper.fail("El techo para también a quien se invoca");
+        if (ModSpawns.isOpen(level, MobSpawnType.NATURAL, at)) helper.fail("Aparece gente bajo techo");
+        if (!ModSpawns.isOpen(level, MobSpawnType.COMMAND, at)) helper.fail("El techo para también a quien se invoca");
         helper.setBlock(rel.above(3), Blocks.OAK_LEAVES);
-        if (!ModSpawns.isOpen(level, EntitySpawnReason.NATURAL, at)) helper.fail("Un árbol cuenta como techo");
+        if (!ModSpawns.isOpen(level, MobSpawnType.NATURAL, at)) helper.fail("Un árbol cuenta como techo");
         helper.setBlock(rel.above(3), Blocks.AIR);
 
         ServerPlayer p = MockPlayers.connect(level);

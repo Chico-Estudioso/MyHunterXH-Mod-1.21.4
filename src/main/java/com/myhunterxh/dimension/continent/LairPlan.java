@@ -140,7 +140,7 @@ public final class LairPlan {
         // Estanque de niebla alrededor del altar, con cuatro pasos.
         b.disc(0, 0, 14, 24, -4, -1, (x, y, z) -> y == -4 ? "sea_lantern" : Math.abs(x) < 2 || Math.abs(z) < 2 ? "smooth_quartz" : Blocks.WATER);
         // Doce árboles pálidos inclinados hacia el centro, cada uno con un hueco como una cara.
-        Brush.Paint bark = (x, y, z) -> noise((x - z) / 2.5, y / 11.0, 44) > 0.38 ? "stripped_pale_oak_wood" : "pale_oak_wood";
+        Brush.Paint bark = (x, y, z) -> noise((x - z) / 2.5, y / 11.0, 44) > 0.38 ? "bone_block" : "acacia_wood";
         for (int i = 0; i < 12; i++) {
             double a = Math.toRadians(i * 30 + 15), c = Math.cos(a), s = Math.sin(a), tall = 34 + 10 * chance(i, 1, 42);
             b.path(bark, c * 45, -4, s * 45, 4.6, c * 43, tall * 0.5, s * 43, 3.4, c * 31, tall, s * 31, 2.4, c * 17, tall + 6, s * 17, 1.4);

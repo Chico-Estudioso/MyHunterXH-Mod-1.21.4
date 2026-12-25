@@ -8,7 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -51,7 +51,7 @@ public class ShuEmblemItem extends Item {
 
     /** Clic derecho: reúne 4 emblemas de categorías distintas del inventario para forjar un Sello. */
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         Inventory inv = player.getInventory();
         Map<String, Integer> byCategory = new LinkedHashMap<>(); // categoria -> primer slot
         for (int i = 0; i < inv.getContainerSize(); i++) {
@@ -65,7 +65,7 @@ public class ShuEmblemItem extends Item {
             if (!level.isClientSide()) {
                 player.displayClientMessage(Component.translatable("shu.myhunterxh.seal_need_emblems"), true);
             }
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
         if (!level.isClientSide()) {
             int consumed = 0;
@@ -79,7 +79,7 @@ public class ShuEmblemItem extends Item {
                     ModSounds.vanilla("block.beacon.activate"), SoundSource.PLAYERS, 0.8F, 1.4F);
             player.displayClientMessage(Component.translatable("shu.myhunterxh.seal_forged"), true);
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
     @Override

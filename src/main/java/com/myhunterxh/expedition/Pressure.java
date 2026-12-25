@@ -113,7 +113,7 @@ final class Pressure {
     // ── Lo que duele ──────────────────────────────────────────────────────────
 
     /** Quita justo esa parte de la vida máxima: del aire y de la presión no te protege la postura que lleves. */
-    static void pain(ServerPlayer p, DamageSource source, float share) { p.hurtServer(p.serverLevel(), source, painOf(p, share)); }
+    static void pain(ServerPlayer p, DamageSource source, float share) { p.hurt(source, painOf(p, share)); }
 
     static float painOf(ServerPlayer p, float share) {
         return p.getMaxHealth() * share / Math.max(0.05F, 1.0F - Stances.defense(p, NenCapabilityProvider.get(p)));

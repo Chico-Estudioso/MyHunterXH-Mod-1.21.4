@@ -19,7 +19,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -111,7 +110,7 @@ public final class AuraMedallion {
         boolean on = cap.isNenActivated(), broken = cap.getCollapseLockout() > 0;
         int color = broken ? 0xFFFF3A28 : 0xFF000000 | cap.auraColor();
 
-        g.blit(RenderType::guiTextured, BASE, cx - SIZE / 2, cy - SIZE / 2, 0, 0, SIZE, SIZE, SIZE, SIZE, on ? 0xFFFFFFFF : 0xFFA2A2AE);
+        NenUI.image(g, BASE, cx - SIZE / 2, cy - SIZE / 2, SIZE, SIZE, 0, 0, SIZE, SIZE, SIZE, SIZE, on ? 0xFFFFFFFF : 0xFFA2A2AE);
         if (on) NenUI.glow(g, cx, cy, HEX - 3, color & 0xFFFFFF, 26 + (int) (22 * (1 + Mth.sin(time * 0.15F))), 4);
         orb(g, cx, cy, ratio, broken && tick / 4 % 2 == 0 ? new int[] {0xFF5A0000, 0xFFFF3020} : NenUI.auraGradient(type), time, on);
         if (on && ratio < 0.2F) NenUI.ring(g, cx, cy, ORB + 2, 2, NenUI.withAlpha(0xFF3030, 110 + (int) (90 * Mth.sin(time * 0.35F))));
@@ -223,7 +222,7 @@ public final class AuraMedallion {
             if (secs.length() > 2) small(g, mc, Component.literal(secs), x + 0.5F, y - 2, 0xFFB8B4C6);
             else g.drawString(mc.font, secs, x - mc.font.width(secs) / 2 + (secs.length() == 1 ? 0 : 1), y - 3, 0xFFB8B4C6, false);
         } else {
-            g.blit(RenderType::guiTextured, GLYPHS, x - GLYPH / 2, y - GLYPH / 2, slot * GLYPH, 0, GLYPH, GLYPH, GLYPH * 8, GLYPH, on ? 0xFFFFFFFF : 0xFFC4C0D2);
+            NenUI.image(g, GLYPHS, x - GLYPH / 2, y - GLYPH / 2, GLYPH, GLYPH, slot * GLYPH, 0, GLYPH, GLYPH, GLYPH * 8, GLYPH, on ? 0xFFFFFFFF : 0xFFC4C0D2);
         }
         String letter = key.getKey().getDisplayName().getString().toUpperCase(Locale.ROOT);
         small(g, mc, Component.literal(letter), x + 0.5F + (float) Math.cos(a) * 11, y - 1.5F + (float) Math.sin(a) * 11, on ? 0xFFFFD65A : 0xFFC4C0D2);

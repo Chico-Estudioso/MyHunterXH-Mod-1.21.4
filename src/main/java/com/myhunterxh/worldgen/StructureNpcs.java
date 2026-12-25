@@ -3,9 +3,9 @@ package com.myhunterxh.worldgen;
 import com.myhunterxh.MyHunterXH;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.WorldGenLevel;
 
 import java.util.function.Consumer;
@@ -25,14 +25,14 @@ public final class StructureNpcs {
 
     /** Habitante de un plano, por su nombre de registro en el mod. */
     public static void resident(WorldGenLevel level, BlockPos pos, String entity, Consumer<Mob> setup) {
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(MyHunterXH.id(entity));
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(MyHunterXH.id(entity));
         add(level, pos, type, setup);
     }
 
     private static void add(WorldGenLevel level, BlockPos pos, EntityType<?> type, Consumer<Mob> setup) {
-        if (!(type.create(level.getLevel(), EntitySpawnReason.STRUCTURE) instanceof Mob npc)) return;
+        if (!(type.create(level.getLevel()) instanceof Mob npc)) return;
         npc.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
-        npc.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
+        npc.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
         npc.setPersistenceRequired();
         setup.accept(npc);
         level.addFreshEntityWithPassengers(npc);

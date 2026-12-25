@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -79,12 +79,12 @@ public class OreProductItem extends Item {
      * </ul>
      */
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         String ore = oreId(held);
-        if (ore.isEmpty()) return InteractionResult.PASS;
+        if (ore.isEmpty()) return InteractionResultHolder.pass(player.getItemInHand(hand));
         ResourceLocation rl = ResourceLocation.tryParse(ore);
-        if (rl == null) return InteractionResult.PASS;
+        if (rl == null) return InteractionResultHolder.pass(player.getItemInHand(hand));
 
         // Semilla de plantación → cosecha 3 fragmentos.
         if (this == ModItems.PLANTING_SEED.get()) {
@@ -93,30 +93,30 @@ public class OreProductItem extends Item {
                 give(player, create(ModItems.ORE_FRAGMENT.get(), rl, 3));
                 chime(level, player);
             }
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.success(player.getItemInHand(hand));
         }
 
         // Fragmento → lingote/resultado (9→1).
         if (this == ModItems.ORE_FRAGMENT.get()) {
-            if (held.getCount() < 9) return InteractionResult.PASS;
+            if (held.getCount() < 9) return InteractionResultHolder.pass(player.getItemInHand(hand));
             Item result = fragmentResult(rl);
             if (!level.isClientSide()) {
                 held.shrink(9);
                 give(player, new ItemStack(result, 1));
                 chime(level, player);
             }
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.success(player.getItemInHand(hand));
         }
 
         // Semilla / Esencia → siguiente nivel (9→1).
         Item next = nextTier();
-        if (next == null || held.getCount() < 9) return InteractionResult.PASS;
+        if (next == null || held.getCount() < 9) return InteractionResultHolder.pass(player.getItemInHand(hand));
         if (!level.isClientSide()) {
             held.shrink(9);
             give(player, create(next, rl, 1));
             chime(level, player);
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
     private static void give(Player player, ItemStack stack) {

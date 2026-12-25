@@ -1,9 +1,20 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": [ "III", "IGI", "III" ],
+  "pattern": [
+    "III",
+    "IGI",
+    "III"
+  ],
   "key": {
-    "I": "minecraft:iron_ingot",
-    "G": "minecraft:gold_block"
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "minecraft:gold_block"
+    }
   },
-  "result": { "id": "myhunterxh:jenny_vault", "count": 1 }
+  "result": {
+    "id": "myhunterxh:jenny_vault",
+    "count": 1
+  }
 }

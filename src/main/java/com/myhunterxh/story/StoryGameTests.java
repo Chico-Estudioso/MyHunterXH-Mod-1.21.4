@@ -205,7 +205,7 @@ public final class StoryGameTests {
             }
             for (WorldNpcEntity foe : List.copyOf(fight.foes())) {
                 foe.invulnerableTime = 0;
-                if (foe.isAlive()) foe.hurtServer(level, p.damageSources().playerAttack(p), 2000.0F);
+                if (foe.isAlive()) foe.hurt(p.damageSources().playerAttack(p), 2000.0F);
             }
         }
 

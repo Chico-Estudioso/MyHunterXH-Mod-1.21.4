@@ -32,8 +32,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.Relative;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -104,9 +103,9 @@ public final class BossArena {
         // En una serie se vuelve a donde se empezó, no a la arena anterior.
         if (terms == null || !BETWEEN.remove(player.getUUID())) BossReturn.save(player);
         Vec3 in = arena.playerSpawn(), at = arena.bossSpawn();
-        player.teleportTo(dim, in.x, in.y, in.z, Set.<Relative>of(), 180.0F, 0.0F, true);
+        player.teleportTo(dim, in.x, in.y, in.z, Set.of(), 180.0F, 0.0F);
 
-        MentorEntity boss = def.type().get().spawn(dim, BlockPos.containing(at), EntitySpawnReason.EVENT);
+        MentorEntity boss = def.type().get().spawn(dim, BlockPos.containing(at), MobSpawnType.EVENT);
         if (boss == null) {
             BossReturn.restore(player);
             return false;

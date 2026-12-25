@@ -23,7 +23,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -98,7 +97,7 @@ public final class AlphaDen extends SavedData {
     }
 
     private void appear(ServerLevel island, ServerPlayer p, AlphaKind kind, BlockPos at) {
-        AlphaEntity alpha = ModEntities.ALPHAS.get(kind).get().create(island, EntitySpawnReason.EVENT);
+        AlphaEntity alpha = ModEntities.ALPHAS.get(kind).get().create(island);
         if (alpha == null) return;
         alpha.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, island.random.nextFloat() * 360, 0);
         alpha.tune(AlphaEntity.levelAgainst(kind, NenCapabilityProvider.get(p).getHunterLevel()));

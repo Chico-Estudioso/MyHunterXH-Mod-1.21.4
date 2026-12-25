@@ -1,5 +1,12 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "ingredients": [ "myhunterxh:refined_nen_crystal_block" ],
-  "result": { "id": "myhunterxh:refined_nen_crystal", "count": 9 }
+  "ingredients": [
+    {
+      "item": "myhunterxh:refined_nen_crystal_block"
+    }
+  ],
+  "result": {
+    "id": "myhunterxh:refined_nen_crystal",
+    "count": 9
+  }
 }

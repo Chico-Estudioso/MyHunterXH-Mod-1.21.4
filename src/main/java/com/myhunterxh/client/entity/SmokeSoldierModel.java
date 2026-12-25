@@ -4,7 +4,6 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.entity.SmokeSoldierEntity;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.GeoRenderer;
 
 /**
  * Modelo GeckoLib del <b>soldado de humo</b>. Geometría propia; la textura es un color liso según el
@@ -22,12 +21,12 @@ public class SmokeSoldierModel extends GeoModel<SmokeSoldierEntity> {
     private static final ResourceLocation SPECIALIST = MyHunterXH.id("textures/entity/nen_solid_specialist.png");
 
     @Override
-    public ResourceLocation getModelResource(SmokeSoldierEntity animatable, GeoRenderer<SmokeSoldierEntity> renderer) {
+    public ResourceLocation getModelResource(SmokeSoldierEntity animatable) {
         return MODEL;
     }
 
     @Override
-    public ResourceLocation getTextureResource(SmokeSoldierEntity animatable, GeoRenderer<SmokeSoldierEntity> renderer) {
+    public ResourceLocation getTextureResource(SmokeSoldierEntity animatable) {
         return switch (animatable.getColor() & 0xFFFFFF) {
             case 0xFFD700 -> ENHANCER;
             case 0x1E90FF -> TRANSMUTER;

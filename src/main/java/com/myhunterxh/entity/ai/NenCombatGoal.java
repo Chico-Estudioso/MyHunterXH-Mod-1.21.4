@@ -101,7 +101,7 @@ public class NenCombatGoal extends Goal {
                 AABB box = mob.getBoundingBox().inflate(7.0);
                 List<Player> players = level.getEntitiesOfClass(Player.class, box);
                 for (Player p : players) {
-                    p.hurtServer(level, mob.damageSources().magic(), damage);
+                    p.hurt(mob.damageSources().magic(), damage);
                 }
                 particles(level, mob, 30, 1.0, ParticleTypes.SONIC_BOOM);
                 sound(level, "entity.ender_dragon.flap", 0.6f, 1.6f);

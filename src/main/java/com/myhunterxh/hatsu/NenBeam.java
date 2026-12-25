@@ -1,8 +1,8 @@
 package com.myhunterxh.hatsu;
 
+import com.myhunterxh.hatsu.Dust;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.particle.AuraParticleOptions;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,7 +38,7 @@ public final class NenBeam {
     public static void cone(ServerLevel level, ServerPlayer source, NenType type,
                             double range, double halfAngleDeg, float damage, ParticleOptions accent) {
         for (LivingEntity t : inCone(source, range, halfAngleDeg)) {
-            t.hurtServer(level, source.damageSources().playerAttack(source), damage);
+            t.hurt(source.damageSources().playerAttack(source), damage);
         }
         spray(level, source, type.getColor(), range, halfAngleDeg, accent);
     }
@@ -63,7 +63,7 @@ public final class NenBeam {
             double d = range * i / steps;
             Vec3 p = eye.add(look.scale(d));
             double spread = spreadMax * i / steps;
-            level.sendParticles(new DustParticleOptions(color, 1.4F),
+            level.sendParticles(Dust.of(color, 1.4F),
                     p.x, p.y, p.z, 2, spread * 0.5, spread * 0.5, spread * 0.5, 0.01);
             level.sendParticles(new AuraParticleOptions(color), p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
             if (accent != null) {

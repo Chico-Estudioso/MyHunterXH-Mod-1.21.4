@@ -10,7 +10,6 @@ import com.myhunterxh.fusion.Skill;
 import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -110,6 +109,6 @@ public class FusionScreen extends PickScreen {
     }
 
     private static void icon(GuiGraphics g, String id, int x, int y, int side) {
-        g.blit(RenderType::guiTextured, FusionBar.icon(id), x, y, 0, 0, side, side, side, side);
+        NenUI.image(g, FusionBar.icon(id), x, y, side, side, 0, 0, side, side, side, side, 0xFFFFFFFF);
     }
 }

@@ -96,7 +96,7 @@ final class HeartEncounter extends StoryEncounter {
             level.sendParticles(ParticleTypes.CRIMSON_SPORE, rooted.x(), rooted.y() + 0.5, rooted.z(), 60, 1.2, 0.8, 1.2, 0.1);
             level.playSound(null, BlockPos.containing(rooted.x(), rooted.y(), rooted.z()), SoundEvents.MANGROVE_ROOTS_BREAK, SoundSource.HOSTILE, 2.0F, 0.6F);
             if (rooted.contains(p.position())) {
-                p.hurtServer(level, level.damageSources().mobAttack(heart), p.getMaxHealth() * c.rootDamage.get().floatValue());
+                p.hurt(level.damageSources().mobAttack(heart), p.getMaxHealth() * c.rootDamage.get().floatValue());
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3, false, false));
             }
             rooted = null;

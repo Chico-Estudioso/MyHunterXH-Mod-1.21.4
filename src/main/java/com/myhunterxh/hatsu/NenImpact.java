@@ -1,10 +1,10 @@
 package com.myhunterxh.hatsu;
 
+import com.myhunterxh.hatsu.Dust;
 import com.myhunterxh.nen.ElementAffinity;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,7 +45,7 @@ public final class NenImpact {
         double radius = Math.min(6.0, 2.0 + power * 0.2);
 
         // Estallido común del color del tipo.
-        level.sendParticles(new DustParticleOptions(color, 1.6F), pos.x, pos.y, pos.z,
+        level.sendParticles(Dust.of(color, 1.6F), pos.x, pos.y, pos.z,
                 Math.min(60, 20 + (int) (power * 3)), 0.4, 0.4, 0.4, 0.02);
         // Resplandor del impacto: un orbe grande central + una corona de orbes pequeños del color.
         float glowScale = 0.9F + Math.min(1.0F, power * 0.05F);
@@ -68,7 +68,7 @@ public final class NenImpact {
                 HatsuImpact.crater(level, BlockPos.containing(pos));
                 level.sendParticles(ParticleTypes.EXPLOSION, pos.x, pos.y, pos.z, 1, 0.0, 0.0, 0.0, 0.0);
                 // Firma: onda de impacto en el suelo del color del tipo (golpe físico).
-                groundRing(level, pos, new DustParticleOptions(color, 1.8F), Math.min(4.0, 1.5 + power * 0.1), 24);
+                groundRing(level, pos, Dust.of(color, 1.8F), Math.min(4.0, 1.5 + power * 0.1), 24);
                 // Anillo expansivo tumbado en el suelo: refuerza el "slam" físico del Potenciador.
                 level.sendParticles(new com.myhunterxh.particle.WaveParticleOptions(color, (float) (2.5 + power * 0.1), true),
                         pos.x, pos.y + 0.1, pos.z, 1, 0.0, 0.0, 0.0, 0.0);
@@ -91,10 +91,10 @@ public final class NenImpact {
                 }
             }
             case CONJURER -> {
-                level.sendParticles(new DustParticleOptions(color, 1.2F), pos.x, pos.y, pos.z,
+                level.sendParticles(Dust.of(color, 1.2F), pos.x, pos.y, pos.z,
                         20, 0.6, 0.6, 0.6, 0.02);
                 // Firma: círculo de conjuro (anillo del color) + destellos, como cadenas ancladas.
-                groundRing(level, pos, new DustParticleOptions(color, 1.3F), 2.0, 28);
+                groundRing(level, pos, Dust.of(color, 1.3F), 2.0, 28);
                 level.sendParticles(ParticleTypes.ENCHANTED_HIT, pos.x, pos.y + 0.5, pos.z, 10, 0.5, 0.5, 0.5, 0.0);
                 for (LivingEntity t : targets) {
                     t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 5));
@@ -111,7 +111,7 @@ public final class NenImpact {
                 }
             }
             case SPECIALIST -> {
-                level.sendParticles(new DustParticleOptions(color, 1.4F), pos.x, pos.y, pos.z,
+                level.sendParticles(Dust.of(color, 1.4F), pos.x, pos.y, pos.z,
                         28, 0.6, 0.6, 0.6, 0.05);
                 // Firma: marchitamiento etéreo — fuego de alma y partículas de marchitez.
                 level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, pos.x, pos.y + 0.4, pos.z, 10, 0.5, 0.5, 0.5, 0.02);

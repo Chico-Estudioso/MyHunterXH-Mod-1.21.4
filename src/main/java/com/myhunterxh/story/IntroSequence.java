@@ -15,8 +15,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -114,10 +114,10 @@ public final class IntroSequence {
         Vec3 base = Vec3.atBottomCenterOf(s.origin).add(flat.scale(2.5));
 
         s.gon = spawnActor(s.level, ModEntities.GON.get().spawn(s.level,
-                BlockPos.containing(base.add(perp.scale(-1.0))), EntitySpawnReason.EVENT),
+                BlockPos.containing(base.add(perp.scale(-1.0))), MobSpawnType.EVENT),
                 base.add(perp.scale(-1.0)), player, "§aGon");
         s.netero = spawnActor(s.level, ModEntities.NETERO.get().spawn(s.level,
-                BlockPos.containing(base.add(perp.scale(1.0))), EntitySpawnReason.EVENT),
+                BlockPos.containing(base.add(perp.scale(1.0))), MobSpawnType.EVENT),
                 base.add(perp.scale(1.0)), player, "§6Isaac Netero");
     }
 

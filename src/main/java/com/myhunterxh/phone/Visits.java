@@ -18,7 +18,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
@@ -100,7 +99,7 @@ public final class Visits {
     /** Lo pone donde no se le vea venir y desde donde pueda llegar andando. */
     private static NenMentor arrive(ServerPlayer p, Teacher t) {
         ServerLevel level = p.serverLevel();
-        NenMentor guest = t.entity().create(level, EntitySpawnReason.EVENT);
+        NenMentor guest = t.entity().create(level);
         if (guest == null) return null;
         guest.getPersistentData().putBoolean(VISITOR, true);
         guest.setPersistenceRequired();
@@ -223,7 +222,7 @@ public final class Visits {
         if (heir == null) return;
         Vec3 at = old.position();
         level.getServer().execute(() -> {
-            NenMentor now = heir.entity().create(level, EntitySpawnReason.STRUCTURE);
+            NenMentor now = heir.entity().create(level);
             if (now == null) return;
             now.moveTo(at.x, at.y, at.z, 0, 0);
             now.setPersistenceRequired();

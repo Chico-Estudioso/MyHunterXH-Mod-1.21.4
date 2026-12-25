@@ -40,10 +40,10 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -123,7 +123,7 @@ public final class HatsuTests {
 
         Mob foe(Vec3 at) {
             // Creado y no «aparecido»: si no, alguno saldría bebé o montado en un pollo.
-            Mob mob = Objects.requireNonNull(EntityType.HUSK.create(level, EntitySpawnReason.EVENT));
+            Mob mob = Objects.requireNonNull(EntityType.HUSK.create(level));
             mob.setPos(at);
             level.addFreshEntity(mob);
             mob.setNoAi(true);
@@ -625,7 +625,7 @@ public final class HatsuTests {
         if (Aim.target(s.p, 10) != null) helper.fail("Apunta a través de una pared");
         for (BlockPos pos : wall) s.level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 
-        Wolf pet = Objects.requireNonNull(EntityType.WOLF.spawn(s.level, BlockPos.containing(s.at(-1, 0, 1)), EntitySpawnReason.EVENT));
+        Wolf pet = Objects.requireNonNull(EntityType.WOLF.spawn(s.level, BlockPos.containing(s.at(-1, 0, 1)), MobSpawnType.EVENT));
         pet.tame(s.p);
         pet.setNoAi(true);
         cast(s, "aura_radiation");
@@ -666,7 +666,7 @@ public final class HatsuTests {
     private static float blow(Stage s, Mob foe) {
         foe.setHealth(foe.getMaxHealth());
         foe.invulnerableTime = 0;
-        foe.hurtServer(s.level, s.p.damageSources().playerAttack(s.p), 4.0F);
+        foe.hurt(s.p.damageSources().playerAttack(s.p), 4.0F);
         return foe.getMaxHealth() - foe.getHealth();
     }
 }

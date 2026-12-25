@@ -7,39 +7,46 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /** Cuchillo para sacar las partes de una presa. Al aire, abre el cuaderno de caza. */
 public class HuntKnifeItem extends Item {
 
     private final double steady;
+    private final Supplier<Ingredient> repair;
 
     /** @param steady lo que ensancha las zonas buenas de los minijuegos (0.2 = un 20 %) */
-    public HuntKnifeItem(double steady, Properties properties) {
+    public HuntKnifeItem(double steady, Supplier<Ingredient> repair, Properties properties) {
         super(properties);
         this.steady = steady;
+        this.repair = repair;
     }
 
     public double steady() { return steady; }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public boolean isValidRepairItem(ItemStack stack, ItemStack with) { return repair.get().test(with); }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (player.isShiftKeyDown() && Trick.has(player, Trick.RASTRO)) {
             if (player instanceof ServerPlayer p) {
                 Trails.follow(p);
-                p.getCooldowns().addCooldown(p.getItemInHand(hand), Trails.REST_TICKS);
+                p.getCooldowns().addCooldown(p.getItemInHand(hand).getItem(), Trails.REST_TICKS);
             }
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.success(player.getItemInHand(hand));
         }
         if (level.isClientSide()) ClientScreenOpener.openHuntBook();
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
     @Override

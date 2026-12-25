@@ -5,14 +5,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.myhunterxh.MyHunterXH;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 
-import java.util.function.Consumer;
 
 /** Criaturas que no están en el mundo y solo sirven para dibujar otra con su aspecto. */
 final class Puppets {
@@ -23,7 +19,7 @@ final class Puppets {
     static LivingEntity create(EntityType<?> type, CompoundTag look) {
         try {
             if (Minecraft.getInstance().level == null
-                    || !(type.create(Minecraft.getInstance().level, EntitySpawnReason.LOAD) instanceof LivingEntity living)) return null;
+                    || !(type.create(Minecraft.getInstance().level) instanceof LivingEntity living)) return null;
             if (!look.isEmpty()) living.load(look);
             living.setYRot(0);
             living.yRotO = living.yBodyRot = living.yBodyRotO = living.yHeadRot = living.yHeadRotO = 0;
@@ -34,17 +30,9 @@ final class Puppets {
         }
     }
 
-    /** La dibuja donde esté {@code pose}. {@code tweak} retoca su estado antes: cómo anda, hacia dónde mira... */
-    static void draw(LivingEntity puppet, float partial, PoseStack pose, MultiBufferSource buffer, int light, Consumer<EntityRenderState> tweak) {
-        EntityRenderer<? super LivingEntity, ?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(puppet);
-        paint(renderer, puppet, partial, pose, buffer, light, tweak);
-    }
-
-    private static <S extends EntityRenderState> void paint(EntityRenderer<? super LivingEntity, S> renderer, LivingEntity puppet, float partial,
-                                                            PoseStack pose, MultiBufferSource buffer, int light, Consumer<EntityRenderState> tweak) {
-        S state = renderer.createRenderState(puppet, partial);
-        tweak.accept(state);
-        renderer.render(state, pose, buffer, light);
+    /** La dibuja donde esté {@code pose}, tal y como esté ella: quien la use la coloca antes (cómo anda, hacia dónde mira...). */
+    static void draw(LivingEntity puppet, float partial, PoseStack pose, MultiBufferSource buffer, int light) {
+        Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(puppet).render(puppet, puppet.getYRot(), partial, pose, buffer, light);
     }
 
     /** Lo mismo, teñido de un color. */

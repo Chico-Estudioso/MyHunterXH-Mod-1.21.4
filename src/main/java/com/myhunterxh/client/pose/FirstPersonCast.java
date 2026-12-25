@@ -10,10 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.player.PlayerModelPart;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -92,12 +90,8 @@ public final class FirstPersonCast {
         Vector3f hand = EnergyRenderer.point(pose, right ? -1.0F : 1.0F, down, 0.0F);
         // El modelo trae el hombro puesto en su sitio del cuerpo: se deshace para que gire desde aquí.
         pose.translate(right ? 5.0F / 16.0F : -5.0F / 16.0F, -2.0F / 16.0F, 0.0F);
-        ResourceLocation skin = player.getSkin().texture();
-        if (right) {
-            renderer.renderRightHand(pose, buffers, light, skin, player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE), player);
-        } else {
-            renderer.renderLeftHand(pose, buffers, light, skin, player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE), player);
-        }
+        if (right) renderer.renderRightHand(pose, buffers, light, player);
+        else renderer.renderLeftHand(pose, buffers, light, player);
         pose.popPose();
         return hand;
     }
@@ -107,7 +101,7 @@ public final class FirstPersonCast {
     public static void onRenderArm(final RenderArmEvent event) {
         AbstractClientPlayer player = event.getPlayer();
         if (event.getArm() != player.getMainArm() || !energyOn()) return;
-        CastPoses.Frame f = CastPoses.frame(player, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        CastPoses.Frame f = CastPoses.frame(player, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
         if (f == null || f.handsPose() != null || f.energy() <= 0.0F) return;
         boolean right = event.getArm() == HumanoidArm.RIGHT;
         Vector3f fist = EnergyRenderer.point(event.getPoseStack(), right ? -6.0F : 6.0F, 12.0F, 0.0F);
@@ -122,7 +116,7 @@ public final class FirstPersonCast {
         CastPoses.Frame f = CastPoses.frame(player, 0.0F);
         if (f == null || f.bodyPose() == null) return;
         float k = f.phase() == Phase.RELEASE ? 0.10F * f.flash() : -0.08F * f.energy() * f.energy();
-        event.setNewFovModifier(event.getNewFovModifier() * (1.0F + k * event.getFovScale()));
+        event.setNewFovModifier(event.getNewFovModifier() * (1.0F + k * Minecraft.getInstance().options.fovEffectScale().get().floatValue()));
     }
 
     private static boolean energyOn() {

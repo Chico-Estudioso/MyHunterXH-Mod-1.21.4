@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,15 +32,15 @@ public class BreathSeedItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (!(player instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (!(player instanceof ServerPlayer p)) return InteractionResultHolder.success(player.getItemInHand(hand));
         INenCapability cap = NenCapabilityProvider.get(p);
         if (UnderworldStory.canCrackSeed(p) && !AuraEye.isOpen(cap)) {
             AuraEye.open(p, cap);
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.success(player.getItemInHand(hand));
         }
         p.displayClientMessage(Component.translatable("item.myhunterxh.breath_seed.hint"), true);
-        return InteractionResult.PASS;
+        return InteractionResultHolder.pass(player.getItemInHand(hand));
     }
 
     @Override

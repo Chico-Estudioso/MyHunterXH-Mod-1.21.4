@@ -5,9 +5,15 @@
     "GK"
   ],
   "key": {
-    "C": "myhunterxh:refined_nen_crystal",
-    "G": "myhunterxh:nen_gem",
-    "K": "myhunterxh:hunting_knife"
+    "C": {
+      "item": "myhunterxh:refined_nen_crystal"
+    },
+    "G": {
+      "item": "myhunterxh:nen_gem"
+    },
+    "K": {
+      "item": "myhunterxh:hunting_knife"
+    }
   },
   "result": {
     "id": "myhunterxh:nen_knife",

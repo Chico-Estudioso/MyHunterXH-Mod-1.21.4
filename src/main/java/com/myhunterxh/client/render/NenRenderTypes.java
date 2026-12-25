@@ -35,7 +35,7 @@ public final class NenRenderTypes extends RenderType {
                     true,
                     RenderType.CompositeState.builder()
                             .setShaderState(RENDERTYPE_EYES_SHADER)
-                            .setTextureState(new TextureStateShard(texture, net.minecraft.util.TriState.FALSE, false))
+                            .setTextureState(new TextureStateShard(texture, false, false))
                             .setTransparencyState(LIGHTNING_TRANSPARENCY)
                             .setCullState(NO_CULL)
                             .setWriteMaskState(COLOR_WRITE)

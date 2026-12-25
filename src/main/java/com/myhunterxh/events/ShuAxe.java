@@ -73,7 +73,7 @@ public final class ShuAxe {
             if (forward <= 0 || forward > LINE_LENGTH) continue;
             double lateral = rel.subtract(dir.scale(forward)).horizontalDistance();
             if (lateral > 1.5) continue;
-            t.hurtServer(level, src, damage);
+            t.hurt(src, damage);
         }
     }
 

@@ -16,6 +16,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
@@ -53,7 +55,7 @@ public final class PlanView {
 
     private static boolean solid(Plan p, int x, int y, int z) {
         BlockState s = p.get(x, y, z);
-        return s != null && s.isSolidRender();
+        return s != null && s.isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
     }
 
     /** Girando despacio dentro de esa caja. */

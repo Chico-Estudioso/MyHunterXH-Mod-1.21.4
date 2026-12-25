@@ -49,7 +49,7 @@ public final class BossCueRenderer {
             LIVE.clear();
             return;
         }
-        float now = mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float now = mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false);
         LIVE.removeIf(l -> now - l.start > l.cue.ticks() + FLASH || now < l.start - 20);
         if (LIVE.isEmpty() || !NenConfig.COMMON.bossCues.get()) return;
 

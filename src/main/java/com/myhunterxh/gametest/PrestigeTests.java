@@ -172,7 +172,7 @@ public final class PrestigeTests {
         ServerLevel level = helper.getLevel();
         LevelChunk chunk = level.getChunk(60, 60); // lejos de las demás pruebas
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
-        for (BlockPos pos : BlockPos.betweenClosed(x0, level.getMinY() + 1, z0, x0 + 15, -19, z0 + 15)) {
+        for (BlockPos pos : BlockPos.betweenClosed(x0, level.getMinBuildHeight() + 1, z0, x0 + 15, -19, z0 + 15)) {
             level.setBlock(pos, Blocks.DEEPSLATE.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
         List<BlockPos> vein = MineralVeins.seed(level, chunk, Mineral.ECOLITA, 1);
@@ -346,7 +346,7 @@ public final class PrestigeTests {
         if (!seen.near().equals("minecraft:cow") || !seen.foe().isEmpty()) helper.fail("El ojo ve " + seen);
         cow.setHealth(1000);
         p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.WOODEN_SWORD));
-        cow.hurtServer(helper.getLevel(), p.damageSources().playerAttack(p), 2);
+        cow.hurt(p.damageSources().playerAttack(p), 2);
         p.setLastHurtMob(cow);
         seen = Tracker.look(p, cap);
         if (!seen.foe().equals("minecraft:cow") || seen.grades().length != PreyBook.byId("minecraft:cow").parts().size()) helper.fail("Cazando, el ojo ve " + seen);

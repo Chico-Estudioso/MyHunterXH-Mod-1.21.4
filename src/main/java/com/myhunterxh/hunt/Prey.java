@@ -26,7 +26,7 @@ public record Prey(String id, Kind kind, int level, List<PartKind> parts) {
         return top.atLeast(Grade.A) ? Grade.A : top;
     }
 
-    public EntityType<?> type() { return BuiltInRegistries.ENTITY_TYPE.getValue(ResourceLocation.parse(id)); }
+    public EntityType<?> type() { return BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(id)); }
 
     public Component name() { return type().getDescription(); }
 

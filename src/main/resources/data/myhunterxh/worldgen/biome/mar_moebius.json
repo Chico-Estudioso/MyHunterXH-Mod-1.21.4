@@ -27,7 +27,7 @@
     "misc": []
   },
   "spawn_costs": {},
-  "carvers": [],
+  "carvers": {},
   "features": [
     [
       "myhunterxh:continent_ground"

@@ -10,6 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import com.myhunterxh.hatsu.Dust;
 
 /**
  * <b>Cadena de rayo</b>: a partir de un objetivo inicial, el rayo salta al ser vivo más cercano sin
@@ -32,7 +33,7 @@ public final class NenChain {
         int jumps = 0;
         while (current != null && jumps < maxJumps) {
             hit.add(current.getUUID());
-            current.hurtServer(level, src, damage * (float) Math.pow(0.85, jumps));
+            current.hurt(src, damage * (float) Math.pow(0.85, jumps));
             Vec3 mid = current.position().add(0, current.getBbHeight() * 0.5, 0);
             arc(level, prev, mid, color);
             prev = mid;
@@ -54,7 +55,7 @@ public final class NenChain {
     private static void arc(ServerLevel level, Vec3 a, Vec3 b, int color) {
         Vec3 diff = b.subtract(a);
         int steps = Math.max(2, (int) (diff.length() * 3));
-        DustParticleOptions dust = new DustParticleOptions(color, 1.2F);
+        DustParticleOptions dust = Dust.of(color, 1.2F);
         for (int i = 0; i <= steps; i++) {
             double t = (double) i / steps;
             Vec3 p = a.add(diff.scale(t));

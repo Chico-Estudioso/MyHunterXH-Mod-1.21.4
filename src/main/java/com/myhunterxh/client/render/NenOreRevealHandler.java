@@ -13,7 +13,7 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.technique.GyoHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.ShapeRenderer;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -89,7 +89,7 @@ public final class NenOreRevealHandler {
             float r = ((seen.color() >> 16) & 0xFF) / 255.0F;
             float g = ((seen.color() >> 8) & 0xFF) / 255.0F;
             float b = (seen.color() & 0xFF) / 255.0F;
-            ShapeRenderer.renderLineBox(pose, vc,
+            LevelRenderer.renderLineBox(pose, vc,
                     p.getX() + 0.08, p.getY() + 0.08, p.getZ() + 0.08,
                     p.getX() + 0.92, p.getY() + 0.92, p.getZ() + 0.92,
                     r, g, b, 0.85F);

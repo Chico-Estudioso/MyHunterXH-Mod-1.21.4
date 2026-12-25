@@ -304,7 +304,7 @@ public final class IslandCheck {
                             || level.getBlockState(new BlockPos(x, top - 1, z)).isAir())) top--;
                     off += Math.abs(top - IslandShape.height(x, z));
                     columns++;
-                    for (int y = level.getMinY(); y < top + 14; y++) {
+                    for (int y = level.getMinBuildHeight(); y < top + 14; y++) {
                         BlockState st = level.getBlockState(new BlockPos(x, y, z));
                         if (st.is(ModBlocks.NEN_ORE.get())) ore++;
                         else if (st.is(BlockTags.LOGS)) logs++;
@@ -383,7 +383,7 @@ public final class IslandCheck {
     // ── Jugar ─────────────────────────────────────────────────────────────────
 
     static void place(double x, double y, double z) {
-        player.teleportTo(player.serverLevel(), x, y, z, Set.of(), 0, 0, false);
+        player.teleportTo(player.serverLevel(), x, y, z, Set.of(), 0, 0);
         player.serverLevel().getChunkSource().move(player);
         expect(player.position().distanceTo(new Vec3(x, y, z)) < 1, "La prueba no consigue mover al jugador");
     }

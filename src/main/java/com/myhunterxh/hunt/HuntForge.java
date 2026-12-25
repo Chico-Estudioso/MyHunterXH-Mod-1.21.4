@@ -27,7 +27,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.ArmorItem;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -69,10 +69,10 @@ public final class HuntForge {
             weapon("claw_blade", PartKind.CLAW, 3, PartKind.HIDE, 1);
             weapon("horn_spear", PartKind.HORN, 2, PartKind.BONE, 2);
             for (HuntSet set : HuntSet.values()) {
-                armor(set, ArmorType.HELMET, 2, 1);
-                armor(set, ArmorType.CHESTPLATE, 4, 2);
-                armor(set, ArmorType.LEGGINGS, 3, 2);
-                armor(set, ArmorType.BOOTS, 2, 1);
+                armor(set, ArmorItem.Type.HELMET, 2, 1);
+                armor(set, ArmorItem.Type.CHESTPLATE, 4, 2);
+                armor(set, ArmorItem.Type.LEGGINGS, 3, 2);
+                armor(set, ArmorItem.Type.BOOTS, 2, 1);
             }
         }
         return RECIPES;
@@ -82,7 +82,7 @@ public final class HuntForge {
         RECIPES.add(new Recipe(id, "huntset.myhunterxh.weapons", () -> ModItems.HUNT_WEAPONS.get(id).get(), main, n, extra, m));
     }
 
-    private static void armor(HuntSet set, ArmorType type, int n, int m) {
+    private static void armor(HuntSet set, ArmorItem.Type type, int n, int m) {
         String id = set.id + "_" + type.getName();
         RECIPES.add(new Recipe(id, set.key(), () -> ModItems.HUNT_ARMOR.get(id).get(), set.main, n, set.extra, m));
     }
@@ -225,7 +225,7 @@ public final class HuntForge {
     }
 
     /** Parte de la defensa del conjunto que pone cada pieza, como en las armaduras de Minecraft. */
-    private static double share(ArmorType type) {
+    private static double share(ArmorItem.Type type) {
         return switch (type) {
             case CHESTPLATE -> 0.40;
             case LEGGINGS -> 0.30;

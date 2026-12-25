@@ -94,7 +94,7 @@ public final class AuraCrystal implements MauEffects.Active {
         HatsuTechnique.asHatsu(() -> {
             for (LivingEntity e : Aim.near(level, at, BLAST, owner)) {
                 double far = Math.min(1.0, e.position().distanceTo(at) / BLAST);
-                e.hurtServer(level, owner.damageSources().playerAttack(owner), damage * (float) (1.0 - 0.5 * far));
+                e.hurt(owner.damageSources().playerAttack(owner), damage * (float) (1.0 - 0.5 * far));
                 Vec3 out = e.position().subtract(at).normalize();
                 e.push(out.x * 1.2, 0.4, out.z * 1.2);
                 e.hurtMarked = true;

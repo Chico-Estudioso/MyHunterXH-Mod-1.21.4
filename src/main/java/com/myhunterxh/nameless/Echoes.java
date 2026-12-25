@@ -18,9 +18,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -136,7 +136,7 @@ public final class Echoes {
             BlockPos at = i == 0 ? middle : ground(level, middle.getX() + random.nextInt(9) - 4, middle.getZ() + random.nextInt(9) - 4, middle.getY());
             if (at == null) continue;
             Kind kind = Kind.any(random);
-            WorldNpcEntity foe = kind.type().spawn(level, at, EntitySpawnReason.EVENT);
+            WorldNpcEntity foe = kind.type().spawn(level, at, MobSpawnType.EVENT);
             if (foe == null) continue;
             make(foe, kind, depth, greater && i == 0);
             foe.setTarget(p);

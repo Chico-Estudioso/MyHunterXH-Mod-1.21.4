@@ -7,7 +7,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Relative;
 
 import java.util.Set;
 
@@ -69,8 +68,7 @@ final class BossReturn {
         ResourceLocation id = ResourceLocation.tryParse(tag.getString("dim"));
         ServerLevel dest = id == null ? null : p.server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
         if (dest == null) dest = p.server.overworld();
-        p.teleportTo(dest, tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"), Set.<Relative>of(),
-                tag.getFloat("yaw"), tag.getFloat("pitch"), true);
+        p.teleportTo(dest, tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"), Set.of(), tag.getFloat("yaw"), tag.getFloat("pitch"));
         return true;
     }
 }

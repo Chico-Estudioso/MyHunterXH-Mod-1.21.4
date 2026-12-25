@@ -365,7 +365,7 @@ public final class Missions {
     }
 
     private static net.minecraft.world.item.Item itemFromId(String id) {
-        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
                 net.minecraft.resources.ResourceLocation.parse(id));
     }
 

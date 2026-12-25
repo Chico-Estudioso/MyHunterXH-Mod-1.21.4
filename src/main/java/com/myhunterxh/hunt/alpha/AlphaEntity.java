@@ -159,17 +159,17 @@ public class AlphaEntity extends PathfinderMob implements Enemy {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         if (isBuried()) return false;
         if (source.getEntity() instanceof Player p) meet(p);
-        return super.hurtServer(level, source, amount);
+        return super.hurt(source, amount);
     }
 
     // ── La pelea ───────────────────────────────────────────
 
     @Override
-    protected void customServerAiStep(ServerLevel level) {
-        super.customServerAiStep(level);
+    protected void customServerAiStep() {
+        super.customServerAiStep();
         if (alphaLevel() <= 1) tune(levelAgainst(kind, 0));
         bar(level);
         LivingEntity target = getTarget();
@@ -274,7 +274,7 @@ public class AlphaEntity extends PathfinderMob implements Enemy {
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(18), e -> e != this && e.isAlive()
                 && !(e instanceof AlphaEntity) && (e instanceof Player || e == getTarget()))) {
             if (!area.contains(e.position())) continue;
-            if (!e.hurtServer(level, damageSources().mobAttack(this), damage)) continue;
+            if (!e.hurt(damageSources().mobAttack(this), damage)) continue;
             Vec3 away = e.position().subtract(position()).multiply(1, 0, 1).normalize();
             double push = move == AlphaMove.SPIT && kind == AlphaKind.TURTLE ? 1.4 : move == AlphaMove.SWEEP ? 0.35 : 0.7;
             e.push(away.x * push, 0.25, away.z * push);

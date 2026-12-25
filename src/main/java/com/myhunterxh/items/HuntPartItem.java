@@ -13,7 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -61,10 +61,10 @@ public class HuntPartItem extends Item {
 
     /** Una insignia se entrega con clic derecho. */
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         Grade grade = HuntGrade.of(held);
-        if (kind != PartKind.BADGE || grade == null) return InteractionResult.PASS;
+        if (kind != PartKind.BADGE || grade == null) return InteractionResultHolder.pass(player.getItemInHand(hand));
         if (player instanceof ServerPlayer p) {
             String prey = preyOf(held);
             int rep = Harvest.turnInBadge(p, prey, grade);
@@ -72,7 +72,7 @@ public class HuntPartItem extends Item {
             p.displayClientMessage(Component.translatable(Harvest.isHunter(prey) ? "hunt.myhunterxh.badge_mafia" : "hunt.myhunterxh.badge_association",
                     rep), true);
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
     @Override

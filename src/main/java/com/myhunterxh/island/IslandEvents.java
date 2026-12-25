@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -102,11 +102,11 @@ public final class IslandEvents {
         if (event.isFromEndFight() || !(event.getEntity() instanceof ServerPlayer p) || !Porpora.isInside(p)
                 || BossArena.isInFight(p.getUUID())) return;
         ServerLevel island = p.server.getLevel(Porpora.DIM);
-        if (island == null || event.getTeleportTransition().newLevel() == island) return;
+        if (island == null || event.getDimensionTransition().newLevel() == island) return;
         ContinentSite beacon = ExpeditionAccess.shelter(p);
         Vec3 at = beacon == null ? Porpora.arrival(IslandSite.SANTUARIO) : ExpeditionAccess.spot(island, beacon);
-        event.setTeleportTransition(new TeleportTransition(island, at, Vec3.ZERO,
-                180.0F, 0.0F, TeleportTransition.DO_NOTHING));
+        event.setDimensionTransition(new DimensionTransition(island, at, Vec3.ZERO,
+                180.0F, 0.0F, DimensionTransition.DO_NOTHING));
     }
 
     @SubscribeEvent

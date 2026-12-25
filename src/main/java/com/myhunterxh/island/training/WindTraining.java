@@ -52,9 +52,7 @@ final class WindTraining extends Training {
             Vec3 c = center();
             for (int i = 0; i < 4; i++) {
                 double side = (player.getRandom().nextDouble() - 0.5) * 18, back = -6 - player.getRandom().nextDouble() * 6;
-                level().sendParticles(player, ParticleTypes.CLOUD, true, true,
-                        c.x + dx * back - dz * side, c.y + 0.4 + player.getRandom().nextDouble() * 3, c.z + dz * back + dx * side,
-                        0, dx, 0.0, dz, 0.9);
+                level().sendParticles(player, ParticleTypes.CLOUD, true, c.x + dx * back - dz * side, c.y + 0.4 + player.getRandom().nextDouble() * 3, c.z + dz * back + dx * side, 0, dx, 0.0, dz, 0.9);
             }
         }
         if (!inside && ticks % 20 == 0) {

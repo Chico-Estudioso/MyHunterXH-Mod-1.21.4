@@ -6,7 +6,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -18,8 +18,8 @@ import java.util.List;
 
 /**
  * NenBook: libro de Nen personalizado segun el tipo del jugador. El tipo se guarda en
- * los datos personalizados del stack. Al usarlo abre el libro guia (GUI propia), ya que
- * Patchouli no tiene release para 1.21.4.
+ * los datos personalizados del stack. Al usarlo abre el libro guia (GUI propia):
+ * Patchouli añadiría una dependencia más.
  */
 public class NenBook extends Item {
 
@@ -30,11 +30,11 @@ public class NenBook extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide()) {
             com.myhunterxh.client.ClientScreenOpener.openGuide(getType(player.getItemInHand(hand)));
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
     /** Crea un NenBook etiquetado con el tipo de Nen indicado. */

@@ -6,7 +6,6 @@ import com.myhunterxh.entity.ClanMemberEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -68,7 +67,7 @@ public final class ColiseumCrowd {
     }
 
     private static void add(ServerLevel level, BlockPos site, int i) {
-        ClanMemberEntity e = ModEntities.CLAN_MEMBER.get().create(level, EntitySpawnReason.EVENT);
+        ClanMemberEntity e = ModEntities.CLAN_MEMBER.get().create(level);
         if (e == null) return;
         Post post = POSTS.get(i);
         Vec3 at = Coliseum.at(site, post.at);

@@ -3,28 +3,27 @@ package com.myhunterxh.items;
 import com.myhunterxh.hunt.HuntForge;
 import com.myhunterxh.hunt.HuntSet;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 
 import java.util.List;
 
 /** Pieza de una armadura de caza. Lo que protege y lo que da lo pone la forja, según su letra. */
-public class HuntArmorItem extends Item {
+public class HuntArmorItem extends ArmorItem {
 
     private final HuntSet set;
-    private final ArmorType type;
 
-    public HuntArmorItem(HuntSet set, ArmorType type, Properties properties) {
-        super(properties);
+    public HuntArmorItem(HuntSet set, Holder<ArmorMaterial> material, ArmorItem.Type type, Properties properties) {
+        super(material, type, properties);
         this.set = set;
-        this.type = type;
     }
 
     public HuntSet set() { return set; }
-    public ArmorType armorType() { return type; }
+    public ArmorItem.Type armorType() { return getType(); }
 
     /** Aura máxima que da esta pieza, con su letra y su temple. */
     public double auraBonus(ItemStack stack) { return set.auraBonus(HuntGrade.of(stack)) * HuntForge.temperPower(HuntGrade.temper(stack)); }

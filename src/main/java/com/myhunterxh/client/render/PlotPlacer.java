@@ -11,7 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.ShapeRenderer;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Rotation;
@@ -66,7 +66,7 @@ public final class PlotPlacer {
         BlockPos now = null;
         if (mc.player.pick(REACH, 1, false) instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
             BlockPos.MutableBlockPos ground = hit.getBlockPos().mutable();
-            while (ground.getY() > mc.level.getMinY() && mc.level.getBlockState(ground).canBeReplaced()) ground.move(0, -1, 0);
+            while (ground.getY() > mc.level.getMinBuildHeight() && mc.level.getBlockState(ground).canBeReplaced()) ground.move(0, -1, 0);
             now = Plots.corner(kind, turn, ground.immutable());
         }
         if (now == null) problem = null;
@@ -106,11 +106,11 @@ public final class PlotPlacer {
         pose.translate(origin.getX() - eye.x, origin.getY() - eye.y, origin.getZ() - eye.z);
         PlanView.ghost(pose, buffers, kind, turn);
         buffers.endBatch();
-        ShapeRenderer.renderLineBox(pose, buffers.getBuffer(RenderType.lines()), -0.02, 0.98, -0.02, w + 0.02, 1.08, d + 0.02, r, g, b, 1);
+        LevelRenderer.renderLineBox(pose, buffers.getBuffer(RenderType.lines()), -0.02, 0.98, -0.02, w + 0.02, 1.08, d + 0.02, r, g, b, 1);
         // La puerta: una marca delante del centro de la fachada.
         Building at = new Building(0, kind, BlockPos.ZERO, turn);
         BlockPos door = at.at(kind.width / 2, 1, -1);
-        ShapeRenderer.renderLineBox(pose, buffers.getBuffer(RenderType.lines()), door.getX() + 0.1, 1, door.getZ() + 0.1, door.getX() + 0.9, 3, door.getZ() + 0.9, 1, 0.82F, 0.24F, 1);
+        LevelRenderer.renderLineBox(pose, buffers.getBuffer(RenderType.lines()), door.getX() + 0.1, 1, door.getZ() + 0.1, door.getX() + 0.9, 3, door.getZ() + 0.9, 1, 0.82F, 0.24F, 1);
         buffers.endBatch(RenderType.lines());
         pose.popPose();
     }

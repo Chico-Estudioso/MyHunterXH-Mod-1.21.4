@@ -9,9 +9,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
@@ -37,13 +38,13 @@ public class RelicItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.success(player.getItemInHand(hand));
         }
         INenCapability cap = NenCapabilityProvider.get(player);
         if (cap == null) {
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
         boolean already = bossId.equals(cap.getEquippedRelic());
         cap.setEquippedRelic(already ? "" : bossId);
@@ -55,7 +56,7 @@ public class RelicItem extends Item {
                 Component.translatable("item.myhunterxh.relic_" + bossId)), true);
         level.playSound(null, player.blockPosition(),
                 ModSounds.vanilla("block.amethyst_block.chime"), SoundSource.PLAYERS, 0.7F, 0.8F);
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
     @Override

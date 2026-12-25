@@ -13,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Relative;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
@@ -70,7 +69,7 @@ public final class ExpeditionAccess {
         if (level == null) return;
         Vec3 at = spot(level, site);
         p.stopRiding();
-        p.teleportTo(level, at.x, at.y, at.z, Set.<Relative>of(), 180.0F, 0.0F, true);
+        p.teleportTo(level, at.x, at.y, at.z, Set.of(), 180.0F, 0.0F);
         p.resetFallDistance();
     }
 

@@ -156,7 +156,7 @@ public final class ColiseumTravel {
 
     private static void move(ServerPlayer p, ServerLevel to, Vec3 at, float yaw) {
         p.stopRiding();
-        p.teleportTo(to, at.x, at.y, at.z, Set.of(), yaw, 0, false);
+        p.teleportTo(to, at.x, at.y, at.z, Set.of(), yaw, 0);
         p.resetFallDistance();
         to.playSound(null, p.blockPosition(), ModSounds.vanilla("entity.player.teleport"), SoundSource.PLAYERS, 0.6F, 1.0F);
     }

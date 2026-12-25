@@ -7,7 +7,7 @@ import com.myhunterxh.shu.ShuCategory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -28,18 +28,18 @@ public class ShuSealItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND) return InteractionResultHolder.pass(player.getItemInHand(hand));
 
         ItemStack tool = player.getOffhandItem();
         if (ShuCategory.of(tool) == null) {
             if (!level.isClientSide()) {
                 player.displayClientMessage(Component.translatable("shu.myhunterxh.seal_need_tool"), true);
             }
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
         if (NenImbuedItem.isPermanent(tool)) {
-            return InteractionResult.PASS; // ya sellada
+            return InteractionResultHolder.pass(player.getItemInHand(hand)); // ya sellada
         }
 
         if (!level.isClientSide()) {
@@ -51,7 +51,7 @@ public class ShuSealItem extends Item {
             player.displayClientMessage(Component.translatable("shu.myhunterxh.seal_applied",
                     tool.getHoverName()), true);
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
     @Override

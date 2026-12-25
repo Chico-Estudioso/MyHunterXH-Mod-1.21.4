@@ -1,5 +1,10 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": "minecraft:deepslate_tiles",
-  "result": { "id": "myhunterxh:mafia_floor", "count": 1 }
+  "ingredient": {
+    "item": "minecraft:deepslate_tiles"
+  },
+  "result": {
+    "id": "myhunterxh:mafia_floor",
+    "count": 1
+  }
 }

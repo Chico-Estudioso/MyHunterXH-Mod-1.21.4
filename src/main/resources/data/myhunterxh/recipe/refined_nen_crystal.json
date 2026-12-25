@@ -1,9 +1,18 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "myhunterxh:nen_gem",
-    "minecraft:diamond",
-    "minecraft:emerald"
+    {
+      "item": "myhunterxh:nen_gem"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:emerald"
+    }
   ],
-  "result": { "id": "myhunterxh:refined_nen_crystal", "count": 1 }
+  "result": {
+    "id": "myhunterxh:refined_nen_crystal",
+    "count": 1
+  }
 }

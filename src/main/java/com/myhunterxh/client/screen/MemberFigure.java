@@ -7,7 +7,6 @@ import com.myhunterxh.entity.ClanMemberEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.EntitySpawnReason;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -21,7 +20,7 @@ final class MemberFigure {
     void render(GuiGraphics g, Member m, CompoundTag robe, int x1, int y1, int x2, int y2, int mouseX, int mouseY) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
-        ClanMemberEntity e = made.computeIfAbsent(m.id, id -> ModEntities.CLAN_MEMBER.get().create(mc.level, EntitySpawnReason.LOAD));
+        ClanMemberEntity e = made.computeIfAbsent(m.id, id -> ModEntities.CLAN_MEMBER.get().create(mc.level));
         if (e == null) return;
         e.dress(m);
         e.wear(robe);

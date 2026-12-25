@@ -19,7 +19,6 @@ import com.myhunterxh.robe.RobeZone;
 import com.myhunterxh.robe.Sticker;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -337,7 +336,7 @@ public class RobeScreen extends NenScreen {
 
     private static void sticker(GuiGraphics g, Sticker s, int x, int y, int size, int tint) {
         int side = Sticker.SIZE;
-        g.blit(RenderType::guiTextured, RobeLooks.STICKERS, x, y, s.ordinal() * side, 0, size, size, side, side, Sticker.values().length * side, side, tint);
+        NenUI.image(g, RobeLooks.STICKERS, x, y, size, size, s.ordinal() * side, 0, side, side, Sticker.values().length * side, side, tint);
     }
 
     // ── Vestuario ─────────────────────────────────────────────────────────────

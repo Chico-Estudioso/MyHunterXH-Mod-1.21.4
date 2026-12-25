@@ -1,6 +1,7 @@
 package com.myhunterxh.client.hud;
 
 import com.myhunterxh.common.registry.ModCapabilities;
+import com.myhunterxh.hatsu.Dust;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.particle.AuraParticleOptions;
@@ -117,7 +118,7 @@ public final class AuraParticleHandler {
         if (cap == null || !cap.isNenUnlocked()) return;
         if (!cap.isNenActivated() || cap.getActiveTechnique() == NenTechnique.ZETSU) return;
 
-        DustParticleOptions dust = new DustParticleOptions(cap.auraColor(), 0.8F);
+        DustParticleOptions dust = Dust.of(cap.auraColor(), 0.8F);
         var random = entity.getRandom();
         double angle = random.nextDouble() * Math.PI * 2.0;
         double r = entity.getBbWidth() * 0.8;
@@ -139,7 +140,7 @@ public final class AuraParticleHandler {
         INenCapability cap = entity.getData(ModCapabilities.NEN);
         if (cap == null || !cap.isNenUnlocked()) return;
 
-        DustParticleOptions dust = new DustParticleOptions(cap.auraColor(), 1.0F);
+        DustParticleOptions dust = Dust.of(cap.auraColor(), 1.0F);
         var random = entity.getRandom();
         for (int i = 0; i < 2; i++) {
             double ox = (random.nextDouble() - 0.5) * entity.getBbWidth() * 1.4;

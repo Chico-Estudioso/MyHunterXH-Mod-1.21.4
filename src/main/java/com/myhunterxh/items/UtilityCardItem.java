@@ -8,7 +8,7 @@ import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,13 +36,13 @@ public class UtilityCardItem extends Item implements CardItem {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide() || !(player instanceof ServerPlayer sp)) {
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.success(player.getItemInHand(hand));
         }
         INenCapability cap = NenCapabilityProvider.get(sp);
         if (cap == null) {
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
         cap.addCard(cardId, 1);
         NenCapabilityProvider.sync(sp);
@@ -51,7 +51,7 @@ public class UtilityCardItem extends Item implements CardItem {
         }
         sp.displayClientMessage(Component.translatable("card.myhunterxh.deposited",
                 Component.translatable("item.myhunterxh.card_" + cardId)), true);
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
     @Override

@@ -10,7 +10,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
-import software.bernie.geckolib.renderer.GeoRenderer;
 
 /** La gente del clan: el modelo de todos, con su cara. */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID, value = Dist.CLIENT)
@@ -19,7 +18,7 @@ public class ClanMemberRenderer extends GeoEntityRenderer<ClanMemberEntity> {
     public ClanMemberRenderer(EntityRendererProvider.Context context) {
         super(context, new NenNpcModel<>() {
             @Override
-            public ResourceLocation getTextureResource(ClanMemberEntity e, GeoRenderer<ClanMemberEntity> renderer) { return MemberSkins.texture(e.seed(), e.job()); }
+            public ResourceLocation getTextureResource(ClanMemberEntity e) { return MemberSkins.texture(e.seed(), e.job()); }
         });
         this.shadowRadius = 0.4F;
         addRenderLayer(new UniformLayer(this));

@@ -72,8 +72,7 @@ public final class CombatNenEvents {
             INenCapability mCap = NenCapabilityProvider.getOrNull(mantoP);
             if (mCap != null && mCap.getMantoUntilTick() > mantoP.tickCount) {
                 float rdmg = NenConfig.COMMON.mauMantoDamage.get().floatValue();
-                if (rdmg > 0) mantoAtk.hurtServer(mantoP.serverLevel(),
-                        mantoP.damageSources().thorns(mantoP), rdmg);
+                if (rdmg > 0) mantoAtk.hurt(mantoP.damageSources().thorns(mantoP), rdmg);
                 applyMantoRetaliation(mantoAtk, mCap.getElementAffinity(), mantoP.serverLevel());
             }
         }

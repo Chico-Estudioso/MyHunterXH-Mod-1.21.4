@@ -11,7 +11,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -61,7 +60,7 @@ public final class Porpora {
         ServerLevel dim = player.server.getLevel(DIM);
         if (dim == null) return;
         Vec3 pos = arrival(site);
-        player.teleportTo(dim, pos.x, pos.y, pos.z, Set.<Relative>of(), 180.0F, 0.0F, true);
+        player.teleportTo(dim, pos.x, pos.y, pos.z, Set.of(), 180.0F, 0.0F);
         player.resetFallDistance();
     }
 
@@ -97,14 +96,12 @@ public final class Porpora {
         ServerLevel dest = tag.isEmpty() || id == null ? null
                 : player.server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
         if (dest != null && dest.dimension() != DIM) {
-            player.teleportTo(dest, tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"),
-                    Set.<Relative>of(), tag.getFloat("yaw"), 0.0F, true);
+            player.teleportTo(dest, tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"), Set.of(), tag.getFloat("yaw"), 0.0F);
             return;
         }
         ServerLevel overworld = player.server.overworld();
         BlockPos sp = overworld.getSharedSpawnPos();
-        player.teleportTo(overworld, sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5,
-                Set.<Relative>of(), 0.0F, 0.0F, true);
+        player.teleportTo(overworld, sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5, Set.of(), 0.0F, 0.0F);
     }
 
     /** Sitio para una arena de jefe a máximo poder: lejos de la isla y a la vista del cielo. */

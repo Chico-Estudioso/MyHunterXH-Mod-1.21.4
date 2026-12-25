@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.DelegateBakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -19,6 +18,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
 import java.util.List;
@@ -44,7 +44,7 @@ public final class MineralVeil {
 
     @SubscribeEvent
     public static void onModels(final ModelEvent.ModifyBakingResult event) {
-        Map<ModelResourceLocation, BakedModel> models = event.getBakingResult().blockStateModels();
+        Map<ModelResourceLocation, BakedModel> models = event.getModels();
         for (Mineral m : Mineral.values()) {
             BlockState base = m.base().defaultBlockState();
             ModelResourceLocation key = BlockModelShaper.stateToModelLocation(m.ore().defaultBlockState());
@@ -54,7 +54,7 @@ public final class MineralVeil {
         }
     }
 
-    private static final class Veiled extends DelegateBakedModel {
+    private static final class Veiled extends BakedModelWrapper<BakedModel> {
 
         private final BakedModel stone;
         private final BlockState base;
@@ -71,16 +71,16 @@ public final class MineralVeil {
 
         @Override
         public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource random) {
-            return known() ? parent.getQuads(state, side, random) : stone.getQuads(base, side, random);
+            return known() ? originalModel.getQuads(state, side, random) : stone.getQuads(base, side, random);
         }
 
         @Override
         public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource random, ModelData data, RenderType type) {
-            return known() ? parent.getQuads(state, side, random, data, type) : stone.getQuads(base, side, random, ModelData.EMPTY, null);
+            return known() ? originalModel.getQuads(state, side, random, data, type) : stone.getQuads(base, side, random, ModelData.EMPTY, null);
         }
 
         @Override
-        public TextureAtlasSprite getParticleIcon() { return (known() ? parent : stone).getParticleIcon(); }
+        public TextureAtlasSprite getParticleIcon() { return (known() ? originalModel : stone).getParticleIcon(); }
 
         @Override
         public TextureAtlasSprite getParticleIcon(ModelData data) { return getParticleIcon(); }

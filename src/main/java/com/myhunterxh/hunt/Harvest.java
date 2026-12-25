@@ -154,7 +154,7 @@ public final class Harvest {
         give(p, HuntPartItem.create(kind, prey.id(), grade, twice ? 2 : 1));
         AlphaKind alpha = prey.alpha();
         if (alpha != null && kind == alpha.trophyPart && grade.atLeast(Grade.B)) {
-            for (String id : alpha.trophies) give(p, new ItemStack(BuiltInRegistries.ITEM.getValue(com.myhunterxh.MyHunterXH.id(id))));
+            for (String id : alpha.trophies) give(p, new ItemStack(BuiltInRegistries.ITEM.get(com.myhunterxh.MyHunterXH.id(id))));
         }
         return 0;
     }

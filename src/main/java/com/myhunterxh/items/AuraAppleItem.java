@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -39,10 +39,10 @@ public class AuraAppleItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         INenCapability cap = NenCapabilityProvider.getOrNull(player);
         if (cap == null || !cap.isNenUnlocked()) {
-            return InteractionResult.PASS;
+            return InteractionResultHolder.pass(player.getItemInHand(hand));
         }
         if (cap.getHatsuCooldown(CD_KEY) > 0) {
             if (!level.isClientSide()) {
@@ -50,7 +50,7 @@ public class AuraAppleItem extends Item {
                 player.displayClientMessage(
                         Component.translatable("item.myhunterxh.nen_apple.cooldown", mins), true);
             }
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
 
         if (!level.isClientSide() && player instanceof ServerPlayer sp) {
@@ -62,7 +62,7 @@ public class AuraAppleItem extends Item {
             if (!sp.getAbilities().instabuild) player.getItemInHand(hand).shrink(1);
             sp.displayClientMessage(Component.translatable("item.myhunterxh.nen_apple.active"), true);
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
     @Override

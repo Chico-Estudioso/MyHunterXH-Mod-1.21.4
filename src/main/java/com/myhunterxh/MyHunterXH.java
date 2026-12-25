@@ -18,7 +18,7 @@ import org.slf4j.Logger;
 
 /**
  * Clase principal del mod MyHunterXH.
- * Punto de entrada para NeoForge 1.21.4. Registra los DeferredRegister en el
+ * Punto de entrada para NeoForge 1.21.1. Registra los DeferredRegister en el
  * bus del mod y engancha los eventos de ciclo de vida y red.
  */
 @Mod(MyHunterXH.MOD_ID)

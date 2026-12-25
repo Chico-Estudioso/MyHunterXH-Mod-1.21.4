@@ -174,7 +174,7 @@ public final class Pegasus extends PairKit {
         if (then == null) return false;
         f.line(p.position().add(0, 1, 0), then.at.add(0, 1, 0), 0.3F);
         if (p.isPassenger()) p.stopRiding();
-        p.teleportTo(level(), then.at.x, then.at.y, then.at.z, java.util.Set.of(), then.yaw, then.pitch, true);
+        p.teleportTo(level(), then.at.x, then.at.y, then.at.z, java.util.Set.of(), then.yaw, then.pitch);
         p.setDeltaMovement(Vec3.ZERO);
         p.resetFallDistance();
         if (then.health > p.getHealth()) p.setHealth(Math.min(p.getMaxHealth(), then.health));

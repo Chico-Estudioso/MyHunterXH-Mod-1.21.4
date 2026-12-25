@@ -19,7 +19,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Relative;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -88,7 +87,7 @@ public final class IslandAccess {
         if (back == null) {
             goHome(p);
         } else {
-            p.teleportTo(p.serverLevel(), back.x, back.y, back.z, Set.<Relative>of(), p.getYRot(), p.getXRot(), true);
+            p.teleportTo(p.serverLevel(), back.x, back.y, back.z, Set.of(), p.getYRot(), p.getXRot());
             p.resetFallDistance();
         }
         p.displayClientMessage(why, true);

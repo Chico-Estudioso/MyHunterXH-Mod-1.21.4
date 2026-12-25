@@ -340,7 +340,7 @@ public final class Innate {
         try {
             for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(radius),
                     e -> e != p && e.isAlive() && !e.isAlliedTo(p) && e.distanceTo(p) <= radius)) {
-                foe.hurtServer(level, p.damageSources().playerAttack(p), damage);
+                foe.hurt(p.damageSources().playerAttack(p), damage);
             }
         } finally {
             HatsuTechnique.endCast();

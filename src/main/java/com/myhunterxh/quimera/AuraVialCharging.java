@@ -1,12 +1,12 @@
 package com.myhunterxh.quimera;
 
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.hatsu.Dust;
 import com.myhunterxh.items.AuraVialItem;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -139,7 +139,7 @@ public final class AuraVialCharging {
     }
 
     private static void particles(ServerLevel level, Vec3 pos, int rgb) {
-        level.sendParticles(new DustParticleOptions(rgb, 1.0F), pos.x, pos.y, pos.z, 3, 0.15, 0.15, 0.15, 0.0);
+        level.sendParticles(Dust.of(rgb, 1.0F), pos.x, pos.y, pos.z, 3, 0.15, 0.15, 0.15, 0.0);
     }
 
     /** Uno de los dos tipos adyacentes (afines) al tuyo, al azar. */

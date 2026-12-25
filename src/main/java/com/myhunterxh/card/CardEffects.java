@@ -24,10 +24,8 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
@@ -52,8 +50,7 @@ public final class CardEffects {
     public static boolean returnHome(ServerPlayer player) {
         ServerLevel overworld = player.server.overworld();
         BlockPos spawn = overworld.getSharedSpawnPos();
-        player.teleportTo(overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
-                Set.<Relative>of(), player.getYRot(), player.getXRot(), true);
+        player.teleportTo(overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot());
         player.displayClientMessage(Component.translatable("card.effect.myhunterxh.return"), true);
         return true;
     }
@@ -113,7 +110,7 @@ public final class CardEffects {
         if (!Porpora.isInside(p)) return cannot(p, "island");
         if (Trainings.isTraining(p)) return cannot(p, "busy");
         Vec3 to = Porpora.arrival(IslandSite.SANTUARIO);
-        p.teleportTo(p.serverLevel(), to.x, to.y, to.z, Set.<Relative>of(), p.getYRot(), 0.0F, true);
+        p.teleportTo(p.serverLevel(), to.x, to.y, to.z, Set.of(), p.getYRot(), 0.0F);
         sound(p, "entity.enderman.teleport", 1.2F);
         return done(p, "sanctuary");
     }
@@ -238,7 +235,7 @@ public final class CardEffects {
     public static boolean guardian(ServerPlayer p) {
         INenCapability cap = NenCapabilityProvider.get(p);
         if (!cap.isNenUnlocked()) return cannot(p, "nen");
-        NenBeastEntity beast = ModEntities.NEN_BEAST.get().create(p.serverLevel(), EntitySpawnReason.MOB_SUMMONED);
+        NenBeastEntity beast = ModEntities.NEN_BEAST.get().create(p.serverLevel());
         if (beast == null) return false;
         Vec3 at = beside(p, 0, 2.0);
         beast.moveTo(at.x, at.y, at.z, p.getYRot(), 0.0F);

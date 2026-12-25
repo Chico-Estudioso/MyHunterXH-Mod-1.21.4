@@ -6,8 +6,15 @@
     "SSS"
   ],
   "key": {
-    "C": "myhunterxh:nen_gem",
-    "S": "minecraft:stone"
+    "C": {
+      "item": "myhunterxh:nen_gem"
+    },
+    "S": {
+      "item": "minecraft:stone"
+    }
   },
-  "result": { "id": "myhunterxh:meditation_stone", "count": 1 }
+  "result": {
+    "id": "myhunterxh:meditation_stone",
+    "count": 1
+  }
 }

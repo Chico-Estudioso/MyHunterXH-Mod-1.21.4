@@ -1,9 +1,9 @@
 package com.myhunterxh.hatsu;
 
+import com.myhunterxh.hatsu.Dust;
 import com.myhunterxh.nen.mau.MauEffects;
 import com.myhunterxh.particle.GlowParticleOptions;
 import com.myhunterxh.particle.WaveParticleOptions;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -53,10 +53,10 @@ public final class NenSeed implements MauEffects.Active {
     public static void burst(ServerLevel level, ServerPlayer owner, Vec3 at, double radius, int color, float damage) {
         for (LivingEntity t : Aim.near(level, at, radius, owner)) {
             t.invulnerableTime = 0;
-            t.hurtServer(level, owner.damageSources().playerAttack(owner), damage);
+            t.hurt(owner.damageSources().playerAttack(owner), damage);
         }
         level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.4, at.z, 2, 0.4, 0.2, 0.4, 0);
-        level.sendParticles(new DustParticleOptions(color, 1.8F), at.x, at.y + 0.6, at.z, 40, radius * 0.4, 0.5, radius * 0.4, 0.05);
+        level.sendParticles(Dust.of(color, 1.8F), at.x, at.y + 0.6, at.z, 40, radius * 0.4, 0.5, radius * 0.4, 0.05);
         level.sendParticles(new WaveParticleOptions(color, (float) radius * 1.4F, true), at.x, at.y + 0.1, at.z, 1, 0, 0, 0, 0);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.9F, 1.3F);
     }
@@ -68,7 +68,7 @@ public final class NenSeed implements MauEffects.Active {
         if (age % 5 == 0) {
             level.sendParticles(new GlowParticleOptions(color, 0.5F), at.x, at.y + 0.25, at.z, 1, 0.05, 0.05, 0.05, 0);
             double a = age * 0.3;
-            level.sendParticles(new DustParticleOptions(color, 0.8F), at.x + Math.cos(a) * radius, at.y + 0.1, at.z + Math.sin(a) * radius, 1, 0, 0, 0, 0);
+            level.sendParticles(Dust.of(color, 0.8F), at.x + Math.cos(a) * radius, at.y + 0.1, at.z + Math.sin(a) * radius, 1, 0, 0, 0, 0);
         }
         if (age < ROOTS || age % 2 != 0 || Aim.near(level, at, radius, owner).isEmpty()) return true;
         burst.run();

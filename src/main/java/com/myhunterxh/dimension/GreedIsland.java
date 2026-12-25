@@ -10,7 +10,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Relative;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -71,8 +70,7 @@ public final class GreedIsland {
         BlockPos center = nextArena();
         ArenaPlan.build(dim, center, "meruem", BossMode.NORMAL);
         BlockPos spawn = center.above();
-        player.teleportTo(dim, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
-                Set.<Relative>of(), 0.0F, 0.0F, true);
+        player.teleportTo(dim, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, Set.of(), 0.0F, 0.0F);
         return center;
     }
 
@@ -89,15 +87,13 @@ public final class GreedIsland {
         if (r != null) {
             ServerLevel dest = server.getLevel(r.dim());
             if (dest != null) {
-                player.teleportTo(dest, r.pos().x, r.pos().y, r.pos().z,
-                        Set.<Relative>of(), r.yRot(), r.xRot(), true);
+                player.teleportTo(dest, r.pos().x, r.pos().y, r.pos().z, Set.of(), r.yRot(), r.xRot());
                 return;
             }
         }
         // Red de seguridad: spawn del overworld.
         ServerLevel overworld = server.overworld();
         BlockPos sp = overworld.getSharedSpawnPos();
-        player.teleportTo(overworld, sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5,
-                Set.<Relative>of(), 0.0F, 0.0F, true);
+        player.teleportTo(overworld, sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5, Set.of(), 0.0F, 0.0F);
     }
 }

@@ -3,6 +3,7 @@ package com.myhunterxh.client.screen;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.client.render.Pixels;
 import com.myhunterxh.client.ui.GuiActor;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.dimension.island.IslandChart;
@@ -13,7 +14,6 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.IslandMapActionPacket;
 import com.myhunterxh.network.OpenIslandMapPacket;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -81,8 +81,7 @@ public class IslandMapScreen extends NenScreen {
         g.fill(x, y, x + MAP, y + MAP, 0xFF1A2748);
         if (chart.isDone() && !chart.isCompletedExceptionally()) {
             paint(chart.join());
-            g.blit(RenderType::guiTextured, TEXTURE, x, y, 0, 0, MAP, MAP, IslandChart.SIZE, IslandChart.SIZE,
-                    IslandChart.SIZE, IslandChart.SIZE);
+            NenUI.image(g, TEXTURE, x, y, MAP, MAP, 0, 0, IslandChart.SIZE, IslandChart.SIZE, IslandChart.SIZE, IslandChart.SIZE, 0xFFFFFFFF);
         }
         IslandSite hovered = siteAt(mouseX, mouseY);
         for (IslandSite site : IslandSite.values()) {
@@ -115,7 +114,7 @@ public class IslandMapScreen extends NenScreen {
         painted = data.open();
         NativeImage image = new NativeImage(IslandChart.SIZE, IslandChart.SIZE, false);
         for (int row = 0; row < IslandChart.SIZE; row++) {
-            for (int col = 0; col < IslandChart.SIZE; col++) image.setPixel(col, row, c.color(col, row, painted));
+            for (int col = 0; col < IslandChart.SIZE; col++) Pixels.set(image, col, row, c.color(col, row, painted));
         }
         this.minecraft.getTextureManager().register(TEXTURE, new DynamicTexture(image));
     }

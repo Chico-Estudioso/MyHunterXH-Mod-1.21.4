@@ -154,7 +154,7 @@ public abstract class Training {
 
     /** Partículas que se ven desde lejos, solo para quien entrena. */
     protected final void show(ParticleOptions particle, double x, double y, double z, int count, double spread, double speed) {
-        level().sendParticles(player, particle, true, true, x, y, z, count, spread, spread, spread, speed);
+        level().sendParticles(player, particle, true, x, y, z, count, spread, spread, spread, speed);
     }
 
     /** Deja el aura llena para empezar en igualdad. */

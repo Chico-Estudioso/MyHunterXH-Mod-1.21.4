@@ -1,9 +1,9 @@
 package com.myhunterxh.hatsu;
 
+import com.myhunterxh.hatsu.Dust;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.mau.MauEffects;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -70,7 +70,7 @@ public final class NenZone implements MauEffects.Active {
     }
 
     private void ambient() {
-        level.sendParticles(new DustParticleOptions(color, 1.3F),
+        level.sendParticles(Dust.of(color, 1.3F),
                 center.x, center.y + 0.3, center.z, 12, radius * 0.6, 0.2, radius * 0.6, 0.01);
         ParticleOptions accent = switch (kind) {
             case FIRE -> ParticleTypes.FLAME;
@@ -92,16 +92,16 @@ public final class NenZone implements MauEffects.Active {
         t.invulnerableTime = 0; // su pulso cuenta aunque acabe de recibir otro golpe
         switch (kind) {
             case FIRE -> {
-                t.hurtServer(level, src, damage);
+                t.hurt(src, damage);
                 t.setRemainingFireTicks(60);
             }
             case FROST -> {
-                t.hurtServer(level, src, damage * 0.5F);
+                t.hurt(src, damage * 0.5F);
                 t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, interval + 20, 3));
                 t.setTicksFrozen(t.getTicksFrozen() + 80);
             }
             case POISON -> {
-                t.hurtServer(level, src, damage * 0.5F);
+                t.hurt(src, damage * 0.5F);
                 t.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 1));
             }
             case VOID -> {
@@ -112,7 +112,7 @@ public final class NenZone implements MauEffects.Active {
                     t.push(v.x, 0.05, v.z);
                     t.hurtMarked = true;
                 }
-                t.hurtServer(level, src, damage);
+                t.hurt(src, damage);
             }
         }
     }

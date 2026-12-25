@@ -16,7 +16,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
@@ -110,8 +109,8 @@ public class ClanMemberEntity extends AbstractNenNpc implements Coach {
     // ── Lo que toca ───────────────────────────────────────────────────────────
 
     @Override
-    protected void customServerAiStep(ServerLevel level) {
-        super.customServerAiStep(level);
+    protected void customServerAiStep() {
+        super.customServerAiStep();
         if (lesson != null || tickCount % 10 != 0) return;
         if (post >= 0) {
             if (!ColiseumCrowd.stays(this)) discard();
@@ -180,9 +179,9 @@ public class ClanMemberEntity extends AbstractNenNpc implements Coach {
     public boolean isBusy() { return lesson != null; }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         if (lesson != null && source.getEntity() == lesson.player && lesson.hasBegun()) lesson.hit(this);
-        return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && super.hurtServer(level, source, amount);
+        return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && super.hurt(source, amount);
     }
 
     @Override
