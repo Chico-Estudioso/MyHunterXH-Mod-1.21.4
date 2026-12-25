@@ -76,7 +76,7 @@ public final class Member {
     public static int cap(int mastery) { return CAPS[Mth.clamp(mastery, 0, MASTERY)]; }
 
     /** Marcas que hacen falta para pasar de una maestría a la siguiente. */
-    public static int medalsFor(int mastery) { return 2 * (mastery + 1); }
+    public static int medalsFor(int mastery) { return mastery + 1; }
 
     public Component rank() {
         return stars < 0 ? Component.translatable("clan.myhunterxh.unranked") : Component.literal("★" + stars);

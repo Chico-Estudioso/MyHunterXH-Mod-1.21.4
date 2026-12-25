@@ -20,6 +20,13 @@ Las bestias, las personas y las cinco Calamidades del Continente, en cuanto haya
   que falta. La cama, siempre en el GPS.
 - **Coliseo** con luchadores propios. Hisoka te espera en el piso 200.
 
+**El indicador de aura, nuevo** (abajo a la izquierda). El mismo concepto, legible de un vistazo.
+
+- Tu aura se mueve como un líquido dentro del **hexágono del Nen**, con el vértice de tu tipo encendido. Lo que acabas de gastar se queda un instante en claro.
+- **Un dibujo por técnica** con su tecla, y los segundos cuando se recarga. Lo que aún no sabes hacer es solo un punto.
+- Al lado, con letras: qué llevas puesto, desde cuándo, y **cuánta aura ganas o gastas por segundo**.
+- El chat pasa por encima en vez de taparlo.
+
 **Tu clan.** Con dos renaceres y 250.000 Jenny. Netero te da un estandarte: plántalo donde quieras.
 
 - **Un pueblo que se levanta solo.** Eliges un edificio, lo ves entero en su sitio antes de pagarlo y quien construye lo pone bloque a bloque. Diez edificios, tres niveles.

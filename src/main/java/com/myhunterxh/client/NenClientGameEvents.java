@@ -6,7 +6,6 @@ import com.myhunterxh.client.hud.AuraParticleHandler;
 import com.myhunterxh.client.screen.HatsuLoadoutScreen;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.common.config.NenConfig;
-import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.items.NenImbuedItem;
 import com.myhunterxh.nen.NenType;

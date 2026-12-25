@@ -259,18 +259,18 @@ public final class ClanTests {
 
     /**
      * Sesenta días (veinte horas de juego) de alguien que se pasa por el clan cada diez minutos. Una vez sin poner un Jenny suyo, y otras
-     * poniendo algo al día las dos primeras semanas.
+     * poniendo algo cada uno de los diez primeros días.
      */
     @GameTest(template = FLOOR, timeoutTicks = 200)
     public static void economy(GameTestHelper helper) {
-        for (int gift : new int[] {0, 1_500, 4_000}) for (int seed = 1; seed <= 2; seed++) {
+        for (int gift : new int[] {0, 3_000, 8_000}) for (int seed = 1; seed <= 2; seed++) {
             RandomSource random = RandomSource.create(seed * 77L);
             Clan clan = ClanDebug.start(random);
             clan.rebirths = 2;
             for (Errand e : Errand.values()) if (e.realm != null) clan.routes.add(e.realm.id);
             Purse purse = new Purse();
             for (int day = 1; day <= 60; day++) {
-                if (day <= 14) purse.given += clan.earn(gift);
+                if (day <= 10) purse.given += clan.earn(gift);
                 for (int half = 0; half < 2; half++) {
                     manage(clan, purse, random);
                     int before = clan.jenny;
@@ -284,8 +284,8 @@ public final class ClanTests {
                         clan.members.stream().mapToInt(Member::power).sum() / clan.members.size(),
                         clan.buildings.stream().map(b -> b.kind.id.substring(0, 3) + b.level).toList(), clan.hungry ? " HAMBRE" : clan.unpaid ? " SIN COBRAR" : "");
                 purse.income = 0;
-                if (day == 20 && gift > 1_500 && clan.level() < 3) helper.fail("A los veinte días el clan no pasa de nivel " + clan.level());
-                if (day == 60 && gift > 1_500 && clan.members.stream().noneMatch(m -> m.stars >= 1)) helper.fail("En sesenta días nadie pasa de Cazador");
+                if (day == 20 && gift > 3_000 && clan.level() < 3) helper.fail("A los veinte días el clan no pasa de nivel " + clan.level());
+                if (day == 60 && gift > 3_000 && clan.members.stream().noneMatch(m -> m.stars >= 3)) helper.fail("En sesenta días nadie llega a ★3");
             }
         }
         helper.succeed();
@@ -311,15 +311,18 @@ public final class ClanTests {
             clan.assign(m, j);
         }
         // Obras: lo más barato que se pueda pagar, con los materiales puestos de fuera solo el primer día.
-        BuildingKind[] plan = {BuildingKind.SEDE, BuildingKind.CASA, BuildingKind.HUERTO, BuildingKind.ASERRADERO, BuildingKind.MERCADO, BuildingKind.DOJO, BuildingKind.MINA, BuildingKind.CASA,
-                BuildingKind.FRAGUA, BuildingKind.CASA, BuildingKind.ENFERMERIA, BuildingKind.CASA, BuildingKind.EMBARCADERO, BuildingKind.CASA};
-        for (BuildingKind kind : plan) {
-            if (ClanActions.refusal(clan, kind) != null || !pay(clan, kind.cost(1), purse, 0)) continue;
+        BuildingKind[] plan = {BuildingKind.SEDE, BuildingKind.CASA, BuildingKind.HUERTO, BuildingKind.DOJO, BuildingKind.MINA, BuildingKind.MERCADO, BuildingKind.CASA, BuildingKind.ASERRADERO,
+                BuildingKind.FRAGUA, BuildingKind.CASA, BuildingKind.EMBARCADERO, BuildingKind.ENFERMERIA, BuildingKind.CASA, BuildingKind.CASA};
+        List<BuildingKind> later = List.of(BuildingKind.DOJO, BuildingKind.SEDE, BuildingKind.MINA, BuildingKind.MERCADO, BuildingKind.FRAGUA, BuildingKind.CASA, BuildingKind.HUERTO, BuildingKind.EMBARCADERO);
+        int[] want = new int[BuildingKind.values().length];
+        for (BuildingKind kind : plan) { // por orden: si no llega para lo siguiente, se ahorra
+            if (clan.count(kind) >= ++want[kind.ordinal()] || ClanActions.refusal(clan, kind) != null) continue;
+            if (!pay(clan, kind.cost(1), purse, 0)) break;
             stand(clan, kind, 1);
             clan.addFame(15);
         }
         List<Building> old = new ArrayList<>(clan.buildings);
-        old.sort(Comparator.comparingInt((Building b) -> b.level));
+        old.sort(Comparator.comparingInt((Building b) -> b.level * 3 + (later.contains(b.kind) ? later.indexOf(b.kind) : 9)));
         for (Building b : old) {
             if (ClanActions.refusal(clan, b) != null || !pay(clan, ClanActions.next(b), purse, 1_500)) continue;
             b.begin(b.level + 1);
@@ -328,17 +331,20 @@ public final class ClanTests {
             clan.settle();
             break;
         }
-        // Una clase al día por instructor, de lo que peor lleve, con plata de media.
-        for (Member m : clan.members) {
-            if (m.job != Job.INSTRUCTOR || !m.ready()) continue;
-            int worst = 0;
-            for (int i = 1; i < m.mastery.length; i++) if (m.mastery[i] < m.mastery[worst]) worst = i;
-            if (m.mastery[worst] < 4) Dojo.learn(clan, m, worst, 2);
+        // Una clase al día por instructor, repartiéndose los atributos, con plata de media.
+        List<Member> teachers = clan.members.stream().filter(m -> m.job == Job.INSTRUCTOR).toList();
+        for (Member m : teachers) {
+            if (!m.ready() || m.classDay == clan.day()) continue;
+            int mine = teachers.indexOf(m), pick = -1;
+            for (int i = 0; i < m.mastery.length; i++) {
+                if (m.mastery[i] < Member.MASTERY && (pick < 0 || m.mastery[i] + (i % teachers.size() == mine ? 0 : 9) < m.mastery[pick] + (pick % teachers.size() == mine ? 0 : 9))) pick = i;
+            }
+            if (pick >= 0) Dojo.learn(clan, m, pick, 2);
         }
         for (Member m : List.copyOf(clan.members)) {
             int odds = 100;
             if (m.stars < 5) for (Dojo.Trial t : Dojo.Trial.values()) odds = odds * Dojo.chance(m, t, m.stars + 1) / 100;
-            if (odds > 45 && m.stars < 5 && clan.jenny > Dojo.fee(m.stars + 1) + 6 * clan.wages()) Dojo.present(clan, m);
+            if (odds > 45 && m.stars < 5 && m.ready() && clan.jenny > Dojo.fee(m.stars + 1) + 6 * clan.wages()) Dojo.present(clan, m);
         }
         // Encargos: con la menos gente posible que lo saque seis veces de cada diez.
         for (Mission m : List.copyOf(clan.offers)) {

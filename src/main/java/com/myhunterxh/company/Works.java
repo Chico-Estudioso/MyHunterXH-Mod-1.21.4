@@ -90,6 +90,10 @@ public final class Works {
         while (b.step < steps.size()) {
             Step s = steps.get(b.step);
             BlockPos at = b.at(s.x(), s.y(), s.z());
+            if (level.isOutsideBuildHeight(at)) { // en un mundo plano los cimientos llegan al fondo
+                b.step++;
+                continue;
+            }
             if (!level.isLoaded(at)) return false;
             BlockState now = level.getBlockState(at), want = s.state().rotate(b.turn);
             boolean done = s.ground() ? now.isFaceSturdy(level, at, net.minecraft.core.Direction.UP) : now.is(want.getBlock()) && sameWay(now, want);
