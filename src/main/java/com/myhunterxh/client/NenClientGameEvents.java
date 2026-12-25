@@ -197,6 +197,9 @@ public final class NenClientGameEvents {
     public static void onClientTick(final ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         CastPoses.tick(mc);
+        com.myhunterxh.client.pose.RestPoses.tick(mc);
+        com.myhunterxh.client.render.Trails.tick(mc);
+        com.myhunterxh.client.render.LitEyes.tick(mc);
         if (mc.player == null || mc.level == null) return;
 
         // Agilidad 60: doble toque lateral o atrás para esquivar.

@@ -306,7 +306,15 @@ elemento con mucha más facilidad.
 | **Sangre de asesino** | Inmune a venenos y rayos; el primer golpe sin ser visto es crítico | Los Zoldyck | Pasiva del clan (solo veneno) |
 | **Pulso perfecto** | Si actúas en el momento exacto, la técnica sale gratis | Netero | — |
 
-Hechas en #299: **Devorador**, **Señor del elemento** y **Pulso perfecto**. El resto, después.
+Hechas en #299: **Devorador**, **Señor del elemento** y **Pulso perfecto**. En #311: **Ojos encendidos**, **Mano ladrona**, **Hilo de vida** y **Sangre de
+asesino**. **Cuerpo de quimera** espera a los modelos de Blockbench.
+
+Cómo han quedado las cuatro últimas:
+
+- **Ojos encendidos:** mientras arden, las técnicas de otro tipo cuestan como propias y pegan algo más. Cada vez gasta vida máxima, como mucho la mitad, y vuelve al amanecer.
+- **Mano ladrona:** roba solo a un rival de Nen malherido, y lo deja un momento sin técnicas. A los instructores no se les roba: sería aprender sin pasar por lo que piden.
+- **Hilo de vida:** cura a los tuyos y a ti. El nudo salva a quien iba a caer, y luego tarda minutos en volver. En un combate de jefe no actúa.
+- **Sangre de asesino:** ni venenos ni rayos. El golpe por sorpresa pega más; a un jefe hay que esconderse antes.
 
 Cómo se elige: **un núcleo** de esta lista + **ajuste con puntos y contrapartes**, con las mismas reglas que el
 Creador de Hatsus. Así no hay dos iguales y ninguna sale gratis.

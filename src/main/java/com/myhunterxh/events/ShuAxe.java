@@ -41,7 +41,7 @@ public final class ShuAxe {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
         ItemStack held = player.getMainHandItem();
-        if (ShuEffects.active(player, held) != ShuApp.CUT_LINE) return;
+        if (!ShuEffects.has(player, held, ShuApp.CUT_LINE)) return;
         com.myhunterxh.shu.ShuMastery.record(player, com.myhunterxh.shu.ShuCategory.AXE);
 
         ServerLevel level = player.serverLevel();
@@ -84,7 +84,7 @@ public final class ShuAxe {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
         ItemStack held = event.getItemStack();
-        if (ShuEffects.active(player, held) != ShuApp.SKINNING) return;
+        if (!ShuEffects.has(player, held, ShuApp.SKINNING)) return;
 
         // El despiece empieza al usarla sobre el cuerpo de una presa (hunt/Harvest). Aquí, al aire, solo lo recuerda.
         player.displayClientMessage(Component.translatable("shu.myhunterxh.skinning_hint"), true);

@@ -38,7 +38,7 @@ public final class ShuFishing {
     public static void onTick(final PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (player.fishing == null) return;
-        if (ShuEffects.active(player, player.getMainHandItem()) != ShuApp.REEL_ENTITY) return;
+        if (!ShuEffects.has(player, player.getMainHandItem(), ShuApp.REEL_ENTITY)) return;
 
         Entity hooked = player.fishing.getHookedIn();
         if (hooked == null) return;
@@ -55,18 +55,19 @@ public final class ShuFishing {
     @SubscribeEvent
     public static void onFished(final ItemFishedEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        ShuApp app = ShuEffects.active(player, player.getMainHandItem());
-        if (app == null) return;
+        List<ShuApp> apps = ShuEffects.all(player, player.getMainHandItem());
+        if (apps.isEmpty()) return;
         com.myhunterxh.shu.ShuMastery.record(player, com.myhunterxh.shu.ShuCategory.FISHING_ROD);
 
-        if (app == ShuApp.TREASURE_AURA) {
+        if (apps.contains(ShuApp.TREASURE_AURA)) {
             RandomSource rng = player.level().getRandom();
             if (rng.nextFloat() < 0.5F) {
                 List<ItemStack> extra = new ArrayList<>();
                 for (ItemStack s : event.getDrops()) extra.add(s.copy());
                 event.getDrops().addAll(extra);
             }
-        } else if (app == ShuApp.ITEM_MAGNET) {
+        }
+        if (apps.contains(ShuApp.ITEM_MAGNET)) {
             Vec3 c = player.position();
             for (ItemEntity ie : player.level().getEntitiesOfClass(ItemEntity.class,
                     new AABB(c, c).inflate(MAGNET_RADIUS), e -> e.isAlive())) {

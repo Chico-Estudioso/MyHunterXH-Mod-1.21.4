@@ -108,7 +108,7 @@ public final class FirstPersonCast {
         AbstractClientPlayer player = event.getPlayer();
         if (event.getArm() != player.getMainArm() || !energyOn()) return;
         CastPoses.Frame f = CastPoses.frame(player, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
-        if (f == null || f.handsPose() != null) return;
+        if (f == null || f.handsPose() != null || f.energy() <= 0.0F) return;
         boolean right = event.getArm() == HumanoidArm.RIGHT;
         Vector3f fist = EnergyRenderer.point(event.getPoseStack(), right ? -6.0F : 6.0F, 12.0F, 0.0F);
         EnergyRenderer.draw(event.getMultiBufferSource(), fist,

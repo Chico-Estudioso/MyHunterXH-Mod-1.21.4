@@ -24,6 +24,11 @@ public final class InnateState {
     /** Técnica devorada y usos que le quedan. */
     private String devoured = "";
     private int devouredUses;
+    /** Técnica robada, o "". */
+    private String stolen = "";
+    /** Ojos encendidos: parte de la vida máxima gastada (en %), el día en que se gastó y hasta cuándo como mucho. */
+    private float burn;
+    private long burnDay, burnUntil;
     private int scenes;
 
     public InnateBuild build() { return build; }
@@ -53,6 +58,18 @@ public final class InnateState {
         devouredUses = devoured.isEmpty() ? 0 : uses;
     }
 
+    public String stolen() { return stolen; }
+    public void setStolen(String id) { stolen = id == null ? "" : id; }
+
+    public float burn() { return burn; }
+    public long burnDay() { return burnDay; }
+    public long burnUntil() { return burnUntil; }
+    public void setBurn(float percent, long day, long until) {
+        burn = Math.max(0.0F, percent);
+        burnDay = day;
+        burnUntil = until;
+    }
+
     public boolean hasSeen(int scene) { return (scenes & scene) != 0; }
     public void see(int scene) { scenes |= scene; }
     public void forget(int scene) { scenes &= ~scene; }
@@ -64,6 +81,10 @@ public final class InnateState {
         tag.putString("dormant", dormantHatsu);
         tag.putString("devoured", devoured);
         tag.putInt("devouredUses", devouredUses);
+        tag.putString("stolen", stolen);
+        tag.putFloat("burn", burn);
+        tag.putLong("burnDay", burnDay);
+        tag.putLong("burnUntil", burnUntil);
         tag.putInt("scenes", scenes);
         if (build != null) tag.put("build", saveBuild(build));
         return tag;
@@ -74,6 +95,8 @@ public final class InnateState {
         formerLevel = Math.max(0, tag.getInt("formerLevel"));
         dormantHatsu = tag.getString("dormant");
         setDevoured(tag.getString("devoured"), tag.getInt("devouredUses"));
+        stolen = tag.getString("stolen");
+        setBurn(tag.getFloat("burn"), tag.getLong("burnDay"), tag.getLong("burnUntil"));
         scenes = tag.getInt("scenes");
         setBuild(tag.contains("build") ? loadBuild(tag.getCompound("build")) : null);
     }

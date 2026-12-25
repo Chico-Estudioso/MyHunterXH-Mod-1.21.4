@@ -65,7 +65,7 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
 
         int usesBefore = cap.getAbilityUsage(techniqueId);
         int mastery = com.myhunterxh.hatsu.HatsuMastery.level(usesBefore);
-        var innate = com.myhunterxh.nen.innate.Innate.boost(player, cap);
+        var innate = com.myhunterxh.nen.innate.Innate.boost(player, cap, tech);
         float cm = com.myhunterxh.hatsu.HatsuMastery.costMult(mastery)
                 * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, techniqueId)
                 * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap)

@@ -51,7 +51,7 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
             int mastery = com.myhunterxh.hatsu.HatsuMastery.level(usesBefore);
             // El segundo toque no se cobra: el aura ya se pagó en el primero.
             boolean secondTap = com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, payload.techniqueId);
-            var innate = com.myhunterxh.nen.innate.Innate.boost(player, cap);
+            var innate = com.myhunterxh.nen.innate.Innate.boost(player, cap, tech);
             float cost = secondTap ? 0.0F : tech.realCost(cap) * innate.cost();
             if (cap.getCurrentAura() < cost) {
                 player.displayClientMessage(Component.translatable("nen.myhunterxh.fail.aura"), true);

@@ -25,7 +25,9 @@ public record PrestigeActionPacket(Kind kind, String arg) implements CustomPacke
         /** El segundo salto de las botas. */
         JUMP,
         /** Recuperar los puntos de ficha. */
-        POINTS
+        POINTS,
+        /** Ponerse o quitarse algo del espejo. */
+        WEAR
     }
 
     public static final Type<PrestigeActionPacket> TYPE = new Type<>(MyHunterXH.id("prestige_action"));

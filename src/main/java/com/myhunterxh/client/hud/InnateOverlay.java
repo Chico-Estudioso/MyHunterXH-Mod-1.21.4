@@ -41,31 +41,51 @@ public final class InnateOverlay implements LayeredDraw.Layer {
         NenUI.disc(g, cx, cy, R, 0xB0100E18);
         if (left > 0) {
             NenUI.ring(g, cx, cy, R, 2, 0xFF3A3648);
-            NenUI.arc(g, cx, cy, R, 2, 0.0F, 1.0F - Mth.clamp(left / (float) Math.max(1, total(ability)), 0.0F, 1.0F), color);
+            NenUI.arc(g, cx, cy, R, 2, 0.0F, 1.0F - Mth.clamp(left / (float) Math.max(1, total(ability, cap)), 0.0F, 1.0F), color);
             g.drawCenteredString(mc.font, String.valueOf((left + 19) / 20), cx, cy - 4, 0xFFB0B0C0);
         } else {
             NenUI.ring(g, cx, cy, R, 2, color);
             g.drawCenteredString(mc.font, NenKeyMappings.INNATE.getTranslatedKeyMessage(), cx, cy - 4, works ? 0xFFFFFFFF : 0xFF8A8698);
         }
-        if (ability == InnateAbility.DEVORADOR) stolen(g, mc, cap, cx, cy);
+        switch (ability) {
+            case DEVORADOR -> kept(g, mc, ability, cap.innate().devoured(), " x" + cap.innate().devouredUses(), cx, cy);
+            case LADRONA -> kept(g, mc, ability, cap.innate().stolen(), "", cx, cy);
+            case OJOS -> {
+                // Un segundo aro: lo que queda de ojos encendidos.
+                float lit = cap.getHatsuCooldown(Innate.EYES) / (float) Math.max(1.0, Innate.value(cap, 0) * 20);
+                if (lit > 0) NenUI.arc(g, cx, cy, R + 3, 2, 0.0F, Math.min(1.0F, lit), ability.color());
+                if (cap.innate().burn() > 0) g.drawString(mc.font, "-" + Math.round(cap.innate().burn()) + "% ♥", cx + R + 6, cy - 4, ability.color(), true);
+            }
+            case HILO -> {
+                int knot = cap.getHatsuCooldown(Innate.KNOT);
+                g.drawString(mc.font, knot > 0 ? Component.translatable("innate.myhunterxh.hilo.knot_in", (knot + 1199) / 1200)
+                        : Component.translatable("innate.myhunterxh.hilo.knot"), cx + R + 4, cy - 4, knot > 0 ? 0xFF8A8698 : ability.color(), true);
+            }
+            default -> {}
+        }
         if (ability == InnateAbility.PULSO && works && mc.screen == null) pulse(g, mc, cap, delta);
     }
 
-    private static int total(InnateAbility ability) {
+    private static int total(InnateAbility ability, INenCapability cap) {
         NenConfig c = NenConfig.COMMON;
         return 20 * switch (ability) {
             case DEVORADOR -> c.devourSeconds.get();
             case ELEMENTO -> c.elementSeconds.get();
             case PULSO -> c.pulseSeconds.get();
+            case OJOS -> c.eyesSeconds.get();
+            case LADRONA -> {
+                HatsuTechnique tech = HatsuRegistry.get(cap.innate().stolen());
+                yield Math.max(c.thiefSeconds.get(), tech == null ? 0 : tech.cooldownTicks() / 20);
+            }
+            case HILO -> c.threadSeconds.get();
+            case SANGRE -> c.shadowSeconds.get();
         };
     }
 
-    /** La técnica devorada y los usos que quedan. */
-    private static void stolen(GuiGraphics g, Minecraft mc, INenCapability cap, int cx, int cy) {
-        HatsuTechnique tech = HatsuRegistry.get(cap.innate().devoured());
-        if (tech == null) return;
-        String text = Component.translatable(tech.nameKey()).getString() + " x" + cap.innate().devouredUses();
-        g.drawString(mc.font, text, cx + R + 4, cy - 4, InnateAbility.DEVORADOR.color(), true);
+    /** La técnica ajena que se guarda. */
+    private static void kept(GuiGraphics g, Minecraft mc, InnateAbility ability, String id, String uses, int cx, int cy) {
+        HatsuTechnique tech = HatsuRegistry.get(id);
+        if (tech != null) g.drawString(mc.font, Component.translatable(tech.nameKey()).getString() + uses, cx + R + 4, cy - 4, ability.color(), true);
     }
 
     private static void pulse(GuiGraphics g, Minecraft mc, INenCapability cap, DeltaTracker delta) {

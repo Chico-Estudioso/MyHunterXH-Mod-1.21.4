@@ -92,6 +92,7 @@ public final class CustomHatsuCast {
     /** Efectos secundarios tras castear con éxito. */
     public static void onCast(ServerPlayer p, INenCapability cap, CustomHatsuTechnique tech) {
         ServerLevel lvl = p.serverLevel();
+        com.myhunterxh.prestige.Keepsakes.herald(p, cap, tech.data().name(), tech.data().accentColor());
         for (Counterpart c : tech.data().counterparts()) {
             switch (c) {
                 case SELF_DAMAGE -> p.hurtServer(lvl, p.damageSources().magic(), 4.0F);

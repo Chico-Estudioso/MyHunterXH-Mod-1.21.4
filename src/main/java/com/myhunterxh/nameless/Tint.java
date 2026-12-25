@@ -4,8 +4,11 @@ import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
 
-/** Los colores de aura que se compran con ceniza. Los siete últimos piden además haber vencido a ese jefe en la Fila. */
+/** Los colores de aura. Los hay que se compran con ceniza, que piden además haber vencido a un jefe en la Fila, y que deja un renacer (precio 0). */
 public enum Tint {
+    RESCOLDO(0xE0563A, 0, ""),
+    AURORA(0x8CF0C8, 0, ""),
+
     CENIZA(0xB8B0A4, 150, ""),
     HUESO(0xF2EAD0, 250, ""),
     BRASA(0xFF8A2A, 300, ""),

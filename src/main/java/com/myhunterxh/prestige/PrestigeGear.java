@@ -86,6 +86,7 @@ public final class PrestigeGear {
             case LOADOUT -> loadout(p, cap, arg.isEmpty() ? state.loadout() + 1 : number(arg));
             case JUMP -> jump(p, state);
             case POINTS -> refund(p, cap);
+            case WEAR -> Keepsakes.wear(p, arg);
         }
         if (state.takeDirty()) PrestigeSyncPacket.send(p);
     }

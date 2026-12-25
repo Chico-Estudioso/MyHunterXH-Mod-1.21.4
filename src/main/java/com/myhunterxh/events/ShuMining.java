@@ -17,6 +17,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 
 import java.util.ArrayDeque;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -47,20 +48,22 @@ public final class ShuMining {
         if (!(event.getPlayer() instanceof ServerPlayer player)) return;
 
         ItemStack held = player.getMainHandItem();
-        ShuApp app = ShuEffects.active(player, held);
-        if (app == null) return;
-        com.myhunterxh.shu.ShuMastery.record(player, app.category());
+        List<ShuApp> apps = ShuEffects.all(player, held);
+        if (apps.isEmpty()) return;
+        com.myhunterxh.shu.ShuMastery.record(player, apps.get(0).category());
 
         BlockPos origin = event.getPos();
 
         breaking = true;
         try {
-            switch (app) {
-                case MINE_3X3, DIG_3X3 -> mine3x3(player, held, origin);
-                case DIG_DIRECTIONS, DIG_TUNNEL -> digForward(player, held, origin);
-                case VEIN -> mineVein(player, held, origin);
-                case FELL_TREE -> fellTree(player, held, origin);
-                default -> { }
+            for (ShuApp app : apps) {
+                switch (app) {
+                    case MINE_3X3, DIG_3X3 -> mine3x3(player, held, origin);
+                    case DIG_DIRECTIONS, DIG_TUNNEL -> digForward(player, held, origin);
+                    case VEIN -> mineVein(player, held, origin);
+                    case FELL_TREE -> fellTree(player, held, origin);
+                    default -> { }
+                }
             }
         } finally {
             breaking = false;

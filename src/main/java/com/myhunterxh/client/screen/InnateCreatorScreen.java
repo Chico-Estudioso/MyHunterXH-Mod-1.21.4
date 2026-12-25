@@ -29,7 +29,8 @@ public class InnateCreatorScreen extends NenScreen {
     private static final int W = 424;
     private static final int H = 246;
     private static final int SIDE = 118;
-    private static final int CORE_H = 34;
+    private static final int CORE_H = 18;
+    private static final int CORE_GAP = 2;
     private static final int DIAL_H = 24;
 
     private static final int GOLD = 0xFFFFD23C;
@@ -74,6 +75,7 @@ public class InnateCreatorScreen extends NenScreen {
     private int top() { return Math.max(2, (this.height - H) / 2); }
     private int rx() { return left() + SIDE + 16; }
     private int rw() { return W - SIDE - 24; }
+    private int coreY(int i) { return top() + 24 + i * (CORE_H + CORE_GAP); }
     private int dialY(int i) { return top() + 74 + i * DIAL_H; }
     private int oathX(int i) { return rx() + i % 2 * (rw() / 2 + 1); }
     private int oathY(int i) { return top() + 177 + i / 2 * 15; }
@@ -99,8 +101,9 @@ public class InnateCreatorScreen extends NenScreen {
         g.drawCenteredString(this.font, this.title, l + W / 2, t + 7, GOLD);
         drawBackChip(g, l + 6, t + 4, mouseX, mouseY, tr("later").getString());
 
-        for (int i = 0; i < InnateAbility.values().length; i++) core(g, InnateAbility.values()[i], l + 8, t + 24 + i * (CORE_H + 3), mouseX, mouseY);
-        self(g, l + 8, t + 24 + 3 * (CORE_H + 3), t + H - 8, mouseX, mouseY);
+        InnateAbility pointed = null;
+        for (InnateAbility a : InnateAbility.values()) if (core(g, a, l + 8, coreY(a.ordinal()), mouseX, mouseY)) pointed = a;
+        self(g, l + 8, coreY(InnateAbility.values().length), t + H - 8, mouseX, mouseY);
 
         int x = rx(), w = rw();
         g.drawString(this.font, Component.translatable(ability.key()), x, t + 24, ability.color(), false);
@@ -119,6 +122,9 @@ public class InnateCreatorScreen extends NenScreen {
         boolean over = in(mouseX, mouseY, x + w - 150, by, 150, 15);
         NenUI.button(g, this.font, tr(confirming ? "confirm" : "awaken"), x + w - 150, by, 150, 15, now.isValid(extra), over || confirming);
 
+        if (pointed != null && pointed != ability) {
+            g.renderTooltip(this.font, Component.translatable(pointed.key() + ".short"), mouseX, mouseY);
+        }
         if (hovered != null) {
             g.renderTooltip(this.font, this.font.split(Component.translatable(hovered.key() + ".desc",
                     percent(hovered)), 170), mouseX, mouseY);
@@ -135,16 +141,20 @@ public class InnateCreatorScreen extends NenScreen {
         }));
     }
 
-    private void core(GuiGraphics g, InnateAbility a, int x, int y, int mouseX, int mouseY) {
+    private boolean core(GuiGraphics g, InnateAbility a, int x, int y, int mouseX, int mouseY) {
         boolean on = a == ability, hover = in(mouseX, mouseY, x, y, SIDE, CORE_H);
         g.fill(x, y, x + SIDE, y + CORE_H, on ? CELL_ON : CELL);
         g.fill(x, y, x + 2, y + CORE_H, on || hover ? a.color() : BORDER);
-        emblem(g, a, x + 17, y + CORE_H / 2, on);
-        NenUI.fitText(g, this.font, Component.translatable(a.key()), x + 33, y + 5, SIDE - 36, on ? a.color() : hover ? TEXT : DIM);
-        wrap(g, Component.translatable(a.key() + ".short"), x + 33, y + 15, SIDE - 35, 2, on ? TEXT : DIM);
+        g.pose().pushPose();
+        g.pose().translate(x + 13, y + CORE_H / 2.0F, 0);
+        g.pose().scale(0.7F, 0.7F, 1.0F);
+        emblem(g, a, 0, 0, on);
+        g.pose().popPose();
+        NenUI.fitText(g, this.font, Component.translatable(a.key()), x + 25, y + 5, SIDE - 28, on ? a.color() : hover ? TEXT : DIM);
+        return hover;
     }
 
-    /** Un dibujo por núcleo: una boca que se cierra, un orbe y un latido. */
+    /** Un dibujo por núcleo: una boca que se cierra, un orbe, un latido, dos ojos, un libro, una puntada y un filo. */
     private static void emblem(GuiGraphics g, InnateAbility a, int cx, int cy, boolean on) {
         float time = on ? Util.getMillis() % 2000 / 2000.0F : 0.3F;
         int color = on ? a.color() : NenUI.withAlpha(a.color(), 130);
@@ -164,6 +174,37 @@ public class InnateCreatorScreen extends NenScreen {
                 NenUI.ring(g, cx, cy, 4, 2, color);
                 NenUI.ring(g, cx, cy, 11 - (int) (time * 7), 1, color);
             }
+            case OJOS -> {
+                int open = time > 0.92F ? 1 : 4;
+                for (int side = -6; side <= 6; side += 12) {
+                    for (int y = -open; y <= open; y++) {
+                        int half = 5 - Math.abs(y);
+                        g.fill(cx + side - half, cy + y, cx + side + half, cy + y + 1, color);
+                    }
+                    if (open > 1) g.fill(cx + side - 1, cy - 2, cx + side + 1, cy + 2, CELL);
+                }
+            }
+            case LADRONA -> {
+                g.fill(cx - 10, cy - 7, cx - 1, cy + 8, color);
+                g.fill(cx + 1, cy - 7, cx + 10, cy + 8, color);
+                // La hoja que pasa.
+                int turn = Math.round(8 * (float) Math.cos(time * Math.PI));
+                g.fill(Math.min(cx, cx + turn), cy - 5, Math.max(cx, cx + turn) + 1, cy + 6, CELL_ON);
+            }
+            case HILO -> {
+                int sewn = on ? Math.round(time * 20) : 20;
+                for (int i = 0; i < sewn; i++) {
+                    int y = cy + Math.round(5 * (float) Math.sin(i * 0.63F));
+                    g.fill(cx - 10 + i, y, cx - 9 + i, y + 2, color);
+                }
+                g.fill(cx - 10 + sewn, cy - 1, cx - 5 + sewn, cy, 0xFFE4E4EE);
+            }
+            case SANGRE -> {
+                for (int i = 0; i < 15; i++) g.fill(cx - 7 + i, cy + 6 - i, cx - 4 + i, cy + 8 - i, color);
+                g.fill(cx - 9, cy + 3, cx - 1, cy + 5, NenUI.withAlpha(color, 200));
+                int shine = Math.round(time * 14);
+                if (on) g.fill(cx - 7 + shine, cy + 6 - shine, cx - 5 + shine, cy + 8 - shine, 0xFFFFFFFF);
+            }
         }
     }
 
@@ -174,7 +215,7 @@ public class InnateCreatorScreen extends NenScreen {
         g.fill(x, bottom - 1, x + SIDE, bottom, ability.color());
         float beat = 1.0F - Util.getMillis() % 1200 / 1200.0F;
         NenUI.glow(g, x + SIDE / 2, (y + bottom) / 2 - 4, 16 + (int) (6 * beat), ability.color(), (int) (40 + 70 * beat * beat), 6);
-        NenUI.playerModel(g, x + SIDE / 2, bottom - 6, 42, mouseX, mouseY);
+        NenUI.playerModel(g, x + SIDE / 2, bottom - 4, 34, mouseX, mouseY);
     }
 
     private void dial(GuiGraphics g, int i, int mouseX, int mouseY) {
@@ -259,7 +300,7 @@ public class InnateCreatorScreen extends NenScreen {
         }
         confirming = false; // cualquier cambio vuelve a pedir confirmación
         for (InnateAbility a : InnateAbility.values()) {
-            if (in(mx, my, l + 8, t + 24 + a.ordinal() * (CORE_H + 3), SIDE, CORE_H)) {
+            if (in(mx, my, l + 8, coreY(a.ordinal()), SIDE, CORE_H)) {
                 if (a != ability) java.util.Arrays.fill(levels, 0);
                 ability = a;
                 return true;

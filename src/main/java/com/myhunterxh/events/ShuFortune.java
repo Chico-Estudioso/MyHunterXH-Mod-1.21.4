@@ -38,7 +38,7 @@ public final class ShuFortune {
         if (!(event.getBreaker() instanceof ServerPlayer player)) return;
 
         ItemStack tool = event.getTool();
-        if (ShuEffects.active(player, tool) != ShuApp.FORTUNE_PLUS) return;
+        if (!ShuEffects.has(player, tool, ShuApp.FORTUNE_PLUS)) return;
 
         BlockState state = event.getState();
         if (!state.is(Tags.Blocks.ORES)) return;

@@ -45,6 +45,17 @@ public enum ShuCategory {
 
     public String displayKey() { return "shu.myhunterxh.category." + key(); }
 
+    /** Herramienta de trabajo, y no arma: en estas caben dos usos a la vez con el cuarto renacer. */
+    public boolean isTool() {
+        return switch (this) {
+            case PICKAXE, AXE, SHOVEL, HOE, FISHING_ROD -> true;
+            default -> false;
+        };
+    }
+
+    /** Dónde se guarda el segundo uso. */
+    public String secondKey() { return key() + "+"; }
+
     /** True si esta categoría ya tiene aplicaciones diseñadas. */
     public boolean hasApps() { return !ShuApp.forCategory(this).isEmpty(); }
 }

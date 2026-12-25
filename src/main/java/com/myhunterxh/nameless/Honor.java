@@ -7,6 +7,10 @@ import java.util.function.Predicate;
 
 /** Los títulos: se ven junto al nombre y en la Tarjeta. Unos se compran con ceniza; los buenos solo se ganan. */
 public enum Honor {
+    /** Estos dos los deja un renacer ({@code prestige/Keepsake}). */
+    VOLVIO(0xFFB08A, 0),
+    CINCO_VIDAS(0x8CF0C8, 0),
+
     CAMINANTE(0xB8B0A4, 100),
     CENICIENTO(0xD8D2C8, 250),
     SIN_MAPA(0x8FC7E0, 400),

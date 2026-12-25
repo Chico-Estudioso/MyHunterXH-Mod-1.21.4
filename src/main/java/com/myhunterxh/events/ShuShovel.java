@@ -31,7 +31,7 @@ public final class ShuShovel {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
         ItemStack held = event.getItemStack();
-        if (ShuEffects.active(player, held) != ShuApp.AUTO_PATH) return;
+        if (!ShuEffects.has(player, held, ShuApp.AUTO_PATH)) return;
 
         ServerLevel level = player.serverLevel();
         BlockPos clicked = event.getPos();

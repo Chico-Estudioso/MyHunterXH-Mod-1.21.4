@@ -120,7 +120,7 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
             int catColor = 0xFF000000 | (tech.category().getColor() & 0xFFFFFF);
             int cd = cap.getHatsuCooldown(id);
             // Se decide siempre con el coste real; el número que se lee lo es a partir de Control 30.
-            float cost = tech.realCost(cap) * com.myhunterxh.nen.innate.Innate.costMult(Minecraft.getInstance().player, cap);
+            float cost = tech.realCost(cap) * com.myhunterxh.nen.innate.Innate.costMult(Minecraft.getInstance().player, cap, tech);
             boolean readsCost = com.myhunterxh.nen.system.HunterAttributes.has(
                     cap, com.myhunterxh.nen.HunterAttribute.CONTROL, 1);
             boolean cheap = readsCost && com.myhunterxh.nen.system.HunterAttributes.isNextTechniqueCheap(cap);

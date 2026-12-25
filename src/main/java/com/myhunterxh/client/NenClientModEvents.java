@@ -92,6 +92,9 @@ public final class NenClientModEvents {
         event.addListener(MyHunterXH.id("player_animations"),
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener)
                         com.myhunterxh.client.pose.CastPoses::reload);
+        event.addListener(MyHunterXH.id("player_rest"),
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener)
+                        com.myhunterxh.client.pose.RestPoses::reload);
     }
 
     /** Lo que el jugador hace con el aura viaja con sus datos de dibujo, y de ahí lo cogen el modelo y la capa de energía. */

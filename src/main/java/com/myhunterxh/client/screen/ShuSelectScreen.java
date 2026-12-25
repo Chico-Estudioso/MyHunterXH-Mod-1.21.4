@@ -6,6 +6,7 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.SelectShuAppPacket;
 import com.myhunterxh.shu.ShuApp;
 import com.myhunterxh.shu.ShuCategory;
+import com.myhunterxh.shu.ShuEffects;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -57,9 +58,22 @@ public class ShuSelectScreen extends PickScreen {
         return cap == null ? "" : cap.getShuApp(tools.get(tool).key());
     }
 
-    private int waiting() {
+    /** El segundo uso de esa herramienta, o "" si no lo tiene o aún no le cabe. */
+    private String second() {
         INenCapability cap = ClientNenData.localPlayer();
-        return cap == null ? 0 : (cap.getHatsuCooldown(SelectShuAppPacket.cooldownKey(tools.get(tool))) + 19) / 20;
+        return cap == null || !hasSecond() ? "" : cap.getShuApp(tools.get(tool).secondKey());
+    }
+
+    private boolean hasSecond() {
+        INenCapability cap = ClientNenData.localPlayer();
+        return cap != null && ShuEffects.hasSecond(cap, tools.get(tool));
+    }
+
+    private boolean isWorn(ShuApp app) { return app.isImplemented() && (app.id().equals(equipped()) || app.id().equals(second())); }
+
+    private int waiting(boolean second) {
+        INenCapability cap = ClientNenData.localPlayer();
+        return cap == null ? 0 : (cap.getHatsuCooldown(SelectShuAppPacket.cooldownKey(tools.get(tool), second)) + 19) / 20;
     }
 
     @Override
@@ -105,11 +119,11 @@ public class ShuSelectScreen extends PickScreen {
     @Override
     protected void row(GuiGraphics g, int i, int x, int y, int w, int h, boolean on, boolean hover) {
         ShuApp app = apps().get(i);
-        boolean worn = app.isImplemented() && app.id().equals(equipped());
+        boolean worn = isWorn(app);
         cell(g, x, y, w, h, on, hover, worn ? GOOD : app.isImplemented() ? AURA : OFF);
         NenUI.fitText(g, this.font, Component.translatable(app.displayKey()), x + 8, y + h / 2 - 4, w - 24,
                 worn ? GOOD : app.isImplemented() ? TEXT : OFF);
-        if (worn) g.drawString(this.font, "✔", x + w - 12, y + h / 2 - 4, GOOD, false);
+        if (worn) g.drawString(this.font, !hasSecond() ? "✔" : app.id().equals(second()) ? "2" : "1", x + w - 12, y + h / 2 - 4, GOOD, false);
     }
 
     @Override
@@ -121,19 +135,33 @@ public class ShuSelectScreen extends PickScreen {
         Component kind = Component.translatable(tools.get(tool).displayKey());
         g.drawString(this.font, kind, x + w - this.font.width(kind), y + 85, DIM, false);
         lines(g, Component.translatable(app.displayKey() + ".desc"), x, y + 98, w, 4, TEXT);
-        int wait = waiting();
+        int wait = hasSecond() ? Math.min(waiting(false), waiting(true)) : waiting(false);
         NenUI.fitText(g, this.font, wait > 0 ? Component.translatable("screen.myhunterxh.shu_select.wait", wait)
-                : Component.translatable("screen.myhunterxh.shu_select.rule"), x, y + h - 30, w, wait > 0 ? BAD : DIM);
+                : Component.translatable(hasSecond() ? "screen.myhunterxh.shu_select.rule_two" : "screen.myhunterxh.shu_select.rule"),
+                x, y + h - 30, w, wait > 0 ? BAD : DIM);
     }
 
     @Override
     protected List<Act> acts() {
         ShuApp app = apps().get(sel);
+        if (hasSecond() && app.isImplemented()) {
+            int half = (detailW() - 4) / 2, y = listY() + bodyH() - 18;
+            return List.of(slot(app, false, detailX(), y, half), slot(app, true, detailX() + half + 4, y, half));
+        }
         boolean worn = app.id().equals(equipped());
         String key = !app.isImplemented() ? "shu_select.soon" : worn ? "mau_select.worn" : "mau_select.wear";
         return List.of(new Act(Component.translatable("screen.myhunterxh." + key), detailX(), listY() + bodyH() - 18, detailW(), 18,
-                app.isImplemented() && !worn && waiting() == 0,
-                () -> PacketDistributor.sendToServer(new SelectShuAppPacket(tools.get(tool).key(), app.id()))));
+                app.isImplemented() && !worn && waiting(false) == 0, () -> send(app, false)));
+    }
+
+    private Act slot(ShuApp app, boolean second, int x, int y, int w) {
+        boolean worn = app.id().equals(second ? second() : equipped());
+        return new Act(Component.translatable("screen.myhunterxh.shu_select." + (second ? "second" : "first")), x, y, w, 18,
+                !worn && waiting(second) == 0, () -> send(app, second));
+    }
+
+    private void send(ShuApp app, boolean second) {
+        PacketDistributor.sendToServer(new SelectShuAppPacket(tools.get(tool).key(), app.id(), second));
     }
 
     @Override

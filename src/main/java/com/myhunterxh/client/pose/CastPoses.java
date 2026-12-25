@@ -260,7 +260,8 @@ public final class CastPoses {
         if (posing) return posed;
         State s = STATES.get(player.getId());
         Frame f = s == null ? null : frame(s, partial);
-        return f != null ? f : koFrame(player, partial);
+        if (f == null) f = koFrame(player, partial);
+        return f != null ? f : RestPoses.frame(player, partial);
     }
 
     /** Ko preparado: el puño lleva la energía encima, sin postura. */

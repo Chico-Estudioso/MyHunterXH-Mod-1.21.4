@@ -34,6 +34,7 @@ public final class HunterAttributes {
 
     private static final ResourceLocation HEALTH_ID = MyHunterXH.id("attr_health");
     private static final ResourceLocation FRAGILE_ID = MyHunterXH.id("oath_fragile");
+    private static final ResourceLocation BURN_ID = MyHunterXH.id("eyes_burn");
     private static final ResourceLocation SPEED_ID = MyHunterXH.id("attr_speed");
     private static final ResourceLocation ATTACK_SPEED_ID = MyHunterXH.id("attr_attack_speed");
     private static final ResourceLocation STEADY_ID = MyHunterXH.id("attr_knockback");
@@ -277,6 +278,7 @@ public final class HunterAttributes {
         set(e, Attributes.MAX_HEALTH, FRAGILE_ID,
                 on && cap.innate().has(com.myhunterxh.nen.innate.InnateOath.FRAGIL) ? -cfg().oathFragile.get() : 0.0,
                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        set(e, Attributes.MAX_HEALTH, BURN_ID, on ? -cap.innate().burn() / 100.0 : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         set(e, Attributes.MOVEMENT_SPEED, SPEED_ID, cfg().attrAgilitySpeed.get() * agi,
                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         set(e, Attributes.ATTACK_SPEED, ATTACK_SPEED_ID, cfg().attrAgilityAttackSpeed.get() * agi,
