@@ -160,6 +160,7 @@ public final class HatsuCreatorTests {
         p.moveTo(spot.x, spot.y, spot.z, 0, 0);
         foes[0] = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.IRON_GOLEM, new Vec3(3.5, 2, 6));
         foes[1] = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.IRON_GOLEM, new Vec3(3.5, 2, 1));
+        for (var foe : foes) ((net.minecraft.world.entity.Mob) foe).setNoAi(true); // si no, caen al suelo durante la espera y se salen del rayo
         return p;
     }
 

@@ -647,7 +647,6 @@ Medido en la CI a nivel 40, cargado del todo, contra un enemigo que se lo come e
 | Numa | 90 s | 46 % |
 | Nana | 100 s | 48 % |
 
-
 **Lo que se gana** no pega más fuerte: experiencia y Jenny por número de distrito (del séptimo al noveno), 5.000 Jenny por juntar los siete recuerdos de uno, títulos, colores
 y un viaje más cómodo. En el Creador, la Brasa es lo único que suma daño: hasta un 20 %, solo al repetir y nunca en el mismo lanzamiento.
 
