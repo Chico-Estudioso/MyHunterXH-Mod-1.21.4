@@ -9,10 +9,12 @@ import com.myhunterxh.hatsu.custom.Counterpart;
 import com.myhunterxh.hatsu.custom.CustomEffect;
 import com.myhunterxh.hatsu.custom.CustomHatsuData;
 import com.myhunterxh.hatsu.custom.CustomHatsuTechnique;
+import com.myhunterxh.hatsu.custom.Craft;
 import com.myhunterxh.hatsu.custom.HatsuBalance;
 import com.myhunterxh.hatsu.custom.HatsuCreatorUnlock;
 import com.myhunterxh.hatsu.custom.HatsuDial;
 import com.myhunterxh.hatsu.custom.HatsuDraft;
+import com.myhunterxh.hatsu.custom.Teaching;
 import com.myhunterxh.hatsu.custom.HatsuLookup;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -26,6 +28,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.EnumSet;
+
 /** Pruebas del Creador de Hatsus: las cuentas, los códigos y lo que hace de verdad una técnica propia. */
 @GameTestHolder(MyHunterXH.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -33,10 +37,17 @@ public final class HatsuCreatorTests {
 
     private static final String FLOOR = "test_floor";
 
+    /** Quien ha superado las cinco Calamidades. */
+    private static final Craft MASTER = new Craft(40, EnumSet.allOf(Teaching.class), 0);
+
     private HatsuCreatorTests() {}
 
     private static HatsuDraft draft(HatsuCastMode mode, CustomEffect... effects) {
-        HatsuDraft d = new HatsuDraft(NenType.EMITTER);
+        return draft(Craft.NOVICE, mode, effects);
+    }
+
+    private static HatsuDraft draft(Craft craft, HatsuCastMode mode, CustomEffect... effects) {
+        HatsuDraft d = new HatsuDraft(NenType.EMITTER, craft);
         d.setCastMode(mode);
         for (CustomEffect e : effects) if (!d.effects().contains(e)) d.toggle(e);
         for (CustomEffect e : CustomEffect.values()) if (d.effects().contains(e) && !java.util.List.of(effects).contains(e)) d.toggle(e);
@@ -48,24 +59,25 @@ public final class HatsuCreatorTests {
     public static void creatorCountsOnlyWhatIsUsed(GameTestHelper helper) {
         for (NenType type : NenType.values()) {
             CustomHatsuData fresh = new HatsuDraft(type).build();
-            if (HatsuBalance.advantageCost(fresh, type) > 0.001 || HatsuBalance.validate(fresh, type, 0) != null) {
+            if (HatsuBalance.advantageCost(fresh, type) > 0.001 || HatsuBalance.validate(fresh, type, Craft.NOVICE) != null) {
                 helper.fail("La técnica de partida de " + type + " cuesta " + HatsuBalance.advantageCost(fresh, type));
             }
         }
         for (HatsuDial dial : HatsuDial.values()) {
             for (CustomEffect effect : CustomEffect.values()) {
-                HatsuDraft d = draft(HatsuCastMode.CHARGE, effect);
+                HatsuDraft d = draft(MASTER, HatsuCastMode.CHARGE, effect);
+                double most = MASTER.most(dial);
                 double cost = HatsuBalance.advantageCost(d.build(), NenType.EMITTER);
-                d.set(dial, dial.max);
+                d.set(dial, most);
                 boolean used = d.dials().contains(dial);
-                if (Math.abs(dial.of(d.build()) - (used ? dial.max : dial.neutral)) > 0.001) {
+                if (Math.abs(dial.of(d.build()) - (used ? most : dial.neutral)) > 0.001) {
                     helper.fail(dial + " con " + effect + " vale " + dial.of(d.build()));
                 }
                 if (!used && Math.abs(HatsuBalance.advantageCost(d.build(), NenType.EMITTER) - cost) > 0.001) {
                     helper.fail(dial + " cuesta puntos sin que " + effect + " lo use");
                 }
             }
-            if (Math.abs(dial.snap(dial.start()) - dial.start()) > 0.001) helper.fail(dial + " no puede volver a su punto de partida");
+            if (Math.abs(dial.snap(dial.start(), MASTER) - dial.start()) > 0.001) helper.fail(dial + " no puede volver a su punto de partida");
         }
         // Una contraparte que no quita nada no da puntos ni se guarda; dos que se anulan no van juntas.
         HatsuDraft d = draft(HatsuCastMode.INSTANT, CustomEffect.PROJECTILE);
@@ -89,18 +101,73 @@ public final class HatsuCreatorTests {
         d.toggle(Counterpart.STORM_ONLY);
         CustomHatsuData mine = d.build(), read = CustomHatsuData.importFrom(mine.export());
         if (!mine.equals(read)) helper.fail("El código no devuelve la misma técnica: " + read);
-        if (!mine.equals(HatsuDraft.from(read, NenType.EMITTER).build())) helper.fail("Al seguir editándola cambia sola");
+        if (!mine.equals(HatsuDraft.from(read, NenType.EMITTER, Craft.NOVICE).build())) helper.fail("Al seguir editándola cambia sola");
 
         CustomHatsuData forged = new CustomHatsuData("x".repeat(200), NenType.SPECIALIST, HatsuCastMode.INSTANT,
                 java.util.List.of(CustomEffect.PROJECTILE), 9_000F, 500, 80, Float.NaN, 90_000, 400, 90, true, 50F, 90, 60,
-                mine.zoneKind(), -30F, -500, 0, java.util.List.of(), mine.animStyle(), 40, 300, 900F, true, 400, 90);
-        CustomHatsuData clean = HatsuDraft.from(forged, NenType.EMITTER).build();
+                mine.zoneKind(), -30F, -500, 0, java.util.List.of(), mine.animStyle(), 40, 300, 900F, true, 400, 90, 30F, 9F, 80);
+        CustomHatsuData clean = HatsuDraft.from(forged, NenType.EMITTER, MASTER).build();
         if (clean.type() != NenType.EMITTER || clean.name().length() > HatsuDraft.NAME_LENGTH) helper.fail("Entra con otro tipo o con un nombre enorme");
         for (HatsuDial dial : HatsuDial.values()) {
             double v = dial.of(clean);
-            if (!(v == dial.neutral || v >= dial.min && v <= dial.max)) helper.fail(dial + " se cuela con " + v);
+            if (!(v == dial.neutral || v >= dial.min && v <= MASTER.most(dial) + 0.001)) helper.fail(dial + " se cuela con " + v);
         }
-        if (HatsuBalance.validate(clean, NenType.EMITTER, 30) == null) helper.fail("Una técnica trucada pasa por equilibrada");
+        if (HatsuBalance.validate(clean, NenType.EMITTER, new Craft(30, EnumSet.allOf(Teaching.class), 0)) == null) helper.fail("Una técnica trucada pasa por equilibrada");
+        helper.succeed();
+    }
+
+    /** Cada Calamidad enseña una cosa; sin ella no se puede usar, ni aunque llegue en un código. */
+    @GameTest(template = FLOOR)
+    public static void calamitiesTeachTheCreator(GameTestHelper helper) {
+        for (Teaching t : Teaching.values()) {
+            INenCapability cap = new com.myhunterxh.nen.capability.NenCapability();
+            if (Craft.of(cap).knows(t)) helper.fail(t + " se sabe sin haber salido");
+            cap.expedition().addBreath(t.realm);
+            Craft one = Craft.of(cap);
+            if (one.taught().size() != 1 || !one.knows(t)) helper.fail("El Aliento de " + t.realm + " enseña " + one.taught());
+            if (one.budget() <= Craft.NOVICE.budget() || one.most(HatsuDial.DAMAGE) <= HatsuDial.DAMAGE.max) helper.fail(t + " no da puntos ni daño");
+            int opens = 0;
+            for (CustomEffect e : CustomEffect.values()) if (e.teaching == t) opens++;
+            for (HatsuDial d : HatsuDial.values()) if (d.teaching == t) opens++;
+            for (Counterpart c : Counterpart.values()) if (c.teaching == t) opens++;
+            if (opens != 1) helper.fail(t + " abre " + opens + " cosas");
+        }
+        HatsuDraft all = draft(MASTER, HatsuCastMode.CHARGE, CustomEffect.SEED);
+        all.set(HatsuDial.ECHO, 0.4);
+        all.set(HatsuDial.MARK, 0.3);
+        all.set(HatsuDial.SHIELD, 4);
+        all.set(HatsuDial.DAMAGE, 99);
+        all.toggle(Counterpart.BLOOD);
+        CustomHatsuData full = all.build();
+        if (!full.effects().contains(CustomEffect.SEED) || full.echo() < 0.39F || full.mark() < 0.29F || full.shield() != 4
+                || full.damage() != 50 || !full.counterparts().contains(Counterpart.BLOOD)) helper.fail("Quien lo sabe todo no puede usarlo: " + full);
+        CustomHatsuData bare = HatsuDraft.from(CustomHatsuData.importFrom(full.export()), NenType.EMITTER, Craft.NOVICE).build();
+        if (bare.effects().contains(CustomEffect.SEED) || bare.effects().isEmpty() || bare.echo() > 0 || bare.mark() > 0 || bare.shield() > 0
+                || bare.damage() > 40 || bare.counterparts().contains(Counterpart.BLOOD)) helper.fail("Un código enseña lo que no se sabe: " + bare);
+        // Los que ya estaban guardados antes de esto se leen igual.
+        var old = new HatsuDraft(NenType.EMITTER).build().toNbt();
+        for (String key : new String[] {"echo", "mark", "shield"}) old.remove(key);
+        if (!CustomHatsuData.fromNbt(old).equals(new HatsuDraft(NenType.EMITTER).build())) helper.fail("Los Hatsus guardados antes cambian al leerlos");
+        helper.succeed();
+    }
+
+    /** El pacto de sangre cobra en vida y nunca mata. */
+    @GameTest(template = FLOOR)
+    public static void bloodIsPaidWithLife(GameTestHelper helper) {
+        ServerPlayer p = MockPlayers.connect(helper.getLevel());
+        Vec3 spot = helper.absoluteVec(new Vec3(3.5, 2, 1.5));
+        p.moveTo(spot.x, spot.y, spot.z, 0, 0);
+        HatsuDraft d = draft(MASTER, HatsuCastMode.CHARGE, CustomEffect.BEAM);
+        d.set(HatsuDial.RANGE, 4);
+        d.toggle(Counterpart.BLOOD);
+        CustomHatsuTechnique tech = new CustomHatsuTechnique(HatsuLookup.slotId(0), d.build());
+        INenCapability cap = NenCapabilityProvider.get(p);
+        if (tech.costFor(NenType.EMITTER) > 0) helper.fail("El pacto de sangre gasta aura");
+        p.setHealth(20);
+        if (!tech.executeCharged(p, cap, 1) || p.getHealth() >= 19 || p.getHealth() < 4) helper.fail("Con 20 de vida se queda en " + p.getHealth());
+        p.setHealth(1.5F);
+        if (tech.executeCharged(p, cap, 1) || p.getHealth() != 1.5F) helper.fail("Sale sin vida para pagarla: queda " + p.getHealth());
+        p.server.getPlayerList().remove(p);
         helper.succeed();
     }
 

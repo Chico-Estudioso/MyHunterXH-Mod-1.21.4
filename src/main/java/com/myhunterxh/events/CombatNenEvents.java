@@ -170,6 +170,8 @@ public final class CombatNenEvents {
                 }
             }
 
+            if (attackerCap != null && attacker instanceof ServerPlayer caster) amount = com.myhunterxh.hatsu.custom.Marks.strike(caster, attackerCap, target, amount);
+
             // Los golpes de Nen penetran más a objetivos sin aura o con aura baja.
             if (nenHit) {
                 amount = NenCombat.modifyOutgoingDamage(target, amount, true);

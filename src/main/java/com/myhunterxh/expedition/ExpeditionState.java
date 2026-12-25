@@ -22,7 +22,7 @@ public final class ExpeditionState {
     public static final int GRID = 78;
 
     /** Escenas que ya ha visto. */
-    public static final int SEEN_THREAT = 1, SEEN_GATE = 2, SEEN_AIR = 4, SEEN_BREATHS = 8, SEEN_PRESSURE = 16, SEEN_FAREWELL = 32;
+    public static final int SEEN_THREAT = 1, SEEN_GATE = 2, SEEN_AIR = 4, SEEN_BREATHS = 8, SEEN_PRESSURE = 16, SEEN_FAREWELL = 32, SEEN_VOW = 64;
 
     /** Ha comido el fruto: respira en el Continente. */
     private boolean lungs;
@@ -39,6 +39,7 @@ public final class ExpeditionState {
     private final EnumSet<Realm> breaths = EnumSet.noneOf(Realm.class);
     private BitSet seen = new BitSet(GRID * GRID);
     private int scenes;
+    private Vow vow = Vow.NONE;
     /** Ha venido con {@code /hxh continente}: pasa por todas partes y respira. No se guarda. */
     private boolean guest;
     /** Hay que volver a mandárselo al cliente. */
@@ -66,6 +67,13 @@ public final class ExpeditionState {
     public void beginLap(int rebirths) {
         lap = rebirths;
         seedArc = rebirths >= Districts.ACT_THREE && !seedFound;
+        dirty = true;
+    }
+
+    public Vow vow() { return vow; }
+
+    public void setVow(Vow value) {
+        vow = value;
         dirty = true;
     }
 
@@ -150,6 +158,7 @@ public final class ExpeditionState {
         tag.putBoolean("seedFound", seedFound);
         tag.putInt("lap", lap);
         tag.putInt("scenes", scenes);
+        tag.putString("vow", vow.name());
         tag.put("seals", strings(seals));
         tag.put("beacons", strings(beacons));
         tag.put("breaths", strings(breaths.stream().map(r -> r.id).toList()));
@@ -172,6 +181,7 @@ public final class ExpeditionState {
         seedFound = tag.getBoolean("seedFound");
         lap = Math.max(0, tag.getInt("lap"));
         scenes = tag.getInt("scenes");
+        vow = Vow.byName(tag.getString("vow"));
         seals.clear();
         beacons.clear();
         breaths.clear();

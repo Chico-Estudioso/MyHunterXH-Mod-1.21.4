@@ -10,6 +10,8 @@ public enum Honor {
     /** Estos dos los deja un renacer ({@code prestige/Keepsake}). */
     VOLVIO(0xFFB08A, 0),
     CINCO_VIDAS(0x8CF0C8, 0),
+    /** Cumplir el voto del tercer acto ({@code expedition/Vow}). */
+    PALABRA(0xF2C84B, 0),
 
     CAMINANTE(0xB8B0A4, 100),
     CENICIENTO(0xD8D2C8, 250),

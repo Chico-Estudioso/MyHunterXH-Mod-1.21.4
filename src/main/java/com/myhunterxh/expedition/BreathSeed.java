@@ -17,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** La semilla, el árbol que sale de ella y el fruto que permite respirar en el Continente. */
@@ -122,9 +123,11 @@ public final class BreathSeed {
         Expedition.calm(p);
         if (!cap.expedition().hasLungs()) {
             cap.expedition().setLungs(true);
-            StoryDialogue.play(p, List.of(
+            List<String> lines = new ArrayList<>(List.of(
                     "§8§o(No sabe a nada. Luego respiras, y es como si hasta hoy lo hubieras hecho a medias.)",
                     "§6[Netero] §fSe te nota en la voz. Bien. Ahora solo te falta una puerta."));
+            if (cap.expedition().vow().isSworn()) lines.addAll(ActThree.keepVow(p, cap));
+            StoryDialogue.play(p, lines);
         } else {
             cap.addAura(cap.getMaxAura() * NenConfig.COMMON.fruitAura.get().floatValue());
             cap.setHatsuCooldown(FRUIT, NenConfig.COMMON.fruitSeconds.get() * 20);

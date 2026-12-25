@@ -124,7 +124,8 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
             boolean readsCost = com.myhunterxh.nen.system.HunterAttributes.has(
                     cap, com.myhunterxh.nen.HunterAttribute.CONTROL, 1);
             boolean cheap = readsCost && com.myhunterxh.nen.system.HunterAttributes.isNextTechniqueCheap(cap);
-            boolean ready = cd <= 0 && aura >= cost && !id.equals(cap.innate().dormantHatsu());
+            boolean ready = cd <= 0 && aura >= cost && !id.equals(cap.innate().dormantHatsu())
+                    && !com.myhunterxh.expedition.Vow.sleeps(cap, tech);
 
             // icono + marco del color de la categoría (apagado si no se puede lanzar)
             boolean armed = NenCombatBar.isArmed(id);

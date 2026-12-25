@@ -47,7 +47,10 @@ public record CustomHatsuData(
         float selfHeal,
         boolean selfBuff,
         double beamAngle,
-        double chainRange) {
+        double chainRange,
+        float echo,
+        float mark,
+        int shield) {
 
     /** Una técnica nueva del tipo dado (ver {@link HatsuDraft}). */
     public static CustomHatsuData defaultFor(NenType type) { return new HatsuDraft(type).build(); }
@@ -85,6 +88,9 @@ public record CustomHatsuData(
         t.putBoolean("selfBuff", selfBuff);
         t.putDouble("beamAngle", beamAngle);
         t.putDouble("chainRange", chainRange);
+        t.putFloat("echo", echo);
+        t.putFloat("mark", mark);
+        t.putInt("shield", shield);
         return t;
     }
 
@@ -130,7 +136,10 @@ public record CustomHatsuData(
                 t.getFloat("selfHeal"),
                 t.getBoolean("selfBuff"),
                 t.contains("beamAngle") ? t.getDouble("beamAngle") : 22.0,
-                t.contains("chainRange") ? t.getDouble("chainRange") : 6.0);
+                t.contains("chainRange") ? t.getDouble("chainRange") : 6.0,
+                t.getFloat("echo"),
+                t.getFloat("mark"),
+                t.getInt("shield"));
     }
 
     /** Código compartible (Base64 del NBT en formato texto SNBT). */

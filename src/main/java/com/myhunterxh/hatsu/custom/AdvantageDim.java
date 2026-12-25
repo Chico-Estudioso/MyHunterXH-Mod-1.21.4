@@ -26,10 +26,10 @@ public enum AdvantageDim {
     LIFESTEAL(0.0, 10.0, NenType.ENHANCER, null, d -> d.lifesteal()),
     CRATER(0.0, 3.0, NenType.ENHANCER, NenType.TRANSMUTER, d -> d.craterRadius()),
     PULL(0.0, 4.0, NenType.MANIPULATOR, null, d -> d.pullStrength()),
-    /** Cuanto MÁS bajo el enfriamiento (bajo 60 ticks), más ventaja. */
-    FAST_COOLDOWN(0.0, 0.1, null, null, d -> Math.max(0, 60 - d.cooldownTicks())),
+    /** Cuanto MÁS bajo el enfriamiento (bajo 60 ticks), más ventaja. Cuenta el de verdad: por debajo de lo que pide lo que pega no baja. */
+    FAST_COOLDOWN(0.0, 0.1, null, null, d -> Math.max(0, 60 - HatsuBalance.rest(d))),
     /** Cuanto MÁS bajo el coste de aura (bajo 20), más ventaja. */
-    CHEAP(0.0, 0.3, null, null, d -> Math.max(0, 20 - d.baseCost())),
+    CHEAP(0.0, 0.3, null, null, d -> Math.max(0, 20 - HatsuBalance.aura(d))),
     /** Lanzar al instante (vs cargado/canalizado) es una ventaja. */
     INSTANT(0.0, 5.0, null, null, d -> d.castMode() == HatsuCastMode.INSTANT ? 1 : 0),
     KNOCKBACK(0.0, 2.5, NenType.ENHANCER, null, d -> d.knockback()),
@@ -39,7 +39,10 @@ public enum AdvantageDim {
     /** Cono del rayo más ancho de lo normal (22°) = más ventaja. */
     BEAM_ANGLE(22.0, 0.15, NenType.EMITTER, null, CustomHatsuData::beamAngle),
     /** Alcance de salto de la cadena por encima de lo normal (6 bloques) = más ventaja. */
-    CHAIN_RANGE(6.0, 0.6, NenType.EMITTER, null, CustomHatsuData::chainRange);
+    CHAIN_RANGE(6.0, 0.6, NenType.EMITTER, null, CustomHatsuData::chainRange),
+    ECHO(0.0, 25.0, NenType.TRANSMUTER, NenType.SPECIALIST, d -> d.echo()),
+    MARK(0.0, 40.0, NenType.MANIPULATOR, NenType.SPECIALIST, d -> d.mark()),
+    SHIELD(0.0, 3.0, NenType.ENHANCER, NenType.CONJURER, d -> d.shield());
 
     private final double baseline;
     private final double costPerUnit;

@@ -4,6 +4,7 @@ import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ui.HatsuIcons;
 import com.myhunterxh.client.ui.HatsuStage;
 import com.myhunterxh.client.ui.NenUI;
+import com.myhunterxh.expedition.Districts;
 import com.myhunterxh.hatsu.HatsuCastMode;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
@@ -11,6 +12,7 @@ import com.myhunterxh.hatsu.NenZone;
 import com.myhunterxh.hatsu.custom.AdvantageDim;
 import com.myhunterxh.hatsu.custom.AnimStyle;
 import com.myhunterxh.hatsu.custom.Counterpart;
+import com.myhunterxh.hatsu.custom.Craft;
 import com.myhunterxh.hatsu.custom.CustomEffect;
 import com.myhunterxh.hatsu.custom.CustomHatsuData;
 import com.myhunterxh.hatsu.custom.CustomHatsuTechnique;
@@ -18,6 +20,7 @@ import com.myhunterxh.hatsu.custom.HatsuBalance;
 import com.myhunterxh.hatsu.custom.HatsuDial;
 import com.myhunterxh.hatsu.custom.HatsuDraft;
 import com.myhunterxh.hatsu.custom.HatsuLookup;
+import com.myhunterxh.hatsu.custom.Teaching;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.system.HunterAttributes;
@@ -31,6 +34,7 @@ import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -49,7 +53,7 @@ public class HatsuCreatorScreen extends NenScreen {
     private static final int BODY_Y = 45, BODY_H = 143, HINT_Y = 191;
     private static final int COL_W = (RIGHT_W - 4) / 2;
     private static final int DIAL_ROW = 20, DIAL_ROWS = BODY_H / DIAL_ROW;
-    private static final int OATH_ROW = 13;
+    private static final int OATH_ROW = 12, EFFECT_ROW = 18;
     private static final int STAGE_Y = 44, STAGE_H = 118;
     private static final int SIDE_W = 66, SAVE_W = 90, BAR_W = W - 16 - SAVE_W - SIDE_W - 12;
     private static final int SLOTS = 3;
@@ -60,10 +64,11 @@ public class HatsuCreatorScreen extends NenScreen {
 
     /** El icono de cada efecto es el de una técnica del juego que hace eso mismo. */
     private static final String[] EFFECT_ICONS = {"nen_ball", "nen_wave", "flame_field", "jajanken_rock", "gravity_well",
-            "smoky_jail", "chain_lightning", "blink_step"};
+            "smoky_jail", "chain_lightning", "blink_step", "spore_cloud"};
 
     private final NenType type;
-    private final int slots, level;
+    private final int slots;
+    private final Craft craft;
     private final HatsuDraft[] drafts = new HatsuDraft[SLOTS];
     private final HatsuStage stage;
 
@@ -87,12 +92,12 @@ public class HatsuCreatorScreen extends NenScreen {
         INenCapability cap = ClientNenData.localPlayer();
         this.type = shown != null ? shown.type() : cap != null ? cap.getNenType() : NenType.ENHANCER;
         this.slots = cap != null ? Math.clamp(cap.getCustomHatsuSlots(), 1, SLOTS) : 1;
-        this.level = cap != null ? cap.getHunterLevel() : 0;
+        this.craft = shown != null ? shown.craft() : Craft.of(cap);
         this.stage = new HatsuStage(frozenAt);
         this.tab = tab;
         for (int i = 0; i < SLOTS; i++) {
             CustomHatsuData saved = saved(i);
-            drafts[i] = saved != null ? HatsuDraft.from(saved, type) : new HatsuDraft(type);
+            drafts[i] = saved != null ? HatsuDraft.from(saved, type, craft) : new HatsuDraft(type, craft);
         }
         if (shown != null) drafts[0] = shown;
     }
@@ -113,7 +118,7 @@ public class HatsuCreatorScreen extends NenScreen {
     /** ¿Hay algo distinto de lo guardado (o de una técnica en blanco)? */
     private boolean changed(int i) {
         CustomHatsuData saved = saved(i);
-        HatsuDraft from = saved == null ? new HatsuDraft(type) : HatsuDraft.from(saved, type);
+        HatsuDraft from = saved == null ? new HatsuDraft(type, craft) : HatsuDraft.from(saved, type, craft);
         return !drafts[i].build().equals(from.build());
     }
 
@@ -143,7 +148,7 @@ public class HatsuCreatorScreen extends NenScreen {
     private int colX(int i) { return rx() + i % 2 * (COL_W + 4); }
     private int tabX(int i) { return rx() + i * (RIGHT_W + 2) / 3; }
     private int tabW() { return (RIGHT_W + 2) / 3 - 2; }
-    private int effectY(int i) { return bodyY() + i / 2 * 22; }
+    private int effectY(int i) { return bodyY() + i / 2 * EFFECT_ROW; }
     private int modeX(int i) { return rx() + i * (RIGHT_W + 2) / 4; }
     private int modeW() { return (RIGHT_W + 2) / 4 - 2; }
     private int modeY() { return bodyY() + 105; }
@@ -198,18 +203,30 @@ public class HatsuCreatorScreen extends NenScreen {
                 g.drawString(this.font, String.valueOf(i + 1), x + 5, y + 3, on ? GOLD : over ? TEXT : DIM, false);
                 if (changed(i)) g.fill(x + 12, y + 2, x + 14, y + 4, PRICE);
                 else if (saved(i) != null) g.fill(x + 12, y + 2, x + 14, y + 4, GOOD);
-            } else { // un candado
-                g.fill(x + 5, y + 6, x + 11, y + 10, OFF);
-                g.fill(x + 6, y + 3, x + 10, y + 4, OFF);
-                g.fill(x + 6, y + 3, x + 7, y + 6, OFF);
-                g.fill(x + 9, y + 3, x + 10, y + 6, OFF);
-            }
+            } else padlock(g, x + 5, y + 3);
             if (over) {
                 CustomHatsuData saved = saved(i);
                 hint = !open ? tr("slot.locked", i == 1 ? 8 : 16)
                         : changed(i) ? tr("slot.changed") : saved == null ? tr("slot.empty") : tr("slot.saved", saved.name());
             }
         }
+    }
+
+    /** Un candado de 6×7. */
+    private static void padlock(GuiGraphics g, int x, int y) {
+        g.fill(x, y + 3, x + 6, y + 7, OFF);
+        g.fill(x + 1, y, x + 5, y + 1, OFF);
+        g.fill(x + 1, y, x + 2, y + 3, OFF);
+        g.fill(x + 4, y, x + 5, y + 3, OFF);
+    }
+
+    /** Algo que todavía no sabe: qué hace y de quién se aprende. Quien aún no va hacia el Continente no se entera de quién. */
+    private static Component locked(Teaching teaching, Component what) {
+        INenCapability cap = ClientNenData.localPlayer();
+        Component who = cap != null && Districts.isActThree(cap)
+                ? tr("locked", Component.translatable("calamity.myhunterxh." + teaching.realm.calamity), Component.translatable(teaching.realm.key()))
+                : tr("locked.far");
+        return Component.empty().append(what).append(" ").append(who.copy().withColor(PRICE & 0xFFFFFF));
     }
 
     private void style(GuiGraphics g, int mx, int my) {
@@ -233,9 +250,10 @@ public class HatsuCreatorScreen extends NenScreen {
             double perSecond = cap == null ? 0 : 20 * tech.channelCostPerTick(cap.getNenType()) * HunterAttributes.hatsuCostMult(cap);
             aura = tr("fact.per_second", number(Math.round(perSecond)));
         } else {
-            aura = Component.literal(number(Math.round((cap == null ? now.baseCost() : tech.realCost(cap)) + extra)));
+            aura = Component.literal(number(Math.round((cap == null ? HatsuBalance.aura(now) : tech.realCost(cap)) + extra)));
         }
-        double rest = now.cooldownTicks() / 20.0 + (now.counterparts().contains(Counterpart.LONG_COOLDOWN) ? 5 : 0);
+        if (now.counterparts().contains(Counterpart.BLOOD)) aura = Component.literal(number(CustomHatsuTechnique.bloodCost(now) / 2) + " ♥").withColor(BAD & 0xFFFFFF);
+        double rest = tech.cooldownTicks() / 20.0 + (now.counterparts().contains(Counterpart.LONG_COOLDOWN) ? 5 : 0);
         Component ready = switch (now.castMode()) {
             case INSTANT -> tr("fact.now");
             case CHARGE -> tr("seconds", number(tech.maxChargeTicks() / 20.0));
@@ -273,16 +291,17 @@ public class HatsuCreatorScreen extends NenScreen {
     private void effects(GuiGraphics g, CustomHatsuData now, int mx, int my) {
         for (CustomEffect effect : CustomEffect.values()) {
             int i = effect.ordinal(), x = colX(i), y = effectY(i);
-            boolean on = draft().effects().contains(effect), over = in(mx, my, x, y, COL_W, 20);
-            g.fill(x, y, x + COL_W, y + 20, on || over ? CELL_ON : CELL);
-            g.fill(x, y, x + 2, y + 20, on ? color() : over ? GOLD : TRACK);
+            boolean on = draft().effects().contains(effect), over = in(mx, my, x, y, COL_W, EFFECT_ROW - 1), known = craft.knows(effect.teaching);
+            g.fill(x, y, x + COL_W, y + EFFECT_ROW - 1, on || over ? CELL_ON : CELL);
+            g.fill(x, y, x + 2, y + EFFECT_ROW - 1, on ? color() : over ? GOLD : TRACK);
             HatsuTechnique like = HatsuRegistry.get(EFFECT_ICONS[i]);
-            if (like != null) HatsuIcons.draw(g, like, x + 5, y + 2);
-            g.drawString(this.font, Component.translatable(effect.displayKey()), x + 26, y + 6, on ? 0xFFFFFFFF : over ? TEXT : DIM, false);
-            if (over) hint = tr("effect." + low(effect));
-            if (!on) {
+            if (!known) padlock(g, x + 10, y + 5);
+            else if (like != null) HatsuIcons.draw(g, like, x + 5, y);
+            g.drawString(this.font, Component.translatable(effect.displayKey()), x + 26, y + 5, !known ? OFF : on ? 0xFFFFFFFF : over ? TEXT : DIM, false);
+            if (over) hint = known ? tr("effect." + low(effect)) : locked(effect.teaching, tr("effect." + low(effect)));
+            if (known && !on) {
                 String price = "+" + number(AdvantageDim.EXTRA_EFFECTS.costPerUnit());
-                g.drawString(this.font, price, x + COL_W - 5 - this.font.width(price), y + 6, over ? PRICE : OFF, false);
+                g.drawString(this.font, price, x + COL_W - 5 - this.font.width(price), y + 5, over ? PRICE : OFF, false);
             }
         }
         g.drawString(this.font, tr("mode"), rx(), bodyY() + 93, GOLD, false);
@@ -302,7 +321,13 @@ public class HatsuCreatorScreen extends NenScreen {
     /** El tipo de zona va el primero cuando hay zona: no es una cifra. */
     private boolean hasZone() { return draft().effects().contains(CustomEffect.ZONE); }
 
-    private int cells() { return draft().dials().size() + (hasZone() ? 1 : 0); }
+    private int cells() { return draft().dials().size() + (hasZone() ? 1 : 0) + unknown().size(); }
+
+    /** Los que usaría esta técnica si alguien se los hubiera enseñado: van los últimos, con candado. */
+    private List<HatsuDial> unknown() {
+        return Arrays.stream(HatsuDial.values()).filter(d -> !craft.knows(d.teaching) && d.usedBy(draft().effects())).toList();
+    }
+
     private int maxScroll() { return Math.max(0, (cells() + 1) / 2 - DIAL_ROWS); }
     private int dialW() { return maxScroll() > 0 ? COL_W - 3 : COL_W; }
     private int dialX(int cell) { return rx() + cell % 2 * (dialW() + 4); }
@@ -314,11 +339,31 @@ public class HatsuCreatorScreen extends NenScreen {
         int cell = 0;
         if (hasZone()) zoneKinds(g, cell++, mx, my);
         for (HatsuDial dial : draft().dials()) dial(g, dial, cell++, now, mx, my);
+        for (HatsuDial dial : unknown()) unknown(g, dial, cell++, mx, my);
         if (maxScroll() > 0) {
             int x = rx() + RIGHT_W - 2, h = BODY_H * DIAL_ROWS / ((cells() + 1) / 2), y = bodyY() + (BODY_H - h) * scroll / maxScroll();
             g.fill(x, bodyY(), x + 2, bodyY() + BODY_H, TRACK);
             g.fill(x, y, x + 2, y + h, BORDER);
         }
+    }
+
+    private void unknown(GuiGraphics g, HatsuDial dial, int cell, int mx, int my) {
+        if (!shown(cell)) return;
+        int x = dialX(cell), y = dialY(cell), w = dialW();
+        boolean over = in(mx, my, x, y, w, DIAL_ROW - 2);
+        g.fill(x, y, x + w, y + DIAL_ROW - 2, over ? CELL_ON : CELL);
+        padlock(g, x + 5, y + 5);
+        NenUI.fitText(g, this.font, Component.translatable(dial.key()), x + 16, y + 5, w - 20, OFF);
+        if (over) hint = locked(dial.teaching, Component.translatable(dial.key() + ".desc"));
+    }
+
+    /** Lo que vale de verdad: el aura y la recarga no bajan de lo que pide lo que pega la técnica. */
+    private static double real(HatsuDial dial, double chosen, CustomHatsuData now) {
+        return switch (dial) {
+            case AURA_COST -> HatsuBalance.aura(now);
+            case COOLDOWN -> HatsuBalance.rest(now);
+            default -> chosen;
+        };
     }
 
     private void zoneKinds(GuiGraphics g, int cell, int mx, int my) {
@@ -342,14 +387,14 @@ public class HatsuCreatorScreen extends NenScreen {
         if (!shown(cell)) return;
         int x = dialX(cell), y = dialY(cell), w = dialW();
         boolean over = dragging == null ? in(mx, my, x, y, w, DIAL_ROW - 2) : dragging == dial;
-        double value = draft().get(dial), cost = HatsuBalance.dimCost(dial.dim, now, type);
+        double value = draft().get(dial), real = real(dial, value, now), cost = HatsuBalance.dimCost(dial.dim, now, type), most = craft.most(dial);
         g.fill(x, y, x + w, y + DIAL_ROW - 2, over ? CELL_ON : CELL);
-        Component text = valueText(dial, value);
+        Component text = valueText(dial, real);
         int tw = this.font.width(text);
         Component name = Component.translatable(dial.key());
         if (cost > 0.004) name = Component.empty().append(name).append(Component.literal(" +" + number(cost)).withColor(PRICE & 0xFFFFFF));
         NenUI.fitText(g, this.font, name, x + 4, y + 2, w - tw - 12, over ? GOLD : TEXT);
-        g.drawString(this.font, text, x + w - 4 - tw, y + 2, 0xFFFFFFFF, false);
+        g.drawString(this.font, text, x + w - 4 - tw, y + 2, real > value ? PRICE : 0xFFFFFFFF, false);
 
         int bx = x + 4, bw = trackW(), by = y + 13;
         g.fill(bx, by, bx + bw, by + 2, TRACK);
@@ -358,15 +403,16 @@ public class HatsuCreatorScreen extends NenScreen {
             g.fill(bx, by - 1, bx + 18, by + 3, on ? color() : TRACK);
             g.fill(on ? bx + 12 : bx, by - 2, on ? bx + 18 : bx + 6, by + 4, on ? 0xFFFFFFFF : DIM);
         } else {
-            int at = bx + (int) Math.round(bw * (value - dial.min) / (dial.max - dial.min));
-            int free = bx + (int) Math.round(bw * (dial.start() - dial.min) / (dial.max - dial.min));
+            int at = bx + (int) Math.round(bw * (value - dial.min) / (most - dial.min));
+            int free = bx + (int) Math.round(bw * (dial.start() - dial.min) / (most - dial.min));
             g.fill(Math.min(at, free), by, Math.max(at, free), by + 2, cost > 0 ? PRICE : NenUI.withAlpha(color(), 150));
             g.fill(free, by - 2, free + 1, by + 4, DIM); // hasta aquí es gratis
             g.fill(at - 1, by - 2, at + 2, by + 4, over ? GOLD : 0xFFFFFFFF);
         }
         if (over) {
             pointed = dial;
-            hint = Component.empty().append(Component.translatable(dial.key() + ".desc")).append(" ").append(affinity(dial.dim));
+            hint = real > value ? tr("floor", valueText(dial, real))
+                    : Component.empty().append(Component.translatable(dial.key() + ".desc")).append(" ").append(affinity(dial.dim));
         }
     }
 
@@ -388,10 +434,11 @@ public class HatsuCreatorScreen extends NenScreen {
             case RANGE, RADIUS, CHAIN_RANGE -> tr("blocks", number(v));
             case DURATION, COOLDOWN -> tr("seconds", number(v / 20.0));
             case SPEED, PULL_FORCE, KNOCKBACK -> Component.literal("×" + number(v));
-            case LIFESTEAL -> Component.literal(number(v * 100) + " %");
+            case LIFESTEAL, ECHO, MARK -> Component.literal(number(v * 100) + " %");
             case BEAM_ANGLE -> Component.literal(number(v * 2) + "°"); // se guarda el medio ángulo
             case MULTISHOT, PIERCE -> Component.literal("+" + number(v));
             case SELF_HEAL -> Component.literal(number(v / 2) + " ♥");
+            case SHIELD -> Component.literal(number(v * 2) + " ♥");
             default -> Component.literal(number(v));
         };
     }
@@ -401,17 +448,19 @@ public class HatsuCreatorScreen extends NenScreen {
     private void oaths(GuiGraphics g, CustomHatsuData now, int mx, int my) {
         for (Counterpart oath : Counterpart.values()) {
             int i = oath.ordinal(), x = colX(i), y = oathY(i);
-            boolean on = draft().oaths().contains(oath), over = in(mx, my, x, y, COL_W, OATH_ROW - 1), fits = oath.appliesTo(now);
+            boolean on = draft().oaths().contains(oath), over = in(mx, my, x, y, COL_W, OATH_ROW - 1), fits = oath.appliesTo(now), known = craft.knows(oath.teaching);
+            if (!known) fits = false;
             g.fill(x, y, x + COL_W, y + OATH_ROW - 1, on && fits ? 0xFF3A1A22 : over ? CELL_ON : CELL);
             g.fill(x, y, x + 2, y + OATH_ROW - 1, on && fits ? BAD : over ? GOLD : TRACK);
             String points = "+" + oath.credit();
             int pw = this.font.width(points);
             NenUI.fitText(g, this.font, Component.translatable(oath.displayKey()), x + 6, y + 2, COL_W - pw - 14,
                     !fits ? OFF : on ? 0xFFFFFFFF : over ? TEXT : DIM);
-            g.drawString(this.font, points, x + COL_W - 4 - pw, y + 2, !fits ? OFF : on ? GOOD : GOLD, false);
+            if (!known) padlock(g, x + COL_W - 11, y + 2);
+            else g.drawString(this.font, points, x + COL_W - 4 - pw, y + 2, !fits ? OFF : on ? GOOD : GOLD, false);
             if (over) {
                 Component what = tr("oath." + low(oath));
-                hint = fits ? what : Component.empty().append(what).append(" ").append(tr("oath.useless"));
+                hint = !known ? locked(oath.teaching, what) : fits ? what : Component.empty().append(what).append(" ").append(tr("oath.useless"));
             }
         }
     }
@@ -420,7 +469,7 @@ public class HatsuCreatorScreen extends NenScreen {
 
     private void balance(GuiGraphics g, CustomHatsuData now, int mx, int my) {
         int x = left() + 8, y = footY();
-        double spent = HatsuBalance.advantageCost(now, type), paid = HatsuBalance.counterpartCredit(now), limit = HatsuBalance.maxBudget(level);
+        double spent = HatsuBalance.advantageCost(now, type), paid = HatsuBalance.counterpartCredit(now) + craft.gift(), limit = craft.budget();
         double span = Math.max(limit, Math.max(spent, paid));
         int covered = (int) (BAR_W * Math.min(spent, paid) / span), all = (int) (BAR_W * spent / span), top = (int) (BAR_W * limit / span);
         g.fill(x, y, x + BAR_W, y + 7, TRACK);
@@ -430,7 +479,7 @@ public class HatsuCreatorScreen extends NenScreen {
         g.fill(x + credit - (credit > 0 ? 1 : 0), y - 2, x + credit + 1, y + 9, GOOD);
         if (top < BAR_W) g.fill(x + top - 1, y - 2, x + top, y + 9, 0xFFFFFFFF);
 
-        String problem = HatsuBalance.validate(now, type, level);
+        String problem = HatsuBalance.validate(now, type, craft);
         Component verdict;
         int tint;
         if (spent > limit + 0.01) {
@@ -444,10 +493,10 @@ public class HatsuCreatorScreen extends NenScreen {
             tint = GOOD;
         }
         g.drawString(this.font, tr("spent", number(Math.round(spent * 10) / 10.0), number(limit)), x, y + 11, TEXT, false);
-        Component credits = tr("paid", number(paid));
+        Component credits = craft.gift() > 0 ? tr("paid.gift", number(HatsuBalance.counterpartCredit(now)), craft.gift()) : tr("paid", number(paid));
         g.drawString(this.font, credits, x + BAR_W - this.font.width(credits), y + 11, DIM, false);
         NenUI.fitText(g, this.font, verdict, x, y + 22, BAR_W, tint);
-        if (in(mx, my, x, y - 3, BAR_W, 34)) hint = tr("balance.desc", level);
+        if (in(mx, my, x, y - 3, BAR_W, 34)) hint = craft.gift() > 0 ? tr("balance.gift", craft.gift()) : tr("balance.desc", craft.level());
 
         // El servidor contesta sincronizando: cuando lo guardado es lo que hay en pantalla, está hecho.
         if (savingSince > 0) {
@@ -466,7 +515,7 @@ public class HatsuCreatorScreen extends NenScreen {
     }
 
     private boolean canSave() {
-        return savingSince == 0 && (changed(slot) || saved(slot) == null) && HatsuBalance.validate(draft().build(), type, level) == null;
+        return savingSince == 0 && (changed(slot) || saved(slot) == null) && HatsuBalance.validate(draft().build(), type, craft) == null;
     }
 
     private void button(GuiGraphics g, Component label, int x, int y, int w, int h, boolean active, int mx, int my, String desc) {
@@ -559,7 +608,7 @@ public class HatsuCreatorScreen extends NenScreen {
             case EFFECTS -> {
                 for (CustomEffect effect : CustomEffect.values()) {
                     if (!in(mx, my, colX(effect.ordinal()), effectY(effect.ordinal()), COL_W, 20)) continue;
-                    if (!draft().toggle(effect)) say(tr("last_effect"), PRICE);
+                    if (craft.knows(effect.teaching) && !draft().toggle(effect)) say(tr("last_effect"), PRICE);
                     return true;
                 }
                 for (HatsuCastMode mode : HatsuCastMode.values()) {
@@ -608,7 +657,7 @@ public class HatsuCreatorScreen extends NenScreen {
     private void slide(double mx) {
         int cell = draft().dials().indexOf(dragging) + (hasZone() ? 1 : 0);
         double part = Mth.clamp((mx - dialX(cell) - 4) / trackW(), 0, 1);
-        draft().set(dragging, dragging.min + part * (dragging.max - dragging.min));
+        draft().set(dragging, dragging.min + part * (craft.most(dragging) - dragging.min));
     }
 
     @Override

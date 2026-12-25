@@ -108,6 +108,8 @@ import com.myhunterxh.hatsu.custom.Counterpart;
 import com.myhunterxh.hatsu.custom.CustomEffect;
 import com.myhunterxh.hatsu.custom.HatsuDial;
 import com.myhunterxh.hatsu.custom.HatsuDraft;
+import com.myhunterxh.hatsu.custom.Craft;
+import com.myhunterxh.hatsu.custom.Teaching;
 import com.myhunterxh.nen.ElementAffinity;
 import com.myhunterxh.mentor.BondState;
 import com.myhunterxh.mentor.Bonds;
@@ -187,6 +189,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -429,6 +432,14 @@ public final class ClientCheck {
                 List.of(CustomEffect.PULL, CustomEffect.ENSNARE), List.of(Counterpart.SNIPER, Counterpart.ONCE_PER_FIGHT, Counterpart.IMPRECISE)));
         screen(mc, "creador-atrapa", () -> creator(HatsuCreatorScreen.Tab.OATHS, 52, HatsuCastMode.CAST_TIME,
                 List.of(CustomEffect.PULL, CustomEffect.ENSNARE), List.of(Counterpart.SNIPER, Counterpart.ONCE_PER_FIGHT)));
+        // Con las cinco Calamidades: la semilla, los tres ajustes nuevos y el pacto de sangre.
+        Craft master = new Craft(60, EnumSet.allOf(Teaching.class), Craft.VOW_POINTS);
+        screen(mc, "creador-semilla", () -> creator(HatsuCreatorScreen.Tab.EFFECTS, 60, HatsuCastMode.CHARGE,
+                List.of(CustomEffect.SEED, CustomEffect.PROJECTILE), List.of(), master));
+        screen(mc, "creador-calamidades", () -> creator(HatsuCreatorScreen.Tab.DIALS, 20, HatsuCastMode.CHARGE,
+                List.of(CustomEffect.SEED), List.of(), master));
+        screen(mc, "creador-sangre", () -> creator(HatsuCreatorScreen.Tab.OATHS, 40, HatsuCastMode.CHARGE,
+                List.of(CustomEffect.BEAM), List.of(Counterpart.BLOOD, Counterpart.LONG_CHARGE), master));
         screen(mc, "creador-cadena", () -> creator(HatsuCreatorScreen.Tab.EFFECTS, 17, HatsuCastMode.INSTANT,
                 List.of(CustomEffect.CHAIN, CustomEffect.DASH), List.of(Counterpart.NEN_FAST, Counterpart.LOW_HP_ONLY)));
         screen(mc, "logros", AchievementsScreen::new);
@@ -1062,7 +1073,12 @@ public final class ClientCheck {
     /** El Creador con una técnica a medio montar y la animación parada en el tick {@code at}. */
     private static HatsuCreatorScreen creator(HatsuCreatorScreen.Tab tab, float at, HatsuCastMode mode, List<CustomEffect> effects,
                                               List<Counterpart> oaths) {
-        HatsuDraft d = new HatsuDraft(NenType.EMITTER);
+        return creator(tab, at, mode, effects, oaths, new Craft(40, Set.of(), 0));
+    }
+
+    private static HatsuCreatorScreen creator(HatsuCreatorScreen.Tab tab, float at, HatsuCastMode mode, List<CustomEffect> effects,
+                                              List<Counterpart> oaths, Craft craft) {
+        HatsuDraft d = new HatsuDraft(NenType.EMITTER, craft);
         d.setName("Estrella de Pórpora");
         d.setCastMode(mode);
         for (CustomEffect e : effects) if (!d.effects().contains(e)) d.toggle(e);
@@ -1074,6 +1090,9 @@ public final class ClientCheck {
         d.set(HatsuDial.CRATER, 1);
         d.set(HatsuDial.JUMPS, 3);
         d.set(HatsuDial.RADIUS, 5);
+        d.set(HatsuDial.ECHO, 0.3);
+        d.set(HatsuDial.MARK, 0.15);
+        d.set(HatsuDial.SHIELD, 2);
         return new HatsuCreatorScreen(d, tab, at);
     }
 

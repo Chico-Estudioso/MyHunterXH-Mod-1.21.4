@@ -4,7 +4,9 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.hatsu.TwoStep;
 import com.myhunterxh.hatsu.custom.HatsuLookup;
+import com.myhunterxh.expedition.Districts;
 import com.myhunterxh.expedition.ExpeditionState;
+import com.myhunterxh.expedition.Vow;
 import com.myhunterxh.story.underworld.UnderworldChapter;
 import com.myhunterxh.story.underworld.UnderworldStory;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -82,6 +84,12 @@ public final class Rebirth {
         state.setDormantHatsu("");
         state.forget(InnateState.SEEN_RETURN);
 
+        // La historia vuelve a empezar por las mafias. Desde el segundo renacer, con otro objetivo; y esa vez, con un voto.
+        ExpeditionState trip = new ExpeditionState();
+        trip.load(before.getCompound("expedition"));
+        trip.beginLap(state.rebirths());
+        if (state.rebirths() == Districts.ACT_THREE && !trip.hasLungs() && trip.vow() == Vow.NONE && NenConfig.COMMON.vow.get()) trip.setVow(Vow.SWORN);
+
         CompoundTag own = before.getCompound("customHatsus");
         if (own.contains(survivor)) {
             // Pasa al primer hueco: es el único que habrá cuando se vuelva a abrir el Creador.
@@ -94,14 +102,10 @@ public final class Rebirth {
             after.put("learnedHatsu", learned);
             ListTag equipped = learned.copy();
             after.put("equippedHatsus", equipped);
-            state.setDormantHatsu(slot);
+            if (!trip.vow().isSworn()) state.setDormantHatsu(slot); // con el voto es lo único que tiene: sigue despierto
         }
         after.put("innate", state.save());
 
-        // La historia vuelve a empezar por las mafias. Desde el segundo renacer, con otro objetivo.
-        ExpeditionState trip = new ExpeditionState();
-        trip.load(before.getCompound("expedition"));
-        trip.beginLap(state.rebirths());
         after.put("expedition", trip.save());
         after.putInt("storyStage", UnderworldStory.START_STAGE);
         after.putString("storyChapter", UnderworldChapter.ENCARGO.id());

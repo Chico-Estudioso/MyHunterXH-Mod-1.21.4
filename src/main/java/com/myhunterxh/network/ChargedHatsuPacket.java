@@ -52,6 +52,10 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
         }
         if (cap.getHatsuCooldown(techniqueId) > 0) return false;
 
+        if (com.myhunterxh.expedition.Vow.sleeps(cap, tech)) {
+            player.displayClientMessage(Component.translatable(com.myhunterxh.expedition.Vow.ASLEEP), true);
+            return false;
+        }
         if (tech instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique cht) {
             String blk = com.myhunterxh.hatsu.custom.CustomHatsuCast.canCast(player, cap, cht);
             if (blk != null) { player.displayClientMessage(Component.translatable(blk), true); return false; }

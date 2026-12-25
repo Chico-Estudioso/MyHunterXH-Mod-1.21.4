@@ -3,6 +3,7 @@ package com.myhunterxh.network;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.hatsu.custom.CustomHatsuData;
 import com.myhunterxh.hatsu.custom.HatsuDraft;
+import com.myhunterxh.hatsu.custom.Craft;
 import com.myhunterxh.hatsu.custom.HatsuLookup;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -38,10 +39,10 @@ public record SaveCustomHatsuPacket(int slot, String code) implements CustomPack
                 player.displayClientMessage(Component.translatable("hatsu.myhunterxh.custom.invalid"), true);
                 return;
             }
-            CustomHatsuData data = HatsuDraft.from(sent, cap.getNenType()).build();
+            CustomHatsuData data = HatsuDraft.from(sent, cap.getNenType(), Craft.of(cap)).build();
             // Validación de balance y techo por rango (el tipo del Hatsu es el del jugador).
             String err = com.myhunterxh.hatsu.custom.HatsuBalance.validate(
-                    data, cap.getNenType(), cap.getHunterLevel());
+                    data, cap.getNenType(), Craft.of(cap));
             if (err != null) {
                 player.displayClientMessage(Component.translatable(err), true);
                 return;

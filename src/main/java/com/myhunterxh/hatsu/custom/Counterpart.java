@@ -36,11 +36,20 @@ public enum Counterpart {
     STORM_ONLY(7),        // solo bajo lluvia/tormenta
     ONCE_PER_FIGHT(9),    // una vez por combate
     POST_LOCK(7),         // bloqueo de otras técnicas tras usarla
-    ANNOUNCE(6);          // retardo obligatorio (la "declaras")
+    ANNOUNCE(6),          // retardo obligatorio (la "declaras")
+    /** No gasta aura: gasta vida. */
+    BLOOD(8, Teaching.SANGRE);
 
     private final int credit;
+    /** Quién la enseña, o null si la sabe todo el mundo. */
+    public final Teaching teaching;
 
-    Counterpart(int credit) { this.credit = credit; }
+    Counterpart(int credit) { this(credit, null); }
+
+    Counterpart(int credit, Teaching teaching) {
+        this.credit = credit;
+        this.teaching = teaching;
+    }
 
     public int credit() { return credit; }
 
@@ -50,6 +59,7 @@ public enum Counterpart {
      */
     public boolean appliesTo(CustomHatsuData d) {
         return switch (this) {
+            case HIGH_COST, OVERHEAT -> !d.counterparts().contains(BLOOD); // de aura no gasta nada
             case SNIPER -> d.castMode() != HatsuCastMode.INSTANT; // al instante no hay nada que preparar
             case FRAGILE -> d.castMode() == HatsuCastMode.CHANNELED || d.castMode() == HatsuCastMode.CAST_TIME;
             case LONG_CHARGE -> d.castMode() == HatsuCastMode.CHARGE;
