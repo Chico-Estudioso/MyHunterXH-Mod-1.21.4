@@ -113,11 +113,11 @@ public final class Echoes {
 
     /** Una vez por segundo con cada jugador que está allí. */
     static void tick(ServerPlayer p) {
-        if (p.isCreative() || p.isSpectator() || !p.isAlive() || StoryEncounters.isFighting(p)) return;
+        if (p.isCreative() || p.isSpectator() || !p.isAlive() || StoryEncounters.isFighting(p) || Math.hypot(p.getX(), p.getZ()) < NamelessShape.CALM) return;
         RandomSource random = p.getRandom();
         if (random.nextInt(NenConfig.COMMON.echoSeconds.get()) != 0) return;
         ServerLevel level = p.serverLevel();
-        int room = NenConfig.COMMON.echoMost.get() - level.getEntitiesOfClass(WorldNpcEntity.class, p.getBoundingBox().inflate(80), e -> e.echo() > 0).size();
+        int room = NenConfig.COMMON.echoMost.get() - level.getEntitiesOfClass(WorldNpcEntity.class, p.getBoundingBox().inflate(96), e -> e.echo() > 0).size();
         if (room >= 2) group(p, Math.min(room, 2 + random.nextInt(3)), random.nextInt(GREATER) == 0);
     }
 

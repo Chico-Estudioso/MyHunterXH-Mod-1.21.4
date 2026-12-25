@@ -209,7 +209,7 @@ public class NamelessScreen extends PickScreen {
         Component best = record == 0 ? tr("row.none") : mode == Row.Mode.ENDLESS ? tr("row.count", record) : Component.literal(Row.time(record));
         g.drawString(this.font, best, x + 60, ty, record == 0 ? OFF : GOLD, false);
         if (medal > 0) g.drawString(this.font, Row.medalName(medal), x + 60 + this.font.width(best) + 8, ty, 0xFF000000 | Row.medalColor(medal), false);
-        lines(g, tr("row." + mode.id + ".medals"), x, ty + 12, w, 2, OFF);
+        lines(g, tr("row." + mode.id + ".medals", Row.time(Row.limit(mode, false)), Row.time(Row.limit(mode, true))), x, ty + 12, w, 2, OFF);
     }
 
     private void title(GuiGraphics g, Honor honor, int x, int y, int w, int mouseX, int mouseY) {

@@ -251,8 +251,11 @@ final class EcoCheck {
             expect.accept(cap().getHunterXP() == xp, "Sin Nombre: los ecos dan experiencia");
             expect.accept(state().best() >= 3, "Sin Nombre: la hondura no se apunta: " + state().best());
             p().getInventory().add(new net.minecraft.world.item.ItemStack(Items.DIAMOND, 7));
-            p().invulnerableTime = 0;
-            p().hurtServer(land(), p().damageSources().generic(), 100_000);
+            for (int i = 0; i < 2; i++) { // con la Resistencia alta, el primero deja a uno de vida
+                if (state().streak() == 0) break;
+                p().invulnerableTime = 0;
+                p().hurtServer(land(), p().damageSources().generic(), 100_000);
+            }
             expect.accept(p().isAlive() && p().getHealth() >= p().getMaxHealth() - 0.01F, "Sin Nombre: caer allí mata de verdad");
             expect.accept(p().getInventory().countItem(Items.DIAMOND) == 7 && p().getItemBySlot(EquipmentSlot.CHEST).is(Items.NETHERITE_CHESTPLATE), "Sin Nombre: al caer se pierde el inventario");
             expect.accept(state().streak() == 0, "Sin Nombre: la racha sigue tras caer");

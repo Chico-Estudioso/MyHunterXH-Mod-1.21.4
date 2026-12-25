@@ -195,10 +195,14 @@ public final class Row {
     private int medal(boolean whole) {
         if (mode == Mode.ENDLESS) return beaten >= 21 ? GOLD : beaten >= 14 ? SILVER : beaten >= 7 ? BRONZE : 0;
         if (!whole) return 0;
+        if (ticks <= limit(mode, true)) return cards == 0 ? BLACK : GOLD;
+        return ticks <= limit(mode, false) ? SILVER : BRONZE;
+    }
+
+    /** Ticks que hay para el oro o para la plata. La torcida da algo más de tiempo. */
+    public static int limit(Mode mode, boolean gold) {
         NenConfig c = NenConfig.COMMON;
-        double factor = mode == Mode.TWISTED ? 1.15 : 1;
-        if (ticks <= c.rowGoldSeconds.get() * 20 * factor) return cards == 0 ? BLACK : GOLD;
-        return ticks <= c.rowSilverSeconds.get() * 20 * factor ? SILVER : BRONZE;
+        return (int) ((gold ? c.rowGoldSeconds : c.rowSilverSeconds).get() * 20 * (mode == Mode.TWISTED ? 1.15 : 1));
     }
 
     public static Component medalName(int medal) { return Component.translatable("nameless.myhunterxh.medal." + medal); }

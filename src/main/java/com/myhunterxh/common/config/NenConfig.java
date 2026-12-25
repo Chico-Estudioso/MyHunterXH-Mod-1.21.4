@@ -1817,8 +1817,8 @@ public final class NenConfig {
         riftAlphaAttack = b.comment("Grieta de caceria: golpe de mas de la alfa por cada hondura.").defineInRange("rift_alpha_attack_per_depth", 0.02, 0.0, 10.0);
         riftBossHealth = b.comment("Grieta del recuerdo: vida de mas del jefe por cada hondura.").defineInRange("rift_boss_health_per_depth", 0.10, 0.0, 10.0);
         riftBossAttack = b.comment("Grieta del recuerdo: golpe de mas del jefe por cada hondura.").defineInRange("rift_boss_attack_per_depth", 0.03, 0.0, 10.0);
-        echoSeconds = b.comment("Segundos, de media, entre un grupo de ecos y otro.").defineInRange("echo_seconds", 14, 1, 3600);
-        echoMost = b.comment("Ecos que puede haber a la vez cerca de un jugador.").defineInRange("echo_most", 10, 0, 100);
+        echoSeconds = b.comment("Segundos, de media, entre un grupo de ecos y otro.").defineInRange("echo_seconds", 24, 1, 3600);
+        echoMost = b.comment("Ecos que puede haber a la vez cerca de un jugador.").defineInRange("echo_most", 8, 0, 100);
         ashMult = b.comment("Multiplica toda la ceniza que se gana.").defineInRange("ash_mult", 1.0, 0.0, 100.0);
         b.comment("La Fila: los siete jefes seguidos").push("row");
         rowAsh = b.comment("Ceniza por cada jefe.").defineInRange("ash", 18, 0, 100000);
@@ -1827,8 +1827,8 @@ public final class NenConfig {
         rowHealth = b.comment("Vida de los jefes, comparada con la de su carta a maximo poder.").defineInRange("health", 0.80, 0.01, 100.0);
         rowAttack = b.comment("Golpe de los jefes, comparado con el de su carta a maximo poder.").defineInRange("attack", 1.0, 0.0, 100.0);
         rowClimb = b.comment("Sin fin: lo que crece cada jefe sobre el anterior.").defineInRange("climb", 0.12, 0.0, 10.0);
-        rowGoldSeconds = b.comment("Segundos para el oro.").defineInRange("gold_seconds", 600, 1, 100000);
-        rowSilverSeconds = b.comment("Segundos para la plata.").defineInRange("silver_seconds", 900, 1, 100000);
+        rowGoldSeconds = b.comment("Segundos para el oro.").defineInRange("gold_seconds", 480, 1, 100000);
+        rowSilverSeconds = b.comment("Segundos para la plata.").defineInRange("silver_seconds", 720, 1, 100000);
         b.pop();
         b.pop();
 

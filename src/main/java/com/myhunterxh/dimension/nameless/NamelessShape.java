@@ -29,6 +29,8 @@ public final class NamelessShape implements Terrain {
     /** Lo ancha que es la mezcla entre dos comarcas. */
     private static final double BLEND = 130;
     private static final int HUB = 24, HUB_SLOPE = 60, HUB_FLOOR = 94;
+    /** Alrededor de la llegada no salen ecos: ahí se descansa. */
+    public static final int CALM = HUB + HUB_SLOPE;
     /** Radio llano de una grieta y lo que tarda en volver al terreno. */
     public static final int RIFT = 13;
     private static final int RIFT_SLOPE = 26;

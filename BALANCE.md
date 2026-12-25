@@ -511,7 +511,7 @@ grande es el impacto: el doble de golpe quita el triple. Con 17, que fue la prim
 también se queda en la mitad la furia con la que los de su tipo pegan el doble.
 
 **La Fila** usa a los siete jefes a máximo poder con el 80 % de su vida. Entre combate y combate se recupera un 34 % de la vida. Sin fin, cada uno tiene un
-12 % más de vida y un 6 % más de golpe que el anterior (el golpe, hasta el vigésimo). Oro por debajo de 10:00 y plata por debajo de 15:00.
+12 % más de vida y un 6 % más de golpe que el anterior (el golpe, hasta el vigésimo). Oro por debajo de 8:00 y plata por debajo de 12:00.
 
 | Ceniza | Cuánta |
 |---|---|
@@ -523,7 +523,23 @@ también se queda en la mitad la furia con la que los de su tipo pegan el doble.
 
 Cuesta de 45 (una carta) a 900 (el aura sin luz). Todos los títulos y colores que se compran suman 6.350.
 
-<!--MEDIDO-->
+**Medido en servidor**, con alguien a nivel 100, netherita y los atributos a 70, que solo usa la espada, no sale de Ten y no esquiva nada:
+
+| Tres ecos a hondura | Tiempo | Golpes por eco | Vidas que quitan | Mayor golpe |
+|---|---|---|---|---|
+| 1 | 19 s | 10 | 0,8 | 10 % |
+| 5 | 14 s | 9 | 0,9 | 12 % |
+| 20 | 44 s | 26 | 5,5 | 20 % |
+
+| Grieta | Hondura | Tiempo | Vidas que quita |
+|---|---|---|---|
+| Oleadas | 3 | 60 s | 3,5 |
+| Cacería | 3 | 16 s | 1,5 |
+| Círculo | 5 | 50 s | 1,8 |
+| Recuerdo (Pouf) | 7 | 150 s | 3,4 |
+
+La Fila entera, así y sin haber entrenado ningún atributo, sale entre 10:57 y 13:36 según los favores: plata o bronce. El oro pide usar lo que
+se tiene. Uvogin sigue siendo quien más pega: su golpe grande quita un 70 % a quien no ha entrenado Resistencia.
 
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
