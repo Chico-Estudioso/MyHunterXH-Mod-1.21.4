@@ -45,7 +45,9 @@ public final class StoryGuide {
         // En el tercer acto se va siempre a lo mismo: los cinco Alientos y volver a renacer. Que no se pierda de vista.
         if (!Districts.needsBreaths(cap) || cap.innate().mustChoose()) return now;
         String text = now.key.startsWith("a5_") ? now.text : now.title + ". " + now.text;
-        return new Step(now.key, CONTINENT, "Tercer acto · Alientos " + cap.expedition().breaths() + "/" + Districts.BREATHS, text);
+        // Mientras dura el voto, lo que hay que saber es con qué se cuenta.
+        return new Step(now.key, CONTINENT, cap.expedition().vow().isSworn() ? "Tercer acto · Tu voto: solo Hatsus del Creador"
+                : "Tercer acto · Alientos " + cap.expedition().breaths() + "/" + Districts.BREATHS, text);
     }
 
     private static Step step(INenCapability cap) {

@@ -12,6 +12,13 @@ import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.NenControl;
 import com.myhunterxh.hatsu.TwoStep;
+import com.myhunterxh.hatsu.custom.Craft;
+import com.myhunterxh.hatsu.custom.CustomEffect;
+import com.myhunterxh.hatsu.custom.CustomHatsuData;
+import com.myhunterxh.hatsu.custom.HatsuDial;
+import com.myhunterxh.hatsu.custom.HatsuDraft;
+import com.myhunterxh.hatsu.custom.HatsuLookup;
+import com.myhunterxh.hatsu.custom.Teaching;
 import com.myhunterxh.items.ConjuredCopy;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
@@ -55,11 +62,13 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
@@ -443,6 +452,88 @@ public final class HatsuTests {
                     s.onFoe, s.onOther, s.onSelf, s.saw);
             if (!missing.isEmpty()) wrong.add(tech.id() + (run.charged ? " cargada:" : ":") + missing);
             if (tech.id().equals(s.cap.getPrimedHatsu())) TwoStep.disarm(s.p, s.cap);
+        });
+    }
+
+    // ── Los creados ───────────────────────────────────────────────────────────
+
+    /** Un Hatsu propio que probar: con qué nombre sale en el registro y cuántas Calamidades hacen falta. */
+    private record Own(String name, int calamities, CustomHatsuData data) {}
+
+    private static Own own(String name, int calamities, HatsuCastMode mode, Consumer<HatsuDraft> dials, CustomEffect... effects) {
+        Set<Teaching> taught = calamities == 0 ? Set.of() : EnumSet.allOf(Teaching.class);
+        HatsuDraft d = new HatsuDraft(NenType.EMITTER, new Craft(LEVEL, taught, 0));
+        d.setCastMode(mode);
+        for (CustomEffect e : effects) if (!d.effects().contains(e)) d.toggle(e);
+        for (CustomEffect e : CustomEffect.values()) if (d.effects().contains(e) && !List.of(effects).contains(e)) d.toggle(e);
+        d.set(HatsuDial.DAMAGE, 99);
+        dials.accept(d);
+        return new Own(name, calamities, d.build());
+    }
+
+    /**
+     * Los Hatsus propios más fuertes que deja montar el Creador, sin contar los puntos, al lado de las técnicas más fuertes del mod. Sin
+     * Calamidades no pasan de media tabla; con las cinco, por encima de casi todas y por debajo de la más fuerte. Líneas {@code CREADOR}.
+     */
+    @GameTest(template = FLOOR, batch = "hatsus_propios", timeoutTicks = 12_000)
+    public static void ownTechniquesKnowTheirPlace(GameTestHelper helper) {
+        CustomEffect[] five = {CustomEffect.PROJECTILE, CustomEffect.BEAM, CustomEffect.IMPACT, CustomEffect.CHAIN, CustomEffect.ZONE};
+        CustomEffect[] six = {CustomEffect.PROJECTILE, CustomEffect.BEAM, CustomEffect.IMPACT, CustomEffect.CHAIN, CustomEffect.ZONE, CustomEffect.SEED};
+        Consumer<HatsuDraft> longest = d -> d.set(HatsuDial.DURATION, 240), echo = d -> d.set(HatsuDial.ECHO, 0.4);
+        List<Own> made = List.of(
+                own("proyectil", 0, HatsuCastMode.CHARGE, d -> {}, CustomEffect.PROJECTILE),
+                own("cinco proyectiles", 0, HatsuCastMode.CHARGE, d -> d.set(HatsuDial.MULTISHOT, 4), CustomEffect.PROJECTILE),
+                own("impacto", 0, HatsuCastMode.CHARGE, d -> {}, CustomEffect.IMPACT),
+                own("zona", 0, HatsuCastMode.CHARGE, longest, CustomEffect.ZONE),
+                own("todo", 0, HatsuCastMode.CHARGE, longest, five),
+                own("rayo canalizado", 0, HatsuCastMode.CHANNELED, d -> {}, CustomEffect.BEAM),
+                own("zona canalizada", 0, HatsuCastMode.CHANNELED, longest, CustomEffect.ZONE),
+                own("proyectil", 5, HatsuCastMode.CHARGE, echo, CustomEffect.PROJECTILE),
+                own("semilla", 5, HatsuCastMode.CHARGE, echo, CustomEffect.SEED),
+                own("todo", 5, HatsuCastMode.CHARGE, longest.andThen(echo), six),
+                own("rayo canalizado", 5, HatsuCastMode.CHANNELED, echo, CustomEffect.BEAM),
+                own("todo canalizado", 5, HatsuCastMode.CHANNELED, longest.andThen(echo), six));
+        List<String> wrong = new ArrayList<>(), known = List.of("nen_ball", "ripper_cyclotron", "double_orb", "big_bang_impact", "rose_bomb");
+        boolean breaks = NenConfig.COMMON.impactBlockDamage.get();
+        NenConfig.COMMON.impactBlockDamage.set(false);
+        Stage s = new Stage(helper, player(helper));
+        for (Teaching t : Teaching.values()) s.cap.expedition().addBreath(t.realm);
+        Map<String, Float> hits = new TreeMap<>();
+        int window = 330; // caben la carga, la zona más larga y su eco
+        int[] clock = {0};
+        helper.onEachTick(() -> {
+            int now = clock[0]++, tick = now % window, index = now / window;
+            if (index >= known.size() + made.size()) {
+                NenConfig.COMMON.impactBlockDamage.set(breaks);
+                s.clear();
+                s.p.server.getPlayerList().remove(s.p);
+                float strongest = known.stream().map(hits::get).max(Float::compare).orElse(0F);
+                hits.forEach((name, hit) -> {
+                    if (name.startsWith("0 ") && hit > hits.get("ripper_cyclotron")) wrong.add(name + " quita " + hit + " sin ninguna Calamidad");
+                    if (name.startsWith("5 ") && hit > strongest) wrong.add(name + " quita " + hit + ", más que la técnica más fuerte (" + strongest + ")");
+                });
+                if (hits.get("5 todo") < hits.get("ripper_cyclotron")) wrong.add("Ni con las cinco Calamidades pasa de " + hits.get("5 todo"));
+                if (!wrong.isEmpty()) helper.fail(String.join(" | ", wrong));
+                helper.succeed();
+                return;
+            }
+            Own own = index < known.size() ? null : made.get(index - known.size());
+            String id = own == null ? known.get(index) : HatsuLookup.slotId(0);
+            if (tick == 0) {
+                if (own != null) s.cap.setCustomHatsu(id, own.data);
+                s.reset(Objects.requireNonNull(HatsuLookup.resolve(s.cap, id)));
+                if (s.tech.castMode() == HatsuCastMode.CHARGE) CastAnim.beginCharge(s.p, s.tech);
+            }
+            if (tick == s.tech.maxChargeTicks()) press(s.p, s.tech, true);
+            if (tick == HOLD) HatsuCasting.release(s.p, s.cap);
+            s.p.doTick();
+            s.observe();
+            if (tick < window - 1) return;
+            String name = own == null ? id : own.calamities + " " + own.name;
+            hits.put(name, s.lostA);
+            MyHunterXH.LOGGER.info("CREADOR {} | aura {} | recarga {} s | daño {} y {} | por aura {}", name, one(s.spent), one(s.tech.cooldownTicks() / 20.0),
+                    one(s.lostA), one(s.lostB), one(s.spent > 0 ? (s.lostA + s.lostB) / s.spent : 0));
+            if (s.lostA <= 0) wrong.add(name + " no hace nada");
         });
     }
 

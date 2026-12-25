@@ -4,6 +4,9 @@ import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.dimension.continent.ContinentSite;
 import com.myhunterxh.dimension.continent.Realm;
+import com.myhunterxh.hatsu.custom.Craft;
+import com.myhunterxh.hatsu.custom.Teaching;
+import com.myhunterxh.nameless.Honor;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -42,6 +45,16 @@ public final class ActThree {
     public static void check(ServerPlayer p, INenCapability cap) {
         ExpeditionState state = cap.expedition();
         adopt(p, cap);
+        if (state.vow().isSworn() && !state.hasSeen(ExpeditionState.SEEN_VOW) && !cap.innate().mustChoose() && !StoryDialogue.isPlaying(p)) {
+            state.see(ExpeditionState.SEEN_VOW);
+            StoryDialogue.play(p, List.of(
+                    "§8§o(Buscas lo que te enseñaron. Está ahí, como una palabra en la punta de la lengua. No sale.)",
+                    first("Has vuelto a dejarlo todo. Esta vez hazlo bien: §ofuera de aquí nadie te enseñó nada§r§f."),
+                    first("Hasta que respires de otra manera, tu Nen solo reconocerá lo que hayas inventado tú. Eso es un voto. Y los votos se pagan bien."),
+                    goal("Tu §evoto§f: solo tu habilidad nata, las técnicas base y §etres Hatsus del Creador§f. Pegan más fuerte mientras dure."),
+                    goal("El §eCreador§f ya está abierto (H → Árbol). Se cumple al comer el §afruto§f de la semilla.")));
+            return;
+        }
         if (!Districts.needsBreaths(cap) || cap.innate().mustChoose() || state.hasSeen(ExpeditionState.SEEN_THREAT)
                 || cap.getHunterRank().ordinal() < HunterRank.STAR_1.ordinal() || StoryDialogue.isPlaying(p) || StoryEncounters.isFighting(p)) return;
         state.see(ExpeditionState.SEEN_THREAT);
@@ -210,6 +223,11 @@ public final class ActThree {
             lines.add("§e[Cuaderno de Dorn] §f«Quedamos tres. Uno lleva una semilla en el puño. A otro ya no le oigo el aura: dice que la ha soltado, que ahí fuera "
                     + "hay que empezar de cero. Quiere que le llame el Primero.»");
         }
+        Teaching taught = Teaching.of(realm);
+        if (taught != null) {
+            lines.add(goal("Has aprendido §d" + taught.label().getString() + "§f para el §eCreador de Hatsus§f. " + taught.what().getString()));
+            lines.add(goal("Y todo lo que crees tiene ahora §e+" + Craft.POINTS + " puntos§f gratis y un tope de daño más alto."));
+        }
         if (Districts.needsBreaths(cap)) {
             if (have < Districts.BREATHS) {
                 lines.add(goal("Alientos: §e" + have + "/" + Districts.BREATHS + "§f. Con los cinco, el Primero te dejará renacer por tercera vez."));
@@ -221,6 +239,18 @@ public final class ActThree {
         }
         ExpeditionSyncPacket.send(p);
         if (!lines.isEmpty()) StoryDialogue.play(p, lines);
+    }
+
+    /** El voto se cumple al comer el fruto: vuelve todo, y queda lo ganado. */
+    static List<String> keepVow(ServerPlayer p, INenCapability cap) {
+        cap.expedition().setVow(Vow.KEPT);
+        cap.nameless().own(Honor.PALABRA.id);
+        p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8F, 0.9F);
+        return List.of(
+                scene("Todo lo que te enseñaron vuelve de golpe. Ahora ya sabes cuánto de ello era tuyo."),
+                goal("Has cumplido tu §evoto§f. Vuelven todos tus Hatsus."),
+                goal("El Creador se queda abierto con sus tres huecos, con §e" + Craft.VOW_POINTS + " puntos§f más. Y tienes un título: §e"
+                        + Honor.PALABRA.label().getString() + "§f."));
     }
 
     private static void give(ServerPlayer p, Item item) {

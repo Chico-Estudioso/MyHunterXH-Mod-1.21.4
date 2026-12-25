@@ -2,6 +2,7 @@ package com.myhunterxh.hatsu.custom;
 
 import com.myhunterxh.boss.BossDef;
 import com.myhunterxh.boss.Bosses;
+import com.myhunterxh.expedition.Vow;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.network.chat.Component;
@@ -21,6 +22,7 @@ public final class HatsuCreatorUnlock {
 
     public static boolean isUnlocked(INenCapability cap) {
         if (cap == null) return false;
+        if (cap.expedition().vow() != Vow.NONE) return true; // con el voto es lo que hay, y cumplirlo lo deja abierto
         for (BossDef boss : Bosses.ordered().subList(0, FIRST_BOSSES)) {
             if (cap.hasDefeatedBoss(boss.id())) return true;
         }
@@ -31,6 +33,7 @@ public final class HatsuCreatorUnlock {
     /** Huecos de Hatsu propio (0 si el Creador está cerrado). */
     public static int slotsFor(INenCapability cap) {
         if (!isUnlocked(cap)) return 0;
+        if (cap.expedition().vow() != Vow.NONE) return 3;
         int lvl = cap.getHunterLevel();
         return 1 + (lvl >= 8 ? 1 : 0) + (lvl >= 16 ? 1 : 0);
     }

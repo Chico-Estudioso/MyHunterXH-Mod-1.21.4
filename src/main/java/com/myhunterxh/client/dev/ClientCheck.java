@@ -108,6 +108,8 @@ import com.myhunterxh.hatsu.custom.Counterpart;
 import com.myhunterxh.hatsu.custom.CustomEffect;
 import com.myhunterxh.hatsu.custom.HatsuDial;
 import com.myhunterxh.hatsu.custom.HatsuDraft;
+import com.myhunterxh.hatsu.custom.Craft;
+import com.myhunterxh.hatsu.custom.Teaching;
 import com.myhunterxh.nen.ElementAffinity;
 import com.myhunterxh.mentor.BondState;
 import com.myhunterxh.mentor.Bonds;
@@ -127,6 +129,17 @@ import com.myhunterxh.nen.technique.RenHandler;
 import com.myhunterxh.nen.technique.Stances;
 import com.myhunterxh.nen.technique.ZetsuHandler;
 import com.myhunterxh.network.CastPosePacket.Phase;
+import com.myhunterxh.robe.RobeCut;
+import com.myhunterxh.robe.RobeDesign;
+import com.myhunterxh.robe.RobeDraft;
+import com.myhunterxh.robe.RobeExtra;
+import com.myhunterxh.robe.RobeMotif;
+import com.myhunterxh.robe.RobePalette;
+import com.myhunterxh.robe.RobeState;
+import com.myhunterxh.robe.RobeZone;
+import com.myhunterxh.robe.Robes;
+import com.myhunterxh.robe.Sticker;
+import com.myhunterxh.client.screen.RobeScreen;
 import com.myhunterxh.network.CastPosePacket;
 import com.myhunterxh.network.ChargedHatsuPacket;
 import com.myhunterxh.network.HeraldPacket;
@@ -159,8 +172,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -187,6 +202,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -196,15 +212,19 @@ import java.util.function.Supplier;
 import javax.imageio.ImageIO;
 
 /**
- * Arranca el cliente de verdad en la CI y le hace fotos ({@code -Dmyhunterxh.clientCheck=true}): las posturas de cada
- * técnica en tercera y primera persona y las pantallas del mod. Escribe las fotos en el registro ({@code CLIENTE_JPG}) y
- * «CLIENTE OK» si nada ha fallado. En una partida normal no hace nada.
+ * Arranca el cliente de verdad en la CI y le hace fotos ({@code -Dmyhunterxh.clientCheck=<parte>}): las posturas de cada
+ * técnica en tercera y primera persona, las pantallas del mod y los sitios del Continente. Escribe las fotos en el registro
+ * ({@code CLIENTE_JPG}) y «CLIENTE OK» si nada ha fallado. En una partida normal no hace nada.
+ *
+ * <p>El recorrido va en tres partes, y la CI las hace a la vez: {@code pantallas}, {@code mundo} y {@code guaridas}. Con
+ * {@code todo} van seguidas. Cada una tiene que valer por sí sola, sin contar con lo que haya hecho otra.
  */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID, value = Dist.CLIENT)
 public final class ClientCheck {
 
-    private static final boolean ON = Boolean.getBoolean("myhunterxh.clientCheck");
-    private static final int MAX_TICKS = 20 * 60 * 20;
+    private static final String PART = System.getProperty("myhunterxh.clientCheck", "");
+    private static final boolean ON = !PART.isEmpty(), ALL = PART.equals("todo");
+    private static final int MAX_TICKS = 20 * 60 * (ALL ? 60 : 20);
 
     /** Espera {@code delay} ticks y, si hay algo que comprobar, hasta que se cumpla o pasen {@code most}. */
     private record Step(int delay, BooleanSupplier ready, int most, Runnable action) {}
@@ -326,6 +346,24 @@ public final class ClientCheck {
             camera = new ArmorStand(mc.level, at.x, at.y, at.z);
         });
 
+        int before = STEPS.size();
+        if (does("pantallas")) screens(mc);
+        if (does("mundo")) {
+            continent(mc);
+            nameless(mc);
+        }
+        if (does("guaridas")) {
+            expedition(mc);
+            trials(mc);
+        }
+        if (STEPS.size() == before) error("No hay ninguna parte que se llame «" + PART + "»");
+        then(10, () -> finish(mc));
+    }
+
+    private static boolean does(String part) { return ALL || PART.equals(part); }
+
+    /** Las posturas, las pantallas, la túnica y los jefes en su arena. */
+    private static void screens(Minecraft mc) {
         // Cada postura: cargada del todo y soltándose, desde fuera y desde los ojos.
         NenType[] types = {NenType.ENHANCER, NenType.EMITTER, NenType.TRANSMUTER, NenType.CONJURER, NenType.MANIPULATOR,
                 NenType.SPECIALIST};
@@ -429,6 +467,14 @@ public final class ClientCheck {
                 List.of(CustomEffect.PULL, CustomEffect.ENSNARE), List.of(Counterpart.SNIPER, Counterpart.ONCE_PER_FIGHT, Counterpart.IMPRECISE)));
         screen(mc, "creador-atrapa", () -> creator(HatsuCreatorScreen.Tab.OATHS, 52, HatsuCastMode.CAST_TIME,
                 List.of(CustomEffect.PULL, CustomEffect.ENSNARE), List.of(Counterpart.SNIPER, Counterpart.ONCE_PER_FIGHT)));
+        // Con las cinco Calamidades: la semilla, los tres ajustes nuevos y el pacto de sangre.
+        Craft master = new Craft(60, EnumSet.allOf(Teaching.class), Craft.VOW_POINTS);
+        screen(mc, "creador-semilla", () -> creator(HatsuCreatorScreen.Tab.EFFECTS, 60, HatsuCastMode.CHARGE,
+                List.of(CustomEffect.SEED, CustomEffect.PROJECTILE), List.of(), master));
+        screen(mc, "creador-calamidades", () -> creator(HatsuCreatorScreen.Tab.DIALS, 20, HatsuCastMode.CHARGE,
+                List.of(CustomEffect.SEED), List.of(), master));
+        screen(mc, "creador-sangre", () -> creator(HatsuCreatorScreen.Tab.OATHS, 40, HatsuCastMode.CHARGE,
+                List.of(CustomEffect.BEAM), List.of(Counterpart.BLOOD, Counterpart.LONG_CHARGE), master));
         screen(mc, "creador-cadena", () -> creator(HatsuCreatorScreen.Tab.EFFECTS, 17, HatsuCastMode.INSTANT,
                 List.of(CustomEffect.CHAIN, CustomEffect.DASH), List.of(Counterpart.NEN_FAST, Counterpart.LOW_HP_ONLY)));
         screen(mc, "logros", AchievementsScreen::new);
@@ -540,17 +586,17 @@ public final class ClientCheck {
         hunt(mc);
         prestige(mc);
         mirror(mc);
+        robe(mc);
         // Los siete jefes en su arena, cada uno con un ataque a punto de caer.
         String[][] shots = {{"illumi", "needle_fan"}, {"illumi", "shadow_needle"}, {"hisoka", "feint"}, {"razor", "serve"},
                 {"pouf", "decoys"}, {"uvogin", "big_bang"}, {"uvogin", "bull_charge"}, {"neferpitou", "doctor_blythe"},
                 {"meruem", "aura_beam"}, {"meruem", "gungi"}, {"meruem", "supernova"}};
         for (String[] shot : shots) boss(mc, shot[0], shot[1], BossMode.NORMAL);
         boss(mc, "razor", "ball_rain", BossMode.EMPOWERED);
-        expedition(mc);
-        continent(mc);
-        nameless(mc);
-        trials(mc);
-        then(10, () -> finish(mc));
+        then(5, () -> server(p -> {
+            if (BossArena.isInFight(p.getUUID())) BossArena.forfeit(p);
+        }));
+        then(40, () -> { });
     }
 
     /** La caza: las seis alfas y sus cuerpos en el mundo, el despiece con sus cinco minijuegos, el cuaderno y la forja. */
@@ -1062,7 +1108,12 @@ public final class ClientCheck {
     /** El Creador con una técnica a medio montar y la animación parada en el tick {@code at}. */
     private static HatsuCreatorScreen creator(HatsuCreatorScreen.Tab tab, float at, HatsuCastMode mode, List<CustomEffect> effects,
                                               List<Counterpart> oaths) {
-        HatsuDraft d = new HatsuDraft(NenType.EMITTER);
+        return creator(tab, at, mode, effects, oaths, new Craft(40, Set.of(), 0));
+    }
+
+    private static HatsuCreatorScreen creator(HatsuCreatorScreen.Tab tab, float at, HatsuCastMode mode, List<CustomEffect> effects,
+                                              List<Counterpart> oaths, Craft craft) {
+        HatsuDraft d = new HatsuDraft(NenType.EMITTER, craft);
         d.setName("Estrella de Pórpora");
         d.setCastMode(mode);
         for (CustomEffect e : effects) if (!d.effects().contains(e)) d.toggle(e);
@@ -1074,6 +1125,9 @@ public final class ClientCheck {
         d.set(HatsuDial.CRATER, 1);
         d.set(HatsuDial.JUMPS, 3);
         d.set(HatsuDial.RADIUS, 5);
+        d.set(HatsuDial.ECHO, 0.3);
+        d.set(HatsuDial.MARK, 0.15);
+        d.set(HatsuDial.SHIELD, 2);
         return new HatsuCreatorScreen(d, tab, at);
     }
 
@@ -1269,6 +1323,74 @@ public final class ClientCheck {
             });
         });
         then(10, () -> { });
+    }
+
+    /** Una túnica con de todo: motivo, filo, un dibujo a mano y tres pegatinas. */
+    private static RobeDraft painted(RobeCut cut) {
+        RobeDraft d = new RobeDraft(RobeDesign.BLANK);
+        byte red = RobePalette.pixel(1, 2), gold = RobePalette.pixel(3, 2);
+        d.apply(RobeMotif.NUBES, (byte) 0, red);
+        for (int x = 0; x < RobeZone.BODY.w; x++) d.dab(RobeZone.BODY, x, RobeZone.BODY.h - 1, 1, gold, false, false);
+        d.stroke(RobeZone.BODY, 8, 0, 15, 14, 1, gold, true, false);
+        for (int x = 0; x < RobeZone.RIGHT_SLEEVE.w; x++) d.dab(RobeZone.RIGHT_SLEEVE, x, 20, 1, gold, false, true);
+        d.setCut(cut);
+        d.stick(Sticker.HISOKA, 10, 16);
+        d.stick(Sticker.PAP, 34, 4);
+        d.stick(Sticker.CLAN, 34, 24);
+        return d;
+    }
+
+    /** El vestuario, y la túnica puesta en el mundo haciendo de todo: si algo atraviesa la tela, se ve aquí. */
+    private static void robe(Minecraft mc) {
+        then(1, () -> { inside(mc); mc.setScreen(new RobeScreen().at(RobeScreen.Tab.WARDROBE, RobeZone.BODY, null, 0).without()); });
+        then(8, () -> photo(mc, "gui-tunica-sin"));
+        then(1, () -> mc.setScreen(null));
+        then(1, () -> server(p -> {
+            Robes.give(p);
+            for (Sticker s : Sticker.values()) if (s != Sticker.MERUEM && s != Sticker.HONDURA) NenCapabilityProvider.get(p).robe().earn(s);
+            NenCapabilityProvider.get(p).robe().setDesign(painted(RobeCut.FACE).design());
+            p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
+            p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+        }));
+        then(30, () -> { mc.setScreen(null); });
+        screen(mc, "tunica-pintar", () -> new RobeScreen().at(RobeScreen.Tab.PAINT, RobeZone.BODY, painted(RobeCut.FACE), -25));
+        screen(mc, "tunica-capucha", () -> new RobeScreen().at(RobeScreen.Tab.PAINT, RobeZone.HOOD, painted(RobeCut.EYES), 0));
+        screen(mc, "tunica-manga", () -> new RobeScreen().at(RobeScreen.Tab.MOTIF, RobeZone.RIGHT_SLEEVE, painted(RobeCut.HAIR), 90));
+        screen(mc, "tunica-pegatinas", () -> new RobeScreen().at(RobeScreen.Tab.STICKERS, RobeZone.BODY, painted(RobeCut.FACE), 180));
+        screen(mc, "tunica-ver", () -> new RobeScreen().at(RobeScreen.Tab.WARDROBE, RobeZone.BODY, painted(RobeCut.FACE), 20));
+        // En el mundo, con la armadura encima y sin ella.
+        then(4, () -> outside(mc, 0.9, 1.3, 2.2));
+        then(6, () -> photo(mc, "tunica-con-armadura"));
+        then(1, () -> server(p -> NenCapabilityProvider.get(p).robe().hide(EnumSet.of(RobeExtra.HELMET, RobeExtra.CHEST))));
+        then(25, () -> photo(mc, "tunica-delante"));
+        then(1, () -> outside(mc, -0.9, 1.3, -2.2));
+        then(4, () -> photo(mc, "tunica-detras"));
+        then(1, () -> { outside(mc, 2.2, 1.2, 0.8); mc.options.keyShift.setDown(true); });
+        then(8, () -> photo(mc, "tunica-agachado"));
+        then(1, () -> { mc.options.keyShift.setDown(false); mc.options.keyUp.setDown(true); });
+        then(9, () -> { outside(mc, 2.2, 1.2, 0.8); photo(mc, "tunica-andando"); });
+        then(2, () -> { outside(mc, 2.2, 1.2, 0.8); photo(mc, "tunica-andando-2"); });
+        then(1, () -> mc.options.keyUp.setDown(false));
+        for (CastFocus focus : List.of(CastFocus.PALMS, CastFocus.GROUND, CastFocus.SKY)) {
+            then(12, () -> { outside(mc, 1.3, 1.3, 2.0); pose(mc, Phase.CHARGE, focus, NenType.TRANSMUTER, 60); });
+            then(24, () -> photo(mc, "tunica-carga-" + focus.name().toLowerCase(java.util.Locale.ROOT)));
+            then(1, () -> pose(mc, Phase.STOP, focus, NenType.TRANSMUTER, 0));
+        }
+        then(12, () -> server(p -> NenCapabilityProvider.get(p).robe().setDesign(painted(RobeCut.EYES).design())));
+        then(25, () -> { outside(mc, 0.5, 1.7, 1.4); photo(mc, "tunica-ojos"); });
+        // En primera persona, la manga.
+        then(1, () -> { inside(mc); mc.player.getInventory().selected = 8; });
+        then(12, () -> photo(mc, "tunica-manga-yo"));
+        then(1, () -> server(p -> {
+            RobeState robe = NenCapabilityProvider.get(p).robe();
+            robe.wear(false);
+            robe.hide(Set.of());
+            p.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+            p.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        }));
+        then(25, () -> {
+            if (NenCapabilityProvider.get(mc.player).robe().isWorn()) error("El cliente no se entera de que se ha quitado la túnica");
+        });
     }
 
     private static void screen(Minecraft mc, String name, Supplier<Screen> open) {

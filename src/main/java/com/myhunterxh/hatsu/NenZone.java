@@ -89,6 +89,7 @@ public final class NenZone implements MauEffects.Active {
     }
 
     private void touch(LivingEntity t, DamageSource src) {
+        t.invulnerableTime = 0; // su pulso cuenta aunque acabe de recibir otro golpe
         switch (kind) {
             case FIRE -> {
                 t.hurtServer(level, src, damage);

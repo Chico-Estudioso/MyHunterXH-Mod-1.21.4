@@ -98,6 +98,8 @@ public final class NenClientModEvents {
         event.addListener(MyHunterXH.id("player_rest"),
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener)
                         com.myhunterxh.client.pose.RestPoses::reload);
+        event.addListener(MyHunterXH.id("robe_stickers"),
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> com.myhunterxh.client.robe.RobeLooks.reload());
     }
 
     /** Lo que el jugador hace con el aura viaja con sus datos de dibujo, y de ahí lo cogen el modelo y la capa de energía. */
@@ -115,13 +117,17 @@ public final class NenClientModEvents {
                         state.leftHandItem.clear();
                     }
                 });
+        event.registerEntityModifier(net.minecraft.client.renderer.entity.player.PlayerRenderer.class,
+                com.myhunterxh.client.robe.RobeLayer::prepare);
     }
 
     @SubscribeEvent
     public static void onAddLayers(final net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers event) {
         for (net.minecraft.client.resources.PlayerSkin.Model skin : event.getSkins()) {
             net.minecraft.client.renderer.entity.player.PlayerRenderer renderer = event.getSkin(skin);
-            if (renderer != null) renderer.addLayer(new com.myhunterxh.client.pose.CastEnergyLayer(renderer));
+            if (renderer == null) continue;
+            renderer.addLayer(new com.myhunterxh.client.robe.RobeLayer(renderer));
+            renderer.addLayer(new com.myhunterxh.client.pose.CastEnergyLayer(renderer));
         }
     }
 

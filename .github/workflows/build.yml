@@ -77,11 +77,15 @@ jobs:
           if-no-files-found: ignore
 
   # El cliente de verdad en una pantalla virtual: comprueba que arranca, que las posturas y las pantallas se dibujan
-  # (com.myhunterxh.client.dev.ClientCheck) y deja las fotos en el registro.
+  # (com.myhunterxh.client.dev.ClientCheck) y deja las fotos en el registro. Va en tres partes a la vez: seguidas son más de 20 minutos.
   cliente:
     if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [pantallas, mundo, guaridas]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -110,7 +114,7 @@ jobs:
           printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:4\nsimulationDistance:5\nguiScale:2\nlang:es_es\nsoundCategory_master:0.0\nenableVsync:false\nmaxFps:60\ngraphicsMode:1\nnarrator:0\n' > run-client/options.txt
           printf 'earlyWindowControl = false\n' > run-client/config/fml.toml
           LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe xvfb-run -a -s "-screen 0 1280x720x24" \
-            ./gradlew runClientCheck --no-daemon --stacktrace 2>&1 | tee cliente.log | grep -v "CLIENTE_JPG" || true
+            ./gradlew runClientCheck -Pfotos=${{ matrix.parte }} --no-daemon --stacktrace 2>&1 | tee cliente.log | grep -v "CLIENTE_JPG" || true
           grep -a -o "CLIENTE_JPG:.*" cliente.log || true
           if ! grep -q "CLIENTE OK" cliente.log; then
             echo "::error::El cliente no pasa la comprobación. Busca «CLIENTE ERROR» en el registro de este paso."

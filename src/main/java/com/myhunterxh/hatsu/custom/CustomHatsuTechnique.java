@@ -11,11 +11,16 @@ import com.myhunterxh.hatsu.NenChain;
 import com.myhunterxh.hatsu.NenControl;
 import com.myhunterxh.hatsu.NenDash;
 import com.myhunterxh.hatsu.NenImpact;
+import com.myhunterxh.hatsu.NenSeed;
 import com.myhunterxh.hatsu.NenZone;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.mau.MauEffects;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,10 +34,12 @@ import net.minecraft.world.phys.Vec3;
  */
 public class CustomHatsuTechnique extends HatsuTechnique {
 
+    private static final int ECHO_TICKS = 20;
+
     private final CustomHatsuData data;
 
     public CustomHatsuTechnique(String id, CustomHatsuData data) {
-        super(id, data.type(), MentorRank.PRINCIPIANTE, data.baseCost(), data.cooldownTicks(), 0.0F);
+        super(id, data.type(), MentorRank.PRINCIPIANTE, data.counterparts().contains(Counterpart.BLOOD) ? 0.0F : HatsuBalance.aura(data), HatsuBalance.rest(data), 0.0F);
         this.data = data;
     }
 
@@ -52,12 +59,28 @@ public class CustomHatsuTechnique extends HatsuTechnique {
     public boolean execute(ServerPlayer player, INenCapability cap) {
         // Un conjuro tarda y se puede cortar: a cambio, pega más con la misma aura. Nunca tanto como una carga completa.
         float power = data.castMode() == HatsuCastMode.CAST_TIME ? NenConfig.COMMON.customCastTimeDamage.get().floatValue() : 1.0F;
-        return apply(player, scaled(data.damage() * power), true);
+        return pay(player, 1) && apply(player, scaled(strength(cap) * power), true, false);
     }
+
+    /** Lo que pega antes de la carga y la maestría. Cumplir un voto también da fuerza. */
+    private float strength(INenCapability cap) { return (float) HatsuBalance.hit(data) * cap.expedition().vow().strength(); }
+
+    /** Con el pacto de sangre no se gasta aura: se gasta vida. False si no hay bastante, y entonces no sale. */
+    private boolean pay(ServerPlayer p, float times) {
+        if (!data.counterparts().contains(Counterpart.BLOOD)) return true;
+        float cost = Math.max(1.0F, bloodCost(data) * times);
+        if (p.getHealth() <= cost + 1.0F) return fail(p, "blood", Math.round(Math.ceil(cost / 2.0F)));
+        p.setHealth(p.getHealth() - cost);
+        p.serverLevel().sendParticles(ParticleTypes.DAMAGE_INDICATOR, p.getX(), p.getY() + 1, p.getZ(), 4, 0.3, 0.3, 0.3, 0.05);
+        return true;
+    }
+
+    /** Vida que pide el pacto de sangre en vez del aura. */
+    public static float bloodCost(CustomHatsuData data) { return HatsuBalance.aura(data) * 0.12F; }
 
     @Override
     public boolean executeCharged(ServerPlayer player, INenCapability cap, float chargePct) {
-        return apply(player, scaledCharged(data.damage(), chargePct), true);
+        return pay(player, 1.0F + chargePct * NenConfig.COMMON.hatsuChargeCostMult.get().floatValue()) && apply(player, scaledCharged(strength(cap), chargePct), true, false);
     }
 
     /**
@@ -67,26 +90,32 @@ public class CustomHatsuTechnique extends HatsuTechnique {
     @Override
     public boolean onChannelTick(ServerPlayer player, INenCapability cap, int elapsed) {
         int every = NenConfig.COMMON.customChannelPulse.get(), held = elapsed + 1;
-        return held % every != 0 || apply(player, scaled(data.damage()), held == every);
+        if (held % every != 0) return true;
+        return pay(player, every * NenConfig.COMMON.customChannelCostMult.get().floatValue())
+                && apply(player, scaled(strength(cap) * NenConfig.COMMON.customChannelDamage.get().floatValue()), held == every, false);
     }
 
-    private boolean apply(ServerPlayer p, float dmg, boolean opening) {
+    /** {@code hit}: el golpe entero, antes de repartirlo entre los efectos. {@code opening}: si no, ni cura, ni salta, ni planta. */
+    private boolean apply(ServerPlayer p, float hit, boolean opening, boolean echo) {
+        float dmg = (float) (hit * HatsuBalance.share(data));
         ServerLevel level = p.serverLevel();
         NenType type = type();
         var cps = data.counterparts();
         // Contrapartes que modulan el efecto: alcance corto, imprecisa, objetivo único.
         double effRange = cps.contains(Counterpart.SHORT_RANGE) ? data.range() * 0.5 : data.range();
         boolean imprecise = cps.contains(Counterpart.IMPRECISE);
-        int effJumps = cps.contains(Counterpart.SINGLE_TARGET) ? 0 : Math.max(1, data.jumps());
+        int effJumps = cps.contains(Counterpart.SINGLE_TARGET) ? 1 : Math.max(1, data.jumps());
         Vec3 impact = Aim.point(p, effRange), floor = Aim.ground(p, effRange);
         // Animación elegida (partículas del estilo) alrededor del lanzador.
         AnimStyleFx.play(level, data.animStyle(), p.position().add(0, 1, 0), data.accentColor());
         boolean did = false;
         for (CustomEffect e : data.effects()) {
+            // Cada efecto y cada eco cuentan: sin esto, Minecraft se comería los golpes que llegan seguidos.
+            if (CustomEffect.HARMFUL.contains(e)) Aim.near(p, 48).forEach(t -> t.invulnerableTime = 0);
             switch (e) {
                 case PROJECTILE -> {
                     NenProjectile proj = NenProjectile.shoot(p, type, dmg, data.speed(), data.craterRadius() > 0);
-                    proj.setPierce(data.pierce()).setHoming(data.homing()).setLifesteal(data.lifesteal(), 10.0F * data.lifesteal());
+                    proj.setVolley(true).setPierce(data.pierce()).setHoming(data.homing()).setLifesteal(data.lifesteal(), 10.0F * data.lifesteal());
                     if (data.craterRadius() > 0) proj.setCraterRadius(data.craterRadius());
                     if (imprecise) {
                         Vec3 v = proj.getDeltaMovement();
@@ -99,7 +128,7 @@ public class CustomHatsuTechnique extends HatsuTechnique {
                     int extra = cps.contains(Counterpart.SINGLE_TARGET) ? 0 : data.multishot();
                     for (int k = 0; k < extra; k++) {
                         NenProjectile ex = NenProjectile.shoot(p, type, dmg, data.speed(), false);
-                        ex.setPierce(data.pierce());
+                        ex.setVolley(true).setPierce(data.pierce()).sharing(proj); // a uno solo no le da más de uno
                         Vec3 v = ex.getDeltaMovement();
                         double ang = Math.toRadians((k % 2 == 0 ? 1 : -1) * (10 + 6 * (k / 2)));
                         double cos = Math.cos(ang), sin = Math.sin(ang);
@@ -109,10 +138,21 @@ public class CustomHatsuTechnique extends HatsuTechnique {
                 }
                 case BEAM -> { NenBeam.cone(level, p, type, effRange, data.beamAngle(), dmg); did = true; }
                 case ZONE -> {
-                    NenZone.spawn(level, floor, data.radius(), data.durationTicks(), 10, type, p, data.zoneKind(), dmg);
+                    int ticks = data.castMode() == HatsuCastMode.CHANNELED ? Math.min(40, data.durationTicks()) : data.durationTicks();
+                    float each = (float) (dmg * HatsuBalance.zoneTotal(data) * 10 / ticks); // el daño es el de quedarse hasta el final
+                    boolean soft = data.zoneKind() == NenZone.Kind.FROST || data.zoneKind() == NenZone.Kind.POISON; // estas quitan la mitad y estorban
+                    NenZone.spawn(level, floor, data.radius(), ticks, 10, type, p, data.zoneKind(), soft ? each * 1.7F : each);
                     did = true;
                 }
-                case IMPACT -> { NenImpact.apply(level, impact, type, p, dmg); did = true; }
+                case IMPACT -> {
+                    Aim.near(level, impact, 3.0, p).forEach(t -> t.hurtServer(level, p.damageSources().playerAttack(p), dmg));
+                    NenImpact.apply(level, impact, type, p, dmg);
+                    did = true;
+                }
+                case SEED -> {
+                    if (opening) plant(level, p, floor, dmg);
+                    did = true;
+                }
                 case PULL -> {
                     NenControl.pull(level, impact, data.radius(), data.pullStrength(), p, type.getColor());
                     did = true;
@@ -131,12 +171,14 @@ public class CustomHatsuTechnique extends HatsuTechnique {
                 case DASH -> { if (!opening || NenDash.blink(p, effRange, type.getColor())) did = true; }
             }
         }
+        if (!echo && data.echo() > 0 && did) echo(level, p, () -> apply(p, hit * data.echo(), false, true));
         // Ventajas de utilidad al lanzar.
         if (opening && data.selfHeal() > 0) p.heal(data.selfHeal());
         if (opening && data.selfBuff()) {
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 1));
             p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0));
         }
+        if (opening && data.shield() > 0) p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 200, data.shield() - 1));
         if (data.knockback() > 0) {
             for (LivingEntity t : Aim.near(level, impact, Math.max(2.0, data.radius()), p)) {
                 Vec3 away = t.position().subtract(impact);
@@ -149,6 +191,30 @@ public class CustomHatsuTechnique extends HatsuTechnique {
             }
         }
         return did;
+    }
+
+    /** La semilla se queda en el suelo. Con eco, estalla dos veces. */
+    private void plant(ServerLevel level, ServerPlayer p, Vec3 floor, float dmg) {
+        double radius = data.radius();
+        int color = type().getColor();
+        float hit = (float) (dmg * HatsuBalance.SEED);
+        NenSeed.plant(level, p, floor, radius, color, () -> {
+            asHatsu(id(), () -> NenSeed.burst(level, p, floor, radius + 1, color, hit));
+            if (data.echo() > 0) echo(level, p, () -> NenSeed.burst(level, p, floor, radius + 1, color, hit * data.echo()));
+        });
+    }
+
+    /** Un segundo después, si quien la lanzó sigue ahí. */
+    private void echo(ServerLevel level, ServerPlayer p, Runnable again) {
+        int[] left = {ECHO_TICKS};
+        MauEffects.add(() -> {
+            if (--left[0] > 0) return true;
+            if (p.isAlive() && !p.isRemoved() && p.level() == level) {
+                level.playSound(null, p.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.5F, 1.6F);
+                asHatsu(id(), again);
+            }
+            return false;
+        });
     }
 
     /** Ser vivo más cercano dentro del alcance y aproximadamente hacia donde miras. */

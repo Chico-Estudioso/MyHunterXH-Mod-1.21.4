@@ -117,6 +117,14 @@ public final class NenCommand {
                                 .then(Commands.literal("equipo")
                                         .executes(ctx -> prestige(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "veces"), true)))))
                 .then(com.myhunterxh.company.ClanDebug.command())
+                // /hxh voto  → hace el voto del tercer acto, o lo quita
+                .then(Commands.literal("voto")
+                        .requires(s -> s.hasPermission(2))
+                        .executes(ctx -> vow(ctx.getSource())))
+                // /hxh tunica  → la túnica y todas las pegatinas, para probar el taller
+                .then(Commands.literal("tunica")
+                        .requires(s -> s.hasPermission(2))
+                        .executes(ctx -> robe(ctx.getSource())))
                 // /hxh nata  → abre otra vez la elección de habilidad nata
                 .then(Commands.literal("nata")
                         .requires(s -> s.hasPermission(2))
@@ -285,6 +293,31 @@ public final class NenCommand {
         }
         if (!NenCapabilityProvider.get(player).isNenUnlocked()) debug(source);
         com.myhunterxh.story.palace.PalaceStory.fall(player, "");
+        return 1;
+    }
+
+    private static int robe(CommandSourceStack source) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
+            return 0;
+        }
+        for (com.myhunterxh.robe.Sticker s : com.myhunterxh.robe.Sticker.values()) NenCapabilityProvider.get(player).robe().earn(s);
+        com.myhunterxh.robe.Robes.give(player);
+        return 1;
+    }
+
+    private static int vow(CommandSourceStack source) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
+            return 0;
+        }
+        INenCapability cap = NenCapabilityProvider.get(player);
+        boolean on = !cap.expedition().vow().isSworn();
+        cap.expedition().setVow(on ? com.myhunterxh.expedition.Vow.SWORN : com.myhunterxh.expedition.Vow.NONE);
+        com.myhunterxh.network.ExpeditionSyncPacket.send(player);
+        source.sendSuccess(() -> Component.literal(on ? "Voto hecho." : "Voto quitado."), true);
         return 1;
     }
 

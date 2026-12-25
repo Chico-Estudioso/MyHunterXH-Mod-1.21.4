@@ -7,6 +7,36 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las cinco Calamidades del Continente, en cuanto haya Blockbench. Detrás de la Segunda Muralla, la próxima gran actualización.
 
+## [0.83.0] — 2026-12-25 — Un voto, cinco maestras y tu túnica
+
+**Tu túnica.** Un traje de cuerpo entero que pintas tú, y lo ve todo el mundo.
+
+- Se fabrica con lana y una Gema de Nen. Se queda para siempre en tu Vestuario, junto a tu retrato en la Tarjeta de Cazador.
+- Tres cortes: solo los ojos, la cara, o la cara y el pelo. Con o sin cuello alto.
+- Un taller sencillo: lápiz, pincel, cubo, goma, espejo, deshacer y seis motivos para empezar.
+- Diecisiete pegatinas que se ganan venciendo jefes, alfas y Calamidades. Tres por túnica.
+- Puedes esconder el casco, el peto, las grebas, las botas o la capa sin quitártelos.
+
+**Las Calamidades enseñan.** Cada una que superes abre algo nuevo en el Creador de Hatsus, y se queda para siempre:
+
+- **Brion, la Semilla.** Aura plantada en el suelo que estalla cuando alguien se acerca.
+- **Hellbell, el Eco.** Tu técnica suena otra vez un segundo después.
+- **Ai, la Marca.** A quien le des, tus otros Hatsus le quitan más.
+- **Pap, la Coraza.** Corazones dorados al lanzar.
+- **Zobae, el Pacto de sangre.** No gasta aura: gasta vida.
+
+Con cada una tienes además 3 puntos gratis y un tope de daño más alto.
+
+**El voto del tercer acto.** Al renacer por segunda vez, tu Nen solo reconoce lo tuyo: la habilidad nata, las técnicas base y tres Hatsus del Creador, que está abierto desde el principio. Pegan un 30 % más mientras dure. Se cumple al comer el fruto, y entonces vuelve todo. Quien lo cumple gana un título, 4 puntos y un Creador que ya no se cierra.
+
+**Los Hatsus creados pegan distinto. Mira los que ya tenías.**
+
+- Uno solo podía quitar más que la Rosa en Miniatura, gastando menos y con menos recarga. Ya no.
+- Si hace daño de varias maneras, el golpe se reparte. Los proyectiles extra dan a varios enemigos, no varias veces al mismo.
+- El aura y la recarga no bajan de lo que pide lo que pega. El Creador te lo enseña antes de guardar.
+- El Impacto ahora hace daño: antes solo empujaba.
+- La Cadena con «Un solo objetivo» ya da a alguien.
+
 ## [0.82.0] — 2026-12-25 — El clan se lleva solo
 
 Llevar un clan ya no pide adivinar nada.

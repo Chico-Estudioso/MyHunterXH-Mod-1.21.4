@@ -34,6 +34,8 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
   bonificaciones con estado en `AttributeBonuses`. Los puntos ganados se calculan, no se suman. Config `attributes`.
 - **Comparación** ✅ (sin confirmar en juego): `RivalSheets` saca el hexágono y el veredicto de los números de combate del
   rival. Lo usan la Tarjeta (`HunterCardScreen`) y Gyo (`GyoReadingOverlay`). Doc: `DISENO-ATRIBUTOS-FICHA.md`.
+- **Túnica y Vestuario** ✅ (`robe/`, `client/robe/`; sin confirmar en juego): un traje de cuerpo entero por jugador, que se pinta dentro del juego
+  (`RobeScreen`) y ven los demás. Pegatinas por hazañas (`Sticker`) y esconder la armadura sin quitarla (`RobeExtra`). Doc: `DISENO-TUNICA.md`.
 - **Otros** ✅: `NenMeditation`, `NenRenTest`, `NenAchievements` (11 logros), `HeavensArena`, `Sparring`, `OutlawBounty`.
 - Sin TODOs abiertos. "Rework" en comentarios = fases ya integradas.
 
@@ -54,7 +56,8 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
 - **Creador de Hatsus** ✅ (`hatsu/custom/`; pantalla nueva sin confirmar en juego): el jugador diseña su Hatsu (efectos, ajustes,
   contrapartes, balance por puntos, copiar y pegar códigos). `HatsuDial` tiene los límites de cada ajuste y `HatsuDraft` limpia
   todo lo que llega al servidor. La vista previa es `client/ui/HatsuStage`, con las posturas de carga del juego. Doc:
-  `DISENO-CREADOR-HATSUS.md`.
+  `DISENO-CREADOR-HATSUS.md`. Crece con las Calamidades (`Teaching`, `Craft`), y cuánto pega sale de `HatsuBalance`. El voto del tercer acto, en
+  `expedition/Vow`: hasta comer el fruto solo responden los Hatsus propios.
 
 ## 3. Shu (周) ✅
 
@@ -112,7 +115,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   - `island/`: reglas de juego (fronteras, vecinos, enemigos, mapa, historia) y `island/training/`, un archivo por entrenamiento.
 - **Continente Oscuro** 🟡: lo que rodea la isla, en la misma dimensión. **Sin confirmar en juego.** Se visita con `/hxh continente <lugar>`.
   Diseño: `DISENO-CONTINENTE-OSCURO.md`.
-  - `dimension/continent/`: `Realm` (distritos), `ContinentShape` (alturas, lava e islas flotantes), `ContinentSite` (los de los tres distritos de fuera, todavía cerrados), los planos y `ContinentPaint`
+  - `dimension/continent/`: `Realm` (distritos), `ContinentShape` (alturas, lava e islas flotantes), `ContinentSite` (todos los lugares; los de los tres distritos de fuera siguen cerrados), los planos y `ContinentPaint`
     (plantas). Sin clases de Minecraft.
   - `worldgen/continent/`: una estructura para todo lo construido y dos *features*, una para el suelo y otra para los bosques.
   - `ArenaProtection`: qué no se rompe.
@@ -192,7 +195,8 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   Regla: `renderBackground` al principio y `super.render` al final; `NenScreen` ya no repinta el fondo ahí. Todo debe caber en
   **480×270**, que es lo que queda en 1080p con la escala automática. Los `Button` normales salen con el estilo del mod.
 - **Comprobación con el juego abierto**: `client/dev/ClientCheck` (`./gradlew runClientCheck`, trabajo `cliente` de la CI) crea un
-  mundo, pone cada postura, abre cada pantalla y deja las fotos en el registro. Una pantalla nueva se añade ahí.
+  mundo, pone cada postura, abre cada pantalla y deja las fotos en el registro. Una pantalla nueva se añade ahí. Son tres partes que la CI hace a la vez
+  (`-Pfotos=pantallas`, `mundo` o `guaridas`), y ninguna cuenta con lo que haya hecho otra.
 - **Renderers GeckoLib**: `NenNpcRenderer` (NPCs), `NenProjectileRenderer` (formas+tinte+escala), `SmokeSoldierRenderer`, `NenBeastRenderer`.
 - **Auras/efectos 3D**: `NenAuraRenderer` (aura de llama), `client/pose/EnergyRenderer` (energía al cargar). Con **config `visuals_3d`** (opt-out purista).
 - **Red**: 67 paquetes. **Config** (`NenConfig`): regen, ren, xp, meditación, ko, combate, impacto, hatsu, talismán, teléfono, clan, beast, nen_items, ore_reveal, **visuals_3d**, etc.
@@ -224,6 +228,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - `DISENO-MAU.md` — sistema de Mau.
 - `DISENO-CIENCIA-QUIMERA.md` — alquimia + roadmap general.
 - `DISENO-CREADOR-HATSUS.md` — Creador de Hatsus.
+- `DISENO-TUNICA.md` — la túnica que pinta cada jugador y el Vestuario.
 - `DISENO-SHU-APLICACIONES.md`, `DISENO-SHU-ORERUTI.md` — Shu.
 - `HATSU_MECHANICS.md` — qué hace, cuánto cuesta y cuánto daña cada Hatsu, medido. `HATSU_DESIGN.md` — cómo deberían verse.
 - `PENDIENTE-TESTEO-HATSUS.md` — lo que falta de su aspecto.

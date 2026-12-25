@@ -160,6 +160,7 @@ public final class HatsuStage {
             case ENSNARE -> ensnare(p, floor);
             case CHAIN -> chain(p);
             case DASH -> afterimage(p, floor);
+            case SEED -> seed(p, floor);
         }
     }
 
@@ -194,6 +195,21 @@ public final class HatsuStage {
                 if (back > 0 && back < 1) dot(Mth.lerp(back, rivalX, handX - 20), rivalY - 10 * Mth.sin(back * Mth.PI) + i % 3 * 3, 2, 0xFFFF4A5A);
             }
         }
+    }
+
+    /** Cae al suelo, espera latiendo y estalla. */
+    private void seed(float p, int floor) {
+        float wait = 0.45F, fall = Math.min(1, p / 0.15F);
+        int x = (int) Mth.lerp(fall, handX, rivalX), y = (int) Mth.lerp(fall * fall, handY, floor - 2);
+        if (p < wait) {
+            ball(x, y, 2 + (p > 0.15F && (int) (p * 40) % 3 == 0 ? 1 : 0), color);
+            int r = (int) Mth.clamp(6 + d.radius() * 3, 9, 40);
+            if (fall >= 1) for (int i = -r; i <= r; i += 3) dot(rivalX + i, floor + (float) Math.sqrt(r * r - i * i) / 4, 1, NenUI.withAlpha(color, 130));
+            return;
+        }
+        float after = (p - wait) / 0.35F;
+        burst(rivalX, floor - 6, after, (int) Mth.clamp(16 + d.radius() * 3, 16, 44), color);
+        if (d.echo() > 0) burst(rivalX, floor - 6, after - 0.7F, 14, NenUI.withAlpha(color, 150));
     }
 
     private void beam(float p) {

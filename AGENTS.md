@@ -35,14 +35,15 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     deja el Ren contando o la velocidad del Zetsu puesta.
 15. **Postura al cargar**: cada `HatsuTechnique` nueva se añade a `hatsu/CastFocus` o la CI falla.
 16. **Pantallas**: `renderBackground` al principio, `super.render` al final, y todo dentro de 480×270. Una pantalla nueva se añade
-    a `client/dev/ClientCheck`, que la fotografía en la CI (trabajo `cliente`). Mirar la foto antes de darla por buena.
+    a `client/dev/ClientCheck`, que la fotografía en la CI (trabajo `cliente`, en tres partes a la vez). Mirar la foto antes de darla por buena.
 17. **Bloques de quita y pon** (salas, arenas): con `story/BlockKeeper`, que devuelve también lo que guardaran los cofres.
 18. **Qué toca ahora**: `story/StoryGuide` es la única fuente. Un arco nuevo añade ahí sus pasos.
 
 19. **Renacer**: un campo nuevo del jugador se pierde al renacer salvo que se apunte en `nen/innate/Rebirth.KEPT`. Las reglas de las
     habilidades natas viven solo en `nen/innate/Innate`; quien lanza una técnica pregunta `boost` antes y avisa con `afterCast`.
 20. **Creador de Hatsus**: un ajuste nuevo es una línea en `hatsu/custom/HatsuDial` y otra en `AdvantageDim`. Lo que llega del
-    cliente pasa siempre por `HatsuDraft`. Una contraparte dice en `Counterpart.appliesTo` a qué técnicas les quita algo.
+    cliente pasa siempre por `HatsuDraft`. Una contraparte dice en `Counterpart.appliesTo` a qué técnicas les quita algo. Lo que enseña cada Calamidad es una
+    entrada en `Teaching`; lo que sabe cada cual, `Craft`. Cuánto pega lo dice solo `HatsuBalance.power`: mirar las líneas `CREADOR` de la CI antes de tocarlo.
 
 21. **Jefes**: un ataque nuevo es un `move(...)` en su kit de `boss/fight/`, siempre con aviso (`mark` o `cue`) y su nombre en
     `boss.myhunterxh.move.<id>`. Los jefes no llevan metas de Minecraft. Los bloques de una arena no se rompen (`ArenaGuard`):
@@ -90,6 +91,10 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 35. **Ciencia Quimera**: un preparado nuevo es una entrada en `quimera/Prep`, su efecto en `Preps`, su receta en `AlchemyRecipes`, su dibujo y sus textos. **El dinero compra tiempo, no
     golpes más fuertes.** Lo que venda un mercader tiene que servir para algo y decirlo en su descripción (`ShopScreen.unexplained` lo mira en la CI). Las descripciones
     largas se añaden con `items/Lore.add`, que las parte en líneas.
+
+36. **Túnica** (`robe/`): una pegatina nueva es una línea **al final** de `Sticker`, doce píxeles más en `textures/gui/robe_stickers.png` y sus textos; un motivo, una entrada en
+    `RobeMotif`. Lo que se pinta llega siempre por `RobeDesign.load` y `RobeState.setDesign`, que quitan lo que no vale. **No da estadísticas.** Algo nuevo que se vea puesto en el
+    jugador se añade a `RobeExtra`, para poder esconderlo. Si se toca el dibujo del jugador, mirar las fotos `tunica-*` de la CI. Para probar: `/hxh tunica`.
 
 ## Estado del proyecto (traspaso de sesión)
 

@@ -23,6 +23,7 @@ public final class HatsuDraft {
     private static final String NAMELESS = "Hatsu propio";
 
     private final NenType type;
+    private final Craft craft;
     private String name = NAMELESS;
     private HatsuCastMode castMode = HatsuCastMode.CHARGE;
     private NenZone.Kind zoneKind = NenZone.Kind.FIRE;
@@ -32,27 +33,31 @@ public final class HatsuDraft {
     private final Map<HatsuDial, Double> dials = new EnumMap<>(HatsuDial.class);
 
     /** Una técnica nueva: un proyectil sencillo que se carga. No cuesta ningún punto. */
-    public HatsuDraft(NenType type) {
+    public HatsuDraft(NenType type) { this(type, Craft.NOVICE); }
+
+    public HatsuDraft(NenType type, Craft craft) {
         this.type = type;
+        this.craft = craft;
         effects.add(CustomEffect.PROJECTILE);
         for (HatsuDial dial : HatsuDial.values()) dials.put(dial, dial.start());
     }
 
     /** Para seguir con una ya hecha. El tipo es siempre el de quien la va a usar, aunque el código sea de otro. */
-    public static HatsuDraft from(CustomHatsuData data, NenType owner) {
-        HatsuDraft draft = new HatsuDraft(owner);
+    public static HatsuDraft from(CustomHatsuData data, NenType owner, Craft craft) {
+        HatsuDraft draft = new HatsuDraft(owner, craft);
         draft.name = data.name();
         draft.castMode = data.castMode();
         draft.zoneKind = data.zoneKind();
         draft.animStyle = data.animStyle();
-        draft.effects.clear();
-        draft.effects.addAll(data.effects());
+        data.effects().stream().filter(e -> craft.knows(e.teaching)).forEach(draft.effects::add);
+        if (!data.effects().contains(CustomEffect.PROJECTILE)) draft.toggle(CustomEffect.PROJECTILE); // el de partida
         for (Counterpart oath : data.counterparts()) draft.addOath(oath);
-        for (HatsuDial dial : HatsuDial.values()) if (dial.usedBy(data.effects())) draft.set(dial, dial.of(data));
+        for (HatsuDial dial : HatsuDial.values()) if (dial.usedBy(draft.effects) && dial.usedBy(data.effects())) draft.set(dial, dial.of(data));
         return draft;
     }
 
     public NenType type() { return type; }
+    public Craft craft() { return craft; }
     public String name() { return name; }
     public HatsuCastMode castMode() { return castMode; }
     public NenZone.Kind zoneKind() { return zoneKind; }
@@ -65,10 +70,11 @@ public final class HatsuDraft {
     public void setCastMode(HatsuCastMode mode) { this.castMode = mode; }
     public void setZoneKind(NenZone.Kind kind) { this.zoneKind = kind; }
     public void setAnimStyle(AnimStyle style) { this.animStyle = style; }
-    public void set(HatsuDial dial, double value) { dials.put(dial, dial.snap(value)); }
+    public void set(HatsuDial dial, double value) { if (craft.knows(dial.teaching)) dials.put(dial, dial.snap(value, craft)); }
 
     /** Pone o quita un efecto. El último no se puede quitar: una técnica tiene que hacer algo. */
     public boolean toggle(CustomEffect effect) {
+        if (!craft.knows(effect.teaching)) return false;
         if (effects.add(effect)) return true;
         return effects.size() > 1 && effects.remove(effect);
     }
@@ -79,6 +85,7 @@ public final class HatsuDraft {
     }
 
     private void addOath(Counterpart oath) {
+        if (!craft.knows(oath.teaching)) return;
         oaths.add(oath);
         if (oath.rival() != null) oaths.remove(oath.rival()); // de noche y de día a la vez no se podría usar nunca
     }
@@ -86,7 +93,7 @@ public final class HatsuDraft {
     /** Los ajustes que usa la técnica tal como está. */
     public List<HatsuDial> dials() {
         List<HatsuDial> used = new ArrayList<>();
-        for (HatsuDial dial : HatsuDial.values()) if (dial.usedBy(effects)) used.add(dial);
+        for (HatsuDial dial : HatsuDial.values()) if (dial.usedBy(effects) && craft.knows(dial.teaching)) used.add(dial);
         return used;
     }
 
@@ -108,6 +115,6 @@ public final class HatsuDraft {
                 (int) value(HatsuDial.CRATER), zoneKind, (float) value(HatsuDial.AURA_COST), (int) value(HatsuDial.COOLDOWN),
                 type.getColor(), counted, animStyle, value(HatsuDial.KNOCKBACK), (int) value(HatsuDial.MULTISHOT),
                 (float) value(HatsuDial.SELF_HEAL), value(HatsuDial.SELF_BUFF) > 0, value(HatsuDial.BEAM_ANGLE),
-                value(HatsuDial.CHAIN_RANGE));
+                value(HatsuDial.CHAIN_RANGE), (float) value(HatsuDial.ECHO), (float) value(HatsuDial.MARK), (int) value(HatsuDial.SHIELD));
     }
 }

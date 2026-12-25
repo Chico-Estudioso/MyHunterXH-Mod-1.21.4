@@ -14,9 +14,9 @@ import static com.myhunterxh.hatsu.custom.CustomEffect.*;
  * ni cuesta puntos.
  */
 public enum HatsuDial {
-    DAMAGE(AdvantageDim.DAMAGE, 1, 40, 1, 4, CustomHatsuData::damage, PROJECTILE, BEAM, ZONE, IMPACT, CHAIN),
-    RANGE(AdvantageDim.RANGE, 4, 60, 2, 12, CustomHatsuData::range, BEAM, ZONE, IMPACT, PULL, ENSNARE, CHAIN, DASH),
-    RADIUS(AdvantageDim.RADIUS, 1, 12, 1, 2, CustomHatsuData::radius, ZONE, PULL, ENSNARE),
+    DAMAGE(AdvantageDim.DAMAGE, 1, 40, 1, 4, CustomHatsuData::damage, PROJECTILE, BEAM, ZONE, IMPACT, CHAIN, SEED),
+    RANGE(AdvantageDim.RANGE, 4, 60, 2, 12, CustomHatsuData::range, BEAM, ZONE, IMPACT, PULL, ENSNARE, CHAIN, DASH, SEED),
+    RADIUS(AdvantageDim.RADIUS, 1, 12, 1, 2, CustomHatsuData::radius, ZONE, PULL, ENSNARE, SEED),
     SPEED(AdvantageDim.SPEED, 0.4, 3.5, 0.1, 1, CustomHatsuData::speed, PROJECTILE),
     MULTISHOT(AdvantageDim.MULTISHOT, 0, 4, 1, 0, CustomHatsuData::multishot, PROJECTILE),
     PIERCE(AdvantageDim.PIERCE, 0, 8, 1, 0, CustomHatsuData::pierce, PROJECTILE),
@@ -31,10 +31,19 @@ public enum HatsuDial {
     KNOCKBACK(AdvantageDim.KNOCKBACK, 0, 3, 0.5, 0, CustomHatsuData::knockback),
     SELF_HEAL(AdvantageDim.SELF_HEAL, 0, 8, 1, 0, CustomHatsuData::selfHeal),
     SELF_BUFF(AdvantageDim.SELF_BUFF, 0, 1, 1, 0, d -> d.selfBuff() ? 1 : 0),
+    /** Un segundo después suena otra vez, con esta parte de la fuerza. */
+    ECHO(Teaching.ECO, AdvantageDim.ECHO, 0, 0.4, 0.1, 0, CustomHatsuData::echo, PROJECTILE, BEAM, ZONE, IMPACT, CHAIN, SEED),
+    /** Lo que de más le quitan a quien toque tus otros Hatsus, durante unos segundos. */
+    MARK(Teaching.MARCA, AdvantageDim.MARK, 0, 0.3, 0.05, 0, CustomHatsuData::mark, PROJECTILE, BEAM, ZONE, IMPACT, CHAIN, SEED),
+    /** Corazones dorados al lanzarla, de dos en dos. */
+    SHIELD(Teaching.CORAZA, AdvantageDim.SHIELD, 0, 4, 1, 0, CustomHatsuData::shield),
     AURA_COST(AdvantageDim.CHEAP, 2, 60, 2, 20, CustomHatsuData::baseCost),
     COOLDOWN(AdvantageDim.FAST_COOLDOWN, 0, 200, 10, 60, CustomHatsuData::cooldownTicks);
 
+    /** Quién lo enseña, o null si lo sabe todo el mundo. */
+    public final Teaching teaching;
     public final AdvantageDim dim;
+    /** {@code max} es el de quien no ha superado ninguna Calamidad: el de cada cual lo dice {@link Craft#most}. */
     public final double min, max, step;
     /** Valor de partida: no cuesta puntos. */
     public final double neutral;
@@ -44,6 +53,12 @@ public enum HatsuDial {
 
     HatsuDial(AdvantageDim dim, double min, double max, double step, double neutral, ToDoubleFunction<CustomHatsuData> value,
               CustomEffect... effects) {
+        this(null, dim, min, max, step, neutral, value, effects);
+    }
+
+    HatsuDial(Teaching teaching, AdvantageDim dim, double min, double max, double step, double neutral, ToDoubleFunction<CustomHatsuData> value,
+              CustomEffect... effects) {
+        this.teaching = teaching;
         this.dim = dim;
         this.min = min;
         this.max = max;
@@ -63,10 +78,10 @@ public enum HatsuDial {
 
     public boolean isSwitch() { return min == 0 && max == 1 && step == 1; }
 
-    /** Al paso más cercano y dentro de los límites. */
-    public double snap(double v) {
+    /** Al paso más cercano y dentro de los límites de quien crea. */
+    public double snap(double v, Craft craft) {
         double steps = Math.round((v - min) / step);
-        return Math.round(Math.clamp(min + steps * step, min, max) * 100.0) / 100.0;
+        return Math.round(Math.clamp(min + steps * step, min, craft.most(this)) * 100.0) / 100.0;
     }
 
     /** De dónde se parte al añadir un efecto que lo usa. */

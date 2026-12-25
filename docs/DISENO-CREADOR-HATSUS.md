@@ -26,9 +26,65 @@ Dónde vive cada regla:
 | Técnica a medio hacer, y limpieza de cualquier código que llegue al servidor | `HatsuDraft` |
 | Lo que cuesta cada ventaja | `AdvantageDim` |
 | Contrapartes, lo que dan y a qué técnicas les quitan algo | `Counterpart` |
-| Cuentas y validación | `HatsuBalance` |
+| Cuentas, validación y cuánto pega | `HatsuBalance` |
+| Qué sabe quien crea: nivel, Calamidades y puntos ganados | `Craft` |
+| Lo que enseña cada Calamidad | `Teaching` |
 
 Un ajuste nuevo es una línea en `HatsuDial` y otra en `AdvantageDim`, más su texto. Pruebas: `gametest/HatsuCreatorTests`.
+
+## Lo que enseñan las Calamidades (bloque 17)
+
+Superar una Calamidad enseña **una cosa que no sabe ningún instructor**. Se queda para siempre: no se pierde al renacer. En el Creador, lo que aún no
+se sabe sale con un candado y dice quién lo enseña. Quien todavía no va hacia el Continente solo lee que «lo enseña algo que duerme más allá del mar».
+
+| Calamidad | Enseña | Qué es | Por qué ella |
+|---|---|---|---|
+| Brion | **Semilla** (efecto) | Aura plantada en el suelo. Estalla cuando alguien se acerca y pega un 25 % más. Tres a la vez, 30 s | No persigue: espera |
+| Hellbell | **Eco** (ajuste) | Un segundo después suena otra vez, hasta al 40 % | La campana suena dos veces |
+| Ai | **Marca** (ajuste) | A quien le des, tus **otros** Hatsus le quitan hasta un 30 % más durante 6 s | Señala a quien le toca |
+| Pap | **Coraza** (ajuste) | Hasta ocho corazones dorados al lanzarla, 10 s | Se cierra sobre lo que quiere |
+| Zobae | **Pacto de sangre** (contraparte) | No gasta aura: gasta vida. Nunca te mata: si no llega, no sale | No deja morir a cambio de no dejar vivir |
+
+Además, cada una da **3 puntos** gratis y sube **2** el tope de daño, que sin ninguna es 40.
+
+Para el cuarto acto quedan apuntadas tres más: **Brasa** (Tizne), **Reflejo** (Numa) y **Compás** (Nana).
+
+## Cuánto pega un Hatsu creado
+
+Petición del autor: puede llegar a estar por encima de la mayoría de las técnicas, nunca por encima de las más rotas, y solo con muchas Calamidades.
+
+**Lo que pasaba.** El ajuste de daño valía lo mismo que el daño base de una técnica normal. Con el daño a 40, un proyectil cargado quitaba unos 1.350 en
+las pruebas de nivel 40, por 60 de aura y 3 s de recarga. La Rosa en Miniatura quita 1.120 y cuesta 264 de aura y 15 s.
+
+**Cómo es ahora** (`HatsuBalance`):
+
+- El golpe es `3 + 0,2 × daño`: 3,8 de salida, 11 con el ajuste a 40 y 13 con las cinco Calamidades. Una técnica de Principiante pega de 7 a 9, una
+  Avanzada, 14, y las más fuertes, de 28 a 33.
+- **Varios efectos se reparten el golpe.** Cada uno de más añade un 8 % al total, no otro golpe entero.
+- Los proyectiles extra dan a **varios**: a cada enemigo solo le da uno.
+- El daño de una zona es el de quedarse dentro **hasta el final**, no el de cada pulso.
+- Canalizada, cada pulso pega un cuarto.
+- **El aura y la recarga tienen un mínimo** que sale de lo que hace: 2 de aura y 0,35 s por cada punto de golpe. El Creador lo enseña en naranja.
+
+Arreglado de paso: el Impacto no hacía daño; la Cadena con «Un solo objetivo» no daba a nadie; y si varios efectos llegaban a la vez, Minecraft se
+comía todos menos uno.
+
+La CI monta los más fuertes que deja el Creador y los mide al lado de las técnicas más fuertes (líneas `CREADOR`). Falla si se pasan. La tabla está en `BALANCE.md` §23.
+
+## El voto del tercer acto
+
+Al renacer por **segunda vez** se hace un voto, una sola vez en la partida (`expedition/Vow`):
+
+- Solo responden la habilidad nata, las técnicas base, el Shu, el Mau y **tres Hatsus del Creador**. El Creador está abierto desde el primer momento, con
+  sus tres huecos, y el Hatsu que sobrevivió al renacer no se duerme.
+- Lo de los instructores se puede aprender, pero **duerme**.
+- A cambio, lo propio pega un **30 % más** mientras dura.
+- Se cumple al **comer el fruto** de la semilla, al final del arco de las mafias. Es la primera parte del acto: los siete jefes y el Continente ya se
+  hacen con todo.
+- Premio: el título **De palabra**, **4 puntos** para siempre y el Creador ya no se vuelve a cerrar en las vidas siguientes.
+
+Las partidas que ya habían renacido dos veces no lo tienen. Se quita con `vow = false` en la sección `expedition` de la configuración (D29). Para probarlo:
+`/hxh voto`.
 
 ## Decisiones tomadas
 
@@ -39,7 +95,7 @@ Un ajuste nuevo es una línea en `HatsuDial` y otra en `AdvantageDim`, más su t
   autor el 2026-12-24). Hasta entonces el botón sale apagado y dice qué falta. Al pulsarla se abre su **propia GUI**
   (de las más grandes del mod). Quien ya tenía un Hatsu propio de antes conserva el Creador. Reglas en
   `hatsu/custom/HatsuCreatorUnlock`.
-- **Slots de Hatsu propio**: **1** al abrirse, 2 a nivel 8 y **3** a nivel 16.
+- **Slots de Hatsu propio**: **1** al abrirse, 2 a nivel 8 y **3** a nivel 16. Con el voto del tercer acto, los tres desde el principio.
 - **Juramentos/condiciones**: **sí, desde el diseño** — son el corazón del balance (las contrapartes).
 
 ## Economía de puntos (contrapartes)

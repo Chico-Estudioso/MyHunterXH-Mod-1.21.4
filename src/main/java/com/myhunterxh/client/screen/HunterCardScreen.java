@@ -117,6 +117,10 @@ public class HunterCardScreen extends NenScreen {
         }
         switch (tab) {
             case TAB_FICHA -> {
+                if (in(mx, my, l + 88, t + 80, 45, 13)) {
+                    this.minecraft.setScreen(new RobeScreen());
+                    return true;
+                }
                 if (cap.innate().mustChoose() && in(mx, my, l + 142, t + 41, INNATE_W, 15)) {
                     this.minecraft.setScreen(new InnateCreatorScreen());
                     return true;
@@ -310,6 +314,7 @@ public class HunterCardScreen extends NenScreen {
         s(g, Component.translatable("nen.myhunterxh.type." + type.getSerialName()).getString(), l + 48, y += each, color);
         s(g, stars > 0 ? "★".repeat(stars) : cap.getHunterRank().getDisplayName(), l + 48, y += each, TEXT);
         s(g, tr("level", cap.getHunterLevel()), l + 48, y + each, DIM);
+        NenUI.button(g, this.font, Component.translatable("screen.myhunterxh.robe.title"), l + 88, t + 80, 45, 13, true, in(mouseX, mouseY, l + 88, t + 80, 45, 13));
 
         int level = cap.getHunterLevel();
         int from = NenProgression.xpForLevel(level);

@@ -92,7 +92,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
     private boolean powerSphere = false; // estilo "esfera de poder": nucleo grande + superficie orbital
     private net.minecraft.core.particles.ParticleOptions trailAccent = null; // acento tematico de la estela
     private final String technique = HatsuTechnique.casting(); // de qué Hatsu salió
-    private final Set<UUID> hitEntities = new HashSet<>();
+    private Set<UUID> hitEntities = new HashSet<>();
 
     public NenProjectile(EntityType<? extends NenProjectile> type, Level level) {
         super(type, level);
@@ -267,6 +267,8 @@ public class NenProjectile extends Projectile implements GeoEntity {
     }
     /** Es una de varias que salen a la vez: Minecraft ignoraría las que llegan juntas. */
     public NenProjectile setVolley(boolean value) { this.volley = value; return this; }
+    /** A quien le dé uno de los dos, el otro lo atraviesa sin tocarlo. */
+    public NenProjectile sharing(NenProjectile other) { this.hitEntities = other.hitEntities; return this; }
     public NenProjectile setPowerSphere(boolean value) { this.powerSphere = value; return this; }
     /** Cratere de radio explicito al impactar (sustituye al blast de config). */
     public NenProjectile setCraterRadius(int radius) { this.craterRadius = Math.max(0, radius); return this; }

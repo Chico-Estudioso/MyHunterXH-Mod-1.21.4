@@ -3,6 +3,7 @@ package com.myhunterxh.client.screen;
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ui.HatsuIcons;
 import com.myhunterxh.client.ui.NenUI;
+import com.myhunterxh.expedition.Vow;
 import com.myhunterxh.hatsu.HatsuCategory;
 import com.myhunterxh.hatsu.HatsuMastery;
 import com.myhunterxh.hatsu.HatsuRegistry;
@@ -198,7 +199,8 @@ public class HatsuLoadoutScreen extends PickScreen {
             Component cost = Component.translatable("screen.myhunterxh.hatsu_loadout.cost", Math.round(t.realCost(cap)), t.cooldownTicks() / 20);
             NenUI.fitText(g, this.font, cost, x + 56, y + 36, w - 56, GOLD);
         }
-        lines(g, Component.translatable(t.descKey()), x, y + 55, w, 5, TEXT);
+        boolean asleep = cap != null && Vow.sleeps(cap, t);
+        lines(g, Component.translatable(asleep ? "screen.myhunterxh.hatsu_loadout.vow" : t.descKey()), x, y + 55, w, 5, asleep ? DIM : TEXT);
         if (cap == null) return;
         int uses = cap.getAbilityUsage(t.id()), level = HatsuMastery.level(uses), next = HatsuMastery.usesForNext(level);
         int my = y + h - 40;

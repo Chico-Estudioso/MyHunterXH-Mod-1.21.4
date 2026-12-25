@@ -692,6 +692,9 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue hatsuCastTimeTicks;
     public final ModConfigSpec.IntValue customChannelPulse;
     public final ModConfigSpec.DoubleValue customCastTimeDamage;
+    public final ModConfigSpec.DoubleValue customChannelDamage;
+    public final ModConfigSpec.BooleanValue vow;
+    public final ModConfigSpec.DoubleValue vowStrength;
 
     // --- Talismanes de Nen (bonus por tipo, escalado por afinidad) ---
     public final ModConfigSpec.DoubleValue talHealth;
@@ -1283,14 +1286,16 @@ public final class NenConfig {
                 .push("hatsu_cast");
         hatsuChannelCostMult = b.comment("Aura por tick al canalizar = coste de la tecnica x este valor (0.05 = su coste cada segundo)")
                 .defineInRange("channel_cost_mult", 0.05, 0.0, 100.0);
-        customChannelCostMult = b.comment("Lo mismo para los Hatsus propios: mas caro, porque pueden pegar mucho mas")
-                .defineInRange("custom_channel_cost_mult", 0.1, 0.0, 100.0);
+        customChannelCostMult = b.comment("Lo mismo para los Hatsus propios")
+                .defineInRange("custom_channel_cost_mult", 0.05, 0.0, 100.0);
         hatsuChannelMaxTicks = b.comment("Tope de seguridad de ticks de canalizacion (200 = 10s)")
                 .defineInRange("channel_max_ticks", 200, 1, 6000);
         customChannelPulse = b.comment("Hatsu propio canalizado: ticks entre un golpe y el siguiente (10 = medio segundo)")
                 .defineInRange("custom_channel_pulse_ticks", 10, 1, 200);
         customCastTimeDamage = b.comment("Daño de un Hatsu propio de conjuro respecto a uno al instante: tarda, pero aprovecha mejor el aura.")
                 .defineInRange("custom_cast_time_damage", 2.0, 1.0, 10.0);
+        customChannelDamage = b.comment("Lo que pega cada pulso de un Hatsu propio canalizado, respecto a uno al instante")
+                .defineInRange("custom_channel_damage", 0.25, 0.0, 10.0);
         hatsuCastTimeTicks = b.comment("Ticks por defecto del tiempo de conjuro de una tecnica CAST_TIME (30 = 1.5s)")
                 .defineInRange("cast_time_ticks", 30, 1, 600);
         b.pop();
@@ -1749,6 +1754,8 @@ public final class NenConfig {
         b.pop();
 
         b.comment("El Continente Oscuro: la semilla, el aire, la presion de cada distrito, los sellos y las guaridas").push("expedition");
+        vow = b.comment("El tercer acto empieza con un voto: hasta comer el fruto, solo la habilidad nata y tres Hatsus del Creador").define("vow", true);
+        vowStrength = b.comment("Lo que se multiplica el dano de un Hatsu propio mientras dura el voto").defineInRange("vow_strength", 1.3, 1.0, 10.0);
         seedAura = b.comment("Parte del aura maxima que cuesta regar el brote").defineInRange("seed_aura", 0.15, 0.0, 1.0);
         seedSeconds = b.comment("Segundos entre un riego y otro").defineInRange("seed_seconds", 20, 0, 3600);
         fruitAura = b.comment("Parte del aura maxima que devuelve un fruto cuando ya respiras").defineInRange("fruit_aura", 0.35, 0.0, 1.0);

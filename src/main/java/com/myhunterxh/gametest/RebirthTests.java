@@ -3,11 +3,13 @@ package com.myhunterxh.gametest;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.expedition.Vow;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.custom.CustomHatsuCast;
 import com.myhunterxh.hatsu.custom.CustomHatsuData;
 import com.myhunterxh.hatsu.custom.CustomHatsuTechnique;
+import com.myhunterxh.hatsu.custom.HatsuCreatorUnlock;
 import com.myhunterxh.hatsu.custom.HatsuLookup;
 import com.myhunterxh.items.NenImbuedItem;
 import com.myhunterxh.nen.ElementAffinity;
@@ -142,6 +144,42 @@ public final class RebirthTests {
         CompoundTag none = Rebirth.reborn(new NenCapability().serializeNBT(registries), Rebirth.survivor(bare, ""), 0.5, registries);
         bare.deserializeNBT(registries, none);
         if (!bare.innate().dormantHatsu().isEmpty() || !bare.getLearnedHatsu().isEmpty()) helper.fail("Aparece un Hatsu de la nada");
+        helper.succeed();
+    }
+
+    /** El tercer acto empieza con un voto: solo lo propio, los tres huecos abiertos, y una sola vez. Se cumple con el fruto. */
+    @GameTest(template = FLOOR)
+    public static void thirdActStartsWithAVow(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        String slot = HatsuLookup.slotId(0);
+        NenCapability cap = new NenCapability();
+        cap.setCustomHatsu(slot, CustomHatsuData.defaultFor(NenType.EMITTER));
+        cap.learnHatsu(slot);
+        for (int times = 1; times <= 3; times++) {
+            NenCapability after = new NenCapability();
+            after.deserializeNBT(registries, Rebirth.reborn(cap.serializeNBT(registries), slot, 0.5, registries));
+            boolean vow = times == 2;
+            if (after.innate().rebirths() != times || after.expedition().vow().isSworn() != vow) {
+                helper.fail("Al renacer por vez " + times + " el voto es " + after.expedition().vow());
+            }
+            if (Vow.sleeps(after, HatsuRegistry.get("nen_ball")) != vow || Vow.sleeps(after, HatsuLookup.resolve(after, slot))) {
+                helper.fail("Con el voto duerme lo que no toca");
+            }
+            if (after.innate().dormantHatsu().isEmpty() != vow) helper.fail("En la vuelta " + times + " el Hatsu propio dormido es «" + after.innate().dormantHatsu() + "»");
+            if (vow && HatsuCreatorUnlock.slotsFor(after) != 3) helper.fail("Con el voto el Creador tiene " + HatsuCreatorUnlock.slotsFor(after) + " huecos");
+            if (vow) after.expedition().setVow(Vow.KEPT);
+            cap = after;
+        }
+        if (!cap.expedition().vow().isKept() || HatsuCreatorUnlock.slotsFor(cap) != 3) helper.fail("Cumplir el voto no se recuerda en la siguiente vida");
+
+        ServerPlayer p = MockPlayers.connect(helper.getLevel());
+        INenCapability own = NenCapabilityProvider.get(p);
+        own.setNenUnlocked(true);
+        own.expedition().setVow(Vow.SWORN);
+        com.myhunterxh.expedition.BreathSeed.eat(p);
+        if (!own.expedition().vow().isKept() || !own.nameless().owns(com.myhunterxh.nameless.Honor.PALABRA.id)
+                || com.myhunterxh.hatsu.custom.Craft.of(own).gift() <= 0) helper.fail("Comer el fruto no cumple el voto");
+        p.server.getPlayerList().remove(p);
         helper.succeed();
     }
 
