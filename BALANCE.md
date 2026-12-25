@@ -460,6 +460,40 @@ forma de subir. Matar a un instructor ya no existe: hinca la rodilla y no da nad
 
 Quedarse quieto no da nada en ninguna. El oro se alcanza en cinco; en Sombras, quien prueba se queda en plata. Falta ver cómo le sale a una persona (T110).
 
+## 19. Tu clan (`company/`, sección `own_clan` en `NenConfig`)
+
+Fundarlo pide **2 renaceres** y **250.000 Jenny**. No da fuerza a quien juega: solo cosas que ya se consiguen jugando, más despacio. Un día del
+clan son 20 minutos conectado.
+
+**Lo que paga un encargo**, a repartir con quien va, y lo que tiene que sumar el grupo en sus dos atributos para ir justo:
+
+| Quién lo dirige | Encargo | Suma | Minutos | Jenny |
+|---|---|---|---|---|
+| Cualquiera | Paquete, cola, gato, mudanza | 14 a 16 | 10 a 12 | 220 a 260 |
+| ★0 | Caravana, desaparecido | 26 | 18 | 500 |
+| ★1 | Mensajero, escolta | 42 | 24 | 850 |
+| ★2 | Guarida, bestia | 58 | 32 | 1.300 |
+| ★3 | Subasta, ruinas | 76 | 40 | 1.700 |
+| ★4 | Alfa, taller | 94 | 50 | 2.600 |
+| ★3 a ★5 | Las seis expediciones al Continente | 84 a 126 | 60 a 120 | 2.800 a 8.000 |
+
+**Sesenta días jugados en el servidor de pruebas** (líneas `CLAN`), con dos semillas y según lo que se le regale a la caja los diez primeros días.
+El neto diario ya lleva los jornales descontados, pero no las obras ni los exámenes:
+
+| Regalo al día | Nivel | Gente | Mejor cazador | Neto al día | Jornales |
+|---|---|---|---|---|---|
+| Nada | 6 | 5 | ★0 y ★1 | 210 a 470 | 250 a 260 |
+| 3.000 | 6 a 7 | 8 a 10 | ★1 y ★3 | 620 a 840 | 440 a 560 |
+| 8.000 | 8 | 12 | ★3 | 1.270 a 1.370 | 740 |
+
+- **Nunca quiebra**, ni sin regalarle nada: crece más despacio.
+- **No es una inversión.** Con 1.370 al día, los 250.000 de fundarlo tardarían unos 180 días en volver, 60 horas de juego. Un solo encargo tuyo a ★5
+  da unos 7.000, cinco días de trabajo del clan entero.
+- El dinero regalado compra **tiempo**: con 80.000 en total, a los 20 días ya son 9 y a los 60 hay tres cazadores de ★2 o más.
+- Ninguna de las seis partidas llegó a las expediciones de ★4 y ★5 en sesenta días. Es la meta larga: más de veinte horas de juego.
+
+Falta ver cómo se siente jugando.
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

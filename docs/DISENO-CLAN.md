@@ -74,7 +74,7 @@ se complementan. Tardan entre 10 minutos y dos horas de juego.
 | ★0 – ★1 | Encargos | Escoltar una caravana, buscar a alguien |
 | ★2 – ★3 | Contratos | Limpiar una guarida, cazar una bestia de rango A |
 | ★4 | Peligros | Una alfa, un taller del Corazón |
-| ★4 – ★5 | **Expediciones al Continente Oscuro** | Uno de los distritos cuyo faro has encendido tú |
+| ★3 – ★5 | **Expediciones al Continente Oscuro** | Uno de los distritos cuyo faro has encendido tú |
 
 Salga bien o mal, vuelven con un informe de lo que pasó. **Nadie muere.** Si sale mal vuelven heridos y pasan días en la enfermería; en el
 Continente pueden perderse y tardar el doble.
