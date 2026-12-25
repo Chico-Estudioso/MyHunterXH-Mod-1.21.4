@@ -1,5 +1,6 @@
 package com.myhunterxh.quimera;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -20,7 +21,12 @@ public record AlchemyRecipe(String id, Group group, List<Ingredient> ingredients
 
 
     /** Un ingrediente temático: qué acepta, qué mostrar y cuánto hace falta. */
-    public record Ingredient(Predicate<ItemStack> match, Item display, int count) {
+    public record Ingredient(Predicate<ItemStack> match, Item display, int count, Component name) {
+
+        /** Con el nombre del objeto que lo enseña. */
+        public Ingredient(Predicate<ItemStack> match, Item display, int count) { this(match, display, count, null); }
+
+        public Component label() { return name != null ? name : new ItemStack(display).getHoverName(); }
 
         /** Ingrediente de un item concreto. */
         public static Ingredient of(Item item, int count) {

@@ -2,6 +2,7 @@ package com.myhunterxh.client.entity;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.company.Huntmaster;
 import com.myhunterxh.company.Job;
 import com.myhunterxh.company.Look;
 import net.minecraft.client.Minecraft;
@@ -113,7 +114,8 @@ public final class MemberSkins {
 
         box(image, noise, 16, 16, 8, 12, 4, (face, x, y) -> body(job, face, x, y, skin, shirt, pants, stripes));
         // La melena o la coleta, por la espalda.
-        box(image, noise, 16, 32, 8, 12, 4, (face, x, y) -> face != Face.BACK ? 0
+        boolean mauro = seed == Huntmaster.SEED;
+        box(image, noise, 16, 32, 8, 12, 4, (face, x, y) -> mauro ? vest(face, x, y) : face != Face.BACK ? 0
                 : style == 4 && y < 5 - (x == 0 || x == 7 ? 1 : 0) || style == 5 && y < 7 && (x == 3 || x == 4) ? hair : 0);
 
         int sleeve = switch (job) {
@@ -132,6 +134,14 @@ public final class MemberSkins {
             default -> y >= 10 ? shoes : y == 9 ? mix(shoes, pants, 0.5F) : pants;
         });
         return image;
+    }
+
+    /** El chaleco de piel de Mauro, con su cuello claro. */
+    private static int vest(Face face, int x, int y) {
+        if (face == Face.TOP) return 0xFFCDB894;
+        if (face == Face.BOTTOM || y > 9) return 0;
+        if (y < 2) return (x + y) % 2 == 0 ? 0xFFE3D3B4 : 0xFFCDB894;
+        return face == Face.FRONT && x >= 2 && x <= 5 ? 0 : (x * 3 + y) % 7 == 0 ? 0xFF5A3C24 : 0xFF6B4A2E;
     }
 
     private static int head(Look look, int style, int x, int y, int skin, int hair) {

@@ -69,7 +69,7 @@ public final class HatsuUmbrellas {
         def("kurapika_chains", "Cadenas del Clan Kurta", "kurapika", NenType.CONJURER, MentorRank.PRINCIPIANTE,
                 "nen_chain", "dowsing_chain", "judgment_chain");
         def("illumi_needles", "Agujas de Illumi", "illumi", NenType.MANIPULATOR, MentorRank.PRINCIPIANTE,
-                "needle_curse", "hypnotic_needle", "pin_needle");
+                "needle_curse", "pin_needle", "hypnotic_needle");
         def("pairo_senses", "Sentidos de Pairo", "pairo", NenType.SPECIALIST, MentorRank.PRINCIPIANTE,
                 "nen_vision", "nen_whisper", "aura_sense");
         // AVANZADO

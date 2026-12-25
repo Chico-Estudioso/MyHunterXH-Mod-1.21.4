@@ -6,6 +6,7 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.company.Clan;
 import com.myhunterxh.company.Clans;
+import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.ClanActionPacket;
 import net.minecraft.client.gui.GuiGraphics;
@@ -82,7 +83,8 @@ public class ClanNameScreen extends NenScreen {
             INenCapability cap = ClientNenData.localPlayer();
             int times = NenConfig.COMMON.clanRebirths.get(), cost = NenConfig.COMMON.clanCost.get(), y = t + HEAD + 98;
             int have = cap == null ? 0 : cap.innate().rebirths(), pocket = cap == null ? 0 : cap.getJenny();
-            y = need(g, Clan.tr("ui.need_rebirths"), Math.min(have, times) + "/" + times, have >= times, l + 12, y, W - 24);
+            if (times > 0) y = need(g, Clan.tr("ui.need_rebirths"), Math.min(have, times) + "/" + times, have >= times, l + 12, y, W - 24);
+            else y = need(g, Clan.tr("ui.need_star"), HunterRank.STAR_1.getDisplayName(), cap != null && Clans.canFound(cap), l + 12, y, W - 24);
             y = need(g, Component.literal("Jenny"), String.format("%,d / %,d", Math.min(pocket, cost), cost), pocket >= cost, l + 12, y, W - 24);
             NenUI.fitText(g, this.font, problem, l + 12, y + 1, W - 24, BAD);
         }

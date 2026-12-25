@@ -105,14 +105,21 @@ public final class ClientScreenOpener {
     public static void clan(com.myhunterxh.network.ClanViewPacket data) {
         Minecraft mc = Minecraft.getInstance();
         switch (data.mode()) {
-            case OPEN -> mc.setScreen(new com.myhunterxh.client.screen.ClanScreen(com.myhunterxh.company.Clan.load(data.clan()), data.focus()));
+            case OPEN -> mc.setScreen(data.focus().equals(com.myhunterxh.company.Huntmaster.FOCUS)
+                    ? new com.myhunterxh.client.screen.HuntmasterScreen(com.myhunterxh.company.Clan.load(data.clan())) : new com.myhunterxh.client.screen.ClanScreen(com.myhunterxh.company.Clan.load(data.clan()), data.focus()));
             case FOUND -> mc.setScreen(new com.myhunterxh.client.screen.ClanNameScreen(data.at(), data.note()));
             case SHUT -> mc.setScreen(null);
             case REFRESH -> {
                 if (mc.screen instanceof com.myhunterxh.client.screen.ClanScreen open) open.update(com.myhunterxh.company.Clan.load(data.clan()), data.note());
+                else if (mc.screen instanceof com.myhunterxh.client.screen.HuntmasterScreen open) open.update(com.myhunterxh.company.Clan.load(data.clan()), data.note());
                 else if (mc.player != null && !data.note().getString().isEmpty()) mc.player.displayClientMessage(data.note(), true);
             }
         }
+    }
+
+    /** El mostrador del Coliseo. */
+    public static void openColiseum() {
+        Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.ColiseumScreen());
     }
 
     /** Abre la forja de caza. */

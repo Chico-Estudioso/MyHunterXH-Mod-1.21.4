@@ -204,8 +204,8 @@ public final class StoryGuide {
                     + "). Véncelos para volver al Palacio, y caza por el camino: el Primero querrá una pieza " + asked.name() + ".");
         }
         if (!Offering.hasRank(cap)) {
-            return new Step("a4_rango" + turn, PALACE, title, "El Primero solo mira a quien ha llegado arriba. Vuelve a ser " + Offering.RANK.getDisplayName()
-                    + ": " + cap.getHunterXP() + "/" + Offering.RANK.getXpThreshold() + " XP.");
+            return new Step("a4_rango" + turn, PALACE, title, "El Primero solo mira a quien ha llegado arriba. Vuelve a ser " + Offering.rank(cap).getDisplayName()
+                    + ": " + cap.getHunterXP() + "/" + Offering.rank(cap).getXpThreshold() + " XP.");
         }
         return new Step("a4_ofrenda" + turn, PALACE, title, "Lleva al Palacio una pieza " + asked.name()
                 + " o mejor, de una especie que el Primero no haya visto. Si se la ofreces, vuelves a empezar.");

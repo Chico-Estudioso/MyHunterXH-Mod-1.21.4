@@ -1,5 +1,6 @@
 package com.myhunterxh.boss.fight;
 
+import com.myhunterxh.coliseum.Coliseum;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
@@ -55,15 +56,17 @@ public final class ArenaGuard {
         return kept != null && kept.contains(pos.asLong());
     }
 
-    /** ¿Cae dentro de una arena? Ahí no nace nadie por su cuenta. */
+    /** ¿Cae dentro de una arena o del Coliseo? Ahí no nace nadie por su cuenta. */
     public static boolean inRoom(Level level, double x, double y, double z) {
         for (AABB room : ROOMS.getOrDefault(level.dimension(), Map.of()).values()) if (room.contains(x, y, z)) return true;
-        return false;
+        return Coliseum.holds(level, x, y, z);
     }
 
     /** ¿Hay que negarse a poner {@code next} ahí? */
     public static boolean refuses(Level level, BlockPos pos, BlockState next) {
-        if (building || BLOCKS.isEmpty() || level.isClientSide()) return false;
+        if (building || level.isClientSide()) return false;
+        if (Coliseum.holds(level, pos.getX(), pos.getY(), pos.getZ())) return true;
+        if (BLOCKS.isEmpty()) return false;
         if (isArena(level, pos)) return true;
         // Ni fuego ni líquidos pegados a la arena: arderían para siempre sobre algo que no se consume.
         return (next.getBlock() instanceof BaseFireBlock || !next.getFluidState().isEmpty()) && isArena(level, pos.below());

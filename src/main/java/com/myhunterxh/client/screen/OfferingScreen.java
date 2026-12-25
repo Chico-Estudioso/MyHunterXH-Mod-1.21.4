@@ -89,7 +89,7 @@ public class OfferingScreen extends PickScreen {
         if (asked == null) return;
         boolean piece = !choices.isEmpty(), rank = Offering.hasRank(cap);
         ty = need(g, tr("asks", Component.literal(asked.name()).withColor(asked.color)), piece, x, ty, w);
-        ty = need(g, tr("rank", Offering.RANK.getDisplayName()), rank, x, ty, w) + 3;
+        ty = need(g, tr("rank", Offering.rank(cap).getDisplayName()), rank, x, ty, w) + 3;
         Mineral next = Mineral.of(now + 1);
         g.drawString(this.font, tr("turn", now, now + 1), x, ty, GOLD, false);
         if (next != null) {

@@ -39,6 +39,8 @@ public final class HuntEvents {
 
     /** Lo que dura la ventaja de haber salido de Zetsu: lanzar un Hatsu lo apaga antes de que llegue el golpe. */
     private static final int HIDDEN_TICKS = 40;
+    /** Lo mismo, con Paso de sombra. */
+    private static final int SHADOW_TICKS = 100;
     /** Más cuerpos juntos que esto y los nuevos no se quedan: una granja de monstruos no puede llenar el mundo. */
     private static final int MAX_BODIES = 12;
 
@@ -58,7 +60,7 @@ public final class HuntEvents {
     /** Esa presa no sabe que va a por ella: sale de Zetsu y no la estaba persiguiendo. */
     static boolean unseen(ServerPlayer p, LivingEntity prey) {
         Long when = HIDDEN.get(p);
-        return when != null && p.level().getGameTime() - when <= HIDDEN_TICKS && !(prey instanceof Mob m && m.getTarget() == p);
+        return when != null && p.level().getGameTime() - when <= (Trick.has(p, Trick.SOMBRA) ? SHADOW_TICKS : HIDDEN_TICKS) && !(prey instanceof Mob m && m.getTarget() == p);
     }
 
     /** Antes que nadie toque el golpe: aquí todavía se sabe si es el primero. */

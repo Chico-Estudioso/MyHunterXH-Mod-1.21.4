@@ -39,6 +39,7 @@ public final class NenPacketHandler {
         registrar.playToClient(PressurePacket.TYPE, PressurePacket.CODEC, PressurePacket::handleClient);
         registrar.playToClient(OpenContinentMapPacket.TYPE, OpenContinentMapPacket.CODEC, OpenContinentMapPacket::handleClient);
         registrar.playToServer(ContinentMapActionPacket.TYPE, ContinentMapActionPacket.CODEC, ContinentMapActionPacket::handleServer);
+        registrar.playToClient(OpenColiseumPacket.TYPE, OpenColiseumPacket.CODEC, OpenColiseumPacket::handleClient);
         registrar.playToClient(OpenOfferingPacket.TYPE, OpenOfferingPacket.CODEC, OpenOfferingPacket::handleClient);
         registrar.playToClient(TrackerPacket.TYPE, TrackerPacket.CODEC, TrackerPacket::handleClient);
         registrar.playToServer(PrestigeActionPacket.TYPE, PrestigeActionPacket.CODEC, PrestigeActionPacket::handleServer);

@@ -114,8 +114,8 @@ public final class MafiaMissions {
         cap.addReputationMafia(pay.reputation());
         cap.addJenny(pay.jenny());
         if (pay.xp() > 0) {
-            cap.addHunterXP(pay.xp());
-            player.displayClientMessage(Component.translatable("mission.myhunterxh.mafia.bounty_xp", pay.xp()), true);
+            int xp = cap.addHunterXP(pay.xp());
+            player.displayClientMessage(Component.translatable("mission.myhunterxh.mafia.bounty_xp", xp), true);
         }
         cap.addMissionsCompleted(1);
 

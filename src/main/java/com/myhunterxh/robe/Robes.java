@@ -1,12 +1,16 @@
 package com.myhunterxh.robe;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.network.RobeLookPacket;
 import com.myhunterxh.network.SaveRobePacket;
+import com.myhunterxh.story.Tutorial;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -54,6 +58,13 @@ public final class Robes {
         share(p);
         PacketDistributor.sendToPlayer(p, RobeLookPacket.own(p, true));
         return first;
+    }
+
+    /** Con la primera estrella, Gon le regala una. Una vez, y solo a quien no la tenga ya. */
+    public static void gift(ServerPlayer p) {
+        INenCapability cap = NenCapabilityProvider.get(p);
+        if (!cap.stars().isEnrolled() || cap.robe().isOwned() || cap.getHunterRank().ordinal() < HunterRank.STAR_1.ordinal()) return;
+        if (Tutorial.once(p, "robe", "tutorial.myhunterxh.robe")) p.getInventory().placeItemBackInInventory(new ItemStack(ModItems.HUNTER_ROBE.get()));
     }
 
     /** Lo que manda el taller. Las pegatinas sin ganar se caen al guardarlo. */

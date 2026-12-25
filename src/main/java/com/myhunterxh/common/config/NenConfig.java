@@ -384,6 +384,8 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue arenaXpBase;
     public final ModConfigSpec.IntValue arenaXpPerFloor;
     public final ModConfigSpec.IntValue arenaCooldownTicks;
+    public final ModConfigSpec.IntValue arenaDistance, arenaTripSeconds, arenaTripPerWin;
+    public final ModConfigSpec.DoubleValue arenaLoserHealth;
 
     // --- Combate ---
     public final ModConfigSpec.IntValue npcNenPowerMax;
@@ -562,6 +564,12 @@ public final class NenConfig {
 
     // --- Tu clan ---
     public final ModConfigSpec.IntValue clanRebirths;
+    public final ModConfigSpec.IntValue huntmasterDay;
+    public final ModConfigSpec.IntValue[] huntmasterPays;
+    public final ModConfigSpec.DoubleValue huntmasterLodge;
+    public final ModConfigSpec.EnumValue<Pace> pace;
+    public final ModConfigSpec.BooleanValue starTrials;
+    public final ModConfigSpec.IntValue trialTricks, trialSpecies2, trialSpecies3, trialHardLevel, trialUses2, trialUses3, trialFloor2, trialFloor3, trialFloorAgain;
     public final ModConfigSpec.IntValue clanCost;
     public final ModConfigSpec.DoubleValue clanGoods;
     public final ModConfigSpec.DoubleValue clanPay;
@@ -672,6 +680,7 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue missionEliteJennyPerTier;
     public final ModConfigSpec.IntValue missionFragmentsPerStar;
     public final ModConfigSpec.DoubleValue missionStarBonus;
+    public final ModConfigSpec.DoubleValue missionStarBonusTrials;
     public final ModConfigSpec.IntValue missionStarBonusXp;
     public final ModConfigSpec.IntValue missionRestSeconds;
     public final ModConfigSpec.IntValue missionEliteRepRequirement;
@@ -1003,6 +1012,32 @@ public final class NenConfig {
                 .defineInRange("xp_per_floor", 1, 0, 1000000);
         arenaCooldownTicks = b.comment("Cooldown entre combates de arena en ticks (200 = 10s)")
                 .defineInRange("cooldown_ticks", 200, 0, 72000);
+        arenaDistance = b.comment("A cuantos bloques del punto de aparicion se levanta el Coliseo. Solo cuenta antes de que exista")
+                .defineInRange("distance", 1200, 200, 20000);
+        arenaTripSeconds = b.comment("Segundos entre un viaje rapido al Coliseo y otro")
+                .defineInRange("trip_seconds", 1200, 0, 86400);
+        arenaTripPerWin = b.comment("Segundos de esa espera que quita cada victoria seguida")
+                .defineInRange("trip_seconds_per_win", 300, 0, 86400);
+        arenaLoserHealth = b.comment("Parte de la vida con la que se sale tras perder un combate")
+                .defineInRange("loser_health", 0.5, 0.0, 1.0);
+        b.pop();
+
+        b.comment("A que ritmo se juega (tambien: Mods > MyHunterXH > Configuracion, o /hxh ritmo)").push("pace");
+        pace = b.comment("LENTO: 0,7 de experiencia y pruebas mas largas. NORMAL. RAPIDO: 1,6 de experiencia y pruebas a la mitad")
+                .defineEnum("speed", Pace.NORMAL);
+        b.pop();
+
+        b.comment("Las pruebas de estrella: lo que piden la segunda y la tercera ademas de experiencia").push("star_trials");
+        starTrials = b.comment("Con false, las estrellas solo piden experiencia").define("enabled", true);
+        trialSpecies2 = b.comment("Segunda estrella: especies distintas que hay que cazar").defineInRange("species_two", 5, 1, 1000);
+        trialUses2 = b.comment("Segunda estrella: usos en combate de cada tecnica del instructor").defineInRange("uses_two", 40, 1, 100000);
+        trialFloor2 = b.comment("Segunda estrella: piso del Coliseo").defineInRange("floor_two", 5, 1, 1000);
+        trialTricks = b.comment("Tercera estrella: trucos que hay que aprender de Mauro").defineInRange("tricks_three", 4, 1, 8);
+        trialSpecies3 = b.comment("Tercera estrella: especies distintas que hay que cazar").defineInRange("species_three", 10, 1, 1000);
+        trialUses3 = b.comment("Tercera estrella: usos en combate de cada tecnica del instructor").defineInRange("uses_three", 80, 1, 100000);
+        trialFloor3 = b.comment("Tercera estrella: piso del Coliseo").defineInRange("floor_three", 15, 1, 1000);
+        trialHardLevel = b.comment("Segunda vida: nivel minimo de la presa que hay que cazar").defineInRange("again_prey_level", 25, 1, 1000);
+        trialFloorAgain = b.comment("Segunda vida: piso del Coliseo").defineInRange("again_floor", 20, 1, 1000);
         b.pop();
 
         b.push("combat");
@@ -1125,6 +1160,8 @@ public final class NenConfig {
         missionFragmentsPerStar = b.comment("Fragmentos de estrella para ganar una estrella de Cazador").defineInRange("fragments_per_star", 5, 1, 100);
         missionStarBonus = b.comment("XP extra al reunir una estrella: parte de lo que separa tu rango del siguiente")
                 .defineInRange("star_bonus", 0.25, 0.0, 10.0);
+        missionStarBonusTrials = b.comment("Lo mismo, cuando la siguiente estrella tiene prueba")
+                .defineInRange("star_bonus_trials", 0.10, 0.0, 10.0);
         missionStarBonusXp = b.comment("Tope de la XP extra al reunir una estrella").defineInRange("star_bonus_xp", 2000, 0, 100000);
         missionRestSeconds = b.comment("Lo que tarda en volver a salir un encargo de los que se hacen sin pelear (entrega y exploracion)")
                 .defineInRange("rest_seconds", 600, 0, 72000);
@@ -1889,8 +1926,11 @@ public final class NenConfig {
         b.pop();
 
         b.comment("El clan que funda quien juega (el linaje va en «clan»).").push("own_clan");
-        clanRebirths = b.comment("Veces que hay que haber renacido para fundarlo.").defineInRange("rebirths", 2, 0, 100);
-        clanCost = b.comment("Jenny que cuesta fundarlo.").defineInRange("cost", 250_000, 0, 100_000_000);
+        clanRebirths = b.comment("Veces que hay que haber renacido para fundarlo.").defineInRange("rebirths", 0, 0, 100);
+        clanCost = b.comment("Jenny que cuesta fundarlo.").defineInRange("cost", 4_000, 0, 100_000_000);
+        huntmasterPays = ints(b, "huntmaster_pays", "Lo que paga Mauro por una pieza de caza, segun la letra (de D a SS).", 0, 1000000, 8, 25, 70, 200, 500, 1200);
+        huntmasterLodge = b.comment("Lo que sube ese precio con cada nivel del Pabellon de Caza.").defineInRange("huntmaster_per_lodge", 0.15, 0.0, 10.0);
+        huntmasterDay = b.comment("Piezas que compra Mauro en un dia del clan.").defineInRange("huntmaster_per_day", 20, 0, 10000);
         clanGoods = b.comment("Multiplica lo que producen los oficios.").defineInRange("goods_mult", 1.0, 0.0, 100.0);
         clanPay = b.comment("Multiplica los Jenny de encargos y expediciones.").defineInRange("pay_mult", 1.0, 0.0, 100.0);
         clanBuildRate = b.comment("Bloques por segundo que pone un constructor normal.").defineInRange("build_rate", 2.0, 0.1, 1000.0);

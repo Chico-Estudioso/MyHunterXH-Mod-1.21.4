@@ -202,7 +202,7 @@ public final class Bonds {
         if (cap.bonds().countLesson(day) <= cfg.lessonsWithXp.get()) {
             int level = Math.min(99, cap.getHunterLevel());
             xp = (int) Math.round(cfg.lessonXp[grade - 1].get() * (NenProgression.xpForLevel(level + 1) - NenProgression.xpForLevel(level)));
-            cap.addHunterXP(xp);
+            xp = cap.addHunterXP(xp);
             NenProgression.recalculate(cap);
         }
         HunterAttributes.train(p, cap, t.lesson.attribute, cfg.lessonEffort[grade - 1].get());

@@ -17,7 +17,7 @@ import static net.minecraft.core.Direction.NORTH;
 import static net.minecraft.core.Direction.SOUTH;
 import static net.minecraft.core.Direction.WEST;
 
-/** Los planos de los diez edificios. Cada nivel añade cosas al anterior sin moverlo de sitio. */
+/** Los planos de los edificios. Cada nivel añade cosas al anterior sin moverlo de sitio. */
 public final class Plans {
 
     private static final Map<BuildingKind, Plan[]> MADE = new HashMap<>();
@@ -36,6 +36,7 @@ public final class Plans {
             case SEDE -> 20;
             case DOJO -> 15;
             case EMBARCADERO -> 18;
+            case PABELLON -> 14;
             case CASA -> 14;
             case FRAGUA -> 11;
             case HUERTO -> 7;
@@ -56,6 +57,7 @@ public final class Plans {
             case FRAGUA -> forge(p, level);
             case ENFERMERIA -> infirmary(p, level);
             case EMBARCADERO -> pier(p, level);
+            case PABELLON -> lodge(p, level);
         }
         return p;
     }
@@ -289,6 +291,29 @@ public final class Plans {
         p.bed(8, 1, 4, NORTH, Blocks.WHITE_BED, 7, 4);
         for (int x = 3; x <= 7; x += 4) p.fill(x, 1, 0, x, 3, 0, Blocks.QUARTZ_PILLAR).set(x, 4, 0, ModBlocks.AURA_LANTERN.get());
         p.fill(5, 7, 4, 5, 9, 4, Blocks.RED_WOOL).set(4, 8, 4, Blocks.RED_WOOL).set(6, 8, 4, Blocks.RED_WOOL); // la cruz, en el tejado
+    }
+
+    // ── Pabellón de Caza ──────────────────────────────────────────────────────
+
+    /** Una cabaña con su secadero fuera; después, la mesa de alquimia, y al final un altillo con el farol encendido. */
+    private static void lodge(Plan p, int level) {
+        path(p, 5, 0, 5, 2);
+        p.hall(1, 3, 9, 9, 0, 3).door(5, 5, 0, 3).hip(0, 2, 10, 10, 5);
+        p.fill(4, 1, 5, 6, 1, 6, Blocks.BROWN_CARPET).hang(5, 3, 6);
+        p.core(5, 1, 8, Blocks.FLETCHING_TABLE).set(4, 1, 8, Blocks.BARREL).set(2, 1, 5, Blocks.STRIPPED_OAK_LOG).set(8, 1, 5, Blocks.CAULDRON);
+        p.bed(8, 1, 7, SOUTH, Blocks.GREEN_BED, 7, 7);
+        p.station(5, 1, 7, NORTH).station(3, 1, 5, WEST).station(7, 1, 5, EAST);
+        // El secadero, a un lado de la entrada; al otro, la diana.
+        for (int x = 1; x <= 3; x += 2) p.fill(x, 1, 1, x, 2, 1, Blocks.SPRUCE_FENCE);
+        p.fill(1, 3, 1, 3, 3, 1, Blocks.SPRUCE_FENCE).set(2, 2, 1, Blocks.BROWN_WOOL);
+        p.set(8, 1, 1, Blocks.HAY_BLOCK).set(8, 2, 1, Blocks.TARGET);
+        if (level < 2) return;
+        p.set(2, 1, 8, ModBlocks.ALCHEMY_TABLE.get()).set(8, 1, 4, Blocks.BARREL).set(3, 1, 8, Blocks.BOOKSHELF);
+        for (int x = 3; x <= 7; x += 4) p.fill(x, 1, 2, x, 3, 2, Blocks.BONE_BLOCK);
+        p.lamp(3, 4, 1).lamp(9, 1, 1);
+        if (level < 3) return;
+        p.hall(3, 4, 7, 8, 5, 3).hip(2, 3, 8, 9, 10).set(5, 8, 6, ModBlocks.AURA_LANTERN.get());
+        p.set(2, 1, 4, Blocks.SMOKER).set(9, 2, 1, Blocks.BONE_BLOCK).set(9, 1, 1, Blocks.BONE_BLOCK).lamp(9, 3, 1);
     }
 
     // ── Embarcadero ───────────────────────────────────────────────────────────

@@ -8,6 +8,7 @@ import com.myhunterxh.nen.ReputationStanding;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.nen.system.StarTrials;
 import com.myhunterxh.network.OpenMissionBoardPacket;
 import com.myhunterxh.story.underworld.UnderworldEnding;
 import com.myhunterxh.story.underworld.UnderworldStory;
@@ -95,7 +96,8 @@ public final class Missions {
         HunterRank[] ranks = HunterRank.values();
         int next = Math.min(ranks.length - 1, cap.getHunterRank().ordinal() + 1);
         int gap = ranks[next].getXpThreshold() - ranks[next - 1].getXpThreshold();
-        return (int) Math.min(NenConfig.COMMON.missionStarBonusXp.get(), gap * NenConfig.COMMON.missionStarBonus.get());
+        var share = StarTrials.has(cap, ranks[next]) ? NenConfig.COMMON.missionStarBonusTrials : NenConfig.COMMON.missionStarBonus;
+        return (int) Math.min(NenConfig.COMMON.missionStarBonusXp.get(), gap * share.get());
     }
 
     // ---- lógica interna -------------------------------------------------------

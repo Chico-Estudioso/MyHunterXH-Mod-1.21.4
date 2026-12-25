@@ -6,6 +6,7 @@ import com.myhunterxh.hunt.Harvest;
 import com.myhunterxh.hunt.HuntEvents;
 import com.myhunterxh.hunt.Prey;
 import com.myhunterxh.hunt.PreyBook;
+import com.myhunterxh.hunt.Trick;
 import com.myhunterxh.hunt.Wounds;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -47,7 +48,7 @@ public final class Tracker {
         if (foe != null && (!isPrey(foe) || !Wounds.isOpen(foe) || !p.getUUID().equals(Wounds.hunter(foe)) || foe.level() != p.level()
                 || p.distanceTo(foe) > CHASE || p.tickCount - p.getLastHurtMobTimestamp() > CHASE_TICKS)) foe = null;
         return new TrackerPacket(near == null ? "" : PreyBook.of(near).id(), near == null ? 0 : near.getX(), near == null ? 0 : near.getY(0.5),
-                near == null ? 0 : near.getZ(), foe == null ? "" : PreyBook.of(foe).id(), foe == null ? new int[0] : grades(foe));
+                near == null ? 0 : near.getZ(), foe == null ? "" : PreyBook.of(foe).id(), foe == null ? new int[0] : grades(p, foe));
     }
 
     private static boolean isPrey(LivingEntity e) {
@@ -57,11 +58,12 @@ public final class Tracker {
     }
 
     /** La letra que daría cada parte con un pulso perfecto si cayera ahora mismo; -1 si se perdería. */
-    private static int[] grades(LivingEntity foe) {
+    private static int[] grades(Player p, LivingEntity foe) {
+        double spoil = Trick.spoil(p, NenConfig.COMMON.huntSpoil.get());
         Prey prey = PreyBook.of(foe);
         Grade ceiling = Grade.ceiling(HuntEvents.levelOf(foe, prey));
         return prey.parts().stream().mapToInt(part -> {
-            Grade g = ceiling.with(Harvest.note(part, 100, Wounds.of(foe), Wounds.unseen(foe), NenConfig.COMMON.huntSpoil.get()));
+            Grade g = ceiling.with(Harvest.note(part, 100, Wounds.of(foe), Wounds.unseen(foe), spoil));
             return g == null ? -1 : g.ordinal();
         }).toArray();
     }

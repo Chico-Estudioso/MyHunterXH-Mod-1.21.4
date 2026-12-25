@@ -1,5 +1,6 @@
 package com.myhunterxh.nen.system;
 
+import com.myhunterxh.coliseum.ColiseumTravel;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.common.registry.ModSounds;
@@ -13,11 +14,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
@@ -51,18 +52,32 @@ public final class HeavensArena {
             new Fighter("leyenda", "guardia_real", ModEntities.MOREL),
             new Fighter("humo", "mercado_negro", ModEntities.NEFERPITOU));
 
-    private static Fighter pickOpponent(int floor, RandomSource rng) {
+    /** Contra quién toca en ese piso: siempre el mismo para cada cual, y nunca dos veces seguidas. Null es Hisoka, en persona. */
+    private static Fighter pickOpponent(UUID who, int floor) {
         NenConfig cfg = NenConfig.COMMON;
+        if (floor == cfg.arenaNenFloor.get()) return null;
         List<Fighter> tier = floor >= cfg.arenaNenFloor.get() ? TIER3 : floor >= cfg.arenaTier2Floor.get() ? TIER2 : TIER1;
-        return tier.get(rng.nextInt(tier.size()));
+        return tier.get(Math.floorMod(who.hashCode() + floor, tier.size()));
     }
+
+    /** La cara de quien espera en ese piso (id de la entidad) y su nombre. */
+    public record Rival(String face, Component name) {}
+
+    public static Rival rival(UUID who, int floor) {
+        Fighter f = pickOpponent(who, floor);
+        return f == null ? new Rival("hisoka", ModEntities.HISOKA.get().getDescription()) : new Rival(f.face, Component.translatable("arena.myhunterxh.fighter." + f.name));
+    }
+
+    /** Lo que paga ese piso: Jenny y experiencia. */
+    public static int jenny(int floor) { return NenConfig.COMMON.arenaJennyBase.get() + floor * NenConfig.COMMON.arenaJennyPerFloor.get(); }
+    public static int xp(int floor) { return NenConfig.COMMON.arenaXpBase.get() + floor * NenConfig.COMMON.arenaXpPerFloor.get(); }
 
     /** Piso que el jugador disputaria en el proximo combate (el siguiente al superado). */
     public static int nextFloor(INenCapability cap) {
         return Math.max(1, cap.getArenaFloor() + 1);
     }
 
-    /** Solicita un combate de arena: valida estado, genera un retador escalado y arranca el duelo. */
+    /** Pide un combate: hay que estar en el Coliseo. Quien administra el mundo puede pelear donde quiera con {@code /arena fight}. */
     public static void requestBout(ServerPlayer player) {
         NenConfig cfg = NenConfig.COMMON;
         INenCapability cap = NenCapabilityProvider.get(player);
@@ -92,10 +107,20 @@ public final class HeavensArena {
             return;
         }
         if (!(player.level() instanceof ServerLevel level)) return;
+        BlockPos pos = player.blockPosition().relative(player.getDirection(), 3);
+        if (ColiseumTravel.isInside(player)) {
+            pos = ColiseumTravel.toRing(player);
+            if (pos == null) {
+                player.displayClientMessage(Component.translatable("arena.myhunterxh.full"), true);
+                return;
+            }
+        } else if (!player.hasPermissions(2)) {
+            player.displayClientMessage(Component.translatable("arena.myhunterxh.come"), true);
+            return;
+        }
 
         // Al llegar a los pisos de Nen espera Hisoka, en persona. Los demás son luchadores de la casa.
-        Fighter fighter = floor == cfg.arenaNenFloor.get() ? null : pickOpponent(floor, player.getRandom());
-        BlockPos pos = player.blockPosition().relative(player.getDirection(), 3);
+        Fighter fighter = pickOpponent(player.getUUID(), floor);
         MentorEntity opp = (fighter == null ? ModEntities.HISOKA : fighter.like).get().spawn(level, pos, EntitySpawnReason.EVENT);
         if (opp != null && fighter != null) opp.disguise(fighter.face, Component.translatable("arena.myhunterxh.fighter." + fighter.name));
         if (opp == null) {
@@ -128,19 +153,20 @@ public final class HeavensArena {
             HunterAttributes.train(player, cap, com.myhunterxh.nen.HunterAttribute.RESISTENCIA,
                     cfg.attrEffortArena.get());
             int floor = cap.getArenaFloor();
-            int jenny = cfg.arenaJennyBase.get() + floor * cfg.arenaJennyPerFloor.get();
-            int xp = cfg.arenaXpBase.get() + floor * cfg.arenaXpPerFloor.get();
+            int jenny = jenny(floor);
             cap.addJenny(jenny);
-            cap.addHunterXP(xp);
+            int xp = cap.addHunterXP(xp(floor));
             NenProgression.recalculate(cap);
             player.displayClientMessage(Component.translatable("arena.myhunterxh.win",
                     foe, floor, jenny, xp), false);
             player.level().playSound(null, player.blockPosition(),
                     ModSounds.vanilla("ui.toast.challenge_complete"), SoundSource.PLAYERS, 0.8F, 1.2F);
         } else {
+            player.setHealth(Math.max(player.getHealth(), player.getMaxHealth() * cfg.arenaLoserHealth.get().floatValue()));
             player.displayClientMessage(Component.translatable("arena.myhunterxh.lose",
                     foe, nextFloor(cap)), false);
         }
+        ColiseumTravel.scored(player, cap, win);
         NenCapabilityProvider.sync(player);
     }
 
@@ -154,9 +180,6 @@ public final class HeavensArena {
             player.displayClientMessage(Component.translatable("arena.myhunterxh.status_summit", floor), false);
             return;
         }
-        int jenny = cfg.arenaJennyBase.get() + next * cfg.arenaJennyPerFloor.get();
-        int xp = cfg.arenaXpBase.get() + next * cfg.arenaXpPerFloor.get();
-        player.displayClientMessage(Component.translatable("arena.myhunterxh.status",
-                floor, next, jenny, xp), false);
+        player.displayClientMessage(Component.translatable("arena.myhunterxh.status", floor, next, jenny(next), xp(next)), false);
     }
 }

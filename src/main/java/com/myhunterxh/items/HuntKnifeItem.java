@@ -1,8 +1,11 @@
 package com.myhunterxh.items;
 
 import com.myhunterxh.client.ClientScreenOpener;
+import com.myhunterxh.hunt.Trails;
+import com.myhunterxh.hunt.Trick;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -28,6 +31,13 @@ public class HuntKnifeItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        if (player.isShiftKeyDown() && Trick.has(player, Trick.RASTRO)) {
+            if (player instanceof ServerPlayer p) {
+                Trails.follow(p);
+                p.getCooldowns().addCooldown(p.getItemInHand(hand), Trails.REST_TICKS);
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (level.isClientSide()) ClientScreenOpener.openHuntBook();
         return InteractionResult.SUCCESS;
     }

@@ -15,6 +15,7 @@ import com.myhunterxh.nen.innate.GearLimit;
 import com.myhunterxh.nen.system.HunterAttributes;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.nen.system.RoleAttributes;
+import com.myhunterxh.nen.system.StarTrials;
 import com.myhunterxh.network.HarvestResultPacket;
 import com.myhunterxh.network.HuntSyncPacket;
 import com.myhunterxh.network.OpenHarvestPacket;
@@ -33,6 +34,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.stream.IntStream;
+
 /** El despiece visto desde el servidor: quién puede, qué nota saca cada parte y qué se lleva. */
 public final class Harvest {
 
@@ -50,13 +53,15 @@ public final class Harvest {
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack held = p.getItemInHand(hand);
             if (held.getItem() instanceof HuntKnifeItem knife && GearLimit.missing(p, held) == null) {
-                return new Tool(held, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND, knife.steady());
+                return new Tool(held, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND, knife.steady() + trained(p));
             }
         }
         ItemStack axe = p.getMainHandItem();
         return ShuEffects.has(p, axe, ShuApp.SKINNING)
-                ? new Tool(axe, EquipmentSlot.MAINHAND, NenConfig.COMMON.huntSkinningSteady.get()) : null;
+                ? new Tool(axe, EquipmentSlot.MAINHAND, NenConfig.COMMON.huntSkinningSteady.get() + trained(p)) : null;
     }
+
+    private static double trained(Player p) { return Trick.has(p, Trick.PULSO) ? Trick.STEADY : 0; }
 
     public static boolean carriesKnife(Player p) {
         return tool(p) != null || p.getInventory().hasAnyMatching(s -> s.getItem() instanceof HuntKnifeItem);
@@ -77,7 +82,7 @@ public final class Harvest {
         body.setSteady(tool.steady());
         PacketDistributor.sendToPlayer(p, new OpenHarvestPacket(body.getId(), prey.id(), body.preyLevel(), body.wounds(), body.unseen(),
                 body.results(), body.seed(), tool.steady(), tool.stack().copyWithCount(1), body.secondsLeft(), NenConfig.COMMON.huntGames.get(),
-                NenConfig.COMMON.huntSpoil.get()));
+                Trick.spoil(p, NenConfig.COMMON.huntSpoil.get())));
     }
 
     /** La semilla de cada minijuego: la misma en los dos lados. */
@@ -94,7 +99,8 @@ public final class Harvest {
         PartKind kind = prey.parts().get(part);
         int score = NenConfig.COMMON.huntGames.get()
                 ? Recording.replay(kind.game.start(seedOf(body.seed(), part), body.preyLevel(), body.steady()), samples) : NO_GAME;
-        Grade grade = Grade.ceiling(body.preyLevel()).with(note(kind, score, body.wounds(), body.unseen(), NenConfig.COMMON.huntSpoil.get()));
+        Grade grade = Grade.ceiling(body.preyLevel()).with(note(kind, score, body.wounds(), body.unseen(), Trick.spoil(p, NenConfig.COMMON.huntSpoil.get())));
+        if (grade == null && Trick.has(p, Trick.TODO) && body.salvage()) grade = Grade.D;
         body.settle(part, grade);
         if (tool.stack().getItem() instanceof HuntKnifeItem) tool.stack().hurtAndBreak(1, p, tool.slot());
         else ShuMastery.record(p, ShuCategory.AXE);
@@ -104,6 +110,8 @@ public final class Harvest {
         if (grade != null) {
             INenCapability cap = NenCapabilityProvider.get(p);
             jenny = reward(p, cap, prey, kind, grade);
+            StarTrials.hunted(cap, prey.id(), grade);
+            feats(cap.hunt(), body, prey, grade);
             boolean before = cap.hunt().isStudied(prey);
             better = cap.hunt().record(prey.id(), kind, grade);
             studied = !before && cap.hunt().isStudied(prey);
@@ -111,11 +119,23 @@ public final class Harvest {
             cap.addHunterXP(NenConfig.COMMON.huntXp[grade.ordinal()].get());
             NenProgression.recalculate(cap);
             NenCapabilityProvider.sync(p);
-            if (better) HuntSyncPacket.send(p);
+            HuntSyncPacket.send(p); // también cambian las cuentas de los trucos
         }
         p.level().playSound(null, body.blockPosition(), ModSounds.vanilla(grade == null ? "entity.item.break" : "entity.item.pickup"),
                 SoundSource.PLAYERS, 0.8F, grade == null ? 0.7F : 1.0F);
         PacketDistributor.sendToPlayer(p, new HarvestResultPacket(part, score, grade == null ? CarcassEntity.LOST : grade.ordinal(), jenny, better, studied));
+    }
+
+    /** Apunta lo que cuenta para los trucos de Mauro. Lo que se mira del cuerpo entero, solo con la última parte. */
+    private static void feats(HuntState s, CarcassEntity body, Prey prey, Grade grade) {
+        if (grade.atLeast(Grade.C)) s.did(Trick.Feat.GOOD);
+        if (grade.atLeast(Grade.B)) s.did(Trick.Feat.FINE);
+        int[] now = body.results();
+        if (IntStream.of(now).filter(r -> r >= 0).count() == 1) { // la primera que sale de este cuerpo
+            if (body.unseen()) s.did(Trick.Feat.SURPRISE);
+            if (prey.kind() == Prey.Kind.ALPHA) s.did(Trick.Feat.ALPHA);
+        }
+        if (IntStream.of(now).allMatch(r -> r >= 0)) s.did(Trick.Feat.CLEAN);
     }
 
     /** De 0 a 1: el pulso, menos lo que se estropeó al vencerla. */
@@ -130,7 +150,8 @@ public final class Harvest {
             cap.addJenny(jenny);
             return jenny;
         }
-        give(p, HuntPartItem.create(kind, prey.id(), grade, 1));
+        boolean twice = prey.kind() != Prey.Kind.PERSON && cap.hunt().knows(Trick.DOBLE) && p.getRandom().nextInt(Trick.TWICE) == 0;
+        give(p, HuntPartItem.create(kind, prey.id(), grade, twice ? 2 : 1));
         AlphaKind alpha = prey.alpha();
         if (alpha != null && kind == alpha.trophyPart && grade.atLeast(Grade.B)) {
             for (String id : alpha.trophies) give(p, new ItemStack(BuiltInRegistries.ITEM.getValue(com.myhunterxh.MyHunterXH.id(id))));

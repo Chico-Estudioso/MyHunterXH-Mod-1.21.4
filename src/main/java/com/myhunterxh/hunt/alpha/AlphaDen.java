@@ -124,8 +124,7 @@ public final class AlphaDen extends SavedData {
         // En el Sin Nombre no se aprende nada: solo hay ceniza.
         if (com.myhunterxh.dimension.Nameless.isHere(world) || !(event.getSource().getEntity() instanceof ServerPlayer p)) return;
         INenCapability cap = NenCapabilityProvider.get(p);
-        int xp = (int) Math.round(alpha.alphaLevel() * NenConfig.COMMON.alphaXpPerLevel.get());
-        cap.addHunterXP(xp);
+        int xp = cap.addHunterXP((int) Math.round(alpha.alphaLevel() * NenConfig.COMMON.alphaXpPerLevel.get()));
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(p);
         p.displayClientMessage(Component.translatable("hunt.myhunterxh.alpha_down", alpha.getType().getDescription(), xp).withStyle(ChatFormatting.GOLD), true);

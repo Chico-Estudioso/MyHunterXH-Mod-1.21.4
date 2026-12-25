@@ -105,7 +105,7 @@ public class AlchemyTableScreen extends PickScreen {
         stage(g, x, y, w, tall, BREW);
         if (!known(r)) {
             g.drawCenteredString(this.font, "???", cx, cy - 4, DIM);
-            lines(g, Component.translatable("screen.myhunterxh.alchemy_table.workshop"), x, y + tall + 8, w, 3, DIM);
+            lines(g, Component.translatable("screen.myhunterxh.alchemy_table." + (AlchemyRecipes.trickOf(r) != null ? "trick" : "workshop")), x, y + tall + 8, w, 3, DIM);
             return;
         }
         Player p = this.minecraft.player;
@@ -128,7 +128,7 @@ public class AlchemyTableScreen extends PickScreen {
             int have = p == null ? 0 : AlchemyRecipes.count(p, part.match());
             boolean enough = have >= part.count();
             item(g, new ItemStack(part.display()), x, ty, 11);
-            NenUI.fitText(g, this.font, new ItemStack(part.display()).getHoverName(), x + 15, ty + 2, w - 60, enough ? TEXT : DIM);
+            NenUI.fitText(g, this.font, part.label(), x + 15, ty + 2, w - 60, enough ? TEXT : DIM);
             String amount = have + " / " + part.count();
             g.drawString(this.font, amount, x + w - this.font.width(amount), ty + 2, enough ? GOOD : BAD, false);
             ty += 12;

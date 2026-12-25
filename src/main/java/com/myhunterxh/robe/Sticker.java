@@ -2,6 +2,7 @@ package com.myhunterxh.robe;
 
 import com.myhunterxh.company.Clans;
 import com.myhunterxh.dimension.continent.Realm;
+import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.story.underworld.UnderworldChapter;
@@ -29,7 +30,9 @@ public enum Sticker {
     HONDURA(p -> cap(p).nameless().best() >= 5),
     /** Fundar un clan. */
     CLAN(p -> Clans.of(p.getServer()).owned(p) != null),
-    TIZNE(calamity(Realm.FRAGUAS)), NUMA(calamity(Realm.MAR_COLGANTE)), NANA(calamity(Realm.TIERRA_VIVA));
+    TIZNE(calamity(Realm.FRAGUAS)), NUMA(calamity(Realm.MAR_COLGANTE)), NANA(calamity(Realm.TIERRA_VIVA)),
+    /** Las tres primeras estrellas. */
+    ESTRELLA(star(HunterRank.STAR_1)), HUELLA(star(HunterRank.STAR_2)), PUNO(star(HunterRank.STAR_3));
 
     /** Lado de una pegatina, en píxeles del patrón, y cuántas caben en una túnica. */
     public static final int SIZE = 12, MAX = 3;
@@ -40,6 +43,7 @@ public enum Sticker {
 
     private static Predicate<ServerPlayer> boss(String id) { return p -> cap(p).hasDefeatedBoss(id); }
     private static Predicate<ServerPlayer> calamity(Realm realm) { return p -> cap(p).expedition().hasBreath(realm); }
+    private static Predicate<ServerPlayer> star(HunterRank rank) { return p -> cap(p).getHunterRank().ordinal() >= rank.ordinal(); }
     private static INenCapability cap(ServerPlayer p) { return NenCapabilityProvider.get(p); }
 
     public boolean isWonBy(ServerPlayer p) { return won.test(p); }

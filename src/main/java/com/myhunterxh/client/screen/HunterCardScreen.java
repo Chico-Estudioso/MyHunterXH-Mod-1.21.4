@@ -22,6 +22,7 @@ import com.myhunterxh.nen.innate.InnateState;
 import com.myhunterxh.nen.system.HunterAttributes;
 import com.myhunterxh.nen.system.NenAchievements;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.nen.system.StarTrials;
 import com.myhunterxh.network.AttributeActionPacket;
 import com.myhunterxh.phone.Bestiary;
 import net.minecraft.ChatFormatting;
@@ -79,6 +80,12 @@ public class HunterCardScreen extends NenScreen {
 
     public HunterCardScreen() {
         super(Component.translatable("screen.myhunterxh.card.title"));
+    }
+
+    /** Para las fotos: por qué pestaña se abre. */
+    public HunterCardScreen at(int which) {
+        tab = which;
+        return this;
     }
 
     private int left() { return (this.width - W) / 2; }
@@ -153,6 +160,10 @@ public class HunterCardScreen extends NenScreen {
                 }
                 if (cap.getHunterRole() == HunterRole.NONE && in(mx, my, l + 124, t + 206, 112, 15)) {
                     ClientScreenOpener.openRoleSelect();
+                    return true;
+                }
+                if (StarTrials.next(cap) != null && in(mx, my, l + 242, t + 206, 112, 15)) {
+                    this.minecraft.setScreen(new StarTrialScreen(this));
                     return true;
                 }
             }
@@ -480,6 +491,7 @@ public class HunterCardScreen extends NenScreen {
         y = pair(g, tr("rank"), cap.getHunterRank().getDisplayName(), x, y, TEXT);
         int toNext = NenProgression.xpToNextRank(cap);
         y = toNext < 0 ? pair(g, tr("next_rank"), tr("rank_max"), x, y, GOLD)
+                : StarTrials.isWaiting(cap) ? pair(g, tr("next_rank"), Component.translatable("trial.myhunterxh.missing").getString(), x, y, GOLD)
                 : pair(g, tr("next_rank"), HunterRank.values()[cap.getHunterRank().ordinal() + 1].getDisplayName()
                 + " (" + toNext + ")", x, y, TEXT);
         ElementAffinity element = cap.getElementAffinity();
@@ -514,6 +526,7 @@ public class HunterCardScreen extends NenScreen {
 
         chip(g, tr("open_achievements"), l + 6, t + 206, 112, mouseX, mouseY);
         if (role == HunterRole.NONE) chip(g, tr("choose_role"), l + 124, t + 206, 112, mouseX, mouseY);
+        if (StarTrials.next(cap) != null) chip(g, Component.translatable("trial.myhunterxh.open").getString(), l + 242, t + 206, 112, mouseX, mouseY);
     }
 
     // ── Comparar ──────────────────────────────────────────────────────────────

@@ -65,6 +65,10 @@ public final class Clan {
     /** Veces que ha renacido quien lo fundó, la última vez que se le vio. */
     public int rebirths;
     public boolean unpaid, hungry;
+    /** Mauro, el maestro de bestias. No es uno más de la gente: ni cobra, ni ocupa cama, ni se le puede despedir. */
+    public final Member mauro;
+    /** Ya se ha quedado a vivir aquí. */
+    public boolean hasMauro;
     public final List<Member> members = new ArrayList<>();
     public final List<Building> buildings = new ArrayList<>();
     public final List<Candidate> board = new ArrayList<>();
@@ -89,6 +93,7 @@ public final class Clan {
     public Clan(UUID owner, String name) {
         this.owner = owner;
         this.name = name;
+        this.mauro = Huntmaster.figure(owner);
     }
 
     public static MutableComponent tr(String key, Object... args) { return Component.translatable("clan.myhunterxh." + key, args); }
@@ -396,6 +401,7 @@ public final class Clan {
         tag.putInt("rebirths", rebirths);
         tag.putBoolean("unpaid", unpaid);
         tag.putBoolean("hungry", hungry);
+        tag.putBoolean("mauro", hasMauro);
         tag.putInt("lastId", lastId);
         tag.putDouble("sold", sold);
         tag.put("members", list(members.stream().map(Member::save).toList()));
@@ -441,6 +447,7 @@ public final class Clan {
         c.rebirths = tag.getInt("rebirths");
         c.unpaid = tag.getBoolean("unpaid");
         c.hungry = tag.getBoolean("hungry");
+        c.hasMauro = tag.getBoolean("mauro");
         c.lastId = tag.getInt("lastId");
         c.sold = tag.getDouble("sold");
         for (Tag t : tag.getList("members", Tag.TAG_COMPOUND)) c.members.add(Member.load((CompoundTag) t));

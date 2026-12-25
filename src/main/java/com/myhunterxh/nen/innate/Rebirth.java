@@ -10,6 +10,7 @@ import com.myhunterxh.fusion.FusionState;
 import com.myhunterxh.expedition.Vow;
 import com.myhunterxh.story.underworld.UnderworldChapter;
 import com.myhunterxh.story.underworld.UnderworldStory;
+import com.myhunterxh.nen.StarState;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -55,7 +56,7 @@ public final class Rebirth {
             "hunterClan", "personalityLeaning", "characterCreated", "hunterRole", "rolePrestige",
             // Lo que ha visto y conseguido
             "bestiaryDiscovered", "completedAchievements", "renRecordTicks", "sparWins", "meditationXpTotal",
-            "arenaFloor", "missionsCompleted", "ownedCards", "phoneContacts", "islandTraining", "hunt", "prestige", "expedition", "nameless", "robe", "fusion");
+            "arenaFloor", "missionsCompleted", "ownedCards", "phoneContacts", "islandTraining", "hunt", "prestige", "expedition", "nameless", "robe", "fusion", "coliseum");
 
     private static final String FOLDER = "myhunterxh_renacer";
     /** En la copia: si llevaba el Ojo de Aura, que es un objeto y no está en sus datos. */
@@ -91,6 +92,10 @@ public final class Rebirth {
         bond.setPair(null);
         bond.setWait(0);
         after.put("fusion", bond.save());
+
+        StarState stars = new StarState();
+        stars.load(before.getCompound("stars"));
+        after.put("stars", stars.nextLife());
 
         // La historia vuelve a empezar por las mafias. Desde el segundo renacer, con otro objetivo; y esa vez, con un voto.
         ExpeditionState trip = new ExpeditionState();

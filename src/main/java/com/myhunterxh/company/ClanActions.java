@@ -147,6 +147,7 @@ public final class ClanActions {
                 if (out > 0) p.getInventory().placeItemBackInInventory(new ItemStack(item, out));
             }
             case "move" -> { return move(p, clan); }
+            case "mauro" -> { return Huntmaster.act(p, clan, a); }
             default -> { }
         }
         return null;
@@ -166,7 +167,8 @@ public final class ClanActions {
         if (clan.count(kind) >= kind.most) return Clan.tr("build.most", kind.label());
         if (clan.level() < kind.needs(1)) return Clan.tr("build.level", kind.needs(1));
         // Todo empieza por la Sede.
-        return kind != BuildingKind.SEDE && !clan.has(BuildingKind.SEDE) ? Clan.tr("build.seat_first") : null;
+        if (kind != BuildingKind.SEDE && !clan.has(BuildingKind.SEDE)) return Clan.tr("build.seat_first");
+        return kind == BuildingKind.PABELLON && !clan.hasMauro ? Clan.tr("build.mauro_first") : null;
     }
 
     /** Que elijan ellos dónde: el mejor sitio que haya cerca del estandarte. */

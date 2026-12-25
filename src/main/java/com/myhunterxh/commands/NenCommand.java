@@ -3,16 +3,20 @@ package com.myhunterxh.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.common.config.Pace;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.umbrella.HatsuUmbrellas;
 import com.myhunterxh.hatsu.umbrella.HatsuUpgrades;
+import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenAssignment;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.nen.system.StarTrials;
 import com.myhunterxh.story.underworld.UnderworldChapter;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -124,6 +128,22 @@ public final class NenCommand {
                 .then(Commands.literal("voto")
                         .requires(s -> s.hasPermission(2))
                         .executes(ctx -> vow(ctx.getSource())))
+                // /hxh estrella <n>  → la experiencia de esa estrella y sus pruebas pasadas
+                .then(Commands.literal("estrella")
+                        .requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("n", IntegerArgumentType.integer(0, 5)).executes(ctx -> star(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "n")))))
+                // /hxh ritmo lento|normal|rapido  → a qué ritmo se juega en este mundo
+                .then(Commands.literal("ritmo")
+                        .requires(s -> s.hasPermission(2))
+                        .executes(ctx -> pace(ctx.getSource(), null))
+                        .then(Commands.argument("cual", StringArgumentType.word())
+                                .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(java.util.Arrays.stream(Pace.values()).map(Pace::id), b))
+                                .executes(ctx -> pace(ctx.getSource(), StringArgumentType.getString(ctx, "cual")))))
+                // /hxh coliseo [piso]  → te lleva al Coliseo (y lo levanta si aún no está), con ese piso ya superado
+                .then(Commands.literal("coliseo")
+                        .requires(s -> s.hasPermission(2))
+                        .executes(ctx -> coliseum(ctx.getSource(), -1))
+                        .then(Commands.argument("piso", IntegerArgumentType.integer(0, 250)).executes(ctx -> coliseum(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "piso")))))
                 // /hxh tunica  → la túnica y todas las pegatinas, para probar el taller
                 .then(Commands.literal("tunica")
                         .requires(s -> s.hasPermission(2))
@@ -338,6 +358,55 @@ public final class NenCommand {
         return 1;
     }
 
+    private static int star(CommandSourceStack source, int n) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
+            return 0;
+        }
+        INenCapability cap = NenCapabilityProvider.get(player);
+        if (!cap.isNenUnlocked()) debug(source);
+        HunterRank rank = HunterRank.values()[HunterRank.HUNTER.ordinal() + n];
+        cap.stars().load(cap.stars().nextLife());
+        StarTrials.grant(cap, rank);
+        cap.setHunterXP(rank.getXpThreshold());
+        StarTrials.refresh(player);
+        source.sendSuccess(() -> Component.literal(rank.getDisplayName()), true);
+        return 1;
+    }
+
+    private static int pace(CommandSourceStack source, String id) {
+        if (id != null) {
+            Pace pace = java.util.Arrays.stream(Pace.values()).filter(p -> p.id().equals(id)).findFirst().orElse(null);
+            if (pace == null) {
+                source.sendFailure(Component.translatable("pace.myhunterxh.unknown", id));
+                return 0;
+            }
+            NenConfig.COMMON.pace.set(pace);
+            NenConfig.SPEC.save();
+        }
+        Pace now = Pace.current();
+        source.sendSuccess(() -> Component.translatable("pace.myhunterxh.now", now.label(), Math.round(now.xp * 100), Math.round(now.trials * 100)), true);
+        return 1;
+    }
+
+    private static int coliseum(CommandSourceStack source, int floor) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
+            return 0;
+        }
+        INenCapability cap = NenCapabilityProvider.get(player);
+        if (floor >= 0) {
+            cap.addArenaFloor(floor - cap.getArenaFloor());
+            NenCapabilityProvider.sync(player);
+        }
+        com.myhunterxh.coliseum.Coliseum.of(player.server).want();
+        boolean there = com.myhunterxh.coliseum.ColiseumTravel.bring(player);
+        source.sendSuccess(() -> Component.translatable(there ? "coliseum.myhunterxh.name" : "coliseum.myhunterxh.not_yet"), false);
+        return 1;
+    }
+
     private static int robe(CommandSourceStack source) {
         ServerPlayer player = source.getPlayer();
         if (player == null) {
@@ -414,6 +483,7 @@ public final class NenCommand {
         if (!cap.isNenUnlocked()) debug(source);
         UnderworldChapter chapter = UnderworldChapter.values()[number - 1];
         cap.setHunterXP(Math.max(cap.getHunterXP(), chapter.rank.getXpThreshold()));
+        StarTrials.grant(cap, chapter.rank);
         NenProgression.recalculate(cap);
         com.myhunterxh.story.underworld.UnderworldStory.jumpTo(player, chapter);
         source.sendSuccess(() -> Component.literal("Arco 2, capítulo " + number + ": " + chapter.title), true);
@@ -440,6 +510,7 @@ public final class NenCommand {
 
         // XP que da nivel 30 con la curva n^2*4 (nivel = floor(sqrt(xp/4)) + 1).
         cap.setHunterXP((30 - 1) * (30 - 1) * 4);
+        StarTrials.grant(cap, HunterRank.fromXp(cap.getHunterXP(), true));
         NenProgression.recalculate(cap);
         cap.setCurrentAura(cap.getMaxAura());
 
@@ -538,10 +609,10 @@ public final class NenCommand {
         ServerPlayer player = source.getPlayer();
         if (player == null) return 0;
         INenCapability cap = NenCapabilityProvider.get(player);
-        cap.addHunterXP(amount);
+        int got = cap.addHunterXP(amount);
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(player);
-        source.sendSuccess(() -> Component.translatable("cmd.myhunterxh.nen.addxp", amount, cap.getHunterXP()), true);
+        source.sendSuccess(() -> Component.translatable("cmd.myhunterxh.nen.addxp", got, cap.getHunterXP()), true);
         return 1;
     }
 
@@ -706,6 +777,7 @@ public final class NenCommand {
         cap.setExamCompleted(false);
         com.myhunterxh.nen.technique.Stances.off(player, cap);
         cap.setHunterXP(0);
+        cap.stars().load(cap.stars().nextLife());
         cap.setHunterSpecialization(0);
         for (com.myhunterxh.nen.HunterAttribute a : com.myhunterxh.nen.HunterAttribute.values()) {
             cap.setAttributeEffort(a, 0);

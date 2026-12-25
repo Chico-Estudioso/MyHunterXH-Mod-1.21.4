@@ -247,8 +247,7 @@ public final class Expedition {
 
     /** Un distrito liberado: paga, se abre el siguiente y ya valen las cartas. */
     static void freed(ServerPlayer p, INenCapability cap, Realm realm) {
-        int xp = NenConfig.COMMON.districtXp.get() * realm.order(), jenny = NenConfig.COMMON.districtJenny.get() * realm.order();
-        cap.addHunterXP(xp);
+        int xp = cap.addHunterXP(NenConfig.COMMON.districtXp.get() * realm.order()), jenny = NenConfig.COMMON.districtJenny.get() * realm.order();
         cap.addJenny(jenny);
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(p);

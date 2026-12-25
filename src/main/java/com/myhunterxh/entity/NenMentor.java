@@ -588,7 +588,7 @@ public abstract class NenMentor extends AbstractNenNpc implements Coach {
             Bonds.duelDone(player, cap, teacher, outcome == SparEnd.WIN);
         }
         if (xp > 0) {
-            cap.addHunterXP(xp);
+            xp = cap.addHunterXP(xp);
             com.myhunterxh.nen.system.NenProgression.recalculate(cap);
         }
         net.minecraft.network.chat.MutableComponent out = Component.empty().append(msg);
