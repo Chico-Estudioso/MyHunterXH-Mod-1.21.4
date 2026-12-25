@@ -349,15 +349,15 @@ public final class BreathEncounter extends StoryEncounter {
 
     /** Todo se ve al revés. A ratos hay que mirarla con el En, y a ratos que ella no te vea a ti. */
     private void numa(ServerPlayer p, int t, boolean late) {
-        if (t % 56 == 8) {
+        int c = t % 260;
+        if (c % 52 == 8 && c != 112) { // la que caería a la vez que la mirada no sale
             reflect(p, under(p, 2.6), 38, 0.5F);
             for (int i = 0; i < (late ? 3 : 1); i++) reflect(p, somewhere(2.6), 42, 0.5F);
         }
-        int c = t % 260;
         if (c == 30) ask(p, Districts.Answer.EN, 54, false);
         if (c == 120) {
             float yaw = (float) Math.toDegrees(Math.atan2(-(p.getX() - middle.x), p.getZ() - middle.z));
-            reflect(p, CueArea.cone(middle, yaw, LairPlan.CLEAR + 1, late ? 130 : 100), 46, 0.7F);
+            reflect(p, CueArea.cone(middle, yaw, LairPlan.CLEAR + 1, late ? 110 : 90), 50, 0.7F); // más ancha o más rápida, desde el borde no da tiempo a salir
             sound(p, "block.conduit.ambient", 2.0F, 0.6F);
         }
         if (c == 190) ask(p, Districts.Answer.ZETSU, 54, false);
@@ -454,6 +454,14 @@ public final class BreathEncounter extends StoryEncounter {
         for (Strike s : strikes) if (s.made <= ticks() - react && s.area.contains(at)) return true;
         if (realm == Realm.GRIETA && at.distanceTo(middle) < 4) return true;
         return gasAt >= 0 && seenPockets && pockets.stream().noneMatch(h -> h.contains(at));
+    }
+
+    /** ¿Se puede andar {@code far} bloques en esa dirección sin que caiga nada encima por el camino? */
+    public boolean isSafeWalk(Vec3 from, Vec3 step, double far, double run, int react) {
+        for (Strike s : strikes) {
+            if (s.made <= ticks() - react && s.area.contains(from.add(step.scale(Math.min(far, run * Math.max(0, s.at - ticks())))))) return false;
+        }
+        return true;
     }
 
     // ── Herramientas ──────────────────────────────────────────────────────────

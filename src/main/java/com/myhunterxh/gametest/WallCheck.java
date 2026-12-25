@@ -46,7 +46,6 @@ import static com.myhunterxh.gametest.ExpeditionCheck.load;
 import static com.myhunterxh.gametest.ExpeditionCheck.once;
 import static com.myhunterxh.gametest.ExpeditionCheck.p;
 import static com.myhunterxh.gametest.ExpeditionCheck.place;
-import static com.myhunterxh.gametest.ExpeditionCheck.stand;
 import static com.myhunterxh.gametest.ExpeditionCheck.state;
 import static com.myhunterxh.gametest.ExpeditionCheck.until;
 

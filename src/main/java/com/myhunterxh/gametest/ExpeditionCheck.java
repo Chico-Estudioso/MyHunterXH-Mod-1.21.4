@@ -61,6 +61,8 @@ final class ExpeditionCheck {
     /** Nivel con el que se llega al Continente en la tercera vuelta. */
     private static final int LEVEL = 80;
     private static final int REACT = 7;
+    /** Golpes que se le perdonan a una guarida contra quien reacciona siempre a tiempo: todo aviso se tiene que poder esquivar. */
+    private static final int DODGED = 2;
     private static final double RUN = 0.25;
 
     private static Supplier<ServerPlayer> who;
@@ -319,6 +321,7 @@ final class ExpeditionCheck {
             boolean won = awake ? cap().nameless().owns(Offering.tint(realm).id) : state().hasBreath(realm);
             MyHunterXH.LOGGER.info("ALIENTO {} {}: {} en {} s, {} golpes, llega a tener {} % de vida", realm.calamity, awake ? "despierta" : good ? "jugando" : "quieto",
                     won ? "gana" : "pierde", ticks / 20, hits, percent(low));
+            expect.accept(!good || hits <= DODGED, "Expedición: " + realm.calamity + (awake ? " despierta" : "") + " da " + hits + " golpes a quien los esquiva todos");
             return true;
         }
         p.getFoodData().setFoodLevel(18);
@@ -354,7 +357,7 @@ final class ExpeditionCheck {
         Stances.enter(p(), cap, next);
     }
 
-    /** Sale de lo que duele por el camino más corto, sin acercarse al borde. */
+    /** Sale de lo que duele por el camino más corto que no cruce nada a punto de caer, sin acercarse al borde. */
     private static void move(BreathEncounter b, Realm realm, ContinentSite site) {
         ServerPlayer p = p();
         Vec3 middle = new Vec3(site.x + 0.5, site.floor, site.z + 0.5), at = new Vec3(p.getX(), site.floor, p.getZ());
@@ -362,11 +365,11 @@ final class ExpeditionCheck {
         if (!b.wantsStillness() && b.isDanger(at, REACT)) {
             Vec3 best = null;
             for (int i = 0; i < 32; i++) {
-                double a = i * Math.PI / 16;
+                Vec3 step = new Vec3(Math.cos(i * Math.PI / 16), 0, Math.sin(i * Math.PI / 16));
                 for (double d = 0.5; d < 16; d += 0.5) {
-                    Vec3 to = at.add(Math.cos(a) * d, 0, Math.sin(a) * d);
+                    Vec3 to = at.add(step.scale(d));
                     if (to.distanceTo(middle) > LairPlan.CLEAR - 0.5) break;
-                    if (b.isDanger(to, REACT) || best != null && best.distanceTo(at) <= d) continue;
+                    if (b.isDanger(to, REACT) || !b.isSafeWalk(at, step, d, RUN, REACT) || best != null && best.distanceTo(at) <= d) continue;
                     best = to;
                     break;
                 }
