@@ -27,7 +27,7 @@ import java.util.UUID;
 public final class Kukulkan extends PairKit {
 
     private static final int CURTAIN_TICKS = 140, DIVE_OPEN = 36, MOST_CUTS = 6;
-    private static final double[] DIVE = {3.4, 3.0, 2.6};
+    private static final double[] DIVE = {3.8, 3.4, 3.0};
 
     private int dives, diveOpen;
     private boolean diving;
@@ -65,7 +65,7 @@ public final class Kukulkan extends PairKit {
                 Vec3 in = at.subtract(e.position());
                 if (in.length() > 0.6) f.push(e, new Vec3(in.x * 0.18, Math.min(0.15, e.getDeltaMovement().y + 0.05), in.z * 0.18));
                 e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, Fusion.lasting(e, 30), 2));
-                if (t % 5 == 0) f.hurt(e, 0.9);
+                if (t % 5 == 0) f.hurt(e, 1.0);
             }
         });
         return true;
@@ -190,6 +190,8 @@ public final class Kukulkan extends PairKit {
                 shot.setDeltaMovement(v.scale(-1.2));
                 shot.hurtMarked = true;
             }
+            dizzy(from); // le pilla por sorpresa: ni se aparta ni se libra por haber recibido un golpe hace nada
+            from.invulnerableTime = 0;
             return true;
         }
         LivingEntity seen = f.target(24), before = f.last();
@@ -270,7 +272,7 @@ public final class Kukulkan extends PairKit {
         f.sound("entity.breeze.wind_burst", 1.4F, 0.5F);
         for (int i = 0; i < most; i++) {
             LivingEntity e = who.get(i);
-            double each = 2.4 + 0.24 * Math.min(5, thrown.getOrDefault(e.getUUID(), 0));
+            double each = 2.8 + 0.24 * Math.min(5, thrown.getOrDefault(e.getUUID(), 0));
             for (int n = 0; n < 6; n++) {
                 int turn = n;
                 f.after(10 + n * 5, () -> {

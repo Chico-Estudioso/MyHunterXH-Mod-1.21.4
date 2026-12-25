@@ -45,7 +45,7 @@ public final class Griffin extends PairKit {
     private boolean charge() {
         Shot.ahead(f, 1.1).look("lance", 2.4F).life(26).radius(1.1).piercing().each(t -> {})
                 .onHit((e, t) -> {
-                    f.hurt(e, Math.min(7, 2.5 + 0.3 * t));
+                    f.hurt(e, Math.min(7.5, 3.0 + 0.3 * t));
                     f.push(e, look().scale(0.5).add(0, 0.25, 0));
                     Ailment.BLEEDING.add(e);
                 }).fire();
@@ -66,7 +66,7 @@ public final class Griffin extends PairKit {
             f.launch(way.scale(0.1));
             show(ParticleTypes.SWEEP_ATTACK, p.getEyePosition().add(way.scale(1.6)), 3, 0.5, 0);
             for (LivingEntity e : f.cone(4.6, 65)) {
-                f.hurt(e, 5.0);
+                f.hurt(e, 6.0);
                 f.push(e, new Vec3(way.x * 0.2, 0.95, way.z * 0.2));
             }
             return false;
@@ -101,7 +101,7 @@ public final class Griffin extends PairKit {
         LivingEntity goal = f.someone(18);
         for (int i = 0; i < feathers; i++) {
             Shot.from(f, p.getEyePosition().add(0, -0.25, 0), side(i, feathers).scale(1.6)).look("dart", 0.9F).life(18)
-                    .toward(() -> Phoenix.aimAt(goal), 0.12).onHit((e, t) -> f.hurt(e, 0.85)).fire();
+                    .toward(() -> Phoenix.aimAt(goal), 0.12).onHit((e, t) -> f.hurt(e, 1.0)).fire();
         }
         f.sound("entity.phantom.flap", 1.2F, 1.5F);
         feathers = 0;

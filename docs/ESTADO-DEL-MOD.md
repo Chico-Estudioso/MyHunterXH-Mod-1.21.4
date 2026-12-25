@@ -188,6 +188,10 @@ Inframundo. Doc: `DISENO-GACHA.md`.
     (`ScarletEyes`, `ThiefHand`, `LifeThread`, `AssassinBlood`), y lo que hacen solas está en `InnateEvents`.
   - **Lo que deja cada renacer** (`prestige/Keepsake`, `Keepsakes`): títulos, auras, posturas de reposo, estelas, la firma y el segundo uso de Shu
     (`ShuEffects.all`). Se pone en `MirrorScreen`. Los demás lo ven por `AuraLookPacket`; lo dibujan `RestPoses`, `Trails` y `HeraldText`.
+  - **Forma híbrida** (`fusion/`): `Pair` lista las nueve parejas y sus casillas; cada `fusion/kit/*` es lo que hace una, y `Strikes`, lo que hacen todas. `Fusions` lleva quién está fundido,
+    `Fusion` una en marcha (recargas, a quién apunta, cómo pega) y `FusionState` lo que se guarda. `Shot` es lo que vuela, `Ailment` los cuatro estados, `Clash` el choque de ráfagas,
+    `Stillness` a quién se le ha parado el tiempo y `Hush` dónde no se puede lanzar nada. En el cliente, `client/fusion/` (barra, teclas, siluetas, pantalla) y `FusionScreen`. **Sin cuerpo y sin elegir al
+    renacer** hasta que haya modelos: se prueba con `/hxh fusion`. La CI lo juega (`FusionTests`, `FusionCheck`): líneas `PAREJA` y `FUSION`.
   - **Ojo de Aura**: `nen/system/AuraEye`. Sus plazos van en las recargas de Hatsu, así que se guardan y sincronizan solos.
 
 ## 10. Cliente / UI / red ✅
@@ -195,7 +199,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - **30 pantallas** (`client/screen/`): HatsuCreator, HatsuTree, UmbrellaTree, HatsuLoadout, **MauSelect**, **ShuSelect**,
   Shop, Bank, MissionBoard, MafiaMission, AlchemyTable, CardBook, HunterCard, HunterComputer, HunterPhone,
   Exam/Quiz, Achievements, Training, NenGuide, NenReveal, RoleSelect, CharacterCreation, Gacha, StoryChoice, IslandMap, Zero, InnateCreator,
-  Harvest, HuntBook, Forge.
+  Harvest, HuntBook, Forge, Fusion.
   Todas se montan con las piezas de `NenScreen` (marco, casillas, pestañas, botones, barras). Las de lista y detalle heredan de
   `PickScreen`, y las de encargos, de `ContractScreen`. `HatsuTreeScreen` es el árbol antiguo: ya no se abre desde ningún sitio.
   Para poner un personaje en 3D en una pantalla: `client/ui/GuiActor`.
@@ -236,7 +240,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - `DISENO-CIENCIA-QUIMERA.md` — alquimia + roadmap general.
 - `DISENO-CREADOR-HATSUS.md` — Creador de Hatsus.
 - `DISENO-TUNICA.md` — la túnica que pinta cada jugador y el Vestuario.
-- `DISENO-FORMA-HIBRIDA.md` — fundirse con una bestia de Nen. Solo diseño: espera a Blockbench.
+- `DISENO-FORMA-HIBRIDA.md` — fundirse con una bestia de Nen. Los ataques están hechos; el cuerpo espera a Blockbench.
 - `DISENO-SHU-APLICACIONES.md`, `DISENO-SHU-ORERUTI.md` — Shu.
 - `HATSU_MECHANICS.md` — qué hace, cuánto cuesta y cuánto daña cada Hatsu, medido. `HATSU_DESIGN.md` — cómo deberían verse.
 - `PENDIENTE-TESTEO-HATSUS.md` — lo que falta de su aspecto.

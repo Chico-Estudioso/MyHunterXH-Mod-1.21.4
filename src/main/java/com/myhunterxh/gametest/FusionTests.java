@@ -377,7 +377,10 @@ public final class FusionTests {
             if (t == 30) s.bite(1);
         }, s -> s.hits(5.5) + s.has("bound"));
         trial(Pair.GRIFO, "juicio: no pises aquí", 60, (s, t) -> {
-            if (t == 0) s.a.setPos(s.at(0, 0, 8));
+            if (t == 0) {
+                s.a.setPos(s.at(0, 0, 8));
+                s.b.setPos(s.at(2.8, 0, 0)); // que no la pise antes que nadie
+            }
             if (t == 2) {
                 s.look(s.at(0, 0, 4.4));
                 s.press(Pair.POWER);

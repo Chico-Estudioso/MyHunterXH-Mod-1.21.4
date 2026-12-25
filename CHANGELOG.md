@@ -5,7 +5,24 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 ## [Próximo] — En preparación
 
-Las bestias, las personas y las Calamidades del Continente, y la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
+Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
+
+## [0.85.0] — 2026-12-25 — Dos en uno
+
+**La forma híbrida, a falta del cuerpo.** Te fundes un minuto con una bestia de Nen y tus Hatsus duermen: en su lugar tienes los ataques de la pareja. Hasta que haya modelos no se puede
+elegir al renacer. Para probarla ya, `/hxh fusion <pareja>` y la **J**.
+
+- **Nueve parejas:** Fénix, Kukulkán, Kraken, Bloop, Dragón, Grifo, Cerbero, Hidra y Pegaso. Cada una con tres ataques, un poder, un remate y su manera de moverse.
+- **Poderes que no hay en otro sitio.** El Fénix devuelve lo que se ha roto. Kukulkán cambia cosas de sitio. El Kraken desarma. El Bloop calla a todos, también a ti. El Dragón hace que
+  algo pese como una montaña o como una pluma. El Grifo pone reglas que también le obligan a él. Cerbero hace tres cosas a la vez. La Hidra devuelve los golpes. El Pegaso vuelve tres segundos atrás.
+- **Los golpes de todas:** tres seguidos, una ráfaga, un golpe pesado, agarrar a alguien o un bloque y lanzarlo, y rebotar en las paredes.
+- **El choque:** si dos ráfagas se encuentran, se traban. Gana quien lleve mejor el compás. También contra un jefe que suelte la suya.
+- **Cuatro estados nuevos:** Desangrarse, Desequilibrio, Derretirse y Al descubierto.
+- **Su propia barra** mientras dura, y una ficha con todo lo que hace la pareja, agachándote y pulsando la J.
+- **Si te tumban fundido,** os separáis y sigues en pie con un cuarto de la vida.
+- **Efectos de pantalla:** el mundo en gris con el tiempo parado, la imagen que ondula y el aire que se dobla. Se quitan con `fusion_screen_effects`.
+
+Los ataques y efectos están basados en [Roundabout](https://github.com/Hydraheads/RoundaboutMod), de Hydraheads y su equipo. Gracias.
 
 ## [0.84.0] — 2026-12-25 — Los que se quedaron
 

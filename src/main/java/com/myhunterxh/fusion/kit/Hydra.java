@@ -111,6 +111,7 @@ public final class Hydra extends PairKit {
         }
         spinning = 0;
         boolean[] back = {false};
+        Vec3[] way = {look()};
         head = Shot.ahead(f, 1.15).look("star", 2.0F).life(90).radius(0.9).piercing();
         Shot h = head;
         h.onHit((e, t) -> {
@@ -125,7 +126,9 @@ public final class Hydra extends PairKit {
                 if (++spinning > HEAD_SPIN) h.finish();
                 return;
             }
-            if (!back[0] && t >= 14) {
+            // Vuelve al llegar lejos o en cuanto choca con algo.
+            boolean turned = h.velocity().normalize().dot(way[0]) < 0.99;
+            if (!back[0] && (t >= 14 || turned)) {
                 back[0] = true;
                 h.forget();
             }
@@ -139,7 +142,7 @@ public final class Hydra extends PairKit {
             spinning = 0;
             f.rest(2);
         });
-        h.bouncing(1);
+        h.bouncing(6);
         h.fire();
         f.sound("entity.evoker_fangs.attack", 1.0F, 0.6F);
         f.refresh();
