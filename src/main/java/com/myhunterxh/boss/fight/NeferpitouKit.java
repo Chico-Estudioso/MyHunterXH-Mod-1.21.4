@@ -28,7 +28,7 @@ final class NeferpitouKit extends BossKit {
                     jumps = 0;
                 })
                 .active(this::pounce);
-        move("flurry", 10, 28, 110).range(0, 6).weight(14)
+        move("flurry", 10, 28, 110).range(0, 6).flurry().weight(14)
                 .cue(b -> b.mark(CueArea.cone(b.self(), b.aim(), 4.6, 90)))
                 .active((b, t) -> {
                     int hits = b.phase() > 1 ? 5 : 4;

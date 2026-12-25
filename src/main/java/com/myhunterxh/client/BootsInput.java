@@ -40,7 +40,7 @@ final class BootsInput {
     /** Con élitros, saltar en el aire es echar a volar; y en creativo, también. */
     private static boolean canJump(LocalPlayer p) {
         INenCapability cap = ClientNenData.localPlayer();
-        return cap != null && cap.prestige().uses(PrestigeTool.BOTAS) && !p.getAbilities().mayfly && !p.isFallFlying() && !p.isSpectator()
+        return cap != null && !cap.fusion().isFused() && cap.prestige().uses(PrestigeTool.BOTAS) && !p.getAbilities().mayfly && !p.isFallFlying() && !p.isSpectator()
                 && !p.getItemBySlot(EquipmentSlot.CHEST).has(DataComponents.GLIDER);
     }
 }

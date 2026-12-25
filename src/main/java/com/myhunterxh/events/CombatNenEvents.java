@@ -40,7 +40,7 @@ public final class CombatNenEvents {
     @SubscribeEvent
     public static void onIncomingDamage(final LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
-        if (target.level().isClientSide()) return;
+        if (target.level().isClientSide() || com.myhunterxh.fusion.Blow.isExact()) return;
 
         // Fuerza 90 necesita saber si la pelea empieza con este golpe: se mira antes de marcarla.
         INenCapability openerCap = event.getSource().getEntity() instanceof ServerPlayer opener

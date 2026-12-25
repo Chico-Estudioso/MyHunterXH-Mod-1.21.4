@@ -70,6 +70,7 @@ public final class Innate {
     /** Por qué no responde ahora (clave de idioma), o null si responde. */
     public static String blocked(LivingEntity who, INenCapability cap) {
         InnateState state = cap.innate();
+        if (cap.fusion().pair() != null) return "fusion.myhunterxh.innate_asleep"; // ocupa su sitio
         if (state.build() == null) return "innate.myhunterxh.none";
         if (state.has(InnateOath.MANOS_VACIAS) && !who.getMainHandItem().isEmpty()) return "innate.myhunterxh.blocked.hands";
         if (state.has(InnateOath.AL_LIMITE) && who.getHealth() > who.getMaxHealth() * cfg().oathEdge.get()) {

@@ -57,6 +57,16 @@ public final class ModEffects {
                     .addAttributeModifier(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, MyHunterXH.id("nen_fury"), 0.1,
                             net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 
+    // Lo que dejan los ataques de una fusión. Lo que hace cada nivel está en fusion/Ailment.
+    public static final DeferredHolder<MobEffect, MobEffect> BLEEDING = ailment("bleeding", 0xB01824);
+    public static final DeferredHolder<MobEffect, MobEffect> OFF_BALANCE = ailment("off_balance", 0xE0B04A);
+    public static final DeferredHolder<MobEffect, MobEffect> MELTING = ailment("melting", 0x7FC83A);
+    public static final DeferredHolder<MobEffect, MobEffect> EXPOSED = ailment("exposed", 0xFF6A4A);
+
+    private static DeferredHolder<MobEffect, MobEffect> ailment(String id, int color) {
+        return EFFECTS.register(id, () -> new MobEffect(MobEffectCategory.HARMFUL, color) {});
+    }
+
     // Cartas que duran un rato. Lo que hacen está en card/CardEvents.
     public static final DeferredHolder<MobEffect, MobEffect> CARD_WARD = card("card_ward", 0x4878D8);
     public static final DeferredHolder<MobEffect, MobEffect> CARD_MIRROR = card("card_mirror", 0x9CD8F0);

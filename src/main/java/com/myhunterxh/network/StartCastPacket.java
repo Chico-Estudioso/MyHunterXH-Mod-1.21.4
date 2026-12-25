@@ -41,7 +41,7 @@ public record StartCastPacket(String techniqueId) implements CustomPacketPayload
             if (mode != HatsuCastMode.CHANNELED && mode != HatsuCastMode.CAST_TIME) return;
 
             if (com.myhunterxh.expedition.Vow.sleeps(cap, tech)) {
-                player.displayClientMessage(Component.translatable(com.myhunterxh.expedition.Vow.ASLEEP), true);
+                player.displayClientMessage(Component.translatable(com.myhunterxh.expedition.Vow.why(cap)), true);
                 return;
             }
             if (tech instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique cht) {

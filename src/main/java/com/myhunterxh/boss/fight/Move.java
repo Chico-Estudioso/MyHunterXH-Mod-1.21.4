@@ -34,6 +34,7 @@ public final class Move {
     int phase = 1;
     double back;
     int weight = 10;
+    boolean flurry;
     Pose pose = Pose.JAB;
     Consumer<BossBrain> cue = b -> {};
     Consumer<BossBrain> during = b -> {};
@@ -69,6 +70,12 @@ public final class Move {
 
     public Move weight(int weight) {
         this.weight = weight;
+        return this;
+    }
+
+    /** Es una ráfaga de golpes seguidos: puede chocar con la de quien va fundido. */
+    public Move flurry() {
+        this.flurry = true;
         return this;
     }
 

@@ -2,6 +2,7 @@ package com.myhunterxh.client.hud;
 
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.NenKeyMappings;
+import com.myhunterxh.client.fusion.FusionBar;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.hatsu.HatsuRegistry;
@@ -31,7 +32,12 @@ public final class InnateOverlay implements LayeredDraw.Layer {
         Minecraft mc = Minecraft.getInstance();
         INenCapability cap = ClientNenData.localPlayer();
         if (mc.player == null || mc.level == null || mc.options.hideGui || mc.player.isSpectator()
-                || cap == null || cap.innate().build() == null) return;
+                || cap == null) return;
+        if (cap.fusion().pair() != null) {
+            if (!cap.fusion().isFused()) FusionBar.ring(g, mc.font, cap.fusion(), g.guiWidth() / 2 + 122, g.guiHeight() - 12, R);
+            return;
+        }
+        if (cap.innate().build() == null) return;
         InnateAbility ability = cap.innate().ability();
         boolean works = Innate.blocked(mc.player, cap) == null;
 

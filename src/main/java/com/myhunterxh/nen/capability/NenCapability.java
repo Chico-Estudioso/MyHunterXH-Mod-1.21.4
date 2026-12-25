@@ -115,6 +115,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final com.myhunterxh.prestige.PrestigeState prestige = new com.myhunterxh.prestige.PrestigeState();
     private final com.myhunterxh.expedition.ExpeditionState expedition = new com.myhunterxh.expedition.ExpeditionState();
     private final com.myhunterxh.nameless.NamelessState nameless = new com.myhunterxh.nameless.NamelessState();
+    private final com.myhunterxh.fusion.FusionState fusion = new com.myhunterxh.fusion.FusionState();
     private final com.myhunterxh.robe.RobeState robe = new com.myhunterxh.robe.RobeState();
     private final Map<String, Integer> trainingBest = new HashMap<>();
     private final Map<String, Long> trainingDay = new HashMap<>();
@@ -465,6 +466,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public com.myhunterxh.expedition.ExpeditionState expedition() { return expedition; }
     @Override public com.myhunterxh.robe.RobeState robe() { return robe; }
     @Override public com.myhunterxh.nameless.NamelessState nameless() { return nameless; }
+    @Override public com.myhunterxh.fusion.FusionState fusion() { return fusion; }
 
     @Override public String getIslandAnswer() { return islandAnswer; }
     @Override public void setIslandAnswer(String answer) { this.islandAnswer = answer == null ? "" : answer; }
@@ -608,6 +610,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.prestige.copyFrom(other.prestige());
         this.expedition.copyFrom(other.expedition());
         this.nameless.copyFrom(other.nameless());
+        this.fusion.copyFrom(other.fusion());
         this.robe.copyFrom(other.robe());
         for (IslandZone zone : IslandZone.sectors()) {
             this.trainingBest.put(zone.id, other.getTrainingBest(zone.id));
@@ -783,6 +786,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.put("prestige", prestige.save(provider));
         tag.put("expedition", expedition.save());
         tag.put("nameless", nameless.save());
+        tag.put("fusion", fusion.save());
         tag.put("robe", robe.save());
         CompoundTag training = new CompoundTag();
         for (IslandZone zone : IslandZone.sectors()) {
@@ -976,6 +980,7 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         prestige.load(tag.getCompound("prestige"), provider);
         expedition.load(tag.getCompound("expedition"));
         nameless.load(tag.getCompound("nameless"));
+        fusion.load(tag.getCompound("fusion"));
         robe.load(tag.getCompound("robe"));
         CompoundTag training = tag.getCompound("islandTraining");
         trainingBest.clear();

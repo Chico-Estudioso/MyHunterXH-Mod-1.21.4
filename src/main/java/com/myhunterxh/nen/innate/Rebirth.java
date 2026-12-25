@@ -6,6 +6,7 @@ import com.myhunterxh.hatsu.TwoStep;
 import com.myhunterxh.hatsu.custom.HatsuLookup;
 import com.myhunterxh.expedition.Districts;
 import com.myhunterxh.expedition.ExpeditionState;
+import com.myhunterxh.fusion.FusionState;
 import com.myhunterxh.expedition.Vow;
 import com.myhunterxh.story.underworld.UnderworldChapter;
 import com.myhunterxh.story.underworld.UnderworldStory;
@@ -54,7 +55,7 @@ public final class Rebirth {
             "hunterClan", "personalityLeaning", "characterCreated", "hunterRole", "rolePrestige",
             // Lo que ha visto y conseguido
             "bestiaryDiscovered", "completedAchievements", "renRecordTicks", "sparWins", "meditationXpTotal",
-            "arenaFloor", "missionsCompleted", "ownedCards", "phoneContacts", "islandTraining", "hunt", "prestige", "expedition", "nameless", "robe");
+            "arenaFloor", "missionsCompleted", "ownedCards", "phoneContacts", "islandTraining", "hunt", "prestige", "expedition", "nameless", "robe", "fusion");
 
     private static final String FOLDER = "myhunterxh_renacer";
     /** En la copia: si llevaba el Ojo de Aura, que es un objeto y no está en sus datos. */
@@ -83,6 +84,13 @@ public final class Rebirth {
         state.setFormerLevel(Math.max(state.formerLevel(), before.getInt("hunterLevel")));
         state.setDormantHatsu("");
         state.forget(InnateState.SEEN_RETURN);
+
+        // La armonía con cada bestia se queda; con cuál se funde se vuelve a elegir.
+        FusionState bond = new FusionState();
+        bond.load(before.getCompound("fusion"));
+        bond.setPair(null);
+        bond.setWait(0);
+        after.put("fusion", bond.save());
 
         // La historia vuelve a empezar por las mafias. Desde el segundo renacer, con otro objetivo; y esa vez, con un voto.
         ExpeditionState trip = new ExpeditionState();
@@ -122,6 +130,7 @@ public final class Rebirth {
     /** Hace renacer al jugador. Los objetos no se tocan, salvo el Ojo de Aura: ese vuelve con su dueño. */
     public static void run(ServerPlayer p, String lastUsedHatsu) {
         INenCapability cap = NenCapabilityProvider.get(p);
+        com.myhunterxh.fusion.Fusions.separate(p);
         Stances.off(p, cap);
         TwoStep.disarm(p, cap);
         cap.setCastingHatsu("");
@@ -155,6 +164,7 @@ public final class Rebirth {
         com.myhunterxh.network.PrestigeSyncPacket.send(p);
         com.myhunterxh.network.ExpeditionSyncPacket.send(p);
         com.myhunterxh.nameless.NamelessTrip.sync(p, "");
+        com.myhunterxh.fusion.Fusions.sync(p);
     }
 
     // ── Copia de seguridad ────────────────────────────────────────────────────

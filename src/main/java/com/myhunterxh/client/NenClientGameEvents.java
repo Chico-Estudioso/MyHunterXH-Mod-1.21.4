@@ -2,6 +2,7 @@ package com.myhunterxh.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.client.fusion.ClientFusion;
 import com.myhunterxh.client.hud.AuraParticleHandler;
 import com.myhunterxh.client.screen.HatsuLoadoutScreen;
 import com.myhunterxh.common.registry.ModCapabilities;
@@ -64,7 +65,7 @@ public final class NenClientGameEvents {
         if (mc.player.isAlive()) NenCombatBar.tickArmed();
         else NenCombatBar.clearArmed();
         INenCapability cap = mc.player.getData(ModCapabilities.NEN);
-        boolean usable = mc.screen == null && NenCombatBar.isActive()
+        boolean usable = mc.screen == null && NenCombatBar.isActive() && !ClientFusion.isFused() // fundido, la barra es de la pareja
                 && cap != null && cap.isNenUnlocked();
 
         // Carga en curso: si se soltó la tecla (o ya no se puede usar) -> lanzar/cancelar.
@@ -170,7 +171,8 @@ public final class NenClientGameEvents {
         if (!NenCombatBar.isActive()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
-        if (event.getName().equals(VanillaGuiLayers.HOTBAR)) {
+        if (event.getName().equals(VanillaGuiLayers.HOTBAR) || ClientFusion.isFused()
+                && (event.getName().equals(VanillaGuiLayers.EXPERIENCE_BAR) || event.getName().equals(VanillaGuiLayers.EXPERIENCE_LEVEL))) {
             event.setCanceled(true);
         }
     }
@@ -247,7 +249,9 @@ public final class NenClientGameEvents {
         // Habilidad nata: la usa o, si quedó por elegir, abre la elección.
         while (NenKeyMappings.INNATE.consumeClick()) {
             INenCapability innateCap = mc.player.getData(ModCapabilities.NEN);
-            if (mc.screen == null && innateCap.innate().mustChoose()) mc.setScreen(new com.myhunterxh.client.screen.InnateCreatorScreen());
+            if (mc.screen == null && mc.player.isShiftKeyDown() && innateCap.fusion().pair() != null) {
+                mc.setScreen(new com.myhunterxh.client.screen.FusionScreen(innateCap.fusion().pair()));
+            } else if (mc.screen == null && innateCap.innate().mustChoose()) mc.setScreen(new com.myhunterxh.client.screen.InnateCreatorScreen());
             else PacketDistributor.sendToServer(new com.myhunterxh.network.InnateUsePacket());
         }
 
