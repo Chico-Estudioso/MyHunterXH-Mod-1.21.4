@@ -101,6 +101,11 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     `Answer` y su rama en `Pressure`. Lo que haya que repetir de memoria se hace con `Chant`. Un recuerdo es una línea en `ContinentSite` y su texto `memory.myhunterxh.<id>` en los dos idiomas. `WallCheck` lo juega
     en la CI: mirar sus líneas `MURALLA` y `ALIENTO`. Para probar: `/hxh expedicion <distrito> [guarida|puerta|fin]`.
 
+38. **Forma híbrida** (`fusion/`): una pareja es una entrada en `Pair` y su clase en `fusion/kit/`; lo que es de todas, en `Strikes`. Se pega con `Fusion.hurt`, en los mismos puntos que los Hatsus, y lo que dura algo se
+    lanza con `run`, `repeat` o `after`: así se recoge solo al separarse. Lo que pare, mueva o desarme a alguien pasa por `Fusion.lasting`, que a un jefe le deja un tercio. **Una fusión da más maneras de pelear, no más daño**: mirar
+    las líneas `PAREJA` y `FUSION` de la CI antes de tocar un número. Un ataque nuevo necesita icono en `textures/gui/fusion/` (salen de `art_templates/fusion_icons/generar.py`), textos y su prueba en `FusionTests`. No se ofrece al renacer
+    hasta que la bestia tenga modelo. Para probar: `/hxh fusion <pareja> [armonía]` y la J.
+
 ## Estado del proyecto (traspaso de sesión)
 
 > **📍 Mapa maestro al día:** ver **[`docs/ESTADO-DEL-MOD.md`](docs/ESTADO-DEL-MOD.md)** — estado de TODOS los

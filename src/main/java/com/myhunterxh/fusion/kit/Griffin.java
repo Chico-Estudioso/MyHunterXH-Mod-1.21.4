@@ -55,14 +55,21 @@ public final class Griffin extends PairKit {
 
     private boolean claw() {
         Vec3 way = ahead();
-        f.launch(way.scale(1.25).add(0, 0.12, 0));
         f.sound("entity.player.attack.sweep", 1.0F, 0.7F);
-        f.after(5, () -> {
+        f.run(t -> {
+            // Se para en cuanto lo tiene delante: si no, lo pasaría de largo.
+            boolean there = !f.cone(2.4, 65).isEmpty();
+            if (t < 2 || t < 6 && !there) {
+                f.launch(there ? Vec3.ZERO : way.scale(1.25).add(0, 0.12, 0));
+                return true;
+            }
+            f.launch(way.scale(0.1));
             show(ParticleTypes.SWEEP_ATTACK, p.getEyePosition().add(way.scale(1.6)), 3, 0.5, 0);
             for (LivingEntity e : f.cone(4.6, 65)) {
                 f.hurt(e, 5.0);
                 f.push(e, new Vec3(way.x * 0.2, 0.95, way.z * 0.2));
             }
+            return false;
         });
         return true;
     }

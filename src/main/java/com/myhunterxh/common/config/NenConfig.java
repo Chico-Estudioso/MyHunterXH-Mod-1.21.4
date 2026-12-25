@@ -1904,7 +1904,7 @@ public final class NenConfig {
         fusionPowerHarmony = b.comment("Armonia que abre el poder de la pareja.").defineInRange("power_harmony", 60, 0, 100);
         fusionThirdHarmony = b.comment("Armonia que abre el tercer ataque y la fusion larga.").defineInRange("third_harmony", 80, 0, 100);
         fusionFinishHarmony = b.comment("Armonia que abre el remate.").defineInRange("finish_harmony", 100, 0, 100);
-        fusionDamage = b.comment("Multiplica todo el dano de la fusion.").defineInRange("damage", 1.0, 0.0, 100.0);
+        fusionDamage = b.comment("Multiplica todo el dano de la fusion.").defineInRange("damage", 1.35, 0.0, 100.0);
         fusionRest = b.comment("Multiplica todas las recargas de la fusion.").defineInRange("recharge", 1.0, 0.0, 100.0);
         fusionBossShare = b.comment("Parte de lo que dura contra un jefe lo que para, mueve de sitio, desarma o deja un estado.").defineInRange("boss_share", 0.33, 0.0, 1.0);
         fusionSeparateHealth = b.comment("Parte de la vida con la que se sigue si te tumban fundido.").defineInRange("separate_health", 0.25, 0.0, 1.0);

@@ -171,6 +171,30 @@ def un_paso_atras(c): c.O(17, 17, 11.6, 3, PEGASO, -60, 210); c.P([(1, 17), (11,
 @icon
 def tres_segundos(c): c.E(16, 16, 14.6, dk(PEGASO, .35)); c.E(16, 16, 12, (236, 244, 255)); rays(c, 16, 16, 9.4, 11.6, 12, 1.1, DARK); c.R(11.2, 10, 14.2, 22, DARK, .6); c.R(17.8, 10, 20.8, 22, DARK, .6)
 
+# ── El movimiento de cada una ──
+def arrow(c, x0, y0, x1, y1, col, w=3.4):
+    n = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** .5; ux, uy = (x1 - x0) / n, (y1 - y0) / n; bx, by = x1 - ux * 7, y1 - uy * 7
+    c.L([(x0, y0), (bx, by)], w + 1.8, dk(col, .45)); c.P([(x1 + ux * 1.4, y1 + uy * 1.4), (bx - uy * 6.6, by + ux * 6.6), (bx + uy * 6.6, by - ux * 6.6)], dk(col, .45))
+    c.L([(x0, y0), (bx + ux, by + uy)], w, col); c.P([(x1, y1), (bx - uy * 5, by + ux * 5), (bx + uy * 5, by - ux * 5)], col)
+@icon
+def mover_fenix(c): [feather(c, 16 + s * 8, 11, 1.1, -pi / 2 + s * 1.05, FENIX) for s in (-1, 1)]; c.person(16, 17, .8, YELLOW); [c.L([(x, 27), (x, 31)], 1.4, WHITE) for x in (8, 24)]
+@icon
+def mover_kukulkan(c): c.person(20, 14, .95, KUKULKAN); [c.L([(1 + i * 2, y), (12 - i, y)], 2.2, lt(KUKULKAN, .4)) for i, y in enumerate((8, 14, 20))]; c.L([(4, 28), (28, 28)], 2, WHITE); c.L([(9, 31), (22, 31)], 1.4, GREY)
+@icon
+def mover_kraken(c): c.R(23, 1, 31, 31, GREY, 1); [c.L([(23, y), (31, y)], 1.2, dk(GREY, .4)) for y in (8, 16, 24)]; tentacle(c, [(12, 12), (17, 8), (21, 9), (24, 6)], KRAKEN, 3.2); tentacle(c, [(12, 20), (17, 23), (21, 21), (24, 24)], KRAKEN, 3.2); c.person(10, 16, .95, lt(KRAKEN, .3))
+@icon
+def mover_bloop(c): c.person(16, 11, .95, lt(BLOOP, .4)); c.R(1, 18, 31, 31, dk(BLOOP, .3), 2); c.L([(1, 18), (6, 15.6), (11, 18), (16, 15.6), (21, 18), (26, 15.6), (31, 18)], 2.2, lt(BLOOP, .5)); arrow(c, 16, 20, 16, 30, WHITE, 2.4)
+@icon
+def mover_dragon(c): arrow(c, 16, 1, 16, 21, DRAGON, 5); c.L([(1, 24), (9, 24), (13, 28), (16, 23), (20, 29), (23, 24), (31, 24)], 2.6, YELLOW); c.L([(13, 28), (10, 31)], 2, YELLOW); c.L([(20, 29), (24, 31)], 2, YELLOW)
+@icon
+def mover_grifo(c): arrow(c, 5, 3, 25, 26, GRIFO, 4.4); feather(c, 22, 7, .72, -2.2, lt(GRIFO, .3)); feather(c, 7, 19, .72, -2.5, lt(GRIFO, .3)); c.L([(3, 30), (29, 30)], 2, GREY)
+@icon
+def mover_cerbero(c): c.person(6.6, 17, .8, dk(CERBERO, .45)); c.person(25.4, 17, .8, dk(CERBERO, .45)); c.person(16, 15, 1.1, lt(CERBERO, .25))
+@icon
+def mover_hidra(c): c.person(9, 16, 1, dk(HIDRA, .5)); c.person(9, 16, .72, (24, 26, 22)); arrow(c, 14, 16, 30, 16, HIDRA, 4)
+@icon
+def mover_pegaso(c): arrow(c, 16, 24, 16, 2, PEGASO, 4.4); [(c.E(16, y, r, dk(PEGASO, .45), 2.6), c.E(16, y, r - 1.4, WHITE, 1.3)) for y, r in ((23, 6.6), (28.4, 10))]
+
 E = {}
 def effect(f): E[f.__name__] = f; return f
 @effect

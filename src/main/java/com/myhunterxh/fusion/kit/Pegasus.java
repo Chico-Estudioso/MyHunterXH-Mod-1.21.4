@@ -43,7 +43,10 @@ public final class Pegasus extends PairKit {
     private record Past(Vec3 at, float yaw, float pitch, float health) {}
 
     private final Deque<Past> past = new ArrayDeque<>();
-    private final Map<LivingEntity, Vec3> spots = new HashMap<>(), before = new HashMap<>();
+    private final Map<LivingEntity, Vec3> spots = new HashMap<>();
+    /** Dónde estaba cada uno hace un momento, de cinco a diez ticks atrás, y lo último que se ha mirado. */
+    private Map<LivingEntity, Vec3> before = Map.of(), latest = Map.of();
+    private int beforeAt, latestAt;
     private int offer;
     private int steps;
     /** Ticks que lleva cargando el remate, o -1. */
@@ -91,7 +94,7 @@ public final class Pegasus extends PairKit {
 
     /** Dónde estará si sigue como va, sin atravesar nada. */
     private Vec3 guess(LivingEntity e) {
-        Vec3 was = before.getOrDefault(e, e.position()), step = e.position().subtract(was).multiply(1, 0, 1).scale(1 / 5.0);
+        Vec3 was = before.getOrDefault(e, e.position()), step = e.position().subtract(was).multiply(1, 0, 1).scale(1.0 / Math.max(1, f.age() - beforeAt));
         if (step.length() < 0.02 && e instanceof Mob mob && mob.getTarget() != null) step = mob.getTarget().position().subtract(e.position()).multiply(1, 0, 1).normalize().scale(0.12);
         Vec3 best = e.position();
         for (int i = 1; i <= 6; i++) {
@@ -275,8 +278,11 @@ public final class Pegasus extends PairKit {
             f.rest(0);
         }
         if (f.age() % 5 != 0) return;
-        before.clear();
-        for (LivingEntity e : Aim.near(p, 22)) before.put(e, e.position());
+        before = latest;
+        beforeAt = latestAt;
+        latest = new HashMap<>();
+        latestAt = f.age();
+        for (LivingEntity e : Aim.near(p, 22)) latest.put(e, e.position());
     }
 
     @Override

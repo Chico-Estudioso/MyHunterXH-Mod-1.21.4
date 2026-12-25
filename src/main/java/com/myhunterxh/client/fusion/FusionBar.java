@@ -43,8 +43,8 @@ public final class FusionBar {
 
         for (int i = 0; i < Pair.SLOTS; i++) cell(g, font, pair, i, x0 + i * (CELL + GAP), y, color);
 
-        // La ráfaga, que va en el clic y no tiene casilla.
-        side(g, font, x0 - 15, y + 11, ClientFusion.rushRest(), (int) (NenConfig.COMMON.fusionRushRest.get() * 20), color);
+        // La ráfaga, que va en el clic y no tiene casilla. A la derecha: a la izquierda está el aura.
+        side(g, font, x0 + Pair.SLOTS * (CELL + GAP) + 10, y + 11, ClientFusion.rushRest(), (int) (NenConfig.COMMON.fusionRushRest.get() * 20), color);
 
         if (ClientFusion.fusedFor() < 60) {
             Component name = Component.translatable(pair.key());

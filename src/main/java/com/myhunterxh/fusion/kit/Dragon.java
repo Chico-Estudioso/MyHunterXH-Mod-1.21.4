@@ -73,7 +73,7 @@ public final class Dragon extends PairKit {
         for (int i = 0; i < 8; i++) {
             f.after(8 + i * 5, () -> {
                 Vec3 aim = (e != null && e.isAlive() ? e.position() : spot).add(f.random().nextGaussian() * 0.7, 0.3, f.random().nextGaussian() * 0.7);
-                Vec3 from = aim.add(away.scale(6)).add(0, 9, 0);
+                Vec3 from = f.clear(aim, aim.add(away.scale(6)).add(0, 9, 0)); // bajo techo, caen desde el techo
                 Shot.from(f, from, aim.subtract(from).normalize().scale(1.15)).look("bomb", 1.5F).life(26).each(t -> {}).onEnd(at -> {
                     show(ParticleTypes.EXPLOSION, at, 1, 0, 0);
                     show(ParticleTypes.LAVA, at, 5, 0.4, 0);
@@ -142,9 +142,9 @@ public final class Dragon extends PairKit {
         }
         if (weight < MOST_WEIGHT) weight++;
         boolean flying = !e.onGround();
-        f.push(e, new Vec3(0, -2.2, 0));
-        NenControl.bind(e, 60);
         f.hurt(e, flying ? 4.0 : 1.5);
+        NenControl.bind(e, 60);
+        f.push(e, new Vec3(0, -2.2, 0)); // lo último: el golpe lo levantaría
         show(ParticleTypes.WAX_ON, e.getBoundingBox().getCenter(), 24, 0.5, 0.1);
         f.wave(e.position(), 2.5F);
         f.sound("block.anvil.land", 0.8F, 0.6F);

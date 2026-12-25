@@ -70,3 +70,6 @@ conjuro) está **inspirado** de la arquitectura de
 (licencia **MIT**). La adaptación reimplementa la lógica sobre el sistema de Nen propio del mod
 (`NenType`, `NenCapability`, `HunterRank`) con clases y nombres distintos; no se copia código ni
 recursos del original.
+
+Los ataques y efectos de la forma híbrida están basados en
+[Roundabout](https://github.com/Hydraheads/RoundaboutMod), de Hydraheads y su equipo. Gracias.

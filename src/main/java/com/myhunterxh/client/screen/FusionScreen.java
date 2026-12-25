@@ -34,7 +34,7 @@ public class FusionScreen extends PickScreen {
             Skill s = pair.skills.get(i);
             lines.add(new Line(i == Pair.POWER ? "power" : i == Pair.FINISH ? "finish" : "attack", s.key(), s.id(), i));
         }
-        lines.add(new Line("move", pair.moveKey(), "", -1));
+        lines.add(new Line("move", pair.moveKey(), "mover_" + pair.id, -1));
         lines.add(new Line("all", "fusion.myhunterxh.rafaga", "rafaga", -1));
         lines.add(new Line("all", Pair.HANDS.key(), Pair.HANDS.id(), Pair.GRAB));
         lines.add(new Line("all", "fusion.myhunterxh.rebote", "", -1));

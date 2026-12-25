@@ -27,7 +27,7 @@ import java.util.UUID;
 public final class Kukulkan extends PairKit {
 
     private static final int CURTAIN_TICKS = 140, DIVE_OPEN = 36, MOST_CUTS = 6;
-    private static final double[] DIVE = {3.0, 2.5, 2.0};
+    private static final double[] DIVE = {3.4, 3.0, 2.6};
 
     private int dives, diveOpen;
     private boolean diving;
@@ -65,7 +65,7 @@ public final class Kukulkan extends PairKit {
                 Vec3 in = at.subtract(e.position());
                 if (in.length() > 0.6) f.push(e, new Vec3(in.x * 0.18, Math.min(0.15, e.getDeltaMovement().y + 0.05), in.z * 0.18));
                 e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, Fusion.lasting(e, 30), 2));
-                if (t % 5 == 0) f.hurt(e, 0.7);
+                if (t % 5 == 0) f.hurt(e, 0.9);
             }
         });
         return true;
@@ -156,7 +156,7 @@ public final class Kukulkan extends PairKit {
                 if (t % 12 == 0) {
                     for (LivingEntity e : f.near(middle, 2.6)) {
                         if (cuts.merge(e.getUUID(), 1, Integer::sum) > MOST_CUTS) continue;
-                        f.hurt(e, 0.9);
+                        f.hurt(e, 1.1);
                         if (cuts.get(e.getUUID()) % 2 == 1) Ailment.BLEEDING.add(e);
                     }
                 }
@@ -276,8 +276,8 @@ public final class Kukulkan extends PairKit {
                 f.after(10 + n * 5, () -> {
                     if (!e.isAlive()) return;
                     double a = Math.PI * 2 * turn / 6;
-                    Vec3 from = e.getBoundingBox().getCenter().add(Math.cos(a) * 6, 4, Math.sin(a) * 6);
-                    Shot.from(f, from, e.getBoundingBox().getCenter().subtract(from).normalize().scale(1.1)).look("dart", 1.0F)
+                    Vec3 middle = e.getBoundingBox().getCenter(), from = f.clear(middle, middle.add(Math.cos(a) * 6, 4, Math.sin(a) * 6));
+                    Shot.from(f, from, middle.subtract(from).normalize().scale(1.1)).look("dart", 1.0F)
                             .toward(() -> e.getBoundingBox().getCenter(), 0.5).life(24).onHit((x, t) -> f.hurt(x, each)).fire();
                 });
             }

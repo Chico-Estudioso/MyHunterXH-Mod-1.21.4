@@ -20,7 +20,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -266,6 +269,12 @@ public final class Fusion {
         List<LivingEntity> out = new ArrayList<>();
         for (LivingEntity e : Aim.near(level(), at, radius, p)) if (e.getBoundingBox().distanceToSqr(at) <= radius * radius) out.add(e);
         return out;
+    }
+
+    /** Lo más lejos que se puede empezar a caer hacia {@code at} desde {@code from} sin una pared o un techo en medio. */
+    public Vec3 clear(Vec3 at, Vec3 from) {
+        BlockHitResult hit = level().clip(new ClipContext(at, from, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+        return hit.getType() == HitResult.Type.MISS ? from : at.lerp(hit.getLocation(), 0.95);
     }
 
     // ── Pegar ─────────────────────────────────────────────────────────────────

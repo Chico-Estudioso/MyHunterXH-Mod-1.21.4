@@ -78,6 +78,7 @@ public final class FusionTests {
         final Vec3 spot;
         Mob a, b;
         Entity thing;
+        float health;
         /** Lo que quita un golpe de base 1. */
         float point = 1;
         float lostA, lostB, healed, hurt, pulled, lifted, sunk;
@@ -97,7 +98,7 @@ public final class FusionTests {
             cap.setHunterXP(NenProgression.xpForLevel(LEVEL));
             NenProgression.recalculate(cap);
             cap.setNenActivated(true);
-            spot = helper.absoluteVec(new Vec3(3.5, 2, 1.5));
+            spot = helper.absoluteVec(new Vec3(3.5, 1, 1.5));
         }
 
         Vec3 at(double x, double y, double z) { return spot.add(x, y, z); }
@@ -293,7 +294,7 @@ public final class FusionTests {
         }, s -> s.hits(5.5));
         trial(Pair.KUKULKAN, "cortina", 100, (s, t) -> {
             if (t == 2) s.press(2);
-            if (t == 30) s.thing = s.arrow(s.at(0, 1.5, 6), new Vec3(0, 0, -1));
+            if (t == 30) s.thing = s.arrow(s.at(0, 1.5, 5), new Vec3(0, 0, -0.6)); // más allá está la pared de la sala
             if (t == 45 && s.thing.isRemoved()) s.saw.add("flecha");
         }, s -> s.hits(4) + s.has("bleeding") + s.sees("flecha") + s.check(s.hurt == 0, "la flecha pasa"));
         trial(Pair.KUKULKAN, "trueque", 20, (s, t) -> {
@@ -304,9 +305,9 @@ public final class FusionTests {
         }, s -> s.sees("cambio"));
         trial(Pair.KUKULKAN, "trueque de un proyectil", 40, (s, t) -> {
             if (t == 2) {
-                s.look(s.at(0, 1.6, 6));
-                s.a.setPos(s.at(0, 0, 9));
-                s.thing = s.arrow(s.at(0, 1.6, 4), new Vec3(0, 0, -0.6));
+                s.a.setPos(s.at(0, 0, 5));
+                s.look(s.at(0, 1.6, 5));
+                s.thing = s.arrow(s.at(0, 1.6, 3), new Vec3(0, 0, -0.6));
                 s.press(Pair.POWER);
             }
         }, s -> s.check(s.lostA > 0, "la flecha no le da a quien la tiró") + s.check(s.hurt == 0, "la flecha le da a quien la cambia"));
@@ -409,7 +410,7 @@ public final class FusionTests {
             if (t == 2) s.press(Pair.POWER);
             if (t == 6) s.press(2);
             if (t == 26) s.release(2);
-        }, s -> s.hits(6) + s.has("glowing", "exposed", "bleeding"));
+        }, s -> s.hits(6) + s.has("exposed", "bleeding") + s.check(s.onA.containsKey("glowing") || s.onB.containsKey("glowing"), "no huele a nadie"));
         trial(Pair.CERBERO, "tres_bocas", 50, tap(Pair.FINISH), s -> s.hitsBoth(18));
 
         // Hidra
@@ -446,13 +447,14 @@ public final class FusionTests {
         }, s -> s.check(s.hurt == 0, "le dan") + s.check(s.lostA == 0, "puede pegar"));
         trial(Pair.PEGASO, "un_paso_atras", 100, (s, t) -> {
             if (t == 65) {
+                s.health = s.p.getHealth();
                 s.p.teleportTo(s.spot.x - 2.5, s.spot.y, s.spot.z);
                 s.bite(20);
             }
             if (t == 80) {
                 s.press(Pair.POWER);
                 if (s.p.position().distanceTo(s.spot) < 1) s.saw.add("en su sitio");
-                if (s.p.getHealth() >= s.p.getMaxHealth() - 0.01F) s.saw.add("con su vida");
+                if (s.p.getHealth() >= s.health - 0.01F) s.saw.add("con su vida");
             }
         }, s -> s.sees("en su sitio", "con su vida"));
         trial(Pair.PEGASO, "tres_segundos", 100, (s, t) -> {
@@ -712,7 +714,7 @@ public final class FusionTests {
                 dealt.forEach((pair, n) -> {
                     MyHunterXH.LOGGER.info("PAREJA {} entera: {} puntos en un minuto, {} % de lo que hace sin fundirse", pair.id, one(n), Math.round(100 * n / most));
                     if (n > most) wrong.add(pair.id + " quita " + one(n) + ", más que las dos mejores técnicas y la espada (" + one(most) + ")");
-                    if (n < most * 0.5) wrong.add(pair.id + " se queda en " + one(n) + " de " + one(most));
+                    if (n < most * 0.65) wrong.add(pair.id + " se queda en " + one(n) + " de " + one(most));
                 });
                 check(wrong, Fusions.failures() == failures, "alguna fusión falla, mira el registro");
                 finish(helper, s, wrong);
@@ -790,7 +792,7 @@ public final class FusionTests {
         s.press(2);
         s.press(Pair.FINISH);
         check(wrong, f != null && !f.isResting(2) && !f.isFinishing(), "abre casillas que piden más armonía");
-        check(wrong, Vow.why(s.cap) != null, "los Hatsus no se duermen");
+        check(wrong, Vow.sleeps(s.cap, Objects.requireNonNull(HatsuRegistry.get("double_orb"))), "los Hatsus no se duermen");
         check(wrong, "fusion.myhunterxh.innate_asleep".equals(Innate.blocked(s.p, s.cap)), "la habilidad nata sigue despierta");
 
         f = s.reset(Pair.HIDRA, 100);
@@ -799,7 +801,7 @@ public final class FusionTests {
         check(wrong, s.p.isAlive() && Math.abs(s.p.getHealth() - s.p.getMaxHealth() * cfg.fusionSeparateHealth.get()) < 0.5, "tumbado fundido se queda con " + s.p.getHealth());
         check(wrong, Fusions.of(s.p) == null && state.waitTicks() == 20 * cfg.fusionWait.get(), "tumbado no se separa o no espera");
         check(wrong, "wait".equals(Fusions.refusal(s.p)), "se puede volver a fundir enseguida");
-        check(wrong, Vow.why(s.cap) == null, "los Hatsus siguen dormidos al separarse");
+        check(wrong, !Vow.sleeps(s.cap, Objects.requireNonNull(HatsuRegistry.get("double_orb"))), "los Hatsus siguen dormidos al separarse");
         Fusions.toggle(s.p);
         check(wrong, Fusions.of(s.p) == null, "se salta la espera");
 
@@ -827,6 +829,7 @@ public final class FusionTests {
         List<Skill> all = new ArrayList<>(List.of(Pair.HANDS, new Skill("rafaga", 0, 0)));
         for (Pair pair : Pair.values()) {
             all.addAll(pair.skills);
+            if (FusionTests.class.getResource("/assets/" + MyHunterXH.MOD_ID + "/textures/gui/fusion/mover_" + pair.id + ".png") == null) missing.add("mover_" + pair.id + ".png");
             for (String key : List.of(pair.key(), pair.moveKey(), pair.moveKey() + ".desc")) if (!Language.getInstance().has(key)) missing.add(key);
         }
         for (Skill skill : all) {

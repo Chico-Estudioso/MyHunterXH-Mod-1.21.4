@@ -72,7 +72,7 @@ public final class Phoenix extends PairKit {
         if (flames > 0) {
             flames--;
             Shot.ahead(f, 1.3).look("star", 0.9F).toward(() -> aimAt(f.someone(20)), 0.25).life(30).onHit((e, t) -> {
-                f.hurt(e, 1.4);
+                f.hurt(e, 1.6);
                 e.igniteForSeconds(3);
             }).fire();
             f.sound("entity.blaze.shoot", 0.7F, 1.4F);
@@ -83,7 +83,7 @@ public final class Phoenix extends PairKit {
         flames = FLAMES;
         flamesFor = 0;
         for (LivingEntity e : f.near(p.position(), 3.6)) {
-            f.hurt(e, 2.0);
+            f.hurt(e, 2.4);
             f.pushFrom(e, p.position(), 0.7, 0.25);
             e.igniteForSeconds(3);
         }
@@ -141,7 +141,7 @@ public final class Phoenix extends PairKit {
             Vec3 middle = e.getBoundingBox().getCenter();
             if (t % 3 == 0) f.line(p.getEyePosition().add(0, -0.4, 0), middle, 0.25F);
             show(ParticleTypes.FLAME, middle, 2, e.getBbWidth() / 2, 0.01);
-            if (t % 10 == 0) f.hurt(e, 0.8);
+            if (t % 10 == 0) f.hurt(e, 1.0);
             return t < NOOSE_TICKS - 9;
         });
         return true;
@@ -154,7 +154,7 @@ public final class Phoenix extends PairKit {
             if (t % 2 != 0) return;
             Vec3 way = look().add(f.random().nextGaussian() * 0.05, f.random().nextGaussian() * 0.035, f.random().nextGaussian() * 0.05).normalize();
             Shot.from(f, p.getEyePosition().add(way.scale(0.6)).add(0, -0.3, 0), way.scale(1.4)).look("orb", 0.55F).life(18).radius(0.45).onHit((e, n) -> {
-                f.hurt(e, 0.8);
+                f.hurt(e, 0.9);
                 f.pushFrom(e, p.position(), 0.35, 0.12);
                 e.igniteForSeconds(2);
             }).fire();
