@@ -38,11 +38,11 @@ final class NodesEncounter extends StoryEncounter {
 
     @Override
     protected void begin(ServerPlayer p) {
-        AuraEye.give(p);
+        UnderworldStory.giveWanted(p);
         AuraEye.reset(p, NenCapabilityProvider.get(p)); // que ningún reposo anterior lo deje sin salida
-        scene(p, List.of(
+        scene(p, Retold.of(p, "nodos", List.of(
                 Voices.corredor("Cuelga. Cuelga y corre, vienen a por el... ya están ahí."),
-                Voices.scene("Seis capas púrpura. Ninguna tiene prisa.")), () -> {
+                Voices.scene("Seis capas púrpura. Ninguna tiene prisa."))), () -> {
             ring(p, ModWorldNpcs.CARMESI_PURPURA.get(), p.blockPosition(), SPAWN_DISTANCE, 0, 3);
             ring(p, ModWorldNpcs.CARMESI_VERDUGO.get(), p.blockPosition(), SPAWN_DISTANCE, 60, 2);
             ring(p, ModWorldNpcs.FORZADO.get(), p.blockPosition(), SPAWN_DISTANCE, 180, 1);
@@ -66,10 +66,10 @@ final class NodesEncounter extends StoryEncounter {
 
     private void hint(ServerPlayer p) {
         hinted = true;
-        StoryDialogue.play(p, List.of(
+        StoryDialogue.play(p, Retold.of(p, "nodos_pista", List.of(
                 Voices.kurapika("¡Ni se te ocurra! ¡No sabes lo que te va a costar!"),
                 Voices.corredor("Sabe lo que le va a costar no hacerlo. Úsalo."),
-                "§8[Objetivo] §fSostén el §cOjo de Aura§f y haz clic derecho."));
+                "§8[Objetivo] §fSostén el §cOjo de Aura§f y haz clic derecho.")));
     }
 
     private void breakThrough(ServerPlayer p) {
@@ -99,18 +99,18 @@ final class NodesEncounter extends StoryEncounter {
         if (opened) return false;
         // Un respiro para que le dé tiempo a buscar el Ojo en el inventario.
         p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 3, false, false));
-        p.displayClientMessage(Component.literal("§c§lUSA EL OJO DE AURA"), true);
+        p.displayClientMessage(Component.literal(Lap.isSeed(p) ? "§a§lUSA LA SEMILLA" : "§c§lUSA EL OJO DE AURA"), true);
         return true;
     }
 
     @Override
     protected void onWin(ServerPlayer p) {
-        AuraEye.take(p);
-        UnderworldStory.complete(p, UnderworldChapter.NODOS, List.of(
+        UnderworldStory.takeWanted(p);
+        UnderworldStory.complete(p, UnderworldChapter.NODOS, Retold.of(p, "nodos_fin", List.of(
                 Voices.kurapika("Respira. Tus nodos se están cerrando: durante un rato no vas a recuperar aura."),
                 Voices.scene("Alguien aplaude, despacio. No le has oído llegar."),
                 Voices.corazon("Precioso. Llevo años buscando a alguien que lo abriera sin romperse."),
                 Voices.corazon("Me lo llevo. Si lo quieres, ven a por él donde lo compraste."),
-                Voices.corredor("Se ha llevado el Ojo. A la casa de subastas, claro: le gusta el teatro. Llámame cuando te recuperes.")));
+                Voices.corredor("Se ha llevado el Ojo. A la casa de subastas, claro: le gusta el teatro. Llámame cuando te recuperes."))));
     }
 }

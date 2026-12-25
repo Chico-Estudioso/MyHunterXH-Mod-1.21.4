@@ -6,6 +6,7 @@ import com.myhunterxh.dimension.island.IslandSite;
 import com.myhunterxh.dimension.island.PalacePlan;
 import com.myhunterxh.entity.AbstractNenNpc.Posture;
 import com.myhunterxh.entity.WorldNpcEntity;
+import com.myhunterxh.expedition.ActThree;
 import com.myhunterxh.island.IslandFolk;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -62,6 +63,10 @@ public final class PalaceStory {
     /** Al caer Meruem. Después de la quinta vez ya no queda nada que buscar en el Palacio. */
     public static void pulse(ServerPlayer p) {
         INenCapability cap = NenCapabilityProvider.get(p);
+        if (ActThree.isAwaited(cap)) {
+            StoryDialogue.play(p, ActThree.pulse(cap), PalaceStory::guide);
+            return;
+        }
         if (cap.innate().isReborn()) {
             if (!Offering.isWaiting(cap)) return;
             StoryDialogue.play(p, List.of(
@@ -100,7 +105,7 @@ public final class PalaceStory {
             boolean inHall = Math.abs(x) <= PalacePlan.HALL_HALF && z <= PalacePlan.HALL_SOUTH && z >= PalacePlan.HALL_NORTH
                     && p.getY() >= site.floor + PalacePlan.HALL_FLOOR - 1;
             if (state.isReborn()) {
-                if (!inHall) continue;
+                if (!inHall || ActThree.hall(p, cap)) continue;
                 if (Offering.isWaiting(cap)) once(p, cap, InnateState.SEEN_RETURN, List.of(
                         scene("Está sentado en el mismo escalón. Esta vez levanta la vista antes de que llegues."),
                         first("Dijiste que me traerías algo que no hubiera visto. Enséñamelo.")));
@@ -126,7 +131,7 @@ public final class PalaceStory {
         List<ServerPlayer> near = island.players().stream().filter(p -> isNear(p, 62) && !p.isSpectator()).toList();
         if (near.isEmpty()) return;
         boolean wanted = near.stream().noneMatch(StoryEncounters::isFighting)
-                && near.stream().anyMatch(p -> Offering.isWaiting(NenCapabilityProvider.get(p)));
+                && near.stream().anyMatch(p -> isAwaited(NenCapabilityProvider.get(p)));
         Vec3 seat = seat();
         List<WorldNpcEntity> here = island.getEntitiesOfClass(WorldNpcEntity.class, AABB.ofSize(seat, 12, 12, 12), n -> IslandFolk.isRole(n, HOST));
         if (!wanted) {
@@ -141,6 +146,9 @@ public final class PalaceStory {
         first.setPosture(Posture.SIT);
         island.addFreshEntity(first);
     }
+
+    /** Espera una ofrenda o, en el tercer acto, lo que se traiga de fuera. */
+    private static boolean isAwaited(INenCapability cap) { return Offering.isWaiting(cap) || ActThree.isAwaited(cap); }
 
     /** Donde se sienta: el segundo escalón, no el trono. */
     private static Vec3 seat() {
@@ -230,9 +238,7 @@ public final class PalaceStory {
                     Component.translatable(mineral.item().getDescriptionId()).withColor(mineral.color), Component.translatable(mineral.key() + ".where")));
         }
         if (cap.innate().rebirths() > 1) {
-            StoryDialogue.play(p, List.of(
-                    "§6[Netero] §fHola. No nos conocemos, creo... Qué raro. Juraría que esta frase ya la he dicho.",
-                    "§6[Netero] §fDa igual. Tienes cara de saber adónde vas. Eso no se ve mucho por aquí."));
+            StoryDialogue.play(p, ActThree.awakening(cap.innate().rebirths()));
             return;
         }
         StoryDialogue.play(p, List.of(

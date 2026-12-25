@@ -98,7 +98,9 @@ public final class RebirthTests {
                 || after.getHunterClan() != cap.getHunterClan()) helper.fail("Se pierde quién es");
         if (!after.getBestiaryDiscovered().contains("meruem") || !after.getCompletedAchievements().contains("prueba")
                 || after.getOwnedCards().isEmpty()) helper.fail("Se pierde el Bestiario, un logro o una carta");
-        if (!"fin".equals(after.getStoryChapter()) || !"nada".equals(after.getIslandAnswer())) helper.fail("Se pierde el hilo de la historia");
+        if (com.myhunterxh.story.underworld.UnderworldChapter.of(after) != com.myhunterxh.story.underworld.UnderworldChapter.ENCARGO || !after.getIslandAnswer().isEmpty()) {
+            helper.fail("La historia no vuelve a empezar por las mafias: " + after.getStoryChapter() + ", " + after.getIslandAnswer());
+        }
         if (after.getJenny() != 450) helper.fail("Jenny después de renacer: " + after.getJenny());
         if (after.getHunterXP() != 0 || after.getHunterLevel() != 1) helper.fail("Se conserva el nivel");
         if (after.getAttributePoints(HunterAttribute.FUERZA) != 0) helper.fail("Se conservan los atributos");

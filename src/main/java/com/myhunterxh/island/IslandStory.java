@@ -21,6 +21,15 @@ public final class IslandStory {
     static void arrive(ServerPlayer p) {
         INenCapability cap = NenCapabilityProvider.get(p);
         if (!cap.getIslandAnswer().isEmpty()) return;
+        if (cap.innate().isReborn()) {
+            cap.setIslandAnswer("recuerda");
+            NenCapabilityProvider.sync(p);
+            StoryDialogue.play(p, List.of(
+                    VOICE + "Le damos la bienvenida a Greed Island. Es usted el jugador número...",
+                    VOICE + "No. A ti ya te he contado.",
+                    "§8[Objetivo] §fLa isla te recuerda: sus enemigos y sus jefes son un poco más duros cada vez que renaces."), IslandStory::firstSteps);
+            return;
+        }
         boolean eye = AuraEye.carries(p);
         // Se guarda antes de hablar: si se desconecta a media escena, no se repite.
         cap.setIslandAnswer(eye ? "?" : "nada");
@@ -56,7 +65,7 @@ public final class IslandStory {
         if (NenCapabilityProvider.get(p).innate().isReborn()) {
             StoryDialogue.play(p, List.of(
                     "§2[Meruem] §fA ti ya te he visto caer. No me acuerdo de cuándo.",
-                    "§2[Meruem] §fHueles a él. Y aun así has vuelto a subir hasta aquí. Eso él no lo hizo nunca."));
+                    "§2[Meruem] §fHueles a él. Y aun así has vuelto a subir hasta aquí. Eso él no lo hizo nunca."), PalaceStory::pulse);
             return;
         }
         StoryDialogue.play(p, List.of(

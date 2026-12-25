@@ -35,9 +35,9 @@ final class VeinDuel extends StoryEncounter {
             return;
         }
         freeze(vena, true);
-        scene(p, List.of(
+        scene(p, Retold.of(p, "vena", List.of(
                 Voices.vena("Así que tú eres quien rompe nuestras cosas."),
-                Voices.vena("La sangre tarda un minuto en dar la vuelta al cuerpo. Yo, menos. Cuenta conmigo.")), () -> {
+                Voices.vena("La sangre tarda un minuto en dar la vuelta al cuerpo. Yo, menos. Cuenta conmigo."))), () -> {
             freeze(vena, false);
             fightTicks = 0;
         });
@@ -72,8 +72,8 @@ final class VeinDuel extends StoryEncounter {
 
     @Override
     protected void onWin(ServerPlayer p) {
-        UnderworldStory.complete(p, UnderworldChapter.VENA, List.of(
+        UnderworldStory.complete(p, UnderworldChapter.VENA, Retold.of(p, "vena_fin", List.of(
                 Voices.vena("Más... despacio... Qué raro se ve todo... más despacio..."),
-                Voices.corredor("Nadie le había visto la cara a La Vena y seguía en pie. Quédate con algo suyo: te lo has ganado.")));
+                Voices.corredor("Nadie le había visto la cara a La Vena y seguía en pie. Quédate con algo suyo: te lo has ganado."))));
     }
 }

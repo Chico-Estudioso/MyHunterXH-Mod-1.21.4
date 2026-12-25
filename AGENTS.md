@@ -70,6 +70,9 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 29. **Continente Oscuro**: todo sale de `dimension/continent/`, sin clases de Minecraft. Un lugar es una línea en `ContinentSite` y su plano; un resto suelto, un
     método de `Landmark`. Los planos se dibujan con `Brush`, que recorta por chunk: nada de recorrer la figura entera a mano. La altura para asentar algo es
     `ContinentShape.surface`, no `height`. Un bloque nuevo va en `ContinentBlocks`. **Ninguna entidad sin modelo de Blockbench.** Para verlo: `/hxh continente <lugar>`.
+30. **Tercer acto**: el orden de los distritos y qué técnica pide cada uno viven solo en `expedition/Districts`; lo que lleva hecho el jugador, en `ExpeditionState`.
+    Lo que dicen Netero y el Primero, en `ActThree`. Un ataque de guarida es un `mark` o un `ask` en `BreathEncounter`, siempre con aviso, y quitando una parte de la
+    vida máxima. `ExpeditionCheck` lo juega en la CI: mirar sus líneas `ALIENTO` antes de tocar un número. Un texto nuevo de las mafias en otra vuelta va en `Retold`.
 
 ## Estado del proyecto (traspaso de sesión)
 

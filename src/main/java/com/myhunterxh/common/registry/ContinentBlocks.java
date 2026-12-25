@@ -1,5 +1,7 @@
 package com.myhunterxh.common.registry;
 
+import com.myhunterxh.expedition.BreathSaplingBlock;
+import com.myhunterxh.expedition.HangingFruitBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -18,14 +20,17 @@ public final class ContinentBlocks {
     public static final Map<String, DeferredBlock<? extends Block>> ALL = new LinkedHashMap<>();
 
     // El Confín y lo que guarda no se rompe: si no, bastaría un pico para saltarse las Puertas.
+    /** Con estos dos se habla con la mano: el altar de una guarida y el fuego de un faro. */
+    public static final DeferredBlock<Block> CALAMITY_ALTAR, EXPEDITION_BEACON;
+
     static {
         fixed("confin_rock", MapColor.COLOR_GRAY, 0);
         fixed("confin_brick", MapColor.COLOR_GRAY, 0);
         fixed("confin_door", MapColor.COLOR_BLACK, 0);
         fixed("confin_rune", MapColor.COLOR_CYAN, 13);
         fixed("seal_stone", MapColor.COLOR_CYAN, 11);
-        fixed("calamity_altar", MapColor.GOLD, 9);
-        fixed("expedition_beacon", MapColor.COLOR_ORANGE, 15);
+        CALAMITY_ALTAR = fixed("calamity_altar", MapColor.GOLD, 9);
+        EXPEDITION_BEACON = fixed("expedition_beacon", MapColor.COLOR_ORANGE, 15);
 
         stone("umbra_stone", MapColor.COLOR_GRAY, 1.6F, SoundType.DEEPSLATE, 0);
         soil("umbra_soil", MapColor.COLOR_BLACK, SoundType.ROOTED_DIRT);
@@ -52,6 +57,18 @@ public final class ContinentBlocks {
         stone("vein_flesh", MapColor.COLOR_PINK, 1.0F, SoundType.SLIME_BLOCK, 7);
     }
 
+    // El árbol del aliento. El brote y el fruto no tienen objeto de bloque: se plantan con la semilla y se cogen con la mano.
+    public static final DeferredBlock<Block> BREATH_LOG = add("breath_log", Block::new, props(MapColor.QUARTZ, 2.0F).sound(SoundType.CHERRY_WOOD).lightLevel(s -> 5));
+    public static final DeferredBlock<LeavesBlock> BREATH_LEAVES = add("breath_leaves", LeavesBlock::new, props(MapColor.COLOR_LIGHT_GREEN, 0.2F)
+            .sound(SoundType.CHERRY_LEAVES).noOcclusion().randomTicks().lightLevel(s -> 7).isValidSpawn((s, l, p, t) -> false)
+            .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<BreathSaplingBlock> BREATH_SAPLING = ModBlocks.BLOCKS.registerBlock("breath_sapling", BreathSaplingBlock::new,
+            props(MapColor.COLOR_LIGHT_GREEN, 0.4F).noCollission().noOcclusion().sound(SoundType.CHERRY_SAPLING)
+                    .lightLevel(s -> 5 + s.getValue(BreathSaplingBlock.FED) * 2).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<HangingFruitBlock> HANGING_FRUIT = ModBlocks.BLOCKS.registerBlock("hanging_fruit", HangingFruitBlock::new,
+            props(MapColor.COLOR_LIGHT_GREEN, 0.2F).noCollission().noOcclusion().randomTicks().sound(SoundType.CHERRY_LEAVES)
+                    .lightLevel(s -> s.getValue(HangingFruitBlock.RIPE) ? 12 : 4).pushReaction(PushReaction.DESTROY));
+
     private ContinentBlocks() {}
 
     /** Basta con llamarlo para que se registren. */
@@ -61,8 +78,8 @@ public final class ContinentBlocks {
         return BlockBehaviour.Properties.of().mapColor(color).strength(hard);
     }
 
-    private static void fixed(String name, MapColor color, int light) {
-        add(name, Block::new, props(color, 1).strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.POLISHED_DEEPSLATE).lightLevel(s -> light));
+    private static DeferredBlock<Block> fixed(String name, MapColor color, int light) {
+        return add(name, Block::new, props(color, 1).strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.POLISHED_DEEPSLATE).lightLevel(s -> light));
     }
 
     private static void stone(String name, MapColor color, float hard, SoundType sound, int light) {
@@ -73,9 +90,10 @@ public final class ContinentBlocks {
         add(name, Block::new, props(color, 0.6F).sound(sound));
     }
 
-    private static <B extends Block> void add(String name, java.util.function.Function<BlockBehaviour.Properties, B> make, BlockBehaviour.Properties props) {
+    private static <B extends Block> DeferredBlock<B> add(String name, java.util.function.Function<BlockBehaviour.Properties, B> make, BlockBehaviour.Properties props) {
         DeferredBlock<B> block = ModBlocks.BLOCKS.registerBlock(name, make, props);
         ModItems.ITEMS.registerSimpleBlockItem(name, block);
         ALL.put(name, block);
+        return block;
     }
 }

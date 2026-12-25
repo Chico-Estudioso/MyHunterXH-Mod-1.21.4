@@ -30,6 +30,10 @@ public final class ContinentShape {
     /** Más allá no se pasa. Las arenas de los jefes empiezan a 10.000. */
     public static final int LIMIT = 9_700;
 
+    /** ¿Cae dentro del mundo? Más allá solo están las arenas de los jefes. */
+    public static boolean inWorld(double x, double z) { return Math.hypot(x - IslandShape.CENTER_X, z - IslandShape.CENTER_Z) <= LIMIT; }
+
+
     /** Media anchura del canal que cruza el Confín, y dónde están las Puertas (hacia el sur). */
     public static final int CANAL = 24;
     public static final int GATE = 3_490;

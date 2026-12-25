@@ -6,6 +6,8 @@ import com.myhunterxh.boss.BossMode;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.dimension.Porpora;
+import com.myhunterxh.dimension.continent.ContinentShape;
+import com.myhunterxh.expedition.Districts;
 import com.myhunterxh.island.IslandAccess;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -71,6 +73,12 @@ public final class CardUse {
                         NenConfig.COMMON.cardBossLimit.get()), true);
                 return false;
             }
+        }
+        // En el Continente las cartas de la isla no saben dónde están, hasta que se libera el distrito.
+        if (Porpora.isInside(player) && !BossArena.isInFight(player.getUUID()) && def.category() != CardCategory.COSMETIC
+                && !Districts.allowsCards(cap.expedition(), ContinentShape.realmAt(player.getX(), player.getZ()))) {
+            player.displayClientMessage(Component.translatable("card.myhunterxh.cannot.continent"), true);
+            return false;
         }
         boolean applied;
         if (def.category() == CardCategory.BOSS) {

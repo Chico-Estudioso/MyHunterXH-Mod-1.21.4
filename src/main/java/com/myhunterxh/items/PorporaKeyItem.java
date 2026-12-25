@@ -2,6 +2,9 @@ package com.myhunterxh.items;
 
 import com.myhunterxh.boss.BossArena;
 import com.myhunterxh.dimension.Porpora;
+import com.myhunterxh.dimension.island.IslandShape;
+import com.myhunterxh.expedition.Districts;
+import com.myhunterxh.expedition.Expedition;
 import com.myhunterxh.island.IslandAccess;
 import com.myhunterxh.island.IslandMap;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -30,7 +33,9 @@ public class PorporaKeyItem extends Item {
             return InteractionResult.SUCCESS;
         }
         if (Porpora.isInside(sp)) {
-            IslandMap.open(sp);
+            // Mar adentro el plano de la isla no sirve: se abre el del Continente.
+            if (Districts.isActThree(NenCapabilityProvider.get(sp)) && !IslandShape.isNear(sp.getX(), sp.getZ())) Expedition.openMap(sp);
+            else IslandMap.open(sp);
             return InteractionResult.SUCCESS;
         }
         INenCapability cap = NenCapabilityProvider.get(sp);

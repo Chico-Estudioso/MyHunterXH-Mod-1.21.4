@@ -4,7 +4,9 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.boss.BossArena;
 import com.myhunterxh.dimension.ArenaProtection;
 import com.myhunterxh.dimension.Porpora;
+import com.myhunterxh.dimension.continent.ContinentSite;
 import com.myhunterxh.dimension.island.IslandSite;
+import com.myhunterxh.expedition.ExpeditionAccess;
 import com.myhunterxh.island.training.Trainings;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -101,7 +103,9 @@ public final class IslandEvents {
                 || BossArena.isInFight(p.getUUID())) return;
         ServerLevel island = p.server.getLevel(Porpora.DIM);
         if (island == null || event.getTeleportTransition().newLevel() == island) return;
-        event.setTeleportTransition(new TeleportTransition(island, Porpora.arrival(IslandSite.SANTUARIO), Vec3.ZERO,
+        ContinentSite beacon = ExpeditionAccess.shelter(p);
+        Vec3 at = beacon == null ? Porpora.arrival(IslandSite.SANTUARIO) : ExpeditionAccess.spot(island, beacon);
+        event.setTeleportTransition(new TeleportTransition(island, at, Vec3.ZERO,
                 180.0F, 0.0F, TeleportTransition.DO_NOTHING));
     }
 

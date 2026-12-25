@@ -1,5 +1,9 @@
 package com.myhunterxh.story.underworld;
 
+import com.myhunterxh.boss.fight.CueArea;
+import com.myhunterxh.network.BossCuePacket;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.WorldNpcEntity;
@@ -31,6 +35,9 @@ final class HeartEncounter extends StoryEncounter {
     private boolean secondPhase;
     private boolean open;
     private int switchAt;
+    /** Donde van a salir las raíces, y cuándo. */
+    private CueArea rooted;
+    private int rootAt;
 
     HeartEncounter(ServerPlayer p, BlockPos center) {
         super(p, center, "§4Corazón Escarlata", BossEvent.BossBarColor.RED);
@@ -38,16 +45,16 @@ final class HeartEncounter extends StoryEncounter {
 
     @Override
     protected void begin(ServerPlayer p) {
-        AuraEye.take(p); // lo tiene él: si quedaba otro por ahí, no vale aquí
+        UnderworldStory.takeWanted(p); // lo tiene él: si quedaba otro por ahí, no vale aquí
         heart = foe(p, ModWorldNpcs.CARMESI_CORAZON.get(), center, "§4Corazón Escarlata");
         if (heart == null) {
             lose(p, "");
             return;
         }
         freeze(heart, true);
-        scene(p, List.of(
+        scene(p, Retold.of(p, "corazon", List.of(
                 Voices.corazon("¿Sabes por qué rojo? Porque es el único color que todos lleváis dentro."),
-                Voices.corazon("Enséñame el tuyo.")), () -> {
+                Voices.corazon("Enséñame el tuyo."))), () -> {
             freeze(heart, false);
             ring(p, ModWorldNpcs.CARMESI_PURPURA.get(), center, ROOM, 0, 2);
             fighting = true;
@@ -66,6 +73,7 @@ final class HeartEncounter extends StoryEncounter {
             return;
         }
         if (ticks() >= switchAt) switchNodes(p, !open);
+        if (Lap.isSeed(p)) roots(p);
         if (open && ticks() % 4 == 0) {
             level.sendParticles(ParticleTypes.CRIMSON_SPORE, heart.getX(), heart.getY(0.5), heart.getZ(), 12, 0.5, 0.9, 0.5, 0.05);
         } else if (!open && ticks() % 10 == 0) {
@@ -76,9 +84,27 @@ final class HeartEncounter extends StoryEncounter {
     private void beginSecondPhase(ServerPlayer p) {
         secondPhase = true;
         heart.setHealth(heart.getMaxHealth() * NenConfig.COMMON.heartPhaseHeal.get().floatValue());
-        p.sendSystemMessage(Component.literal(Voices.scene("Aprieta el talismán contra el pecho.")));
-        p.sendSystemMessage(Component.literal(Voices.corazon("Late. ¿Lo oyes? No es mío... ¿De quién es este latido?")));
+        for (String line : Retold.of(p, "corazon_fase2", List.of(Voices.scene("Aprieta el talismán contra el pecho."),
+                Voices.corazon("Late. ¿Lo oyes? No es mío... ¿De quién es este latido?")))) p.sendSystemMessage(Component.literal(line));
         switchNodes(p, true);
+    }
+
+    /** Con la semilla plantada en el pecho, le salen raíces: marcan el suelo bajo tus pies y un momento después brotan. */
+    private void roots(ServerPlayer p) {
+        NenConfig c = NenConfig.COMMON;
+        if (rooted != null && ticks() >= rootAt) {
+            level.sendParticles(ParticleTypes.CRIMSON_SPORE, rooted.x(), rooted.y() + 0.5, rooted.z(), 60, 1.2, 0.8, 1.2, 0.1);
+            level.playSound(null, BlockPos.containing(rooted.x(), rooted.y(), rooted.z()), SoundEvents.MANGROVE_ROOTS_BREAK, SoundSource.HOSTILE, 2.0F, 0.6F);
+            if (rooted.contains(p.position())) {
+                p.hurtServer(level, level.damageSources().mobAttack(heart), p.getMaxHealth() * c.rootDamage.get().floatValue());
+                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3, false, false));
+            }
+            rooted = null;
+        } else if (rooted == null && ticks() % c.rootEvery.get() == 0) {
+            rooted = CueArea.circle(new Vec3(p.getX(), Math.floor(p.getY() + 0.01), p.getZ()), 2.6);
+            rootAt = ticks() + 26;
+            PacketDistributor.sendToPlayer(p, new BossCuePacket(rooted, 26, 0xFF3FBF6A, false));
+        }
     }
 
     private void switchNodes(ServerPlayer p, boolean toOpen) {
@@ -123,6 +149,7 @@ final class HeartEncounter extends StoryEncounter {
 
     @Override
     protected void onWin(ServerPlayer p) {
+        UnderworldStory.giveWanted(p);
         AuraEye.give(p);
         UnderworldStory.finishArc(p);
     }

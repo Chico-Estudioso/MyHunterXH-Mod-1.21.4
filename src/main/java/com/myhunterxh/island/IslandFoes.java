@@ -9,6 +9,7 @@ import com.myhunterxh.dimension.island.IslandZone;
 import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.island.training.IslandTraining;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenProgression;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -16,8 +17,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.List;
 
@@ -69,13 +70,19 @@ public final class IslandFoes {
         int zone = homeOf(foe).ordinal();
         NenConfig c = NenConfig.COMMON;
         cap.setHunterXP(NenProgression.xpForLevel(c.islandFoeLevel[zone].get()));
-        scale(foe.getAttribute(Attributes.MAX_HEALTH), c.islandFoeHealth[zone]);
-        scale(foe.getAttribute(Attributes.ATTACK_DAMAGE), c.islandFoeDamage[zone]);
+        double memory = memory(foe.level().getNearestPlayer(foe, AREA));
+        scale(foe.getAttribute(Attributes.MAX_HEALTH), c.islandFoeHealth[zone].get() * memory);
+        scale(foe.getAttribute(Attributes.ATTACK_DAMAGE), c.islandFoeDamage[zone].get() * memory);
         foe.setHealth(foe.getMaxHealth());
     }
 
-    private static void scale(AttributeInstance attribute, ModConfigSpec.DoubleValue by) {
-        if (attribute != null) attribute.setBaseValue(attribute.getBaseValue() * by.get());
+    private static void scale(AttributeInstance attribute, double by) {
+        if (attribute != null) attribute.setBaseValue(attribute.getBaseValue() * by);
+    }
+
+    /** La isla recuerda a quien ya ha renacido: por cuánto se multiplican la vida y el daño de lo que le pone delante. */
+    public static double memory(Player player) {
+        return player == null ? 1 : 1 + NenCapabilityProvider.get(player).innate().rebirths() * NenConfig.COMMON.islandMemory.get();
     }
 
     public static int jenny(LivingEntity foe) {

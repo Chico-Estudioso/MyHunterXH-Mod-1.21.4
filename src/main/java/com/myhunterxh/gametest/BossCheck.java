@@ -135,12 +135,12 @@ final class BossCheck {
     private static ServerPlayer p() { return who.get(); }
 
     /** Lo que hace el juego de verdad cuando el cliente avisa de que ya ha cargado. */
-    private static void settle() {
+    static void settle() {
         p().hasChangedDimension();
         p().setClientLoaded(true);
     }
 
-    private static void dress(int level, boolean netherite) {
+    static void dress(int level, boolean netherite) {
         ServerPlayer p = p();
         p.server.setDifficulty(Difficulty.NORMAL, true); // en Fácil quitarían la mitad
         p.setGameMode(GameType.SURVIVAL);

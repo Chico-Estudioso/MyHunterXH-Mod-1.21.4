@@ -82,6 +82,14 @@ public enum UnderworldChapter {
         if (this == PUERTO) {
             return objective + " (" + cap.getStoryProgress() + "/" + NenConfig.COMMON.storyJobs.get() + ").";
         }
+        if (Lap.of(cap) == Lap.SEED) {
+            return switch (this) {
+                case TALLER -> "Entra en el taller que te marca el Corredor: tienen allí la semilla.";
+                case NODOS -> "Llama al Corredor. Ven con el aura llena y con la semilla encima.";
+                case FIN -> "Llama al Corredor y decide quién se entera de lo de la semilla.";
+                default -> objective;
+            };
+        }
         return objective;
     }
 }

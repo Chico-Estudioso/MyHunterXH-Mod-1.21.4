@@ -139,6 +139,7 @@ public final class IslandCheck {
         addFoes(island);
         addPalace(island);
         BossCheck.plan(STEPS, () -> player, IslandCheck::expect);
+        ExpeditionCheck.plan(STEPS, () -> player, IslandCheck::expect, IslandCheck::place);
         STEPS.add(once(() -> checkLeave(server)));
     }
 
@@ -367,7 +368,7 @@ public final class IslandCheck {
 
     // ── Jugar ─────────────────────────────────────────────────────────────────
 
-    private static void place(double x, double y, double z) {
+    static void place(double x, double y, double z) {
         player.teleportTo(player.serverLevel(), x, y, z, Set.of(), 0, 0, false);
         player.serverLevel().getChunkSource().move(player);
         expect(player.position().distanceTo(new Vec3(x, y, z)) < 1, "La prueba no consigue mover al jugador");

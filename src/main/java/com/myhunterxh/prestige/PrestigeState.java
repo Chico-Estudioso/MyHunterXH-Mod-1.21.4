@@ -55,11 +55,11 @@ public final class PrestigeState {
 
     // ── La ofrenda ──────────────────────────────────────────
 
-    /** La letra que hay que ofrecer para volver a renacer, o null si no toca (la primera vez es la historia y la quinta, la última). */
+    /** La letra que hay que ofrecer para volver a renacer, o null si no toca: la primera vez y la tercera son de la historia, y la quinta es la última. */
     public static Grade asked(int rebirths) {
         return switch (rebirths) {
             case 1 -> Grade.A;
-            case 2, 3 -> Grade.S;
+            case 3 -> Grade.S;
             case 4 -> Grade.SS;
             default -> null;
         };

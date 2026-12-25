@@ -5,7 +5,6 @@ import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
-import com.myhunterxh.nen.system.AuraEye;
 import com.myhunterxh.story.StoryChoices;
 import com.myhunterxh.story.StoryEncounter;
 import com.myhunterxh.story.StoryPlaces;
@@ -39,9 +38,9 @@ final class AuctionEncounter extends StoryEncounter {
 
     @Override
     protected void begin(ServerPlayer p) {
-        scene(p, List.of(
+        scene(p, Retold.of(p, "subasta", List.of(
                 Voices.subastador("Pieza final de la noche. No tiene nombre, no tiene autor y no aceptamos devoluciones."),
-                Voices.corredor("Ahí está. Y la sala entera mira al mismo sitio menos tres. Tú decides.")), () -> ask(p));
+                Voices.corredor("Ahí está. Y la sala entera mira al mismo sitio menos tres. Tú decides."))), () -> ask(p));
     }
 
     private void ask(ServerPlayer p) {
@@ -56,7 +55,7 @@ final class AuctionEncounter extends StoryEncounter {
                 "No te pillarán a oscuras cuando apaguen las luces."));
         options.add(new StoryChoices.Option("adelantarse", "Apagar tú las luces",
                 "Empiezan aturdidos, pero vienen con uno más."));
-        StoryChoices.ask(p, "mercado_negro", "Subastador", "Se abre la puja por el Ojo de Aura. ¿Alguien da la primera cifra?",
+        StoryChoices.ask(p, "mercado_negro", "Subastador", Retold.text(p, "subasta_pregunta", "Se abre la puja por el Ojo de Aura. ¿Alguien da la primera cifra?"),
                 options, this::lightsOut, () -> lightsOut(p, ""));
     }
 
@@ -91,7 +90,7 @@ final class AuctionEncounter extends StoryEncounter {
         p.sendSystemMessage(Component.literal(
                 Voices.scene("Se apagan las luces. Cuando vuelven, todos los guardias visten de púrpura.")));
         p.sendSystemMessage(Component.literal(
-                Voices.arteria("Que nadie se mueva. El corazón tiene sed.")));
+                Retold.text(p, "subasta_apagon", Voices.arteria("Que nadie se mueva. El corazón tiene sed."))));
     }
 
     @Override
@@ -126,10 +125,10 @@ final class AuctionEncounter extends StoryEncounter {
 
     @Override
     protected void onWin(ServerPlayer p) {
-        AuraEye.give(p);
-        UnderworldStory.complete(p, UnderworldChapter.SUBASTA, List.of(
+        UnderworldStory.giveWanted(p);
+        UnderworldStory.complete(p, UnderworldChapter.SUBASTA, Retold.of(p, "subasta_fin", List.of(
                 Voices.arteria("Quédatelo... Solo se lo estás... guardando..."),
                 Voices.subastador("Adjudicado, supongo. La casa no olvida un favor: el mercado negro te venderá lo que pidas."),
-                Voices.corredor("Tienes el Ojo de Aura. No lo enseñes, no lo uses y no duermas con las dos manos cerradas.")));
+                Voices.corredor("Tienes el Ojo de Aura. No lo enseñes, no lo uses y no duermas con las dos manos cerradas."))));
     }
 }

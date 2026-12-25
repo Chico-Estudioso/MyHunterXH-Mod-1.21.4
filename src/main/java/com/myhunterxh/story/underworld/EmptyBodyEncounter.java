@@ -27,12 +27,12 @@ final class EmptyBodyEncounter extends StoryEncounter {
         WorldNpcEntity forzado = foe(p, ModWorldNpcs.FORZADO.get(), StoryPlaces.around(center, 180, ROOM), "§5Forzado");
         if (forzado != null) freeze(forzado, true);
 
-        scene(p, List.of(
+        scene(p, Retold.of(p, "cuerpo", List.of(
                 Voices.scene("Un hombre contra la pared, vivo, con la mirada perdida."),
                 Voices.corredor("Ese es Dante. Levantaba coches con una mano. Míralo ahora: no le queda aura ni para tener frío."),
                 Voices.corredor("No le han robado. Lo han §ovaciado§f."),
                 Voices.scene("Algo se mueve al fondo. Alguien tiembla, envuelto en un aura que se le escapa por todas partes."),
-                Voices.forzado("Me dijeron... que no dolería...")), () -> {
+                Voices.forzado("Me dijeron... que no dolería..."))), () -> {
             if (forzado != null) freeze(forzado, false);
             ring(p, ModWorldNpcs.CARMESI_PURPURA.get(), center, ROOM, 60, 2);
             fighting = true;
@@ -46,8 +46,8 @@ final class EmptyBodyEncounter extends StoryEncounter {
 
     @Override
     protected void onWin(ServerPlayer p) {
-        UnderworldStory.complete(p, UnderworldChapter.CUERPO_VACIO, List.of(
+        UnderworldStory.complete(p, UnderworldChapter.CUERPO_VACIO, Retold.of(p, "cuerpo_fin", List.of(
                 Voices.corredor("Ese chico no tenía Nen ayer. Le abrieron los nodos a la fuerza y se ha quemado él solo."),
-                Voices.corredor("Alguien fabrica soldados de usar y tirar. Conozco a quien sabe cómo. Llámame.")));
+                Voices.corredor("Alguien fabrica soldados de usar y tirar. Conozco a quien sabe cómo. Llámame."))));
     }
 }

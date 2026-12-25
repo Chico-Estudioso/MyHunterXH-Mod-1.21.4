@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ripe=true": {
+      "model": "myhunterxh:block/hanging_fruit_ripe"
+    },
+    "ripe=false": {
+      "model": "myhunterxh:block/hanging_fruit_young"
+    }
+  }
+}

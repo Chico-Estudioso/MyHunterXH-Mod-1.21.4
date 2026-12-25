@@ -100,7 +100,9 @@ public final class BossArena {
         }
         boss.getPersistentData().putBoolean(BOSS, true);
         BossKit kit = BossKit.of(def.id());
-        boss.startBossFight(player, def.hpMult(mode), def.atk(mode), kit.speed(), kit.scale());
+        // Quien ya ha renacido los ha vencido antes, y algo de eso se les queda.
+        double memory = com.myhunterxh.island.IslandFoes.memory(player);
+        boss.startBossFight(player, def.hpMult(mode) * memory, def.atk(mode) * memory, kit.speed(), kit.scale());
         BossBrain brain = new BossBrain(def.id(), boss, player, kit, mode, arena);
 
         BossEvent.BossBarColor color = mode == BossMode.EMPOWERED
@@ -114,6 +116,7 @@ public final class BossArena {
         if (mode == BossMode.EMPOWERED) {
             player.displayClientMessage(Component.translatable("boss.myhunterxh.start_emp", boss.getDisplayName()), false);
         }
+        if (memory > 1) player.sendSystemMessage(Component.translatable("boss.myhunterxh.remember", boss.getDisplayName(), Component.translatable("boss.myhunterxh.remember." + def.id())));
         dim.playSound(null, player.blockPosition(),
                 ModSounds.vanilla("ui.toast.challenge_complete"), SoundSource.HOSTILE, 0.8F, 0.7F);
         return true;

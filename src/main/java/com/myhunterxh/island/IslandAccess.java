@@ -4,6 +4,7 @@ import com.myhunterxh.boss.BossArena;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.dimension.Porpora;
+import com.myhunterxh.dimension.continent.ContinentSite;
 import com.myhunterxh.dimension.island.IslandShape;
 import com.myhunterxh.dimension.island.IslandSite;
 import com.myhunterxh.dimension.island.IslandZone;
@@ -58,7 +59,7 @@ public final class IslandAccess {
         if (BossArena.isInFight(p.getUUID()) || !p.isAlive()) return;
         double x = p.getX(), z = p.getZ();
         if (p.getY() < -60) {
-            Porpora.travel(p, IslandSite.SANTUARIO);
+            goHome(p);
             LAST.remove(p.getUUID());
             return;
         }
@@ -85,13 +86,20 @@ public final class IslandAccess {
         wall(p, back);
         p.stopRiding();
         if (back == null) {
-            Porpora.travel(p, IslandSite.SANTUARIO);
+            goHome(p);
         } else {
             p.teleportTo(p.serverLevel(), back.x, back.y, back.z, Set.<Relative>of(), p.getYRot(), p.getXRot(), true);
             p.resetFallDistance();
         }
         p.displayClientMessage(why, true);
         p.playNotifySound(SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.6F);
+    }
+
+    /** Al santuario o, si estaba en el Continente, a su último faro. */
+    private static void goHome(ServerPlayer p) {
+        ContinentSite beacon = ExpeditionAccess.shelter(p);
+        if (beacon == null) Porpora.travel(p, IslandSite.SANTUARIO);
+        else ExpeditionAccess.travel(p, beacon);
     }
 
     public static Component lockedMessage(IslandZone zone) {
@@ -121,6 +129,5 @@ public final class IslandAccess {
 
     static void forgetAll() {
         LAST.clear();
-        ExpeditionAccess.forgetAll();
     }
 }

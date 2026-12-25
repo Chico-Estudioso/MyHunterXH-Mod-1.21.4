@@ -113,6 +113,7 @@ public final class PlayerNenEvents {
             // Atributos: lo que se entrena con el tiempo, puntos nuevos y aviso de espalda.
             com.myhunterxh.nen.system.AttributeBonuses.tickSecond(serverPlayer, cap);
             com.myhunterxh.nen.skills.SkillNews.check(serverPlayer, cap);
+            com.myhunterxh.expedition.ActThree.check(serverPlayer, cap);
             com.myhunterxh.story.StoryGuide.check(serverPlayer, cap);
             // Logros de Nen: comprobacion de hitos una vez por segundo.
             changed |= com.myhunterxh.nen.system.NenAchievements.check(serverPlayer, cap);
@@ -209,6 +210,7 @@ public final class PlayerNenEvents {
             NenCapabilityProvider.sync(player);
             com.myhunterxh.network.HuntSyncPacket.send(player);
             com.myhunterxh.network.PrestigeSyncPacket.send(player);
+            com.myhunterxh.network.ExpeditionSyncPacket.send(player);
 
             // Mundo nuevo / personaje sin crear: abre la creación de personaje automáticamente.
             if (!cap.isCharacterCreated()) {
@@ -241,6 +243,7 @@ public final class PlayerNenEvents {
             NenCapabilityProvider.sync(player);
             com.myhunterxh.network.HuntSyncPacket.send(player);
             com.myhunterxh.network.PrestigeSyncPacket.send(player);
+            com.myhunterxh.network.ExpeditionSyncPacket.send(player);
         }
     }
 
@@ -258,6 +261,7 @@ public final class PlayerNenEvents {
             NenCapabilityProvider.sync(player);
             com.myhunterxh.network.HuntSyncPacket.send(player);
             com.myhunterxh.network.PrestigeSyncPacket.send(player);
+            com.myhunterxh.network.ExpeditionSyncPacket.send(player);
         }
     }
 }

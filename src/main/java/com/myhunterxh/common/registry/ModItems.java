@@ -123,6 +123,18 @@ public final class ModItems {
                     new Item.Properties().stacksTo(1).fireResistant()
                             .rarity(net.minecraft.world.item.Rarity.EPIC));
 
+    /** La semilla del tercer acto, el fruto de su árbol y el mapa del Continente. */
+    public static final DeferredHolder<Item, com.myhunterxh.items.BreathSeedItem> BREATH_SEED =
+            ITEMS.registerItem("breath_seed", com.myhunterxh.items.BreathSeedItem::new,
+                    new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC));
+    public static final DeferredHolder<Item, com.myhunterxh.items.BreathFruitItem> BREATH_FRUIT =
+            ITEMS.registerItem("breath_fruit", com.myhunterxh.items.BreathFruitItem::new,
+                    new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.RARE)
+                            .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationModifier(0.6F).alwaysEdible().build()));
+    public static final DeferredHolder<Item, com.myhunterxh.items.ContinentMapItem> CONTINENT_MAP =
+            ITEMS.registerItem("continent_map", com.myhunterxh.items.ContinentMapItem::new,
+                    new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC));
+
     /** Reliquias únicas de jefe (id del jefe → item), reparto de loot en la Pórpora. */
     public static final java.util.Map<String, DeferredHolder<Item, com.myhunterxh.items.RelicItem>> RELICS =
             new java.util.LinkedHashMap<>();
@@ -592,6 +604,9 @@ public final class ModItems {
                         }
                         output.accept(PORPORA_KEY.get());
                         output.accept(OJO_DE_AURA.get());
+                        output.accept(BREATH_SEED.get());
+                        output.accept(BREATH_FRUIT.get());
+                        output.accept(CONTINENT_MAP.get());
                         output.accept(GACHA_TOKEN.get());
                         for (DeferredHolder<Item, com.myhunterxh.items.RelicItem> relic : RELICS.values()) {
                             output.accept(relic.get());

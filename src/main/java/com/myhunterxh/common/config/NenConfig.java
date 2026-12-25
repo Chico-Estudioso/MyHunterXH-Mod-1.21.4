@@ -18,6 +18,26 @@ public final class NenConfig {
         SPEC = pair.getRight();
     }
 
+    // --- El Continente Oscuro (paquete expedition) ---
+    public final ModConfigSpec.DoubleValue seedAura;
+    public final ModConfigSpec.IntValue seedSeconds;
+    public final ModConfigSpec.DoubleValue fruitAura;
+    public final ModConfigSpec.IntValue fruitSeconds;
+    public final ModConfigSpec.DoubleValue fruitRipen;
+    public final ModConfigSpec.DoubleValue rootDamage;
+    public final ModConfigSpec.IntValue rootEvery;
+    public final ModConfigSpec.DoubleValue islandMemory;
+    public final ModConfigSpec.DoubleValue airDamage;
+    public final ModConfigSpec.IntValue[] pressureSeconds;
+    public final ModConfigSpec.IntValue pressureRelief;
+    public final ModConfigSpec.DoubleValue pressureDamage;
+    public final ModConfigSpec.DoubleValue pressureAura;
+    public final ModConfigSpec.IntValue[] sealSeconds;
+    public final ModConfigSpec.IntValue[] trialSeconds;
+    public final ModConfigSpec.DoubleValue[] trialDamage;
+    public final ModConfigSpec.IntValue districtXp;
+    public final ModConfigSpec.IntValue districtJenny;
+
     // --- Prestigio (paquete prestige) ---
     public final ModConfigSpec.DoubleValue veinChance;
     public final ModConfigSpec.DoubleValue beltBelow;
@@ -1613,6 +1633,29 @@ public final class NenConfig {
             cardRecharge.put(r, b.defineInRange(r.name().toLowerCase(java.util.Locale.ROOT), recharge[r.ordinal()], 0, 72000));
         }
         b.pop();
+        b.pop();
+
+        b.comment("El Continente Oscuro: la semilla, el aire, la presion de cada distrito, los sellos y las guaridas").push("expedition");
+        seedAura = b.comment("Parte del aura maxima que cuesta regar el brote").defineInRange("seed_aura", 0.15, 0.0, 1.0);
+        seedSeconds = b.comment("Segundos entre un riego y otro").defineInRange("seed_seconds", 20, 0, 3600);
+        fruitAura = b.comment("Parte del aura maxima que devuelve un fruto cuando ya respiras").defineInRange("fruit_aura", 0.35, 0.0, 1.0);
+        fruitSeconds = b.comment("Segundos entre un fruto y otro").defineInRange("fruit_seconds", 60, 0, 3600);
+        fruitRipen = b.comment("Probabilidad de que un fruto cogido vuelva a madurar en cada tick aleatorio").defineInRange("fruit_ripen", 0.12, 0.0, 1.0);
+        rootDamage = b.comment("Arco de la semilla: vida maxima que quita una raiz del Corazon Escarlata").defineInRange("root_damage", 0.12, 0.0, 1.0);
+        rootEvery = b.comment("Arco de la semilla: ticks entre una raiz y otra").defineInRange("root_every", 90, 40, 1200);
+        islandMemory = b.comment("Porpora te recuerda: vida y dano de mas de sus enemigos y jefes por cada vez que has renacido")
+                .defineInRange("island_memory", 0.10, 0.0, 5.0);
+        airDamage = b.comment("Vida maxima que quita cada segundo el aire del Continente sin haber comido el fruto").defineInRange("air_damage", 0.10, 0.0, 1.0);
+        pressureSeconds = ints(b, "pressure_seconds", "Segundos que tarda la presion en llenarse sin la tecnica que la aguanta, del primer distrito al sexto",
+                5, 3600, 120, 105, 95, 85, 75, 65);
+        pressureRelief = b.comment("Segundos que tarda la presion en vaciarse con la tecnica puesta").defineInRange("pressure_relief", 12, 1, 600);
+        pressureDamage = b.comment("Vida maxima que quita la presion cada segundo cuando esta llena").defineInRange("pressure_damage", 0.04, 0.0, 1.0);
+        pressureAura = b.comment("Aura maxima que quita la presion cada segundo cuando esta llena").defineInRange("pressure_aura", 0.05, 0.0, 1.0);
+        sealSeconds = ints(b, "seal_seconds", "Segundos que hay que aguantar junto a un sello, del primer distrito al sexto", 1, 600, 10, 12, 14, 16, 18, 20);
+        trialSeconds = ints(b, "trial_seconds", "Segundos que dura cada guarida: Brion, Hellbell, Ai, Pap y Zobae", 10, 900, 70, 75, 80, 85, 95);
+        trialDamage = doubles(b, "trial_damage", "Vida maxima que quita un golpe entero de cada guarida, antes de tu defensa", 0.30, 0.34, 0.38, 0.42, 0.46);
+        districtXp = b.comment("XP de Cazador por liberar el primer distrito; cada uno da esto por su numero").defineInRange("district_xp", 2500, 0, 1_000_000);
+        districtJenny = b.comment("Jenny por liberar el primer distrito; cada uno da esto por su numero").defineInRange("district_jenny", 400, 0, 1_000_000);
         b.pop();
 
         b.comment("Los minerales de cada prestigio, el Equipo del Cazador y el temple").push("prestige");

@@ -41,8 +41,11 @@ public final class NenClientModEvents {
         // Ojo rastreador: la presa más cercana y cómo va la que se caza.
         event.registerAbove(MyHunterXH.id("innate"),
                 MyHunterXH.id("tracker"), new com.myhunterxh.client.hud.TrackerOverlay());
-        // Gyo dentro del Palacio: todo blanco.
+        // El Continente: la presión del distrito y el sello que se está encendiendo.
         event.registerAbove(MyHunterXH.id("tracker"),
+                MyHunterXH.id("pressure"), new com.myhunterxh.client.hud.PressureOverlay());
+        // Gyo dentro del Palacio: todo blanco.
+        event.registerAbove(MyHunterXH.id("pressure"),
                 MyHunterXH.id("palace"), new com.myhunterxh.client.hud.PalaceOverlay());
     }
 
