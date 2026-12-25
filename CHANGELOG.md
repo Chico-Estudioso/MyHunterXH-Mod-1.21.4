@@ -7,6 +7,33 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las cinco Calamidades del Continente, en cuanto haya Blockbench. Detrás de la Segunda Muralla, la próxima gran actualización.
 
+## [0.82.0] — 2026-12-25 — El clan se lleva solo
+
+Llevar un clan ya no pide adivinar nada.
+
+**La guía.** La Sede te dice una sola cosa que hacer ahora, por qué, y tiene un botón que la hace. Si solo falta dinero y lo llevas encima, se ofrece a ponerlo.
+
+**Reclutar.**
+
+- Hasta tres personas vienen a veros y esperan junto a la hoguera. No se van por tardar.
+- Cada una dice qué pide y cómo se consigue. Nadie pide algo que todavía no podáis tener.
+- Si falta algo, la convences con 2.500 Jenny por cada cosa. Sin gustos escondidos ni intentos que se gastan.
+- Si no te convence nadie, buscar a otra gente es gratis una vez al día.
+
+**El trabajo.**
+
+- Cada cual se pone solo donde hace falta. Lo que elijas tú a mano no se mueve.
+- Si algo no rinde, la ficha dice por qué: sin sitio, sin carbón, sin comida, sin cobrar.
+- Sin dinero o sin comida se trabaja a medias, pero nunca se para todo.
+- Quien aprende en el dojo ya no se va de encargo mientras haya para los jornales.
+
+**El pueblo.**
+
+- Una hoguera desde el primer día, y caminos con farolas entre los edificios.
+- La obra enseña cuánto falta y de qué. Lo que se rompe, lo reponen.
+
+**Detrás de la Segunda Muralla** ya hay algo: tres puertas, guaridas y sitios que recuerdan. Todavía no se abre.
+
 ## [0.81.0] — 2026-12-25 — Que todo lo que se vende sirva
 
 Los mercaderes vendían 34 objetos que no hacían nada. Ya sirven todos, y ninguno pega más fuerte: ahorran tiempo.

@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -70,14 +71,15 @@ public final class Works {
 
     /** Un segundo de obra. */
     static void second(ServerLevel level, Clan clan) {
-        double hands = clan.members.stream().filter(m -> m.job == Job.CONSTRUCTOR).mapToDouble(clan::output).sum();
+        double hands = Staff.hands(clan);
         for (Building b : clan.buildings) {
             if (!b.works) continue;
             b.due = Math.min(b.due + hands * NenConfig.COMMON.clanBuildRate.get(), steps(b.kind, b.target).size());
             if (build(level, b, MOST)) {
                 boolean fixed = b.target == b.level;
                 b.finish();
-                clan.settle();
+                Staff.place(clan);
+                Roads.redo(clan);
                 if (!fixed) clan.addFame(15 * (1 << b.level - 1));
                 clan.report(1, fixed ? "fixed" : "built", "@clan.myhunterxh.building." + b.kind.id, "" + b.level);
                 level.playSound(null, b.middle(), net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8F, 1.2F);
@@ -86,6 +88,23 @@ public final class Works {
         }
         if (clan.clock % 5 != 0) return;
         for (Building b : clan.buildings) if (!b.works && b.level > 0) inspect(level, clan, b);
+        camp(level, clan);
+    }
+
+    /** La hoguera, a unos pasos del estandarte: es lo primero que hay, y si se quita se vuelve a encender. */
+    static void camp(ServerLevel level, Clan clan) {
+        if (clan.fire != null && (!level.isLoaded(clan.fire) || level.getBlockState(clan.fire).is(Blocks.CAMPFIRE))) return;
+        for (int r = 3; r <= 14; r++) for (int i = 0; i < 16; i++) {
+            double a = i * Math.PI / 8;
+            BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, clan.banner.offset((int) Math.round(Math.cos(a) * r), 0, (int) Math.round(Math.sin(a) * r)));
+            BlockState on = level.getBlockState(at.below()), now = level.getBlockState(at);
+            boolean busy = clan.buildings.stream().anyMatch(b -> b.covers(at.getX(), at.getZ(), 1));
+            if (busy || !level.isLoaded(at) || Math.abs(at.getY() - clan.banner.getY()) > 3 || !(now.isAir() || now.canBeReplaced()) || !now.getFluidState().isEmpty() || !Plots.isWild(on)
+                    || !on.isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) continue;
+            level.setBlock(at, Blocks.CAMPFIRE.defaultBlockState(), Block.UPDATE_ALL);
+            clan.fire = at;
+            return;
+        }
     }
 
     /** Pone lo que toque. True si ha terminado. */
@@ -135,11 +154,18 @@ public final class Works {
         Plan plan = Plans.of(b.kind, b.level);
         BlockPos at = b.at(plan.coreX, plan.coreY, plan.coreZ);
         if (!level.isLoaded(at)) return;
-        boolean gone = !level.getBlockState(at).is(plan.core().getBlock());
+        BlockState there = level.getBlockState(at);
+        boolean gone = !there.is(plan.core().getBlock());
+        // A los treinta segundos lo reponen, si nadie ha puesto otra cosa en su sitio.
+        if (gone && b.broken && (there.isAir() || there.canBeReplaced()) && ++b.mend >= 6) {
+            level.setBlock(at, plan.core().rotate(b.turn), FLAGS);
+            gone = false;
+        }
         if (gone == b.broken) return;
+        b.mend = 0;
         b.broken = gone;
         clan.settle();
-        if (gone) clan.report(-1, "broken", "@clan.myhunterxh.building." + b.kind.id);
+        clan.report(gone ? -1 : 0, gone ? "broken" : "fixed", "@clan.myhunterxh.building." + b.kind.id);
     }
 
     /** Todo de golpe, para las pruebas y los comandos. */

@@ -11,6 +11,7 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.network.ClanViewPacket;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -71,19 +72,19 @@ public final class ClanActions {
         switch (a[0]) {
             case "rename" -> clan.name = Clans.clean(arg(a, 1), p);
             case "ad" -> { return Recruiting.advertise(clan, p.getRandom()); }
-            case "talk" -> {
-                Candidate c = candidate(clan, arg(a, 1));
-                return c == null ? null : Recruiting.pitch(clan, c, Topic.valueOf(arg(a, 2))).text(c);
-            }
             case "join" -> {
                 Candidate c = candidate(clan, arg(a, 1));
                 if (c == null) return null;
                 Component no = Recruiting.join(clan, c);
-                return no != null ? no : Clan.tr("join.done", c.who.name);
+                return no != null ? no : c.who.job == Job.NINGUNO ? Clan.tr("join.idle", c.who.name) : Clan.tr("join.done", c.who.name, c.who.job.label());
             }
             case "job" -> {
                 Member m = clan.member(UUID.fromString(arg(a, 1)));
                 return m == null ? null : clan.assign(m, Job.valueOf(arg(a, 2)));
+            }
+            case "free" -> {
+                Member m = clan.member(UUID.fromString(arg(a, 1)));
+                if (m != null) clan.free(m);
             }
             case "dismiss" -> {
                 Member m = clan.member(UUID.fromString(arg(a, 1)));
@@ -94,6 +95,7 @@ public final class ClanActions {
                 clan.report(0, "left", m.name);
             }
             case "build" -> { return build(p, clan, BuildingKind.valueOf(arg(a, 1)), Rotation.valueOf(arg(a, 2)), at); }
+            case "raise" -> { return raise(p, clan, BuildingKind.valueOf(arg(a, 1))); }
             case "upgrade" -> { return upgrade(p, clan, clan.building(Integer.parseInt(arg(a, 1)))); }
             case "send" -> {
                 Mission m = clan.mission(Integer.parseInt(arg(a, 1)));
@@ -126,6 +128,10 @@ public final class ClanActions {
                 int in = clan.earn(Mth.clamp(Integer.parseInt(arg(a, 1)), 0, cap.getJenny()));
                 cap.addJenny(-in);
                 NenCapabilityProvider.sync(p);
+            }
+            case "store" -> {
+                int in = Stock.deposit(clan, p.getInventory());
+                return in > 0 ? Clan.tr("stored", in) : Clan.tr("stored.nothing");
             }
             case "withdraw" -> {
                 int out = Mth.clamp(Integer.parseInt(arg(a, 1)), 0, clan.jenny);
@@ -161,6 +167,20 @@ public final class ClanActions {
         if (clan.level() < kind.needs(1)) return Clan.tr("build.level", kind.needs(1));
         // Todo empieza por la Sede.
         return kind != BuildingKind.SEDE && !clan.has(BuildingKind.SEDE) ? Clan.tr("build.seat_first") : null;
+    }
+
+    /** Que elijan ellos dónde: el mejor sitio que haya cerca del estandarte. */
+    private static Component raise(ServerPlayer p, Clan clan, BuildingKind kind) {
+        Component no = refusal(clan, kind);
+        if (no != null) return no;
+        if (!p.server.overworld().isLoaded(clan.banner) || p.level().dimension() != Level.OVERWORLD) return Clan.tr("raise.far");
+        Plots.Plot plot = Plots.find(p.server.overworld(), clan, kind);
+        if (plot == null) return Clan.tr("raise.nowhere", kind.label());
+        no = build(p, clan, kind, plot.turn(), plot.origin());
+        if (no != null && clan.buildings.stream().noneMatch(b -> b.origin.equals(plot.origin()))) return no;
+        BlockPos to = plot.origin().offset(Building.sizeX(kind, plot.turn()) / 2, 0, Building.sizeZ(kind, plot.turn()) / 2).subtract(clan.banner);
+        Direction way = Direction.getApproximateNearest(to.getX(), 0, to.getZ());
+        return Clan.tr("raise.done", kind.label(), Clan.tr("way." + way.getName()), (int) Math.sqrt(to.getX() * to.getX() + to.getZ() * to.getZ()));
     }
 
     private static Component build(ServerPlayer p, Clan clan, BuildingKind kind, Rotation turn, BlockPos origin) {
@@ -211,9 +231,15 @@ public final class ClanActions {
         var world = p.server.overworld();
         if (p.level() != world || p.distanceToSqr(clan.banner.getCenter()) > 24 * 24) return Clan.tr("move.near");
         if (world.getBlockState(clan.banner).is(ModBlocks.CLAN_BANNER.get())) world.setBlockAndUpdate(clan.banner, Blocks.AIR.defaultBlockState());
-        clan.banner = null;
+        if (clan.fire != null && world.getBlockState(clan.fire).is(Blocks.CAMPFIRE)) world.setBlockAndUpdate(clan.fire, Blocks.AIR.defaultBlockState());
+        clan.banner = clan.fire = null;
+        clan.lamps.clear();
         clan.buildings.clear();
-        clan.members.forEach(m -> { if (m.job != Job.CONSTRUCTOR) m.job = Job.NINGUNO; });
+        Roads.redo(clan);
+        clan.members.forEach(m -> {
+            if (m.job != Job.CONSTRUCTOR) m.job = Job.NINGUNO;
+            m.chosen = false;
+        });
         clan.settle();
         Townsfolk.clear(clan);
         p.getInventory().placeItemBackInInventory(new ItemStack(ModBlocks.CLAN_BANNER.get()));

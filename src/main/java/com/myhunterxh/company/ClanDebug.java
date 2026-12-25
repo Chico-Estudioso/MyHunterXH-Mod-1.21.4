@@ -13,8 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -91,27 +89,21 @@ public final class ClanDebug {
 
     /** Lo levanta ya terminado, si cabe en algún sitio alrededor del estandarte, con la puerta hacia él. Null si no cabe. */
     public static Building raise(ServerLevel level, Clan clan, BuildingKind kind, int to) {
-        for (int r = 8; r <= Clan.RADIUS; r++) for (int i = 0; i < 48; i++) {
-            double a = i * Math.PI / 24;
-            int dx = (int) Math.round(Math.cos(a) * r), dz = (int) Math.round(Math.sin(a) * r);
-            Rotation turn = Math.abs(dx) > Math.abs(dz) ? dx > 0 ? Rotation.COUNTERCLOCKWISE_90 : Rotation.CLOCKWISE_90 : dz > 0 ? Rotation.NONE : Rotation.CLOCKWISE_180;
-            BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, clan.banner.offset(dx, 0, dz)).below();
-            BlockPos origin = Plots.corner(kind, turn, ground);
-            if (Plots.problem(level, clan, kind, turn, origin) != null) continue;
-            Building b = new Building(clan.nextId(), kind, origin, turn);
-            clan.buildings.add(b);
-            for (int l = 1; l <= to; l++) {
-                b.begin(l);
-                Works.rush(level, clan, b);
-            }
-            return b;
+        Plots.Plot plot = Plots.find(level, clan, kind);
+        if (plot == null) return null;
+        Building b = new Building(clan.nextId(), kind, plot.origin(), plot.turn());
+        clan.buildings.add(b);
+        for (int l = 1; l <= to; l++) {
+            b.begin(l);
+            Works.rush(level, clan, b);
         }
-        return null;
+        return b;
     }
 
     /** Un clan ya hecho: todos los edificios a ese nivel, con gente y con el Arca llena. */
     public static void town(ServerLevel level, Clan clan, int to) {
         clan.fame = Math.max(clan.fame, Clan.fameFor(new int[] {4, 7, 9}[to - 1]));
+        Works.camp(level, clan); // como al fundarlo de verdad: la hoguera es lo primero
         for (BuildingKind kind : TOWN) if (clan.count(kind) < kind.most) raise(level, clan, kind, to);
         // Con la gente que ya hay en la semilla: repetirla daría a los nuevos el identificador de otros.
         RandomSource random = RandomSource.create(clan.owner.getLeastSignificantBits() + clan.members.size());
@@ -122,6 +114,7 @@ public final class ClanDebug {
         for (Goods.Ware w : Goods.wares()) clan.store(w.item(), 128);
         clan.jenny = Math.max(clan.jenny, 40_000);
         clan.settle();
+        Roads.rush(level, clan);
         Dispatch.refresh(clan, random);
     }
 

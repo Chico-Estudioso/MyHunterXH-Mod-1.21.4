@@ -10,6 +10,7 @@ import net.minecraft.util.RandomSource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.Objects;
 
 /** Los encargos: cuáles hay cada día, a quién se puede mandar, qué opciones tiene y qué pasa al volver. Nadie muere. */
@@ -84,6 +85,32 @@ public final class Dispatch {
     }
 
     public static boolean hasLeader(Errand e, List<Member> team) { return team.stream().anyMatch(m -> m.stars >= e.stars); }
+
+    /** Con esta probabilidad ya compensa salir. */
+    private static final int WORTH = 65;
+
+    /** Quién iría a ese encargo sin dejar el pueblo sin comer ni el dojo a medias: la menos gente que lo saque bien. Vacío si no merece la pena. */
+    public static List<Member> pick(Clan clan, Mission m) {
+        // Quien vende y quien aprende, los últimos; y a quien aprende solo se le saca del dojo si no hay para pagar los jornales.
+        int most = clan.jenny < 6 * clan.wages() ? 2 : 1;
+        for (int reach = 0; reach <= most; reach++) for (int size = 1; size <= TEAM; size++) {
+            int far = reach;
+            List<Member> team = strongest(clan, m.errand, size, who -> (far > 0 || who.job != Job.MERCADER) && (far > 1 || !Dojo.learning(clan, who)));
+            if (refusal(clan, m, team) == null && chance(m.errand, team) >= WORTH) return team;
+        }
+        return List.of();
+    }
+
+    /** Los que mejor lo harían de los que pueden ir, con alguien que tenga el rango que piden. */
+    public static List<Member> strongest(Clan clan, Errand e, int size) { return strongest(clan, e, size, m -> true); }
+
+    private static List<Member> strongest(Clan clan, Errand e, int size, Predicate<Member> who) {
+        List<Member> can = clan.members.stream().filter(m -> m.ready() && m.job != Job.LABRIEGO && who.test(m))
+                .sorted(java.util.Comparator.comparingInt((Member m) -> -m.get(e.first) - m.get(e.second))).toList();
+        List<Member> team = new ArrayList<>(can.subList(0, Math.min(size, can.size())));
+        if (!team.isEmpty() && !hasLeader(e, team)) can.stream().filter(m -> m.stars >= e.stars).findFirst().ifPresent(m -> team.set(team.size() - 1, m));
+        return team;
+    }
 
     // ── Salir y volver ────────────────────────────────────────────────────────
 

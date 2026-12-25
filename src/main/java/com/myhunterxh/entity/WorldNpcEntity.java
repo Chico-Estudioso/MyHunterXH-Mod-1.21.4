@@ -165,6 +165,11 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new OpenShopPacket(vendor));
             return InteractionResult.SUCCESS;
         }
+        boolean civilian = switch (key.getPath()) {
+            case "aldeano_cazador", "periodista", "estudiante_medicina" -> true;
+            default -> false;
+        };
+        if (civilian && hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer sp && com.myhunterxh.company.Clans.invite(sp, this)) return InteractionResult.SUCCESS;
         return super.mobInteract(player, hand);
     }
 

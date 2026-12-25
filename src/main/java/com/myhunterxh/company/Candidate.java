@@ -1,8 +1,6 @@
 package com.myhunterxh.company;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.RandomSource;
 
@@ -11,60 +9,43 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
 
-/** Alguien que ha leído el tablón de la Sede y todavía no se ha decidido. */
+/** Alguien que ha oído hablar del clan y espera junto a la hoguera. Pide una o dos cosas; quien pide más, vale más. */
 public final class Candidate {
-
-    public static final int CONVINCED = 100;
-
     public final Member who;
-    public final List<Topic> likes;
-    public final Topic dislike;
-    /** Lo que ya se le ha contado y no hace falta repetir. */
-    public final Set<Topic> told = EnumSet.noneOf(Topic.class);
-    public int interest;
-    /** Cuántas veces se ha hablado hoy, y el último día que sigue por aquí. */
-    public int talks;
-    public long until;
+    public final List<Topic> asks;
 
-    private Candidate(Member who, List<Topic> likes, Topic dislike, long until) {
+    private Candidate(Member who, List<Topic> asks) {
         this.who = who;
-        this.likes = likes;
-        this.dislike = dislike;
-        this.until = until;
+        this.asks = asks;
     }
 
-    static Candidate fresh(Clan clan, RandomSource random) {
-        List<Topic> topics = new ArrayList<>(List.of(Topic.values()));
+    /** {@code easy}: que solo pida una cama. */
+    static Candidate fresh(Clan clan, boolean easy, RandomSource random) {
+        List<Topic> topics = new ArrayList<>();
+        for (Topic t : Topic.values()) if (t != Topic.CASA && t.within(clan)) topics.add(t);
         Collections.shuffle(topics, new Random(random.nextLong()));
-        // Nadie viene a un clan a que no le den casa.
-        Topic dislike = topics.get(2) == Topic.CASA ? topics.get(3) : topics.get(2);
-        return new Candidate(Member.fresh(Names.free(clan, random), clan.level(), random), List.copyOf(topics.subList(0, 2)), dislike,
-                clan.day() + Recruiting.STAY - 1);
+        int wants = easy ? 0 : Math.min(topics.size(), clan.level() >= 3 && random.nextBoolean() ? 2 : 1);
+        List<Topic> asks = wants == 0 ? List.of(Topic.CASA) : topics.subList(0, wants).stream().sorted().toList();
+        return new Candidate(Member.fresh(Names.free(clan, random), clan.level() + 3 * wants, random), asks);
     }
+
+    /** Lo que pide y el clan aún no tiene. La cama va aparte: sin ella no hay nada que hablar. */
+    public List<Topic> missing(Clan clan) { return asks.stream().filter(t -> t != Topic.CASA && !t.backedBy(clan)).toList(); }
 
     CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.put("who", who.save());
-        tag.putString("like1", likes.get(0).name());
-        tag.putString("like2", likes.get(1).name());
-        tag.putString("dislike", dislike.name());
-        ListTag heard = new ListTag();
-        told.forEach(t -> heard.add(StringTag.valueOf(t.name())));
-        tag.put("told", heard);
-        tag.putInt("interest", interest);
-        tag.putInt("talks", talks);
-        tag.putLong("until", until);
+        tag.putString("asks", String.join(",", asks.stream().map(Topic::name).toList()));
         return tag;
     }
 
     static Candidate load(CompoundTag tag) {
-        Candidate c = new Candidate(Member.load(tag.getCompound("who")), List.of(Topic.valueOf(tag.getString("like1")),
-                Topic.valueOf(tag.getString("like2"))), Topic.valueOf(tag.getString("dislike")), tag.getLong("until"));
-        for (Tag t : tag.getList("told", Tag.TAG_STRING)) c.told.add(Topic.valueOf(t.getAsString()));
-        c.interest = tag.getInt("interest");
-        c.talks = tag.getInt("talks");
-        return c;
+        // Los de antes de poder verlo todo en la ficha guardaban dos gustos.
+        String asks = tag.contains("asks", Tag.TAG_STRING) ? tag.getString("asks") : tag.getString("like1") + "," + tag.getString("like2");
+        EnumSet<Topic> found = EnumSet.noneOf(Topic.class);
+        for (String s : asks.split(",")) for (Topic t : Topic.values()) if (t.name().equals(s)) found.add(t);
+        if (found.isEmpty()) found.add(Topic.CASA);
+        return new Candidate(Member.load(tag.getCompound("who")), List.copyOf(found));
     }
 }

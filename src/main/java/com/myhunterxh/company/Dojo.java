@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -94,6 +95,11 @@ public final class Dojo {
         return best;
     }
 
+    /** ¿Es un alumno al que todavía le pueden enseñar algo? */
+    public static boolean learning(Clan clan, Member m) {
+        return m.job == Job.ALUMNO && Arrays.stream(HunterAttribute.values()).anyMatch(a -> m.get(a) < Member.cap(best(clan, a)));
+    }
+
     /** Un día de entrenamiento. */
     static void train(Clan clan) {
         if (!clan.has(BuildingKind.DOJO)) return;
@@ -103,7 +109,7 @@ public final class Dojo {
             if (mastery == 0) continue;
             for (Member m : students) {
                 int left = Member.cap(mastery) - m.get(a);
-                if (left > 0) m.grow(a.ordinal(), Math.min(left, clan.hungry ? 1 : 2 + mastery));
+                if (left > 0) m.grow(a.ordinal(), Math.min(left, clan.hungry || clan.unpaid ? 1 : 2 + mastery));
             }
         }
     }
@@ -117,6 +123,13 @@ public final class Dojo {
     /** Probabilidad de pasar una prueba, de 0 a 100. */
     public static int chance(Member m, Trial t, int star) {
         return Mth.clamp((int) Math.round(55 + ((m.get(t.first) + m.get(t.second)) / 2.0 - bar(star)) * 3), 5, 98);
+    }
+
+    /** Probabilidad de pasar las tres seguidas para su siguiente estrella. */
+    public static int odds(Member m) {
+        double all = 100;
+        for (Trial t : Trial.values()) all *= chance(m, t, m.stars + 1) / 100.0;
+        return (int) Math.round(all);
     }
 
     /** Por qué no se puede presentar, o null. */

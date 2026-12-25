@@ -112,7 +112,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   - `island/`: reglas de juego (fronteras, vecinos, enemigos, mapa, historia) y `island/training/`, un archivo por entrenamiento.
 - **Continente Oscuro** 🟡: lo que rodea la isla, en la misma dimensión. **Sin confirmar en juego.** Se visita con `/hxh continente <lugar>`.
   Diseño: `DISENO-CONTINENTE-OSCURO.md`.
-  - `dimension/continent/`: `Realm` (distritos), `ContinentShape` (alturas, lava e islas flotantes), `ContinentSite` (42 lugares), los planos y `ContinentPaint`
+  - `dimension/continent/`: `Realm` (distritos), `ContinentShape` (alturas, lava e islas flotantes), `ContinentSite` (los de los tres distritos de fuera, todavía cerrados), los planos y `ContinentPaint`
     (plantas). Sin clases de Minecraft.
   - `worldgen/continent/`: una estructura para todo lo construido y dos *features*, una para el suelo y otra para los bosques.
   - `ArenaProtection`: qué no se rompe.
@@ -147,7 +147,9 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - **Tu clan** 🟡 (`company/`): **sin confirmar en juego**. Diseño en `DISENO-CLAN.md`.
   - `Clans` guarda los del mundo (fichero `myhunterxh_clanes`) y cuenta los segundos; `Clan` es uno: gente, caja, Arca, edificios, encargos y libro.
   - `BuildingKind` y `Plans`: los diez edificios y sus planos a tres niveles. `Plots` dice si caben y `Works` los levanta bloque a bloque y los vigila.
-  - `Job`, `Goods`, `Recruiting`, `Dojo`, `Errand` y `Dispatch`: oficios, lo que producen, el tablón, las clases y exámenes, y los encargos.
+  - `Job`, `Goods`, `Dojo`, `Errand` y `Dispatch`: oficios, lo que producen, las clases y exámenes, y los encargos.
+  - `Topic`, `Candidate` y `Recruiting`: qué pide cada persona, cómo se consigue y cómo entra. `Staff` reparte los oficios. `Advice` es la guía de la Sede.
+  - `Roads`: los caminos entre edificios. La hoguera la enciende `Works`.
   - `Townsfolk` pone en el mundo a la gente (`ClanMemberEntity`, no se guarda) y decide qué hace cada uno según la hora. La cara la pinta `client/entity/MemberSkins`.
   - Lo que pide el cliente llega siempre por `ClanActions`. Pantallas: `ClanScreen`, `ClanNameScreen` y `PlotPlacer`, que enseña el edificio en su sitio.
 - **El Sin Nombre** 🟡 (`nameless/`, `dimension/nameless/`): la dimensión de después del final, **sin confirmar en juego**. Diseño en `DISENO-SIN-NOMBRE.md`, cifras en `BALANCE.md` §20.

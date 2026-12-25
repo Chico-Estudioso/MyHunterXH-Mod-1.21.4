@@ -107,6 +107,10 @@ public final class GatePlan {
         b.ball(cx, 49, cz - 20, 2.4, (x, y, z) -> Blocks.RUNE);
     }
 
+    /** Media anchura de las hojas de una puerta sellada, y su alto sin contar el arco. */
+    public static final int SEALED_HALF = 17;
+    private static final int SEALED_TOP = 50;
+
     /** Puerta sellada de la Segunda Muralla: más baja, sin guardianes y sin rendija. Mira hacia el centro. */
     static void sealed(Brush b, double towards) {
         double cos = Math.cos(towards), sin = Math.sin(towards);
@@ -119,15 +123,40 @@ public final class GatePlan {
                 if (side > 17) {
                     b.box(x, base, z, x, 78 - Math.max(0, -deep) * 2 - (side - 17), z, wall);
                 } else if (deep >= -4) {
+                    double arch = arch(side);
                     for (int y = base; y <= 78; y++) {
-                        double arch = 50 + 14 * Math.sqrt(1 - Brush.sq(side / 18.0));
-                        boolean leaf = y < arch;
-                        if (!leaf) b.set(x, y, z, wall.at(x, y, z));
-                        else if (deep >= 0) b.set(x, y, z, deep > 1 ? Blocks.CONFIN : side == 0 ? "polished_blackstone"
-                                : Math.abs(Math.hypot(along, y - 30) - 11) < 1.1 || Math.abs(Math.hypot(along, y - 30) - 4) < 0.9 ? Blocks.RUNE : Blocks.DOOR);
+                        if (y >= arch || y < 0) b.set(x, y, z, wall.at(x, y, z));
+                        else if (deep >= 0) b.set(x, y, z, deep < SEALED_THICK ? leaf(along, y) : Blocks.AIR); // detrás, el túnel hasta el desfiladero
                     }
                 }
             }
         }
+    }
+
+    private static final int SEALED_THICK = 2;
+
+    private static double arch(int side) { return SEALED_TOP + 14 * Math.sqrt(1 - Brush.sq(side / 18.0)); }
+
+    private static String leaf(int along, int y) {
+        double d = Math.hypot(along, y - 30);
+        return along == 0 ? "polished_blackstone" : Math.abs(d - 11) < 1.1 || Math.abs(d - 4) < 0.9 ? Blocks.RUNE : Blocks.DOOR;
+    }
+
+    /** Un bloque de las hojas: dónde está, contado desde el centro de la puerta, a cuántas columnas de la junta y de qué es. */
+    public record Leaf(int x, int y, int z, int side, String block) {}
+
+    /** Las dos hojas de una puerta sellada, bloque a bloque: para abrirlas y cerrarlas. */
+    public static java.util.List<Leaf> sealedLeaves(ContinentSite gate) {
+        double towards = Math.atan2(gate.z - com.myhunterxh.dimension.island.IslandShape.CENTER_Z, gate.x - com.myhunterxh.dimension.island.IslandShape.CENTER_X);
+        double cos = Math.cos(towards), sin = Math.sin(towards);
+        java.util.List<Leaf> out = new java.util.ArrayList<>();
+        for (int x = -20; x <= 20; x++) {
+            for (int z = -20; z <= 20; z++) {
+                int along = (int) Math.round(-x * sin + z * cos), deep = (int) Math.round(x * cos + z * sin), side = Math.abs(along);
+                if (side > SEALED_HALF || deep < 0 || deep >= SEALED_THICK) continue;
+                for (int y = 0; y < arch(side); y++) out.add(new Leaf(x, y, z, side, leaf(along, y)));
+            }
+        }
+        return out;
     }
 }

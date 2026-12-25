@@ -234,7 +234,7 @@ public class ContinentMapScreen extends NenScreen {
         return switch (s.kind) {
             case GATE -> true;
             case WONDER, SEALED_GATE -> state.isExplored(ExpeditionState.cell(s.x, s.z)) || state.isGuest();
-            case SEAL -> zoom >= 1.8F && (state.isGuest() || Districts.isReached(state, s.realm));
+            case SEAL, MEMORY -> zoom >= 1.8F && (state.isGuest() || Districts.isReached(state, s.realm));
             default -> state.isGuest() || Districts.isReached(state, s.realm);
         };
     }
@@ -245,7 +245,7 @@ public class ContinentMapScreen extends NenScreen {
             if (!isShown(state, s)) continue;
             int cx = (int) Math.round(sx(s.x)), cy = (int) Math.round(sy(s.z));
             boolean strong = s == site || s == hovered;
-            int color = mark(state, s), r = s.kind == ContinentSite.Kind.SEAL ? 2 : 3;
+            int color = mark(state, s), r = s.kind == ContinentSite.Kind.SEAL || s.kind == ContinentSite.Kind.MEMORY ? 2 : 3;
             g.pose().pushPose();
             g.pose().translate(0, 0, 20);
             NenUI.disc(g, cx, cy, r + (strong ? 2 : 1), strong ? 0xFFFFFFFF : 0xFF12101C);
@@ -271,6 +271,8 @@ public class ContinentMapScreen extends NenScreen {
             case LAIR -> state.hasBreath(s.realm) ? GOOD : Districts.isLairOpen(state, s.realm) ? 0xFFFF5A4A : 0xFF6A3A3A;
             case WONDER -> 0xFFD8A0FF;
             case SEALED_GATE -> 0xFF8A8496;
+            case BONFIRE -> 0xFF6A5A4A;
+            case MEMORY -> 0xFF8A6A3A;
         };
     }
 
@@ -338,7 +340,7 @@ public class ContinentMapScreen extends NenScreen {
             case LAIR -> state.hasBreath(realm) ? "endured" : Districts.isLairOpen(state, realm) ? "open" : "sealed";
             case GATE -> state.isOpen() ? "open" : "closed";
             case WONDER -> "";
-            case SEALED_GATE -> "later";
+            case SEALED_GATE, BONFIRE, MEMORY -> "later";
         };
         if (!now.isEmpty()) {
             Component text = Component.translatable("expedition.myhunterxh.map." + now);

@@ -41,6 +41,10 @@ public class ClanMemberEntity extends AbstractNenNpc implements Coach {
     private Lesson lesson;
     private boolean shade;
     private int stuck;
+    /** Lo más cerca que ha estado de donde va, y a dónde iba. */
+    private double nearest;
+    private net.minecraft.world.phys.Vec3 bound = net.minecraft.world.phys.Vec3.ZERO;
+    private boolean visits;
 
     public ClanMemberEntity(EntityType<? extends ClanMemberEntity> type, Level level) { super(type, level); }
 
@@ -55,12 +59,18 @@ public class ClanMemberEntity extends AbstractNenNpc implements Coach {
     @Override
     protected void registerGoals() { goalSelector.addGoal(0, new FloatGoal(this)); }
 
-    public void dress(Member m) {
+    public void dress(Member m) { dress(m, false); }
+
+    /** {@code visitor}: ha venido a ver el clan y aún no es de nadie. */
+    public void dress(Member m, boolean visitor) {
+        visits = visitor;
         entityData.set(DATA_ID, Optional.of(m.id));
         entityData.set(DATA_SEED, m.seed);
         entityData.set(DATA_JOB, m.job.ordinal());
-        setCustomName(Component.literal(m.name));
+        setCustomName(visitor ? Component.translatable("clan.myhunterxh.visitor", m.name) : Component.literal(m.name));
     }
+
+    public boolean visits() { return visits; }
 
     public UUID memberId() { return entityData.get(DATA_ID).orElse(null); }
     public long seed() { return entityData.get(DATA_SEED); }
@@ -84,7 +94,13 @@ public class ClanMemberEntity extends AbstractNenNpc implements Coach {
         if (dx * dx + dz * dz > 1.2 || Math.abs(task.at().y - getY()) > 1.5) {
             setPosture(Posture.NONE);
             if (getNavigation().isDone() || tickCount % 40 == 0) getNavigation().moveTo(task.at().x, task.at().y, task.at().z, task.pace());
-            if (++stuck > 40) { // veinte segundos sin llegar: algo le corta el paso
+            double left = task.at().distanceToSqr(position());
+            if (bound.distanceToSqr(task.at()) > 4 || left < nearest - 1) { // va a otro sitio, o se va acercando
+                bound = task.at();
+                nearest = left;
+                stuck = 0;
+            }
+            if (++stuck > 24) { // doce segundos sin acercarse: algo le corta el paso
                 teleportTo(task.at().x, task.at().y, task.at().z);
                 stuck = 0;
             }
@@ -103,7 +119,7 @@ public class ClanMemberEntity extends AbstractNenNpc implements Coach {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (player instanceof ServerPlayer p && hand == InteractionHand.MAIN_HAND && lesson == null) {
             triggerAnim("greet");
-            if (Clans.of(p.server).owned(p) != null && Clans.of(p.server).owned(p).member(memberId()) != null) Clans.open(p, "member:" + memberId());
+            Clans.talk(p, memberId());
         }
         return InteractionResult.SUCCESS;
     }

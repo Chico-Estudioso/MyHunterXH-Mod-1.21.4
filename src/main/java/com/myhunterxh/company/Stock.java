@@ -38,12 +38,13 @@ public enum Stock {
     /** Cuánto hay, entre el Arca y la mochila. */
     public int count(Clan clan, Inventory bag) {
         int n = stored.stream().mapToInt(clan::stock).sum();
-        for (ItemStack s : bag.items) if (counts.test(s)) n += s.getCount();
+        if (bag != null) for (ItemStack s : bag.items) if (counts.test(s)) n += s.getCount();
         return n;
     }
 
     private void spend(Clan clan, Inventory bag, int amount) {
         for (Item i : stored) amount -= clan.take(i, amount);
+        if (bag == null) return;
         for (ItemStack s : bag.items) {
             if (amount <= 0) return;
             if (!counts.test(s)) continue;
@@ -63,5 +64,46 @@ public enum Stock {
     static void pay(Clan clan, Inventory bag, BuildingKind.Cost cost) {
         clan.jenny -= cost.jenny();
         for (Stock s : values()) s.spend(clan, bag, of(cost, s));
+    }
+
+    /** Pagarlo solo con lo del Arca. Para las pruebas. */
+    public static void payFor(Clan clan, BuildingKind.Cost cost) { pay(clan, null, cost); }
+
+    /** Lo que falta para pagarlo, en una frase: «32 Troncos, 1.200 Jenny». */
+    static Component lacking(Clan clan, Inventory bag, BuildingKind.Cost cost) {
+        net.minecraft.network.chat.MutableComponent out = Component.empty();
+        for (Stock s : values()) {
+            int left = of(cost, s) - s.count(clan, bag);
+            if (left > 0) out.append(out.getSiblings().isEmpty() ? "" : ", ").append(left + " ").append(s.label());
+        }
+        int money = (int) (cost.jenny() + 3 * clan.wages() - clan.jenny);
+        if (cost.jenny() > 0 && money > 0) out.append(out.getSiblings().isEmpty() ? "" : ", ").append(String.format("%,d Jenny", money));
+        return out;
+    }
+
+    // ── Dejar cosas en el Arca ────────────────────────────────────────────────
+
+    /** Como qué se guarda eso en el Arca; null si al clan no le sirve. */
+    private static Item storedAs(ItemStack stack) {
+        for (Stock s : values()) if (s.counts.test(stack)) return s.stored.get(0);
+        if (Goods.food().contains(stack.getItem())) return stack.getItem();
+        return Goods.wares().stream().anyMatch(w -> w.item() == stack.getItem()) ? stack.getItem() : null;
+    }
+
+    /** ¿Lleva encima algo de comer que valga para el clan? */
+    static boolean carries(Inventory bag) { return bag != null && bag.items.stream().anyMatch(s -> Goods.food().contains(s.getItem())); }
+
+    /** Deja en el Arca todo lo que le sirva al clan de lo que lleva encima. Dice cuántas cosas. */
+    static int deposit(Clan clan, Inventory bag) {
+        int moved = 0;
+        for (ItemStack s : bag.items) {
+            Item as = s.isEmpty() ? null : storedAs(s);
+            int in = as == null ? 0 : Math.min(s.getCount(), clan.room() - clan.stock(as));
+            if (in <= 0) continue;
+            clan.store(as, in);
+            s.shrink(in);
+            moved += in;
+        }
+        return moved;
     }
 }

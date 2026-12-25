@@ -513,4 +513,179 @@ La última hoja está en la guarida de Zobae:
 >
 > *(Tercer renacer.)*
 
-🟦 Lo que hay detrás es la siguiente actualización grande. Las tres puertas selladas ya se ven.
+Lo que hay detrás es la Parte 4.
+
+---
+
+## Parte 4 — Los que se quedaron 🟨
+
+Reglas y lugares: [`DISENO-SEGUNDA-MURALLA.md`](DISENO-SEGUNDA-MURALLA.md). Todo es propuesta: los nombres, el giro y el final se pueden cambiar.
+
+Empieza **al renacer por tercera vez** y termina cuando se puede **renacer por cuarta**.
+
+**De qué va.** Quien renace pierde a todo el mundo: nadie se acuerda de él. Aquí se conoce a alguien que lleva cincuenta años haciendo lo contrario.
+
+### Escena 13 — Un número 🟨
+
+*(Al despertar del tercer renacer.)*
+
+> **Netero:** Hola. Vienes de fuera. No me preguntes cómo lo sé.
+>
+> **Netero:** Ciento cuarenta y seis. Perdona, no sé por qué he dicho ese número.
+
+*(Al recuperar la primera estrella.)*
+
+> **CUARTO ACTO**
+> *Los que se quedaron*
+>
+> **Netero:** De aquella expedición volvieron tres. Siempre lo contamos así: volvieron tres. Nadie dice nunca el otro número.
+>
+> **Netero:** Hay una segunda muralla. Los que han llegado a tocarla dicen que al otro lado se oye a alguien contar.
+
+### Arco 9 — Los nombres (Las Fraguas)
+
+**La puerta**
+
+> *(Pones la mano en la piedra. Está tibia. Al otro lado, alguien deja de contar.)*
+>
+> **Voz:** Ciento cuarenta y... ¿Cuántos sois?
+>
+> **Voz:** Uno. Siempre viene uno. Nosotros éramos ciento cuarenta y nueve y tampoco bastó.
+>
+> **Voz:** Esta puerta no la cerró el Continente. La cerré yo, por dentro, para que lo de aquí no saliera.
+>
+> **Voz:** Si estás vivo de verdad, sabrás contestar. Repite conmigo.
+>
+> *(La Llamada: tres técnicas.)*
+>
+> **Voz:** Vivo, entonces. Qué raro. Entra. Y si oyes martillazos, no te aprendas el ritmo.
+
+**La hoguera**
+
+> «Cuento cada noche. Si me salto a alguien, empiezo otra vez. Somos ciento cuarenta y seis. —Beyra»
+
+**El primer recuerdo**
+
+> *(Es una chapa de latón. La ceniza se cae sola al tocarla.)*
+>
+> **Beyra:** Ahí hay alguien. No se mueren, ¿sabes? Pero se les va quedando todo por el camino. Lo primero, el nombre.
+
+**Las chapas**
+
+| Quién | Qué pone, o qué se sabe |
+|---|---|
+| Mateo Ruiz | Enterró a su hermano, y al día siguiente preguntó de quién era la tumba |
+| Andrés Ruiz | El hermano. Por detrás de la chapa: «Si la encuentras, dásela a Mateo» |
+| Hale | Llevaba la sal contada para cien días. Le sobró la de diez |
+| Osk | Venía de herrero. Fue quien oyó primero el martillo. Dijo que llevaba mal el compás |
+| Vendel | Se apuntó con el nombre de otro. El suyo no estaba en ninguna lista. Ahora sí |
+| Pell | Quien menos años tenía. Mintió con la edad y todo el mundo lo sabía |
+| Sorna | Hacía las chapas. La suya está en blanco: la dejó para el final |
+
+**Tizne**
+
+> *(El martillo no para. Nunca ha parado. Debajo del yunque hay latón fundido, y en el latón, letras.)*
+
+> **Beyra:** Ha parado. Cincuenta años, y ha parado. Ya tengo cómo llamarlos.
+
+### Arco 10 — Las caras (Mar Colgante)
+
+**La puerta**
+
+> **Beyra:** Los de ahí no te van a hacer daño. Solo miran. Es ella la que no deja de mirar.
+>
+> **Beyra:** Repite. Esta vez son cuatro.
+
+**La hoguera**
+
+> «Tengo los nombres y no sé de quién son. Esta mañana he llamado a Hale y me ha contestado otra persona. —Beyra»
+
+**Los reflejos.** Charcos en los que se ve a alguien que no eres tú.
+
+| Quién | Qué se ve |
+|---|---|
+| Iria | Se reía con toda la cara. Es lo que más se ve desde el agua |
+| Bastian | Se tapaba la cicatriz con la mano. Aquí no se la tapa |
+| Las gemelas Nott | Una se fue a por agua. La otra se quedó mirando su reflejo, por si volvía |
+| Cadmo | Dibujaba a los demás. Nadie dibujó a Cadmo, así que lo hizo el mar |
+| Wim | Perdió las gafas el primer día. Nunca vio el Continente con claridad. Decía que mejor |
+| Ofelia Marr | Miraba atrás en cada loma, por si alguien se quedaba. Al final se quedó ella |
+| Tarn | Tiene los ojos cerrados. Parece que está contando |
+
+**Numa**
+
+> *(El agua no se mueve. Tú sí te mueves, y tu reflejo llega tarde.)*
+
+> **Beyra:** Hale tiene los ojos verdes. Se me había olvidado que alguien pudiera tener los ojos verdes.
+
+### Arco 11 — Las voces (Tierra Viva)
+
+**La puerta**
+
+> **Beyra:** Esta la cerré la última. Y tardé, porque desde aquí se oye cantar.
+>
+> **Beyra:** Cinco. Y no te sientes.
+
+**La hoguera**
+
+> «Los llamo por su nombre y me miran. Ya saben que soy yo. Pero no contestan. —Beyra»
+
+**Los ecos.** Pliegues del suelo que repiten lo que oyeron.
+
+| Quién | Qué se oye |
+|---|---|
+| Jun | Cantaba para que la fila no se perdiera en la niebla. Nana se aprendió la canción |
+| La doctora Aske | «No puedo curar a quien no se muere.» Lo repite, sin enfado |
+| Lev | Contaba chistes muy malos. Sigue. Siguen siendo malos |
+| Miren | Habla con alguien. Por los silencios, se nota que le contestan |
+| El guía | Nadie le preguntó cómo se llamaba. Dice: «Por aquí. Por aquí. Por aquí» |
+| Halloran | Reza, pero solo la mitad. La otra mitad la decía otro |
+| El capitán Rhoe | «¿Estamos todos?» Y luego espera |
+
+**Nana**
+
+> *(Es una nana. La conoces. No sabes de qué, porque de ti tampoco se acuerda ya nadie que te la cantara.)*
+
+### Escena 14 — La cuenta 🟨
+
+*(Al borde de la Boca. Ya no hay piedra en medio y, aun así, no se la ve.)*
+
+> **Rhoe:** ¿Estamos todos?
+>
+> **Beyra:** Ciento cuarenta y cuatro. Ciento cuarenta y cinco. Y yo.
+>
+> **Beyra:** Ciento cuarenta y seis. Es la primera vez que me sale.
+>
+> **Beyra:** Dorn escribió que las Puertas ya estaban abiertas y que nadie preguntó quién las abrió. Las abrí yo. La otra vez.
+>
+> **Beyra:** Vine sola y perdí. Volví a empezar, sin nadie que supiera quién era, y pensé: la próxima vez traigo gente. Traje a ciento cuarenta y ocho.
+>
+> **Beyra:** Por eso los cuento. Yo sé lo que es que no se acuerde nadie.
+
+> **Beyra:** Al que os espera en el Palacio le gusta que lo llamen el Primero. No lo es. Fue el primero que volvió a casa.
+>
+> **Beyra:** Se llama Iven. A él se le ha olvidado. Díselo.
+
+**La pregunta**
+
+> **Beyra:** Cincuenta años diciendo sus nombres cada noche. Estoy cansada. ¿Qué hago con la cuenta?
+
+| Respuesta | Qué dice Beyra | Título |
+|---|---|---|
+| «Dámela. Los cuento yo» | «Despacio, entonces. Y si te saltas a alguien, vuelves a empezar» | **Quien cuenta** |
+| «Déjalos descansar» | «Sí... Sí. Que alguien apague la luz al salir» *(Las hogueras bajan. Solo un poco)* | **Quien apagó la luz** |
+| «Sigue tú. Vendré a verte» | «Eso dicen todos. *(Una pausa.)* Tú vuelves mucho, ¿no?» | **Quien vuelve** |
+
+### Escena 15 — El segundo 🟨
+
+> **El Primero:** Has tardado. Eso es que había alguien.
+>
+> *(Se lo dices.)*
+>
+> **El Primero:** ...Dilo otra vez.
+>
+> **El Primero:** Iven. Iven. *(Lo prueba, como un abrigo viejo.)* Me queda pequeño.
+>
+> **El Primero:** Así que nunca fui el primero. No sabes qué descanso.
+>
+> *(Cuarto renacer. Desde aquí se le llama Iven.)*

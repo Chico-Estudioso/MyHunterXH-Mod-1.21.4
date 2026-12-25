@@ -13,6 +13,8 @@ public final class ContinentPlan {
     }
 
     public static void draw(ContinentSite site, Brush b, CampPlan.Places places) {
+        // Las islas del Mar Colgante nacen con hierba: se quita de donde se construye.
+        if (site.isle() > 0) b.disc(0, 0, 0, site.kind == ContinentSite.Kind.LAIR ? 46 : site.kind == ContinentSite.Kind.BONFIRE ? 12 : 7, 0, 1, (x, y, z) -> Blocks.AIR);
         switch (site.kind) {
             case GATE -> GatePlan.draw(b);
             case CAMP -> CampPlan.camp(b, places);
@@ -20,7 +22,10 @@ public final class ContinentPlan {
             case SEAL -> CampPlan.seal(b, site.realm, site.index);
             case LAIR -> LairPlan.draw(b, site.realm);
             case WONDER -> WonderPlan.draw(b, site.realm);
+            case BONFIRE -> LostPlan.bonfire(b, site.realm);
+            case MEMORY -> LostPlan.memory(b, site.realm, site.index);
             case SEALED_GATE -> GatePlan.sealed(b, Math.atan2(site.z - IslandShape.CENTER_Z, site.x - IslandShape.CENTER_X));
         }
+        if (site.isle() > 0) LostPlan.current(b, site);
     }
 }

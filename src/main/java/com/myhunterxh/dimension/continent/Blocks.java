@@ -17,5 +17,5 @@ final class Blocks {
     static final String SALT = MOD + "salt_crust", WHITE = MOD + "white_monolith";
     static final String ASH = MOD + "ash", CINDER = MOD + "cinder_rock";
     static final String FLESH = MOD + "living_flesh", VEIN = MOD + "vein_flesh";
-    static final String SEAL = MOD + "seal_stone", ALTAR = MOD + "calamity_altar", BEACON = MOD + "expedition_beacon";
+    static final String SEAL = MOD + "seal_stone", ALTAR = MOD + "calamity_altar", BEACON = MOD + "expedition_beacon", MEMORY = MOD + "memory_plate";
 }

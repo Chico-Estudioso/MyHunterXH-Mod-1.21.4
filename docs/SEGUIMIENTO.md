@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Recién hecho** | Ciencia Quimera: todo lo que venden los mercaderes sirve para algo (#312) |
-| **Siguiente** | Lo que espera a Blockbench: criaturas del Continente (bloque 10) y razas (bloque 14) |
-| **Esperando al autor** | D8–D23 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T144 |
+| **Recién hecho** | Tu clan se lleva solo: una guía, reclutar sin adivinanzas y oficios que se reparten solos (#313) |
+| **Siguiente** | El Creador de Hatsus crece con cada Calamidad, y el voto del tercer acto (bloque 17). Luego, el cuarto acto (bloque 16) |
+| **Esperando al autor** | D8–D29 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T149 |
 
 ## Cómo se lee
 
@@ -204,6 +204,10 @@ Diseño: [`DISENO-CLAN.md`](DISENO-CLAN.md).
 | L6 | Exámenes y rangos | 🔀 | #309 |
 | L7 | Misiones y expediciones | 🔀 | #309 |
 | L8 | Pantalla del clan | 🔀 | #309 |
+| L9 | La guía: un solo consejo y un botón que lo hace | 🔀 | #313 |
+| L10 | Reclutar sin adivinanzas: cada persona dice qué pide y cómo se consigue | 🔀 | #313 |
+| L11 | Los oficios se reparten solos y nada para el pueblo del todo | 🔀 | #313 |
+| L12 | Hoguera, caminos con farolas y obras que enseñan lo que falta | 🔀 | #313 |
 
 ### Bloque 13 — Más allá
 
@@ -236,6 +240,47 @@ Diseño al final de [`DISENO-CIENCIA-QUIMERA.md`](DISENO-CIENCIA-QUIMERA.md).
 | Q3 | Estatuas de esencia: valen por los usos de la técnica anterior | 🔀 | #312 |
 | Q4 | Despertar a una Calamidad con su Aliento | 🔀 | #312 |
 | Q5 | La Mesa de Alquimia, en tres pestañas | 🔀 | #312 |
+
+### Bloque 16 — Detrás de la Segunda Muralla (cuarto acto)
+
+Diseño en [`DISENO-SEGUNDA-MURALLA.md`](DISENO-SEGUNDA-MURALLA.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| S1 | Tres puertas que se abren contestando a quien llama | 🔨 Construidas y cerradas | #313 |
+| S2 | Tres maneras nuevas de aguantar la presión | 🎨 | |
+| S3 | Veintiún recuerdos | 🔨 Los sitios; falta lo que cuentan | #313 |
+| S4 | Corrientes para subir a las islas | 🎨 | |
+| S5 | Guaridas de Tizne, Numa y Nana | 🔨 Construidas; falta la prueba | #313 |
+| S6 | Beyra y la decisión | 🎨 | |
+| S7 | El cuarto renacer | 🎨 | |
+
+### Bloque 17 — El Creador y las Calamidades
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| B1 | Cada Calamidad enseña algo nuevo al Creador | 🔨 | |
+| B2 | Lo que puede dar un Hatsu creado sube con las Calamidades | 🔨 | |
+| B3 | El voto del tercer acto: tres Hatsus, los tres tuyos | 🎨 | |
+| B4 | Cumplir el voto y su premio | 🎨 | |
+
+### Bloque 18 — La túnica del clan
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| V1–V5 | Traje entero que pintas tú, pegatinas y accesorios que se esconden | ⬜ | |
+
+### Bloque 19 — La forma híbrida
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| Y1–Y3 | Fundirte con una bestia de Nen | ⛔ Falta Blockbench | |
+
+### Bloque 20 — Bloque extra, modular
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| J1–J2 | Las otras ideas del autor, en piezas que sirvan para otro mod | ⬜ Falta que las pase | |
 
 ### En paralelo
 
@@ -406,12 +451,31 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T142 | Regalar una seda | #312 | 🔀 | A un instructor de ese tipo |
 | T143 | Despertar a una Calamidad | #312 | 🔀 | **Lo más importante.** Con su Aliento en la mano, en el altar de una guarida ya superada. ¿Es difícil de verdad? ¿El premio compensa? |
 | T144 | La Mesa con pestañas | #312 | 🔀 | Que se encuentre todo |
+| T145 | Seguir la guía del clan | #313 | 🔀 | **Lo más importante.** Un rato haciendo solo lo que dice la Sede. ¿Se entiende siempre qué toca y por qué? |
+| T146 | Reclutar | #313 | 🔀 | Que se vea qué pide cada persona. Ir sin algo y convencerla con dinero |
+| T147 | No tocar los oficios | #313 | 🔀 | Que nadie se quede sin hacer nada habiendo un puesto, y que lo elegido a mano no se mueva |
+| T148 | El pueblo creciendo | #313 | 🔀 | Hoguera, caminos y farolas entre edificios. ¿Es bonito? |
+| T149 | Romper algo del pueblo | #313 | 🔀 | Un yunque o una cama: tienen que reponerlo |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-25 — El clan se lleva solo (#313)
+
+- **Pedido por el autor:** que reclutar sea fácil, que no haya problemas de trabajo y que la aldea se forme bien. L9–L12.
+- **Cómo se ha depurado:** la CI juega sesenta días de clan **pulsando solo el botón de la guía**. Lo que encontró, y ya está arreglado:
+  - El pueblo crecía sin levantar nunca el dojo: se gastaba lo ahorrado en lo barato. Ahora se ahorra para lo que toca.
+  - Quien aprendía se iba de encargo y no aprendía. Ahora va en último lugar, y solo si no hay para los jornales.
+  - Con el dojo antes que el mercado, el dinero se acababa. Ahora va antes lo que da dinero.
+- **Ya no puede pasar:** que alguien pida algo que aún no se puede tener, que el pueblo entero se pare por falta de dinero, ni que haya gente sin
+  oficio con un puesto libre.
+- **El cuarto acto, a medias:** guion y diseño escritos, y los lugares de detrás de la Segunda Muralla ya construidos. **Siguen cerrados.**
+- **Apuntado del mismo mensaje:** bloques 17 a 20 del plan. El Creador y las Calamidades va a continuación.
+- **Decidido por mi cuenta, por confirmar:** las cifras de `BALANCE.md` §19 y D24–D27.
+- **Sin probar en juego:** T145–T149.
 
 ### 2026-12-25 — Que todo lo que se vende sirva (#312)
 

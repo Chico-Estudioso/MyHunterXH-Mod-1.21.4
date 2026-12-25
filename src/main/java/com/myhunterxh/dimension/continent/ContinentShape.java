@@ -122,7 +122,9 @@ public final class ContinentShape {
     }
 
     /** Sin contar los lugares fijos. */
-    static double natural(double x, double z) {
+    static double natural(double x, double z) { return natural(x, z, true); }
+
+    private static double natural(double x, double z, boolean passes) {
         double dx = dx(x), dz = dz(z), calm = calm(dx, dz);
         double wx = warpX(x, z, calm), wz = warpZ(x, z, calm);
         double r = Math.hypot(wx, wz);
@@ -137,9 +139,13 @@ public final class ContinentShape {
             double coast = toCoast(x, z);
             if (coast < 110) h = lerp(smooth((110 - coast) / 120), h, 12);
         }
-        // Segunda Muralla: una cordillera cerrada, sin pasos.
+        // Segunda Muralla: una cordillera cerrada, partida solo detrás de sus tres puertas.
         double wall = smooth(1 - Math.abs(r - (WALL_IN + WALL_OUT) / 2.0) / 235);
-        if (wall > 0) h = lerp(wall, h, Math.max(h, 222 + 20 * fbm(x / 90, z / 90, 3, 221)));
+        if (wall > 0) {
+            double top = Math.max(h, 222 + 20 * fbm(x / 90, z / 90, 3, 221));
+            h = lerp(wall, h, top);
+            if (passes) h = gorge(dx, dz, h, wall, x, z, r, wx, wz);
+        }
 
         // El Confín: por dentro, un acantilado; por fuera, una ladera larga.
         if (r < RIM_OUT + 160) {
@@ -153,6 +159,50 @@ public final class ContinentShape {
             h = lerp(cliff, seabed(x, z, r), h);
         }
         return passage(dx, dz, h, x, z);
+    }
+
+    /** Hacia dónde miran las tres puertas de la Segunda Muralla, en el orden de {@link Realm#outer()}. */
+    static final int[] GATE_ANGLES = {120, 240, 0};
+    /** Media anchura del desfiladero, y lo que se allana delante de la puerta. */
+    private static final double GORGE = 17, PORCH = 46;
+
+    /** Aparte: la muralla serpentea, así que las puertas se buscan andando hacia fuera hasta dar con ella. */
+    private static final class Passes {
+        static final double[] DISTANCE = new double[GATE_ANGLES.length], FLOOR = new double[GATE_ANGLES.length];
+
+        static {
+            for (int i = 0; i < GATE_ANGLES.length; i++) {
+                double c = Math.cos(Math.toRadians(GATE_ANGLES[i])), s = Math.sin(Math.toRadians(GATE_ANGLES[i]));
+                int d = 5_600;
+                while (d < 7_600 && realmAt(IslandShape.CENTER_X + c * d, IslandShape.CENTER_Z + s * d) != Realm.MURALLA) d += 4;
+                DISTANCE[i] = d - 20;
+                FLOOR[i] = Math.ceil(natural(IslandShape.CENTER_X + c * (d - 20), IslandShape.CENTER_Z + s * (d - 20), false));
+            }
+        }
+    }
+
+    /** A qué distancia del centro está la puerta de un distrito de fuera, y a qué altura se pisa. */
+    static double gateDistance(int i) { return Passes.DISTANCE[i]; }
+    static int gateFloor(int i) { return (int) Passes.FLOOR[i]; }
+
+    /** El desfiladero que hay detrás de cada puerta sellada: de su umbral al suelo del distrito de fuera. */
+    private static double gorge(double dx, double dz, double h, double wall, double x, double z, double r, double wx, double wz) {
+        for (int i = 0; i < GATE_ANGLES.length; i++) {
+            double c = Math.cos(Math.toRadians(GATE_ANGLES[i])), s = Math.sin(Math.toRadians(GATE_ANGLES[i]));
+            double along = dx * c + dz * s, side = Math.abs(dz * c - dx * s);
+            if (along < 5_400 || side > 60) continue;
+            double t = along - Passes.DISTANCE[i];
+            if (t < -PORCH) return h;
+            double wide = t < 30 ? GORGE : GORGE + 7 * noise(along / 34, i * 9.1, 251);
+            double open = (1 - smooth((side - wide) / 11)) * smooth((t + PORCH) / 26);
+            if (open <= 0) return h;
+            double out = belt(Realm.outer(), x, z, r, wx, wz);
+            // El del Mar Colgante acaba en una playa, no bajo el agua.
+            if (out < SEA + 5) out = lerp(smooth(wall * 4), out, SEA + 5);
+            double floor = lerp(smooth((t - 24) / 330), Passes.FLOOR[i], out) + (t < 30 ? 0 : 1.5 * noise(x / 14, z / 14, 253));
+            return lerp(open, h, floor);
+        }
+        return h;
     }
 
     /** El canal que cruza el Confín y la bahía donde desemboca. */
@@ -398,7 +448,24 @@ public final class ContinentShape {
         double far = Math.hypot(dx(x), dz(z));
         if (far < RIM_OUT || far > LIMIT) return Slab.EMPTY;
         Realm realm = realmAt(x, z);
+        if (realm == Realm.MAR_COLGANTE) {
+            Slab home = isle(x, z);
+            if (home.exists()) return home;
+        }
         return hanging(realm, x, z, 0);
+    }
+
+    /** La isla que sostiene un lugar del Mar Colgante: llana por arriba y siempre del mismo tamaño. */
+    private static Slab isle(double x, double z) {
+        for (ContinentSite s : Home.ISLES) {
+            double d = s.distance(x, z), radius = s.isle();
+            if (d > radius * 1.2) continue;
+            double t = d / radius + 0.12 * fbm(x / 21, z / 21, 3, 451) - 0.04;
+            if (t >= 1) continue;
+            double top = s.floor - 3 * smooth((t - 0.86) / 0.14);
+            return new Slab(top, s.floor - 4 - Math.min(radius * 0.95, 54) * Math.pow(1 - t, 0.75) * (0.72 + 0.5 * Math.abs(noise(x / 13, z / 13, 452))));
+        }
+        return Slab.EMPTY;
     }
 
     /** Lo que cuelga en una región. {@code squeeze}: de 0 a 1, cuánto encoge, para que nada quede cortado en la frontera. */
@@ -420,9 +487,16 @@ public final class ContinentShape {
     }
 
     /** Aparte y sin prisa: si esto se leyera al cargar la clase, dos hilos del generador podrían esperarse entre sí. */
-    private static final class Whale {
-        static final double X = ContinentSite.of(Realm.MAR_COLGANTE, ContinentSite.Kind.WONDER).x;
-        static final double Z = ContinentSite.of(Realm.MAR_COLGANTE, ContinentSite.Kind.WONDER).z;
+    private static final class Home {
+        static final ContinentSite[] ISLES = ContinentSite.all().stream().filter(s -> s.isle() > 0).toArray(ContinentSite[]::new);
+        static final ContinentSite WHALE = ContinentSite.of(Realm.MAR_COLGANTE, ContinentSite.Kind.WONDER);
+
+        /** ¿Estorba ahí una isla suelta de ese radio? La Ballena y los lugares flotan solos. */
+        static boolean crowds(double x, double z, double radius) {
+            if (WHALE.distance(x, z) < radius + 150) return true;
+            for (ContinentSite s : ISLES) if (s.distance(x, z) < radius * 1.3 + s.isle() + 26) return true;
+            return false;
+        }
     }
 
     private static Slab floating(double x, double z, double squeeze) {
@@ -438,8 +512,7 @@ public final class ContinentShape {
                 if (chance(gx, gz, seed) > odds) continue;
                 double px = (gx + 0.2 + 0.6 * chance(gx, gz, seed + 1)) * grid, pz = (gz + 0.2 + 0.6 * chance(gx, gz, seed + 2)) * grid;
                 double size = chance(gx, gz, seed + 3), radius = lerp(size * size, small, large);
-                // La Ballena flota sola.
-                if (Math.hypot(px - Whale.X, pz - Whale.Z) < radius + 150) continue;
+                if (Home.crowds(px, pz, radius)) continue;
                 double t = squeeze + Math.hypot(x - px, z - pz) / radius + 0.3 * fbm(x / (radius * 0.9), z / (radius * 0.9), 4, seed + 4);
                 if (t >= 1) continue;
                 double y = lerp(chance(gx, gz, seed + 5), low, high);

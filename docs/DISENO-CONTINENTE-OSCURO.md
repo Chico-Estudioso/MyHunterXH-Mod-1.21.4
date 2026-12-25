@@ -21,7 +21,7 @@ flowchart LR
 ```
 
 🟦 **La meta es renacer por tercera vez**, y tiene que verse siempre: el Primero pide los cinco Alientos de Calamidad, y el mapa y la guía cuentan cuántos llevas.
-Lo que hay detrás de la Segunda Muralla es la siguiente actualización grande.
+Lo que hay detrás de la Segunda Muralla es el cuarto acto: [`DISENO-SEGUNDA-MURALLA.md`](DISENO-SEGUNDA-MURALLA.md).
 
 ## El mundo
 

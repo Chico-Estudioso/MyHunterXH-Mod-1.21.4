@@ -46,13 +46,18 @@ public final class Townsfolk {
         }
         if (near > NEAR * NEAR || !level.isLoaded(clan.banner)) return;
         for (Member m : clan.members) if (m.away == 0) entity(level, clan, m);
+        for (Candidate c : clan.board) entity(level, clan, c.who);
+        Roads.second(level, clan);
     }
+
+    /** Todavía no es del clan: ha venido a ver. */
+    private static boolean visits(Clan clan, Member m) { return !clan.members.contains(m); }
 
     /** Su figura; si no está, la pone donde le toca estar. Null si está fuera o ese sitio no está cargado. */
     static ClanMemberEntity entity(ServerLevel level, Clan clan, Member m) {
         ClanMemberEntity now = SEEN.get(m.id);
         if (now != null && !now.isRemoved()) {
-            if (now.job() != m.job) now.dress(m);
+            if (now.job() != m.job || now.visits() != visits(clan, m)) now.dress(m, visits(clan, m));
             return now;
         }
         SEEN.remove(m.id);
@@ -60,7 +65,7 @@ public final class Townsfolk {
         if (task == null || !level.isLoaded(BlockPos.containing(task.at()))) return null;
         ClanMemberEntity e = ModEntities.CLAN_MEMBER.get().create(level, EntitySpawnReason.EVENT);
         if (e == null) return null;
-        e.dress(m);
+        e.dress(m, visits(clan, m));
         e.moveTo(task.at().x, task.at().y, task.at().z, task.yaw(), 0);
         level.addFreshEntity(e);
         SEEN.put(m.id, e);
@@ -70,10 +75,15 @@ public final class Townsfolk {
     static ClanMemberEntity figure(Member m) { return SEEN.get(m.id); }
 
     static void clear(Clan clan) {
-        for (Member m : clan.members) {
+        for (Member m : everyone(clan)) {
             ClanMemberEntity e = SEEN.remove(m.id);
             if (e != null) e.discard();
         }
+    }
+
+    /** La gente del clan y quien ha venido a ver. */
+    private static List<Member> everyone(Clan clan) {
+        return java.util.stream.Stream.concat(clan.members.stream(), clan.board.stream().map(c -> c.who)).toList();
     }
 
     static void forgetAll() { SEEN.clear(); }
@@ -84,7 +94,7 @@ public final class Townsfolk {
     public static Task task(ClanMemberEntity e) {
         if (!(e.level() instanceof ServerLevel level) || e.isShade() || e.memberId() == null || SEEN.get(e.memberId()) != e) return null;
         for (Clan clan : Clans.of(level.getServer()).everyone()) {
-            Member m = clan.member(e.memberId());
+            Member m = everyone(clan).stream().filter(o -> o.id.equals(e.memberId())).findFirst().orElse(null);
             if (m == null) continue;
             if (m.away == 0 && clan.banner != null) return task(level, clan, m);
             level.sendParticles(ParticleTypes.POOF, e.getX(), e.getY() + 1, e.getZ(), 12, 0.2, 0.5, 0.2, 0.02);
@@ -94,6 +104,7 @@ public final class Townsfolk {
 
     private static Task task(ServerLevel level, Clan clan, Member m) {
         if (clan.banner == null) return null;
+        if (visits(clan, m)) return bySide(level, clan, m);
         long hour = level.getDayTime() % 24_000;
         if (m.hurt > 0) {
             Building ward = clan.first(BuildingKind.ENFERMERIA);
@@ -127,7 +138,17 @@ public final class Townsfolk {
             if (o.home == m.home) index++;
         }
         Task bed = house == null || house.level == 0 || house.works ? null : rest(house, index);
-        return bed != null ? bed : stroll(level, clan, m);
+        return bed != null ? bed : bySide(level, clan, m);
+    }
+
+    /** Alrededor de la hoguera: ahí espera quien busca sitio, y ahí pasa la noche quien aún no tiene cama. */
+    private static Task bySide(ServerLevel level, Clan clan, Member m) {
+        if (clan.fire == null) return stroll(level, clan, m);
+        double a = Math.toRadians(everyone(clan).indexOf(m) * 137.5);
+        Vec3 at = ground(level, clan.fire.offset((int) Math.round(Math.cos(a) * 2.4), 0, (int) Math.round(Math.sin(a) * 2.4)));
+        if (Math.abs(at.y - clan.fire.getY()) > 2) return stroll(level, clan, m);
+        Vec3 look = clan.fire.getCenter().subtract(at);
+        return new Task(at, (float) Math.toDegrees(Math.atan2(look.z, look.x)) - 90, true, false, 0.7);
     }
 
     private static Task rest(Building b, int index) {
@@ -151,8 +172,16 @@ public final class Townsfolk {
     /** Sin nada que hacer, da vueltas por el pueblo. */
     private static Task stroll(ServerLevel level, Clan clan, Member m) {
         long turn = level.getGameTime() / 500 + (m.seed & 7);
-        double a = Math.floorMod(m.seed * 31 + turn * 137, 360) * Math.PI / 180, r = 4 + Math.floorMod(m.seed + turn * 7, 7);
-        Vec3 at = ground(level, clan.banner.offset((int) Math.round(Math.cos(a) * r), 0, (int) Math.round(Math.sin(a) * r)));
+        BlockPos spot = clan.banner;
+        for (int i = 0; i < 8; i++) { // por la calle, no por los tejados
+            double a = Math.floorMod(m.seed * 31 + turn * 137 + i * 45, 360) * Math.PI / 180, r = 4 + Math.floorMod(m.seed + turn * 7 + i, 7);
+            BlockPos to = clan.banner.offset((int) Math.round(Math.cos(a) * r), 0, (int) Math.round(Math.sin(a) * r));
+            if (to.equals(clan.fire) || clan.buildings.stream().anyMatch(b -> b.covers(to.getX(), to.getZ(), 1))) continue;
+            spot = to;
+            break;
+        }
+        if (spot == clan.banner) spot = clan.banner.south(2);
+        Vec3 at = ground(level, spot);
         Vec3 look = clan.banner.getCenter().subtract(at);
         return new Task(at, (float) Math.toDegrees(Math.atan2(look.z, look.x)) - 90, false, false, 0.7);
     }
