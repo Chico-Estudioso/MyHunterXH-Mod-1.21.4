@@ -204,9 +204,9 @@ public class RobeScreen extends NenScreen {
 
         // La figura: lo que se ve aquí es lo que verán los demás.
         cap.robe().hide(hidden);
-        RobeLooks.tryOn(owned && (tab() != Tab.WARDROBE || worn) ? draft.design() : null);
+        RobeLooks.tryOn(owned && (tab() != Tab.WARDROBE || worn) ? draft.design() : null, tab() != Tab.WARDROBE);
         stage(g, l + 8, t + 27, STAGE_W, STAGE_H, cap.auraColor());
-        NenUI.playerTurned(g, l + 8, t + 27, l + 8 + STAGE_W, t + 27 + STAGE_H, 66, turn);
+        NenUI.playerTurned(g, l + 8, t + 27, l + 8 + STAGE_W, t + 27 + STAGE_H, 60, turn);
         Component hint = tr("turn");
         g.drawString(this.font, hint, l + 8 + (STAGE_W - this.font.width(hint)) / 2, t + 29, 0x60FFFFFF, false);
 

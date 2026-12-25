@@ -6,6 +6,7 @@ import com.myhunterxh.client.screen.RobeScreen;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.network.RobeLookPacket;
 import com.myhunterxh.robe.RobeDesign;
+import com.myhunterxh.robe.RobeExtra;
 import com.myhunterxh.robe.RobePattern;
 import com.myhunterxh.robe.RobeState;
 import com.myhunterxh.robe.Sticker;
@@ -35,6 +36,8 @@ public final class RobeLooks {
     private static int[][] art;
     /** Con el taller abierto, el propio jugador lleva lo que se está pintando, o nada. */
     private static boolean fitting;
+    /** Mientras se pinta no se ve nada encima: si no, la armadura taparía justo lo que se está haciendo. */
+    private static boolean bare;
     private static RobeDesign trying;
 
     private RobeLooks() {}
@@ -46,15 +49,22 @@ public final class RobeLooks {
         if (look.open() && seen == mc.player) mc.setScreen(new RobeScreen());
     }
 
-    /** Desde el taller: esta túnica puesta, o ninguna si es null. */
-    public static void tryOn(RobeDesign design) {
+    /** Desde el taller: esta túnica puesta, o ninguna si es null, y con lo demás encima o sin ello. */
+    public static void tryOn(RobeDesign design, boolean alone) {
         fitting = true;
+        bare = alone;
         trying = design;
     }
 
     public static void stopTrying() {
         fitting = false;
+        bare = false;
         trying = null;
+    }
+
+    /** ¿Se esconde esto? Lo que haya elegido o, en el taller, todo mientras se pinta. */
+    static boolean hides(Player p, RobeExtra extra) {
+        return bare && p == Minecraft.getInstance().player || NenCapabilityProvider.get(p).robe().hides(extra);
     }
 
     /** La túnica que lleva puesta, o null. */

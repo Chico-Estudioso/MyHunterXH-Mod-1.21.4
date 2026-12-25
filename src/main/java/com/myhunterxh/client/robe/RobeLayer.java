@@ -2,11 +2,9 @@ package com.myhunterxh.client.robe;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.myhunterxh.MyHunterXH;
-import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.robe.RobeCut;
 import com.myhunterxh.robe.RobeDesign;
 import com.myhunterxh.robe.RobeExtra;
-import com.myhunterxh.robe.RobeState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -44,18 +42,17 @@ public final class RobeLayer extends RenderLayer<PlayerRenderState, PlayerModel>
 
     /** Al preparar los datos de dibujo de un jugador: qué túnica lleva y qué no se enseña. */
     public static void prepare(AbstractClientPlayer p, PlayerRenderState state) {
-        RobeState robe = NenCapabilityProvider.get(p).robe();
-        if (robe.hides(RobeExtra.HELMET)) {
+        if (RobeLooks.hides(p, RobeExtra.HELMET)) {
             state.headEquipment = ItemStack.EMPTY;
             state.headItem.clear();
             state.wornHeadType = null;
         }
         boolean wings = state.chestEquipment.has(DataComponents.GLIDER);
         // Planeando, los élitros se ven siempre: si no, quien lo mira no sabe qué está pasando.
-        if (wings ? robe.hides(RobeExtra.CAPE) && !state.isFallFlying : robe.hides(RobeExtra.CHEST)) state.chestEquipment = ItemStack.EMPTY;
-        if (robe.hides(RobeExtra.LEGS)) state.legsEquipment = ItemStack.EMPTY;
-        if (robe.hides(RobeExtra.BOOTS)) state.feetEquipment = ItemStack.EMPTY;
-        if (robe.hides(RobeExtra.CAPE)) state.showCape = false;
+        if (wings ? RobeLooks.hides(p, RobeExtra.CAPE) && !state.isFallFlying : RobeLooks.hides(p, RobeExtra.CHEST)) state.chestEquipment = ItemStack.EMPTY;
+        if (RobeLooks.hides(p, RobeExtra.LEGS)) state.legsEquipment = ItemStack.EMPTY;
+        if (RobeLooks.hides(p, RobeExtra.BOOTS)) state.feetEquipment = ItemStack.EMPTY;
+        if (RobeLooks.hides(p, RobeExtra.CAPE)) state.showCape = false;
 
         RobeDesign design = RobeLooks.worn(p);
         if (design == null) return;

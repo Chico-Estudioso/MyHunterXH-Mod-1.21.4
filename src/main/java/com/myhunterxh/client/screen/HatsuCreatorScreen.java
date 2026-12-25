@@ -220,13 +220,13 @@ public class HatsuCreatorScreen extends NenScreen {
         g.fill(x + 4, y, x + 5, y + 3, OFF);
     }
 
-    /** Algo que todavía no sabe: qué hace y de quién se aprende. Quien aún no va hacia el Continente no se entera de quién. */
-    private static Component locked(Teaching teaching, Component what) {
+    /** Algo que todavía no sabe: de quién se aprende y qué hace. Quien aún no va hacia el Continente no se entera de quién. */
+    private static Component locked(Teaching teaching) {
         INenCapability cap = ClientNenData.localPlayer();
         Component who = cap != null && Districts.isActThree(cap)
                 ? tr("locked", Component.translatable("calamity.myhunterxh." + teaching.realm.calamity), Component.translatable(teaching.realm.key()))
                 : tr("locked.far");
-        return Component.empty().append(what).append(" ").append(who.copy().withColor(PRICE & 0xFFFFFF));
+        return who.copy().withColor(PRICE & 0xFFFFFF).append(" ").append(teaching.what().copy().withColor(TEXT & 0xFFFFFF));
     }
 
     private void style(GuiGraphics g, int mx, int my) {
@@ -298,7 +298,7 @@ public class HatsuCreatorScreen extends NenScreen {
             if (!known) padlock(g, x + 10, y + 5);
             else if (like != null) HatsuIcons.draw(g, like, x + 5, y);
             g.drawString(this.font, Component.translatable(effect.displayKey()), x + 26, y + 5, !known ? OFF : on ? 0xFFFFFFFF : over ? TEXT : DIM, false);
-            if (over) hint = known ? tr("effect." + low(effect)) : locked(effect.teaching, tr("effect." + low(effect)));
+            if (over) hint = known ? tr("effect." + low(effect)) : locked(effect.teaching);
             if (known && !on) {
                 String price = "+" + number(AdvantageDim.EXTRA_EFFECTS.costPerUnit());
                 g.drawString(this.font, price, x + COL_W - 5 - this.font.width(price), y + 5, over ? PRICE : OFF, false);
@@ -354,7 +354,7 @@ public class HatsuCreatorScreen extends NenScreen {
         g.fill(x, y, x + w, y + DIAL_ROW - 2, over ? CELL_ON : CELL);
         padlock(g, x + 5, y + 5);
         NenUI.fitText(g, this.font, Component.translatable(dial.key()), x + 16, y + 5, w - 20, OFF);
-        if (over) hint = locked(dial.teaching, Component.translatable(dial.key() + ".desc"));
+        if (over) hint = locked(dial.teaching);
     }
 
     /** Lo que vale de verdad: el aura y la recarga no bajan de lo que pide lo que pega la técnica. */
@@ -460,7 +460,7 @@ public class HatsuCreatorScreen extends NenScreen {
             else g.drawString(this.font, points, x + COL_W - 4 - pw, y + 2, !fits ? OFF : on ? GOOD : GOLD, false);
             if (over) {
                 Component what = tr("oath." + low(oath));
-                hint = !known ? locked(oath.teaching, what) : fits ? what : Component.empty().append(what).append(" ").append(tr("oath.useless"));
+                hint = !known ? locked(oath.teaching) : fits ? what : Component.empty().append(what).append(" ").append(tr("oath.useless"));
             }
         }
     }
