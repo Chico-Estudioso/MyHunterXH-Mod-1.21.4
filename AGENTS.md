@@ -115,6 +115,8 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     experiencia o piden las pruebas pasa por `Pace`. Para probar: `/hxh estrella <n>` y `/hxh coliseo [piso]`.
 41. **Documentos con imágenes**: un documento de diseño enseña lo que cuenta con `![qué se ve](img/x.png)`. Las fotos salen de la CI (`CLIENTE_JPG`), juntas en una lámina de menos de 1 MB en `docs/img/`.
     Se cambian cuando cambia lo que enseñan. Decir si es foto del juego, dibujo o boceto.
+42. **De dónde sale cada objeto**: lo cuenta `items/Origins` en el buscador del Libro. Lo que se fabrica, se destila, se forja o se vende sale solo; lo demás pide su texto `origin.myhunterxh.<id>` en los dos idiomas, y
+    lo que se hace en la mesa de trabajo, su línea en `CRAFTED`. `ComfortTests` falla si falta. Lo de más adelante se esconde en `isKnown`.
 
 ## Estado del proyecto (traspaso de sesión)
 

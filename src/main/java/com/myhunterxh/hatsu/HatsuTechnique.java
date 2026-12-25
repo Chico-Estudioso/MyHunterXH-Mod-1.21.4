@@ -54,10 +54,13 @@ public abstract class HatsuTechnique {
         return baseNenCost * playerType.costMultiplier(type);
     }
 
+    /** Lo que gasta ahora mismo: {@link #usualCost}, o nada si está dominada del todo y le toca salir gratis. */
+    public final float realCost(INenCapability cap) { return HatsuMastery.isFree(cap, id()) ? 0.0F : usualCost(cap); }
+
     /** Coste de verdad: con la maestria, las mejoras del arbol y el atributo Control. */
-    public final float realCost(INenCapability cap) {
+    public final float usualCost(INenCapability cap) {
         return costFor(cap.getNenType())
-                * HatsuMastery.costMult(HatsuMastery.level(cap.getAbilityUsage(id())))
+                * HatsuMastery.costMult(HatsuMastery.level(cap, id()))
                 * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, id())
                 * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap)
                 * com.myhunterxh.quimera.Preps.costMult(cap, type);
@@ -139,7 +142,7 @@ public abstract class HatsuTechnique {
     /** Aplica el cooldown de una técnica a la capability (con multiplicadores de maestría y mejoras). */
     public static void applyCooldown(INenCapability cap, HatsuTechnique tech) {
         if (tech.cooldownTicks() <= 0) return;
-        int mastery = HatsuMastery.level(cap.getAbilityUsage(tech.id()));
+        int mastery = HatsuMastery.level(cap, tech.id());
         int cd = Math.max(1, Math.round(tech.cooldownTicks()
                 * HatsuMastery.cooldownMult(mastery)
                 * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.cooldownMult(cap, tech.id())));
@@ -277,7 +280,7 @@ public abstract class HatsuTechnique {
 
     /** Lo que multiplica el daño de una técnica suya: maestría, mejoras del Árbol y cantidad de aura. */
     public static float powerOf(INenCapability cap, HatsuTechnique tech) {
-        return HatsuMastery.damageMult(HatsuMastery.level(cap.getAbilityUsage(tech.id())))
+        return HatsuMastery.damageMult(HatsuMastery.level(cap, tech.id()))
                 * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, tech.id()) * auraScale(cap.getMaxAura());
     }
 

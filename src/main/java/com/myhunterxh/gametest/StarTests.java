@@ -87,6 +87,8 @@ public final class StarTests {
         if (cap.getHunterRank() != HunterRank.STAR_1 || !StarTrials.isWaiting(cap)) helper.fail("Sin la prueba se llega a " + cap.getHunterRank());
         if (cap.getHunterLevel() < 39) helper.fail("El nivel se queda parado en " + cap.getHunterLevel());
 
+        // Con la experiencia justa no se perdona nada.
+        xp(cap, HunterRank.STAR_2.getXpThreshold());
         NenConfig c = NenConfig.COMMON;
         Umbrella u = HatsuUmbrellas.all().iterator().next();
         List<Runnable> two = List.of(() -> cap.stars().note(2, Pace.NORMAL), () -> hunt(cap, c.trialSpecies2.get()),
@@ -100,6 +102,7 @@ public final class StarTests {
         NenProgression.recalculate(cap);
         if (cap.getHunterRank() != HunterRank.STAR_2 || StarTrials.next(cap) != HunterRank.STAR_3) helper.fail("Superada la prueba, el rango es " + cap.getHunterRank());
 
+        xp(cap, HunterRank.STAR_3.getXpThreshold());
         List<Runnable> three = List.of(() -> { for (int i = 0; i < c.trialTricks.get(); i++) cap.hunt().learn(Trick.values()[i]); }, () -> hunt(cap, c.trialSpecies3.get()),
                 () -> practise(cap, u, 3, c.trialUses3.get()), () -> cap.setArenaFloor(c.trialFloor3.get()));
         for (Runnable step : three) {
@@ -110,6 +113,27 @@ public final class StarTests {
         cap.stars().pass(HunterRank.STAR_3);
         NenProgression.recalculate(cap);
         if (cap.getHunterRank() != HunterRank.STAR_3 || StarTrials.next(cap) != null) helper.fail("Tras las dos pruebas el rango es " + cap.getHunterRank());
+        helper.succeed();
+    }
+
+    /** A quien le sobra experiencia se le perdonan cosas, una por cada cuarto de más. El clan, nunca. */
+    @GameTest(template = FLOOR)
+    public static void theTrialYields(GameTestHelper helper) {
+        NenCapability cap = hunter(HunterRank.STAR_2, 0);
+        int want = HunterRank.STAR_2.getXpThreshold();
+        double part = NenConfig.COMMON.trialYield.get();
+        xp(cap, want * 10);
+        if (StarTrials.isMet(cap, HunterRank.STAR_2)) helper.fail("Se perdona fundar el clan");
+        cap.stars().note(2, Pace.NORMAL);
+        if (!StarTrials.isMet(cap, HunterRank.STAR_2)) helper.fail("Con diez veces la experiencia y el clan fundado, la prueba no cede");
+        for (int i = 0; i <= 3; i++) {
+            xp(cap, (int) Math.ceil(want * (1 + part * i)));
+            if (StarTrials.spare(cap, HunterRank.STAR_2) != i) helper.fail("Con " + cap.getHunterXP() + " XP se perdonan " + StarTrials.spare(cap, HunterRank.STAR_2) + " y no " + i);
+            if (StarTrials.nextSpare(cap, HunterRank.STAR_2) <= cap.getHunterXP()) helper.fail("La siguiente se perdona con menos de lo que ya hay");
+            if (StarTrials.isMet(cap, HunterRank.STAR_2) != (i == 3)) helper.fail("Faltan tres cosas, se perdonan " + i + " y la prueba dice " + StarTrials.isMet(cap, HunterRank.STAR_2));
+        }
+        xp(cap, want - 1);
+        if (StarTrials.spare(cap, HunterRank.STAR_2) != 0) helper.fail("Sin la experiencia de la estrella ya se perdona algo");
         helper.succeed();
     }
 

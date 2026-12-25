@@ -81,6 +81,16 @@ Escala con `0.30 + 0.70 × (aura/auraMáx)` (salvo vida). Tier = 1–4.
 **Daño = base × `hatsu.damage_multiplier` (1,75) × carga × maestría × mejoras del Árbol × `auraScale`**, y al llegar, como cualquier golpe
 con Nen: × postura de quien ataca × lo expuesto que esté el rival (sin Nen, 2,5) × nivel (+2 % por nivel, hasta ×3) − su defensa.
 
+- **Maestría** (`HatsuMastery`, sección `hatsu_mastery`). Se sube con 40, 120, 300, 700 y 1.500 usos; morir no la quita y renacer, sí.
+
+  | Nivel | 1 | 2 | 3 | 4 | 5 |
+  |---|---|---|---|---|---|
+  | Daño | +3 % | +6 % | +9 % | +12 % | +15 % |
+  | Recarga | −6 % | −12 % | −18 % | −24 % | −30 % |
+  | Aura | −4 % | −8 % | −12 % | −16 % | −20 % |
+  | Además | | | alcance y mejoras propias, +25 % | | gratis una vez por minuto; al canalizar, los 3 primeros segundos |
+
+  Antes pedía 100, 300, 700, 1.500 y 3.000 usos sin morir ni una vez, y daba +30 % de daño, −15 % de recarga y −20 % de aura. El alcance se aplica en `Aim`.
 - `auraScale = min(1,6, 0,8 + 0,4 · aura máxima / 300)`: 0,93 con 100 de aura, 1,2 con 300, 1,5 a nivel 100.
 - **Cargar** al máximo da ×3 de daño por ×3 de aura (`hatsu_charge`). No sale más barato: sirve para pegar de golpe y gastar una recarga y no tres.
 - **Mantener** gasta cada segundo lo que cuesta la técnica (`channel_cost_mult`, 0,05 por tick; antes, el triple). Los Hatsus propios, el doble.
@@ -300,6 +310,8 @@ Llegar a nivel 100 pide 39.204 de experiencia; a ★1, 484.
 | Coliseo | Piso 5 | Piso 15 | Piso 20 |
 
 - Una técnica que tarda mucho en recargar pide menos usos, nunca menos de 10. `StarTests` comprueba que ninguna pida más de 25 minutos de recargas.
+- **La prueba cede** (`yield`, 0,25): por cada cuarto de experiencia de más se perdona una de las cosas que falten. En ★2, con 2.500, 3.000 y 3.500; en ★3, con 7.500, 9.000, 10.500 y 12.000.
+  Fundar el clan no se perdona.
 - Desde la tercera vida no hay pruebas. Quien ya tenía la estrella la conserva.
 - **La segunda vida** acaba en ★4: de 33.038 de experiencia pasa a 8.038. La primera pide 13.924 hasta el Palacio: de 2,4 veces a 0,6.
 - **La estrella de misiones** da el 10 % del tramo de ★1 a ★3, no el 25 %.
@@ -308,6 +320,16 @@ Llegar a nivel 100 pide 39.204 de experiencia; a ★1, 484.
 **Rivales del Coliseo** (`HeavensArena`, sección `arena`). Son un duelo de entrenamiento con vida ×2 y golpe ×0,3, y encima lo que suma el piso: +4 % de vida y +3 % de golpe por cada uno.
 Aguantan el 70 % de los empujones (`knockback_resist`). Antes no aguantaban ninguno: con la espada salían volando a cada golpe, no llegaban a tocarte y caían en 4 a 7 segundos con tu vida
 intacta. Lo que pasa de 1.024 de vida, el tope de Minecraft, se resta de los golpes, como en los jefes. `ColiseumCheck` juega los pisos 1, 5, 10, 15 y 20: líneas `COLISEO` de la CI.
+
+| Piso | Nivel de quien pelea | Dura | Su golpe mayor quita | Acabas con | Vida del rival | Jenny |
+|---|---|---|---|---|---|---|
+| 1 | 12 | 7 s | 5 % | 90 % | 332 | 75 |
+| 5 | 18 | 8 s | 4 % | 91 % | 456 | 175 |
+| 10 | 23 | 11 s | 4 % | 94 % | 826 | 300 |
+| 15 | 30 | 12 s | 3 % | 95 % | 1.056 | 425 |
+| 20 | 39 | 13 s | 3 % | 86 % | 1.350 | 550 |
+
+Medido en la CI con un jugador simulado que no esquiva ni usa Hatsus. Los pisos cansan, pero no asustan: si jugando saben a poco, sube `dmg_base`.
 
 Son los topes que salen del código. **Cuánto se tarda de verdad está sin medir**: depende de cómo juegue cada uno (T69).
 

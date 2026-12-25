@@ -19,6 +19,9 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class HatsuCasting {
 
+    /** Ticks que salen gratis al canalizar algo dominado del todo. */
+    private static final int FREE_CHANNEL = 60;
+
     private HatsuCasting() {}
 
     /** Avanza el casteo en curso del jugador (llamar cada tick del servidor). */
@@ -65,8 +68,10 @@ public final class HatsuCasting {
 
     /** Aura por tick al canalizar, con la maestría, las mejoras del Árbol y el Control. */
     private static float channelCost(INenCapability cap, HatsuTechnique tech) {
+        // Dominada del todo, lo que sale gratis es el principio y no la canalización entera.
+        boolean paid = !HatsuMastery.isFree(cap, tech.id()) || cap.getCastProgress() >= FREE_CHANNEL;
         return Math.max(0.0F, tech.channelCostPerTick(cap.getNenType()))
-                * HatsuMastery.costMult(HatsuMastery.level(cap.getAbilityUsage(tech.id())))
+                * (paid ? HatsuMastery.costMult(HatsuMastery.level(cap, tech.id())) : 0)
                 * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, tech.id())
                 * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap)
                 * com.myhunterxh.quimera.Preps.costMult(cap, tech.type());
@@ -90,8 +95,7 @@ public final class HatsuCasting {
     /** Dispara el efecto de una tecnica con TIEMPO DE CONJURO al completarse. */
     private static void complete(ServerPlayer player, INenCapability cap, HatsuTechnique tech) {
         NenType type = cap.getNenType();
-        int usesBefore = cap.getAbilityUsage(tech.id());
-        int mastery = HatsuMastery.level(usesBefore);
+        int mastery = HatsuMastery.level(cap, tech.id());
         var innate = com.myhunterxh.nen.innate.Innate.boost(player, cap, tech);
         float cost = tech.realCost(cap) * innate.cost();
         boolean executed = false;
@@ -116,7 +120,7 @@ public final class HatsuCasting {
                     if (tech.id().equals(cap.getPrimedHatsu())) TwoStep.disarm(player, cap);
                     applyCooldown(cap, tech, mastery);
                 }
-                reward(player, cap, tech, usesBefore);
+                reward(player, cap, tech);
                 if (!primed) com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap, cost);
                 com.myhunterxh.nen.innate.Innate.afterCast(player, cap, innate);
                 payOaths(player, cap, tech);
@@ -134,10 +138,10 @@ public final class HatsuCasting {
     private static void endChannel(ServerPlayer player, INenCapability cap, HatsuTechnique tech, int total) {
         tech.onChannelEnd(player, cap, total);
         if (total > 0) {
-            applyCooldown(cap, tech, HatsuMastery.level(cap.getAbilityUsage(tech.id())));
+            applyCooldown(cap, tech, HatsuMastery.level(cap, tech.id()));
             com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap,
                     channelCost(cap, tech) * total);
-            reward(player, cap, tech, cap.getAbilityUsage(tech.id()));
+            reward(player, cap, tech);
             if (total >= NenConfig.COMMON.customChannelPulse.get()) payOaths(player, cap, tech); // antes no ha salido nada
         }
         CastAnim.stop(player);
@@ -167,11 +171,10 @@ public final class HatsuCasting {
         }
     }
 
-    private static void reward(ServerPlayer player, INenCapability cap, HatsuTechnique tech, int usesBefore) {
-        cap.incrementAbilityUsage(tech.id());
+    private static void reward(ServerPlayer player, INenCapability cap, HatsuTechnique tech) {
+        HatsuMastery.used(player, cap, tech);
         com.myhunterxh.nen.system.NenXp.grantFromHatsu(cap);
         if (!"nen_copy".equals(tech.id())) cap.setLastHatsu(tech.id());
-        HatsuMastery.notifyIfLeveledUp(player, tech, usesBefore);
     }
 
     /**

@@ -51,8 +51,7 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
                 player.displayClientMessage(Component.translatable("nen.myhunterxh.fail.cooldown", secs), true);
                 return;
             }
-            int usesBefore = cap.getAbilityUsage(payload.techniqueId);
-            int mastery = com.myhunterxh.hatsu.HatsuMastery.level(usesBefore);
+            int mastery = com.myhunterxh.hatsu.HatsuMastery.level(cap, payload.techniqueId);
             // El segundo toque no se cobra: el aura ya se pagó en el primero.
             boolean secondTap = com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, payload.techniqueId);
             var innate = com.myhunterxh.nen.innate.Innate.boost(player, cap, tech);
@@ -92,12 +91,11 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
                         cap.setHatsuCooldown(payload.techniqueId, cd);
                     }
                 }
-                cap.incrementAbilityUsage(payload.techniqueId);
+                com.myhunterxh.hatsu.HatsuMastery.used(player, cap, tech);
                 if (!primed) com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap, cost);
                 com.myhunterxh.nen.innate.Innate.afterCast(player, cap, innate);
                 com.myhunterxh.nen.system.NenXp.grantFromHatsu(cap);
                 if (!"nen_copy".equals(payload.techniqueId)) cap.setLastHatsu(payload.techniqueId);
-                com.myhunterxh.hatsu.HatsuMastery.notifyIfLeveledUp(player, tech, usesBefore);
                 if (tech instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique cht2) {
                     com.myhunterxh.hatsu.custom.CustomHatsuCast.onCast(player, cap, cht2);
                 }

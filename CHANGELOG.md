@@ -8,11 +8,22 @@ implementación definido en el mega-prompt del Sistema de Nen.
 | Versión | Minecraft | Qué trae |
 |---|---|---|
 | **0.64.4** | 1.21.4 | Todo, hasta el apartado 0.87.0. Es la última para la 1.21.4 |
-| **0.7.0** | 1.21.1 | En preparación: el mod pasa a la 1.21.1 |
+| **0.7.0** | 1.21.1 | En preparación: el mod pasa a la 1.21.1. Empieza por el apartado 0.88.0 |
 
 ## [Próximo] — En preparación
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
+
+## [0.88.0] — 2026-12-25 — Menos peajes
+
+**Lo que ya te habías ganado no se pierde, y lo que te falta se encuentra.**
+
+- **Morir no borra la maestría de tus Hatsus.** Antes volvían todos a cero, también los usos que pide un instructor para enseñarte la siguiente técnica.
+- **Dominar un Hatsu se nota.** Se sube antes: 40, 120, 300, 700 y 1.500 usos. Descansa hasta un 30 % menos y gasta hasta un 20 % menos. A **nivel 3** llega un 25 % más lejos y las mejoras que te pone te duran más.
+  A **nivel 5**, una vez por minuto no gasta aura. A cambio, el daño de más se queda en un 15 %: antes llegaba al 30 %.
+- **La prueba de estrella cede.** Por cada cuarto de experiencia que te sobre, se te perdona una de las cosas que falten. Fundar el clan, no.
+- **Buscador en el Libro de Nen.** Escribe y sale: capítulos, Hatsus que aún no sabes (con quién los enseña) y todos los objetos del mod, con **de dónde sale** cada uno. No hacen falta tildes.
+- **Nadie aparece dentro de tu casa.** En el mundo normal, la gente del mod sale solo a cielo abierto, y ningún enemigo a menos de 24 bloques de tu cama ni de 64 del estandarte de un clan.
 
 ## [0.87.0] — 2026-12-25 — A tu ritmo
 

@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| **Recién hecho** | El ritmo: pruebas de estrella, Mauro, un solo Coliseo y el clan en la primera vida (#319) |
-| **Siguiente** | En este orden: publicar la **0.64.4** para la 1.21.4 · las propuestas pequeñas de la [comparativa](COMPARATIVA-NAMHS.md) · pasar a la **1.21.1** como **0.7.0** · In y Gyo |
+| **Recién hecho** | Menos peajes: la maestría no se pierde y se nota, la prueba cede, buscador en el Libro y casas tranquilas (#320). Antes, el ritmo (#319) |
+| **Siguiente** | En este orden: pasar a la **1.21.1** como **0.7.0** · In y Gyo, la propuesta 5 de la [comparativa](COMPARATIVA-NAMHS.md) |
 | **Después** | La trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
-| **Esperando al autor** | D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T192 |
+| **Esperando al autor** | **Publicar la 0.64.4** en GitHub, con [este texto](versiones/0.64.4.md): la etiqueta es `v0.64.4` y sale del commit `9e72dcc`. Al publicarla, el `.jar` se compila y se cuelga solo · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T196 |
 
 ## Cómo se lee
 
@@ -308,6 +308,18 @@ Diseño: [`DISENO-RITMO.md`](DISENO-RITMO.md).
 | W8 | Una sola fuente de lo que pide cada estrella | 🔀 | #319 |
 | — | El giro del primer renacer | 🎨 [Borrador](GUION-PRIMER-RENACER.md): lo ampliará el autor | |
 
+### Bloque 22 — Menos peajes
+
+Sale de la [comparativa con NAMHS](COMPARATIVA-NAMHS.md), propuestas 1 a 4 y parte de la 10.
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| X1 | Morir no borra la maestría de los Hatsus | 🔀 | #320 |
+| X2 | Dominar un Hatsu se nota: más comodidad que daño | 🔀 | #320 |
+| X3 | La prueba de estrella cede si sobra experiencia | 🔀 | #320 |
+| X4 | Buscador del Libro de Nen y de dónde sale cada objeto | 🔀 | #320 |
+| X5 | Nadie aparece dentro de tu casa | 🔀 | #320 |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -526,12 +538,27 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T190 | El viaje rápido | #319 | 🔀 | Ir, volver al mismo sitio y la espera. Con cuatro victorias seguidas no hay espera |
 | T191 | La túnica de Gon | #319 | 🔀 | Al llegar a ★1. Las tres pegatinas nuevas |
 | T192 | Los tres ritmos | #319 | 🔀 | Mods → MyHunterXH → Configuración, o `/hxh ritmo` |
+| T193 | Dominar un Hatsu | #320 | 🔀 | En el loadout (H), lo que da y lo que falta. A nivel 5, el coste de la barra en verde y a 0. Morir no baja nada |
+| T194 | La prueba que cede | #320 | 🔀 | En Hazañas, con más experiencia de la que pide la estrella: qué se perdona y con cuánta la siguiente |
+| T195 | El buscador del Libro | #320 | 🔀 | Escribir «talisman», «cadena» o «coliseo». Las teclas y la cruz de borrar |
+| T196 | Una casa tranquila | #320 | 🔀 | Varias noches en casa y en la aldea del clan sin que salga nadie dentro |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-25 — Menos peajes (#320)
+
+- **Pedido por el autor:** empezar por las propuestas pequeñas de la [comparativa](COMPARATIVA-NAMHS.md); después, publicar lo que hay para la 1.21.4, bajar a la 1.21.1 y hacer el In y el Gyo.
+- **Hecho:** X1 a X5.
+- **Decidido por mi cuenta, por confirmar:** a nivel 3 un Hatsu llega más lejos y sus mejoras duran más; a nivel 5 sale gratis una vez por minuto; y fundar el clan no se perdona nunca, porque de ahí sale lo que viene después.
+- **Encontrado de paso:** tres descripciones decían que ciertos objetos los sueltan enemigos que no los sueltan.
+- **Pruebas:** `ComfortTests` y `StarTests.theTrialYields`. Ningún objeto del mod se puede quedar sin decir de dónde sale.
+- **Medido:** los combates del Coliseo duran de 7 a 13 segundos y el rival ya llega a pegar ([`BALANCE.md`](../BALANCE.md) §14).
+- **La versión 0.64.4 está lista, pero sin publicar:** las sesiones de Claude no pueden crear versiones en GitHub.
+- **Sin probar en juego:** T193–T196.
 
 ### 2026-12-25 — El ritmo (#319)
 

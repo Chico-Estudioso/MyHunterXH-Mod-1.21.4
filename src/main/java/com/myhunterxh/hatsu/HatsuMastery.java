@@ -1,70 +1,97 @@
 package com.myhunterxh.hatsu;
 
+import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModSounds;
+import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 
 /**
- * Maestria de Hatsu: cada tecnica mejora con el uso. El nivel (0..5) se deriva del contador
- * de usos por tecnica que ya guarda la capability ({@code abilityUsage}), asi que no hace
- * falta estado nuevo persistido. A mayor nivel: menos coste de aura, menos cooldown y mas
- * dano. Todo el calculo es puro y centralizado aqui.
- *
- * <p>La maestria se gana viviendo: una muerte real reinicia los usos (ver
- * {@code PlayerNenEvents.onRespawn}), de modo que cada vida hay que volver a forjarla.</p>
+ * Maestría de un Hatsu: de 0 a 5, según las veces que lo has usado en esta vida. Morir no la quita; renacer, sí.
+ * Da sobre todo comodidad: menos recarga y menos aura, y algo más de daño. A nivel {@link #FAR} llega más lejos y sus mejoras
+ * duran más; a nivel {@link #MAX_LEVEL}, de vez en cuando sale sin gastar aura.
  */
+@EventBusSubscriber(modid = MyHunterXH.MOD_ID)
 public final class HatsuMastery {
+
+    public static final int MAX_LEVEL = 5;
+    /** Desde este nivel llega más lejos. */
+    public static final int FAR = 3;
+    /** Con esta marca delante, el tiempo que falta para que vuelva a salir gratis va con las recargas. */
+    private static final String FREE = "memory_";
 
     private HatsuMastery() {}
 
-    public static final int MAX_LEVEL = 5;
-
-    /** Usos acumulados necesarios para alcanzar los niveles 1..5 (curva exigente). */
-    private static final int[] THRESHOLDS = {100, 300, 700, 1500, 3000};
-
-    /** Nivel de maestria (0..MAX_LEVEL) a partir de los usos totales de una tecnica. */
+    /** Nivel de maestría a partir de los usos de una técnica. */
     public static int level(int uses) {
         int lvl = 0;
-        for (int t : THRESHOLDS) {
-            if (uses >= t) lvl++;
-            else break;
-        }
+        while (lvl < MAX_LEVEL && uses >= NenConfig.COMMON.masteryUses[lvl].get()) lvl++;
         return lvl;
     }
 
-    /** Usos totales para el siguiente nivel, o -1 si ya esta al maximo. */
-    public static int usesForNext(int level) {
-        return level >= MAX_LEVEL ? -1 : THRESHOLDS[level];
+    public static int level(INenCapability cap, String id) { return level(cap.getAbilityUsage(id)); }
+
+    /** Usos que hacen falta para el siguiente nivel, o -1 si ya no hay más. */
+    public static int usesForNext(int level) { return level >= MAX_LEVEL ? -1 : NenConfig.COMMON.masteryUses[level].get(); }
+
+    public static float cooldownMult(int level) { return 1.0F - NenConfig.COMMON.masteryCooldown.get().floatValue() * level; }
+    public static float damageMult(int level) { return 1.0F + NenConfig.COMMON.masteryDamage.get().floatValue() * level; }
+    static float costMult(int level) { return 1.0F - NenConfig.COMMON.masteryCost.get().floatValue() * level; }
+
+    /** Lo que multiplica el aura que gasta ahora mismo: nada, si le toca salir gratis. */
+    public static float costMult(INenCapability cap, String id) { return isFree(cap, id) ? 0.0F : costMult(level(cap, id)); }
+
+    /** Dominada del todo, y ha pasado el tiempo desde la última vez que salió gratis. */
+    public static boolean isFree(INenCapability cap, String id) {
+        return level(cap, id) >= MAX_LEVEL && NenConfig.COMMON.masteryFree.get() > 0 && cap.getHatsuCooldown(FREE + id) <= 0;
     }
 
-    /** Multiplicador de coste de aura: hasta -20% a nivel 5. */
-    public static float costMult(int level) {
-        return 1.0F - 0.04F * level;
+    /** Ha salido: si era gratis, empieza a contar hasta la próxima. */
+    public static void spent(INenCapability cap, String id) {
+        if (isFree(cap, id)) cap.setHatsuCooldown(FREE + id, NenConfig.COMMON.masteryFree.get() * 20);
     }
 
-    /** Multiplicador de cooldown: hasta -15% a nivel 5. */
-    public static float cooldownMult(int level) {
-        return 1.0F - 0.03F * level;
+    /** Cuánto más lejos llega lo que está lanzando {@code p}. Fuera de un lanzamiento, 1. */
+    static double reach(ServerPlayer p) {
+        String id = HatsuTechnique.casting();
+        if (id.isEmpty()) return 1;
+        return level(NenCapabilityProvider.get(p), id) >= FAR ? 1 + NenConfig.COMMON.masteryReach.get() : 1;
     }
 
-    /** Multiplicador de dano: hasta +30% a nivel 5. */
-    public static float damageMult(int level) {
-        return 1.0F + 0.06F * level;
+    /** Se ha lanzado: cuenta el uso, y avisa si sube de nivel. */
+    public static void used(ServerPlayer player, INenCapability cap, HatsuTechnique tech) {
+        String id = tech.id();
+        spent(cap, id);
+        int before = level(cap, id);
+        cap.incrementAbilityUsage(id);
+        int now = level(cap, id);
+        if (now <= before) return;
+        Component name = Component.translatable(tech.nameKey());
+        player.displayClientMessage(Component.translatable("mastery.myhunterxh.level_up", name, now), true);
+        if (now == FAR || now == MAX_LEVEL) player.sendSystemMessage(Component.translatable("mastery.myhunterxh.perk", name, perk(now)));
+        player.level().playSound(null, player.blockPosition(), ModSounds.vanilla("entity.player.levelup"), SoundSource.PLAYERS, 0.6F, 1.6F);
     }
 
-    /**
-     * Si el uso {@code usesBefore + 1} cruza un umbral de nivel, avisa al jugador (action bar)
-     * y suena un repique. Se llama tras incrementar el contador de usos.
-     */
-    public static void notifyIfLeveledUp(ServerPlayer player, HatsuTechnique tech, int usesBefore) {
-        int before = level(usesBefore);
-        int after = level(usesBefore + 1);
-        if (after > before) {
-            player.displayClientMessage(Component.translatable("mastery.myhunterxh.level_up",
-                    Component.translatable(tech.nameKey()), after), true);
-            player.level().playSound(null, player.blockPosition(),
-                    ModSounds.vanilla("entity.player.levelup"), SoundSource.PLAYERS, 0.6F, 1.6F);
-        }
+    /** Lo que se gana al llegar a {@link #FAR} o a {@link #MAX_LEVEL}. */
+    public static Component perk(int level) {
+        return level >= MAX_LEVEL ? Component.translatable("mastery.myhunterxh.perk.free", NenConfig.COMMON.masteryFree.get())
+                : Component.translatable("mastery.myhunterxh.perk.far", Math.round(NenConfig.COMMON.masteryReach.get() * 100));
+    }
+
+    /** Lo que un Hatsu dominado te pone encima dura más. */
+    @SubscribeEvent
+    public static void onEffect(final MobEffectEvent.Added event) {
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        MobEffectInstance e = event.getEffectInstance();
+        if (e == null || e.isInfiniteDuration() || !e.getEffect().value().isBeneficial()) return;
+        double more = reach(p);
+        if (more > 1) e.update(new MobEffectInstance(e.getEffect(), (int) (e.getDuration() * more), e.getAmplifier(), e.isAmbient(), e.isVisible(), e.showIcon()));
     }
 }

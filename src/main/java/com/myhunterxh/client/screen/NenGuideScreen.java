@@ -7,6 +7,9 @@ import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
+import com.myhunterxh.hatsu.umbrella.HatsuUmbrellas;
+import com.myhunterxh.hatsu.umbrella.HatsuUmbrellas.Umbrella;
+import com.myhunterxh.items.Origins;
 import com.myhunterxh.nen.ElementAffinity;
 import com.myhunterxh.nen.HunterAttribute;
 import com.myhunterxh.nen.NenType;
@@ -16,13 +19,18 @@ import com.myhunterxh.prestige.Mineral;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -30,19 +38,29 @@ import java.util.function.Supplier;
 
 /**
  * El Libro de Nen: un índice a la izquierda y el capítulo a la derecha. Las teclas son las que tengas puestas de verdad, y al
- * final salen los Hatsus que ya sabes con su explicación.
+ * final salen los Hatsus que ya sabes con su explicación. El buscador mira también los Hatsus que te faltan (y dice quién los
+ * enseña) y los objetos del mod (y dice de dónde salen).
  */
 public class NenGuideScreen extends PickScreen {
 
-    /** Un capítulo del libro o, si {@code tech} no es null, un Hatsu aprendido. */
-    private record Chapter(String id, Supplier<ItemStack> icon, HatsuTechnique tech) {}
+    /** Un capítulo del libro, un Hatsu ({@code tech}) o un objeto ({@code item}). {@code found}: solo sale al buscarlo. */
+    private record Chapter(String id, Supplier<ItemStack> icon, HatsuTechnique tech, Item item, boolean found) {}
 
     private static final Map<SkillTree, KeyMapping> KEYS = Map.of(SkillTree.TEN, NenKeyMappings.TEN, SkillTree.REN, NenKeyMappings.REN,
             SkillTree.GYO, NenKeyMappings.GYO, SkillTree.ZETSU, NenKeyMappings.ZETSU, SkillTree.KEN, NenKeyMappings.KEN,
             SkillTree.KO, NenKeyMappings.KO, SkillTree.EN, NenKeyMappings.EN, SkillTree.RYU, NenKeyMappings.RYU);
 
     private final NenType type;
-    private final List<Chapter> chapters = new ArrayList<>();
+    /** Todo lo que se puede buscar, lo que sale sin buscar nada y lo que se ve ahora. */
+    private final List<Chapter> all = new ArrayList<>();
+    private final List<Chapter> index = new ArrayList<>();
+    private List<Chapter> chapters = index;
+    /** El texto de cada cosa sin tildes ni mayúsculas. Se prepara la primera vez que se busca. */
+    private final Map<Chapter, String> plain = new HashMap<>();
+    private EditBox box;
+    private String query = "";
+    /** Lo que ocupa el buscador. Solo va encima de la lista: la página empieza a su altura. */
+    private static final int SEARCH_H = 18;
     private int line;
 
     public NenGuideScreen(NenType type) {
@@ -68,14 +86,101 @@ public class NenGuideScreen extends PickScreen {
         chapter("island", () -> new ItemStack(Items.FILLED_MAP));
         chapter("bosses", () -> new ItemStack(Items.NETHERITE_SWORD));
         chapter("hunt", () -> new ItemStack(ModItems.HUNTING_KNIFE.get()));
-        if (cap == null) return;
+        if (cap == null) {
+            all.addAll(index);
+            return;
+        }
         // Quien aún no ha llegado no se entera por el libro.
         if (cap.innate().isReborn()) {
             chapter("rebirth", () -> new ItemStack(Items.TOTEM_OF_UNDYING));
             chapter("minerals", () -> new ItemStack(Mineral.ECOLITA.item()));
         }
         if (com.myhunterxh.expedition.Districts.isActThree(cap)) chapter("continent", () -> new ItemStack(ModItems.CONTINENT_MAP.get()));
-        for (HatsuTechnique t : HatsuRegistry.all()) if (cap.hasLearnedHatsu(t.id())) chapters.add(new Chapter(t.id(), null, t));
+        for (HatsuTechnique t : HatsuRegistry.all()) if (cap.hasLearnedHatsu(t.id())) index.add(new Chapter(t.id(), null, t, null, false));
+        all.addAll(index);
+        for (HatsuTechnique t : HatsuRegistry.all()) {
+            if (!cap.hasLearnedHatsu(t.id()) && HatsuUmbrellas.forTechnique(t.id()) != null) all.add(new Chapter(t.id(), null, t, null, true));
+        }
+        for (Item item : Origins.all()) {
+            if (Origins.isKnown(cap, item)) all.add(new Chapter(BuiltInRegistries.ITEM.getKey(item).getPath(), () -> new ItemStack(item), null, item, true));
+        }
+    }
+
+    // ── Buscador ──────────────────────────────────────────────────────────────
+
+    /** Para las fotos: con eso ya escrito. */
+    public NenGuideScreen find(String text) {
+        search(text);
+        return this;
+    }
+
+    private void search(String text) {
+        query = text;
+        String want = plain(text).strip();
+        if (want.length() < 2) chapters = index;
+        else {
+            // Primero lo que se llama así; después, donde se habla de ello.
+            List<Chapter> named = new ArrayList<>(), told = new ArrayList<>();
+            for (Chapter c : all) {
+                if (plain(title(c).getString()).contains(want)) named.add(c);
+                else if (plain.computeIfAbsent(c, k -> plain(text(k).getString())).contains(want)) told.add(c);
+            }
+            named.addAll(told);
+            chapters = named;
+        }
+        sel = 0;
+        scroll = 0;
+        line = 0;
+    }
+
+    /** Sin tildes ni mayúsculas. */
+    private static String plain(String text) {
+        return Normalizer.normalize(text.toLowerCase(Locale.ROOT), Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        box = new EditBox(this.font, listX() + 5, top() + HEAD + 3, listW() - 36, 10, tr("search"));
+        box.setBordered(false);
+        box.setMaxLength(32);
+        box.setTextColor(0xFFFFFF);
+        box.setHint(tr("search").copy().withStyle(ChatFormatting.DARK_GRAY));
+        box.setValue(query);
+        box.setResponder(this::search);
+        addRenderableWidget(box);
+    }
+
+    @Override
+    protected int headH() { return HEAD + SEARCH_H; }
+
+    @Override
+    protected void head(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY) {
+        g.fill(x, y, x + listW(), y + 14, CELL);
+        g.fill(x, y + 13, x + listW(), y + 14, box.isFocused() ? GOLD : EDGE);
+        if (!query.isEmpty()) g.drawString(this.font, "×", x + listW() - 9, y + 3, inside(mouseX, mouseY) ? TEXT : DIM, false);
+        if (chapters.isEmpty()) lines(g, tr("search.none"), x + 2, listY() + 4, listW() - 4, 10, DIM);
+        else if (chapters != index) {
+            String n = String.valueOf(chapters.size());
+            g.drawString(this.font, n, x + listW() - 13 - this.font.width(n), y + 3, DIM, false);
+        }
+    }
+
+    /** ¿Está encima de la cruz que borra lo escrito? */
+    private boolean inside(double mx, double my) { return !query.isEmpty() && hit(mx, my, listX() + listW() - 12, top() + HEAD, 12, 14); }
+
+    @Override
+    protected boolean headClick(double mx, double my) {
+        if (inside(mx, my)) {
+            box.setValue("");
+            return true;
+        }
+        if (!hit(mx, my, listX(), top() + HEAD, listW(), 14)) {
+            setFocused(null);
+            return false;
+        }
+        setFocused(box);
+        return true;
     }
 
     /** La abre por ese capítulo o por ese Hatsu. */
@@ -84,7 +189,7 @@ public class NenGuideScreen extends PickScreen {
         return this;
     }
 
-    private void chapter(String id, Supplier<ItemStack> icon) { chapters.add(new Chapter(id, icon, null)); }
+    private void chapter(String id, Supplier<ItemStack> icon) { index.add(new Chapter(id, icon, null, null, false)); }
 
     private static Component tr(String key, Object... args) {
         return Component.translatable("guide.myhunterxh." + key, args);
@@ -93,6 +198,7 @@ public class NenGuideScreen extends PickScreen {
     private static Component name(NenType t) { return Component.translatable("nen.myhunterxh.type." + t.getSerialName()); }
 
     private static Component title(Chapter c) {
+        if (c.item() != null) return c.icon().get().getHoverName();
         return c.tech() == null ? tr(c.id()) : Component.translatable(c.tech().nameKey());
     }
 
@@ -118,7 +224,9 @@ public class NenGuideScreen extends PickScreen {
         cell(g, x, y, w, h, on, hover, c.tech() == null ? EDGE : color(c));
         if (c.tech() == null) item(g, c.icon().get(), x + 5, y + 2, 14);
         else HatsuIcons.draw(g, c.tech(), x + 5, y + 2, 14);
-        NenUI.fitText(g, this.font, title(c), x + 23, y + h / 2 - 4, w - 27, on ? GOLD : hover ? TEXT : 0xFFC4C4D2);
+        boolean missing = c.tech() != null && c.found(); // aún no lo sabes
+        if (missing) g.fill(x + 5, y + 2, x + 19, y + 16, 0x99000000);
+        NenUI.fitText(g, this.font, title(c), x + 23, y + h / 2 - 4, w - 27, on ? GOLD : hover ? TEXT : missing ? DIM : 0xFFC4C4D2);
     }
 
     @Override
@@ -134,6 +242,20 @@ public class NenGuideScreen extends PickScreen {
             for (String part : new String[] {".desc", ".use", ".howto"}) {
                 if (net.minecraft.client.resources.language.I18n.exists(key + part)) out.append("\n\n").append(white(Component.translatable(key + part)));
             }
+            Umbrella from = c.found() ? HatsuUmbrellas.forTechnique(c.id()) : null;
+            if (from != null) out.append("\n\n").append(tr("tech.from", Component.translatable("entity.myhunterxh." + from.mentorId())).copy().withStyle(ChatFormatting.GOLD));
+            return out;
+        }
+        if (c.item() != null) {
+            ItemStack stack = c.icon().get();
+            MutableComponent out = Component.empty();
+            List<Component> what = ShopScreen.tips(stack);
+            Component about = ShopScreen.about(stack);
+            for (Component say : what.subList(Math.min(1, what.size()), what.size())) if (!say.getString().isBlank()) out.append(say).append("\n");
+            if (!about.getString().isBlank()) out.append(about).append("\n");
+            if (!out.getString().isEmpty()) out.append("\n");
+            out.append(tr("origin").copy().withStyle(ChatFormatting.GOLD));
+            for (Component way : Origins.of(c.item())) out.append("\n· ").append(way);
             return out;
         }
         MutableComponent out = Component.empty();
@@ -180,6 +302,8 @@ public class NenGuideScreen extends PickScreen {
     protected void detail(GuiGraphics g, int i, int x, int y, int w, int h, int mouseX, int mouseY) {
         Chapter c = chapters.get(i);
         int color = color(c);
+        y -= SEARCH_H;
+        h += SEARCH_H;
         stage(g, x, y, w, 34, color);
         if (c.tech() == null) item(g, c.icon().get(), x + 7, y + 5, 24);
         else HatsuIcons.draw(g, c.tech(), x + 7, y + 5, 24);
@@ -259,5 +383,12 @@ public class NenGuideScreen extends PickScreen {
         boolean done = super.keyPressed(key, scan, mods);
         if (sel != before) line = 0;
         return done;
+    }
+
+    /** Basta con ponerse a escribir: el buscador coge el foco solo. */
+    @Override
+    public boolean charTyped(char c, int mods) {
+        if (!box.isFocused()) setFocused(box);
+        return super.charTyped(c, mods);
     }
 }
