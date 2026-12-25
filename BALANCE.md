@@ -664,6 +664,54 @@ donde se paga de una vez en cada latido (20 % de vida). La Llamada, fallando una
 **Lo que se gana** no pega más fuerte: experiencia y Jenny por número de distrito (del séptimo al noveno), 5.000 Jenny por juntar los siete recuerdos de uno, títulos, colores
 y un viaje más cómodo. En el Creador, la Brasa es lo único que suma daño: hasta un 20 %, solo al repetir y nunca en el mismo lanzamiento.
 
+## 25. La forma híbrida (`fusion/`, sección `fusion` en `NenConfig`)
+
+**Las dos reglas.** Un minuto fundido no quita más que un minuto con la espada y las dos mejores técnicas, y contra un jefe, de media, quita más que la espada sola. La CI falla si se rompe
+cualquiera de las dos. El margen es estrecho: la espada sola ya hace el 73 % de lo primero.
+
+Se mide en **puntos**. Un punto es un golpe de base 1, que ya lleva el multiplicador de la fusión (`fusion.damage`, 1,35) y crece con el aura, la postura y el nivel igual que un Hatsu.
+
+**Contra un muñeco, un minuto con todo abierto.** Sin fundirse salen 364 puntos: 265 de la espada de diamante y el resto de Doble Orbe y Pozo de Gravedad.
+
+| Fénix | Kukulkán | Kraken | Bloop | Dragón | Grifo | Cerbero | Hidra | Pegaso |
+|---|---|---|---|---|---|---|---|---|
+| 91 % | 86 % | 97 % | 97 % | 90 % | 87 % | 97 % | 99 % | 94 % |
+
+**Contra los jefes**, cada uno al nivel con el que se llega a él. Entre paréntesis, lo que quita la espada sola en ese mismo tiempo; con un `+`, el jefe potenciado:
+
+| Pareja | | | | | | | Frente a la espada |
+|---|---|---|---|---|---|---|---|
+| Fénix | Illumi: 100 % (79) | Neferpitou: 53 % (43) | Pouf+: 34 % (32) | Hisoka: 78 % (74) | Meruem: 35 % (32) | Uvogin+: 39 % (34) | ×1,15 |
+| Kukulkán | Hisoka: 84 % (75) | Meruem: 41 % (32) | Uvogin+: 41 % (33) | Razor: 75 % (72) | Illumi+: 59 % (54) | Neferpitou+: 51 % (27) | ×1,20 |
+| Kraken | Razor: 76 % (70) | Illumi+: 49 % (53) | Neferpitou+: 46 % (25) | Pouf: 66 % (45) | Hisoka+: 36 % (45) | Meruem+: 29 % (27) | ×1,13 |
+| Bloop | Pouf: 58 % (45) | Hisoka+: 47 % (44) | Meruem+: 31 % (26) | Uvogin: 49 % (45) | Razor+: 43 % (44) | Illumi: 100 % (66) | ×1,22 |
+| Dragón | Uvogin: 51 % (46) | Razor+: 45 % (44) | Illumi: 100 % (76) | Neferpitou: 41 % (41) | Pouf+: 49 % (32) | Hisoka: 67 % (72) | ×1,14 |
+| Grifo | Neferpitou: 55 % (40) | Pouf+: 40 % (30) | Hisoka: 62 % (70) | Meruem: 35 % (30) | Uvogin+: 36 % (32) | Razor: 75 % (69) | ×1,12 |
+| Cerbero | Meruem: 37 % (31) | Uvogin+: 36 % (32) | Razor: 69 % (69) | Illumi+: 55 % (53) | Neferpitou+: 39 % (25) | Pouf: 65 % (45) | ×1,19 |
+| Hidra | Illumi+: 51 % (52) | Neferpitou+: 40 % (25) | Pouf: 69 % (44) | Hisoka+: 44 % (43) | Meruem+: 27 % (27) | Uvogin: 51 % (45) | ×1,19 |
+| Pegaso | Hisoka+: 47 % (45) | Meruem+: 29 % (28) | Uvogin: 56 % (47) | Razor+: 38 % (45) | Illumi: 100 % (77) | Neferpitou: 50 % (43) | ×1,13 |
+
+De media, ×1,16. Un jefe no pelea dos veces igual y la misma pareja baila un 15 % de una tanda a otra, así que las diferencias pequeñas de la última columna son suerte. La CI
+pide que la media no baje de 1, y que ninguna se salga de entre 0,8 y 1,5.
+
+Se rinde menos que contra el muñeco porque un jefe se mueve, y fuera de su alcance se pierde más con una ráfaga que con un tajo.
+
+**Los golpes de todas**, en puntos: tres seguidos de 1,5, 1,5 y 2,5 (uno cada 8 ticks como mucho); ráfaga de 1,5 s, 0,42 por golpe y 3,2 al cerrar, cada 5 s; golpe pesado de 1,5 a 6,0
+según se cargue, cada 3 s; lanzar a alguien, 3,0. Son dos tercios o más de lo que quita una pareja (en el Bloop, la mitad): los ataques
+propios están para lo que hacen, no para pegar más.
+
+**Lo que se abre con la armonía:** a los 40, fundirse y dos ataques; a los 60, el poder; a los 80, el tercer ataque y pasar de 30 a 60 s; a los 100, el remate. Después, cinco minutos de espera.
+
+**Topes que no cambian con el nivel**
+
+| | |
+|---|---|
+| Contra un jefe | Lo que para, mueve, desarma o deja un estado dura un tercio |
+| Tres segundos (Pegaso) | Lo pegado con el tiempo parado quita como mucho un 30 % de la vida, y la carga se puede cortar |
+| Un paso atrás (Pegaso) | No devuelve recargas, objetos ni bloques, ni resucita |
+| Al descubierto | Todo duele un 15 % más por nivel |
+| Si te tumban fundido | Os separáis y sigues con un 25 % de la vida |
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

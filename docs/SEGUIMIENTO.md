@@ -500,6 +500,20 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
 
+### 2026-12-25 — Dos en uno (#317)
+
+- **Pedido por el autor:** programar ya los ataques de la forma híbrida y dejar los modelos de Blockbench para más adelante.
+- **Hecho:** Y3 y Y4 sin el cuerpo. Las nueve parejas con sus tres ataques, su poder, su remate y su movimiento, los golpes de todas, el choque de ráfagas, los cuatro estados,
+  la barra y la ficha.
+- **Roundabout:** se le cita de forma general en el README y en los créditos del mod, como se acordó. El mundo en gris del tiempo parado es un efecto propio, así que no hace falta
+  citar aparte el de la burbuja: tiene otra licencia y no se ha copiado nada de él.
+- **Lo que salió al jugarlo en la CI:** un zarpazo que se pasaba de largo, la lluvia del Dragón tapada por el techo, el peso que no llegaba a tirar al suelo y la cabeza suelta de la
+  Hidra, que moría en la primera pared. Fundido tampoco se podían devolver los balones de Razor: ahora lo hacen los golpes y la ráfaga. Y contra un jefe, siete de las nueve parejas
+  quitaban menos que la espada sola. Arreglado todo; los números, en `BALANCE.md` §25.
+- **Decidido por mi cuenta:** un minuto fundido quita casi lo mismo que las dos mejores técnicas y la espada juntas, y nunca más. Contra un jefe, de media, algo más que la espada sola.
+- **Falta:** el modelo de cada bestia. Sin él no se elige al renacer, no hay bestia suelta (Y2) y la armonía no sube sola: se pone con el comando.
+- **Sin probar en juego:** T172–T177.
+
 ### 2026-12-25 — Tres decisiones y un mod por dentro (#316)
 
 - **Decidido por el autor:** el voto del tercer acto es para todo el mundo (D29), la forma híbrida **sustituye** a la habilidad nata (D30) y el mod de JoJo es
