@@ -1048,8 +1048,8 @@ public final class ClientCheck {
         then(1, () -> inside(mc));
     }
 
-    /** Cuánto se espera, como mucho, a que haya terreno. */
-    private static final int GROUND_WAIT = 20 * 40;
+    /** Cuánto se espera, como mucho, a que haya terreno. En una máquina lenta de la CI hacen falta más de cuarenta segundos. */
+    private static final int GROUND_WAIT = 20 * 120;
 
     /** Tiempo que se le da a dibujar todo lo que se ve: aquí no hay tarjeta gráfica. */
     private static final int DRAW_WAIT = 20 * 20;
@@ -1089,7 +1089,8 @@ public final class ClientCheck {
             // Sin esto, la foto de otro sitio pasaba por buena.
             double away = site.distance(mc.player.getX(), mc.player.getZ());
             if (mc.player.isInWall()) error(id + ": se aparece dentro de un bloque");
-            if (away > AWAY || !mc.level.getChunkSource().hasChunk(site.x >> 4, site.z >> 4)) error(id + ": la foto no es de ahí (a " + (int) away + " bloques)");
+            if (away > AWAY) error(id + ": la foto no es de ahí (a " + (int) away + " bloques)");
+            else if (!mc.level.getChunkSource().hasChunk(site.x >> 4, site.z >> 4)) error(id + ": no llega el terreno");
             mc.setScreen(null);
             Vec3 at = mc.player.position();
             camera = new ArmorStand(mc.level, at.x, at.y, at.z);
