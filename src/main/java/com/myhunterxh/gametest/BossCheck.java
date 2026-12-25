@@ -171,6 +171,15 @@ final class BossCheck {
         BossArena.paidWith(p, Cards.bossCardId(def.id()));
         cards = cap.getCardCount(Cards.bossCardId(def.id()));
         book = size(cap);
+        follow(def);
+    }
+
+    /** Lo que ha durado el último combate, en ticks. */
+    static int time() { return ticks; }
+
+    /** Empieza a contar un combate que ha empezado otro. */
+    static void follow(BossDef def) {
+        ServerPlayer p = p();
         settle();
         p.serverLevel().getChunkSource().move(p);
         knock = Vec3.ZERO;
@@ -187,7 +196,7 @@ final class BossCheck {
     }
 
     /** El combate espera al terreno, y aquí el tiempo va tan deprisa que hay que darle un respiro para generarlo. */
-    private static boolean ready() {
+    static boolean ready() {
         if (brain() == null || BossArena.isRunning(p().getUUID())) return true;
         try {
             Thread.sleep(20);
@@ -310,7 +319,7 @@ final class BossCheck {
     // ── Jugando ───────────────────────────────────────────────────────────────
 
     /** El combate entero. Si se le acaba la vida, cuenta una vida gastada y sigue. */
-    private static boolean fight(BossDef def, BossMode mode) {
+    static boolean fight(BossDef def, BossMode mode) {
         ServerPlayer p = p();
         BossBrain b = brain();
         ticks++;
