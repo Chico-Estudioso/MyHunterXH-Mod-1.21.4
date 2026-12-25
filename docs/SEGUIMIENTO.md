@@ -378,7 +378,7 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T127 | La Fila torcida y la sin fin | #310 | 🔀 | ¿Las cargas se notan o fastidian? |
 | T128 | Caer allí | #310 | 🔀 | Con cosas encima. No se pierde nada y te levantas en el ancla |
 | T129 | Títulos, auras y trofeos | #310 | 🔀 | `/hxh sinnombre todo`. ¿El color se ve bien en Ren? ¿Los trofeos quedan bien en el pueblo? |
-| T130 | Dos jugadores | #310 | 🔀 | Que cada uno vea su grieta y el aura y el título del otro |
+| T130 | Dos jugadores | #310 | 🔀 | Que cada uno vea su grieta, y el aura y el título del otro (el aura en 3D de los demás no se veía hasta ahora) |
 
 ---
 

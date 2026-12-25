@@ -25,6 +25,8 @@ Las bestias, las personas y las cinco Calamidades del Continente, en cuanto haya
 
 **Lo que se gana se ve, no pega.** 16 títulos junto a tu nombre y en la Tarjeta, 14 colores de aura, siete trofeos con la figura de cada jefe, y fichas, cartas y minerales.
 
+**Arreglado:** jugando con más gente, el aura en 3D de los demás no se veía. Ahora se ve, con su color y su título.
+
 - Para probar: `/hxh sinnombre 6`, `/hxh sinnombre fila fila`, `/hxh sinnombre todo`.
 
 ## [0.78.0] — 2026-12-25 — Instructores de verdad y tu propio clan

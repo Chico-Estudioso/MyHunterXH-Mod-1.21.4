@@ -98,7 +98,6 @@ public final class Ashes {
         } else if (Tint.byId(id) != null) {
             state.setTint(state.tint().equals(id) ? "" : id);
             NenCapabilityProvider.sync(p);
-            NenCapabilityProvider.syncToTracking(p);
         }
     }
 }
