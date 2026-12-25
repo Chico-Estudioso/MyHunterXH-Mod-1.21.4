@@ -275,13 +275,13 @@ Pedido por el autor el 2026-12-25. **Espera a las bestias de Blockbench.** Dise�
 
 | Código | Qué |
 |---|---|
-| **Y1** | Al renacer se puede aprender la forma híbrida con **una** de tus bestias de Nen |
+| **Y1** | Al renacer se puede elegir la forma híbrida con **una** de tus bestias de Nen, **en vez de** una habilidad nata |
 | **Y2** | Esa bestia deja de usar Hatsus, o usa uno solo, que tiene que ser tuyo y del Creador |
 | **Y3** | Luchando juntos sube la **armonía**. Con ella llena os fundís un rato, y en ese estado hay poderes que no existen fuera |
 
 ## Bloque 20 — Bloque extra, modular
 
-El autor tiene otro bloque de ideas para cuando se acaben estas.
+El autor pasará otro bloque de ideas más adelante. **Queda pendiente** hasta entonces.
 
 | Código | Qué |
 |---|---|
@@ -362,7 +362,7 @@ Con cada una va lo que haré si no dices nada.
 | **D23** | ¿Un preparado o venda puesto a la vez? | Sí |
 | **D16–D17** | Razas al renacer: ¿una u otra?, ¿estas ocho? | Lo de [razas](DISENO-RAZAS-Y-PRESTIGIO.md) |
 | **D24–D27** | Cuarto acto: el giro de Beyra, si el cuarto renacer lo pide, el nombre del Primero y qué cambian las tres respuestas | Lo del [diseño](DISENO-SEGUNDA-MURALLA.md) |
-| **D29** | El voto del tercer acto: ¿para todo el mundo o solo para quien lo acepte? | Para todo el mundo, y se puede quitar en la configuración |
-| **D30** | La forma híbrida, ¿ocupa el sitio de la habilidad nata o se suma a ella? | Ocupa su sitio: se elige una de las dos |
-| **D28** | ¿Qué mod de JoJo es el que tiene permiso de quien lo hizo? Hace falta saber cuál para mirarlo | Diseñarlo sin mirar ninguno |
+| ~~D29~~ | El voto del tercer acto: ¿para todo el mundo o solo para quien lo acepte? | ✅ **Decidido: para todo el mundo**, y se puede quitar en la configuración |
+| ~~D30~~ | La forma híbrida, ¿ocupa el sitio de la habilidad nata o se suma a ella? | ✅ **Decidido: la sustituye** |
+| ~~D28~~ | ¿Qué mod de JoJo es el que tiene permiso de quien lo hizo? | ✅ **Roundabout**, de Hydraheads. Lo que se toma, en el [diseño](DISENO-FORMA-HIBRIDA.md#lo-que-enseña-roundabout) |
 | **D13–D15** | Calamidades nuevas, fruto permanente y técnica de cada distrito | Lo del [diseño](DISENO-CONTINENTE-OSCURO.md) |

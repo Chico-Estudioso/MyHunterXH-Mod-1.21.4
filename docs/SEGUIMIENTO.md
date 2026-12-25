@@ -9,8 +9,8 @@
 | | |
 |---|---|
 | **Recién hecho** | El cuarto acto entero: las tres puertas de la Segunda Muralla y lo que hay detrás (#315) |
-| **Siguiente** | Lo que decidas de la forma híbrida (bloque 19), o el bloque modular (20) |
-| **Esperando al autor** | D8–D30 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T171 |
+| **Siguiente** | La forma híbrida (bloque 19) en cuanto haya una bestia de Blockbench, o el próximo bloque de ideas del autor (20) |
+| **Esperando al autor** | D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T171 |
 
 ## Cómo se lee
 
@@ -280,13 +280,13 @@ Diseño en [`DISENO-SEGUNDA-MURALLA.md`](DISENO-SEGUNDA-MURALLA.md).
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| Y1–Y3 | Fundirte con una bestia de Nen ([diseño](DISENO-FORMA-HIBRIDA.md)) | 🎨 Diseñado. ⛔ Falta Blockbench | |
+| Y1–Y3 | Fundirte con una bestia de Nen, en vez de habilidad nata ([diseño](DISENO-FORMA-HIBRIDA.md)) | 🎨 Diseñado y decidido. ⛔ Falta Blockbench | |
 
 ### Bloque 20 — Bloque extra, modular
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| J1–J2 | Las otras ideas del autor, en piezas que sirvan para otro mod | ⬜ Falta que las pase | |
+| J1–J2 | El próximo bloque de ideas del autor, en piezas que sirvan para otro mod | ⬜ Lo mandará más adelante | |
 
 ### En paralelo
 
@@ -490,6 +490,16 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-25 — Tres decisiones y un mod por dentro (#316)
+
+- **Decidido por el autor:** el voto del tercer acto es para todo el mundo (D29), la forma híbrida **sustituye** a la habilidad nata (D30) y el mod de JoJo es
+  Roundabout (D28).
+- **Mirado:** la licencia de Roundabout y cómo resuelve la ráfaga, el choque, parar el tiempo y volver atrás. Deja reutilizarlo citando a quien lo hizo. Aún no se ha tomado
+  código suyo: solo ideas, y están apuntadas en [`DISENO-FORMA-HIBRIDA.md`](DISENO-FORMA-HIBRIDA.md#lo-que-enseña-roundabout).
+- **Cambia el diseño:** la pareja es una nata más, con sus tres ajustes y su tecla. Hay choque de ráfagas, las reglas del Grifo también atan a quien las pone y las piezas
+  tienen que verse bien en primera persona.
+- **Pendiente:** el próximo bloque de ideas, que mandará más adelante.
 
 ### 2026-12-25 — Los que se quedaron (#315)
 

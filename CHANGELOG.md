@@ -5,7 +5,7 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 ## [Próximo] — En preparación
 
-Las bestias, las personas y las Calamidades del Continente, y la forma híbrida, en cuanto haya Blockbench.
+Las bestias, las personas y las Calamidades del Continente, y la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
 
 ## [0.84.0] — 2026-12-25 — Los que se quedaron
 
