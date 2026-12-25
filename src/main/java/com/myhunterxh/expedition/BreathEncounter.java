@@ -50,6 +50,8 @@ public final class BreathEncounter extends StoryEncounter {
     private record Strike(CueArea area, int made, int at, float share, ParticleOptions dust) {}
 
     private final Realm realm;
+    /** Le han devuelto su Aliento: más tiempo, más daño y todo el rato como al final. */
+    private final boolean awake;
     private final Districts.Answer answer;
     private final int index;
     private final Vec3 middle;
@@ -70,16 +72,19 @@ public final class BreathEncounter extends StoryEncounter {
     private int gasAt = -1;
     private boolean seenPockets;
 
-    BreathEncounter(ServerPlayer p, ContinentSite site) {
+    BreathEncounter(ServerPlayer p, ContinentSite site, boolean awake) {
         super(p, new BlockPos(site.x, site.floor, site.z), "", BossEvent.BossBarColor.YELLOW);
         this.realm = site.realm;
+        this.awake = awake;
         this.answer = Districts.answer(realm);
         this.index = Math.max(0, realm.order() - 2);
         this.middle = new Vec3(site.x + 0.5, site.floor, site.z + 0.5);
         this.ground = new BlockKeeper(level);
         this.random = level.getRandom();
-        this.goal = NenConfig.COMMON.trialSeconds[index].get() * 20;
+        this.goal = (int) (NenConfig.COMMON.trialSeconds[index].get() * (awake ? NenConfig.COMMON.awakeTime.get() : 1.0)) * 20;
     }
+
+    private Component name() { return awake ? Component.translatable("expedition.myhunterxh.awake", Component.translatable(key())) : Component.translatable(key()); }
 
     private String key() { return "calamity.myhunterxh." + realm.calamity; }
 
@@ -97,14 +102,14 @@ public final class BreathEncounter extends StoryEncounter {
 
     @Override
     protected void begin(ServerPlayer p) {
-        barName(Component.translatable(key()));
+        barName(name());
         // La tarima se hunde y el altar, que no se rompe, se queda flotando encima.
         for (int x = -STAGE; x <= STAGE; x++) {
             for (int z = -STAGE; z <= STAGE; z++) {
                 for (int y = 0; y < LairPlan.ALTAR_Y; y++) if (x * x + z * z <= STAGE * STAGE) ground.set(center.offset(x, y, z), Blocks.AIR.defaultBlockState());
             }
         }
-        Expedition.title(p, Component.translatable(key()).withColor(0xFFB35C), Component.translatable(key() + ".tag"));
+        Expedition.title(p, name().copy().withColor(0xFFB35C), Component.translatable(awake ? "expedition.myhunterxh.awake.tag" : key() + ".tag"));
         sound(p, "block.end_portal_frame.fill", 2.0F, 0.5F);
         scene(p, opening(), () -> {
             began = ticks();
@@ -133,6 +138,12 @@ public final class BreathEncounter extends StoryEncounter {
     @Override
     protected void onWin(ServerPlayer p) {
         INenCapability cap = NenCapabilityProvider.get(p);
+        if (awake) {
+            PacketDistributor.sendToPlayer(p, BossCuePacket.CLEAR);
+            burst(ParticleTypes.END_ROD, 160, 5);
+            Offering.reward(p, cap, realm);
+            return;
+        }
         if (cap.expedition().hasBreath(realm)) return;
         cap.expedition().addBreath(realm);
         ItemStack breath = new ItemStack(breath(realm));
@@ -184,12 +195,12 @@ public final class BreathEncounter extends StoryEncounter {
         ease(p);
         if (t % 20 == 0) {
             int left = (goal - t) / 20;
-            barName(Component.translatable("expedition.myhunterxh.endure", Component.translatable(key()), String.format(java.util.Locale.ROOT, "%d:%02d", left / 60, left % 60)));
+            barName(Component.translatable("expedition.myhunterxh.endure", name(), String.format(java.util.Locale.ROOT, "%d:%02d", left / 60, left % 60)));
         }
         for (Strike s : List.copyOf(strikes)) if (ticks() >= s.at) land(p, s);
         judge(p);
         gas(p);
-        boolean late = t > goal / 2;
+        boolean late = awake || t > goal / 2;
         switch (realm) {
             case TIERRA_ROJA -> brion(p, t, late);
             case DUNAS -> hellbell(p, t, late);
@@ -333,7 +344,8 @@ public final class BreathEncounter extends StoryEncounter {
     }
 
     private void hurt(ServerPlayer p, float share) {
-        p.hurtServer(level, level.damageSources().magic(), p.getMaxHealth() * share * NenConfig.COMMON.trialDamage[index].get().floatValue());
+        p.hurtServer(level, level.damageSources().magic(), p.getMaxHealth() * share * NenConfig.COMMON.trialDamage[index].get().floatValue()
+                * (awake ? NenConfig.COMMON.awakeDamage.get().floatValue() : 1.0F));
     }
 
     private CueArea under(ServerPlayer p, double radius) { return CueArea.circle(new Vec3(p.getX(), middle.y, p.getZ()), radius); }

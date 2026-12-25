@@ -120,6 +120,16 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue xpSustainIntervalTicks;
 
     // --- Meditacion (Piedra de Meditacion) ---
+    // ── Ciencia Quimera ──
+    public final ModConfigSpec.IntValue prepSeconds;
+    public final ModConfigSpec.IntValue wrapSeconds;
+    public final ModConfigSpec.DoubleValue prepTraining;
+    public final ModConfigSpec.DoubleValue prepEn;
+    public final ModConfigSpec.IntValue prepShu;
+    public final ModConfigSpec.DoubleValue prepMeditation;
+    public final ModConfigSpec.DoubleValue awakeTime;
+    public final ModConfigSpec.DoubleValue awakeDamage;
+
     public final ModConfigSpec.IntValue meditationIntervalTicks;
     public final ModConfigSpec.IntValue meditationXpPerInterval;
     public final ModConfigSpec.DoubleValue meditationAuraPerInterval;
@@ -536,6 +546,7 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue bondDuelLose;
     public final ModConfigSpec.IntValue[] bondGift;
     public final ModConfigSpec.IntValue bondFavourite;
+    public final ModConfigSpec.IntValue bondSilk;
     public final ModConfigSpec.IntValue bondTrial;
     public final ModConfigSpec.IntValue bondBranch;
     public final ModConfigSpec.IntValue branchBond;
@@ -748,6 +759,17 @@ public final class NenConfig {
                 .defineInRange("sustain_per_interval", 1, 0, 100000);
         xpSustainIntervalTicks = b.comment("Intervalo (ticks) entre premios de XP por mantener tecnicas (100 = 5s)")
                 .defineInRange("sustain_interval_ticks", 100, 20, 12000);
+        b.pop();
+
+        b.comment("Ciencia Quimera: lo que hacen los preparados y las vendas, y las Calamidades despiertas").push("quimera");
+        prepSeconds = b.comment("Lo que dura un preparado").defineInRange("prep_seconds", 300, 1, 36000);
+        wrapSeconds = b.comment("Lo que dura una venda de ligamento").defineInRange("wrap_seconds", 180, 1, 36000);
+        prepTraining = b.comment("Pan de Aura: esfuerzo de mas al entrenar atributos. El tope diario no cambia").defineInRange("bread_training", 0.25, 0.0, 10.0);
+        prepEn = b.comment("Lente de plata: lo que llega de mas el En").defineInRange("lens_en", 0.5, 0.0, 10.0);
+        prepShu = b.comment("Gominola de Quetelin: usos de Shu que cuenta cada uno").defineInRange("gum_shu", 2, 1, 100);
+        prepMeditation = b.comment("Te de jazmin: por cuanto se multiplica lo que da meditar").defineInRange("tea_meditation", 2.0, 1.0, 100.0);
+        awakeTime = b.comment("Calamidad despierta: por cuanto se multiplica lo que hay que aguantar").defineInRange("awake_time", 1.4, 1.0, 10.0);
+        awakeDamage = b.comment("Calamidad despierta: por cuanto se multiplica lo que quita").defineInRange("awake_damage", 1.35, 1.0, 10.0);
         b.pop();
 
         b.comment("Meditacion sobre la Piedra de Meditacion (agachado y quieto): regen de aura y XP")
@@ -1320,6 +1342,7 @@ public final class NenConfig {
         bondDuelLose = b.comment("Vinculo por perderlo.").defineInRange("duel_lose", 2, 0, 100);
         bondGift = ints(b, "gift", "Vinculo por regalar oro, esmeralda, diamante y netherita.", 0, 100, 1, 2, 3, 6);
         bondFavourite = b.comment("Vinculo por regalarle lo que mas le gusta.").defineInRange("gift_favourite", 5, 0, 100);
+        bondSilk = b.comment("Vinculo por regalarle una seda de su tipo.").defineInRange("gift_silk", 4, 0, 100);
         bondTrial = b.comment("Vinculo por pasar su prueba.").defineInRange("trial", 10, 0, 100);
         bondBranch = b.comment("Vinculo por aprender una rama suya.").defineInRange("branch", 5, 0, 100);
         branchBond = b.comment("Vinculo que pide cada rama, por su profundidad.").defineInRange("branch_need", 15, 0, 100);

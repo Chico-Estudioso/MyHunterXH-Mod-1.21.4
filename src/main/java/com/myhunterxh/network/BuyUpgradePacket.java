@@ -33,11 +33,11 @@ public record BuyUpgradePacket(String upgradeId) implements CustomPacketPayload 
             HatsuUpgrades.Upgrade u = HatsuUpgrades.byId(payload.upgradeId());
             if (u == null) return;
             if (cap.hasLearnedUpgrade(u.id())) {
-                sp.displayClientMessage(Component.literal("§7Ya tienes esa mejora."), true);
+                sp.displayClientMessage(Component.translatable("notice.myhunterxh.upgrade_owned"), true);
                 return;
             }
             if (!HatsuUpgrades.canBuy(cap, u)) {
-                sp.displayClientMessage(Component.literal("§cNo cumples los requisitos o te faltan puntos."), true);
+                sp.displayClientMessage(Component.translatable("notice.myhunterxh.upgrade_locked"), true);
                 return;
             }
             cap.addLearnedUpgrade(u.id());
@@ -45,8 +45,7 @@ public record BuyUpgradePacket(String upgradeId) implements CustomPacketPayload 
             sp.level().playSound(null, sp.blockPosition(),
                     com.myhunterxh.common.registry.ModSounds.vanilla("ui.button.click"),
                     SoundSource.PLAYERS, 0.6F, 1.5F);
-            sp.displayClientMessage(Component.literal("§a✦ Mejora adquirida: §f" + u.label()
-                    + " §7(quedan " + HatsuUpgrades.pointsAvailable(cap) + " pts)"), true);
+            sp.displayClientMessage(Component.translatable("notice.myhunterxh.upgrade_bought", u.label(), HatsuUpgrades.pointsAvailable(cap)), true);
         });
     }
 

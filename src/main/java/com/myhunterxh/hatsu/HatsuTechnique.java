@@ -59,7 +59,8 @@ public abstract class HatsuTechnique {
         return costFor(cap.getNenType())
                 * HatsuMastery.costMult(HatsuMastery.level(cap.getAbilityUsage(id())))
                 * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, id())
-                * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap);
+                * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap)
+                * com.myhunterxh.quimera.Preps.costMult(cap, type);
     }
 
     /**

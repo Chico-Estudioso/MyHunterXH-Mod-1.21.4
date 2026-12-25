@@ -53,7 +53,7 @@ public class AuraEyeItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.myhunterxh.ojo_de_aura.desc"));
-        tooltip.add(Component.translatable("item.myhunterxh.ojo_de_aura.price"));
+        Lore.add(tooltip, Component.translatable("item.myhunterxh.ojo_de_aura.desc"));
+        Lore.add(tooltip, Component.translatable("item.myhunterxh.ojo_de_aura.price"));
     }
 }

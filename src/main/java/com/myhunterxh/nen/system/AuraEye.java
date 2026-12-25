@@ -80,7 +80,7 @@ public final class AuraEye {
         p.serverLevel().sendParticles(ParticleTypes.CRIMSON_SPORE, p.getX(), p.getY(0.5), p.getZ(), 120, 0.8, 1.0, 0.8, 0.1);
         p.level().playSound(null, p.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 2.0F, 0.8F);
         p.level().playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 0.6F);
-        p.displayClientMessage(Component.literal("§c§lNODOS ABIERTOS"), true);
+        p.displayClientMessage(Component.translatable("aura_eye.myhunterxh.open"), true);
     }
 
     /** Corta el efecto sin factura ni reposo (lo usa la historia). */
@@ -103,8 +103,7 @@ public final class AuraEye {
         cap.setHatsuCooldown(OPEN, 0);
         NenProgression.recalculate(cap);
         p.level().playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.8F, 0.6F);
-        p.displayClientMessage(Component.literal("§8Nodos cerrados: " + closedTicks(cap) / 20
-                + " s sin regenerar aura"), true);
+        p.displayClientMessage(Component.translatable("aura_eye.myhunterxh.closed", closedTicks(cap) / 20), true);
         return true;
     }
 

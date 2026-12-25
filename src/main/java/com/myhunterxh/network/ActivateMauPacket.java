@@ -59,7 +59,7 @@ public record ActivateMauPacket() implements CustomPacketPayload {
             NenType type = cap.getNenType();
             if (type == NenType.UNKNOWN) {
                 player.displayClientMessage(
-                        Component.literal("§7Revela tu tipo de Nen con la Copa antes de usar el Mau."), true);
+                        Component.translatable("mau.myhunterxh.no_type"), true);
                 return;
             }
             if (cap.getHatsuCooldown(MAU_COOLDOWN_KEY) > 0) return;
@@ -81,7 +81,7 @@ public record ActivateMauPacket() implements CustomPacketPayload {
             // siguen siendo más efectivos, con más alcance/daño, por su mayor coste de aura).
             float cost = cost(equippedId);
             if (cap.getCurrentAura() < cost) {
-                player.displayClientMessage(Component.literal("§cNen insuficiente para el Mau."), true);
+                player.displayClientMessage(Component.translatable("mau.myhunterxh.no_aura"), true);
                 return;
             }
 

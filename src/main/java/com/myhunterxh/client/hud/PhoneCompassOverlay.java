@@ -30,7 +30,7 @@ public final class PhoneCompassOverlay implements LayeredDraw.Layer {
         if (dist < 6.0) { // llegada
             ClientNenData.clearGpsTarget();
             mc.player.displayClientMessage(
-                    net.minecraft.network.chat.Component.literal("§b[GPS] §fHas llegado a " + ClientNenData.gpsLabel() + "."), true);
+                    net.minecraft.network.chat.Component.translatable("phone.myhunterxh.gps.arrived", ClientNenData.gpsLabel()), true);
             return;
         }
 

@@ -81,23 +81,23 @@ public final class ShopCatalog {
         new ShopEntry(new ItemStack(ModItems.BASICS_CHEST.get(), 1), 300, 40),
         new ShopEntry(new ItemStack(ModItems.AURA_VIAL.get(), 1), 120, Integer.MIN_VALUE),
         new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_ENHANCER.get(), 1), 1000, 80),
-        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_ENHANCER_ADVANCED.get(), 1), 1000, 80),
-        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_ENHANCER_MASTER.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_ENHANCER_ADVANCED.get(), 1), 3000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_ENHANCER_MASTER.get(), 1), 8000, 80),
         new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_TRANSMUTER.get(), 1), 1000, 80),
-        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_TRANSMUTER_ADVANCED.get(), 1), 1000, 80),
-        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_TRANSMUTER_MASTER.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_TRANSMUTER_ADVANCED.get(), 1), 3000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_TRANSMUTER_MASTER.get(), 1), 8000, 80),
         new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_EMITTER.get(), 1), 1000, 80),
-        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_EMITTER_ADVANCED.get(), 1), 1000, 80),
-        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_EMITTER_MASTER.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_EMITTER_ADVANCED.get(), 1), 3000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_EMITTER_MASTER.get(), 1), 8000, 80),
         new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_CONJURER.get(), 1), 1000, 80),
-        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_CONJURER_ADVANCED.get(), 1), 1000, 80),
-        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_CONJURER_MASTER.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_CONJURER_ADVANCED.get(), 1), 3000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_CONJURER_MASTER.get(), 1), 8000, 80),
         new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_MANIPULATOR.get(), 1), 1000, 80),
-        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_MANIPULATOR_ADVANCED.get(), 1), 1000, 80),
-        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_MANIPULATOR_MASTER.get(), 1), 1000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_MANIPULATOR_ADVANCED.get(), 1), 3000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_MANIPULATOR_MASTER.get(), 1), 8000, 80),
         new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_SPECIALIST.get(), 1), 1000, 80),
-        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_SPECIALIST_ADVANCED.get(), 1), 1000, 80),
-        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_SPECIALIST_MASTER.get(), 1), 1000, 80)
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_SPECIALIST_ADVANCED.get(), 1), 3000, 80),
+        new ShopEntry(new ItemStack(ModItems.ESSENCE_STATUE_SPECIALIST_MASTER.get(), 1), 8000, 80)
     );
 
     /**
@@ -201,14 +201,14 @@ public final class ShopCatalog {
 
         if (!isUnlocked(vendorId, entry, cap)) {
             player.displayClientMessage(
-                Component.literal("§cNecesitas más reputación con la Asociación de Cazadores."), true);
+                Component.translatable("shop.myhunterxh.no_reputation"), true);
             return;
         }
 
         int price = entry.finalPrice(repAssoc);
         if (cap.getJenny() < price) {
             player.displayClientMessage(
-                Component.literal("§cNo tienes suficiente Jenny (necesitas " + price + ")."), true);
+                Component.translatable("shop.myhunterxh.no_jenny", price), true);
             return;
         }
 
@@ -219,7 +219,7 @@ public final class ShopCatalog {
         }
         NenCapabilityProvider.sync(player);
         player.displayClientMessage(
-            Component.literal("§aComprado por " + price + " Jenny."), true);
+            Component.translatable("shop.myhunterxh.bought", price), true);
     }
 
     /** Ejecutado en el servidor cuando el cliente pulsa «Vender». Vende una unidad del artículo. */
@@ -232,8 +232,7 @@ public final class ShopCatalog {
         int have = player.getInventory().countItem(entry.stack().getItem());
         if (have < needed) {
             player.displayClientMessage(
-                Component.literal("§cNo tienes "
-                    + entry.stack().getHoverName().getString() + " que vender."), true);
+                Component.translatable("shop.myhunterxh.nothing_to_sell", entry.stack().getHoverName()), true);
             return;
         }
 
@@ -243,7 +242,7 @@ public final class ShopCatalog {
         cap.addJenny(payout);
         NenCapabilityProvider.sync(player);
         player.displayClientMessage(
-            Component.literal("§aVendido por " + payout + " Jenny."), true);
+            Component.translatable("shop.myhunterxh.sold", payout), true);
     }
 
     private static void removeItems(ServerPlayer player, net.minecraft.world.item.Item item, int count) {

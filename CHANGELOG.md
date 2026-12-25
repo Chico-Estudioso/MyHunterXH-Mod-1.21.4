@@ -7,6 +7,31 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las cinco Calamidades del Continente, en cuanto haya Blockbench. Detrás de la Segunda Muralla, la próxima gran actualización.
 
+## [0.81.0] — 2026-12-25 — Que todo lo que se vende sirva
+
+Los mercaderes vendían 34 objetos que no hacían nada. Ya sirven todos, y ninguno pega más fuerte: ahorran tiempo.
+
+**Preparados.** Cinco cosas que salen de la Mesa de Alquimia. Duran cinco minutos y se lleva uno a la vez.
+
+- **Bola de arroz:** no pasas hambre.
+- **Pan de Aura:** entrenas los atributos un 25 % más deprisa.
+- **Té de jazmín:** te quita lo malo y meditar da el doble.
+- **Lente de plata:** tu En llega un 50 % más lejos.
+- **Gominola de Quetelín:** la maestría de Shu sube el doble.
+
+**Vendas de ligamento.** Se hacen con las sedas. Durante tres minutos, los Hatsus de ese tipo te cuestan como si estuvieras un paso más cerca. Las sedas son también un buen regalo para un instructor de su tipo.
+
+**Estatuas de esencia.** Con una encima, aprendes un Hatsu de su tipo y su rango sin los usos que te falten de la técnica anterior. Ahora cuestan según el rango.
+
+**Despertar a una Calamidad.** Devuélvele su Aliento en el altar de su guarida. La prueba dura más y pega más. Da minerales, fichas de Gacha y, la primera vez, **su color de aura**.
+
+- La Mesa de Alquimia tiene tres pestañas, y cada objeto dice para qué sirve.
+- Un disco a la derecha de la barra enseña lo que llevas puesto y cuánto le queda.
+- La tienda de ceniza ya no enseña colores que no se venden.
+- Las descripciones largas de los objetos salen en líneas cortas.
+- Iconos nuevos para la Ficha de Nen y la Carta de Acceso.
+- Unos cincuenta avisos y descripciones que solo salían en español ya salen también en inglés. La historia sigue solo en español.
+
 ## [0.80.0] — 2026-12-25 — Renacer con más variedad
 
 **Cuatro habilidades natas nuevas.** Ya son siete para elegir al renacer.

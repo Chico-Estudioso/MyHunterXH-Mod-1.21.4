@@ -1,9 +1,11 @@
 package com.myhunterxh.quimera;
 
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.story.underworld.UnderworldStory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -32,7 +34,7 @@ public final class AlchemyRecipes {
         if (!RECIPES.isEmpty()) return;
 
         // (1) Vial de Aura Máxima: sube tu aura máxima hasta un tope.
-        RECIPES.add(new AlchemyRecipe("aura_max_vial",
+        RECIPES.add(new AlchemyRecipe("aura_max_vial", AlchemyRecipe.Group.ESENCIAS,
                 List.of(
                         new AlchemyRecipe.Ingredient(ANY_AURA_VIAL, ModItems.AURA_VIAL.get(), 2),
                         AlchemyRecipe.Ingredient.of(ModItems.RAW_NEN_CRYSTAL.get(), 1),
@@ -40,7 +42,7 @@ public final class AlchemyRecipes {
                 () -> new ItemStack(ModItems.AURA_MAX_VIAL.get())));
 
         // (2) Álbum de cromos (Card Book).
-        RECIPES.add(new AlchemyRecipe("card_book",
+        RECIPES.add(new AlchemyRecipe("card_book", AlchemyRecipe.Group.ESENCIAS,
                 List.of(
                         new AlchemyRecipe.Ingredient(ANY_AURA_VIAL, ModItems.AURA_VIAL.get(), 1),
                         AlchemyRecipe.Ingredient.of(ModItems.RAW_NEN_CRYSTAL.get(), 2),
@@ -48,7 +50,7 @@ public final class AlchemyRecipes {
                 () -> new ItemStack(ModItems.CARD_BOOK.get())));
 
         // (3) Manzana de Nen: vial de aura (cualquier tipo) + cristal de Nen + manzana.
-        RECIPES.add(new AlchemyRecipe("nen_apple",
+        RECIPES.add(new AlchemyRecipe("nen_apple", AlchemyRecipe.Group.ESENCIAS,
                 List.of(
                         new AlchemyRecipe.Ingredient(ANY_AURA_VIAL, ModItems.AURA_VIAL.get(), 1),
                         AlchemyRecipe.Ingredient.of(ModItems.RAW_NEN_CRYSTAL.get(), 1),
@@ -58,25 +60,43 @@ public final class AlchemyRecipes {
         // (4) Mau Quimera: la Ciencia Quimera destila tu instinto y desbloquea el Mau QUIMERA (el
         //     "default mejorado") de TU tipo. No entrega un ítem: el desbloqueo se resuelve aparte en
         //     CraftAlchemyPacket. La salida de aquí es solo la etiqueta que se ve en la mesa.
-        RECIPES.add(new AlchemyRecipe("quimera_mau",
+        RECIPES.add(new AlchemyRecipe("quimera_mau", AlchemyRecipe.Group.ESENCIAS,
                 List.of(
                         AlchemyRecipe.Ingredient.of(ModItems.AURA_MAX_VIAL.get(), 3),
                         AlchemyRecipe.Ingredient.of(ModItems.NEN_GEM.get(), 2),
                         AlchemyRecipe.Ingredient.of(ModItems.RAW_NEN_CRYSTAL.get(), 1)),
-                () -> {
-                    ItemStack s = new ItemStack(Items.BOOK);
-                    s.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
-                            net.minecraft.network.chat.Component.literal("§dMau Quimera (de tu tipo)"));
-                    return s;
-                }));
+                () -> new ItemStack(ModItems.AURA_CORE.get())));
 
         // (5) Fórmula del taller (arco 2, capítulo 7): destilar aura hasta sacar una Ficha de Gacha.
-        RECIPES.add(new AlchemyRecipe(WORKSHOP_FORMULA,
+        RECIPES.add(new AlchemyRecipe(WORKSHOP_FORMULA, AlchemyRecipe.Group.ESENCIAS,
                 List.of(
                         AlchemyRecipe.Ingredient.of(ModItems.BLOOD_VIAL.get(), 2),
                         new AlchemyRecipe.Ingredient(ANY_AURA_VIAL, ModItems.AURA_VIAL.get(), 2),
                         AlchemyRecipe.Ingredient.of(ModItems.REFINED_NEN_CRYSTAL.get(), 1)),
                 () -> new ItemStack(ModItems.GACHA_TOKEN.get())));
+
+        // Preparados: algo básico y un vial de aura.
+        prep(Prep.ARROZ, ModItems.BASE_RICE.get(), 4);
+        prep(Prep.PAN, ModItems.AURA_WHEAT.get(), 4);
+        prep(Prep.TE, ModItems.JASMINE_CRYSTAL.get(), 1);
+        prep(Prep.LENTE, ModItems.SILVER_DISC.get(), 1);
+        prep(Prep.GOMINOLA, ModItems.QUETELIN_CUBE.get(), 1);
+
+        // Vendas de ligamento: la seda de un tipo y dos Vendas de Nen.
+        for (NenType type : NenType.hexagon()) {
+            Prep wrap = Prep.wrap(type);
+            RECIPES.add(new AlchemyRecipe(wrap.id, AlchemyRecipe.Group.VENDAS, List.of(
+                    AlchemyRecipe.Ingredient.of(Essences.silk(type), 1),
+                    AlchemyRecipe.Ingredient.of(ModItems.NEN_BANDAGES.get(), 2)),
+                    () -> new ItemStack(wrap.item())));
+        }
+    }
+
+    private static void prep(Prep prep, Item basic, int count) {
+        RECIPES.add(new AlchemyRecipe(prep.id, AlchemyRecipe.Group.PREPARADOS, List.of(
+                AlchemyRecipe.Ingredient.of(basic, count),
+                new AlchemyRecipe.Ingredient(ANY_AURA_VIAL, ModItems.AURA_VIAL.get(), 1)),
+                () -> new ItemStack(prep.item())));
     }
 
     /** ¿Conoce el jugador esta receta? Todas menos la del taller, que se gana en la historia. */

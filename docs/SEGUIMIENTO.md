@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Recién hecho** | Renacer con más variedad: cuatro habilidades natas nuevas y lo que deja cada renacer (#311) |
+| **Recién hecho** | Ciencia Quimera: todo lo que venden los mercaderes sirve para algo (#312) |
 | **Siguiente** | Lo que espera a Blockbench: criaturas del Continente (bloque 10) y razas (bloque 14) |
-| **Esperando al autor** | D8–D21 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T138 |
+| **Esperando al autor** | D8–D23 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T144 |
 
 ## Cómo se lee
 
@@ -225,6 +225,18 @@ Diseño en [`DISENO-RAZAS-Y-PRESTIGIO.md`](DISENO-RAZAS-Y-PRESTIGIO.md).
 | R2 | Más variedad en cada prestigio: El espejo | 🔀 | #311 |
 | R3 | Cuatro habilidades natas más | 🔀 | #311 |
 
+### Bloque 15 — Que todo lo que se vende sirva
+
+Diseño al final de [`DISENO-CIENCIA-QUIMERA.md`](DISENO-CIENCIA-QUIMERA.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| Q1 | Preparados: cinco cosas de comer y beber | 🔀 | #312 |
+| Q2 | Vendas de ligamento, y las sedas como regalo | 🔀 | #312 |
+| Q3 | Estatuas de esencia: valen por los usos de la técnica anterior | 🔀 | #312 |
+| Q4 | Despertar a una Calamidad con su Aliento | 🔀 | #312 |
+| Q5 | La Mesa de Alquimia, en tres pestañas | 🔀 | #312 |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -388,12 +400,27 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T136 | Posturas de reposo | #311 | 🔀 | Quedarse quieto. ¿Tardan demasiado en salir? ¿Molestan? |
 | T137 | Dos usos de Shu | #311 | 🔀 | Un pico con Veta y Fortuna a la vez |
 | T138 | Estelas y firma, con dos jugadores | #311 | 🔀 | Que el otro las vea |
+| T139 | Los cinco preparados | #312 | 🔀 | ¿Se nota cada uno? ¿Cinco minutos es buen rato? ¿Se entiende el disco de la derecha? |
+| T140 | Vendas de ligamento | #312 | 🔀 | Un Hatsu de otro tipo, con y sin su venda: mirar el coste en la barra |
+| T141 | Una estatua en el árbol de Hatsus | #312 | 🔀 | Llevarla encima y aprender sin los usos. ¿El precio (1.000, 3.000 y 8.000) está bien? |
+| T142 | Regalar una seda | #312 | 🔀 | A un instructor de ese tipo |
+| T143 | Despertar a una Calamidad | #312 | 🔀 | **Lo más importante.** Con su Aliento en la mano, en el altar de una guarida ya superada. ¿Es difícil de verdad? ¿El premio compensa? |
+| T144 | La Mesa con pestañas | #312 | 🔀 | Que se encuentre todo |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-25 — Que todo lo que se vende sirva (#312)
+
+- **Hecho:** Q1–Q5. Los mercaderes vendían **34 objetos que no hacían nada**, algunos a 6.000 Jenny. Ya no queda ninguno.
+- **La regla:** el dinero compra tiempo y comodidad, no golpes más fuertes. Nada de esto hace falta para la historia.
+- **La CI lo juega:** cinco Calamidades despiertas, cada una con quien reacciona a tiempo. Cifras en `BALANCE.md` §22.
+- **Arreglado de paso:** la tienda de ceniza enseñaba con precio 0, y un botón de comprar que no hacía nada, los colores de aura que no se venden.
+- **Decidido por mi cuenta, por confirmar:** D22 y D23, los precios de las estatuas y el premio de despertar a una Calamidad.
+- **Sin probar en juego:** T139–T144.
 
 ### 2026-12-25 — Renacer con más variedad (#311)
 

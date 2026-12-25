@@ -95,6 +95,7 @@ public class NamelessScreen extends PickScreen {
                 for (Goods good : Goods.values()) out.add(new Line(good.id, good.label(), Component.literal("" + good.price), EDGE));
                 for (Tint t : Tint.values()) {
                     boolean own = s.owns(t.id);
+                    if (!own && t.price == 0) continue; // no se vende: lo deja otra cosa
                     out.add(new Line(t.id, t.label(), own ? worn(s.tint().equals(t.id)) : Component.literal("" + t.price), 0xFF000000 | t.color));
                 }
                 for (BossDef b : Bosses.ordered()) {

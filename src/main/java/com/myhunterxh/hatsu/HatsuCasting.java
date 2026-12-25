@@ -68,7 +68,8 @@ public final class HatsuCasting {
         return Math.max(0.0F, tech.channelCostPerTick(cap.getNenType()))
                 * HatsuMastery.costMult(HatsuMastery.level(cap.getAbilityUsage(tech.id())))
                 * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, tech.id())
-                * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap);
+                * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap)
+                * com.myhunterxh.quimera.Preps.costMult(cap, tech.type());
     }
 
     /** El jugador suelta la tecla: termina la canalizacion o cancela el conjuro en curso. */

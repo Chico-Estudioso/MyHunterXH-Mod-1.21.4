@@ -172,7 +172,7 @@ public final class ActThree {
         for (Realm realm : Realm.inner()) {
             if (realm.calamity.isEmpty()) continue;
             Item breath = BreathEncounter.breath(realm);
-            p.getInventory().clearOrCountMatchingItems(s -> s.is(breath), -1, p.inventoryMenu.getCraftSlots());
+            p.getInventory().clearOrCountMatchingItems(s -> s.is(breath), 1, p.inventoryMenu.getCraftSlots());
         }
         p.inventoryMenu.broadcastChanges();
         PalaceStory.fall(p, "");

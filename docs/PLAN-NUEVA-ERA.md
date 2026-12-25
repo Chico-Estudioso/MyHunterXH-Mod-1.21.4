@@ -211,6 +211,18 @@ Anotado el 2026-12-25 a petición del autor. Detalle en [`DISENO-RAZAS-Y-PRESTIG
 | **R2** | Más variedad de recompensas en cada prestigio. Hecho en #311: El espejo |
 | **R3** | Cuatro habilidades natas más: Ojos encendidos, Mano ladrona, Hilo de vida y Sangre de asesino. Hecho en #311 |
 
+## Bloque 15 — Que todo lo que se vende sirva
+
+Los mercaderes vendían 34 objetos sin uso. Diseño al final de [`DISENO-CIENCIA-QUIMERA.md`](DISENO-CIENCIA-QUIMERA.md). Hecho en #312.
+
+| Código | Qué |
+|---|---|
+| **Q1** | Cinco preparados que salen de la Mesa de Alquimia |
+| **Q2** | Seis vendas de ligamento, y las sedas como regalo |
+| **Q3** | Estatuas de esencia que valen por los usos de la técnica anterior |
+| **Q4** | Despertar a una Calamidad devolviéndole su Aliento |
+| **Q5** | La Mesa en tres pestañas |
+
 ---
 
 ## En paralelo: entidades en Blockbench
@@ -281,5 +293,7 @@ Con cada una va lo que haré si no dices nada.
 | **D12** | ¿Valen los nombres de minerales, alfas y regiones? | Los del diseño |
 | **D18–D20** | El Sin Nombre: su nombre, si se pierde algo al caer y los colores de aura | Lo del [diseño](DISENO-SIN-NOMBRE.md) |
 | **D21** | Las cuatro natas nuevas y lo que deja cada renacer | Lo del [diseño](DISENO-RAZAS-Y-PRESTIGIO.md) |
+| **D22** | ¿Vale que una estatua ahorre los usos de la técnica anterior? | Sí |
+| **D23** | ¿Un preparado o venda puesto a la vez? | Sí |
 | **D16–D17** | Razas al renacer: ¿una u otra?, ¿estas ocho? | Lo de [razas](DISENO-RAZAS-Y-PRESTIGIO.md) |
 | **D13–D15** | Calamidades nuevas, fruto permanente y técnica de cada distrito | Lo del [diseño](DISENO-CONTINENTE-OSCURO.md) |

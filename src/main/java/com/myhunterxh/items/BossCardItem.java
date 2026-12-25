@@ -66,7 +66,7 @@ public class BossCardItem extends Item implements com.myhunterxh.card.CardItem {
     public void appendHoverText(ItemStack stack, TooltipContext context,
                                 List<Component> tooltip, TooltipFlag flag) {
         if (isBlank()) {
-            tooltip.add(Component.translatable("item.myhunterxh.boss_card.hint"));
+            Lore.add(tooltip, Component.translatable("item.myhunterxh.boss_card.hint"));
         } else {
             com.myhunterxh.card.CardDef def = com.myhunterxh.card.Cards.byId(
                     com.myhunterxh.card.Cards.bossCardId(bossId));
@@ -74,7 +74,7 @@ public class BossCardItem extends Item implements com.myhunterxh.card.CardItem {
                 tooltip.add(Component.translatable("card.myhunterxh.rarity",
                         Component.literal(def.rarity().name()).withStyle(def.rarity().color())));
             }
-            tooltip.add(Component.translatable("card.desc.myhunterxh." + com.myhunterxh.card.Cards.bossCardId(bossId)));
+            Lore.add(tooltip, Component.translatable("card.desc.myhunterxh." + com.myhunterxh.card.Cards.bossCardId(bossId)));
             tooltip.add(Component.translatable("card.myhunterxh.deposit_hint"));
         }
     }

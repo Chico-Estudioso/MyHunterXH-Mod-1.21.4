@@ -62,8 +62,8 @@ public class CardBookItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context,
                                 java.util.List<Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.myhunterxh.card_book.desc"));
-        tooltip.add(Component.translatable("item.myhunterxh.card_book.desc2"));
+        Lore.add(tooltip, Component.translatable("item.myhunterxh.card_book.desc"));
+        Lore.add(tooltip, Component.translatable("item.myhunterxh.card_book.desc2"));
     }
 }
 

@@ -28,6 +28,6 @@ public class ContinentMapItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.myhunterxh.continent_map.desc"));
+        Lore.add(tooltip, Component.translatable("item.myhunterxh.continent_map.desc"));
     }
 }

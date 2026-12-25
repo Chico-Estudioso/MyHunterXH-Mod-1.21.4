@@ -69,6 +69,7 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
         float cm = com.myhunterxh.hatsu.HatsuMastery.costMult(mastery)
                 * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, techniqueId)
                 * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap)
+                * com.myhunterxh.quimera.Preps.costMult(cap, tech.type())
                 * innate.cost();
 
         float base = tech.costFor(type) * cm;

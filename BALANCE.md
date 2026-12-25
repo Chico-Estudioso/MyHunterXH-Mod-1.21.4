@@ -557,6 +557,22 @@ Las cifras van de lo que da el dial sin puntos a lo que da con tres. Son de part
 - **El segundo uso de Shu** solo entra en herramientas. En espada, arco, tridente y maza sumaría daño, y por eso no está.
 - Todo lo demás que deja un renacer es aspecto.
 
+## 22. Ciencia Quimera (`quimera/`, `expedition/Offering`)
+Todo está en la sección `quimera` de la configuración. Son de partida.
+
+| Qué | Cifra |
+|---|---|
+| Preparado / venda | 5 min / 3 min, y uno a la vez |
+| Pan de Aura | +25 % de esfuerzo. El tope diario es el de siempre: llega antes, no más lejos |
+| Lente de plata | +50 % de alcance del En |
+| Té de jazmín | Meditar ×2, con el mismo tope diario |
+| Gominola | 2 usos de Shu por cada uno |
+| Venda | Un paso menos en el hexágono: ×2,5 pasa a ×2, ×2 a ×1,5 y ×1,5 a ×1. Nunca por debajo de lo propio, ni con Ojos encendidos |
+| Estatuas | 1.000, 3.000 y 8.000 Jenny |
+| Seda de regalo | 4 de vínculo. Lo que más le gusta da 5 |
+| Calamidad despierta | Hay que aguantar un 40 % más, quita un 35 % más y va todo el rato como al final |
+| Premio | 3 de cada mineral que reconoces, 2 fichas y 1 fragmento de estrella, por un Aliento de 6.000 Jenny |
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

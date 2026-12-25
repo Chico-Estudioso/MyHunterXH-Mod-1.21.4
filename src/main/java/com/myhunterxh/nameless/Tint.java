@@ -4,10 +4,16 @@ import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
 
-/** Los colores de aura. Los hay que se compran con ceniza, que piden además haber vencido a un jefe en la Fila, y que deja un renacer (precio 0). */
+/** Los colores de aura. Los hay que se compran con ceniza, que piden además haber vencido a un jefe en la Fila, y los que no se compran (precio 0): los de cada renacer y los de aguantar a una Calamidad despierta. */
 public enum Tint {
     RESCOLDO(0xE0563A, 0, ""),
     AURORA(0x8CF0C8, 0, ""),
+
+    BRION(0xD8432F, 0, ""),
+    HELLBELL(0xE4DCC2, 0, ""),
+    AI(0x2FA06E, 0, ""),
+    PAP(0xA06CD0, 0, ""),
+    ZOBAE(0xF4FAFF, 0, ""),
 
     CENIZA(0xB8B0A4, 150, ""),
     HUESO(0xF2EAD0, 250, ""),

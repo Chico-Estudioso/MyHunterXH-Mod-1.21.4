@@ -38,13 +38,13 @@ public class HunterCard extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("§7[Clic derecho para ver tu expediente]"));
-        tooltip.add(Component.translatable("item.myhunterxh.hunter_card.desc"));
+        tooltip.add(Component.translatable("item.myhunterxh.hunter_card.use"));
+        Lore.add(tooltip, Component.translatable("item.myhunterxh.hunter_card.desc"));
         if (FMLEnvironment.dist != Dist.CLIENT) return;
         // A través de ClientNenData: mencionar aquí clases de cliente impedía arrancar un servidor dedicado.
         INenCapability cap = com.myhunterxh.client.ClientNenData.localPlayer();
         if (cap == null || !cap.isNenUnlocked()) {
-            tooltip.add(Component.literal("§7Sin licencia de Cazador"));
+            tooltip.add(Component.translatable("item.myhunterxh.hunter_card.none"));
             return;
         }
         tooltip.add(Component.literal("§6Rango: §f" + cap.getHunterRank().getDisplayName()));

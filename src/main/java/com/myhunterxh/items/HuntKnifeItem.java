@@ -35,9 +35,9 @@ public class HuntKnifeItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
         if (steady > 0) {
-            tooltip.add(Component.translatable("hunt.myhunterxh.steady", Math.round(steady * 100)).withStyle(ChatFormatting.GREEN));
+            Lore.add(tooltip, Component.translatable("hunt.myhunterxh.steady", Math.round(steady * 100)).withStyle(ChatFormatting.GREEN));
         }
-        tooltip.add(Component.translatable("hunt.myhunterxh.knife_use").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("hunt.myhunterxh.knife_book").withStyle(ChatFormatting.GRAY));
+        Lore.add(tooltip, Component.translatable("hunt.myhunterxh.knife_use").withStyle(ChatFormatting.GRAY));
+        Lore.add(tooltip, Component.translatable("hunt.myhunterxh.knife_book").withStyle(ChatFormatting.GRAY));
     }
 }

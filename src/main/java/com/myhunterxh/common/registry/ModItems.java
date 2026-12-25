@@ -165,7 +165,8 @@ public final class ModItems {
                     new Item.Properties());
 
     public static final DeferredHolder<Item, Item> SILVA_CARD =
-            ITEMS.registerItem("silva_card", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("silva_card", p -> new com.myhunterxh.items.DescribedItem(
+                    () -> net.minecraft.network.chat.Component.translatable("item.myhunterxh.silva_card.desc"), p), new Item.Properties().stacksTo(16));
 
     /** Pistola de Nen conjurada por la Mau del Conjurador (5 balas, se disipa al vaciarse). */
     public static final DeferredHolder<Item, com.myhunterxh.items.ConjuredNenPistolItem> NEN_PISTOL =
@@ -240,36 +241,36 @@ public final class ModItems {
 
     // ── Items nuevos de mercaderes (Ciencia Quimera): placeholder negro/rosa ──
     public static final DeferredHolder<Item, Item> BASE_RICE =
-            ITEMS.registerItem("base_rice", Item::new, new Item.Properties());
+            ITEMS.registerItem("base_rice", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("quimera.myhunterxh.basic", com.myhunterxh.quimera.Prep.ARROZ.label()), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> AURA_WHEAT =
-            ITEMS.registerItem("aura_wheat", Item::new, new Item.Properties());
+            ITEMS.registerItem("aura_wheat", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("quimera.myhunterxh.basic", com.myhunterxh.quimera.Prep.PAN.label()), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> LIGHT_FATE_THREAD =
             ITEMS.registerItem("light_fate_thread", Item::new, new Item.Properties());
     public static final DeferredHolder<Item, Item> FIRE_ROACH_LEG =
             ITEMS.registerItem("fire_roach_leg", Item::new, new Item.Properties());
     public static final DeferredHolder<Item, Item> JASMINE_CRYSTAL =
-            ITEMS.registerItem("jasmine_crystal", Item::new, new Item.Properties());
+            ITEMS.registerItem("jasmine_crystal", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("quimera.myhunterxh.basic", com.myhunterxh.quimera.Prep.TE.label()), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> SILVERWHITE_HIDE =
             ITEMS.registerItem("silverwhite_hide", Item::new, new Item.Properties());
     public static final DeferredHolder<Item, Item> SILVER_DISC =
-            ITEMS.registerItem("silver_disc", Item::new, new Item.Properties());
+            ITEMS.registerItem("silver_disc", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("quimera.myhunterxh.basic", com.myhunterxh.quimera.Prep.LENTE.label()), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> QUETELIN_CUBE =
-            ITEMS.registerItem("quetelin_cube", Item::new, new Item.Properties());
+            ITEMS.registerItem("quetelin_cube", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("quimera.myhunterxh.basic", com.myhunterxh.quimera.Prep.GOMINOLA.label()), p), new Item.Properties());
     public static final DeferredHolder<Item, com.myhunterxh.items.BasicsChestItem> BASICS_CHEST =
             ITEMS.registerItem("basics_chest", com.myhunterxh.items.BasicsChestItem::new,
                     new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> LIGAMENT_SILK_ENHANCER =
-            ITEMS.registerItem("ligament_silk_enhancer", Item::new, new Item.Properties());
+            ITEMS.registerItem("ligament_silk_enhancer", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.silkText(com.myhunterxh.nen.NenType.ENHANCER), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> LIGAMENT_SILK_TRANSMUTER =
-            ITEMS.registerItem("ligament_silk_transmuter", Item::new, new Item.Properties());
+            ITEMS.registerItem("ligament_silk_transmuter", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.silkText(com.myhunterxh.nen.NenType.TRANSMUTER), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> LIGAMENT_SILK_EMITTER =
-            ITEMS.registerItem("ligament_silk_emitter", Item::new, new Item.Properties());
+            ITEMS.registerItem("ligament_silk_emitter", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.silkText(com.myhunterxh.nen.NenType.EMITTER), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> LIGAMENT_SILK_CONJURER =
-            ITEMS.registerItem("ligament_silk_conjurer", Item::new, new Item.Properties());
+            ITEMS.registerItem("ligament_silk_conjurer", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.silkText(com.myhunterxh.nen.NenType.CONJURER), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> LIGAMENT_SILK_MANIPULATOR =
-            ITEMS.registerItem("ligament_silk_manipulator", Item::new, new Item.Properties());
+            ITEMS.registerItem("ligament_silk_manipulator", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.silkText(com.myhunterxh.nen.NenType.MANIPULATOR), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> LIGAMENT_SILK_SPECIALIST =
-            ITEMS.registerItem("ligament_silk_specialist", Item::new, new Item.Properties());
+            ITEMS.registerItem("ligament_silk_specialist", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.silkText(com.myhunterxh.nen.NenType.SPECIALIST), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> NIGHT_FRAGMENT =
             ITEMS.registerItem("night_fragment", Item::new, new Item.Properties());
     public static final DeferredHolder<Item, Item> CRAWLING_WORM_TOOTH =
@@ -279,53 +280,53 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> WHITE_TIGER_CLAWS =
             ITEMS.registerItem("white_tiger_claws", Item::new, new Item.Properties());
     public static final DeferredHolder<Item, Item> CALAMITY_BREATH_AI =
-            ITEMS.registerItem("calamity_breath_ai", Item::new, new Item.Properties());
+            ITEMS.registerItem("calamity_breath_ai", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.breathText("ai"), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> CALAMITY_BREATH_ZOBAE =
-            ITEMS.registerItem("calamity_breath_zobae", Item::new, new Item.Properties());
+            ITEMS.registerItem("calamity_breath_zobae", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.breathText("zobae"), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> CALAMITY_BREATH_PAP =
-            ITEMS.registerItem("calamity_breath_pap", Item::new, new Item.Properties());
+            ITEMS.registerItem("calamity_breath_pap", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.breathText("pap"), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> CALAMITY_BREATH_BRION =
-            ITEMS.registerItem("calamity_breath_brion", Item::new, new Item.Properties());
+            ITEMS.registerItem("calamity_breath_brion", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.breathText("brion"), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> CALAMITY_BREATH_HELLBELL =
-            ITEMS.registerItem("calamity_breath_hellbell", Item::new, new Item.Properties());
+            ITEMS.registerItem("calamity_breath_hellbell", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.breathText("hellbell"), p), new Item.Properties());
 
     // ── 18 estatuas de esencia (tipo x rango) ──
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_ENHANCER =
-            ITEMS.registerItem("essence_statue_enhancer", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_enhancer", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.ENHANCER, com.myhunterxh.hatsu.MentorRank.PRINCIPIANTE), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_ENHANCER_ADVANCED =
-            ITEMS.registerItem("essence_statue_enhancer_advanced", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_enhancer_advanced", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.ENHANCER, com.myhunterxh.hatsu.MentorRank.AVANZADO), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_ENHANCER_MASTER =
-            ITEMS.registerItem("essence_statue_enhancer_master", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_enhancer_master", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.ENHANCER, com.myhunterxh.hatsu.MentorRank.MAESTRO), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_TRANSMUTER =
-            ITEMS.registerItem("essence_statue_transmuter", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_transmuter", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.TRANSMUTER, com.myhunterxh.hatsu.MentorRank.PRINCIPIANTE), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_TRANSMUTER_ADVANCED =
-            ITEMS.registerItem("essence_statue_transmuter_advanced", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_transmuter_advanced", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.TRANSMUTER, com.myhunterxh.hatsu.MentorRank.AVANZADO), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_TRANSMUTER_MASTER =
-            ITEMS.registerItem("essence_statue_transmuter_master", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_transmuter_master", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.TRANSMUTER, com.myhunterxh.hatsu.MentorRank.MAESTRO), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_EMITTER =
-            ITEMS.registerItem("essence_statue_emitter", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_emitter", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.EMITTER, com.myhunterxh.hatsu.MentorRank.PRINCIPIANTE), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_EMITTER_ADVANCED =
-            ITEMS.registerItem("essence_statue_emitter_advanced", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_emitter_advanced", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.EMITTER, com.myhunterxh.hatsu.MentorRank.AVANZADO), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_EMITTER_MASTER =
-            ITEMS.registerItem("essence_statue_emitter_master", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_emitter_master", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.EMITTER, com.myhunterxh.hatsu.MentorRank.MAESTRO), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_CONJURER =
-            ITEMS.registerItem("essence_statue_conjurer", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_conjurer", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.CONJURER, com.myhunterxh.hatsu.MentorRank.PRINCIPIANTE), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_CONJURER_ADVANCED =
-            ITEMS.registerItem("essence_statue_conjurer_advanced", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_conjurer_advanced", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.CONJURER, com.myhunterxh.hatsu.MentorRank.AVANZADO), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_CONJURER_MASTER =
-            ITEMS.registerItem("essence_statue_conjurer_master", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_conjurer_master", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.CONJURER, com.myhunterxh.hatsu.MentorRank.MAESTRO), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_MANIPULATOR =
-            ITEMS.registerItem("essence_statue_manipulator", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_manipulator", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.MANIPULATOR, com.myhunterxh.hatsu.MentorRank.PRINCIPIANTE), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_MANIPULATOR_ADVANCED =
-            ITEMS.registerItem("essence_statue_manipulator_advanced", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_manipulator_advanced", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.MANIPULATOR, com.myhunterxh.hatsu.MentorRank.AVANZADO), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_MANIPULATOR_MASTER =
-            ITEMS.registerItem("essence_statue_manipulator_master", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_manipulator_master", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.MANIPULATOR, com.myhunterxh.hatsu.MentorRank.MAESTRO), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_SPECIALIST =
-            ITEMS.registerItem("essence_statue_specialist", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_specialist", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.SPECIALIST, com.myhunterxh.hatsu.MentorRank.PRINCIPIANTE), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_SPECIALIST_ADVANCED =
-            ITEMS.registerItem("essence_statue_specialist_advanced", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_specialist_advanced", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.SPECIALIST, com.myhunterxh.hatsu.MentorRank.AVANZADO), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> ESSENCE_STATUE_SPECIALIST_MASTER =
-            ITEMS.registerItem("essence_statue_specialist_master", Item::new, new Item.Properties().stacksTo(16));
+            ITEMS.registerItem("essence_statue_specialist_master", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.statueText(com.myhunterxh.nen.NenType.SPECIALIST, com.myhunterxh.hatsu.MentorRank.MAESTRO), p), new Item.Properties().stacksTo(16));
     public static final DeferredHolder<Item, Item> PHANTOM_BROOCH =
             ITEMS.registerItem("phantom_brooch", Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredHolder<Item, Item> CHAIN_JAIL_LINK =
@@ -549,6 +550,15 @@ public final class ModItems {
         return net.minecraft.tags.TagKey.create(Registries.ITEM, MyHunterXH.id("hunt_repair_" + id));
     }
 
+    /** Preparados y vendas de ligamento: salen de la Mesa de Alquimia. */
+    public static final java.util.Map<com.myhunterxh.quimera.Prep, DeferredItem<com.myhunterxh.items.PrepItem>> PREPS =
+            new java.util.EnumMap<>(com.myhunterxh.quimera.Prep.class);
+    static {
+        for (com.myhunterxh.quimera.Prep prep : com.myhunterxh.quimera.Prep.values()) {
+            PREPS.put(prep, ITEMS.registerItem(prep.id, p -> new com.myhunterxh.items.PrepItem(prep, p), new Item.Properties()));
+        }
+    }
+
     /** Los minerales de cada prestigio. */
     public static final java.util.Map<com.myhunterxh.prestige.Mineral, DeferredItem<Item>> MINERALS =
             new java.util.EnumMap<>(com.myhunterxh.prestige.Mineral.class);
@@ -640,6 +650,7 @@ public final class ModItems {
                         output.accept(SHU_SEAL.get());
                         output.accept(AURA_MAX_VIAL.get());
                         output.accept(NEN_APPLE.get());
+                        PREPS.values().forEach(i -> output.accept(i.get()));
                         output.accept(BASE_RICE.get());
                         output.accept(AURA_WHEAT.get());
                         output.accept(LIGHT_FATE_THREAD.get());

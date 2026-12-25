@@ -29,16 +29,15 @@ public final class PhonePlayerContacts {
         if (from.getUUID().equals(to.getUUID())) return;
         INenCapability toCap = NenCapabilityProvider.get(to);
         if (toCap.getPhoneContacts().contains(from.getStringUUID())) {
-            from.sendSystemMessage(Component.literal("§7Ya es tu contacto."));
+            from.sendSystemMessage(Component.translatable("phone.myhunterxh.contact.already"));
             return;
         }
         PENDING.put(to.getUUID(), from.getUUID());
-        from.sendSystemMessage(Component.literal("§b[Teléfono] §fSolicitud enviada a §e" + to.getName().getString()));
+        from.sendSystemMessage(Component.translatable("phone.myhunterxh.contact.sent", to.getName()));
 
-        Component accept = Component.literal("§a[Aceptar]").withStyle(s -> s.withClickEvent(
+        Component accept = Component.translatable("phone.myhunterxh.contact.accept").withStyle(s -> s.withClickEvent(
                 new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/hxhcontact accept " + from.getStringUUID())));
-        to.sendSystemMessage(Component.literal("§b[Teléfono] §f" + from.getName().getString()
-                + " quiere ser tu contacto. ").append(accept));
+        to.sendSystemMessage(Component.translatable("phone.myhunterxh.contact.asks", from.getName()).append(accept));
     }
 
     /** B acepta la solicitud del solicitante {@code requesterUuid}. */
@@ -47,7 +46,7 @@ public final class PhonePlayerContacts {
         try { reqId = UUID.fromString(requesterUuid); } catch (IllegalArgumentException e) { return; }
         UUID pending = PENDING.get(accepter.getUUID());
         if (pending == null || !pending.equals(reqId)) {
-            accepter.sendSystemMessage(Component.literal("§7No tienes esa solicitud."));
+            accepter.sendSystemMessage(Component.translatable("phone.myhunterxh.contact.none"));
             return;
         }
         PENDING.remove(accepter.getUUID());
@@ -62,10 +61,9 @@ public final class PhonePlayerContacts {
             INenCapability reqCap = NenCapabilityProvider.get(requester);
             reqCap.addPhoneContact(accepter.getStringUUID());
             NenCapabilityProvider.sync(requester);
-            requester.sendSystemMessage(Component.literal("§b[Teléfono] §e" + accepter.getName().getString()
-                    + " §faceptó tu solicitud de contacto."));
+            requester.sendSystemMessage(Component.translatable("phone.myhunterxh.contact.accepted", accepter.getName()));
         }
-        accepter.sendSystemMessage(Component.literal("§b[Teléfono] §fContacto añadido."));
+        accepter.sendSystemMessage(Component.translatable("phone.myhunterxh.contact.added"));
     }
 
     /** Nombres de los contactos de jugador (resueltos) en CSV, para la pantalla. */

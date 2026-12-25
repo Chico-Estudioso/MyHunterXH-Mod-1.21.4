@@ -20,6 +20,7 @@ import com.myhunterxh.expedition.ExpeditionAccess;
 import com.myhunterxh.expedition.ExpeditionEvents;
 import com.myhunterxh.expedition.ExpeditionState;
 import com.myhunterxh.expedition.GateDoors;
+import com.myhunterxh.expedition.Offering;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -27,12 +28,15 @@ import com.myhunterxh.nen.innate.InnateAbility;
 import com.myhunterxh.nen.innate.InnateBuild;
 import com.myhunterxh.nen.ElementAffinity;
 import com.myhunterxh.nen.technique.Stances;
+import com.myhunterxh.prestige.Mineral;
 import com.myhunterxh.story.StoryChoices;
 import com.myhunterxh.story.StoryDialogue;
 import com.myhunterxh.story.StoryEncounters;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -273,7 +277,29 @@ final class ExpeditionCheck {
             state().addBreath(realm); // que un fallo no arrastre a los siguientes
             StoryDialogue.clear(p());
         }));
+        // Y otra vez, despierta: se le devuelve el Aliento en su altar.
+        String tint = Offering.tint(realm).id;
+        steps.add(wait(45));
+        steps.add(once(() -> {
+            BossCheck.dress(LEVEL, true);
+            stand(site, 0, 9);
+            ExpeditionEvents.challenge(p(), site);
+            expect.accept(trial() == null, "Expedición: " + realm.calamity + " despierta sin su Aliento");
+            p().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BreathEncounter.breath(realm)));
+            start(realm, site);
+            expect.accept(p().getMainHandItem().isEmpty(), "Expedición: despertar a " + realm.calamity + " no gasta su Aliento");
+            awake = true;
+        }));
+        steps.add(() -> play(realm, site, true));
+        steps.add(once(() -> {
+            awake = false;
+            expect.accept(cap().nameless().owns(tint), "Expedición: no se puede con " + realm.calamity + " despierta, o no da su color");
+            expect.accept(p().getInventory().countItem(Mineral.ECOLITA.item()) > 0, "Expedición: " + realm.calamity + " despierta no da minerales");
+        }));
     }
+
+    /** Se está jugando contra una despierta. */
+    private static boolean awake;
 
     private static void start(Realm realm, ContinentSite site) {
         BossCheck.settle();
@@ -288,8 +314,9 @@ final class ExpeditionCheck {
         ServerPlayer p = p();
         ticks++;
         if (b == null || ticks > 5_000) {
-            MyHunterXH.LOGGER.info("ALIENTO {} {}: {} en {} s, {} golpes, llega a tener {} % de vida", realm.calamity, good ? "jugando" : "quieto",
-                    state().hasBreath(realm) ? "gana" : "pierde", ticks / 20, hits, percent(low));
+            boolean won = awake ? cap().nameless().owns(Offering.tint(realm).id) : state().hasBreath(realm);
+            MyHunterXH.LOGGER.info("ALIENTO {} {}: {} en {} s, {} golpes, llega a tener {} % de vida", realm.calamity, awake ? "despierta" : good ? "jugando" : "quieto",
+                    won ? "gana" : "pierde", ticks / 20, hits, percent(low));
             return true;
         }
         p.getFoodData().setFoodLevel(18);

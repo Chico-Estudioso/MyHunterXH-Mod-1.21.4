@@ -9,6 +9,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 /** Ojo de Aura en uso: la pantalla late en rojo con los nodos abiertos y se apaga en gris con ellos cerrados. */
@@ -39,7 +40,7 @@ public final class AuraEyeOverlay implements LayeredDraw.Layer {
         int y = g.guiHeight() / 2 + 22;
         g.fill(x - 1, y - 1, x + BAR_W + 1, y + 4, 0xB0000000);
         g.fill(x, y, x + Math.round(BAR_W * Mth.clamp(left / (float) Math.max(1, total), 0.0F, 1.0F)), y + 3, color);
-        g.drawCenteredString(mc.font, (open ? "NODOS ABIERTOS " : "SIN REGENERAR ") + (left + 19) / 20 + " s",
+        g.drawCenteredString(mc.font, Component.translatable(open ? "aura_eye.myhunterxh.hud.open" : "aura_eye.myhunterxh.hud.closed", (left + 19) / 20),
                 g.guiWidth() / 2, y + 7, color);
     }
 }

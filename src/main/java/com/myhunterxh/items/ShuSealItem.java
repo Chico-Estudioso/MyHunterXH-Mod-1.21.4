@@ -56,6 +56,6 @@ public class ShuSealItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.myhunterxh.shu_seal.desc"));
+        Lore.add(tooltip, Component.translatable("item.myhunterxh.shu_seal.desc"));
     }
 }

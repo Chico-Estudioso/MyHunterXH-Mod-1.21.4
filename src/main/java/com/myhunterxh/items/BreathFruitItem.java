@@ -39,6 +39,6 @@ public class BreathFruitItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.myhunterxh.breath_fruit.desc"));
+        Lore.add(tooltip, Component.translatable("item.myhunterxh.breath_fruit.desc"));
     }
 }

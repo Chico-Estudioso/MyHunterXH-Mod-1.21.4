@@ -32,7 +32,7 @@ public record SelectRolePacket(String role) implements CustomPacketPayload {
             // Solo se elige una vez, salvo con la Mano del origen.
             boolean again = cap.prestige().owns(com.myhunterxh.prestige.PrestigeTool.MANO) && !com.myhunterxh.prestige.PrestigeGear.isBusy(player);
             if (cap.getHunterRole() != HunterRole.NONE && !again) {
-                player.displayClientMessage(Component.literal("§cYa tienes un rol asignado."), true);
+                player.displayClientMessage(Component.translatable("notice.myhunterxh.role_taken"), true);
                 return;
             }
             HunterRole chosen = HunterRole.byName(payload.role);

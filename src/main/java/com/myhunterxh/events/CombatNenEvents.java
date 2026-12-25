@@ -352,7 +352,7 @@ public final class CombatNenEvents {
             net.minecraft.world.item.ItemStack token =
                     new net.minecraft.world.item.ItemStack(com.myhunterxh.common.registry.ModItems.GACHA_TOKEN.get());
             if (!killer.getInventory().add(token)) killer.drop(token, false);
-            killer.displayClientMessage(net.minecraft.network.chat.Component.literal("§d+1 Ficha de Gacha"), true);
+            killer.displayClientMessage(net.minecraft.network.chat.Component.translatable("notice.myhunterxh.token"), true);
         }
 
         // Clan Pariston (mente astuta): aprende mas rapido, XP de Cazador extra al matar.
