@@ -191,7 +191,7 @@ Pedido por el autor el 2026-12-25. Detalle en [`DISENO-CLAN.md`](DISENO-CLAN.md)
 
 ## Bloque 13 — Más allá
 
-Pedido por el autor el 2026-12-25. Diseño, al empezarlo.
+Pedido por el autor el 2026-12-25. Hecho en #310: [`DISENO-SIN-NOMBRE.md`](DISENO-SIN-NOMBRE.md).
 
 | Código | Qué |
 |---|---|
@@ -278,5 +278,6 @@ Con cada una va lo que haré si no dices nada.
 | **D10** | ¿Cinco prestigios, cinco minerales y cinco regiones? | Sí |
 | **D11** | ¿Lo estudiado de cada presa se queda al renacer? | Sí |
 | **D12** | ¿Valen los nombres de minerales, alfas y regiones? | Los del diseño |
+| **D18–D20** | El Sin Nombre: su nombre, si se pierde algo al caer y los colores de aura | Lo del [diseño](DISENO-SIN-NOMBRE.md) |
 | **D16–D17** | Razas al renacer: ¿una u otra?, ¿estas ocho? | Lo de [razas](DISENO-RAZAS-Y-PRESTIGIO.md) |
 | **D13–D15** | Calamidades nuevas, fruto permanente y técnica de cada distrito | Lo del [diseño](DISENO-CONTINENTE-OSCURO.md) |

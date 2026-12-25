@@ -494,6 +494,33 @@ El neto diario ya lleva los jornales descontados, pero no las obras ni los exám
 
 Falta ver cómo se siente jugando.
 
+## 20. El Sin Nombre (`nameless/`, sección `nameless` en `NenConfig`)
+
+Pide **3 renaceres** y **nivel 100**. Nada de lo que da pega más fuerte.
+
+**Un eco** tiene siempre nivel 100. Su vida es 44 y su golpe 17, por lo que valga su clase (de 0,8 a 1,5), y crecen con la hondura:
+
+| Por hondura | Vida | Golpe |
+|---|---|---|
+| Eco | +18 %, sin tope | +7 %, hasta la 30 |
+| Alfa de una cacería | +10 % | +4 %, hasta la 30 |
+| Jefe de un recuerdo | +10 % | +3 %, hasta la 30 |
+
+**La Fila** usa a los siete jefes a máximo poder con el 80 % de su vida. Entre combate y combate se recupera un 34 % de la vida. Sin fin, cada uno tiene un
+12 % más de vida y un 6 % más de golpe que el anterior (el golpe, hasta el vigésimo). Oro por debajo de 10:00 y plata por debajo de 15:00.
+
+| Ceniza | Cuánta |
+|---|---|
+| Un eco | 2 + la mitad de la hondura; un eco mayor, por cuatro |
+| La racha | +1 % por eco sin caer, hasta +50 % |
+| Cerrar una grieta | 15 + 3 por hondura, y una carta |
+| Un jefe de la Fila | 18; en la torcida, 27; sin fin, un sexto más por cada uno |
+| Primera vez que se gana una medalla | 40 por medalla |
+
+Cuesta de 45 (una carta) a 900 (el aura sin luz). Todos los títulos y colores que se compran suman 6.000.
+
+<!--MEDIDO-->
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

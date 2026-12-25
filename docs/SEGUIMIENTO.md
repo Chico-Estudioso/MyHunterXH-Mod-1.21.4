@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Recién hecho** | Instructores y teléfono rehechos, tu propio clan y el indicador de aura nuevo (#309) |
-| **Siguiente** | La dimensión de después del final, con Boss Rush (bloque 13) |
-| **Esperando al autor** | D8–D15 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T121 |
+| **Recién hecho** | El Sin Nombre: la dimensión de después del final, con la Fila (Boss Rush) y sus grietas (#310) |
+| **Siguiente** | Lo que espera a Blockbench: criaturas del Continente (bloque 10) y razas (bloque 14) |
+| **Esperando al autor** | D8–D20 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T130 |
 
 ## Cómo se lee
 
@@ -209,7 +209,11 @@ Diseño: [`DISENO-CLAN.md`](DISENO-CLAN.md).
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| Z1–Z5 | Dimensión sin fin, enemigos de mucho nivel, Boss Rush y retos | ⬜ | |
+| Z1 | El [Sin Nombre](DISENO-SIN-NOMBRE.md): un mundo sin fin con los nueve suelos, distinto en cada partida | 🔀 | #310 |
+| Z2 | Los ecos: quien ya has vencido, a nivel 100 y más fuerte cuanto más hondo | 🔀 | #310 |
+| Z3 | La Fila (Boss Rush): en orden, torcida y sin fin, con diez favores, siete cargas y medallas | 🔀 | #310 |
+| Z4 | Grietas: oleadas, cacería, círculo y recuerdo. Cerrarlas deja un ancla | 🔀 | #310 |
+| Z5 | Ceniza: 16 títulos, 14 colores de aura, 7 trofeos y lo que ya se usa | 🔀 | #310 |
 
 ### Bloque 14 — Razas y prestigio
 
@@ -366,12 +370,31 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T119 | Un examen y un encargo | #309 | 🔀 | Con `/hxh clan dia 1` vuelven. ¿Hacen gracia los informes? |
 | T120 | Renacer con clan | #309 | 🔀 | Todo sigue en su sitio |
 | T121 | El indicador de aura | #309 | 🔀 | ¿Se ve de un vistazo qué tienes puesto? ¿Molesta que el chat pase por encima? Con tu escala de interfaz |
+| T122 | Que el Primero te dé la Brújula | #310 | 🔀 | Con tres renaceres, al volver al nivel 100. ¿Se entiende qué es? |
+| T123 | Andar por el Sin Nombre | #310 | 🔀 | `/hxh sinnombre 6`. ¿Da ganas de seguir? ¿Va fluido volando entre comarcas? |
+| T124 | Los ecos | #310 | 🔀 | **Con tus Hatsus**, a hondura 1, 5 y 10. ¿Desde cuándo cuesta de verdad? |
+| T125 | Las cuatro grietas | #310 | 🔀 | `/hxh sinnombre grieta circle` (o `waves`, `hunt`, `memory`). ¿El haz se ve de lejos? |
+| T126 | La Fila | #310 | 🔀 | **Lo más importante.** `/hxh sinnombre fila fila`. ¿Los favores cambian cómo juegas? ¿10 minutos es un buen oro? |
+| T127 | La Fila torcida y la sin fin | #310 | 🔀 | ¿Las cargas se notan o fastidian? |
+| T128 | Caer allí | #310 | 🔀 | Con cosas encima. No se pierde nada y te levantas en el ancla |
+| T129 | Títulos, auras y trofeos | #310 | 🔀 | `/hxh sinnombre todo`. ¿El color se ve bien en Ren? ¿Los trofeos quedan bien en el pueblo? |
+| T130 | Dos jugadores | #310 | 🔀 | Que cada uno vea su grieta y el aura y el título del otro |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-25 — El Sin Nombre (#310)
+
+- **Hecho:** Z1–Z5. Es el último punto del bloque que pidió el autor: una dimensión para después de acabarlo todo.
+- **Enemigos sin esperar a Blockbench:** son *ecos* de los que ya existen, en sombra y con los ojos encendidos. Por eso encajan en la historia: el sitio recuerda a quien has vencido.
+- **Nada de lo que da pega más fuerte.** Se entra con el nivel al máximo y se sale con títulos, colores de aura, trofeos, fichas, cartas y minerales.
+- **La Fila usa los mismos combates de jefe**, con otras condiciones (`BossTerms`): quien arregle un ataque lo arregla en los dos sitios.
+- **La CI lo juega** (`EcoCheck`): doce ecos a cuatro honduras, caer, las cuatro grietas y la Fila entera. Cifras en `BALANCE.md` §20.
+- **Decidido por mi cuenta, por confirmar:** D18 a D20, los precios y los tiempos de las medallas.
+- **Sin probar en juego:** T122–T130.
 
 ### 2026-12-25 — Instructores, tu clan y el indicador de aura (#309)
 

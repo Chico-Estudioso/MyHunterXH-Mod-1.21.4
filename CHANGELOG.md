@@ -7,6 +7,26 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las cinco Calamidades del Continente, en cuanto haya Blockbench. Detrás de la Segunda Muralla, la próxima gran actualización.
 
+## [0.79.0] — 2026-12-25 — El Sin Nombre
+
+**Un sitio para después de acabarlo todo.** Con tres renaceres y otra vez a nivel 100, el Primero te da la **Brújula sin Norte**.
+
+- **Un mundo sin fin**, distinto en cada partida, con los nueve suelos del Continente. La **hondura** sube cada 400 bloques y lo decide todo.
+- **Ecos**: los que ya venciste, en sombra. Siempre a nivel 100 y más fuertes cuanto más hondo. Dejan **ceniza**, no experiencia.
+- **Grietas**, con un haz de luz que se ve desde lejos. Cuatro pruebas: oleadas, cacería, un círculo que se mueve y el recuerdo de un jefe. Cerrarlas te deja un ancla
+  al que volver y te permite aguantar más hondo.
+- **Caer no cuesta nada**: te levantas en el ancla más cercana con todo encima. Solo se va la racha.
+
+**La Fila: los siete jefes seguidos.** Se empieza desde la Brújula, estés donde estés.
+
+- Entre combate y combate recuperas algo de vida y eliges **un favor de tres**. Hay diez y se acumulan.
+- **La torcida** los baraja y le pone una carga a cada uno: sin cartas, sin Ken, a media aura… **La sin fin** no se acaba.
+- Medallas de bronce, plata, oro y **negra**: el oro sin usar una sola carta.
+
+**Lo que se gana se ve, no pega.** 16 títulos junto a tu nombre y en la Tarjeta, 14 colores de aura, siete trofeos con la figura de cada jefe, y fichas, cartas y minerales.
+
+- Para probar: `/hxh sinnombre 6`, `/hxh sinnombre fila fila`, `/hxh sinnombre todo`.
+
 ## [0.78.0] — 2026-12-25 — Instructores de verdad y tu propio clan
 
 **Los instructores, rehechos.** Antes salían repetidos por los bosques, se les podía matar por experiencia y enseñaban a cualquiera que les hablase.
