@@ -259,7 +259,7 @@ Pedido por el autor el 2026-12-25. El Creador es un buen complemento, pero al fi
 
 ## Bloque 18 — La túnica del clan
 
-Pedido por el autor el 2026-12-25. Un traje de cuerpo entero que represente a tu clan, como las capas de los grupos famosos del anime.
+Pedido por el autor el 2026-12-25. Un traje de cuerpo entero que represente a tu clan, como las capas de los grupos famosos del anime. **Hecho (#314)**: [`DISENO-TUNICA.md`](DISENO-TUNICA.md).
 
 | Código | Qué |
 |---|---|

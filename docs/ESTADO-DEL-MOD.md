@@ -34,6 +34,8 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
   bonificaciones con estado en `AttributeBonuses`. Los puntos ganados se calculan, no se suman. Config `attributes`.
 - **Comparación** ✅ (sin confirmar en juego): `RivalSheets` saca el hexágono y el veredicto de los números de combate del
   rival. Lo usan la Tarjeta (`HunterCardScreen`) y Gyo (`GyoReadingOverlay`). Doc: `DISENO-ATRIBUTOS-FICHA.md`.
+- **Túnica y Vestuario** ✅ (`robe/`, `client/robe/`; sin confirmar en juego): un traje de cuerpo entero por jugador, que se pinta dentro del juego
+  (`RobeScreen`) y ven los demás. Pegatinas por hazañas (`Sticker`) y esconder la armadura sin quitarla (`RobeExtra`). Doc: `DISENO-TUNICA.md`.
 - **Otros** ✅: `NenMeditation`, `NenRenTest`, `NenAchievements` (11 logros), `HeavensArena`, `Sparring`, `OutlawBounty`.
 - Sin TODOs abiertos. "Rework" en comentarios = fases ya integradas.
 
@@ -113,7 +115,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   - `island/`: reglas de juego (fronteras, vecinos, enemigos, mapa, historia) y `island/training/`, un archivo por entrenamiento.
 - **Continente Oscuro** 🟡: lo que rodea la isla, en la misma dimensión. **Sin confirmar en juego.** Se visita con `/hxh continente <lugar>`.
   Diseño: `DISENO-CONTINENTE-OSCURO.md`.
-  - `dimension/continent/`: `Realm` (distritos), `ContinentShape` (alturas, lava e islas flotantes), `ContinentSite` (los de los tres distritos de fuera, todavía cerrados), los planos y `ContinentPaint`
+  - `dimension/continent/`: `Realm` (distritos), `ContinentShape` (alturas, lava e islas flotantes), `ContinentSite` (todos los lugares; los de los tres distritos de fuera siguen cerrados), los planos y `ContinentPaint`
     (plantas). Sin clases de Minecraft.
   - `worldgen/continent/`: una estructura para todo lo construido y dos *features*, una para el suelo y otra para los bosques.
   - `ArenaProtection`: qué no se rompe.
@@ -225,6 +227,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - `DISENO-MAU.md` — sistema de Mau.
 - `DISENO-CIENCIA-QUIMERA.md` — alquimia + roadmap general.
 - `DISENO-CREADOR-HATSUS.md` — Creador de Hatsus.
+- `DISENO-TUNICA.md` — la túnica que pinta cada jugador y el Vestuario.
 - `DISENO-SHU-APLICACIONES.md`, `DISENO-SHU-ORERUTI.md` — Shu.
 - `HATSU_MECHANICS.md` — qué hace, cuánto cuesta y cuánto daña cada Hatsu, medido. `HATSU_DESIGN.md` — cómo deberían verse.
 - `PENDIENTE-TESTEO-HATSUS.md` — lo que falta de su aspecto.

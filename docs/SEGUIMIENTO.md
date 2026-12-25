@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Recién hecho** | Las Calamidades enseñan al Creador de Hatsus, y el tercer acto empieza con un voto (#314) |
-| **Siguiente** | La túnica del clan (bloque 18). Luego, el cuarto acto (bloque 16) |
-| **Esperando al autor** | D8–D29 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T154 |
+| **Recién hecho** | Las Calamidades enseñan al Creador de Hatsus, el tercer acto empieza con un voto, y la túnica que pintas tú (#314) |
+| **Siguiente** | El cuarto acto (bloque 16) y el diseño de la forma híbrida (bloque 19) |
+| **Esperando al autor** | D8–D29 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T159 |
 
 ## Cómo se lee
 
@@ -268,7 +268,11 @@ Diseño en [`DISENO-SEGUNDA-MURALLA.md`](DISENO-SEGUNDA-MURALLA.md).
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| V1–V5 | Traje entero que pintas tú, pegatinas y accesorios que se esconden | ⬜ | |
+| V1 | Hueco propio, y que siga todas las animaciones | 🔀 | #314 |
+| V2 | Tres cortes de cabeza | 🔀 | #314 |
+| V3 | El taller: pintar, motivos y deshacer | 🔀 | #314 |
+| V4 | Diecisiete pegatinas, tres por túnica | 🔀 | #314 |
+| V5 | Esconder lo que se lleva puesto | 🔀 | #314 |
 
 ### Bloque 19 — La forma híbrida
 
@@ -461,12 +465,24 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T152 | Los candados del Creador | #314 | 🔀 | Que se entienda qué falta y quién lo enseña, sin destripar la historia antes de tiempo |
 | T153 | El voto | #314 | 🔀 | `/hxh voto`. Las mafias con tres Hatsus tuyos y la nata: ¿reto o castigo? |
 | T154 | Cumplir el voto | #314 | 🔀 | Comer el fruto: vuelve todo, y el título está en El espejo |
+| T155 | Pintar la túnica | #314 | 🔀 | `/hxh tunica`. ¿Es fácil? ¿Echas en falta alguna herramienta? |
+| T156 | La túnica en movimiento | #314 | 🔀 | Andar, correr, nadar, montar, planear, agacharse y lanzar técnicas. Que nada atraviese la tela |
+| T157 | Que la vean los demás | #314 | 🔀 | Con otra persona: que vea tu diseño, y los cambios al momento |
+| T158 | Las pegatinas | #314 | 🔀 | Que salgan las hazañas de antes, y colocarlas arrastrando |
+| T159 | Esconder la armadura | #314 | 🔀 | Con y sin túnica. La protección tiene que ser la misma |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-25 — Tu túnica (#314)
+
+- **Pedido por el autor:** un traje de cuerpo entero que pinte cada uno, que lo vea todo el mundo, con pegatinas ganadas y accesorios que se esconden. V1–V5.
+- **Documento:** [`DISENO-TUNICA.md`](DISENO-TUNICA.md).
+- **Decidido por mi cuenta:** la puede tener cualquiera con una Gema de Nen, sin esperar a fundar un clan, porque las primeras pegatinas salen de Greed Island. No da estadísticas.
+- **Sin probar en juego:** T155–T159. Lo de verla entre dos jugadores no lo puede comprobar la CI.
 
 ### 2026-12-25 — Un voto y cinco maestras (#314)
 

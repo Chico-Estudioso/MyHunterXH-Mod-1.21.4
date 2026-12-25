@@ -92,6 +92,10 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     golpes más fuertes.** Lo que venda un mercader tiene que servir para algo y decirlo en su descripción (`ShopScreen.unexplained` lo mira en la CI). Las descripciones
     largas se añaden con `items/Lore.add`, que las parte en líneas.
 
+36. **Túnica** (`robe/`): una pegatina nueva es una línea **al final** de `Sticker`, doce píxeles más en `textures/gui/robe_stickers.png` y sus textos; un motivo, una entrada en
+    `RobeMotif`. Lo que se pinta llega siempre por `RobeDesign.load` y `RobeState.setDesign`, que quitan lo que no vale. **No da estadísticas.** Algo nuevo que se vea puesto en el
+    jugador se añade a `RobeExtra`, para poder esconderlo. Si se toca el dibujo del jugador, mirar las fotos `tunica-*` de la CI. Para probar: `/hxh tunica`.
+
 ## Estado del proyecto (traspaso de sesión)
 
 > **📍 Mapa maestro al día:** ver **[`docs/ESTADO-DEL-MOD.md`](docs/ESTADO-DEL-MOD.md)** — estado de TODOS los
