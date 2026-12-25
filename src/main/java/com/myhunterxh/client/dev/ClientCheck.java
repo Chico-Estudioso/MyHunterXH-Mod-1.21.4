@@ -14,6 +14,7 @@ import com.myhunterxh.client.screen.ContinentMapScreen;
 import com.myhunterxh.common.registry.ContinentBlocks;
 import com.myhunterxh.dimension.continent.ContinentSite;
 import com.myhunterxh.dimension.continent.Realm;
+import com.myhunterxh.dimension.island.IslandShape;
 import com.myhunterxh.expedition.BreathEncounter;
 import com.myhunterxh.expedition.BreathSaplingBlock;
 import com.myhunterxh.expedition.BreathTree;
@@ -672,7 +673,7 @@ public final class ClientCheck {
         for (ContinentSite s : ContinentSite.all()) {
             if (s == ContinentSite.GATE || Districts.isReached(state, s.realm)) state.explore(s.x, s.z, 5);
         }
-        for (int z = 0; z < ContinentSite.GATE.z; z += 400) state.explore(0, z, 3);
+        for (int z = IslandShape.CENTER_Z; z < ContinentSite.GATE.z; z += 400) state.explore(IslandShape.CENTER_X, z, 3);
         NenCapabilityProvider.sync(p);
         ExpeditionSyncPacket.send(p);
     }
@@ -786,10 +787,10 @@ public final class ClientCheck {
         place(mc, "maravilla_tierra_roja", new Vec3(-74, 40, 40), new Vec3(0, 40, -70));
         place(mc, "guarida_dunas_hueso", new Vec3(-52, 26, 44), new Vec3(0, 24, -10));
         place(mc, "maravilla_selva_muda", new Vec3(-60, 34, 66), new Vec3(0, 60, -70));
-        place(mc, "faro_grieta", new Vec3(-40, 100, 60), new Vec3(0, 8, -14));
+        place(mc, "faro_grieta", new Vec3(-17, 50, 36), new Vec3(0, 6, -10));
         place(mc, "maravilla_blanco_sin_fin", new Vec3(-20, 66, 40), new Vec3(0, 0, -70));
         place(mc, "maravilla_fraguas", new Vec3(-60, 30, 40), new Vec3(0, 30, -70));
-        place(mc, "maravilla_mar_colgante", new Vec3(-90, 26, 90), new Vec3(0, -10, 0));
+        place(mc, "maravilla_mar_colgante", new Vec3(-66, -34, 78), new Vec3(4, -14, 0));
         place(mc, "maravilla_tierra_viva", new Vec3(-60, 50, 30), new Vec3(0, 0, -70));
         then(1, () -> mc.options.renderDistance().set(4));
     }

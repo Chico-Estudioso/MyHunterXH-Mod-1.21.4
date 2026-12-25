@@ -188,12 +188,13 @@ public class ContinentMapScreen extends NenScreen {
 
     /** El nombre de cada distrito sobre su terreno, con su número y si se puede entrar. */
     private void names(GuiGraphics g, ExpeditionState state) {
-        label(g, Component.translatable("island.myhunterxh.map.name"), IslandShape.CENTER_X, IslandShape.CENTER_Z + 1_750, 0xFFF2EAD0);
+        List<int[]> dots = dots(state);
+        label(g, dots, Component.translatable("island.myhunterxh.map.name"), IslandShape.CENTER_X, IslandShape.CENTER_Z + 1_750, 0xFFF2EAD0);
         for (Realm r : Realm.values()) {
             if (!r.isDistrict()) continue;
             double a = Math.toRadians(r.angle), far = r.belt == Realm.Belt.OUTER ? 7_900 : 5_000;
             Component name = Component.literal(r.belt == Realm.Belt.OUTER ? "" : r.order() + " · ").append(Component.translatable(r.key()));
-            label(g, name, IslandShape.CENTER_X + Math.cos(a) * far, IslandShape.CENTER_Z + Math.sin(a) * far, color(state, r));
+            label(g, dots, name, IslandShape.CENTER_X + Math.cos(a) * far, IslandShape.CENTER_Z + Math.sin(a) * far, color(state, r));
         }
     }
 
@@ -202,10 +203,24 @@ public class ContinentMapScreen extends NenScreen {
         return Districts.isFree(state, r) ? GOOD : Districts.isReached(state, r) ? GOLD : 0xFFD8D0C0;
     }
 
-    private void label(GuiGraphics g, Component name, double x, double z, int color) {
+    /** Dónde cae cada lugar que se enseña, en la pantalla. */
+    private List<int[]> dots(ExpeditionState state) {
+        List<int[]> dots = new ArrayList<>();
+        for (ContinentSite s : ContinentSite.all()) if (isShown(state, s)) dots.add(new int[]{(int) sx(s.x), (int) sy(s.z)});
+        return dots;
+    }
+
+    /** Un nombre sobre su terreno. Sube o baja lo justo para que no lo tape ningún lugar. */
+    private void label(GuiGraphics g, List<int[]> dots, Component name, double x, double z, int color) {
         float size = zoom < 1.6F ? 0.62F : 0.85F;
-        double cx = sx(x), cy = sy(z);
         int w = this.font.width(name);
+        double cx = sx(x), cy = sy(z), half = (w / 2.0 + 3) * size + 5, tall = 6 * size + 5;
+        for (int step = 0; step < 13; step++) {
+            double at = sy(z) + (step + 1) / 2 * 4 * (step % 2 == 0 ? 1 : -1);
+            if (dots.stream().anyMatch(d -> Math.abs(d[0] - cx) < half && Math.abs(d[1] - at) < tall)) continue;
+            cy = at;
+            break;
+        }
         g.pose().pushPose();
         g.pose().translate(cx, cy, 10);
         g.pose().scale(size, size, 1);
