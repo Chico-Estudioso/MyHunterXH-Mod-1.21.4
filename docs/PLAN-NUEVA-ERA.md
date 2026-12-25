@@ -30,7 +30,7 @@ Blockbench. **Primero se prepara, luego se construye.**
 | **16. Detrás de la Segunda Muralla** | S1–S7 | El cuarto acto. Sin entidades, como el tercero |
 | **17. El Creador y las Calamidades** | CH1–CH4 | Le da al Creador un sitio en la segunda mitad del juego |
 | **18. La túnica del clan** | V1–V5 | Se lleva puesta, la pinta cada uno y la ven los demás |
-| **19. La forma híbrida** | Y1–Y3 | Necesita las bestias de Blockbench |
+| **19. La forma híbrida** | Y1–Y4 | Necesita las bestias de Blockbench |
 | **20. Bloque extra, modular** | J1–J2 | El otro bloque de ideas del autor, cuando lo pase |
 | **En paralelo** | E1–E6 (Blockbench) y U1–U4 (pantallas) | Avanzan a la vez que el bloque que las usa |
 
@@ -278,6 +278,7 @@ Pedido por el autor el 2026-12-25. **Espera a las bestias de Blockbench.** Dise�
 | **Y1** | Al renacer se puede elegir la forma híbrida con **una** de tus bestias de Nen, **en vez de** una habilidad nata |
 | **Y2** | Esa bestia deja de usar Hatsus, o usa uno solo, que tiene que ser tuyo y del Creador |
 | **Y3** | Luchando juntos sube la **armonía**. Con ella llena os fundís un rato, y en ese estado hay poderes que no existen fuera |
+| **Y4** | Repertorio de cada pareja: cinco golpes comunes y tres ataques propios, basados en Roundabout |
 
 ## Bloque 20 — Bloque extra, modular
 

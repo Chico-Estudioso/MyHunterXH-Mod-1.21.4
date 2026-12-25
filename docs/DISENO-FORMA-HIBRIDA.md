@@ -1,6 +1,6 @@
 # La forma híbrida
 
-Bloque 19 del [plan](PLAN-NUEVA-ERA.md), códigos **Y1–Y3**. Pedido por el autor el 2026-12-25.
+Bloque 19 del [plan](PLAN-NUEVA-ERA.md), códigos **Y1–Y4**. Pedido por el autor el 2026-12-25.
 
 **Solo es diseño.** No se construye hasta tener las bestias de Blockbench. Los números son de partida.
 
@@ -44,15 +44,16 @@ No baja nunca. Con farmeo no sirve: el mismo tipo de enemigo da la mitad cada ve
 
 | Armonía | Se abre |
 |---|---|
-| 40 | Fundirse 30 segundos |
+| 40 | Fundirse 30 segundos, con los ataques comunes y los dos primeros de la pareja |
 | 60 | El **poder** de la pareja |
-| 80 | 60 segundos |
+| 80 | 60 segundos, y el tercer ataque |
 | 100 | El **remate**, uno por fusión |
 
 ## Fundidos
 
 - **Dura** 30 o 60 segundos. Después, cinco minutos de espera.
-- **Tus Hatsus duermen.** En su lugar hay cuatro cosas: la ráfaga, el movimiento, el poder y el remate. Se cambia una caja de herramientas por otra; no se suman.
+- **Tus Hatsus duermen.** Su barra pasa a ser la de la pareja: tres ataques, el poder y el remate, en las teclas de siempre. Aparte van los golpes comunes y el
+  movimiento. Se cambia una caja de herramientas por otra; no se suman.
 - **La ráfaga** es la misma para todas: mantienes el clic, medio segundo de arranque y segundo y medio de golpes de la bestia por delante de ti. Solo el último
   puede rematar, y manda al enemigo por los aires. La corta un golpe fuerte (un 10 % de tu vida o más), no cualquier roce.
 - **El choque.** Si dos ráfagas se encuentran, sea la de otro jugador fundido o la de un jefe, se traban tres segundos. Gana quien lleve mejor el compás y el otro sale
@@ -74,11 +75,79 @@ No baja nunca. Con farmeo no sirve: el mismo tipo de enemigo da la mitad cada ve
 | **Hidra** | Dejar atrás una piel que se lleva el golpe | **Otra cabeza:** cada golpe que te dan te da uno para devolver, guardado | Todos los guardados, seguidos |
 | **Pegaso** | Doble salto y pisar el aire | **Un paso atrás:** vuelves a donde estabas hace tres segundos, con la vida que tenías. Una silueta tuya enseña todo el rato a dónde volverías | Tres segundos parados para todos menos tú. Lo que pegues cae junto al final |
 
-Los poderes son nuestros. Lo que se ha mirado para afinarlos está en [Lo que enseña Roundabout](#lo-que-enseña-roundabout).
+## Los ataques
+
+Salen de Roundabout, adaptados a cada bestia. La última columna dice dónde están en su código, para quien los construya. En el juego llevan nuestros nombres.
+
+### Los que tienen todas
+
+| Ataque | Qué hace | De dónde |
+|---|---|---|
+| **Tres golpes** | Un clic, tres golpes seguidos | `StandPowers` |
+| **Ráfaga** | Clic mantenido. Va arriba, en «Fundidos» | `StandPowers` |
+| **Golpe pesado** | Se carga manteniendo y se suelta. Desde media carga, manda lejos | `PowersStarPlatinum` |
+| **Agarrar y lanzar** | Coge a un enemigo que no sea grande, o un bloque, y lo tira | `PowersTheWorld` |
+| **Rebote** | En mitad de un salto, contra una pared: sales disparado hacia donde mires | `PowersTheWorld` |
+
+### Los de cada pareja
+
+| Bestia | Ataque | Qué hace | De dónde |
+|---|---|---|---|
+| **Fénix** | Corona | Un anillo de fuego y cuatro llamas girando a tu alrededor. Cada pulsación suelta una | `PowersMagiciansRed` |
+| | Lazo | Una cuerda de fuego que levanta a alguien y lo deja en el aire unos segundos | `PowersMagiciansRed` |
+| | Chispas | Una ráfaga de bolas de fuego que empujan | `PowersMagiciansRed` |
+| **Kukulkán** | Torbellino | Un remolino donde miras. Frena y sujeta a quien pilla | `PowersWhiteAlbum` |
+| | Caída | Desde el aire, bajas de golpe. Si das a alguien, rebotas hacia arriba y puedes repetir | `PowersCatchTheRainbow` |
+| | Cortina | Gotas quietas en el aire que paran proyectiles y cortan. La segunda pulsación hace que te siga | `PowersCatchTheRainbow` |
+| **Kraken** | Arpón | Un tentáculo que trae a quien alcanza. Contra un bloque, te lleva a ti | `PowersWalkingHeart` |
+| | Bajo la arena | Una fila de tentáculos sale del suelo hacia donde miras | `PowersGoldExperience` |
+| | Emboscada | Dejas un tentáculo escondido en el suelo o en una pared. Salta cuando pasa alguien | `PowersDiverDown` |
+| **Bloop** | Tragar | Aspiras a todo lo que tengas delante, objetos incluidos | `PowersStarPlatinum` |
+| | Desde abajo | Te hundes, te mueves por debajo y sales dando golpes | `PowersDiverDown` |
+| | Eco | Ves a través de las paredes a todo lo que se mueva. Quien se queda quieto no sale | `PowersManhattanTransfer` |
+| **Dragón** | Llamarada | Un chorro de fuego mientras lo mantengas | `PowersMagiciansRed` |
+| | Lluvia | Piedras ardiendo que caen hacia ti y pegan a lo que haya en medio. No rompen el terreno | `PowersPlanetWaves` |
+| | Fuego enterrado | Un fuego que se mete en el suelo y busca a tu último objetivo | `PowersMagiciansRed` |
+| **Grifo** | Embestida | La bestia sale volando por delante y abre heridas a lo que toca. Cuanto más lejos, más | `PowersTheWorld` |
+| | Zarpazo | Avanzas y lanzas a alguien hacia arriba | `PowersAnubis` |
+| | Abanico | Cargas hasta diez plumas y las sueltas de golpe | `PowersTusk` |
+| **Cerbero** | Rastro | Te quedas con el olor de alguien y lo ves a través de las paredes, vaya donde vaya | `PowersKingNothing` |
+| | Aullido | Todos los de alrededor van a por ti, y dejan en paz a los tuyos | `PowersAnubis` |
+| | Dentellada | Te encoges y sales disparado cortando todo lo que cruzas | `PowersAnubis` |
+| **Hidra** | Colmillos | Tres dardos seguidos. El tercero baja la guardia | `PowersRatt` |
+| | Reguero | Un ácido que se extiende por suelos y paredes | `PowersWhitesnake` |
+| | Cabeza suelta | Una cabeza que va, muerde y vuelve. Si la paras a medias, da vueltas en el sitio | `PowersGreenDay` |
+| **Pegaso** | Adelanto | Primero ves la silueta de dónde estará cada uno. Si aceptas, ya están ahí | `PowersKingCrimson` |
+| | Pluma de luz | Un disparo que atraviesa y rebota una vez | `PowersSilverChariot` |
+| | Sin cuerpo | Durante un segundo nada te toca, y tú tampoco puedes pegar | `PowersCatchTheRainbow` |
+
+El **Juicio** del Grifo se queda con las tres reglas de `PowersCalifornia`: no pisar un sitio, no alejarse y no pegarte. Quien rompe una, además del golpe, te olvida un momento.
+
+### Lo que dejan encima
+
+| Estado | Qué hace |
+|---|---|
+| **Desangrarse** | Tres niveles. Con el primero te curas la mitad, con el segundo un cuarto y con el tercero nada |
+| **Desequilibrio** | Quien dispara falla mucho más |
+| **Derretirse** | Se acumula. Con mucho encima, también frena |
+| **Al descubierto** | Se acumula. Cada nivel hace que todo te duela un 15 % más |
+
+En un jefe, cada uno dura un tercio, como dice la regla 2.
+
+### Lo que se ve
+
+| Efecto | Para qué | De quién |
+|---|---|---|
+| Una burbuja que crece y deja el mundo en gris | El tiempo parado del Pegaso | GoldenGate9, licencia CC BY-SA 4.0 |
+| La pantalla ondula y cada enemigo tiene su silueta | Adelanto y Un paso atrás | Roundabout |
+| El cuerpo se deshace | Sin cuerpo | NotSoGreeeen, dominio público |
+| El aire se dobla como una lente | Golpe pesado y Silencio | Roundabout |
+
+Los cuatro están hechos para otra versión de Minecraft: hay que rehacer cómo se cargan. Todos se podrán quitar en la configuración, junto a `visuals_3d`.
 
 ## Reglas para que no se desorbite
 
-1. En una fusión entera no se quita más de lo que quitarían tus dos mejores técnicas en ese mismo tiempo.
+1. En una fusión entera no se quita más de lo que quitarían tus dos mejores técnicas en ese mismo tiempo. Tener más ataques da más maneras de pelear, no más daño.
 2. En combates de jefe, lo que para el tiempo, mueve de sitio o quita el arma dura un tercio.
 3. Contra otros jugadores no se paran segundos ni se quitan objetos.
 4. Cada poder tiene una manera de esquivarlo, y se ve venir.
@@ -101,7 +170,7 @@ Con **una** bestia entera se puede construir todo el sistema. Las otras ocho son
 
 ## En el código
 
-En su propio paquete, `fusion/`, sin nada de la historia de este mod: una pareja es una línea en una lista, con su movimiento, su poder y su remate. Así
+En su propio paquete, `fusion/`, sin nada de la historia de este mod: una pareja es una línea en una lista, con su movimiento, sus tres ataques, su poder y su remate. Así
 sirve para las piezas reutilizables que pide el bloque 20.
 
 Al renacer es una entrada más en `InnateAbility`: hereda la pantalla de elegir, los tres ajustes, la tecla y el voto. Lo único nuevo que hay que apuntar en
@@ -112,11 +181,20 @@ Al renacer es una entrada más en `InnateAbility`: hereda la pantalla de elegir,
 [Roundabout](https://github.com/Hydraheads/RoundaboutMod), de Hydraheads, es el mod de JoJo que dijo el autor (**D28**). Mirado el 2026-12-25.
 
 **La licencia lo permite.** Es propia, no una estándar: deja usar, modificar y compartir cualquier cosa del mod. A cambio pide no atribuírselo, **citar a quien lo
-hizo** y respetar lo que pida sobre la distribución. Si algo suyo acaba en el código, irá con su nombre en el `README` y al principio del archivo.
+hizo** y respetar lo que pida sobre la distribución. El autor de MyHunterXH le ha escrito para darle las gracias.
+
+**Cómo se cita.** Una mención general, el día que entre lo primero: en «Atribuciones» del `README` y en los créditos del mod. El texto:
+
+> Los ataques y efectos de la forma híbrida están basados en [Roundabout](https://github.com/Hydraheads/RoundaboutMod), de Hydraheads y su equipo. Gracias.
+
+**Una excepción.** La burbuja del tiempo parado es de **GoldenGate9** y tiene su propia licencia, CC BY-SA 4.0. Si se usa, hay que nombrar a GoldenGate9 aparte, decir qué se
+ha cambiado y dejar ese archivo con la misma licencia. No afecta al resto del mod.
 
 **Lo de la serie no entra.** Quien hizo Roundabout avisa de que JoJo no es suyo, así que su permiso no cubre nombres, caras, voces ni música. Las parejas son nuestras.
 
-**No se copia tal cual.** Está hecho para Minecraft 1.20.1 y con más de 500 *mixins*. Aquí hay dos. Se toman las ideas y se escriben con lo que ya tenemos.
+**No se copia tal cual.** Está hecho para Minecraft 1.20.1 y con más de 500 *mixins*. Aquí hay dos. Cada ataque se rehace con lo que ya tenemos: `NenBeam` para los chorros,
+`NenProjectile` para lo que vuela, `NenControl` para sujetar y arrastrar, `Aim` para apuntar. Además, en algunos ataques suyos es el cliente quien dice a quién ha dado; aquí
+eso lo decide siempre el servidor.
 
 | Cómo lo hace | Qué nos llevamos |
 |---|---|

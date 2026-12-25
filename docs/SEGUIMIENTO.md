@@ -280,7 +280,7 @@ Diseño en [`DISENO-SEGUNDA-MURALLA.md`](DISENO-SEGUNDA-MURALLA.md).
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| Y1–Y3 | Fundirte con una bestia de Nen, en vez de habilidad nata ([diseño](DISENO-FORMA-HIBRIDA.md)) | 🎨 Diseñado y decidido. ⛔ Falta Blockbench | |
+| Y1–Y4 | Fundirte con una bestia de Nen, en vez de habilidad nata ([diseño](DISENO-FORMA-HIBRIDA.md)) | 🎨 Diseñado y decidido. ⛔ Falta Blockbench | |
 
 ### Bloque 20 — Bloque extra, modular
 
@@ -495,8 +495,10 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 
 - **Decidido por el autor:** el voto del tercer acto es para todo el mundo (D29), la forma híbrida **sustituye** a la habilidad nata (D30) y el mod de JoJo es
   Roundabout (D28).
-- **Mirado:** la licencia de Roundabout y cómo resuelve la ráfaga, el choque, parar el tiempo y volver atrás. Deja reutilizarlo citando a quien lo hizo. Aún no se ha tomado
-  código suyo: solo ideas, y están apuntadas en [`DISENO-FORMA-HIBRIDA.md`](DISENO-FORMA-HIBRIDA.md#lo-que-enseña-roundabout).
+- **Mirado:** Roundabout entero. Su licencia deja reutilizarlo citando a quien lo hizo, y el autor le ha escrito para darle las gracias. Se le citará de forma general cuando
+  entre lo primero. La burbuja del tiempo parado es de otra persona y tiene licencia propia: se cita aparte.
+- **Diseñado:** cinco golpes comunes, tres ataques por pareja (27), cuatro estados y cuatro efectos de pantalla sacados de Roundabout
+  ([lista](DISENO-FORMA-HIBRIDA.md#los-ataques)). Aún no hay código.
 - **Cambia el diseño:** la pareja es una nata más, con sus tres ajustes y su tecla. Hay choque de ráfagas, las reglas del Grifo también atan a quien las pone y las piezas
   tienen que verse bien en primera persona.
 - **Pendiente:** el próximo bloque de ideas, que mandará más adelante.
