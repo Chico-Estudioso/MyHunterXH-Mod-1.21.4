@@ -477,20 +477,36 @@ clan son 20 minutos conectado.
 | ★4 | Alfa, taller | 94 | 50 | 2.600 |
 | ★3 a ★5 | Las seis expediciones al Continente | 84 a 126 | 60 a 120 | 2.800 a 8.000 |
 
-**Sesenta días jugados en el servidor de pruebas** (líneas `CLAN`), con dos semillas y según lo que se le regale a la caja los diez primeros días.
-El neto diario ya lleva los jornales descontados, pero no las obras ni los exámenes:
+**Sin dinero o sin comida se rinde la mitad**, nunca nada. En cuanto entra dinero se cobra y se vuelve a lo de siempre.
+
+**Reclutar:** si tienes lo que pide, gratis. Lo que falte se compensa con 2.500 Jenny cada cosa. Buscar a otra gente es gratis una vez al día; las
+demás, 1.000.
+
+**Sesenta días jugados en el servidor de pruebas.** Un día del clan son 20 minutos conectado: sesenta, unas 20 horas. Primero, alguien que **solo pulsa el
+botón de la guía** y no pone dinero, con tres semillas (líneas `CLAN guía`):
+
+| Día | Nivel | Gente | Mejor cazador | Qué hay |
+|---|---|---|---|---|
+| 10 | 2 a 3 | 4 a 6 | — | Sede, huerto y una o dos casas |
+| 30 | 4 a 5 | 6 | — | Mina y mercado; en una, ya el dojo |
+| 60 | 7 | 10 | ★1 | Dojo, aserradero, fragua, cuatro casas y, en dos, la enfermería |
+
+En las tres, **cero días** sin comer o sin cobrar.
+
+Después, alguien que decide por su cuenta y regala dinero a la caja los diez primeros días (líneas `CLAN`), con dos semillas. El neto diario ya lleva los
+jornales descontados, pero no las obras ni los exámenes:
 
 | Regalo al día | Nivel | Gente | Mejor cazador | Neto al día | Jornales |
 |---|---|---|---|---|---|
-| Nada | 6 | 5 | ★0 y ★1 | 210 a 470 | 250 a 260 |
-| 3.000 | 6 a 7 | 8 a 10 | ★1 y ★3 | 620 a 840 | 440 a 560 |
-| 8.000 | 8 | 12 | ★3 | 1.270 a 1.370 | 740 |
+| Nada | 6 | 4 | ★1 | 510 a 590 | 240 |
+| 3.000 | 7 a 8 | 8 a 9 | ★3 | 490 a 1.240 | 470 a 550 |
+| 8.000 | 7 a 8 | 11 a 12 | ★3 | 450 a 670 | 650 a 750 |
 
-- **Nunca quiebra**, ni sin regalarle nada: crece más despacio.
-- **No es una inversión.** Con 1.370 al día, los 250.000 de fundarlo tardarían unos 180 días en volver, 60 horas de juego. Un solo encargo tuyo a ★5
-  da unos 7.000, cinco días de trabajo del clan entero.
-- El dinero regalado compra **tiempo**: con 80.000 en total, a los 20 días ya son 9 y a los 60 hay tres cazadores de ★2 o más.
-- Ninguna de las seis partidas llegó a las expediciones de ★4 y ★5 en sesenta días. Es la meta larga: más de veinte horas de juego.
+- **Nunca quiebra**, ni sin regalarle nada. Y seguir la guía sale mejor que ir por libre sin poner dinero.
+- **No es una inversión.** Con 1.240 al día, los 250.000 de fundarlo tardarían unos 200 días en volver, 67 horas de juego. Un solo encargo tuyo a ★5
+  da unos 7.000.
+- El dinero regalado compra **tiempo**: con 80.000 en total, a los 20 días ya son 9.
+- Ninguna de las nueve partidas llegó a las expediciones de ★4 y ★5 en sesenta días. Es la meta larga.
 
 Falta ver cómo se siente jugando.
 
