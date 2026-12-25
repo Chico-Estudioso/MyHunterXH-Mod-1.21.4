@@ -97,6 +97,7 @@ public final class NenCommand {
                                 .executes(ctx -> prestige(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "veces"), false))
                                 .then(Commands.literal("equipo")
                                         .executes(ctx -> prestige(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "veces"), true)))))
+                .then(com.myhunterxh.company.ClanDebug.command())
                 // /hxh nata  → abre otra vez la elección de habilidad nata
                 .then(Commands.literal("nata")
                         .requires(s -> s.hasPermission(2))
@@ -450,14 +451,11 @@ public final class NenCommand {
                     + " §8(" + u.mentorId() + ", lealtad " + loyalty + ") "
                     + (unlocked ? "§a✔ desbloqueado" : "§c✖ bloqueado")), false);
             for (HatsuUmbrellas.Node n : u.nodes()) {
-                HatsuUmbrellas.Requirement req = HatsuUmbrellas.requirementFor(n);
                 boolean learned = cap.hasLearnedHatsu(n.techniqueId());
-                boolean avail = HatsuUmbrellas.meetsGates(cap, u, n);
-                String state = learned ? "§a✔ aprendida" : avail ? "§e○ disponible" : "§7✖ bloqueada";
-                String reqStr = n.isRoot() ? "raíz" : ("usos≥" + req.parentUses()
-                        + ", " + req.nenGems() + " gema(s)"
-                        + (req.starFragments() > 0 ? " + " + req.starFragments() + " fragmento(s)" : "")
-                        + ", lealtad≥" + req.loyalty() + ", rango≥" + req.minRank().name());
+                boolean ready = com.myhunterxh.mentor.Learning.ready(player, cap, u, n);
+                String state = learned ? "§a✔ aprendida" : ready ? "§e○ disponible" : "§7✖ bloqueada";
+                String reqStr = com.myhunterxh.mentor.Learning.needs(player, cap, u, n).stream()
+                        .map(need -> need.what().getString() + " " + need.amount()).collect(java.util.stream.Collectors.joining(", "));
                 source.sendSuccess(() -> Component.literal("  §7- §f" + n.techniqueId()
                         + " " + state + " §8(" + reqStr + ")"), false);
             }

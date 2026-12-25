@@ -35,12 +35,12 @@ public final class ClientScreenOpener {
     }
 
     /** Abre el menu de entrenamiento del mentor con el id de entidad indicado. */
-    public static void openTraining(int mentorId, boolean umbrellaUnlocked) {
+    public static void openTraining(int mentorId) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         Entity entity = mc.level.getEntity(mentorId);
         if (entity instanceof NenMentor mentor) {
-            mc.setScreen(new TrainingScreen(mentor, umbrellaUnlocked));
+            mc.setScreen(new TrainingScreen(mentor));
         }
     }
 
@@ -101,6 +101,20 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.OfferingScreen());
     }
 
+    /** Lo que manda el servidor de tu clan: abrirlo, ponerlo al día, fundarlo o quitar la pantalla de en medio. */
+    public static void clan(com.myhunterxh.network.ClanViewPacket data) {
+        Minecraft mc = Minecraft.getInstance();
+        switch (data.mode()) {
+            case OPEN -> mc.setScreen(new com.myhunterxh.client.screen.ClanScreen(com.myhunterxh.company.Clan.load(data.clan()), data.focus()));
+            case FOUND -> mc.setScreen(new com.myhunterxh.client.screen.ClanNameScreen(data.at(), data.note()));
+            case SHUT -> mc.setScreen(null);
+            case REFRESH -> {
+                if (mc.screen instanceof com.myhunterxh.client.screen.ClanScreen open) open.update(com.myhunterxh.company.Clan.load(data.clan()), data.note());
+                else if (mc.player != null && !data.note().getString().isEmpty()) mc.player.displayClientMessage(data.note(), true);
+            }
+        }
+    }
+
     /** Abre la forja de caza. */
     public static void openForge() {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.ForgeScreen());
@@ -156,11 +170,10 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.AlchemyTableScreen());
     }
 
-    /** Abre el Teléfono de Cazador con contactos desbloqueados, de jugador, de mentor y bestiario. */
-    public static void openPhone(String unlockedContacts, String playerContacts,
-                                 String mentorContacts, String bestiary, String story) {
+    /** Abre el Teléfono de Cazador con contactos desbloqueados, de jugador y bestiario. */
+    public static void openPhone(String unlockedContacts, String playerContacts, String bestiary, String story) {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.HunterPhoneScreen(
-                unlockedContacts, playerContacts, mentorContacts, bestiary, story));
+                unlockedContacts, playerContacts, bestiary, story));
     }
 
     /** Abre el test resolviendo los indices del banco a sus preguntas. */

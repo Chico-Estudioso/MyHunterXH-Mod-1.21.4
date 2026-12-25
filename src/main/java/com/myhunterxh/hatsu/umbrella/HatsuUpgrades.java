@@ -128,11 +128,11 @@ public final class HatsuUpgrades {
     }
 
     public static float auraMult(INenCapability cap, String techId) {
-        return Math.max(0.5f, 1f - sumKind(cap, techId, Kind.AURA));
+        return Math.max(0.5f, 1f - sumKind(cap, techId, Kind.AURA)) * com.myhunterxh.mentor.Bonds.costMult(cap, techId);
     }
 
     public static float cooldownMult(INenCapability cap, String techId) {
-        return Math.max(0.5f, 1f - sumKind(cap, techId, Kind.COOLDOWN));
+        return Math.max(0.5f, 1f - sumKind(cap, techId, Kind.COOLDOWN)) * com.myhunterxh.mentor.Bonds.cooldownMult(cap, techId);
     }
 
     // ── Bonus globales del jugador (suma de TODAS las mejoras compradas) ──────────

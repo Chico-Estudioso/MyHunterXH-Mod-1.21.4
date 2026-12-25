@@ -6,7 +6,6 @@ import com.myhunterxh.entity.ExaminerEntity;
 import com.myhunterxh.entity.MentorEntity;
 import com.myhunterxh.entity.NeteroEntity;
 import com.myhunterxh.hatsu.MentorRank;
-import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -62,6 +61,16 @@ public final class ModEntities {
                             .clientTrackingRange(10)
                             .build(entityKey("smoke_soldier")));
 
+    /** Alguien del clan de un jugador. No se guarda: lo pone {@code company.Townsfolk} cuando hay quien lo vea. */
+    public static final Supplier<EntityType<com.myhunterxh.entity.ClanMemberEntity>> CLAN_MEMBER =
+            ENTITIES.register("clan_member",
+                    () -> EntityType.Builder.<com.myhunterxh.entity.ClanMemberEntity>of(com.myhunterxh.entity.ClanMemberEntity::new, MobCategory.MISC)
+                            .sized(0.6F, 1.8F)
+                            .eyeHeight(1.62F)
+                            .noSave()
+                            .clientTrackingRange(8)
+                            .build(entityKey("clan_member")));
+
     /** Proyectil de aura de Nen (bola con estela del color del tipo). Entidad no-viva (sin atributos). */
     public static final Supplier<EntityType<com.myhunterxh.entity.NenProjectile>> NEN_PROJECTILE =
             ENTITIES.register("nen_projectile",
@@ -104,9 +113,8 @@ public final class ModEntities {
 
     // --- Mentores (data-driven) ---
 
-    /** Definicion de un mentor: rango, tipo, textura, rango minimo para hablar y tecnicas. */
-    public record MentorDef(MentorRank rank, NenType type, ResourceLocation texture,
-                            HunterRank minInteractRank, List<String> techniqueIds) {}
+    /** Definicion de un mentor: rango, tipo, textura y tecnicas. Cuando ensena lo dice {@link com.myhunterxh.mentor.Teacher}. */
+    public record MentorDef(MentorRank rank, NenType type, ResourceLocation texture, List<String> techniqueIds) {}
 
     private static final Map<String, MentorDef> MENTOR_DEFS = new HashMap<>();
     private static final Map<String, Supplier<EntityType<MentorEntity>>> MENTOR_BY_NAME = new HashMap<>();
@@ -114,13 +122,8 @@ public final class ModEntities {
 
     private static Supplier<EntityType<MentorEntity>> registerMentor(
             String name, MentorRank rank, NenType type, String... techniqueIds) {
-        return registerMentor(name, rank, type, HunterRank.HUNTER, techniqueIds);
-    }
-
-    private static Supplier<EntityType<MentorEntity>> registerMentor(
-            String name, MentorRank rank, NenType type, HunterRank minInteract, String... techniqueIds) {
         MENTOR_DEFS.put(name, new MentorDef(rank, type,
-                MyHunterXH.id("textures/entity/" + name + ".png"), minInteract, List.of(techniqueIds)));
+                MyHunterXH.id("textures/entity/" + name + ".png"), List.of(techniqueIds)));
         Supplier<EntityType<MentorEntity>> sup = ENTITIES.register(name,
                 () -> EntityType.Builder.of(MentorEntity::new, MobCategory.CREATURE)
                         .sized(0.6F, 1.95F)
@@ -171,7 +174,7 @@ public final class ModEntities {
     public static final Supplier<EntityType<MentorEntity>> MOREL = registerMentor(
             "morel", MentorRank.MAESTRO, NenType.MANIPULATOR, "deep_purple", "smoky_jail", "smoke_clone");
     public static final Supplier<EntityType<MentorEntity>> GING = registerMentor(
-            "ging", MentorRank.MAESTRO, NenType.SPECIALIST, HunterRank.STAR_3, "nen_copy", "aura_reading", "nen_insight");
+            "ging", MentorRank.MAESTRO, NenType.SPECIALIST, "nen_copy", "aura_reading", "nen_insight");
 
     public static MentorDef mentorDef(String name) {
         return MENTOR_DEFS.get(name);
@@ -179,20 +182,6 @@ public final class ModEntities {
 
     public static Supplier<EntityType<MentorEntity>> mentorType(String name) {
         return MENTOR_BY_NAME.get(name);
-    }
-
-    // --- Mecanicas especiales por mentor ---
-    private static final java.util.Set<String> REQUIRES_CARD = java.util.Set.of("silva");
-    private static final Map<String, HunterRank> HOSTILE_BELOW = Map.of("uvogin", HunterRank.STAR_2);
-
-    /** True si el mentor exige la carta de acceso para hablar (Silva). */
-    public static boolean mentorRequiresCard(String name) {
-        return REQUIRES_CARD.contains(name);
-    }
-
-    /** Rango por debajo del cual el mentor es hostil, o null si nunca lo es (Uvogin). */
-    public static HunterRank mentorHostileBelow(String name) {
-        return HOSTILE_BELOW.get(name);
     }
 
     // --- Perfil de combate hostil (canon) ---

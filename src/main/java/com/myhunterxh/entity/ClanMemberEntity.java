@@ -1,0 +1,144 @@
+package com.myhunterxh.entity;
+
+import com.myhunterxh.company.Clans;
+import com.myhunterxh.company.Job;
+import com.myhunterxh.company.Member;
+import com.myhunterxh.company.Townsfolk;
+import com.myhunterxh.mentor.lesson.Coach;
+import com.myhunterxh.mentor.lesson.Lesson;
+import com.myhunterxh.MyHunterXH;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Alguien del clan, a la vista. Es solo la figura: quién es y qué hace está en {@link com.myhunterxh.company.Clan}, y qué toca ahora lo
+ * dice {@link Townsfolk}. No se guarda ni se le puede hacer daño. La cara la pinta el cliente con su semilla.
+ */
+public class ClanMemberEntity extends AbstractNenNpc implements Coach {
+
+    private static final EntityDataAccessor<Optional<UUID>> DATA_ID = SynchedEntityData.defineId(ClanMemberEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Long> DATA_SEED = SynchedEntityData.defineId(ClanMemberEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> DATA_JOB = SynchedEntityData.defineId(ClanMemberEntity.class, EntityDataSerializers.INT);
+    /** Lo mira {@code NenNpcModel}; la de verdad la pinta el cliente. */
+    private static final ResourceLocation PLAIN = MyHunterXH.id("textures/entity/examiner.png");
+
+    private Lesson lesson;
+    private boolean shade;
+    private int stuck;
+
+    public ClanMemberEntity(EntityType<? extends ClanMemberEntity> type, Level level) { super(type, level); }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_ID, Optional.empty());
+        builder.define(DATA_SEED, 0L);
+        builder.define(DATA_JOB, 0);
+    }
+
+    @Override
+    protected void registerGoals() { goalSelector.addGoal(0, new FloatGoal(this)); }
+
+    public void dress(Member m) {
+        entityData.set(DATA_ID, Optional.of(m.id));
+        entityData.set(DATA_SEED, m.seed);
+        entityData.set(DATA_JOB, m.job.ordinal());
+        setCustomName(Component.literal(m.name));
+    }
+
+    public UUID memberId() { return entityData.get(DATA_ID).orElse(null); }
+    public long seed() { return entityData.get(DATA_SEED); }
+    public Job job() { return Job.values()[entityData.get(DATA_JOB)]; }
+
+    @Override
+    public ResourceLocation getTextureLocation() { return PLAIN; }
+
+    // ── Lo que toca ───────────────────────────────────────────────────────────
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (lesson != null || tickCount % 10 != 0) return;
+        Townsfolk.Task task = Townsfolk.task(this);
+        if (task == null) {
+            discard();
+            return;
+        }
+        double dx = task.at().x - getX(), dz = task.at().z - getZ();
+        if (dx * dx + dz * dz > 1.2 || Math.abs(task.at().y - getY()) > 1.5) {
+            setPosture(Posture.NONE);
+            if (getNavigation().isDone() || tickCount % 40 == 0) getNavigation().moveTo(task.at().x, task.at().y, task.at().z, task.pace());
+            if (++stuck > 40) { // veinte segundos sin llegar: algo le corta el paso
+                teleportTo(task.at().x, task.at().y, task.at().z);
+                stuck = 0;
+            }
+            return;
+        }
+        stuck = 0;
+        getNavigation().stop();
+        setPosture(task.sits() ? Posture.SIT : Posture.NONE);
+        setYRot(task.yaw());
+        setYHeadRot(task.yaw());
+        yBodyRot = task.yaw();
+        if (task.works()) Townsfolk.act(level, this);
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (player instanceof ServerPlayer p && hand == InteractionHand.MAIN_HAND && lesson == null) {
+            triggerAnim("greet");
+            if (Clans.of(p.server).owned(p) != null && Clans.of(p.server).owned(p).member(memberId()) != null) Clans.open(p, "member:" + memberId());
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    // ── Clases ────────────────────────────────────────────────────────────────
+
+    @Override
+    public void setLesson(Lesson value) {
+        lesson = value;
+        if (value != null) setPosture(Posture.NONE);
+    }
+
+    @Override
+    public void makeShade(Lesson of, AbstractNenNpc real) {
+        shade = true;
+        lesson = of;
+        ClanMemberEntity who = (ClanMemberEntity) real;
+        entityData.set(DATA_SEED, who.seed());
+        entityData.set(DATA_JOB, who.job().ordinal());
+    }
+
+    public boolean isShade() { return shade; }
+
+    @Override
+    public boolean isBusy() { return lesson != null; }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (lesson != null && source.getEntity() == lesson.player && lesson.hasBegun()) lesson.hit(this);
+        return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && super.hurtServer(level, source, amount);
+    }
+
+    @Override
+    public boolean shouldBeSaved() { return false; }
+
+    @Override
+    public boolean isPushable() { return false; }
+}

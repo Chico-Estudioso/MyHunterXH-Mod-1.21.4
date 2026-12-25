@@ -10,7 +10,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Cliente -> servidor: acción del Teléfono de Cazador. {@code action}:
- * "call:gon", "duel:hisoka"/"duel:kurapika", "gps:village|home|post|mafia|special".
+ * "call:gon", "visit:killua", "gps:village|home|post|mafia|special".
  */
 public record PhoneActionPacket(String action) implements CustomPacketPayload {
 

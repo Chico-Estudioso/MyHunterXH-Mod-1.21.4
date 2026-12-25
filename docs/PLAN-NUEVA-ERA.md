@@ -6,6 +6,7 @@ Blockbench. **Primero se prepara, luego se construye.**
 - Historia: [`GUION-HISTORIA.md`](GUION-HISTORIA.md) · Ficha: [`DISENO-ATRIBUTOS-FICHA.md`](DISENO-ATRIBUTOS-FICHA.md)
 - Caza, minerales y Continente Oscuro: [`DISENO-CAZA-Y-PRESTIGIO.md`](DISENO-CAZA-Y-PRESTIGIO.md)
 - Tercer acto: [`DISENO-CONTINENTE-OSCURO.md`](DISENO-CONTINENTE-OSCURO.md)
+- Instructores: [`DISENO-INSTRUCTORES.md`](DISENO-INSTRUCTORES.md) · Clan: [`DISENO-CLAN.md`](DISENO-CLAN.md) · Razas: [`DISENO-RAZAS-Y-PRESTIGIO.md`](DISENO-RAZAS-Y-PRESTIGIO.md)
 - **Estado al día de cada código (F1, A1…): [`SEGUIMIENTO.md`](SEGUIMIENTO.md)**. Aquí solo va el qué y el porqué.
 
 ## Orden propuesto
@@ -21,6 +22,10 @@ Blockbench. **Primero se prepara, luego se construye.**
 | **8. Los minerales** | N1–N4 | Necesita piezas de caza que ofrecer |
 | **9. El Continente Oscuro** | C1–C9 | El tercer acto. El mundo y la historia van sin entidades |
 | **10. Lo que vive ahí** | X1–X3 | Necesita las bestias de Blockbench |
+| **11. Instructores y teléfono** | I1–I6 | Rompían la historia y se podían exprimir. Va antes del clan, que usa sus lecciones |
+| **12. Tu clan** | L1–L8 | Tras dos renaceres. Le da sentido a lo que se queda |
+| **13. Más allá** | Z1–Z5 | Lo que hay cuando ya lo has hecho todo |
+| **14. Razas y prestigio** | R1–R2 | Anotado. Necesita Blockbench |
 | **Parte 2** | Por definir | Se elabora entre los dos |
 | **En paralelo** | E1–E6 (Blockbench) y U1–U4 (pantallas) | Avanzan a la vez que el bloque que las usa |
 
@@ -156,6 +161,55 @@ Todo esto espera a Blockbench.
 | **X2** | Las cinco calamidades con cuerpo |
 | **X3** | Detrás de la Segunda Muralla: Tizne, Numa y Nana. Próxima actualización grande |
 
+## Bloque 11 — Instructores y teléfono
+
+Pedido por el autor el 2026-12-25. Detalle en [`DISENO-INSTRUCTORES.md`](DISENO-INSTRUCTORES.md).
+
+| Código | Qué |
+|---|---|
+| **I1** | Uno de cada y no mueren: ni sueltos por los biomas ni como fuente de experiencia |
+| **I2** | Cuándo enseña cada uno según la historia. Vencer a un jefe abre su rama |
+| **I3** | El vínculo, de 0 a 100, y sus cinco nombres |
+| **I4** | Seis lecciones, una por atributo |
+| **I5** | Teléfono: llegan andando, agenda completa y GPS |
+| **I6** | Coliseo con luchadores propios |
+
+## Bloque 12 — Tu clan
+
+Pedido por el autor el 2026-12-25. Detalle en [`DISENO-CLAN.md`](DISENO-CLAN.md).
+
+| Código | Qué |
+|---|---|
+| **L1** | Fundarlo: 2 renaceres, 250.000 Jenny y el Estandarte |
+| **L2** | La gente: tablón, convencer, caras y forma de ser |
+| **L3** | Oficios que se ven y producen con el tiempo |
+| **L4** | Obras: diez edificios que se levantan bloque a bloque |
+| **L5** | Dojo: tú a los instructores, ellos a los alumnos |
+| **L6** | Exámenes y rangos |
+| **L7** | Misiones, hasta el Continente Oscuro |
+| **L8** | Pantalla del clan |
+
+## Bloque 13 — Más allá
+
+Pedido por el autor el 2026-12-25. Diseño, al empezarlo.
+
+| Código | Qué |
+|---|---|
+| **Z1** | Dimensión nueva y sin fin, con los biomas del Continente |
+| **Z2** | Enemigos por encima de tu nivel, más fuertes cuanto más lejos |
+| **Z3** | Boss Rush |
+| **Z4** | Grietas, retos y marcas personales |
+| **Z5** | Recompensas que no dan fuerza |
+
+## Bloque 14 — Razas y prestigio
+
+Anotado el 2026-12-25 a petición del autor. Detalle en [`DISENO-RAZAS-Y-PRESTIGIO.md`](DISENO-RAZAS-Y-PRESTIGIO.md).
+
+| Código | Qué |
+|---|---|
+| **R1** | Al renacer, habilidad nata o cambiar de raza. Ocho razas. Espera a Blockbench |
+| **R2** | Más variedad de recompensas en cada prestigio |
+
 ---
 
 ## En paralelo: entidades en Blockbench
@@ -224,4 +278,5 @@ Con cada una va lo que haré si no dices nada.
 | **D10** | ¿Cinco prestigios, cinco minerales y cinco regiones? | Sí |
 | **D11** | ¿Lo estudiado de cada presa se queda al renacer? | Sí |
 | **D12** | ¿Valen los nombres de minerales, alfas y regiones? | Los del diseño |
+| **D16–D17** | Razas al renacer: ¿una u otra?, ¿estas ocho? | Lo de [razas](DISENO-RAZAS-Y-PRESTIGIO.md) |
 | **D13–D15** | Calamidades nuevas, fruto permanente y técnica de cada distrito | Lo del [diseño](DISENO-CONTINENTE-OSCURO.md) |

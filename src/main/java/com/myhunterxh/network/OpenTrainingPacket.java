@@ -7,9 +7,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Servidor -> cliente: abre el menu de entrenamiento del mentor indicado, indicando si su
- *  Hatsu-paraguas ya esta desbloqueado (para elegir el flujo de la GUI). */
-public record OpenTrainingPacket(int mentorId, boolean umbrellaUnlocked) implements CustomPacketPayload {
+/** Servidor -> cliente: abre la pantalla de un instructor. Todo lo demás lo sabe ya el cliente. */
+public record OpenTrainingPacket(int mentorId) implements CustomPacketPayload {
 
     public static final Type<OpenTrainingPacket> TYPE = new Type<>(MyHunterXH.id("open_training"));
 
@@ -17,12 +16,11 @@ public record OpenTrainingPacket(int mentorId, boolean umbrellaUnlocked) impleme
             StreamCodec.of(
                     (buf, p) -> {
                         buf.writeVarInt(p.mentorId);
-                        buf.writeBoolean(p.umbrellaUnlocked);
                     },
-                    buf -> new OpenTrainingPacket(buf.readVarInt(), buf.readBoolean()));
+                    buf -> new OpenTrainingPacket(buf.readVarInt()));
 
     public static void handleClient(OpenTrainingPacket payload, IPayloadContext context) {
-        context.enqueueWork(() -> ClientScreenOpener.openTraining(payload.mentorId, payload.umbrellaUnlocked));
+        context.enqueueWork(() -> ClientScreenOpener.openTraining(payload.mentorId));
     }
 
     @Override

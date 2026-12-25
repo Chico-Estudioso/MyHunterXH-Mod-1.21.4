@@ -616,6 +616,7 @@ public final class ModItems {
                         output.accept(JENNY.get());
                         output.accept(HUNTER_COMPUTER.get());
                         output.accept(HUNTER_PHONE.get());
+                        output.accept(ModBlocks.CLAN_BANNER.get());
                         output.accept(HUNTER_PROFILE.get());
                         // Lote de items tematicos
                         output.accept(STAR_FRAGMENT.get());

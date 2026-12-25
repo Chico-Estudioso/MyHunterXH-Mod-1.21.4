@@ -6,7 +6,10 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.dimension.continent.Realm;
 import com.myhunterxh.expedition.Districts;
 import com.myhunterxh.expedition.ExpeditionState;
+import com.myhunterxh.hatsu.MentorRank;
 import com.myhunterxh.hunt.Grade;
+import com.myhunterxh.mentor.Bonds;
+import com.myhunterxh.mentor.Teacher;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -72,7 +75,9 @@ public final class StoryGuide {
                     : first("netero", "Llama a Netero: tiene un trabajo de verdad para ti.");
         }
         if (cap.getLearnedHatsu().isEmpty()) {
-            return first("hatsu", "Aprende tu primer Hatsu con un mentor. El GPS te lleva al Puesto de Cazadores.");
+            Teacher t = Bonds.known(cap, MentorRank.PRINCIPIANTE).findFirst().orElse(null);
+            return t == null ? first("hatsu", "Llama a Gon desde el Teléfono: conoce a alguien de tu tipo que puede enseñarte tu primer Hatsu.")
+                    : first("maestro", "Llama a " + t.display().getString() + " para que venga. Pasa su prueba y te enseñará tu primer Hatsu.");
         }
         if (cap.getMissionsCompleted() == 0) {
             return first("mision", "Cumple un encargo del tablón o del Ordenador de Cazador.");
@@ -80,7 +85,7 @@ public final class StoryGuide {
         int level = GonStory.neteroReadyLevel();
         if (cap.getHunterLevel() < level) {
             return first("nivel", "Llega al nivel " + level + " (tienes " + cap.getHunterLevel()
-                    + "). Hisoka acepta duelos por teléfono.");
+                    + "). Las lecciones de tus instructores dan experiencia: dos al día.");
         }
         return first("gon", "Llama a Gon: quiere presentarte a alguien.");
     }
@@ -137,7 +142,7 @@ public final class StoryGuide {
         int former = cap.innate().formerLevel();
         if (cap.getHunterLevel() < former) {
             return new Step("a4_subir", PALACE, "Volver a empezar", "Vuelve a tu nivel de antes (" + cap.getHunterLevel() + "/" + former
-                    + "): hasta entonces aprendes más deprisa. Netero puede volver a presentarte a un mentor.");
+                    + "): hasta entonces aprendes más deprisa. Netero puede volver a presentarte a quien te enseñe.");
         }
         Grade asked = PrestigeState.asked(cap.innate());
         if (asked == null) {

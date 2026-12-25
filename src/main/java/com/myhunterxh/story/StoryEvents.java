@@ -71,8 +71,7 @@ public final class StoryEvents {
     public static void onEntityJoin(final EntityJoinLevelEvent event) {
         if (!event.getLevel().isClientSide() && event.loadedFromDisk()
                 && (StoryEncounters.belongsToStory(event.getEntity())
-                || event.getEntity().getPersistentData().getBoolean("PhoneSummon")
-                || event.getEntity().getPersistentData().getBoolean("PhoneDuel"))) {
+                || event.getEntity().getPersistentData().getBoolean(com.myhunterxh.phone.Visits.VISITOR))) {
             event.setCanceled(true);
         }
     }

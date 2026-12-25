@@ -21,7 +21,7 @@ import net.minecraft.world.entity.LivingEntity;
 public final class KoHandler {
 
     /** Cuenta atrás del golpe armado, entre las recargas del jugador (ver {@code CustomHatsuCast.COMBAT_KEY}). */
-    private static final String WINDOW = "ko_window";
+    public static final String WINDOW = "ko_window";
 
     private KoHandler() {}
 

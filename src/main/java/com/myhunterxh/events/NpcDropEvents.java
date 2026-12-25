@@ -17,7 +17,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
-import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -29,12 +28,6 @@ import java.util.function.Supplier;
 public final class NpcDropEvents {
 
     private NpcDropEvents() {}
-
-    private static final Set<String> MENTORS = Set.of(
-            "gon", "killua", "leorio", "kurapika", "illumi", "pairo",
-            "biscuit", "hisoka", "razor", "shizuku", "kortopi", "pouf",
-            "uvogin", "silva", "meruem", "neferpitou", "morel", "ging");
-    private static final Set<String> CONJURERS = Set.of("kurapika", "shizuku", "kortopi", "neferpitou");
 
     @SubscribeEvent
     public static void onDeath(final LivingDeathEvent event) {
@@ -93,12 +86,10 @@ public final class NpcDropEvents {
             }
             default -> { }
         }
-        // Mentores: 1-2 Gemas de Nen + un coleccionable tematico.
-        if (MENTORS.contains(name)) {
+        // Jefes: 1-2 Gemas de Nen + un coleccionable tematico. Fuera de su arena un instructor no se muere.
+        if (ent instanceof com.myhunterxh.entity.NenMentor mentor && mentor.isBoss()) {
             drop(ent, level, ModItems.NEN_GEM, 1 + rng.nextInt(2));
-            if (name.equals("kurapika") && rng.nextFloat() < 0.50f) {
-                drop(ent, level, ModItems.CHAIN_JAIL_LINK, 1);
-            } else if (CONJURERS.contains(name) && rng.nextFloat() < 0.35f) {
+            if (name.equals("neferpitou") && rng.nextFloat() < 0.35f) {
                 drop(ent, level, ModItems.CONJURE_BLUEPRINT, 1);
             } else if (rng.nextFloat() < 0.25f) {
                 drop(ent, level, ModItems.AURA_GEM, 1);

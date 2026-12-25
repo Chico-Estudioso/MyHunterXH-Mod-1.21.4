@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Recién hecho** | El tercer acto entero, de la semilla al tercer renacer (#308) |
-| **Siguiente** | Lo que vive en el Continente (bloque 10): bestias y Calamidades, con Blockbench |
-| **Esperando al autor** | D8–D15 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T108 |
+| **Recién hecho** | Instructores y teléfono rehechos, tu propio clan y el indicador de aura nuevo (#309) |
+| **Siguiente** | La dimensión de después del final, con Boss Rush (bloque 13) |
+| **Esperando al autor** | D8–D15 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T121 |
 
 ## Cómo se lee
 
@@ -177,6 +177,49 @@ Diseño y mapa: [`DISENO-CONTINENTE-OSCURO.md`](DISENO-CONTINENTE-OSCURO.md).
 | X2 | Las cinco calamidades con cuerpo | ⛔ Falta Blockbench |
 | X3 | Detrás de la Segunda Muralla | 🎨 Próxima actualización grande |
 
+### Bloque 11 — Instructores y teléfono
+
+Diseño: [`DISENO-INSTRUCTORES.md`](DISENO-INSTRUCTORES.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| I1 | Uno de cada, y no mueren | 🔀 | #309 |
+| I2 | Cuándo enseña cada uno, según la historia | 🔀 | #309 |
+| I3 | El vínculo | 🔀 | #309 |
+| I4 | Seis lecciones | 🔀 | #309 |
+| I5 | Teléfono: llamadas, agenda y GPS | 🔀 | #309 |
+| I6 | Coliseo con luchadores propios | 🔀 | #309 |
+
+### Bloque 12 — Tu clan
+
+Diseño: [`DISENO-CLAN.md`](DISENO-CLAN.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| L1 | Fundarlo | 🔀 | #309 |
+| L2 | La gente | 🔀 | #309 |
+| L3 | Oficios | 🔀 | #309 |
+| L4 | Obras | 🔀 | #309 |
+| L5 | Dojo | 🔀 | #309 |
+| L6 | Exámenes y rangos | 🔀 | #309 |
+| L7 | Misiones y expediciones | 🔀 | #309 |
+| L8 | Pantalla del clan | 🔀 | #309 |
+
+### Bloque 13 — Más allá
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| Z1–Z5 | Dimensión sin fin, enemigos de mucho nivel, Boss Rush y retos | ⬜ | |
+
+### Bloque 14 — Razas y prestigio
+
+Anotado en [`DISENO-RAZAS-Y-PRESTIGIO.md`](DISENO-RAZAS-Y-PRESTIGIO.md).
+
+| Código | Qué | Estado |
+|---|---|---|
+| R1 | Cambiar de raza al renacer | ⛔ Falta Blockbench |
+| R2 | Más variedad en cada prestigio | 🎨 |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -192,6 +235,7 @@ Diseño y mapa: [`DISENO-CONTINENTE-OSCURO.md`](DISENO-CONTINENTE-OSCURO.md).
 | U3 | Pantallas de técnicas | 🔀 Creador #300; el resto #302 |
 | U4 | Pantallas de mundo | 🔀 #302 |
 | U5 | Icono para cada técnica (62) y uno por tipo de Nen | 🔀 #294 |
+| U6 | Indicador de aura y técnicas de abajo a la izquierda | 🔀 #309 |
 
 ---
 
@@ -309,12 +353,37 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T106 | Cartas en un distrito | #308 | 🔀 | Antes de liberarlo no deben funcionar; después, sí |
 | T107 | El tercer renacer | #308 | 🔀 | Con los cinco Alientos, en el Palacio |
 | T108 | Una partida que ya había renacido | #308 | 🔀 | Que las mafias esperen con la semilla y no se pierda nada |
+| T109 | Llamar a un instructor | #309 | 🔀 | ¿Llega andando sin que lo veas aparecer? ¿Se va bien a los cinco minutos? |
+| T110 | Las seis lecciones | #309 | 🔀 | **Lo más importante de los instructores.** ¿Se entienden sin explicación? ¿El oro es difícil pero posible? |
+| T111 | Pegarle a Gon hasta el final | #309 | 🔀 | Hinca la rodilla, no muere y no da experiencia |
+| T112 | Vencer a un jefe y que te enseñe | #309 | 🔀 | Tras ganar a Hisoka o a Razor, su rama se puede aprender y sale en la agenda |
+| T113 | Quien ya tenía partida | #309 | 🔀 | Que no se pierdan contactos ni técnicas aprendidas |
+| T114 | Fundar el clan | #309 | 🔀 | Con dos renaceres. ¿250.000 Jenny es mucho, poco o lo justo? |
+| T115 | Colocar un edificio | #309 | 🔀 | Se ve entero antes de pagar. Girar con la rueda. Que no se coma una casa tuya |
+| T116 | Ver el pueblo | #309 | 🔀 | `/hxh clan pueblo 2`. ¿Da gusto mirarlo de día? ¿Y de noche, cada uno en su cama? |
+| T117 | Convencer a alguien | #309 | 🔀 | ¿Se entiende qué le importa? ¿Dan ganas de tener más gente? |
+| T118 | Dar clase a tu instructor | #309 | 🔀 | En el patio del dojo |
+| T119 | Un examen y un encargo | #309 | 🔀 | Con `/hxh clan dia 1` vuelven. ¿Hacen gracia los informes? |
+| T120 | Renacer con clan | #309 | 🔀 | Todo sigue en su sitio |
+| T121 | El indicador de aura | #309 | 🔀 | ¿Se ve de un vistazo qué tienes puesto? ¿Molesta que el chat pase por encima? Con tu escala de interfaz |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-25 — Instructores, tu clan y el indicador de aura (#309)
+
+- **Hecho:** I1–I6, L1–L8 y U6. Anotadas las razas y el lote de recompensas de prestigio (bloque 14), que esperan a Blockbench.
+- **Catorce cosas que estaban mal** en los instructores, con su porqué, en [`DISENO-INSTRUCTORES.md`](DISENO-INSTRUCTORES.md). Las gordas: matar a Gon era la forma más rápida
+  de subir de nivel, Meruem te lo presentaban como profesor antes de pisar la isla, y las ramas se podían aprender sin cumplir lo que pedían.
+- **El clan adapta la aldea de Cari&Company** (repositorio Caricraft, del autor): el tablón, convencer a la gente, los oficios que se ven y se cuentan aparte, y las obras.
+- **La CI lo juega**: las seis lecciones quieto y jugando, el pueblo entero a tres niveles andando a cada puesto, y sesenta días de economía. Cifras en `BALANCE.md` §18 y §19.
+- **En pantalla, «clan» es el tuyo**; lo que se elige al crear el personaje pasa a llamarse *linaje*.
+- **El indicador de aura** tiene un dibujo por técnica, tu vértice del hexágono y, con letras, qué llevas puesto y cuánto ganas o gastas. El chat pasa por encima en vez de taparlo.
+- **Decidido por mi cuenta, por confirmar:** D16 y D17, el precio del clan, que un día suyo sean 20 minutos y que solo cuente contigo conectado.
+- **Sin probar en juego:** T109–T121.
 
 ### 2026-12-25 — El tercer acto (#308)
 

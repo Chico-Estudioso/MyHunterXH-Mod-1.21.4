@@ -20,6 +20,8 @@ public final class NenPacketHandler {
                 SyncNenDataPacket.CODEC,
                 SyncNenDataPacket::handleClient);
 
+        registrar.playToClient(ClanViewPacket.TYPE, ClanViewPacket.CODEC, ClanViewPacket::handleClient);
+        registrar.playToServer(ClanActionPacket.TYPE, ClanActionPacket.CODEC, ClanActionPacket::handleServer);
         registrar.playToClient(HuntSyncPacket.TYPE, HuntSyncPacket.CODEC, HuntSyncPacket::handleClient);
         registrar.playToClient(OpenHarvestPacket.TYPE, OpenHarvestPacket.CODEC, OpenHarvestPacket::handleClient);
         registrar.playToClient(HarvestResultPacket.TYPE, HarvestResultPacket.CODEC, HarvestResultPacket::handleClient);
@@ -75,11 +77,6 @@ public final class NenPacketHandler {
                 OpenTrainingPacket.TYPE,
                 OpenTrainingPacket.CODEC,
                 OpenTrainingPacket::handleClient);
-
-        registrar.playToServer(
-                LearnHatsuPacket.TYPE,
-                LearnHatsuPacket.CODEC,
-                LearnHatsuPacket::handleServer);
 
         registrar.playToServer(
                 ActivateHatsuPacket.TYPE,
@@ -240,16 +237,11 @@ public final class NenPacketHandler {
                 SellItemPacket.CODEC,
                 SellItemPacket::handleServer);
 
-        registrar.playToServer(
-                LearnHatsuTreePacket.TYPE,
-                LearnHatsuTreePacket.CODEC,
-                LearnHatsuTreePacket::handleServer);
-
         // --- Rework de aprendizaje de Hatsus (Hatsus-paraguas) ---
         registrar.playToServer(
-                StartUmbrellaPacket.TYPE,
-                StartUmbrellaPacket.CODEC,
-                StartUmbrellaPacket::handleServer);
+                MentorActionPacket.TYPE,
+                MentorActionPacket.CODEC,
+                MentorActionPacket::handleServer);
 
         registrar.playToClient(
                 EpicUnlockPacket.TYPE,

@@ -418,10 +418,81 @@ Jugadas en el servidor de pruebas (`ExpeditionCheck`), una vez sin moverse y otr
 | Pap | pierde en 28 s, 11 golpes | gana, 0 golpes |
 | Zobae | pierde en 102 s, 28 golpes: levanta dos veces a quien cae | gana, 0 golpes |
 
-Todo se puede esquivar, y nadie gana quedándose quieto. Una persona fallará algo: ahí está la dificultad, y es lo que falta por ver jugando (T105).
+Todo se puede esquivar, y nadie gana quedándose quieto. Una persona fallará algo: ahí está la dificultad, y es lo que falta por ver jugando (T104).
 
 **Premio** por liberar: 2.500 de experiencia y 400 Jenny por el número del distrito. Los seis suman 52.500. Quien llega
 con nivel 60 sube a 65, 74, 86, 99 y 100: el quinto distrito ya lo deja en lo más alto.
+
+## 18. Instructores (`mentor/`, secciones `phone` y `bond` en `NenConfig`)
+
+El vínculo va de 0 a 100. Todo es una vez al día con cada instructor, así que se sube volviendo, no repitiendo.
+
+| Qué | Vínculo |
+|---|---|
+| Lección de bronce, plata u oro | 4, 6 u 8 |
+| Duelo ganado o perdido | 5 o 2 |
+| Regalo: oro, esmeralda, diamante, netherita | 1, 2, 3, 6 |
+| Lo que más le gusta | 5 |
+| Pasar su prueba | 10, una sola vez |
+| Aprender una rama suya | 5 |
+
+| Trato | Desde | Qué da |
+|---|---|---|
+| Conocido y Alumno | 10 y 25 | Te presenta a un colega de su rango |
+| Discípulo | 50 | Sus técnicas cuestan un 10 % menos de aura |
+| Compañero | 80 | Y se recargan un 10 % antes |
+
+Haciéndolo todo bien cada día son 18: Compañero en unos cinco días de juego con uno solo, y nadie puede tener a los dieciocho a la vez sin dedicarse a ello.
+
+**Experiencia de una lección**: 3, 5 u 8 % de lo que pide tu nivel, y solo las dos primeras del día. Como mucho, un nivel cada seis o siete días: es un empujón, no la
+forma de subir. Matar a un instructor ya no existe: hinca la rodilla y no da nada.
+
+**Las seis lecciones**, 30 segundos cada una, jugadas en el servidor de pruebas (líneas `LECCION`) por alguien que lo hace bien y por alguien que no se mueve:
+
+| Lección | Bronce, plata y oro | Jugada | Sin moverse |
+|---|---|---|---|
+| Golpes | 16, 25, 34 | 46 | 0 |
+| Aguante | 20, 25, 29 | 29 | 9 |
+| Pilla | 6, 10, 15 | 18 a 23 | 0 |
+| Posturas | 6, 8, 10 | 10 | 0 |
+| Descarga | 9, 14, 20 | 26 | 0 |
+| Sombras | 4, 6, 8 | 7 | 0 |
+
+Quedarse quieto no da nada en ninguna. El oro se alcanza en cinco; en Sombras, quien prueba se queda en plata. Falta ver cómo le sale a una persona (T110).
+
+## 19. Tu clan (`company/`, sección `own_clan` en `NenConfig`)
+
+Fundarlo pide **2 renaceres** y **250.000 Jenny**. No da fuerza a quien juega: solo cosas que ya se consiguen jugando, más despacio. Un día del
+clan son 20 minutos conectado.
+
+**Lo que paga un encargo**, a repartir con quien va, y lo que tiene que sumar el grupo en sus dos atributos para ir justo:
+
+| Quién lo dirige | Encargo | Suma | Minutos | Jenny |
+|---|---|---|---|---|
+| Cualquiera | Paquete, cola, gato, mudanza | 14 a 16 | 10 a 12 | 220 a 260 |
+| ★0 | Caravana, desaparecido | 26 | 18 | 500 |
+| ★1 | Mensajero, escolta | 42 | 24 | 850 |
+| ★2 | Guarida, bestia | 58 | 32 | 1.300 |
+| ★3 | Subasta, ruinas | 76 | 40 | 1.700 |
+| ★4 | Alfa, taller | 94 | 50 | 2.600 |
+| ★3 a ★5 | Las seis expediciones al Continente | 84 a 126 | 60 a 120 | 2.800 a 8.000 |
+
+**Sesenta días jugados en el servidor de pruebas** (líneas `CLAN`), con dos semillas y según lo que se le regale a la caja los diez primeros días.
+El neto diario ya lleva los jornales descontados, pero no las obras ni los exámenes:
+
+| Regalo al día | Nivel | Gente | Mejor cazador | Neto al día | Jornales |
+|---|---|---|---|---|---|
+| Nada | 6 | 5 | ★0 y ★1 | 210 a 470 | 250 a 260 |
+| 3.000 | 6 a 7 | 8 a 10 | ★1 y ★3 | 620 a 840 | 440 a 560 |
+| 8.000 | 8 | 12 | ★3 | 1.270 a 1.370 | 740 |
+
+- **Nunca quiebra**, ni sin regalarle nada: crece más despacio.
+- **No es una inversión.** Con 1.370 al día, los 250.000 de fundarlo tardarían unos 180 días en volver, 60 horas de juego. Un solo encargo tuyo a ★5
+  da unos 7.000, cinco días de trabajo del clan entero.
+- El dinero regalado compra **tiempo**: con 80.000 en total, a los 20 días ya son 9 y a los 60 hay tres cazadores de ★2 o más.
+- Ninguna de las seis partidas llegó a las expediciones de ★4 y ★5 en sesenta días. Es la meta larga: más de veinte horas de juego.
+
+Falta ver cómo se siente jugando.
 
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).

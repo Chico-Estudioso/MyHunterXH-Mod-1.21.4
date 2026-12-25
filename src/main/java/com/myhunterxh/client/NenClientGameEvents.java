@@ -6,7 +6,6 @@ import com.myhunterxh.client.hud.AuraParticleHandler;
 import com.myhunterxh.client.screen.HatsuLoadoutScreen;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.common.config.NenConfig;
-import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.items.NenImbuedItem;
 import com.myhunterxh.nen.NenType;
@@ -174,6 +173,13 @@ public final class NenClientGameEvents {
         if (event.getName().equals(VanillaGuiLayers.HOTBAR)) {
             event.setCanceled(true);
         }
+    }
+
+    /** El chat pasa por encima del medallón de aura en vez de taparlo. Con el chat abierto no hace falta: el medallón se aparta. */
+    @SubscribeEvent
+    public static void onChatPosition(final net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.Chat event) {
+        var window = event.getWindow();
+        event.setPosY(com.myhunterxh.client.hud.AuraMedallion.chatBottom(window.getGuiScaledWidth(), window.getGuiScaledHeight(), event.getPosY()));
     }
 
     /** True si la tecla de hotbar de la ranura {@code i} está físicamente pulsada. */

@@ -203,11 +203,8 @@ public interface INenCapability {
     boolean hasCompletedTrust(String key);
     void addCompletedTrust(String key);
 
-    /** Misión de confianza ACTIVA (un único slot): id del mentor (vacío si ninguna) y su progreso. */
-    String getTrustMentor();
-    void setTrustMentor(String mentorId);
-    int getTrustProgress();
-    void setTrustProgress(int progress);
+    /** Lo hecho con cada instructor: lecciones, y qué queda hoy. Las reglas, en {@code mentor/Bonds}. */
+    com.myhunterxh.mentor.BondState bonds();
 
     /** Contactos de jugadores del Teléfono (UUIDs en texto). Mutable. */
     Set<String> getPhoneContacts();

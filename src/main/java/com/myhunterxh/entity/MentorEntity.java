@@ -1,19 +1,19 @@
 package com.myhunterxh.entity;
 
+import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.hatsu.MentorRank;
-import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenType;
-import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
@@ -24,6 +24,10 @@ import java.util.List;
  * es solo registrar su EntityType + def (sin clase nueva por mentor).
  */
 public class MentorEntity extends NenMentor {
+
+    /** Cara prestada: la de un luchador del Coliseo. Vacío = la suya. */
+    private static final EntityDataAccessor<String> GUISE =
+            SynchedEntityData.defineId(MentorEntity.class, EntityDataSerializers.STRING);
 
     public MentorEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -37,36 +41,23 @@ public class MentorEntity extends NenMentor {
     }
 
     @Override
-    protected void registerGoals() {
-        super.registerGoals();
-        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, false));
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(GUISE, "");
     }
 
     private String mentorName() {
         return BuiltInRegistries.ENTITY_TYPE.getKey(getType()).getPath();
     }
 
-    /** Mentores hostiles (Uvogin) atacan a jugadores por debajo de cierto rango. */
-    @Override
-    public void aiStep() {
-        super.aiStep();
-        if (level().isClientSide() || isSparring() || isBoss() || this.tickCount % 20 != 0) return;
-        HunterRank threshold = ModEntities.mentorHostileBelow(mentorName());
-        if (threshold == null) return;
-        Player near = level().getNearestPlayer(this, 16.0);
-        if (near instanceof ServerPlayer sp) {
-            boolean weak = NenCapabilityProvider.get(sp).getHunterRank().ordinal() < threshold.ordinal();
-            if (weak) {
-                setTarget(sp);
-            } else if (getTarget() == sp) {
-                setTarget(null);
-            }
-        }
+    /** Lo convierte en otra persona: con otra cara y otro nombre. */
+    public void disguise(String texture, Component name) {
+        entityData.set(GUISE, texture);
+        setCustomName(name);
     }
 
     private ModEntities.MentorDef def() {
-        ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(getType());
-        return ModEntities.mentorDef(key.getPath());
+        return ModEntities.mentorDef(mentorName());
     }
 
     @Override
@@ -86,17 +77,8 @@ public class MentorEntity extends NenMentor {
 
     @Override
     public ResourceLocation getTextureLocation() {
-        return def().texture();
-    }
-
-    @Override
-    public com.myhunterxh.nen.HunterRank getMinInteractRank() {
-        return def().minInteractRank();
-    }
-
-    @Override
-    public boolean requiresAccessCard() {
-        return ModEntities.mentorRequiresCard(mentorName());
+        String guise = entityData.get(GUISE);
+        return guise.isEmpty() ? def().texture() : MyHunterXH.id("textures/entity/" + guise + ".png");
     }
 
     @Override

@@ -3,7 +3,6 @@ package com.myhunterxh.events;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.items.NenImbuedItem;
 import com.myhunterxh.nen.NenTier;
-import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenCombat;
@@ -249,8 +248,9 @@ public final class CombatNenEvents {
                     targetCap, event.getSource(), amount);
         }
 
-        // Sparring: el dano nunca es letal para los combatientes (deja siempre >=1 de vida).
-        if ((target instanceof com.myhunterxh.entity.NenMentor sm && sm.isSparring())
+        // Un instructor no se muere (hinca la rodilla), y en un duelo tampoco quien juega: queda siempre 1 de vida.
+        if ((target instanceof com.myhunterxh.entity.NenMentor sm && !sm.isBoss()
+                && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY))
                 || (target instanceof Player sp && com.myhunterxh.nen.system.Sparring.isSparring(sp))) {
             amount = com.myhunterxh.nen.system.Sparring.clampNonLethal(target, amount);
         }
@@ -322,10 +322,10 @@ public final class CombatNenEvents {
             }
         }
 
-        // Duelo de Meruem: derrotarlo desbloquea el aprendizaje de sus tecnicas.
-        if (event.getEntity() instanceof com.myhunterxh.entity.MentorEntity mentor
-                && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
-                        .getKey(mentor.getType()).getPath().equals("meruem")) {
+        // Los instructores solo mueren siendo jefes, en su arena.
+        com.myhunterxh.entity.MentorEntity boss = event.getEntity() instanceof com.myhunterxh.entity.MentorEntity m && m.isBoss() ? m : null;
+        if (boss != null && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                        .getKey(boss.getType()).getPath().equals("meruem")) {
             cap.setDefeatedMeruem(true);
             killer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
                     "combat.myhunterxh.meruem_defeated"), false);
@@ -338,13 +338,13 @@ public final class CombatNenEvents {
         int xp = NenProgression.xpForKill(nenActive, ren)
                 + (int) Math.round(com.myhunterxh.nen.system.FoeGrowth.level(event.getEntity()) * NenConfig.COMMON.foeXpPerLevel.get());
 
-        // Derrotar a un mentor otorga MUCHA mas XP de cazador (escala con su rango).
-        if (event.getEntity() instanceof com.myhunterxh.entity.MentorEntity slainMentor) {
+        // Un jefe da MUCHA mas XP de cazador (escala con su rango).
+        if (boss != null) {
             double mult = com.myhunterxh.common.config.NenConfig.COMMON.xpMentorMultiplier.get()
-                    * (1 + slainMentor.getMentorRank().ordinal());
+                    * (1 + boss.getMentorRank().ordinal());
             xp = (int) Math.round(xp * mult);
             killer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                    "combat.myhunterxh.mentor_xp", xp, slainMentor.getDisplayName()), true);
+                    "combat.myhunterxh.mentor_xp", xp, boss.getDisplayName()), true);
             // Gacha: soltar una Ficha de Gacha (fuente de los Maus extra).
             net.minecraft.world.item.ItemStack token =
                     new net.minecraft.world.item.ItemStack(com.myhunterxh.common.registry.ModItems.GACHA_TOKEN.get());
@@ -382,8 +382,6 @@ public final class CombatNenEvents {
         com.myhunterxh.mission.Missions.onKill(killer,
                 net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
                         .getKey(event.getEntity().getType()).getPath());
-        // Progreso de la misión de confianza de mentor (si es de caza).
-        com.myhunterxh.hatsu.umbrella.MentorTrust.onKill(killer, cap);
         // Devorador: absorbe a quien vence.
         com.myhunterxh.nen.innate.Innate.onKill(killer, cap, event.getEntity());
 

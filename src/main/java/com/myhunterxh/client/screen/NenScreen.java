@@ -196,6 +196,15 @@ public abstract class NenScreen extends Screen {
         return y;
     }
 
+    /** Una línea de lo que hace falta: marca, qué es y la cuenta a la derecha. Devuelve la altura siguiente. */
+    protected int need(GuiGraphics g, Component what, String amount, boolean met, int x, int y, int w) {
+        int right = this.font.width(amount);
+        g.drawString(this.font, met ? "✔" : "✘", x, y, met ? GOOD : BAD, false);
+        NenUI.fitText(g, this.font, what, x + 11, y, w - 15 - right, met ? DIM : TEXT);
+        g.drawString(this.font, amount, x + w - right, y, met ? GOOD : BAD, false);
+        return y + 11;
+    }
+
     /** Un objeto dibujado al tamaño que se quiera ({@code size} en píxeles), con su cantidad si pasa de uno. */
     protected static void item(GuiGraphics g, ItemStack stack, int x, int y, int size) {
         g.pose().pushPose();

@@ -74,6 +74,14 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     Lo que dicen Netero y el Primero, en `ActThree`. Un ataque de guarida es un `mark` o un `ask` en `BreathEncounter`, siempre con aviso, y quitando una parte de la
     vida máxima. `ExpeditionCheck` lo juega en la CI: mirar sus líneas `ALIENTO` antes de tocar un número. Un texto nuevo de las mafias en otra vuelta va en `Retold`.
 
+31. **Instructores**: quiénes son, cuándo enseñan y dónde viven, solo en `mentor/Teacher`; lo que falta para aprender, en `mentor/Learning`; el vínculo, en
+    `mentor/Bonds`. Una visita la lleva `phone/Visits`: nadie aparece de golpe ni en mitad de una pelea. Una lección nueva es un `LessonKind` y una clase que
+    hereda de `Lesson`; quien la da es un `Coach`, así que vale igual para un instructor y para alguien del clan. Mirar sus líneas `LECCION` en la CI.
+32. **Tu clan** (`company/`): en el código es *company* porque `HunterClan` es el **linaje** del personaje; en pantalla, uno es *tu clan* y el otro *tu linaje*. Su
+    estado vive en el mundo (`Clans`), no en el jugador, y cuenta por segundos con quien lo fundó conectado. Un edificio es una entrada en `BuildingKind` y un
+    plano en `Plans`; un oficio, en `Job`; un encargo, en `Errand`; y sus textos. **No da fuerza a quien juega**, solo cosas que ya se consiguen jugando, más
+    despacio. `ClanTests.economy` juega sesenta días: mirar sus líneas `CLAN` antes de tocar un número. Para probar: `/hxh clan pueblo 2`.
+
 ## Estado del proyecto (traspaso de sesión)
 
 > **📍 Mapa maestro al día:** ver **[`docs/ESTADO-DEL-MOD.md`](docs/ESTADO-DEL-MOD.md)** — estado de TODOS los
@@ -303,7 +311,7 @@ diamante): oleadas 5→4 y stats de aspirante por oleada bajados; todo configura
 (sala Netero+Gon), (2) estructura Puesto del Examinador, (4) Teléfono de Cazador, (5)
 progresión narrativa con Gon (StoryFlags).
 
-**Rework de mentores vía Teléfono (completo)**: Netero te presenta a un mentor
+**Rework de mentores vía Teléfono (histórico: rehecho en #309, ver el punto 31)**: Netero te presenta a un mentor
 principiante de tu tipo (`NeteroStory`, `MentorRoster`); su contacto queda en `mentorContacts`
 (capability) y desde el Teléfono lo **invocas** temporalmente (`PhoneLogic.summonMentor`, reusa
 `PhoneDuels` para despawn) para comprarle Hatsus. Lealtad por mentor (`mentorLoyalty`, se ve en el
@@ -478,10 +486,7 @@ activar En o Gyo levanta el Zetsu. Postura y overlay sí coexisten (p.ej. Ren+Gy
 `TOGGLE_AURA` (V) enciende el aura base sin técnica. **J** usa la habilidad nata, tras renacer. **Hatsu**: **LALT** alterna la
 **barra de combate** (modo Nen) y **H** abre el **loadout** (ver Fase 8 abajo). Desde el
 loadout, el botón «Árbol» abre el **Árbol de Hatsu** (`HatsuTreeScreen`): auto-entrena las
-técnicas de tu tipo (+ adyacentes) por tiers, gated por rango (igual que mentores). **Cada
-tier lo abre un mentor**: un tier (tipo+rango) solo se auto-entrena si ya conoces ≥1 técnica de
-ese tipo+rango, y la primera solo puede venir de un mentor (`HatsuTree.tierOpenedByMentor`).
-Cuesta aura + materiales (lógica común en `HatsuTree`); mentores siguen para tipos cruzados/EXTRA.
+técnicas de tu tipo (+ adyacentes). Lo que pide cada rama lo dice solo `mentor/Learning`, se mire desde el árbol o hablando con el instructor.
 
 ### Técnicas Mau (触, instinto innato del tipo)
 Mecánica innata de cada tipo de Nen, en `nen/mau/`. Se activa con **Shift + clic derecho

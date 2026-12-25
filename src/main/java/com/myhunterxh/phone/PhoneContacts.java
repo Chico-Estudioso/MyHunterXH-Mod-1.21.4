@@ -4,63 +4,43 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.story.underworld.UnderworldChapter;
 import com.myhunterxh.story.underworld.UnderworldStory;
+import net.minecraft.network.chat.Component;
 
-/**
- * Contactos del Teléfono de Cazador y su lógica de desbloqueo (derivada del progreso del
- * jugador, sin almacenamiento extra). Estos contactos NO son mentores: solo sirven para
- * diálogos de historia y duelos de progresión.
- */
+import java.util.Arrays;
+import java.util.stream.Collectors;
+
+/** Los contactos de la historia. Se abren solos según por dónde se vaya. Los instructores son otra cosa: {@code mentor/Bonds}. */
 public final class PhoneContacts {
 
     private PhoneContacts() {}
 
     public enum Contact {
-        GON("gon", "Gon", false),
-        HISOKA("hisoka", "Hisoka", true),
-        KURAPIKA("kurapika", "Kurapika", true),
-        NETERO("netero", "Netero", false),
-        CORREDOR("corredor", "el Corredor", false),
-        SOREDE("sorede", "Familia Sorède", false);
+        GON("gon"),
+        NETERO("netero"),
+        /** Nadie le ha visto la cara. */
+        CORREDOR(""),
+        SOREDE("jefe_mafioso");
 
-        public final String id;
-        public final String displayName;
-        /** Si el contacto admite "Convocar duelo". */
-        public final boolean duel;
+        public final String id = name().toLowerCase(java.util.Locale.ROOT);
+        /** El personaje que se enseña; vacío si no se sabe. */
+        public final String face;
 
-        Contact(String id, String displayName, boolean duel) {
-            this.id = id;
-            this.displayName = displayName;
-            this.duel = duel;
-        }
+        Contact(String face) { this.face = face; }
 
-        public static Contact byId(String id) {
-            for (Contact c : values()) if (c.id.equals(id)) return c;
-            return null;
-        }
+        public Component label() { return Component.translatable("phone.myhunterxh.contact." + id); }
     }
 
-    /** ¿El jugador tiene desbloqueado este contacto? */
     public static boolean unlocked(INenCapability cap, Contact c) {
-        if (cap == null) return false;
         return switch (c) {
             case GON -> cap.isNenUnlocked();
-            case HISOKA -> cap.getHunterLevel() >= NenConfig.COMMON.phoneHisokaUnlockLevel.get();
-            case KURAPIKA -> cap.getMissionsCompleted() >= NenConfig.COMMON.phoneKurapikaBountyMissions.get();
             case NETERO -> cap.getStoryStage() >= NenConfig.COMMON.phoneNeteroStoryStage.get();
             case CORREDOR -> cap.getStoryStage() >= UnderworldStory.START_STAGE;
             case SOREDE -> UnderworldChapter.reached(cap, UnderworldChapter.CARAVANA);
         };
     }
 
-    /** CSV de ids desbloqueados, para enviar al cliente al abrir el teléfono. */
+    /** Los abiertos, separados por comas, para la pantalla. */
     public static String unlockedCsv(INenCapability cap) {
-        StringBuilder sb = new StringBuilder();
-        for (Contact c : Contact.values()) {
-            if (unlocked(cap, c)) {
-                if (sb.length() > 0) sb.append(',');
-                sb.append(c.id);
-            }
-        }
-        return sb.toString();
+        return Arrays.stream(Contact.values()).filter(c -> unlocked(cap, c)).map(c -> c.id).collect(Collectors.joining(","));
     }
 }

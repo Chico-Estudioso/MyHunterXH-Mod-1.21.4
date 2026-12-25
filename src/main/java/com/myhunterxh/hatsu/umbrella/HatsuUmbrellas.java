@@ -1,11 +1,7 @@
 package com.myhunterxh.hatsu.umbrella;
 
-import com.myhunterxh.hatsu.HatsuRegistry;
-import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.MentorRank;
-import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenType;
-import com.myhunterxh.nen.capability.INenCapability;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -17,11 +13,7 @@ import java.util.Map;
  * <b>Hatsus-paraguas</b> (rework del aprendizaje de Hatsus). Cada mentor tiene UN Hatsu-paraguas
  * (p. ej. Killua → "Electricidad de los Zoldyck") que agrupa sus técnicas en un pequeño <b>sub-árbol</b>
  * ramificado: una técnica raíz y varias ramas que escalan. El paraguas se desbloquea completando una
- * misión de confianza del mentor; dentro, cada rama nueva se aprende cumpliendo varios requisitos a la
- * vez (usar la técnica previa, materiales, lealtad con el mentor y rango de Cazador según lo avanzada).
- *
- * <p>Esta clase es solo el <b>modelo de datos y la lógica de requisitos</b> (fase 1). Las GUIs de mentor
- * y del árbol anidado, el popup épico y las misiones se construyen en fases posteriores.
+ * misión de confianza del mentor; lo que pide cada rama lo dice {@link com.myhunterxh.mentor.Learning}.
  */
 public final class HatsuUmbrellas {
 
@@ -42,9 +34,6 @@ public final class HatsuUmbrellas {
         /** Clave de traducción del nombre del paraguas (lang). {@link #display()} es el literal de respaldo. */
         public String nameKey() { return "hatsu_umbrella.myhunterxh." + id; }
     }
-
-    /** Requisitos para aprender una rama: usos de la técnica previa, materiales, lealtad y rango. */
-    public record Requirement(int parentUses, int nenGems, int starFragments, int loyalty, HunterRank minRank) {}
 
     private static final List<Umbrella> ALL = new ArrayList<>();
     private static final Map<String, Umbrella> BY_ID = new HashMap<>();
@@ -136,52 +125,4 @@ public final class HatsuUmbrellas {
         return null;
     }
 
-    // ── Requisitos y elegibilidad ────────────────────────────────────────────────
-
-    /** Requisitos de un nodo, derivados de su profundidad y del rango de su técnica. */
-    public static Requirement requirementFor(Node node) {
-        HatsuTechnique t = HatsuRegistry.get(node.techniqueId());
-        MentorRank r = t != null ? t.rank() : MentorRank.PRINCIPIANTE;
-        HunterRank minRank = r.getMinHunterRank();
-        if (node.isRoot()) {
-            return new Requirement(0, 0, 0, 0, minRank);
-        }
-        int uses = 20 * node.depth();
-        int gems = switch (r) {
-            case PRINCIPIANTE -> 0;
-            case AVANZADO -> 2;
-            case MAESTRO -> 3;
-        };
-        int frags = r == MentorRank.MAESTRO ? 1 : 0;
-        int loyalty = 15 * node.depth();
-        return new Requirement(uses, gems, frags, loyalty, minRank);
-    }
-
-    /** ¿Está desbloqueada la raíz del paraguas (se completó la misión de confianza del mentor)? */
-    public static boolean isUmbrellaUnlocked(INenCapability cap, Umbrella u) {
-        return cap.hasUnlockedUmbrella(u.id());
-    }
-
-    /**
-     * ¿Cumple el jugador los requisitos basados en la capability para aprender este nodo? Comprueba el
-     * paraguas desbloqueado, rango de Cazador, técnica previa aprendida y usada lo suficiente, y lealtad
-     * con el mentor. (Los materiales se comprueban y consumen en el momento de aprender, sobre el
-     * inventario, en fases posteriores.)
-     */
-    public static boolean meetsGates(INenCapability cap, Node node) {
-        return meetsGates(cap, forTechnique(node.techniqueId()), node);
-    }
-
-    /** Variante con el paraguas explícito (necesaria para ramas afines, que no son su dueño primario). */
-    public static boolean meetsGates(INenCapability cap, Umbrella u, Node node) {
-        if (u == null) return false;
-        if (!isUmbrellaUnlocked(cap, u)) return false;
-        Requirement req = requirementFor(node);
-        if (cap.getHunterRank().ordinal() < req.minRank().ordinal()) return false;
-        if (!node.isRoot()) {
-            if (!cap.hasLearnedHatsu(node.parentTechniqueId())) return false;
-            if (cap.getAbilityUsage(node.parentTechniqueId()) < req.parentUses()) return false;
-        }
-        return cap.getMentorLoyalty(u.mentorId()) >= req.loyalty();
-    }
 }

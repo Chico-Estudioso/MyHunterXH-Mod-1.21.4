@@ -138,7 +138,18 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   - `PrestigeTool` (los diez objetos), `PrestigeGear` (lo que se les pide), `PrestigeEvents` (lo que hacen solos) y `Tracker` (el Ojo).
   - `Pouch`: contar y gastar piezas y minerales mirando también el zurrón. El temple está en `hunt/HuntForge`.
 - **Examen de Cazador** ✅: `HunterExam`, `ExamPhase`, `ExamArena`, `PersonalityTest`, `QuestionBank`.
-- **Teléfono** ✅: `HunterPhone` + apps (Bestiary, GPS, misiones, contactos, duelos, historias Gon/Netero, roster de mentores).
+- **Teléfono** 🟡: `HunterPhone` + apps (Bestiary, GPS, misiones, contactos, historias Gon/Netero). Las visitas, en `phone/Visits`: llegan andando, avisan antes de irse y no
+  vienen en mitad de una pelea. Rehecho en #309, **sin confirmar en juego**.
+- **Instructores** 🟡 (`mentor/`): rehechos en #309, **sin confirmar en juego**. Diseño en `DISENO-INSTRUCTORES.md`.
+  - `Teacher`: los dieciocho, con su rango, dónde viven, qué enseñan, su prueba y cuándo empiezan a enseñar.
+  - `Learning`: lo que falta para aprender una técnica, se mire desde donde se mire. `Bonds`: el vínculo (0 a 100) y lo que da. `BondState`, lo que se guarda.
+  - `lesson/`: seis lecciones (`Lesson` y una clase por cada una). Quien la da es un `Coach`: un instructor o alguien del clan.
+- **Tu clan** 🟡 (`company/`): **sin confirmar en juego**. Diseño en `DISENO-CLAN.md`.
+  - `Clans` guarda los del mundo (fichero `myhunterxh_clanes`) y cuenta los segundos; `Clan` es uno: gente, caja, Arca, edificios, encargos y libro.
+  - `BuildingKind` y `Plans`: los diez edificios y sus planos a tres niveles. `Plots` dice si caben y `Works` los levanta bloque a bloque y los vigila.
+  - `Job`, `Goods`, `Recruiting`, `Dojo`, `Errand` y `Dispatch`: oficios, lo que producen, el tablón, las clases y exámenes, y los encargos.
+  - `Townsfolk` pone en el mundo a la gente (`ClanMemberEntity`, no se guarda) y decide qué hace cada uno según la hora. La cara la pinta `client/entity/MemberSkins`.
+  - Lo que pide el cliente llega siempre por `ClanActions`. Pantallas: `ClanScreen`, `ClanNameScreen` y `PlotPlacer`, que enseña el edificio en su sitio.
 - **Misiones/Tienda/Cartas/Historia** ✅/🟡: `mission/`, `shop/`, `card/`, `story/`.
 - **Cartas** 🟡 (`card/`): 41, veinte de ellas **sin confirmar en juego**. `Cards` las lista, `CardEffects` dice qué hacen y `CardUse` decide si
   se gastan. Contra un jefe, dos por combate (`cards.per_boss_fight`). Cada carta se recarga según su rareza (`cards.recharge`); la recarga va
@@ -182,7 +193,6 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 
 - **Ciencia Quimera** — solo 5 recetas; faltan las complejas (`AlchemyRecipes.java`). `AlchemyTableBlock` abre panel sin BlockEntity.
 - **Habilidades natas** — 3 de las 8 del guion.
-- **Umbrellas (mentores)** — GUIs de mentor / árbol anidado / popup épico / misiones = "fases posteriores"; materiales (gemas/fragmentos) aún no se consumen (`HatsuUmbrellas.java:24,168`).
 - **Ítems placeholder** — ~40 ítems del lote Ciencia Quimera con textura provisional negro/rosa (`ModItems.java:203-296`); ítems de mercader también.
 - **Sonidos** — `SoundEvents` registrados sin audio real (placeholder, `ModSounds.java:14`).
 - **Criaturas 3D** — 9 bestias diseñadas fuera del repo (E3); falta animación de patas y variantes por tipo.
@@ -195,6 +205,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - `GUION-HISTORIA.md` — la historia completa.
 - `DISENO-ATRIBUTOS-FICHA.md` — ficha, hexágono y comparación.
 - `DISENO-CAZA-Y-PRESTIGIO.md` — la caza, los minerales de cada renacer y el Continente Oscuro. La caza y los minerales están hechos; el Continente tiene su propio documento.
+- `DISENO-INSTRUCTORES.md` — instructores, vínculo, lecciones y teléfono. `DISENO-CLAN.md` — tu clan. `DISENO-RAZAS-Y-PRESTIGIO.md` — solo anotado.
 - `ESTADO-DEL-MOD.md` — **este**: qué hay y cómo funciona.
 - `DISENO-ARCO-INFRAMUNDO.md`, `DISENO-PORPORA.md`, `DISENO-GACHA.md` — sistemas recientes.
 - `PLAN-3D-GECKOLIB.md` — modelos/efectos 3D + criaturas.

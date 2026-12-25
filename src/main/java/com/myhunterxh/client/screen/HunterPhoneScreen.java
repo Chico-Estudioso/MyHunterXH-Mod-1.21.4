@@ -5,15 +5,19 @@ import com.myhunterxh.client.ui.GuiActor;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.mentor.BondState;
+import com.myhunterxh.mentor.Bonds;
+import com.myhunterxh.mentor.Teacher;
 import com.myhunterxh.mission.Missions;
 import com.myhunterxh.nen.HunterRole;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.network.ClanActionPacket;
 import com.myhunterxh.network.PhoneActionPacket;
 import com.myhunterxh.phone.Bestiary;
-import com.myhunterxh.phone.MentorRoster;
 import com.myhunterxh.phone.PhoneContacts;
+import com.myhunterxh.phone.Visits;
 import com.myhunterxh.story.StoryGuide;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
@@ -25,6 +29,7 @@ import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -40,8 +45,12 @@ public class HunterPhoneScreen extends PickScreen {
 
     private enum Tab { CONTACTS, GPS, CONTRACT, CARD, PLAYERS, INTEL }
 
-    /** Alguien a quien llamar. {@code action}: lo que se le manda al servidor. */
-    private record Person(String id, String name, String action, boolean duel, boolean mentor, int loyalty, boolean open) {}
+    private static final int LOVE = 0xFFE08CFF;
+
+    /** Alguien de la agenda: de la historia, un instructor, o las dos cosas (Gon). */
+    private record Person(PhoneContacts.Contact contact, Teacher teacher, boolean calls, boolean known) {
+        boolean open() { return calls || known; }
+    }
 
     /** Un destino del GPS. */
     private record Place(String key, net.minecraft.world.item.Item icon) {}
@@ -56,31 +65,20 @@ public class HunterPhoneScreen extends PickScreen {
     private final GuiActor actor = new GuiActor();
     private Tab tab = Tab.CONTACTS;
 
-    public HunterPhoneScreen(String unlockedCsv, String playerCsv, String mentorCsv, String bestiaryCsv, String story) {
+    public HunterPhoneScreen(String unlockedCsv, String playerCsv, String bestiaryCsv, String story) {
         super(Component.translatable("item.myhunterxh.hunter_phone"));
         this.story = StoryGuide.decode(story);
         List<String> unlocked = split(unlockedCsv);
+        INenCapability cap = ClientNenData.localPlayer();
         for (PhoneContacts.Contact c : PhoneContacts.Contact.values()) {
-            String face = switch (c) {
-                case CORREDOR -> ""; // nadie le ha visto la cara
-                case SOREDE -> "jefe_mafioso";
-                default -> c.id;
-            };
-            people.add(new Person(face, c.displayName, (c.duel ? "duel:" : "call:") + c.id, c.duel, false, 0, unlocked.contains(c.id)));
+            Teacher same = c == PhoneContacts.Contact.GON ? Teacher.GON : null;
+            people.add(new Person(c, same, unlocked.contains(c.id), same != null && cap != null && Bonds.knows(cap, same)));
         }
-        people.sort(java.util.Comparator.comparing(p -> !p.open()));
-        List<Person> mentors = new ArrayList<>();
-        for (String entry : split(mentorCsv)) {
-            String[] parts = entry.split(":");
-            MentorRoster.Entry who = MentorRoster.byId(parts[0]);
-            int loyalty = 0;
-            try {
-                if (parts.length > 1) loyalty = Integer.parseInt(parts[1]);
-            } catch (NumberFormatException ignored) { } // sin dato: cero
-            mentors.add(new Person(parts[0], who == null ? parts[0] : who.display(), "mentor_call:" + parts[0], false, true, loyalty, true));
+        for (Teacher t : Teacher.values()) {
+            if (t != Teacher.GON) people.add(new Person(null, t, false, cap != null && Bonds.knows(cap, t)));
         }
-        int open = (int) people.stream().filter(Person::open).count();
-        people.addAll(open, mentors); // los que aún no tienes, al final
+        // Arriba a quien se puede llamar; de los demás, primero los instructores: son los que se pueden ir a buscar.
+        people.sort(Comparator.comparing((Person p) -> !p.open()).thenComparing(p -> !p.open() && p.teacher() == null));
         players.addAll(split(playerCsv));
         known.addAll(split(bestiaryCsv));
     }
@@ -96,6 +94,12 @@ public class HunterPhoneScreen extends PickScreen {
     public HunterPhoneScreen tab(int index) {
         tab = Tab.values()[index];
         sel = scroll = 0;
+        return this;
+    }
+
+    /** Deja elegido a un instructor. */
+    public HunterPhoneScreen show(Teacher t) {
+        for (int i = 0; i < people.size(); i++) if (people.get(i).teacher() == t) select(i);
         return this;
     }
 
@@ -180,7 +184,18 @@ public class HunterPhoneScreen extends PickScreen {
         };
     }
 
-    private static int color(Person p) { return !p.open() ? OFF : p.mentor() ? 0xFFE08CFF : p.duel() ? BAD : GOOD; }
+    private static int color(Person p) { return !p.open() ? OFF : p.teacher() == null ? GOOD : 0xFF000000 | p.teacher().type().getColor(); }
+
+    /** De quien no se conoce solo se sabe qué enseña. */
+    private static Component name(Person p) {
+        Teacher t = p.teacher();
+        if (p.contact() != null) return p.open() ? p.contact().label() : tr("contact.unknown");
+        return p.open() ? t.display() : kind(t);
+    }
+
+    private static Component kind(Teacher t) {
+        return tr("contact.kind", Component.translatable(t.rank().getTranslationKey()), Component.translatable(t.type().getTranslationKey()));
+    }
 
     @Override
     protected void row(GuiGraphics g, int i, int x, int y, int w, int h, boolean on, boolean hover) {
@@ -189,9 +204,10 @@ public class HunterPhoneScreen extends PickScreen {
             case CONTACTS -> {
                 Person p = people.get(i);
                 cell(g, x, y, w, h, on, hover, color(p));
-                String note = p.mentor() ? "♥ " + p.loyalty() : "";
-                NenUI.fitText(g, this.font, p.open() ? Component.literal(p.name()) : tr("contact.unknown"), x + 8, ty, w - 16 - this.font.width(note), p.open() ? on ? GOLD : TEXT : OFF);
-                g.drawString(this.font, note, x + w - 5 - this.font.width(note), ty, 0xFFE08CFF, false);
+                INenCapability cap = ClientNenData.localPlayer();
+                String note = p.known() && cap != null ? "♥ " + Bonds.points(cap, p.teacher()) : "";
+                NenUI.fitText(g, this.font, name(p), x + 8, ty, w - 16 - this.font.width(note), p.open() ? on ? GOLD : TEXT : OFF);
+                g.drawString(this.font, note, x + w - 5 - this.font.width(note), ty, LOVE, false);
             }
             case GPS -> {
                 Place p = PLACES.get(i);
@@ -243,15 +259,7 @@ public class HunterPhoneScreen extends PickScreen {
     protected void detail(GuiGraphics g, int i, int x, int y, int w, int h, int mouseX, int mouseY) {
         switch (tab) {
             case CONTACTS -> {
-                Person p = people.get(i);
-                int tx = portrait(g, p.id(), p.open(), color(p), x, y, h, mouseX, mouseY), tw = x + w - tx;
-                int ty = lines(g, p.open() ? Component.literal(p.name()) : tr("contact.unknown"), tx, y + 4, tw, 2, color(p)) + 4;
-                ty = lines(g, tr(!p.open() ? "contact.locked" : p.mentor() ? "contact.mentor" : p.duel() ? "contact.duel" : "contact.call"), tx, ty, tw, 6, TEXT) + 6;
-                if (p.mentor()) {
-                    int need = NenConfig.COMMON.mentorLoyaltyForIntro.get();
-                    g.drawString(this.font, tr("contact.loyalty", p.loyalty(), need), tx, ty, 0xFFE08CFF, false);
-                    bar(g, tx, ty + 11, tw, 4, p.loyalty() / (float) Math.max(1, need), 0xFFE08CFF);
-                }
+                contact(g, people.get(i), x, y, w, h, mouseX, mouseY);
             }
             case GPS -> gps(g, PLACES.get(i), x, y, w);
             case PLAYERS -> {
@@ -283,6 +291,51 @@ public class HunterPhoneScreen extends PickScreen {
         }
     }
 
+    private void contact(GuiGraphics g, Person p, int x, int y, int w, int h, int mouseX, int mouseY) {
+        Teacher t = p.teacher();
+        INenCapability cap = ClientNenData.localPlayer();
+        boolean shade = t != null && !p.open();
+        int tx = portrait(g, t != null ? t.id : p.contact().face, p.open() || shade, color(p), x, y, h, mouseX, mouseY), tw = x + w - tx;
+        if (shade) {
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 250);
+            g.fill(x, y, tx - 8, y + h, 0xDC0B0B12);
+            g.pose().popPose();
+        }
+        int ty = lines(g, name(p), tx, y + 2, tw, 2, shade ? TEXT : color(p)) + 2;
+        if (t == null || cap == null || this.minecraft.player == null) {
+            lines(g, tr(p.open() ? "contact.call" : "contact.locked"), tx, ty + 2, tw, 6, TEXT);
+            return;
+        }
+        if (!p.known()) {
+            lines(g, p.open() ? tr("contact.call") : Bonds.hint(this.minecraft.player, cap, t), tx, ty + 2, tw, 9, p.open() ? TEXT : DIM);
+            return;
+        }
+        ty = lines(g, kind(t), tx, ty, tw, 2, DIM) + 4;
+        Bonds.Level level = Bonds.level(cap, t), next = level.next();
+        int points = Bonds.points(cap, t);
+        g.drawString(this.font, level.label(), tx, ty, LOVE, false);
+        String count = "" + points;
+        g.drawString(this.font, count, tx + tw - this.font.width(count), ty, LOVE, false);
+        bar(g, tx, ty + 11, tw, 4, points / (float) Bonds.MAX, LOVE);
+        ty += 20;
+        Component no = Bonds.refusal(this.minecraft.player, cap, t);
+        if (no != null) {
+            lines(g, no, tx, ty, tw, 5, BAD);
+            return;
+        }
+        if (next != null) ty = lines(g, tr("contact.next", next.need(), next.perk()), tx, ty, tw, 4, DIM) + 3;
+        for (BondState.Daily what : BondState.Daily.values()) {
+            boolean left = Bonds.left(this.minecraft.player, cap, t, what);
+            Component text = tr("contact.today." + what.name().toLowerCase(java.util.Locale.ROOT));
+            g.drawString(this.font, left ? "•" : "✔", tx, ty, left ? GOLD : GOOD, false);
+            g.drawString(this.font, text, tx + 9, ty, left ? TEXT : DIM, false);
+            tx += this.font.width(text) + 15;
+        }
+    }
+
+    private boolean hasSignal() { return this.minecraft.level != null && Visits.hasSignal(this.minecraft.level); }
+
     /** La brújula apunta de verdad: hacia el rumbo activo, girada con tu mirada. */
     private void gps(GuiGraphics g, Place p, int x, int y, int w) {
         BlockPos goal = ClientNenData.gpsTarget();
@@ -311,18 +364,7 @@ public class HunterPhoneScreen extends PickScreen {
         item(g, new ItemStack(p.icon()), cx - 10, cy - 10, 20);
         lines(g, tr("gps." + p.key()), tx, y + 4, tw, 2, CYAN);
         lines(g, tr("gps." + p.key() + ".desc"), tx, y + 26, tw, 4, TEXT);
-        lines(g, tr("gps.wait", wait(p.key())), x, y + 120, w, 2, DIM);
-    }
-
-    private static int wait(String key) {
-        NenConfig cfg = NenConfig.COMMON;
-        return (switch (key) {
-            case "village" -> cfg.gpsVillageCooldownSeconds;
-            case "home" -> cfg.gpsHomeCooldownSeconds;
-            case "post" -> cfg.gpsPostCooldownSeconds;
-            case "mafia" -> cfg.gpsMafiaCooldownSeconds;
-            default -> cfg.gpsSpecialCooldownSeconds;
-        }).get();
+        lines(g, !hasSignal() ? tr("gps.no_signal") : p.key().equals("home") ? tr("gps.nowait") : tr("gps.wait", NenConfig.COMMON.gpsWaitSeconds.get()), x, y + 120, w, 3, hasSignal() ? DIM : BAD);
     }
 
     /** El encargo que llevas, esté de donde esté. */
@@ -391,18 +433,29 @@ public class HunterPhoneScreen extends PickScreen {
                 if (people.isEmpty()) return out;
                 Person p = people.get(Math.min(sel, people.size() - 1));
                 int bx = x + 118, bw = w - 118;
-                if (p.mentor()) out.add(new Act(tr("contact.intro"), bx, y - 21, bw, 18, p.loyalty() >= NenConfig.COMMON.mentorLoyaltyForIntro.get(),
-                        () -> send("mentor_intro:" + p.id())));
-                out.add(new Act(tr(p.duel() ? "contact.fight" : "contact.ring"), bx, y, bw, 18, p.open(), () -> send(p.action())));
+                boolean both = p.contact() != null && p.known();
+                int half = both ? (bw - 4) / 2 : bw;
+                if (p.contact() != null) out.add(new Act(tr("contact.ring"), bx, y, half, 18, p.calls(), () -> send("call:" + p.contact().id)));
+                INenCapability cap = ClientNenData.localPlayer();
+                if (p.known() && cap != null) {
+                    boolean comes = hasSignal() && Bonds.refusal(this.minecraft.player, cap, p.teacher()) == null;
+                    out.add(new Act(tr(hasSignal() ? "contact.visit" : "contact.no_signal"), both ? bx + half + 4 : bx, y, half, 18, comes, () -> send("visit:" + p.teacher().id)));
+                }
             }
             case GPS -> {
                 Place p = PLACES.get(Math.min(sel, PLACES.size() - 1));
                 boolean going = ClientNenData.gpsTarget() != null;
                 int half = going ? (w - 4) / 2 : w;
-                out.add(new Act(tr("gps.go"), x, y, half, 18, true, () -> send("gps:" + p.key())));
+                out.add(new Act(tr("gps.go"), x, y, half, 18, hasSignal() || p.key().equals("home"), () -> send("gps:" + p.key())));
                 if (going) out.add(new Act(tr("gps.stop"), x + half + 4, y, half, 18, true, ClientNenData::clearGpsTarget));
             }
-            case CARD -> out.add(new Act(tr("card.open"), left() + 172, top() + H - 26, W - 184, 18, true, () -> this.minecraft.setScreen(new HunterCardScreen())));
+            case CARD -> {
+                INenCapability cap = ClientNenData.localPlayer();
+                boolean clan = cap != null && cap.innate().rebirths() >= NenConfig.COMMON.clanRebirths.get();
+                int cx = left() + 172, cw = W - 184, half = clan ? (cw - 4) / 2 : cw;
+                out.add(new Act(tr("card.open"), cx, top() + H - 26, half, 18, true, () -> this.minecraft.setScreen(new HunterCardScreen())));
+                if (clan) out.add(new Act(tr("card.own_clan"), cx + half + 4, top() + H - 26, half, 18, true, () -> PacketDistributor.sendToServer(new ClanActionPacket("open"))));
+            }
             case PLAYERS -> {
                 if (players.isEmpty()) return out;
                 String name = players.get(Math.min(sel, players.size() - 1));
