@@ -248,6 +248,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - `DISENO-CREADOR-HATSUS.md` — Creador de Hatsus.
 - `DISENO-TUNICA.md` — la túnica que pinta cada jugador y el Vestuario.
 - `DISENO-RITMO.md` — cuánto dura cada tramo, las pruebas de estrella, Mauro y el Coliseo. `GUION-PRIMER-RENACER.md` — borrador de trama, fuera del juego.
+- `COMPARATIVA-NAMHS.md` — nuestro mod frente a uno de los de anime que más crecen: qué tiene cada uno, horas por tramo y once propuestas sin decidir.
 - `DISENO-FORMA-HIBRIDA.md` — fundirse con una bestia de Nen. Los ataques están hechos; el cuerpo espera a Blockbench.
 - `DISENO-SHU-APLICACIONES.md`, `DISENO-SHU-ORERUTI.md` — Shu.
 - `HATSU_MECHANICS.md` — qué hace, cuánto cuesta y cuánto daña cada Hatsu, medido. `HATSU_DESIGN.md` — cómo deberían verse.

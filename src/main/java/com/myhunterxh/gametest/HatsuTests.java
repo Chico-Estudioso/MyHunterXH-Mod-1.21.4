@@ -444,8 +444,10 @@ public final class HatsuTests {
             if (s.spent <= 0) missing += " no gasta aura;";
             if (tech.cooldownTicks() > 0) missing += s.sees("recarga");
             s.saw.remove("recarga");
-            if (run.charged && tapped.get(tech.id()) > 0 && s.lostA < tapped.get(tech.id()) * 1.2F) missing += " cargarla no sirve: " + s.lostA + ";";
-            if (!run.charged) tapped.put(tech.id(), s.lostA);
+            // Entre los dos: una salva teledirigida puede irse entera al de al lado, que está igual de cerca.
+            float dealt = s.lostA + s.lostB;
+            if (run.charged && tapped.get(tech.id()) > 0 && dealt < tapped.get(tech.id()) * 1.2F) missing += " cargarla no sirve: " + dealt + ";";
+            if (!run.charged) tapped.put(tech.id(), dealt);
             MyHunterXH.LOGGER.info("HATSU {}{} | {} {} | aura {} | recarga {} s | daño {} y {} | por aura {} | cura {} | enemigo {} | al lado {} | propio {} | {}",
                     tech.id(), run.charged ? "+" : "", tech.type(), tech.rank(), one(s.spent), one(tech.cooldownTicks() / 20.0),
                     one(s.lostA), one(s.lostB), one(s.spent > 0 ? (s.lostA + s.lostB) / s.spent : 0), one(s.healed),

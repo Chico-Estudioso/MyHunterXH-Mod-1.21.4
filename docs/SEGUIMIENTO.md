@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | **Recién hecho** | El ritmo: pruebas de estrella, Mauro, un solo Coliseo y el clan en la primera vida (#319) |
-| **Siguiente** | La trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
+| **Siguiente** | La trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) · lo que se elija de la [comparativa con NAMHS](COMPARATIVA-NAMHS.md) |
 | **Esperando al autor** | D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T192 |
 
 ## Cómo se lee
