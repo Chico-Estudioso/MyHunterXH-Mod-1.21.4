@@ -70,7 +70,7 @@ public final class HatsuBalance {
     }
 
     /** Lo que quita una zona a quien se queda dentro hasta el final. Canalizada sale una en cada pulso, así que cada una quita menos. */
-    public static double zoneTotal(CustomHatsuData d) { return d.castMode() == HatsuCastMode.CHANNELED ? 1 : 0.9 + d.durationTicks() / 300.0; }
+    public static double zoneTotal(CustomHatsuData d) { return d.castMode() == HatsuCastMode.CHANNELED ? 1 : 0.9 + d.durationTicks() / 400.0; }
 
     /** Una semilla hay que plantarla y que la pisen: a cambio, pega más. */
     public static final double SEED = 1.25;
