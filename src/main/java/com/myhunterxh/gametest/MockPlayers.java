@@ -1,6 +1,7 @@
 package com.myhunterxh.gametest;
 
 import com.mojang.authlib.GameProfile;
+import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
@@ -24,6 +25,8 @@ public final class MockPlayers {
         new EmbeddedChannel(connection);
         NetworkRegistry.configureMockConnection(connection);
         level.getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
+        // Las pruebas de estrella, el estandarte y la túnica son para quien juega: aquí solo estorbarían. Quien las prueba, las enciende.
+        NenCapabilityProvider.get(p).stars().setEnrolled(false);
         return p;
     }
 }

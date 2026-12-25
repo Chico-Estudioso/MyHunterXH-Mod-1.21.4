@@ -146,6 +146,7 @@ public final class IslandCheck {
         ExpeditionCheck.plan(STEPS, () -> player, IslandCheck::expect, IslandCheck::place);
         EcoCheck.plan(STEPS, () -> player, IslandCheck::expect);
         STEPS.add(once(() -> checkLeave(server)));
+        ColiseumCheck.plan(STEPS, server, p -> player = p, IslandCheck::expect);
     }
 
     @SubscribeEvent
