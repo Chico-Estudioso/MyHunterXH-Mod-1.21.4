@@ -211,6 +211,7 @@ public final class PlayerNenEvents {
             com.myhunterxh.network.HuntSyncPacket.send(player);
             com.myhunterxh.network.PrestigeSyncPacket.send(player);
             com.myhunterxh.network.ExpeditionSyncPacket.send(player);
+            com.myhunterxh.nameless.NamelessTrip.sync(player, "");
 
             // Mundo nuevo / personaje sin crear: abre la creación de personaje automáticamente.
             if (!cap.isCharacterCreated()) {
@@ -244,6 +245,7 @@ public final class PlayerNenEvents {
             com.myhunterxh.network.HuntSyncPacket.send(player);
             com.myhunterxh.network.PrestigeSyncPacket.send(player);
             com.myhunterxh.network.ExpeditionSyncPacket.send(player);
+            com.myhunterxh.nameless.NamelessTrip.sync(player, "");
         }
     }
 
@@ -262,6 +264,7 @@ public final class PlayerNenEvents {
             com.myhunterxh.network.HuntSyncPacket.send(player);
             com.myhunterxh.network.PrestigeSyncPacket.send(player);
             com.myhunterxh.network.ExpeditionSyncPacket.send(player);
+            com.myhunterxh.nameless.NamelessTrip.sync(player, "");
         }
     }
 }

@@ -20,6 +20,11 @@ public final class NenClientModEvents {
     private NenClientModEvents() {}
 
     @SubscribeEvent
+    public static void onRegisterSkies(final net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent event) {
+        event.register(MyHunterXH.id("sin_nombre"), new com.myhunterxh.client.render.NamelessSky());
+    }
+
+    @SubscribeEvent
     public static void onRegisterGuiLayers(final RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.FOOD_LEVEL,
                 MyHunterXH.id("nen_hud"), new NenHudRenderer());
@@ -44,6 +49,9 @@ public final class NenClientModEvents {
         // El Continente: la presión del distrito y el sello que se está encendiendo.
         event.registerAbove(MyHunterXH.id("tracker"),
                 MyHunterXH.id("pressure"), new com.myhunterxh.client.hud.PressureOverlay());
+        // El Sin Nombre: hondura, ceniza y grieta; en la Fila, cuántos van.
+        event.registerAbove(MyHunterXH.id("pressure"),
+                MyHunterXH.id("nameless"), new com.myhunterxh.client.hud.NamelessOverlay());
         // Gyo dentro del Palacio: todo blanco.
         event.registerAbove(MyHunterXH.id("pressure"),
                 MyHunterXH.id("palace"), new com.myhunterxh.client.hud.PalaceOverlay());

@@ -201,6 +201,7 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
      * Bajo la insignia de rango: lo meditado hoy y lo que falta para otro duelo. Si no hay nada que contar, no sale.
      */
     private void drawTrainingInfo(GuiGraphics g, Font font, INenCapability cap) {
+        if (NamelessOverlay.isShown(Minecraft.getInstance())) return;
         java.util.ArrayList<String> lines = new java.util.ArrayList<>();
         java.util.ArrayList<Integer> cols = new java.util.ArrayList<>();
 

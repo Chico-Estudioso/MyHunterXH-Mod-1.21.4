@@ -11,6 +11,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -34,6 +35,11 @@ public final class BossEvents {
     /** El último de la cola: el golpe ya lleva posturas, defensas y nivel. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onIncomingDamage(final LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            BossTerms terms = BossArena.termsOf(player);
+            if (terms != null) event.setAmount(terms.taken(player, event.getAmount()));
+            return;
+        }
         if (!(event.getEntity() instanceof NenMentor mentor)) return;
         if (isMinion(mentor)) {
             event.setCanceled(true);
@@ -42,7 +48,9 @@ public final class BossEvents {
             else mentor.discard();
         } else if (mentor.isBoss()) {
             BossBrain brain = BossArena.brainOf(mentor);
-            if (brain != null) event.setAmount(brain.filterDamage(event.getAmount()));
+            if (brain == null) return;
+            BossTerms terms = event.getSource().getEntity() instanceof ServerPlayer player ? BossArena.termsOf(player) : null;
+            event.setAmount(brain.filterDamage(terms == null ? event.getAmount() : terms.dealt((ServerPlayer) event.getSource().getEntity(), event.getAmount())));
         }
     }
 
@@ -57,13 +65,21 @@ public final class BossEvents {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onDeath(final LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            if (!BossArena.saves(player)) return;
+            float left = BossArena.saves(player);
+            if (left <= 0) return;
             event.setCanceled(true);
-            player.setHealth(1.0F);
+            player.setHealth(left);
         } else if (isMinion(event.getEntity())) {
             event.setCanceled(true);
             event.getEntity().discard();
         }
+    }
+
+    @SubscribeEvent
+    public static void onHeal(final LivingHealEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        BossTerms terms = BossArena.termsOf(player);
+        if (terms != null && !terms.heals()) event.setCanceled(true);
     }
 
     /** Un jefe o una copia que viene del disco es resto de un combate cortado. */
@@ -78,6 +94,11 @@ public final class BossEvents {
     @SubscribeEvent
     public static void onLogin(final PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) BossReturn.restore(player);
+    }
+
+    @SubscribeEvent
+    public static void onLogout(final PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) BossArena.forget(player);
     }
 
     @SubscribeEvent

@@ -58,6 +58,7 @@ public final class Offering {
     }
 
     public static void open(ServerPlayer p) {
+        com.myhunterxh.nameless.NamelessTrip.again(p);
         if (isWaiting(NenCapabilityProvider.get(p))) PacketDistributor.sendToPlayer(p, new OpenOfferingPacket());
     }
 

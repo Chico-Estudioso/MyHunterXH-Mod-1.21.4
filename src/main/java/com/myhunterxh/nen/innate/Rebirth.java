@@ -52,7 +52,7 @@ public final class Rebirth {
             "hunterClan", "personalityLeaning", "characterCreated", "hunterRole", "rolePrestige",
             // Lo que ha visto y conseguido
             "bestiaryDiscovered", "completedAchievements", "renRecordTicks", "sparWins", "meditationXpTotal",
-            "arenaFloor", "missionsCompleted", "ownedCards", "phoneContacts", "islandTraining", "hunt", "prestige", "expedition");
+            "arenaFloor", "missionsCompleted", "ownedCards", "phoneContacts", "islandTraining", "hunt", "prestige", "expedition", "nameless");
 
     private static final String FOLDER = "myhunterxh_renacer";
     /** En la copia: si llevaba el Ojo de Aura, que es un objeto y no está en sus datos. */
@@ -148,6 +148,7 @@ public final class Rebirth {
         com.myhunterxh.network.HuntSyncPacket.send(p);
         com.myhunterxh.network.PrestigeSyncPacket.send(p);
         com.myhunterxh.network.ExpeditionSyncPacket.send(p);
+        com.myhunterxh.nameless.NamelessTrip.sync(p, "");
     }
 
     // ── Copia de seguridad ────────────────────────────────────────────────────

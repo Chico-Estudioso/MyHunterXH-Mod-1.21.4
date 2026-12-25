@@ -1,6 +1,5 @@
 package com.myhunterxh.nen.system;
 
-import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.technique.EnHandler;
 import com.myhunterxh.particle.AuraParticleOptions;
@@ -49,7 +48,7 @@ public final class NenAuraVfx {
     private static void shroud(ServerPlayer player, INenCapability cap, float intensity,
                                boolean helix, boolean groundPulse, boolean sparks) {
         ServerLevel level = player.serverLevel();
-        int col = cap.getNenType().getColor();
+        int col = cap.auraColor();
         AuraParticleOptions aura = new AuraParticleOptions(col);
         RandomSource rnd = player.getRandom();
         double cx = player.getX(), cy = player.getY(), cz = player.getZ();
@@ -116,7 +115,7 @@ public final class NenAuraVfx {
     /** En: leve aura en el cuerpo + un anillo de percepción que se expande hacia el radio del En. */
     private static void en(ServerPlayer player, INenCapability cap) {
         ServerLevel level = player.serverLevel();
-        AuraParticleOptions aura = new AuraParticleOptions(cap.getNenType().getColor());
+        AuraParticleOptions aura = new AuraParticleOptions(cap.auraColor());
         double cx = player.getX(), cy = player.getY(), cz = player.getZ();
         double radius = EnHandler.perceptionRadius(cap);
         double mid = player.getBbHeight() * 0.5;
@@ -134,7 +133,7 @@ public final class NenAuraVfx {
     /** Ko: poco en el cuerpo y una concentración densa de aura en la mano principal. */
     private static void ko(ServerPlayer player, INenCapability cap) {
         ServerLevel level = player.serverLevel();
-        AuraParticleOptions aura = new AuraParticleOptions(cap.getNenType().getColor());
+        AuraParticleOptions aura = new AuraParticleOptions(cap.auraColor());
         RandomSource rnd = player.getRandom();
 
         // Cuerpo: solo un par de partículas tenues.
@@ -157,14 +156,14 @@ public final class NenAuraVfx {
                     -jx * 0.4, 0.02 - jy * 0.4, -jz * 0.4); // convergen hacia la mano
         }
         // Núcleo de brillo en el puño: el aura concentrada del Ko "luce" como poder reunido.
-        level.sendParticles(new GlowParticleOptions(cap.getNenType().getColor(), 0.4F),
+        level.sendParticles(new GlowParticleOptions(cap.auraColor(), 0.4F),
                 hand.x, hand.y, hand.z, 1, 0.0, 0.0, 0.0, 0.0);
     }
 
     /** Estallido inicial de la carga: una onda de aura más grande al activar el Ren (un disparo). */
     public static void burst(ServerPlayer player, INenCapability cap) {
         ServerLevel level = player.serverLevel();
-        int col = cap.getNenType().getColor();
+        int col = cap.auraColor();
         AuraParticleOptions aura = new AuraParticleOptions(col);
         double cx = player.getX(), cy = player.getY() + 0.05, cz = player.getZ();
         int pts = 40;

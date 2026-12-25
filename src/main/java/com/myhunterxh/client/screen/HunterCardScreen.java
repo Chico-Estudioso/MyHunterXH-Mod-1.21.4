@@ -303,10 +303,13 @@ public class HunterCardScreen extends NenScreen {
         }
         int stars = Math.max(0, cap.getHunterRank().ordinal() - 2);
         String player = Minecraft.getInstance().player.getGameProfile().getName();
-        s(g, this.font.plainSubstrByWidth(player, 84), l + 48, t + 46, GOLD);
-        s(g, Component.translatable("nen.myhunterxh.type." + type.getSerialName()).getString(), l + 48, t + 58, color);
-        s(g, stars > 0 ? "★".repeat(stars) : cap.getHunterRank().getDisplayName(), l + 48, t + 70, TEXT);
-        s(g, tr("level", cap.getHunterLevel()), l + 48, t + 82, DIM);
+        com.myhunterxh.nameless.Honor honor = com.myhunterxh.nameless.Honor.byId(cap.nameless().title());
+        int y = honor == null ? t + 46 : t + 43, each = honor == null ? 12 : 10;
+        s(g, this.font.plainSubstrByWidth(player, 84), l + 48, y, GOLD);
+        if (honor != null) NenUI.fitText(g, this.font, honor.label(), l + 48, y += each, 84, TEXT);
+        s(g, Component.translatable("nen.myhunterxh.type." + type.getSerialName()).getString(), l + 48, y += each, color);
+        s(g, stars > 0 ? "★".repeat(stars) : cap.getHunterRank().getDisplayName(), l + 48, y += each, TEXT);
+        s(g, tr("level", cap.getHunterLevel()), l + 48, y + each, DIM);
 
         int level = cap.getHunterLevel();
         int from = NenProgression.xpForLevel(level);

@@ -35,6 +35,7 @@ public final class NpcDropEvents {
         if (!(ent.level() instanceof ServerLevel level)) return;
         var key = BuiltInRegistries.ENTITY_TYPE.getKey(ent.getType());
         if (!MyHunterXH.MOD_ID.equals(key.getNamespace())) return; // solo entidades del mod
+        if (com.myhunterxh.nameless.Echoes.isEcho(ent)) return; // un eco solo deja ceniza
         String name = key.getPath();
 
         RandomSource rng = ent.getRandom();

@@ -30,9 +30,9 @@ No es un arco más. La historia acaba con el tercer renacer; esto es el sitio al
 ## Z2 — Los ecos
 
 - Salen a tu alrededor mientras andas, en grupos de dos a cuatro, nunca pegados a ti y nunca más de diez a la vez.
-- Son los enemigos con Nen del mod a nivel 100 y, encima, **+18 % de vida y +7 % de daño por hondura**. Los de la calle no salen aquí.
+- Son los enemigos con Nen del mod a nivel 100 y, encima, **+11 % de vida y +5 % de daño por hondura**. Los de la calle no salen aquí.
 - Uno de cada seis grupos lleva un **eco mayor**: el doble de vida, un aura que se ve de lejos y mejor botín.
-- Se ven en sombra, con los ojos del color de su Nen.
+- Se ven en sombra, con los ojos encendidos. El mayor es, además, más grande.
 - Sueltan **ceniza de eco**, la moneda del sitio.
 
 ## Z3 — Boss Rush: la Fila

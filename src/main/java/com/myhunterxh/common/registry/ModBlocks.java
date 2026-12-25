@@ -156,6 +156,25 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F)
                     .noLootTable().sound(SoundType.AMETHYST).lightLevel(s -> 7));
 
+    /** El corazón de una grieta del Sin Nombre: al tocarla empieza su prueba. */
+    public static final DeferredBlock<Block> ECHO_RIFT = simple("echo_rift",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F)
+                    .noLootTable().noOcclusion().sound(SoundType.AMETHYST).lightLevel(s -> 15));
+
+    /** La figura de cada jefe vencido en la Fila (id del jefe → bloque). */
+    public static final java.util.Map<String, DeferredBlock<com.myhunterxh.block.TrophyBlock>> TROPHIES = trophies();
+
+    private static java.util.Map<String, DeferredBlock<com.myhunterxh.block.TrophyBlock>> trophies() {
+        java.util.Map<String, DeferredBlock<com.myhunterxh.block.TrophyBlock>> out = new java.util.LinkedHashMap<>();
+        for (String boss : java.util.List.of("illumi", "hisoka", "razor", "pouf", "uvogin", "neferpitou", "meruem")) {
+            DeferredBlock<com.myhunterxh.block.TrophyBlock> block = BLOCKS.registerBlock("trophy_" + boss, com.myhunterxh.block.TrophyBlock::new,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(1.5F, 6.0F).noOcclusion().sound(SoundType.POLISHED_DEEPSLATE));
+            ModItems.ITEMS.registerSimpleBlockItem("trophy_" + boss, block);
+            out.put(boss, block);
+        }
+        return out;
+    }
+
     private ModBlocks() {}
 
     /** Registra un bloque simple junto con su BlockItem (en ModItems.ITEMS). */

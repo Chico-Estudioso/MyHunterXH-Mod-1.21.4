@@ -2,8 +2,10 @@ package com.myhunterxh.worldgen.continent;
 
 import com.mojang.serialization.MapCodec;
 import com.myhunterxh.common.registry.ModWorldgen;
+import com.myhunterxh.dimension.Nameless;
 import com.myhunterxh.dimension.continent.ContinentSite;
 import com.myhunterxh.dimension.continent.Landmark;
+import com.myhunterxh.dimension.continent.Terrain;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
@@ -30,7 +32,8 @@ public class ContinentPlacement extends StructurePlacement {
 
     @Override
     protected boolean isPlacementChunk(ChunkGeneratorStructureState state, int x, int z) {
-        return siteIn(x, z) != null || Landmark.at(x, z) != null;
+        // Aquí no se sabe de qué dimensión es el chunk: se dejan pasar los de las dos y decide ContinentStructure.
+        return siteIn(x, z) != null || Landmark.at(Terrain.CONTINENT, x, z) != null || Landmark.at(Nameless.shape(), x, z) != null;
     }
 
     @Override

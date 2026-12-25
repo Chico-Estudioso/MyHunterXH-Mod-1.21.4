@@ -64,7 +64,7 @@ public final class NenAuraRenderer {
             if (player == mc.player && mc.options.getCameraType().isFirstPerson()) continue;
             if (auraModel == null) auraModel = NenAuraModel.createLayer().bakeRoot();
 
-            int rgb = cap.getNenType().getColor() & 0xFFFFFF;
+            int rgb = cap.auraColor() & 0xFFFFFF;
             int alpha = (int) (110 * intensity);
             int color = (alpha << 24) | rgb;
 

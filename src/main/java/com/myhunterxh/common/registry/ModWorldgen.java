@@ -7,6 +7,8 @@ import com.myhunterxh.worldgen.continent.ContinentPlacement;
 import com.myhunterxh.worldgen.island.AwayFromSitesFilter;
 import com.myhunterxh.worldgen.island.IslandBiomeSource;
 import com.myhunterxh.worldgen.island.IslandHeightFunction;
+import com.myhunterxh.worldgen.nameless.NamelessBiomeSource;
+import com.myhunterxh.worldgen.nameless.NamelessHeightFunction;
 import com.myhunterxh.worldgen.island.IslandSitePlacement;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -40,6 +42,8 @@ public final class ModWorldgen {
         FEATURES.register("continent_ground", () -> new ContinentFeature(false));
         FEATURES.register("continent_flora", () -> new ContinentFeature(true));
         BIOME_SOURCES.register("island", () -> IslandBiomeSource.CODEC);
+        BIOME_SOURCES.register("nameless", () -> NamelessBiomeSource.CODEC);
+        DENSITY_FUNCTIONS.register("nameless_height", () -> NamelessHeightFunction.CODEC);
         DENSITY_FUNCTIONS.register("island_height", () -> IslandHeightFunction.CODEC);
     }
 

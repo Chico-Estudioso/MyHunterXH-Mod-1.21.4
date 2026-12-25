@@ -486,6 +486,31 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue gpsWaitSeconds;
     public final ModConfigSpec.IntValue gpsSearchRadiusChunks;
 
+    // --- El Sin Nombre ---
+    public final ModConfigSpec.IntValue namelessRebirths;
+    public final ModConfigSpec.IntValue namelessLevel;
+    public final ModConfigSpec.DoubleValue echoHealth;
+    public final ModConfigSpec.DoubleValue echoAttack;
+    public final ModConfigSpec.DoubleValue echoHealthGrowth;
+    public final ModConfigSpec.DoubleValue echoAttackGrowth;
+    public final ModConfigSpec.IntValue echoAttackCap;
+    public final ModConfigSpec.DoubleValue echoFury;
+    public final ModConfigSpec.DoubleValue riftAlphaHealth;
+    public final ModConfigSpec.DoubleValue riftAlphaAttack;
+    public final ModConfigSpec.DoubleValue riftBossHealth;
+    public final ModConfigSpec.DoubleValue riftBossAttack;
+    public final ModConfigSpec.IntValue echoSeconds;
+    public final ModConfigSpec.IntValue echoMost;
+    public final ModConfigSpec.DoubleValue ashMult;
+    public final ModConfigSpec.IntValue rowAsh;
+    public final ModConfigSpec.IntValue rowMedal;
+    public final ModConfigSpec.DoubleValue rowRest;
+    public final ModConfigSpec.DoubleValue rowHealth;
+    public final ModConfigSpec.DoubleValue rowAttack;
+    public final ModConfigSpec.DoubleValue rowClimb;
+    public final ModConfigSpec.IntValue rowGoldSeconds;
+    public final ModConfigSpec.IntValue rowSilverSeconds;
+
     // --- Tu clan ---
     public final ModConfigSpec.IntValue clanRebirths;
     public final ModConfigSpec.IntValue clanCost;
@@ -1777,6 +1802,34 @@ public final class NenConfig {
         clanGoods = b.comment("Multiplica lo que producen los oficios.").defineInRange("goods_mult", 1.0, 0.0, 100.0);
         clanPay = b.comment("Multiplica los Jenny de encargos y expediciones.").defineInRange("pay_mult", 1.0, 0.0, 100.0);
         clanBuildRate = b.comment("Bloques por segundo que pone un constructor normal.").defineInRange("build_rate", 2.0, 0.1, 1000.0);
+        b.pop();
+
+        b.comment("El Sin Nombre: los ecos, la ceniza y la Fila de jefes").push("nameless");
+        namelessRebirths = b.comment("Veces que hay que haber renacido para que el Primero de la Brujula sin Norte.").defineInRange("rebirths", 3, 0, 100);
+        namelessLevel = b.comment("Nivel que hace falta para entrar.").defineInRange("min_level", 100, 1, 100);
+        echoHealth = b.comment("Vida de un eco corriente en la llegada.").defineInRange("echo_health", 40.0, 1.0, 1000.0);
+        echoAttack = b.comment("Golpe de un eco corriente en la llegada.").defineInRange("echo_attack", 8.0, 0.0, 1000.0);
+        echoHealthGrowth = b.comment("Vida de mas por cada hondura (0.11 = +11 %).").defineInRange("echo_health_per_depth", 0.11, 0.0, 10.0);
+        echoAttackGrowth = b.comment("Golpe de mas por cada hondura.").defineInRange("echo_attack_per_depth", 0.05, 0.0, 10.0);
+        echoAttackCap = b.comment("Hondura desde la que su golpe deja de crecer.").defineInRange("echo_attack_cap", 30, 0, 10000);
+        echoFury = b.comment("Parte que le queda a un eco de la furia con la que pegan mas los de su tipo (0.5 = la mitad).").defineInRange("echo_fury", 0.5, 0.0, 10.0);
+        riftAlphaHealth = b.comment("Grieta de caceria: vida de mas de la alfa por cada hondura.").defineInRange("rift_alpha_health_per_depth", 0.10, 0.0, 10.0);
+        riftAlphaAttack = b.comment("Grieta de caceria: golpe de mas de la alfa por cada hondura.").defineInRange("rift_alpha_attack_per_depth", 0.02, 0.0, 10.0);
+        riftBossHealth = b.comment("Grieta del recuerdo: vida de mas del jefe por cada hondura.").defineInRange("rift_boss_health_per_depth", 0.10, 0.0, 10.0);
+        riftBossAttack = b.comment("Grieta del recuerdo: golpe de mas del jefe por cada hondura.").defineInRange("rift_boss_attack_per_depth", 0.03, 0.0, 10.0);
+        echoSeconds = b.comment("Segundos, de media, entre un grupo de ecos y otro.").defineInRange("echo_seconds", 24, 1, 3600);
+        echoMost = b.comment("Ecos que puede haber a la vez cerca de un jugador.").defineInRange("echo_most", 8, 0, 100);
+        ashMult = b.comment("Multiplica toda la ceniza que se gana.").defineInRange("ash_mult", 1.0, 0.0, 100.0);
+        b.comment("La Fila: los siete jefes seguidos").push("row");
+        rowAsh = b.comment("Ceniza por cada jefe.").defineInRange("ash", 18, 0, 100000);
+        rowMedal = b.comment("Ceniza por mejorar de medalla, por cada escalon.").defineInRange("medal_ash", 40, 0, 100000);
+        rowRest = b.comment("Parte de la vida que se recupera entre dos jefes.").defineInRange("rest", 0.34, 0.0, 1.0);
+        rowHealth = b.comment("Vida de los jefes, comparada con la de su carta a maximo poder.").defineInRange("health", 0.80, 0.01, 100.0);
+        rowAttack = b.comment("Golpe de los jefes, comparado con el de su carta a maximo poder.").defineInRange("attack", 1.0, 0.0, 100.0);
+        rowClimb = b.comment("Sin fin: lo que crece cada jefe sobre el anterior.").defineInRange("climb", 0.12, 0.0, 10.0);
+        rowGoldSeconds = b.comment("Segundos para el oro.").defineInRange("gold_seconds", 480, 1, 100000);
+        rowSilverSeconds = b.comment("Segundos para la plata.").defineInRange("silver_seconds", 720, 1, 100000);
+        b.pop();
         b.pop();
 
         b.comment("Efectos 3D (GeckoLib) — opcionales. Con false solo se ven las particulas vanilla (modo purista).")

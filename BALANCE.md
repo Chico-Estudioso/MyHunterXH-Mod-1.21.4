@@ -494,6 +494,54 @@ El neto diario ya lleva los jornales descontados, pero no las obras ni los exám
 
 Falta ver cómo se siente jugando.
 
+## 20. El Sin Nombre (`nameless/`, sección `nameless` en `NenConfig`)
+
+Pide **3 renaceres** y **nivel 100**. Nada de lo que da pega más fuerte.
+
+**Un eco** tiene siempre nivel 100. Su vida es 40 y su golpe 8, por lo que valga su clase (de 0,8 a 1,5), y crecen con la hondura:
+
+| Por hondura | Vida | Golpe |
+|---|---|---|
+| Eco | +11 %, sin tope | +5 %, hasta la 30 |
+| Alfa de una cacería | +10 % | +2 %, hasta la 30 |
+| Jefe de un recuerdo | +10 % | +3 %, hasta la 30 |
+
+El golpe parece poco y no lo es. A nivel 100 se multiplica por 5,4 antes de llegar a quien lo recibe, y la armadura cede cuanto más
+grande es el impacto: el doble de golpe quita el triple. Con 17, que fue la primera cifra, un eco de la llegada tumbaba de uno. Por eso
+también se queda en la mitad la furia con la que los de su tipo pegan el doble.
+
+**La Fila** usa a los siete jefes a máximo poder con el 80 % de su vida. Entre combate y combate se recupera un 34 % de la vida. Sin fin, cada uno tiene un
+12 % más de vida y un 6 % más de golpe que el anterior (el golpe, hasta el vigésimo). Oro por debajo de 8:00 y plata por debajo de 12:00.
+
+| Ceniza | Cuánta |
+|---|---|
+| Un eco | 2 + la mitad de la hondura; un eco mayor, por cuatro |
+| La racha | +1 % por eco sin caer, hasta +50 % |
+| Cerrar una grieta | 15 + 3 por hondura, y una carta |
+| Un jefe de la Fila | 18; en la torcida, 27; sin fin, un sexto más por cada uno |
+| Primera vez que se gana una medalla | 40 por medalla |
+
+Cuesta de 45 (una carta) a 900 (el aura sin luz). Todos los títulos y colores que se compran suman 6.350.
+
+**Medido en servidor**, con alguien a nivel 100, netherita y los atributos a 70, que solo usa la espada, no sale de Ten y no esquiva nada:
+
+| Tres ecos a hondura | Tiempo | Golpes por eco | Vidas que quitan | Mayor golpe |
+|---|---|---|---|---|
+| 1 | 13 s | 8 | 0,7 | 10 % |
+| 5 | 19 s | 11 | 1,4 | 12 % |
+| 10 | 25 s | 15 | 2,3 | 15 % |
+| 20 | 38 s | 23 | 4,7 | 20 % |
+
+| Grieta | Hondura | Tiempo | Vidas que quita |
+|---|---|---|---|
+| Oleadas | 1 | 63 s | 3,0 |
+| Cacería | 1 | 15 s | 1,6 |
+| Círculo | 1 | 51 s | 1,5 |
+| Recuerdo (Razor) | 3 | 100 s | 0,5 |
+
+La Fila entera, así y sin haber entrenado ningún atributo, sale entre 11 y 15 minutos según los favores: plata o bronce. El oro pide usar lo que
+se tiene. Uvogin sigue siendo quien más pega: su golpe grande quita un 70 % a quien no ha entrenado Resistencia.
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

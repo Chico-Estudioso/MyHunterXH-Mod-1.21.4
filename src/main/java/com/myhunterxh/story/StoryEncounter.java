@@ -98,6 +98,9 @@ public abstract class StoryEncounter {
         return max <= 0 ? 1.0F : health / max;
     }
 
+    /** Lo que va delante del aviso al perder. */
+    protected String prefix() { return "§8[Historia] §c"; }
+
     /** Hasta dónde se puede alejar del centro, y cuántos segundos tiene para volver. */
     protected double radius() { return NenConfig.COMMON.storyRadius.get(); }
     protected int fleeSeconds() { return NenConfig.COMMON.storyFleeSeconds.get(); }
@@ -194,7 +197,7 @@ public abstract class StoryEncounter {
         StoryEncounters.end(this);
         StoryEncounters.rememberLoss(p);
         StoryDialogue.clear(p);
-        if (!why.isEmpty()) p.sendSystemMessage(Component.literal("§8[Historia] §c" + why));
+        if (!why.isEmpty()) p.sendSystemMessage(Component.literal(prefix() + why));
         onLose(p);
     }
 

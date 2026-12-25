@@ -24,15 +24,20 @@ final class BossFight {
     boolean fallen;
     /** Cuenta atrás para volver tras ganar; -1 mientras se pelea. */
     int leaving = -1;
+    /** Lo que ha durado, sin contar la espera al terreno. */
+    int ticks;
+    /** Las condiciones de quien lo encarga, o null. */
+    final BossTerms terms;
     /** Cartas del Libro que ha usado en este combate. */
     int cardsUsed;
 
-    BossFight(UUID playerId, BossDef def, BossMode mode, NenMentor boss, BossBrain brain, ServerBossEvent bar) {
+    BossFight(UUID playerId, BossDef def, BossMode mode, NenMentor boss, BossBrain brain, ServerBossEvent bar, BossTerms terms) {
         this.playerId = playerId;
         this.def = def;
         this.mode = mode;
         this.boss = boss;
         this.brain = brain;
         this.bar = bar;
+        this.terms = terms;
     }
 }

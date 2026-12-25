@@ -82,6 +82,8 @@ public final class BossBrain {
     private float aim;
     private double rage = 1.0;
     private double haste = 1.0;
+    /** Lo deprisa que va en este combate, aparte de lo que diga su kit. */
+    private double tempo = 1.0;
     private double damageTaken;
     private int landed;
 
@@ -226,12 +228,12 @@ public final class BossBrain {
 
     private int thinkTicks() {
         int base = NenConfig.COMMON.bossThinkTicks.get();
-        return (int) Math.max(4, base * haste * (mode == BossMode.EMPOWERED ? 0.7 : 1.0) * (phase > 1 ? 0.75 : 1.0));
+        return (int) Math.max(4, base * haste * tempo * (mode == BossMode.EMPOWERED ? 0.7 : 1.0) * (phase > 1 ? 0.75 : 1.0));
     }
 
     /** Ticks de un aviso según el modo, la fase y la configuración. Nunca menos de 7: por debajo no se reacciona. */
     public int ticks(int base) {
-        return (int) Math.max(7, Math.round(base * haste * NenConfig.COMMON.bossWindup.get()
+        return (int) Math.max(7, Math.round(base * haste * tempo * NenConfig.COMMON.bossWindup.get()
                 * (mode == BossMode.EMPOWERED ? 0.85 : 1.0)));
     }
 
@@ -568,6 +570,9 @@ public final class BossBrain {
     }
 
     // ── Golpes que recibe ─────────────────────────────────────────────────────
+
+    /** Va más deprisa (por debajo de 1) o más despacio en todo el combate. */
+    public void hurry(double tempo) { this.tempo = tempo; }
 
     /** Lo que le entra de un golpe, con su aguante y sus trucos. */
     public float filterDamage(float amount) {

@@ -9,6 +9,7 @@ import com.myhunterxh.dimension.continent.ContinentShape;
 import com.myhunterxh.dimension.continent.ContinentSite;
 import com.myhunterxh.dimension.continent.Landmark;
 import com.myhunterxh.dimension.continent.Realm;
+import com.myhunterxh.dimension.continent.Terrain;
 import com.myhunterxh.dimension.island.IslandShape;
 import com.myhunterxh.worldgen.island.IslandSitePiece;
 import net.minecraft.core.BlockPos;
@@ -84,7 +85,7 @@ final class ContinentCheck {
         int middle = IslandShape.CENTER_X >> 4, reach = ContinentShape.LIMIT >> 4;
         for (int cx = middle - reach; cx <= middle + reach; cx += 1) {
             for (int cz = middle - reach; cz <= middle + reach; cz += 7) {
-                Landmark m = Landmark.at(cx, cz);
+                Landmark m = Landmark.at(Terrain.CONTINENT, cx, cz);
                 if (m == null || found.merge(m.realm, 1, Integer::sum) > 1) continue;
                 out.add(new Spot("resto " + m.realm.id + " " + m.variant, m.realm, m.x, m.floor, m.z, m::draw));
             }

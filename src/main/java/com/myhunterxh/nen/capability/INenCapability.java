@@ -432,6 +432,15 @@ public interface INenCapability {
     /** El tercer acto: la expedición al Continente Oscuro. */
     com.myhunterxh.expedition.ExpeditionState expedition();
 
+    /** Lo que lleva hecho en el Sin Nombre. */
+    com.myhunterxh.nameless.NamelessState nameless();
+
+    /** El color con el que se ve su aura: el de su tipo o, si se ha puesto otro, ese. */
+    default int auraColor() {
+        com.myhunterxh.nameless.Tint tint = com.myhunterxh.nameless.Tint.byId(nameless().tint());
+        return tint == null || getNenType() == NenType.UNKNOWN ? getNenType().getColor() : tint.color;
+    }
+
     // --- Utilidades de aura ---
 
     /** Anade aura saturando entre 0 y maxAura. Devuelve el aura resultante. */
