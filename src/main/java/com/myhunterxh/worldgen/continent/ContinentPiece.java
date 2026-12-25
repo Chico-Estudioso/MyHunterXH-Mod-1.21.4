@@ -49,7 +49,7 @@ public class ContinentPiece extends StructurePiece {
     static ContinentPiece of(Landmark mark) { return new ContinentPiece(null, mark); }
 
     private static BoundingBox bounds(ContinentSite site, Landmark mark) {
-        return site != null ? box(site.x, site.floor, site.z, site.kind.reach, ContinentSite.DEPTH, site.kind.height)
+        return site != null ? box(site.x, site.floor, site.z, site.kind.reach, site.depth(), site.kind.height)
                 : box(mark.x, mark.floor, mark.z, Landmark.REACH, Landmark.DEPTH, Landmark.HEIGHT);
     }
 

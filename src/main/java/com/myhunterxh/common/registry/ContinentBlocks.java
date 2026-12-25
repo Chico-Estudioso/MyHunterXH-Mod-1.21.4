@@ -20,8 +20,8 @@ public final class ContinentBlocks {
     public static final Map<String, DeferredBlock<? extends Block>> ALL = new LinkedHashMap<>();
 
     // El Confín y lo que guarda no se rompe: si no, bastaría un pico para saltarse las Puertas.
-    /** Con estos dos se habla con la mano: el altar de una guarida y el fuego de un faro. */
-    public static final DeferredBlock<Block> CALAMITY_ALTAR, EXPEDITION_BEACON;
+    /** Con estos se habla con la mano: el altar de una guarida, el fuego de un faro y lo que queda de quien no volvió. */
+    public static final DeferredBlock<Block> CALAMITY_ALTAR, EXPEDITION_BEACON, MEMORY_PLATE;
 
     static {
         fixed("confin_rock", MapColor.COLOR_GRAY, 0);
@@ -31,6 +31,7 @@ public final class ContinentBlocks {
         fixed("seal_stone", MapColor.COLOR_CYAN, 11);
         CALAMITY_ALTAR = fixed("calamity_altar", MapColor.GOLD, 9);
         EXPEDITION_BEACON = fixed("expedition_beacon", MapColor.COLOR_ORANGE, 15);
+        MEMORY_PLATE = fixed("memory_plate", MapColor.GOLD, 7);
 
         stone("umbra_stone", MapColor.COLOR_GRAY, 1.6F, SoundType.DEEPSLATE, 0);
         soil("umbra_soil", MapColor.COLOR_BLACK, SoundType.ROOTED_DIRT);

@@ -1,10 +1,12 @@
 package com.myhunterxh.dimension.continent;
 
+import java.util.List;
+
 import static com.myhunterxh.dimension.ShapeNoise.chance;
 import static com.myhunterxh.dimension.ShapeNoise.noise;
 
 /**
- * Las cinco guaridas. Ninguna tiene dueño a la vista: se ve dónde duerme la Calamidad, no la Calamidad. Todas comparten
+ * Las ocho guaridas. Ninguna tiene dueño a la vista: se ve dónde duerme la Calamidad, no la Calamidad. Todas comparten
  * el altar del centro ({@link #ALTAR_Y}) y un círculo despejado a su alrededor, que es donde se aguanta su aliento.
  */
 public final class LairPlan {
@@ -22,6 +24,9 @@ public final class LairPlan {
             case SELVA -> glade(b);
             case GRIETA -> nest(b);
             case BLANCO -> whiteRoom(b);
+            case FRAGUAS -> smithy(b);
+            case MAR_COLGANTE -> mirror(b);
+            case TIERRA_VIVA -> cradle(b);
             default -> { }
         }
     }
@@ -229,5 +234,113 @@ public final class LairPlan {
             b.box(x - 1, y, z - 1, x + 1, y + 2, z + 1, i % 5 == 0 ? "sea_lantern" : Blocks.WHITE);
         }
         altar(b, "smooth_quartz", "sea_lantern");
+    }
+
+    // ── Tizne: la fragua ──────────────────────────────────────────────────────
+
+    private static void smithy(Brush b) {
+        Brush.Paint floor = (x, y, z) -> chance(x, z, 81) < 0.5 ? "polished_basalt" : chance(x, z, 82) < 0.5 ? "polished_blackstone" : Blocks.ASH;
+        b.disc(0, 0, 0, 58, -3, -1, floor);
+        // Canales de metal fundido, del centro a los hornos. En él flota lo que queda de las chapas.
+        for (int i = 0; i < 8; i++) {
+            double a = Math.toRadians(i * 45 + 22.5), c = Math.cos(a), s = Math.sin(a);
+            for (double t = 17; t < 45; t += 0.4) {
+                double bend = Math.sin(t / 7.0 + i) * 1.6;
+                int x = (int) Math.round(c * t - s * bend), z = (int) Math.round(s * t + c * bend);
+                for (int w = -1; w <= 1; w++) b.set(x + (Math.abs(s) > 0.7 ? w : 0), -1, z + (Math.abs(s) > 0.7 ? 0 : w), chance(x, z, 83) < 0.09 ? "raw_gold_block" : Blocks.CINDER);
+            }
+            furnace(b, c * 48, s * 48, i, -c, -s);
+        }
+        b.disc(0, 0, 15, 17, -1, -1, (x, y, z) -> chance(x, z, 83) < 0.09 ? "raw_gold_block" : Blocks.CINDER);
+        // El yunque: donde se está de pie es su cara, y por debajo asoma el resto.
+        b.disc(0, 0, 0, 14.6, -1, -1, (x, y, z) -> Math.floorMod(x + z, 9) == 0 ? "polished_blackstone" : "netherite_block");
+        // El martillo cuelga de cuatro cadenas, del tamaño de una casa y un poco torcido.
+        for (int i = 0; i < 4; i++) {
+            double a = Math.toRadians(i * 90 + 45), c = Math.cos(a), s = Math.sin(a);
+            b.path(Brush.of("basalt", "polished_basalt", "blackstone"), c * 54, -4, s * 54, 5.5, c * 52, 34, s * 52, 4.5, c * 38, 62, s * 38, 3.6, c * 16, 76, s * 16, 2.8);
+            b.path((x, y, z) -> (x + y + z & 3) < 2 ? "polished_deepslate" : "deepslate_tiles", c * 17, 75, s * 17, 1.2, c * 13, 64, s * 13, 1.2, c * 9, 52, s * 9, 1.2);
+        }
+        b.box(-15, 30, -9, 15, 50, 9, (x, y, z) -> y < 33 ? Blocks.CINDER : Math.abs(x) > 12 || y > 47 ? "polished_deepslate" : Math.floorMod(y, 6) == 0 ? "deepslate_tiles" : "netherite_block");
+        b.tube(0, 40, 8, 3, 6, 48, 46, 2.4, (x, y, z) -> noise((x + y) / 4.0, z / 14.0, 84) > 0.3 ? "dark_oak_wood" : "stripped_dark_oak_wood");
+        altar(b, "polished_blackstone", "shroomlight");
+    }
+
+    /** Un horno alto con la boca abierta hacia (dx, dz). */
+    private static void furnace(Brush b, double x, double z, int i, double dx, double dz) {
+        int tall = 26 + (int) (18 * chance(i, 3, 85));
+        for (int y = -2; y <= tall; y++) {
+            double r = 7.5 - 3.2 * y / tall;
+            int level = y;
+            b.disc(x, z, y > 2 ? r - 2 : 0, r, y, y, (q, w, e) -> level % 9 == 7 ? Blocks.CINDER : Brush.chance(q, w, e, 86) < 0.3 ? "cracked_nether_bricks" : "blackstone");
+        }
+        b.ball(x + dx * 6, 3, z + dz * 6, 3.4, 4, 3.4, 0, (q, w, e) -> w < 0 ? null : w < 2 ? "magma_block" : "shroomlight");
+    }
+
+    // ── Numa: el lago ─────────────────────────────────────────────────────────
+
+    private static void mirror(Brush b) {
+        b.disc(0, 0, 0, 46, -4, -1, (x, y, z) -> {
+            double d = Math.hypot(x, z);
+            if (d > 43) return "prismarine_bricks";
+            if (d < 14.6) return y == -1 ? Math.abs(d - 13.6) < 0.6 || Math.abs(d - 7) < 0.5 ? "dark_prismarine" : "prismarine_bricks" : "sea_lantern";
+            return y == -4 ? chance(x, z, 91) < 0.08 ? "sea_lantern" : "prismarine" : Blocks.WATER;
+        });
+        // Doce columnas de pie en el agua, y las mismas doce colgando de un cielo que no es el de arriba.
+        for (int i = 0; i < 12; i++) {
+            double a = Math.toRadians(i * 30 + 15), x = Math.cos(a) * 29, z = Math.sin(a) * 29;
+            int tall = 13 + (int) (9 * chance(i, 2, 92)), broken = i % 4 == 1 ? 6 : 0;
+            Brush.Paint stone = (q, y, w) -> Brush.chance(q, y, w, 93) < 0.3 ? "prismarine" : "prismarine_bricks";
+            b.disc(x, z, 0, 2.6, -3, tall - broken, stone);
+            if (broken == 0) b.disc(x, z, 0, 3.6, tall + 1, tall + 2, stone);
+            b.disc(x, z, 0, 2.6, SKY - tall, SKY, (q, y, w) -> "dark_prismarine");
+            b.disc(x, z, 0, 3.6, SKY - tall - 2, SKY - tall - 1, (q, y, w) -> "dark_prismarine");
+        }
+        b.disc(0, 0, 0, 40, SKY, SKY, (x, y, z) -> {
+            double d = Math.hypot(x, z);
+            return d < 14.6 ? "dark_prismarine" : Math.abs(noise(x / 9.0, z / 9.0, 94)) < 0.07 ? "sea_lantern" : "black_stained_glass";
+        });
+        // Boca abajo, justo encima, está el otro altar. Mira igual que este.
+        b.disc(0, 0, 0, 5.4, SKY - 1, SKY - 1, (x, y, z) -> "dark_prismarine");
+        b.disc(0, 0, 0, 3.2, SKY - 2, SKY - 2, (x, y, z) -> "dark_prismarine");
+        b.set(0, SKY - 3, 0, "gold_block");
+        altar(b, "prismarine_bricks", "sea_lantern");
+    }
+
+    /** Altura del reflejo de la guarida de Numa. */
+    private static final int SKY = 58;
+
+    // ── Nana: la cuna ─────────────────────────────────────────────────────────
+
+    private static void cradle(Brush b) {
+        Brush.Paint skin = (x, y, z) -> Math.abs(noise(x / 7.0 + y / 9.0, z / 7.0, 101)) < 0.07 ? Blocks.VEIN : Blocks.FLESH;
+        b.disc(0, 0, 0, 58, -3, -1, skin);
+        b.disc(0, 0, 13.4, 14.6, -1, -1, (x, y, z) -> Blocks.BONE);
+        // Costillas que se cierran por arriba, y piel entre unas y otras menos por donde se entra.
+        int ribs = 14;
+        for (int i = 0; i < ribs; i++) {
+            double a = Math.toRadians(i * 360.0 / ribs), c = Math.cos(a), s = Math.sin(a);
+            b.path((x, y, z) -> Blocks.BONE, c * 44, -4, s * 44, 3.6, c * 50, 18, s * 50, 3.2, c * 43, 40, s * 43, 2.8, c * 24, 55, s * 24, 2.2, c * 11, 58, s * 11, 1.6);
+        }
+        for (int x = -56; x <= 56; x++) {
+            for (int z = -56; z <= 56; z++) {
+                double d = Math.hypot(x, z), a = Math.toDegrees(Math.atan2(z, x));
+                if (d < 12 || d > 51) continue;
+                // El techo: una cúpula blanda, con un agujero en medio por el que se ve el cielo.
+                double y = 20 + 37 * Math.sqrt(1 - Brush.sq(d / 51.5));
+                b.box(x, (int) y - 1, z, x, (int) y + (d > 44 ? 3 : 1), z, skin);
+                if (d > 47 && Math.abs(com.myhunterxh.dimension.ShapeNoise.angleDist(a, 90)) > 13 && Math.abs(com.myhunterxh.dimension.ShapeNoise.angleDist(a, 270)) > 13) b.box(x, -2, z, x, (int) y, z, skin);
+            }
+        }
+        // Un móvil de cuna enorme, colgado sobre el círculo.
+        b.disc(0, 0, 0, 1.6, 34, 58, (x, y, z) -> Blocks.BONE);
+        for (int i = 0; i < 7; i++) {
+            double a = Math.toRadians(i * 360.0 / 7), x = Math.cos(a) * 17, z = Math.sin(a) * 17;
+            int low = 13 + (int) (12 * chance(i, 5, 103));
+            b.tube(0, 35, 0, 1.2, x, 33, z, 0.9, (q, y, w) -> Blocks.BONE);
+            b.box((int) Math.round(x), low, (int) Math.round(z), (int) Math.round(x), 33, (int) Math.round(z), "chain");
+            String toy = List.of("ochre_froglight", "pearlescent_froglight", "verdant_froglight", "gold_block", "shroomlight", "sea_lantern", "bone_block").get(i);
+            b.ball(x, low - 2, z, 2.7, (q, y, w) -> Brush.chance(q, y, w, 104) < 0.75 ? toy : Blocks.BONE);
+        }
+        altar(b, "bone_block", "ochre_froglight");
     }
 }

@@ -7,7 +7,8 @@ import java.util.List;
 
 /**
  * Lugares fijos del mundo exterior: las Puertas, el campamento y, en cada distrito, un faro, tres sellos, la guarida de su
- * Calamidad y una maravilla. Sin clases de Minecraft.
+ * Calamidad y una maravilla. Tras la Segunda Muralla, una puerta, una hoguera, siete recuerdos, la guarida y la maravilla. Sin
+ * clases de Minecraft.
  */
 public final class ContinentSite {
 
@@ -18,7 +19,9 @@ public final class ContinentSite {
         SEAL(9, 22, 14, 24),
         LAIR(62, 60, 72, 90),
         WONDER(0, 1, 127, 190),
-        SEALED_GATE(0, 1, 60, 120);
+        SEALED_GATE(0, 1, 60, 120),
+        BONFIRE(12, 24, 40, 24),
+        MEMORY(6, 16, 34, 16);
 
         private final int radius;
         private final double slope;
@@ -36,6 +39,8 @@ public final class ContinentSite {
 
     /** Cuánto baja lo construido por debajo del suelo. */
     public static final int DEPTH = 62;
+    /** Recuerdos de cada distrito de fuera. */
+    public static final int MEMORIES = 7;
 
     private static final List<ContinentSite> LIST = new ArrayList<>();
 
@@ -50,10 +55,10 @@ public final class ContinentSite {
         district(Realm.SELVA, new int[]{248, 5_000}, new int[]{256, 5_850, 271, 4_600, 286, 5_500}, new int[]{273, 5_250}, 261, 5_150);
         district(Realm.GRIETA, new int[]{309, 4_800}, new int[]{317, 5_800, 331, 4_550, 345, 5_500}, new int[]{333, 5_200}, 322, 5_100);
         district(Realm.BLANCO, new int[]{9, 4_900}, new int[]{17, 5_800, 31, 4_700, 46, 5_600}, new int[]{34, 5_300}, 22, 5_150);
-        // Tras la Segunda Muralla solo hay, de momento, la puerta sellada y la maravilla.
-        outer(Realm.FRAGUAS, 120, 104, 7_900);
-        outer(Realm.MAR_COLGANTE, 240, 222, 7_800);
-        outer(Realm.TIERRA_VIVA, 0, 18, 7_900);
+        // Puerta, hoguera, siete recuerdos, guarida y maravilla.
+        outer(0, new int[]{119, 7_430}, new int[]{74, 7_650, 87, 8_300, 97, 7_300, 111, 8_450, 135, 7_450, 147, 8_350, 161, 7_750}, new int[]{128, 8_050}, 104, 7_900);
+        outer(1, new int[]{239, 7_230}, new int[]{196, 7_600, 207, 8_300, 217, 7_250, 231, 8_450, 253, 7_400, 267, 8_300, 281, 7_700}, new int[]{246, 8_000}, 222, 7_800);
+        outer(2, new int[]{-1, 6_900}, new int[]{-45, 7_650, -33, 8_300, -21, 7_300, -9, 8_400, 14, 7_350, 29, 8_350, 43, 7_700}, new int[]{-12, 7_900}, 18, 7_900);
     }
 
     private static final ContinentSite[] ALL = LIST.toArray(ContinentSite[]::new);
@@ -61,7 +66,7 @@ public final class ContinentSite {
     public final String id;
     public final Kind kind;
     public final Realm realm;
-    /** Cuál de los tres sellos es, o 0. */
+    /** Cuál de los tres sellos o de los siete recuerdos es, o 0. */
     public final int index;
     public final int x;
     public final int z;
@@ -80,7 +85,8 @@ public final class ContinentSite {
         this.z = IslandShape.CENTER_Z + (int) Math.round(Math.sin(Math.toRadians(angle)) * distance);
         // Las maravillas se adaptan al terreno, menos el Árbol Caído: un tronco recto necesita sitio.
         boolean fallen = kind == Kind.WONDER && realm == Realm.UMBRAL;
-        this.radius = fallen ? 118 : kind.radius;
+        // Una isla del Mar Colgante no levanta el fondo del mar.
+        this.radius = fallen ? 118 : isle() > 0 ? 0 : kind.radius;
         this.slope = fallen ? 70 : kind.slope;
         this.floor = floor > 0 ? floor : Math.max(ContinentShape.SEA + 2, (int) Math.ceil(ContinentShape.natural(x, z)));
     }
@@ -101,18 +107,39 @@ public final class ContinentSite {
         add("maravilla_" + realm.id, Kind.WONDER, realm, wonderAngle, wonderDistance, 0);
     }
 
-    private static void outer(Realm realm, double gateAngle, double angle, int distance) {
-        LIST.add(sealedGate(realm, gateAngle));
-        add("maravilla_" + realm.id, Kind.WONDER, realm, angle, distance, realm == Realm.MAR_COLGANTE ? 206 : 0);
+    private static void outer(int i, int[] fire, int[] memories, int[] lair, double angle, int distance) {
+        Realm realm = Realm.outer()[i];
+        boolean sea = realm == Realm.MAR_COLGANTE;
+        LIST.add(new ContinentSite("puerta_" + realm.id, Kind.SEALED_GATE, Realm.MURALLA, i, ContinentShape.GATE_ANGLES[i],
+                ContinentShape.gateDistance(i), ContinentShape.gateFloor(i)));
+        add("maravilla_" + realm.id, Kind.WONDER, realm, angle, distance, sea ? 206 : 0);
+        // En el Mar Colgante cada lugar tiene su isla, unas más altas que otras.
+        add("hoguera_" + realm.id, Kind.BONFIRE, realm, fire[0], fire[1], sea ? 104 : 0);
+        for (int k = 0; k < MEMORIES; k++) {
+            LIST.add(new ContinentSite("recuerdo_" + realm.id + "_" + (k + 1), Kind.MEMORY, realm, k, memories[k * 2], memories[k * 2 + 1], sea ? 112 + k * 23 % 49 : 0));
+        }
+        add("guarida_" + realm.id, Kind.LAIR, realm, lair[0], lair[1], sea ? 158 : 0);
     }
 
-    /** La muralla no es un círculo perfecto: la puerta se busca andando hacia fuera hasta dar con ella. */
-    private static ContinentSite sealedGate(Realm realm, double angle) {
-        int distance = 5_600;
-        while (distance < 7_600 && ContinentShape.realmAt(IslandShape.CENTER_X + Math.cos(Math.toRadians(angle)) * distance,
-                IslandShape.CENTER_Z + Math.sin(Math.toRadians(angle)) * distance) != Realm.MURALLA) distance += 4;
-        return new ContinentSite("puerta_" + realm.id, Kind.SEALED_GATE, Realm.MURALLA, 0, angle, distance - 20, 0);
+    /** Radio de la isla que lo sostiene en el Mar Colgante, o 0. */
+    public int isle() {
+        if (realm != Realm.MAR_COLGANTE) return 0;
+        return switch (kind) {
+            case MEMORY -> 22;
+            case BONFIRE -> 28;
+            case LAIR -> 60;
+            default -> 0;
+        };
     }
+
+    /** Dónde sale del mar la corriente que sube a su isla: siempre por el lado de la muralla. */
+    public int currentX() { return x + (int) Math.round((IslandShape.CENTER_X - x) / centre() * (isle() + 8)); }
+    public int currentZ() { return z + (int) Math.round((IslandShape.CENTER_Z - z) / centre() * (isle() + 8)); }
+
+    private double centre() { return Math.hypot(IslandShape.CENTER_X - x, IslandShape.CENTER_Z - z); }
+
+    /** Cuánto baja lo construido por debajo de donde se pisa: una isla llega con su corriente hasta el agua. */
+    public int depth() { return isle() > 0 ? floor - ContinentShape.SEA + 3 : DEPTH; }
 
     public String key() { return "site.myhunterxh." + id; }
 

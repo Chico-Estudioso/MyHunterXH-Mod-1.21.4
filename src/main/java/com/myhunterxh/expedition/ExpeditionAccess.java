@@ -81,7 +81,8 @@ public final class ExpeditionAccess {
         // Lejos de todo aún no hay terreno, y su altura saldría del fondo del mundo: se aparecía enterrado.
         level.getChunk(x >> 4, z >> 4);
         // En lo construido se conoce el suelo; en el resto manda el terreno.
-        boolean built = site.kind == ContinentSite.Kind.LAIR || site.kind == ContinentSite.Kind.SEAL || site.kind == ContinentSite.Kind.CAMP;
+        boolean built = site.kind == ContinentSite.Kind.LAIR || site.kind == ContinentSite.Kind.SEAL || site.kind == ContinentSite.Kind.CAMP
+                || site.kind == ContinentSite.Kind.BONFIRE || site.kind == ContinentSite.Kind.MEMORY;
         int y = built ? site.floor : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, y, z);
         for (int i = 0; i < 12 && (level.getBlockState(at).blocksMotion() || level.getBlockState(at.above()).blocksMotion()); i++) at.move(0, 1, 0);
@@ -93,8 +94,8 @@ public final class ExpeditionAccess {
         return switch (site.kind) {
             case GATE -> new int[]{0, -60};
             case CAMP -> new int[]{0, 8};
-            case BEACON -> new int[]{0, 10};
-            case SEAL -> new int[]{0, 6};
+            case BEACON, BONFIRE -> new int[]{0, 10};
+            case SEAL, MEMORY -> new int[]{0, 6};
             case LAIR -> new int[]{0, 10};
             case WONDER -> new int[]{0, site.realm == Realm.MAR_COLGANTE ? 0 : 70};
             case SEALED_GATE -> {
