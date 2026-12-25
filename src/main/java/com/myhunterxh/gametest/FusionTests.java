@@ -318,19 +318,19 @@ public final class FusionTests {
         }, s -> s.hits(14));
 
         // Kraken
-        trial(Pair.KRAKEN, "arpon", 20, tap(0), s -> s.hits(3.5) + s.check(s.pulled > 0.1, "no lo trae"));
-        trial(Pair.KRAKEN, "bajo_la_arena", 40, tap(1), s -> s.hits(5) + s.check(s.lifted > 0.5, "no lo lanza"));
+        trial(Pair.KRAKEN, "arpon", 20, tap(0), s -> s.hits(3) + s.check(s.pulled > 0.1, "no lo trae"));
+        trial(Pair.KRAKEN, "bajo_la_arena", 40, tap(1), s -> s.hits(4) + s.check(s.lifted > 0.5, "no lo lanza"));
         trial(Pair.KRAKEN, "emboscada", 50, (s, t) -> {
             s.look(s.at(0, 0, 2.6));
             if (t == 2) s.press(2);
-        }, s -> s.hits(5.5) + s.has("bound"));
+        }, s -> s.hits(4.2) + s.has("bound"));
         trial(Pair.KRAKEN, "ocho_manos", 235, (s, t) -> {
             if (t == 0) s.a.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
             if (t == 2) s.press(Pair.POWER);
             if (t == 60 && s.a.getMainHandItem().isEmpty()) s.saw.add("sin arma");
             if (t == 234 && s.a.getMainHandItem().is(Items.IRON_SWORD)) s.saw.add("devuelta");
         }, s -> s.hits(4.5) + s.has("exposed") + s.sees("sin arma", "devuelta"));
-        trial(Pair.KRAKEN, "las_ocho", 70, tap(Pair.FINISH), s -> s.hits(18));
+        trial(Pair.KRAKEN, "las_ocho", 70, tap(Pair.FINISH), s -> s.hits(16));
 
         // Bloop
         trial(Pair.BLOOP, "tragar", 50, hold(0, 28), s -> s.hits(6) + s.check(s.pulled > 0.2, "no lo aspira"));
@@ -418,17 +418,17 @@ public final class FusionTests {
         trial(Pair.CERBERO, "tres_bocas", 50, tap(Pair.FINISH), s -> s.hitsBoth(18));
 
         // Hidra
-        trial(Pair.HIDRA, "colmillos", 40, tap(0), s -> s.hits(4.5) + s.has("exposed"));
+        trial(Pair.HIDRA, "colmillos", 40, tap(0), s -> s.hits(3.3) + s.has("exposed"));
         trial(Pair.HIDRA, "reguero", 140, (s, t) -> {
             if (t == 1) s.look(s.at(0, 0, 3));
             if (t == 2) s.press(1);
         }, s -> s.hits(4) + s.has("melting:5", "slowness"));
-        trial(Pair.HIDRA, "cabeza_suelta", 80, tap(2), s -> s.hits(5) + s.has("melting"));
-        trial(Pair.HIDRA, "cabeza_suelta quieta", 80, (s, t) -> { if (t == 2 || t == 4) s.press(2); }, s -> s.hits(4));
+        trial(Pair.HIDRA, "cabeza_suelta", 80, tap(2), s -> s.hits(4) + s.has("melting"));
+        trial(Pair.HIDRA, "cabeza_suelta quieta", 80, (s, t) -> { if (t == 2 || t == 4) s.press(2); }, s -> s.hits(3));
         trial(Pair.HIDRA, "otra_cabeza", 60, (s, t) -> {
             if (t == 2 || t == 14) s.bite(1);
             if (t == 20 || t == 45) s.press(Pair.POWER);
-        }, s -> s.hits(3.8));
+        }, s -> s.hits(2));
         trial(Pair.HIDRA, "todas_las_cabezas", 60, (s, t) -> {
             if (t == 2) s.bite(1);
             if (t == 6) s.press(Pair.FINISH);
@@ -628,6 +628,7 @@ public final class FusionTests {
                 if (++heavy < 21) return true;
                 Fusions.handle(p, Fusions.HEAVY, false);
                 heavy = -1;
+                return true;
             }
             if (busy > 0) {
                 busy--;

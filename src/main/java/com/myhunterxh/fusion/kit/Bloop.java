@@ -72,7 +72,7 @@ public final class Bloop extends PairKit {
 
     @Override
     protected void release(int slot, int ticks) {
-        double power = 5.0 + 5.5 * Math.min(1, ticks / 25.0);
+        double power = 6.5 + 8.0 * Math.min(1, ticks / 25.0);
         f.sparks(mouth(), 16, 0.6);
         f.sound("entity.generic.eat", 1.0F, 0.4F);
         f.sound("entity.evoker_fangs.attack", 1.0F, 0.6F);
@@ -91,7 +91,7 @@ public final class Bloop extends PairKit {
             under = DIVE;
             return false;
         }
-        sink(DIVE, 10.5, true);
+        sink(DIVE, 13.0, true);
         return false;
     }
 
@@ -218,7 +218,7 @@ public final class Bloop extends PairKit {
             f.screen(FusionFxPacket.Kind.LENS, 24, 32);
             f.sound("entity.warden.sonic_boom", 1.6F, 0.8F);
             for (LivingEntity e : f.cone(13, 42)) {
-                f.hurt(e, 16 + stored);
+                f.hurt(e, 20 + stored);
                 f.push(e, way.scale(1.6).add(0, 0.6, 0));
             }
         });

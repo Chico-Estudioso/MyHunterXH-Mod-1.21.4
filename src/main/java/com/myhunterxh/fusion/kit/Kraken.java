@@ -55,7 +55,7 @@ public final class Kraken extends PairKit {
         f.repeat(5, t -> f.line(eye.add(0, -0.4, 0), eye.lerp(end, (t + 1) / 5.0), 0.4F));
         f.after(4, () -> {
             if (e != null && e.isAlive()) {
-                f.hurt(e, 4.0);
+                f.hurt(e, 3.4);
                 // A quien no hay quien lo mueva, se acerca uno.
                 if (Fusion.isBoss(e)) reel(p, e.position(), 0.22);
                 else reel(e, p.position().add(ahead().scale(1.6)), 0.24);
@@ -98,7 +98,7 @@ public final class Kraken extends PairKit {
             f.sound("entity.squid.squirt", at, 0.5F, 0.6F);
             for (LivingEntity e : f.near(at.add(0, 0.8, 0), 1.7)) {
                 if (!hit.add(e.getUUID())) continue;
-                f.hurt(e, 5.5);
+                f.hurt(e, 4.5);
                 f.push(e, new Vec3(way.x * 0.15, 0.75, way.z * 0.15));
             }
         });
@@ -125,7 +125,7 @@ public final class Kraken extends PairKit {
                 List<LivingEntity> near = f.near(at.add(out), 2.1).stream().filter(Aim::hostile).toList();
                 if (near.isEmpty()) return t < TRAP_TICKS;
                 for (LivingEntity e : near) {
-                    f.hurt(e, 6.0);
+                    f.hurt(e, 4.6);
                     NenControl.bind(e, 45);
                     f.line(at, e.getBoundingBox().getCenter(), 0.6F);
                 }
@@ -212,7 +212,7 @@ public final class Kraken extends PairKit {
                 if (!e.isAlive() || e.distanceTo(p) > 20) return;
                 if (turn == 0) NenControl.bind(e, 40);
                 f.line(e.position().add(Math.cos(a) * 3, 3, Math.sin(a) * 3), e.getBoundingBox().getCenter(), 0.8F);
-                f.hurt(e, turn == 7 ? 4.1 : 2.5);
+                f.hurt(e, turn == 7 ? 3.8 : 2.3);
                 f.sound("entity.player.attack.strong", e.position(), 1.0F, 0.6F + turn * 0.06F);
                 if (turn == 7) f.push(e, new Vec3(0, 0.9, 0));
             });

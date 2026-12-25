@@ -66,7 +66,7 @@ public final class Griffin extends PairKit {
             f.launch(way.scale(0.1));
             show(ParticleTypes.SWEEP_ATTACK, p.getEyePosition().add(way.scale(1.6)), 3, 0.5, 0);
             for (LivingEntity e : f.cone(4.6, 65)) {
-                f.hurt(e, 6.0);
+                f.hurt(e, 6.8);
                 f.push(e, new Vec3(way.x * 0.2, 0.95, way.z * 0.2));
             }
             return false;

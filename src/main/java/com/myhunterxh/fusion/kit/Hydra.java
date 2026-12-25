@@ -53,7 +53,7 @@ public final class Hydra extends PairKit {
             boolean third = t == 8;
             LivingEntity goal = f.someone(20);
             Shot.ahead(f, 1.9).look("dart", third ? 1.4F : 1.0F).life(20).toward(() -> Phoenix.aimAt(goal), 0.15).onHit((e, n) -> {
-                f.hurt(e, 1.4);
+                f.hurt(e, 1.2);
                 if (third) Ailment.EXPOSED.add(e);
             }).fire();
             f.sound("entity.llama.spit", 0.8F, 0.8F + t * 0.05F);
@@ -115,7 +115,7 @@ public final class Hydra extends PairKit {
         head = Shot.ahead(f, 1.15).look("star", 2.0F).life(90).radius(0.9).piercing();
         Shot h = head;
         h.onHit((e, t) -> {
-            f.hurt(e, spinning > 0 ? 0.65 : 2.6);
+            f.hurt(e, spinning > 0 ? 0.55 : 2.3);
             if (spinning == 0) Ailment.MELTING.add(e);
         });
         h.each(t -> {
@@ -168,7 +168,7 @@ public final class Hydra extends PairKit {
             return false;
         }
         stored--;
-        snap(e, 1.4);
+        snap(e, 1.1);
         return true;
     }
 
@@ -209,7 +209,7 @@ public final class Hydra extends PairKit {
         for (int i = 0; i < bites; i++) {
             f.after(10 + i * 4, () -> {
                 LivingEntity x = e.isAlive() ? e : f.someone(14);
-                if (x != null && x.distanceTo(p) < 20) snap(x, 2.5);
+                if (x != null && x.distanceTo(p) < 20) snap(x, 2.3);
             });
         }
         return 14 + bites * 4;

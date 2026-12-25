@@ -33,8 +33,8 @@ final class FusionCheck {
 
     /** Combates por pareja. */
     private static final int EACH = 3;
-    /** Lo que quitan la espada y las dos mejores técnicas juntas es 2,25 veces lo que quita la espada sola: ninguna fusión pasa de ahí. */
-    private static final double MOST = 2.25;
+    /** La espada con las dos mejores técnicas hace casi 1,4 veces lo que la espada sola ({@code PAREJA ninguna}). De media, una pareja no pasa de 1,5; un combate suelto puede salirle mejor. */
+    private static final double MOST = 1.5, MOST_ONCE = 2.0;
 
     private static Supplier<ServerPlayer> who;
     private static BossCheck.Expect expect;
@@ -128,7 +128,7 @@ final class FusionCheck {
         MyHunterXH.LOGGER.info("FUSION {}: a su alcance el {} % del tiempo; por partes: {}", name, 100 * near / Math.max(1, since), hands == null ? "" : hands.sources());
         expect.that(ticks <= 2_000, name + ": la fusión no se acaba");
         expect.that(Fusions.failures() == failures, name + ": la fusión falla, mira el registro");
-        expect.that(took < MOST * sword, name + ": le quita " + Math.round(100 * took) + " %, demasiado para lo que hace la espada (" + Math.round(100 * sword) + " %)");
+        expect.that(took < MOST_ONCE * sword, name + ": le quita " + Math.round(100 * took) + " %, demasiado para lo que hace la espada (" + Math.round(100 * sword) + " %)");
         double[] sum = SUMS.computeIfAbsent(pair, k -> new double[2]);
         sum[0] += took;
         sum[1] += sword;
@@ -138,12 +138,14 @@ final class FusionCheck {
     }
 
     private static void sums() {
-        List<String> weak = new ArrayList<>();
+        List<String> weak = new ArrayList<>(), strong = new ArrayList<>();
         SUMS.forEach((pair, n) -> {
             double times = n[0] / n[1];
             MyHunterXH.LOGGER.info("FUSION {}: {} veces lo que hace la espada", pair.id, String.format(Locale.ROOT, "%.2f", times));
             if (times < 1) weak.add(pair.id);
+            if (times > MOST) strong.add(pair.id);
         });
         expect.that(weak.isEmpty(), "Contra un jefe, fundirse con " + weak + " quita menos que pegar con la espada");
+        expect.that(strong.isEmpty(), "Contra un jefe, fundirse con " + strong + " quita más que la espada y las dos mejores técnicas juntas");
     }
 }

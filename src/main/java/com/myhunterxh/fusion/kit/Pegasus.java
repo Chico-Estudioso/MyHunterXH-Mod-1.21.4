@@ -145,7 +145,7 @@ public final class Pegasus extends PairKit {
                 way[0] = shot.velocity().normalize();
             }
             f.glow(shot.at(), 0.6F);
-        }).onHit((e, t) -> f.hurt(e, walls[0] == 0 ? 9.5 : 4.7)).fire();
+        }).onHit((e, t) -> f.hurt(e, walls[0] == 0 ? 11.0 : 5.5)).fire();
         f.sound("item.trident.throw", 1.0F, 1.6F);
         return true;
     }
@@ -252,7 +252,7 @@ public final class Pegasus extends PairKit {
     /** Le vuelve a pasar el tiempo, y con él todo lo que se le ha pegado, hasta un tope. */
     private void release(Entity e) {
         if (!stopped.remove(e)) return;
-        if (e instanceof LivingEntity alive && alive.isAlive()) f.hurt(alive, 10.0); // todavía parado: se suma a lo guardado
+        if (e instanceof LivingEntity alive && alive.isAlive()) f.hurt(alive, 12.0); // todavía parado: se suma a lo guardado
         float held = Stillness.free(e);
         PacketDistributor.sendToPlayersNear(level(), null, p.getX(), p.getY(), p.getZ(), 64, FusionFxPacket.plain(FusionFxPacket.Kind.CLEAR, e, 0));
         if (!(e instanceof LivingEntity alive) || !alive.isAlive()) return;
