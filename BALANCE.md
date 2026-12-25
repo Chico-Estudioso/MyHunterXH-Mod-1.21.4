@@ -542,6 +542,21 @@ Cuesta de 45 (una carta) a 900 (el aura sin luz). Todos los títulos y colores q
 La Fila entera, así y sin haber entrenado ningún atributo, sale entre 11 y 15 minutos según los favores: plata o bronce. El oro pide usar lo que
 se tiene. Uvogin sigue siendo quien más pega: su golpe grande quita un 70 % a quien no ha entrenado Resistencia.
 
+## 21. Las natas nuevas y lo que deja cada renacer (`nen/innate/`, `prestige/Keepsake`)
+Las cifras van de lo que da el dial sin puntos a lo que da con tres. Son de partida: las pruebas de la CI comprueban que se aplican, **no que estén equilibradas**.
+
+| Nata | Dial 1 | Dial 2 | Dial 3 | Recarga | Lo que la frena |
+|---|---|---|---|---|---|
+| **Ojos encendidos** | Dura 12–27 s | Lo ajeno pega +5–20 % | Gasta 18–6 % de vida máxima | 120 s | Se acumula hasta el 50 % y no vuelve hasta el amanecer |
+| **Mano ladrona** | Roba por debajo del 25–55 % de vida | Lo robado cuesta el 150–105 % | Deja sin Nen 4–10 s | La de la técnica, y 20 s como poco | Una sola a la vez. Ni a instructores ni a quien no tiene Nen |
+| **Hilo de vida** | Cura un 10–25 % | Alcanza 6–12 bloques | Un nudo cada 12–6 min | 40 s | Cuesta el 12 % del aura máxima. El nudo no actúa en combates de jefe |
+| **Sangre de asesino** | Golpe sin ser visto +40–100 % | Lo malo dura 25–70 % menos | Se esconde 3–6 s | 60 s | Un golpe: en cuanto te ven, se acabó. A un jefe hay que esconderse antes |
+
+- **Ojos encendidos no sube el techo.** Una técnica del tipo opuesto cuesta 2,5 veces: encendidos cuesta lo normal. Lo propio ni se abarata ni pega más.
+- **El golpe sin ser visto** multiplica ese golpe y ninguno más. Un enemigo cualquiera deja de contar en cuanto te tiene por objetivo.
+- **El segundo uso de Shu** solo entra en herramientas. En espada, arco, tridente y maza sumaría daño, y por eso no está.
+- Todo lo demás que deja un renacer es aspecto.
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

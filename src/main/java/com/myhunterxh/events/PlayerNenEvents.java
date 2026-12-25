@@ -125,6 +125,7 @@ public final class PlayerNenEvents {
             changed |= com.myhunterxh.hatsu.custom.HatsuCreatorUnlock.update(serverPlayer, cap);
             // Renacido: despierta el Hatsu que sobrevivió.
             changed |= com.myhunterxh.nen.innate.Innate.tickSecond(serverPlayer, cap);
+            com.myhunterxh.prestige.Keepsakes.tickSecond(serverPlayer, cap);
         }
         changed |= com.myhunterxh.nen.system.NenXp.tickSustain(cap, serverPlayer.tickCount);
         // Gon avisa la primera vez que sostienes Ren: también da XP.

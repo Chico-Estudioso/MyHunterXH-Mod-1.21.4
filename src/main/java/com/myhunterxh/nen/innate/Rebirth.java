@@ -75,6 +75,8 @@ public final class Rebirth {
         state.load(before.getCompound("innate"));
         state.setBuild(null);
         state.setDevoured("", 0);
+        state.setStolen("");
+        state.setBurn(0, 0, 0);
         state.setRebirths(state.rebirths() + 1);
         state.setFormerLevel(Math.max(state.formerLevel(), before.getInt("hunterLevel")));
         state.setDormantHatsu("");

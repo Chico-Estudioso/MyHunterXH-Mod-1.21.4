@@ -54,7 +54,7 @@ public final class Harvest {
             }
         }
         ItemStack axe = p.getMainHandItem();
-        return ShuEffects.active(p, axe) == ShuApp.SKINNING
+        return ShuEffects.has(p, axe, ShuApp.SKINNING)
                 ? new Tool(axe, EquipmentSlot.MAINHAND, NenConfig.COMMON.huntSkinningSteady.get()) : null;
     }
 

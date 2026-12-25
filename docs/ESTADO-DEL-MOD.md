@@ -172,7 +172,10 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   - **Renacer** (`nen/innate/Rebirth`): parte de un jugador nuevo y le devuelve solo lo de `KEPT`. Guarda antes una copia en
     `<mundo>/myhunterxh_renacer/`.
   - **Habilidad nata** (`nen/innate/`): `Innate` tiene todas las reglas, `InnateBuild` la cuenta de puntos, `InnateState` lo que se
-    guarda y `GearLimit` los objetos que piden rango. Las cifras, en `NenConfig`, sección `rebirth`.
+    guarda y `GearLimit` los objetos que piden rango. Las cifras, en `NenConfig`, sección `rebirth`. Las cuatro de #311 tienen su clase
+    (`ScarletEyes`, `ThiefHand`, `LifeThread`, `AssassinBlood`), y lo que hacen solas está en `InnateEvents`.
+  - **Lo que deja cada renacer** (`prestige/Keepsake`, `Keepsakes`): títulos, auras, posturas de reposo, estelas, la firma y el segundo uso de Shu
+    (`ShuEffects.all`). Se pone en `MirrorScreen`. Los demás lo ven por `AuraLookPacket`; lo dibujan `RestPoses`, `Trails` y `HeraldText`.
   - **Ojo de Aura**: `nen/system/AuraEye`. Sus plazos van en las recargas de Hatsu, así que se guardan y sincronizan solos.
 
 ## 10. Cliente / UI / red ✅
@@ -199,7 +202,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 ## Pendientes / placeholders conocidos (por sistema)
 
 - **Ciencia Quimera** — solo 5 recetas; faltan las complejas (`AlchemyRecipes.java`). `AlchemyTableBlock` abre panel sin BlockEntity.
-- **Habilidades natas** — 3 de las 8 del guion.
+- **Habilidades natas** — 7 de las 8 del guion. Cuerpo de quimera espera a Blockbench.
 - **Ítems placeholder** — ~40 ítems del lote Ciencia Quimera con textura provisional negro/rosa (`ModItems.java:203-296`); ítems de mercader también.
 - **Sonidos** — `SoundEvents` registrados sin audio real (placeholder, `ModSounds.java:14`).
 - **Criaturas 3D** — 9 bestias diseñadas fuera del repo (E3); falta animación de patas y variantes por tipo.

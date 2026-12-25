@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Recién hecho** | El Sin Nombre: la dimensión de después del final, con la Fila (Boss Rush) y sus grietas (#310) |
+| **Recién hecho** | Renacer con más variedad: cuatro habilidades natas nuevas y lo que deja cada renacer (#311) |
 | **Siguiente** | Lo que espera a Blockbench: criaturas del Continente (bloque 10) y razas (bloque 14) |
-| **Esperando al autor** | D8–D20 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T130 |
+| **Esperando al autor** | D8–D21 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T138 |
 
 ## Cómo se lee
 
@@ -217,12 +217,13 @@ Diseño: [`DISENO-CLAN.md`](DISENO-CLAN.md).
 
 ### Bloque 14 — Razas y prestigio
 
-Anotado en [`DISENO-RAZAS-Y-PRESTIGIO.md`](DISENO-RAZAS-Y-PRESTIGIO.md).
+Diseño en [`DISENO-RAZAS-Y-PRESTIGIO.md`](DISENO-RAZAS-Y-PRESTIGIO.md).
 
-| Código | Qué | Estado |
-|---|---|---|
-| R1 | Cambiar de raza al renacer | ⛔ Falta Blockbench |
-| R2 | Más variedad en cada prestigio | 🎨 |
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| R1 | Cambiar de raza al renacer | ⛔ Falta Blockbench | |
+| R2 | Más variedad en cada prestigio: El espejo | 🔀 | #311 |
+| R3 | Cuatro habilidades natas más | 🔀 | #311 |
 
 ### En paralelo
 
@@ -379,12 +380,28 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T128 | Caer allí | #310 | 🔀 | Con cosas encima. No se pierde nada y te levantas en el ancla |
 | T129 | Títulos, auras y trofeos | #310 | 🔀 | `/hxh sinnombre todo`. ¿El color se ve bien en Ren? ¿Los trofeos quedan bien en el pueblo? |
 | T130 | Dos jugadores | #310 | 🔀 | Que cada uno vea su grieta, y el aura y el título del otro (el aura en 3D de los demás no se veía hasta ahora) |
+| T131 | Ojos encendidos | #311 | 🔀 | `/hxh nata` y elegirla. ¿Compensa la vida que cuesta? ¿Se ven los ojos desde fuera? |
+| T132 | Mano ladrona | #311 | 🔀 | Bajarle la vida a un enemigo de Nen y pulsar J mirándolo. Agachado + J roba otra vez. ¿Se entiende? |
+| T133 | Hilo de vida | #311 | 🔀 | Con un lobo o con otro jugador. ¿El nudo salva cuando toca? |
+| T134 | Sangre de asesino | #311 | 🔀 | Golpear por la espalda a quien no te ha visto. ¿El aviso se nota? |
+| T135 | El espejo | #311 | 🔀 | `/hxh prestigio 5`, Equipo del Cazador, El espejo |
+| T136 | Posturas de reposo | #311 | 🔀 | Quedarse quieto. ¿Tardan demasiado en salir? ¿Molestan? |
+| T137 | Dos usos de Shu | #311 | 🔀 | Un pico con Veta y Fortuna a la vez |
+| T138 | Estelas y firma, con dos jugadores | #311 | 🔀 | Que el otro las vea |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-25 — Renacer con más variedad (#311)
+
+- **Hecho:** R2 y R3, lo que quedaba del bloque del autor sin necesitar Blockbench. Las razas (R1) siguen esperando los modelos.
+- **Siete de las ocho natas del guion.** Falta Cuerpo de quimera, que es un modelo.
+- **Lo que deja cada renacer no pega más fuerte:** títulos, auras, posturas, estelas, un segundo uso de Shu en las herramientas y tu Hatsu con nombre a la vista.
+- **Decidido por mi cuenta, por confirmar:** D21, y las cifras de `BALANCE.md` §21.
+- **Sin probar en juego:** T131–T138.
 
 ### 2026-12-25 — El Sin Nombre (#310)
 

@@ -44,7 +44,7 @@ public final class ShuGrave {
         if (event.getLevel().isClientSide()) return;
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (ShuEffects.active(player, event.getItemStack()) != ShuApp.GRAVE_DIGGER) return;
+        if (!ShuEffects.has(player, event.getItemStack(), ShuApp.GRAVE_DIGGER)) return;
 
         BlockPos center = event.getPos();
         long expiry = player.level().getGameTime() + DURATION;

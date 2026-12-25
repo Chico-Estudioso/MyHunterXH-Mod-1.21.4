@@ -51,14 +51,14 @@ public final class ShuFarming {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
         ItemStack held = event.getItemStack();
-        ShuApp app = ShuEffects.active(player, held);
         boolean acted = false;
-        if (app == ShuApp.FERTILIZE) {
-            acted = fertilize(player, event.getPos());
-        } else if (app == ShuApp.HARVEST_REPLANT) {
-            acted = harvest(player, held, event.getPos());
-        } else if (app == ShuApp.ORE_RUTI) {
-            acted = extractOreSeeds(player, event.getPos());
+        for (ShuApp app : ShuEffects.all(player, held)) {
+            acted |= switch (app) {
+                case FERTILIZE -> fertilize(player, event.getPos());
+                case HARVEST_REPLANT -> harvest(player, held, event.getPos());
+                case ORE_RUTI -> extractOreSeeds(player, event.getPos());
+                default -> false;
+            };
         }
         if (acted) {
             com.myhunterxh.shu.ShuMastery.record(player, com.myhunterxh.shu.ShuCategory.HOE);
@@ -91,7 +91,7 @@ public final class ShuFarming {
     public static void onKill(final LivingDeathEvent event) {
         if (event.getEntity().level().isClientSide()) return;
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
-        if (ShuEffects.active(player, player.getMainHandItem()) != ShuApp.BLOOD_DEATH) return;
+        if (!ShuEffects.has(player, player.getMainHandItem(), ShuApp.BLOOD_DEATH)) return;
 
         LivingEntity dead = event.getEntity();
         if (dead instanceof Player) return; // nada de sangre de jugadores

@@ -51,6 +51,10 @@ public final class Innate {
     public static final String REST = "innata_descanso";
     /** Pulso perfecto: mientras dura, todos los latidos cuentan. */
     public static final String OPEN = "innata_abierta";
+    /** Ojos encendidos: mientras dura, los seis tipos son propios. */
+    public static final String EYES = "innata_ojos";
+    /** Hilo de vida: descanso del nudo que sujeta a quien cae. */
+    public static final String KNOT = "innata_nudo";
 
     private Innate() {}
 
@@ -73,7 +77,7 @@ public final class Innate {
         return null;
     }
 
-    private static boolean works(LivingEntity who, INenCapability cap, InnateAbility ability) {
+    static boolean works(LivingEntity who, INenCapability cap, InnateAbility ability) {
         return cap.innate().is(ability) && blocked(who, cap) == null;
     }
 
@@ -84,19 +88,28 @@ public final class Innate {
         static final Boost NONE = new Boost(1.0F, 1.0F, false);
     }
 
-    /** Multiplicador fijo del coste: el que se puede enseñar antes de lanzar. */
-    public static float costMult(LivingEntity who, INenCapability cap) {
-        return works(who, cap, InnateAbility.ELEMENTO) ? (float) Math.max(0.0, 1.0 - value(cap, 0) / 100.0) : 1.0F;
+    /** Multiplicador fijo del coste de esa técnica: el que se puede enseñar antes de lanzar. */
+    public static float costMult(LivingEntity who, INenCapability cap, HatsuTechnique tech) {
+        if (works(who, cap, InnateAbility.ELEMENTO)) return (float) Math.max(0.0, 1.0 - value(cap, 0) / 100.0);
+        // Con los ojos encendidos, ningún tipo es ajeno: se descuenta lo que el hexágono hubiera subido.
+        if (works(who, cap, InnateAbility.OJOS) && ScarletEyes.isLit(cap)) return 1.0F / cap.getNenType().costMultiplier(tech.type());
+        return 1.0F;
     }
 
-    public static Boost boost(ServerPlayer p, INenCapability cap) {
+    /** Multiplicador fijo del daño de esa técnica: lo que afilan los ojos encendidos a las de otro tipo. */
+    public static float damageMult(LivingEntity who, INenCapability cap, HatsuTechnique tech) {
+        return works(who, cap, InnateAbility.OJOS) && ScarletEyes.isLit(cap) && tech.type() != cap.getNenType()
+                ? 1.0F + (float) value(cap, 1) / 100.0F : 1.0F;
+    }
+
+    public static Boost boost(ServerPlayer p, INenCapability cap, HatsuTechnique tech) {
         if (works(p, cap, InnateAbility.PULSO) && isPulseReady(cap)) {
             // El latido se juzga con el reloj del jugador, no con el del servidor: el aviso tarda en llegar.
             long pressed = p.serverLevel().getGameTime() - Math.min(20, Math.round(p.connection.latency() / 50.0F));
             if (beatDistance(pressed) <= value(cap, 0)) return new Boost(0.0F, 1.0F + (float) value(cap, 1) / 100.0F, true);
         }
-        float cost = costMult(p, cap);
-        return cost == 1.0F ? Boost.NONE : new Boost(cost, 1.0F, false);
+        float cost = costMult(p, cap, tech), damage = damageMult(p, cap, tech);
+        return cost == 1.0F && damage == 1.0F ? Boost.NONE : new Boost(cost, damage, false);
     }
 
     /** La técnica ha salido. */
@@ -195,17 +208,21 @@ public final class Innate {
                         Component.translatable(taken.nameKey()), state.devouredUses()), true);
             }
         }
-        Vec3 from = victim.position().add(0, victim.getBbHeight() / 2, 0);
-        Vec3 path = p.getEyePosition().subtract(0, 0.5, 0).subtract(from);
-        for (int i = 0; i <= 12; i++) {
-            Vec3 at = from.add(path.scale(i / 12.0));
-            p.serverLevel().sendParticles(new GlowParticleOptions(type.getColor(), 0.5F), at.x, at.y, at.z, 2, 0.1, 0.1, 0.1, 0);
-        }
+        thread(p.serverLevel(), victim, p, type.getColor());
         p.level().playSound(null, p.blockPosition(), SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.PLAYERS, 1.0F, 0.7F);
     }
 
-    /** Tipo de Nen de un rival, o null si no usa Nen. Los jugadores no se devoran. */
-    private static NenType nenOf(LivingEntity victim) {
+    /** Un hilo de aura de uno a otro. */
+    static void thread(ServerLevel level, LivingEntity a, LivingEntity b, int color) {
+        Vec3 from = a.getBoundingBox().getCenter(), path = b.getBoundingBox().getCenter().subtract(from);
+        for (int i = 0; i <= 12; i++) {
+            Vec3 at = from.add(path.scale(i / 12.0));
+            level.sendParticles(new GlowParticleOptions(color, 0.5F), at.x, at.y, at.z, 2, 0.1, 0.1, 0.1, 0);
+        }
+    }
+
+    /** Tipo de Nen de un rival, o null si no usa Nen. A los jugadores ni se les devora ni se les roba. */
+    static NenType nenOf(LivingEntity victim) {
         if (victim instanceof Player) return null;
         if (victim instanceof NenMentor mentor) return mentor.getMentorType();
         INenCapability cap = NenCapabilityProvider.getOrNull(victim);
@@ -213,7 +230,7 @@ public final class Innate {
     }
 
     /** Una técnica suya: de las que enseña, si es alguien con nombre; si no, una de su tipo y de su altura. */
-    private static HatsuTechnique techniqueOf(ServerPlayer p, LivingEntity victim, NenType type) {
+    static HatsuTechnique techniqueOf(ServerPlayer p, LivingEntity victim, NenType type) {
         List<HatsuTechnique> known;
         if (victim instanceof NenMentor mentor) {
             known = mentor.getTaughtTechniqueIds().stream().map(HatsuRegistry::get)
@@ -239,8 +256,16 @@ public final class Innate {
             p.displayClientMessage(Component.translatable("innate.myhunterxh.devorador.empty"), true);
             return false;
         }
+        return castKept(p, cap, tech, 1.0F, () -> {
+            state.setDevoured(tech.id(), state.devouredUses() - 1);
+            cap.setHatsuCooldown(COOLDOWN, cfg().devourSeconds.get() * 20);
+        });
+    }
+
+    /** Lanza una técnica que no es suya. {@code spent} se llama cuando ya ha salido del todo, no al prepararla. */
+    static boolean castKept(ServerPlayer p, INenCapability cap, HatsuTechnique tech, float costMult, Runnable spent) {
         boolean secondTap = TwoStep.isArmed(p, cap, tech.id());
-        float cost = secondTap ? 0.0F : tech.realCost(cap);
+        float cost = secondTap ? 0.0F : tech.realCost(cap) * costMult;
         if (cap.getCurrentAura() < cost) {
             p.displayClientMessage(Component.translatable("nen.myhunterxh.fail.aura"), true);
             return false;
@@ -263,8 +288,7 @@ public final class Innate {
             return true;
         }
         if (tech.id().equals(cap.getPrimedHatsu())) TwoStep.disarm(p, cap);
-        state.setDevoured(tech.id(), state.devouredUses() - 1);
-        cap.setHatsuCooldown(COOLDOWN, cfg().devourSeconds.get() * 20);
+        spent.run();
         return true;
     }
 
@@ -284,7 +308,7 @@ public final class Innate {
             return;
         }
         int left = cap.getHatsuCooldown(COOLDOWN);
-        if (left > 0) {
+        if (left > 0 && !ThiefHand.wantsToSteal(p, cap)) {
             p.displayClientMessage(Component.translatable("nen.myhunterxh.fail.cooldown", (left + 19) / 20), true);
             return;
         }
@@ -292,6 +316,10 @@ public final class Innate {
             case DEVORADOR -> castDevoured(p, cap);
             case ELEMENTO -> burst(p, cap);
             case PULSO -> openPulse(p, cap);
+            case OJOS -> ScarletEyes.light(p, cap);
+            case LADRONA -> ThiefHand.use(p, cap);
+            case HILO -> LifeThread.sew(p, cap);
+            case SANGRE -> AssassinBlood.hide(p, cap);
         };
         if (used) NenCapabilityProvider.sync(p);
     }
@@ -331,10 +359,17 @@ public final class Innate {
         return true;
     }
 
+    /** Sangre de asesino: lo que se multiplica un golpe por no verlo venir, o 1. */
+    public static float opening(ServerPlayer p, INenCapability cap, LivingEntity target) { return AssassinBlood.opening(p, cap, target); }
+
     // ── El Hatsu dormido ──────────────────────────────────────────────────────
 
-    /** Una vez por segundo: despierta el Hatsu que sobrevivió cuando el jugador vuelve a tener rango para él. */
+    /** Una vez por segundo: el amanecer de los ojos y el Hatsu que sobrevivió, que despierta al volver a tener rango para él. */
     public static boolean tickSecond(ServerPlayer p, INenCapability cap) {
+        return ScarletEyes.dawn(p, cap) | wake(p, cap);
+    }
+
+    private static boolean wake(ServerPlayer p, INenCapability cap) {
         InnateState state = cap.innate();
         if (state.dormantHatsu().isEmpty() || cap.getHunterRank().ordinal() < HunterRank.STAR_2.ordinal()) return false;
         state.setDormantHatsu("");

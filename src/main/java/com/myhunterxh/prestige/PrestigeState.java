@@ -42,6 +42,10 @@ public final class PrestigeState {
             dirty = true;
         }
     };
+    /** De cuántos renaceres se le ha entregado ya lo que dejan. */
+    private int gifts;
+    /** Lo que lleva puesto del espejo. Los títulos y las auras van con los del Sin Nombre. */
+    private final Set<Keepsake> worn = EnumSet.noneOf(Keepsake.class);
     /** Lo que llevaba al morir, guardado por el Sello del alba hasta que reaparece. */
     private ListTag buried = new ListTag();
     private int buriedLevels;
@@ -97,6 +101,35 @@ public final class PrestigeState {
         dirty = true;
     }
 
+    // ── El espejo ───────────────────────────────────────────
+
+    public int gifts() { return gifts; }
+    public void setGifts(int rebirths) {
+        gifts = rebirths;
+        dirty = true;
+    }
+
+    public boolean wears(Keepsake k) { return worn.contains(k); }
+
+    public void wear(Keepsake k, boolean on) {
+        if (k.slot != Keepsake.Slot.OTHER) worn.removeIf(w -> w.slot == k.slot);
+        if (on) worn.add(k);
+        else worn.remove(k);
+        dirty = true;
+    }
+
+    /** Lo que lleva en ese sitio, o null. */
+    public Keepsake worn(Keepsake.Slot slot) {
+        for (Keepsake k : worn) if (k.slot == slot) return k;
+        return null;
+    }
+
+    /** De otro jugador, lo que se ve. */
+    public void show(Keepsake.Slot slot, Keepsake k) {
+        worn.removeIf(w -> w.slot == slot);
+        if (k != null) worn.add(k);
+    }
+
     // ── Memoria de combate ─────────────────────────────────────
 
     public int loadout() { return loadout; }
@@ -137,6 +170,9 @@ public final class PrestigeState {
         System.arraycopy(other.beacons, 0, beacons, 0, BEACONS);
         for (int i = 0; i < LOADOUTS; i++) loadouts.set(i, List.copyOf(other.loadouts.get(i)));
         loadout = other.loadout;
+        gifts = other.gifts;
+        worn.clear();
+        worn.addAll(other.worn);
         for (int i = 0; i < POUCH; i++) pouch.getItems().set(i, other.pouch.getItem(i).copy());
         bury(other.buried.copy(), other.buriedLevels, other.buriedProgress);
         dirty = true;
@@ -180,6 +216,10 @@ public final class PrestigeState {
             tag.put("loadout" + i, ids);
         }
         tag.putInt("loadout", loadout);
+        tag.putInt("gifts", gifts);
+        ListTag on = new ListTag();
+        for (Keepsake k : worn) on.add(StringTag.valueOf(k.id));
+        tag.put("worn", on);
         CompoundTag inside = new CompoundTag();
         if (inPouch.stream().anyMatch(s -> !s.isEmpty())) ContainerHelper.saveAllItems(inside, inPouch, registries);
         tag.put("pouch", inside);
@@ -207,6 +247,12 @@ public final class PrestigeState {
             loadouts.set(i, ids);
         }
         loadout = Math.floorMod(tag.getInt("loadout"), LOADOUTS);
+        gifts = tag.getInt("gifts");
+        worn.clear();
+        for (Tag t : tag.getList("worn", Tag.TAG_STRING)) {
+            Keepsake k = Keepsake.byId(t.getAsString());
+            if (k != null) worn.add(k);
+        }
         for (int i = 0; i < POUCH; i++) pouch.getItems().set(i, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag.getCompound("pouch"), pouch.getItems(), registries);
         bury(tag.getList("buried", Tag.TAG_COMPOUND), tag.getInt("buriedLevels"), tag.getFloat("buriedProgress"));

@@ -23,7 +23,7 @@ public final class CastEnergyLayer extends RenderLayer<PlayerRenderState, Player
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, PlayerRenderState state, float yRot, float xRot) {
         CastPoses.Frame f = state.getRenderData(PlayerPoser.FRAME);
-        if (f == null || state.isInvisible || !NenConfig.COMMON.enable3dModels.get()
+        if (f == null || f.energy() <= 0.0F && f.flash() <= 0.0F || state.isInvisible || !NenConfig.COMMON.enable3dModels.get()
                 || !NenConfig.COMMON.enable3dChargeOrb.get()) return;
         Quaternionf camera = Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation();
         HumanoidArm main = state.mainArm;

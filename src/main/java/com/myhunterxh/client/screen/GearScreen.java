@@ -184,6 +184,13 @@ public class GearScreen extends NenScreen {
 
     @Override
     protected List<Act> acts() {
+        List<Act> out = new ArrayList<>(toolActs());
+        out.add(new Act(Component.translatable("screen.myhunterxh.mirror.title"), left() + 74, top() + 3, 62, 14, true,
+                () -> this.minecraft.setScreen(new MirrorScreen())));
+        return out;
+    }
+
+    private List<Act> toolActs() {
         INenCapability cap = ClientNenData.localPlayer();
         Player me = Minecraft.getInstance().player;
         if (cap == null || me == null || !PrestigeGear.isKnown(cap, sel)) return List.of();

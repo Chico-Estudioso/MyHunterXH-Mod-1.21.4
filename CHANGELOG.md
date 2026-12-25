@@ -7,6 +7,26 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las cinco Calamidades del Continente, en cuanto haya Blockbench. Detrás de la Segunda Muralla, la próxima gran actualización.
 
+## [0.80.0] — 2026-12-25 — Renacer con más variedad
+
+**Cuatro habilidades natas nuevas.** Ya son siete para elegir al renacer.
+
+- **Ojos encendidos:** durante unos segundos, las técnicas de otros tipos te cuestan como las tuyas y pegan algo más. Gastas vida máxima, que vuelve al amanecer.
+- **Mano ladrona:** le quitas una técnica a un rival malherido y la usas hasta robar otra. A los instructores no se les roba.
+- **Hilo de vida:** curas a los tuyos y, cada varios minutos, un nudo salva a quien iba a caer. También a ti.
+- **Sangre de asesino:** ni venenos ni rayos, lo malo te dura menos y el golpe que nadie ve venir pega más.
+
+**Cada renacer deja algo más.** Se pone y se quita en **El espejo**, desde el Equipo del Cazador.
+
+- **Primero:** el título *Quien volvió* y el aura *Rescoldo*.
+- **Segundo y tercero:** tres posturas de reposo. Te quedas quieto y te cruzas de brazos, juntas las manos a la espalda o te sientas.
+- **Cuarto:** una estela de ascuas al correr y **dos usos de Shu a la vez** en cada herramienta de trabajo. En las armas sigue siendo uno.
+- **Quinto:** el título *Cinco vidas*, el aura *Aurora*, una estela de relámpago y la **Firma**: al lanzar un Hatsu creado por ti, todos leen su nombre.
+
+Si ya habías renacido, recibes lo tuyo al entrar. Nada de esto pega más fuerte.
+
+- Para probar: `/hxh nata` y `/hxh prestigio 5`.
+
 ## [0.79.0] — 2026-12-25 — El Sin Nombre
 
 **Un sitio para después de acabarlo todo.** Con tres renaceres y otra vez a nivel 100, el Primero te da la **Brújula sin Norte**.

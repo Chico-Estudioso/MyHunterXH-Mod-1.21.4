@@ -84,6 +84,8 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 33. **El Sin Nombre** (`nameless/`): un eco se hace con `Echoes.make` y no da experiencia ni botín, solo ceniza (`Ashes`). **Nada de lo que se compra o se gana ahí pega más fuerte.** Un favor
     es una entrada en `Favor` y una carga, en `Burden`; lo que hacen, en `Row`. Un combate de jefe con otras reglas es un `BossTerms`, nunca un kit aparte. Un color de aura va en `Tint` y se
     pinta con `cap.auraColor()`, no con el color del tipo. `EcoCheck` lo juega en la CI: mirar sus líneas `ECO`. Para probar: `/hxh sinnombre <hondura>`.
+34. **Lo que deja cada renacer**: una entrada en `prestige/Keepsake` y sus textos; se pone en `MirrorScreen`. **Nada de eso pega más fuerte.** Lo que
+    lleva alguien empuñado se pregunta con `ShuEffects.has`, no con `active`: desde el cuarto renacer una herramienta lleva dos usos.
 
 ## Estado del proyecto (traspaso de sesión)
 

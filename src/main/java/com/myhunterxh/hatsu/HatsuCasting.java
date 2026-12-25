@@ -35,11 +35,12 @@ public final class HatsuCasting {
 
         switch (tech.castMode()) {
             case CHANNELED -> {
-                float cost = channelCost(cap, tech) * com.myhunterxh.nen.innate.Innate.costMult(player, cap);
+                float cost = channelCost(cap, tech) * com.myhunterxh.nen.innate.Innate.costMult(player, cap, tech);
                 if (cap.getCurrentAura() < cost) { endChannel(player, cap, tech, elapsed); return; }
                 if (cost > 0.0F) cap.consumeAura(cost, false);
                 boolean keepGoing;
-                HatsuTechnique.beginCast(HatsuTechnique.powerOf(cap, tech), tech.id()); // canalizada pega con lo mismo que las demás
+                HatsuTechnique.beginCast(HatsuTechnique.powerOf(cap, tech)
+                        * com.myhunterxh.nen.innate.Innate.damageMult(player, cap, tech), tech.id()); // canalizada pega con lo mismo que las demás
                 try {
                     keepGoing = tech.onChannelTick(player, cap, elapsed);
                 } finally {
@@ -90,7 +91,7 @@ public final class HatsuCasting {
         NenType type = cap.getNenType();
         int usesBefore = cap.getAbilityUsage(tech.id());
         int mastery = HatsuMastery.level(usesBefore);
-        var innate = com.myhunterxh.nen.innate.Innate.boost(player, cap);
+        var innate = com.myhunterxh.nen.innate.Innate.boost(player, cap, tech);
         float cost = tech.realCost(cap) * innate.cost();
         boolean executed = false;
 

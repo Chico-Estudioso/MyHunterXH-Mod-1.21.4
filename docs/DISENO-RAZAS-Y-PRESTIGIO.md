@@ -1,7 +1,9 @@
 # Razas al renacer y recompensas de prestigio
 
-Bloque 14 del [plan](PLAN-NUEVA-ERA.md). **Solo está anotado.** Las razas necesitan cuerpo propio y ese sale de Blockbench; no se construye
-nada hasta tener los modelos. Pedido por el autor el 2026-12-25.
+Bloque 14 del [plan](PLAN-NUEVA-ERA.md), pedido por el autor el 2026-12-25.
+
+- **Las recompensas de cada renacer están hechas** (#311), menos las que son una raza. También hay cuatro habilidades natas más para elegir.
+- **Las razas siguen solo anotadas.** Necesitan cuerpo propio y ese sale de Blockbench: no se construye ninguna hasta tener los modelos.
 
 ## La idea
 
@@ -36,16 +38,22 @@ Los números son de partida, para tener de qué hablar.
 
 ## Recompensas de cada renacer
 
-Hoy cada prestigio da un mineral, sus herramientas y el temple. Se añade **variedad, no fuerza**: el que lleva cinco renaceres tiene más
-cosas que hacer, no golpes más fuertes.
+Cada prestigio da un mineral, sus herramientas y el temple. Además deja algo **que se ve o que ahorra tiempo**: quien lleva cinco renaceres tiene más cosas
+que hacer, no golpes más fuertes.
 
-| Prestigio | Ya da | Se añadiría |
+| Prestigio | Ya daba | Deja además |
 |---|---|---|
-| 1 | Habilidad nata, primer mineral | Un título y un color de aura |
-| 2 | Segundo mineral | **Fundar tu clan** (bloque 12, ya con código) |
-| 3 | Tercer mineral, Continente abierto | Primera **raza** y una postura de reposo |
-| 4 | Cuarto mineral | Una estela al correr y otra ranura de Shu |
-| 5 | Quinto mineral | Nombre propio para un Hatsu creado, visible para todos, y las dos últimas razas |
+| 1 | Habilidad nata, primer mineral | Título **Quien volvió** y aura **Rescoldo** |
+| 2 | Segundo mineral, fundar tu clan | Postura de reposo **Brazos cruzados** |
+| 3 | Tercer mineral, Continente abierto | Posturas **Manos a la espalda** y **Sentarse** · *Primera raza (falta Blockbench)* |
+| 4 | Cuarto mineral | **Estela de ascuas** al correr y **Dos usos de Shu** en cada herramienta de trabajo |
+| 5 | Quinto mineral | Título **Cinco vidas**, aura **Aurora**, **Estela de relámpago** y **Firma** · *Las dos últimas razas (falta Blockbench)* |
+
+- Todo se pone y se quita en **El espejo**, un botón del Equipo del Cazador. De cada clase se lleva una cosa, y ahí salen también los títulos y auras del Sin Nombre.
+- **Postura de reposo:** sale sola al quedarse quieto un momento. Cualquier cosa que hagas la quita, y no te esconde.
+- **Dos usos de Shu:** solo pico, hacha, pala, azada y caña. En las armas sigue siendo uno, para que no pegue más. Cada uso tiene su propia espera al cambiarlo.
+- **Firma:** quien te ve lanzar un Hatsu creado por ti lee su nombre sobre tu cabeza. Si vas invisible, no sale.
+- A quien ya había renacido se le entrega lo suyo al entrar.
 
 **Reglas para que no se desorbite**
 
@@ -58,5 +66,6 @@ cosas que hacer, no golpes más fuertes.
 
 | # | Pregunta | Por defecto |
 |---|---|---|
+| **D21** | ¿Valen las cuatro natas nuevas y lo que deja cada renacer? | Sí, ya está hecho así |
 | **D16** | ¿Raza **o** habilidad nata, o las dos? | O una u otra |
 | **D17** | ¿Valen estas ocho razas? | Sí |

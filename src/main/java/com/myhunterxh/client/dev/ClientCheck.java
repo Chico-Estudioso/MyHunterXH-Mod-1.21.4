@@ -6,6 +6,8 @@ import com.myhunterxh.boss.BossMode;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.client.pose.CastPoses;
+import com.myhunterxh.client.render.HeraldText;
+import com.myhunterxh.client.render.Trails;
 import com.myhunterxh.client.render.PlotPlacer;
 import com.myhunterxh.client.screen.ClanNameScreen;
 import com.myhunterxh.client.screen.ClanScreen;
@@ -27,6 +29,7 @@ import com.myhunterxh.company.Member;
 import com.myhunterxh.company.Mission;
 import com.myhunterxh.client.screen.ForgeScreen;
 import com.myhunterxh.client.screen.GearScreen;
+import com.myhunterxh.client.screen.MirrorScreen;
 import com.myhunterxh.client.screen.HarvestScreen;
 import com.myhunterxh.client.screen.HuntBookScreen;
 import com.myhunterxh.client.screen.ContinentMapScreen;
@@ -126,14 +129,22 @@ import com.myhunterxh.nen.technique.ZetsuHandler;
 import com.myhunterxh.network.CastPosePacket.Phase;
 import com.myhunterxh.network.CastPosePacket;
 import com.myhunterxh.network.ChargedHatsuPacket;
+import com.myhunterxh.network.HeraldPacket;
+import com.myhunterxh.network.InnateUsePacket;
 import com.myhunterxh.network.OpenIslandMapPacket;
 import com.myhunterxh.network.OpenStoryChoicePacket;
+import com.myhunterxh.network.PrestigeActionPacket;
 import com.myhunterxh.network.PrestigeSyncPacket;
 import com.myhunterxh.network.RebornPacket;
 import com.myhunterxh.network.StartChargePacket;
+import com.myhunterxh.prestige.Keepsake;
+import com.myhunterxh.prestige.Keepsakes;
 import com.myhunterxh.prestige.Mineral;
+import com.myhunterxh.prestige.PrestigeGear;
 import com.myhunterxh.prestige.PrestigeState;
 import com.myhunterxh.prestige.PrestigeTool;
+import com.myhunterxh.shu.ShuApp;
+import com.myhunterxh.shu.ShuCategory;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -451,6 +462,9 @@ public final class ClientCheck {
                 Set.of(InnateOath.FRAGIL), ElementAffinity.HIELO)));
         screen(mc, "nata-pulso", () -> new InnateCreatorScreen(new InnateBuild(InnateAbility.PULSO, new int[] {3, 2, 0},
                 Set.of(InnateOath.SIN_ZETSU, InnateOath.AURA_LENTA), ElementAffinity.NONE)));
+        for (InnateAbility a : List.of(InnateAbility.OJOS, InnateAbility.LADRONA, InnateAbility.HILO, InnateAbility.SANGRE)) {
+            screen(mc, "nata-" + a.id(), () -> new InnateCreatorScreen(new InnateBuild(a, new int[] {2, 1, 0}, Set.of(), ElementAffinity.NONE)));
+        }
         then(1, () -> server(p -> {
             INenCapability cap = NenCapabilityProvider.get(p);
             cap.innate().setRebirths(1);
@@ -509,6 +523,7 @@ public final class ClientCheck {
         screen(mc, "examen", () -> new ExamQuizScreen(List.of(0, 1), List.of(QuestionBank.get(0), QuestionBank.get(1))));
         hunt(mc);
         prestige(mc);
+        mirror(mc);
         // Los siete jefes en su arena, cada uno con un ataque a punto de caer.
         String[][] shots = {{"illumi", "needle_fan"}, {"illumi", "shadow_needle"}, {"hisoka", "feint"}, {"razor", "serve"},
                 {"pouf", "decoys"}, {"uvogin", "big_bang"}, {"uvogin", "bull_charge"}, {"neferpitou", "doctor_blythe"},
@@ -1158,6 +1173,73 @@ public final class ClientCheck {
             Lessons.cancel(p);
             if (lesson != null) lesson.teacher.discard();
         }));
+    }
+
+    /** El espejo y las natas nuevas: sus pantallas, y cómo se ven puestas en el mundo. */
+    private static void mirror(Minecraft mc) {
+        then(1, () -> server(p -> {
+            INenCapability cap = NenCapabilityProvider.get(p);
+            cap.innate().setRebirths(5);
+            cap.innate().setBuild(new InnateBuild(InnateAbility.OJOS, new int[] {2, 1, 0}, Set.of(), ElementAffinity.NONE));
+            Keepsakes.tickSecond(p, cap);
+            for (Keepsake k : List.of(Keepsake.VOLVIO, Keepsake.BRAZOS, Keepsake.ASCUAS, Keepsake.FIRMA)) PrestigeGear.act(p, PrestigeActionPacket.Kind.WEAR, k.id);
+            cap.setShuApp(ShuCategory.PICKAXE.key(), ShuApp.VEIN.id());
+            cap.setShuApp(ShuCategory.PICKAXE.secondKey(), ShuApp.FORTUNE_PLUS.id());
+            NenCapabilityProvider.sync(p);
+        }));
+        then(20, () -> { });
+        for (Keepsake k : List.of(Keepsake.VOLVIO, Keepsake.AURORA, Keepsake.BRAZOS, Keepsake.SUELO, Keepsake.ASCUAS, Keepsake.RELAMPAGO, Keepsake.FIRMA, Keepsake.DOS_USOS)) {
+            screen(mc, "espejo-" + k.name().toLowerCase(java.util.Locale.ROOT), () -> new MirrorScreen().at(k));
+        }
+        screen(mc, "shu-dos", ShuSelectScreen::new);
+        for (Keepsake k : List.of(Keepsake.BRAZOS, Keepsake.ESPALDA, Keepsake.SUELO)) {
+            then(1, () -> {
+                outside(mc, 1.6, 1.4, 2.4);
+                mc.player.setXRot(0);
+                if (k != Keepsake.BRAZOS) server(p -> PrestigeGear.act(p, PrestigeActionPacket.Kind.WEAR, k.id));
+            });
+            then(90, () -> {
+                CastPoses.Frame f = CastPoses.frame(mc.player, 0.0F);
+                if (f == null || f.weight() < 1.0F) error("No se pone la postura de reposo " + k.id);
+                photo(mc, "reposo-" + k.id);
+            });
+        }
+        for (Keepsake k : List.of(Keepsake.ASCUAS, Keepsake.RELAMPAGO)) {
+            for (int i = 0; i < 12; i++) then(1, () -> Trails.leave(mc, mc.player, k, 0x8CF0C8));
+            then(1, () -> photo(mc, "estela-" + k.id));
+            then(30, () -> { });
+        }
+        then(1, () -> HeraldText.receive(new HeraldPacket(mc.player.getId(), "Puño del alba", 0xFF8A3C)));
+        then(10, () -> photo(mc, "firma"));
+        // Los ojos, por la red de verdad: se encienden, se gasta vida y sale en el HUD.
+        then(40, () -> {
+            inside(mc);
+            PacketDistributor.sendToServer(new InnateUsePacket());
+        });
+        then(20, () -> {
+            photo(mc, "hud-ojos");
+            if (NenCapabilityProvider.get(mc.player).innate().burn() <= 0) error("Los ojos no se encienden con la tecla");
+        });
+        then(1, () -> outside(mc, 0.5, 1.7, 1.4));
+        then(10, () -> photo(mc, "ojos-encendidos"));
+        then(1, () -> {
+            inside(mc);
+            server(p -> {
+                INenCapability cap = NenCapabilityProvider.get(p);
+                cap.innate().setRebirths(1);
+                cap.innate().setBurn(0, 0, 0);
+                cap.getHatsuCooldowns().clear();
+                HunterAttributes.apply(p, cap);
+                for (Keepsake k : List.of(Keepsake.VOLVIO, Keepsake.SUELO, Keepsake.ASCUAS, Keepsake.FIRMA)) {
+                    if (k.isWorn(cap)) PrestigeGear.act(p, PrestigeActionPacket.Kind.WEAR, k.id);
+                    cap.prestige().wear(k, false);
+                }
+                cap.nameless().setTitle("");
+                PrestigeSyncPacket.send(p);
+                NenCapabilityProvider.sync(p);
+            });
+        });
+        then(10, () -> { });
     }
 
     private static void screen(Minecraft mc, String name, Supplier<Screen> open) {

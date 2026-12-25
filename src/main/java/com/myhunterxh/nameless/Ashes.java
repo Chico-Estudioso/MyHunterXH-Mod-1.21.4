@@ -67,7 +67,7 @@ public final class Ashes {
         String boss = id.startsWith("trophy_") ? id.substring(7) : "";
         if (honor != null && honor.price > 0 && !state.owns(id)) {
             if (pay(p, state, honor.price)) state.own(id);
-        } else if (tint != null && !state.owns(id) && (tint.boss.isEmpty() || state.trophies().contains(tint.boss))) {
+        } else if (tint != null && tint.price > 0 && !state.owns(id) && (tint.boss.isEmpty() || state.trophies().contains(tint.boss))) {
             if (pay(p, state, tint.price)) state.own(id);
         } else if (goods != null) {
             if (pay(p, state, goods.price)) p.sendSystemMessage(NamelessTrip.tr("bought", goods.hand(p)));
@@ -87,7 +87,7 @@ public final class Ashes {
     }
 
     /** Se lo pone o, si ya lo lleva, se lo quita. */
-    static void wear(ServerPlayer p, String id) {
+    public static void wear(ServerPlayer p, String id) {
         INenCapability cap = NenCapabilityProvider.get(p);
         NamelessState state = cap.nameless();
         if (!state.owns(id)) return;

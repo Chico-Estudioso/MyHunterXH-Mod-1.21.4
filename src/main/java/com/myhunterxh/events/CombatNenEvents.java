@@ -218,6 +218,8 @@ public final class CombatNenEvents {
         if (event.getSource().getEntity() instanceof ServerPlayer striker && striker != target) {
             // Lectura de Aura: a quien le has leído el aura le entra todo mejor.
             if (target.hasEffect(ModEffects.ANALYZED)) amount *= 1.0F + NenConfig.COMMON.hatsuAnalyzedBonus.get().floatValue();
+            // Sangre de asesino: el golpe que nadie ve venir. Antes de que golpear rompa la invisibilidad.
+            if (openerCap != null && amount > 0.0F) amount *= com.myhunterxh.nen.innate.Innate.opening(striker, openerCap, target);
             // Golpear rompe la invisibilidad: es para llegar, no para pelear sin que te vean.
             if (amount > 0.0F && striker.removeEffect(ModEffects.TRUE_INVISIBILITY)) striker.removeEffect(MobEffects.INVISIBILITY);
         }
@@ -429,7 +431,7 @@ public final class CombatNenEvents {
         if (isTool && NenImbuedItem.isImbued(tool, player.level().getGameTime())) {
             // Eficiencia base de Shu; la app "Eficiencia máxima" la amplía aún más.
             float mult = 1.5F;
-            if (com.myhunterxh.shu.ShuEffects.active(player, tool) == com.myhunterxh.shu.ShuApp.EFFICIENCY_MAX) {
+            if (com.myhunterxh.shu.ShuEffects.has(player, tool, com.myhunterxh.shu.ShuApp.EFFICIENCY_MAX)) {
                 mult = 2.5F;
             }
             event.setNewSpeed(event.getNewSpeed() * mult);

@@ -473,6 +473,15 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue pulsePeriod;
     public final ModConfigSpec.IntValue pulseOpenSeconds;
     public final ModConfigSpec.IntValue pulseSeconds;
+    public final ModConfigSpec.IntValue eyesSeconds;
+    public final ModConfigSpec.DoubleValue eyesMost;
+    public final ModConfigSpec.IntValue thiefSeconds;
+    public final ModConfigSpec.IntValue thiefStealSeconds;
+    public final ModConfigSpec.DoubleValue thiefRange;
+    public final ModConfigSpec.IntValue threadSeconds;
+    public final ModConfigSpec.DoubleValue threadAura;
+    public final ModConfigSpec.DoubleValue threadCatch;
+    public final ModConfigSpec.IntValue shadowSeconds;
     private final java.util.Map<String, ModConfigSpec.DoubleValue[]> innateDials = new java.util.HashMap<>();
     // Ojo de Aura
     public final ModConfigSpec.IntValue eyeOpenSeconds;
@@ -1585,6 +1594,24 @@ public final class NenConfig {
                 .defineInRange("pulse_open_seconds", 6, 1, 600);
         pulseSeconds = b.comment("Pulso perfecto: recarga de lo anterior.")
                 .defineInRange("pulse_seconds", 90, 0, 3600);
+        eyesSeconds = b.comment("Ojos encendidos: recarga.")
+                .defineInRange("eyes_seconds", 120, 0, 3600);
+        eyesMost = b.comment("Ojos encendidos: parte de la vida maxima que se puede llegar a gastar en un dia.")
+                .defineInRange("eyes_most", 0.5, 0.0, 0.95);
+        thiefSeconds = b.comment("Mano ladrona: recarga minima de la tecnica robada. Si la suya es mas larga, manda la suya.")
+                .defineInRange("thief_seconds", 20, 0, 3600);
+        thiefStealSeconds = b.comment("Mano ladrona: segundos hasta poder usar lo que se acaba de robar.")
+                .defineInRange("thief_steal_seconds", 3, 0, 3600);
+        thiefRange = b.comment("Mano ladrona: a cuantos bloques llega la mano.")
+                .defineInRange("thief_range", 5.0, 1.0, 32.0);
+        threadSeconds = b.comment("Hilo de vida: recarga de la cura.")
+                .defineInRange("thread_seconds", 40, 0, 3600);
+        threadAura = b.comment("Hilo de vida: parte del aura maxima que cuesta coser.")
+                .defineInRange("thread_aura", 0.12, 0.0, 1.0);
+        threadCatch = b.comment("Hilo de vida: parte de la vida con la que se levanta quien iba a caer.")
+                .defineInRange("thread_catch", 0.3, 0.01, 1.0);
+        shadowSeconds = b.comment("Sangre de asesino: recarga de la sombra.")
+                .defineInRange("shadow_seconds", 60, 0, 3600);
         b.comment("Diales de cada habilidad. Valor en el nivel n (0 a 3) = base + n * step.").push("dials");
         for (com.myhunterxh.nen.innate.InnateAbility ability : com.myhunterxh.nen.innate.InnateAbility.values()) {
             b.push(ability.id());

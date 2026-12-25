@@ -208,7 +208,8 @@ Anotado el 2026-12-25 a petición del autor. Detalle en [`DISENO-RAZAS-Y-PRESTIG
 | Código | Qué |
 |---|---|
 | **R1** | Al renacer, habilidad nata o cambiar de raza. Ocho razas. Espera a Blockbench |
-| **R2** | Más variedad de recompensas en cada prestigio |
+| **R2** | Más variedad de recompensas en cada prestigio. Hecho en #311: El espejo |
+| **R3** | Cuatro habilidades natas más: Ojos encendidos, Mano ladrona, Hilo de vida y Sangre de asesino. Hecho en #311 |
 
 ---
 
@@ -279,5 +280,6 @@ Con cada una va lo que haré si no dices nada.
 | **D11** | ¿Lo estudiado de cada presa se queda al renacer? | Sí |
 | **D12** | ¿Valen los nombres de minerales, alfas y regiones? | Los del diseño |
 | **D18–D20** | El Sin Nombre: su nombre, si se pierde algo al caer y los colores de aura | Lo del [diseño](DISENO-SIN-NOMBRE.md) |
+| **D21** | Las cuatro natas nuevas y lo que deja cada renacer | Lo del [diseño](DISENO-RAZAS-Y-PRESTIGIO.md) |
 | **D16–D17** | Razas al renacer: ¿una u otra?, ¿estas ocho? | Lo de [razas](DISENO-RAZAS-Y-PRESTIGIO.md) |
 | **D13–D15** | Calamidades nuevas, fruto permanente y técnica de cada distrito | Lo del [diseño](DISENO-CONTINENTE-OSCURO.md) |
