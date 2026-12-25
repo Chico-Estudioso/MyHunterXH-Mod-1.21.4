@@ -18,6 +18,8 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.entity.NenMentor;
+import com.myhunterxh.mentor.Teacher;
 import com.myhunterxh.nen.HunterAttribute;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.RivalSheet;
@@ -34,6 +36,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -252,6 +255,40 @@ public final class AttributeTests {
         float before = player.getHealth();
         player.hurtServer(helper.getLevel(), player.damageSources().generic(), 10.0F);
         return before - player.getHealth();
+    }
+
+    /** Un jefe escondido en Zetsu, como Illumi, recibe lo mismo que aturdido: sin guardia, un golpe suelto le quitaba más de un tercio de la vida. */
+    @GameTest(template = FLOOR)
+    public static void hiddenBossIsOnlyStunned(GameTestHelper helper) {
+        NenMentor boss = Teacher.ILLUMI.entity().create(helper.getLevel(), EntitySpawnReason.EVENT);
+        INenCapability cap = NenCapabilityProvider.get(boss);
+        cap.setNenUnlocked(true);
+        cap.setHunterXP(NenProgression.xpForLevel(40));
+        NenProgression.recalculate(cap);
+        NenConfig cfg = NenConfig.COMMON;
+        Stances.enter(boss, cap, NenTechnique.TEN);
+        float whole = strike(helper, boss, cfg.bossGuard.get()), stunned = strike(helper, boss, cfg.bossStaggerGuard.get());
+        if (!ZetsuHandler.activate(boss, cap)) helper.fail("El jefe no entra en Zetsu");
+        float hidden = strike(helper, boss, cfg.bossGuard.get());
+        if (whole <= 0 || hidden <= whole) helper.fail("Escondido no está más expuesto: " + hidden + " frente a " + whole);
+        close(helper, "Escondido en Zetsu", hidden, stunned);
+        helper.succeed();
+    }
+
+    /** Lo que le quita a ese jefe un golpe con aura, con esa guardia. */
+    private static float strike(GameTestHelper helper, NenMentor boss, double guard) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        INenCapability cap = NenCapabilityProvider.get(player);
+        cap.setNenUnlocked(true);
+        cap.setHunterXP(NenProgression.xpForLevel(40));
+        NenProgression.recalculate(cap);
+        Stances.enter(player, cap, NenTechnique.TEN);
+        boss.setAuraGuard((float) guard);
+        boss.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+        boss.setHealth(1000);
+        boss.invulnerableTime = 0;
+        boss.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 10.0F);
+        return 1000 - boss.getHealth();
     }
 
     private static void close(GameTestHelper helper, String what, float got, float expected) {

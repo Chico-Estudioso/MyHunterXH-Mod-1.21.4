@@ -111,6 +111,7 @@ fijo por jefe y cada ataque lo multiplica.
 
 **Su aura para casi todo.** El 80 % del daño mientras pelea, el 70 % recién terminado un ataque y el 50 % aturdido
 (`boss_fight.aura_guard`, `open_guard`, `stagger_guard`). O sea: pegar en la abertura rinde ×1,5 y con el jefe aturdido ×2,5.
+Illumi escondido en Zetsu cuenta como aturdido. Hasta 0.85 se quedaba sin nada y cualquier golpe le entraba ×8,3: un Ko o un Hatsu cargado le quitaba más de un tercio de la vida.
 
 **Medido en la CI** (`BossCheck`, versión `b33451a`). Un jugador de prueba juega los catorce combates con espada y Ten, con equipo
 de diamante en la isla y de netherita a plena potencia. Tarda 0,35 s en reaccionar, corre lo que corre una persona y no usa Hatsus. «Vidas» es el daño total recibido partido por la vida
@@ -696,6 +697,7 @@ De media, ×1,09. Fénix y Grifo quedan casi a la par de la espada: lo que dan e
 tanda a otra, así que las diferencias pequeñas de la última columna son suerte. La CI pide que la media no baje de 1, y que ninguna se salga de entre 0,8 y 1,5.
 
 Neferpitou se cura a mitad del combate, así que hay que quitarle más de una vida entera (entre 1,3 y 1,9). Se cuenta igual para la espada que para la fusión.
+Las de Illumi son de antes de arreglar su Zetsu (sección 6): ahora aguanta algo más, con espada y fundido.
 
 Se rinde menos que contra el muñeco porque un jefe se mueve, y fuera de su alcance se pierde más con una ráfaga que con un tajo.
 

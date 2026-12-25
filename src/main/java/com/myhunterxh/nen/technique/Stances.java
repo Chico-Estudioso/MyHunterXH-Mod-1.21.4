@@ -76,10 +76,13 @@ public final class Stances {
 
     /** Parte del daño que para (0-1), ya con la Resistencia del jugador. */
     public static float defense(LivingEntity entity, INenCapability cap) {
+        // Un jefe no va por tramos de nivel: su aguante depende de si está entero, abierto o aturdido. Escondido en Zetsu, como
+        // Illumi, queda igual que aturdido: sin nada, cualquier golpe le entraba ocho veces más fuerte.
+        if (entity instanceof NenMentor boss && boss.isBoss()) {
+            return cap.isNenActivated() ? boss.getAuraGuard() : Math.min(boss.getAuraGuard(), NenConfig.COMMON.bossStaggerGuard.get().floatValue());
+        }
         NenTechnique stance = cap.getActiveTechnique();
         if (!cap.isNenActivated() || stance == NenTechnique.NONE || stance == NenTechnique.ZETSU) return 0.0F;
-        // Un jefe no va por tramos de nivel: su aguante depende de si está entero, abierto o aturdido.
-        if (entity instanceof NenMentor boss && boss.isBoss()) return boss.getAuraGuard();
         NenTier tier = NenTier.fromLevel(cap.getHunterLevel());
         float guard = guard(stance);
         float resist = tier.tenResistance() + (tier.kenResistance() - tier.tenResistance()) * guard;
@@ -87,8 +90,9 @@ public final class Stances {
     }
 
     /** Cuánto le entra un golpe con aura a quien está en esta postura. */
-    public static float exposure(INenCapability cap) {
+    public static float exposure(LivingEntity entity, INenCapability cap) {
         NenConfig cfg = NenConfig.COMMON;
+        if (entity instanceof NenMentor boss && boss.isBoss()) return cfg.combatDamageTen.get().floatValue(); // lo demás lo dice su guardia
         if (!cap.isNenUnlocked() || !cap.isNenActivated() || cap.getActiveTechnique() == NenTechnique.ZETSU) {
             return cfg.combatDamageNoNen.get().floatValue();
         }

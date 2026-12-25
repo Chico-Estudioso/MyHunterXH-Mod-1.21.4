@@ -23,6 +23,9 @@ elegir al renacer. Para probarla ya, `/hxh fusion <pareja>` y la **J**.
 - **Si te tumban fundido,** os separáis y sigues en pie con un cuarto de la vida.
 - **Efectos de pantalla:** el mundo en gris con el tiempo parado, la imagen que ondula y el aire que se dobla. Se quitan con `fusion_screen_effects`.
 
+**Arreglado:** a Illumi escondido en Zetsu cualquier golpe le entraba ocho veces más fuerte, y un Ko o un Hatsu cargado casi lo tumbaba. Ahora recibe lo mismo que aturdido: sigue mereciendo
+la pena descubrirlo, pero no acaba la pelea.
+
 Los ataques y efectos están basados en [Roundabout](https://github.com/Hydraheads/RoundaboutMod), de Hydraheads y su equipo. Gracias.
 
 ## [0.84.0] — 2026-12-25 — Los que se quedaron

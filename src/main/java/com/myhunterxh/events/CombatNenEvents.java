@@ -234,7 +234,7 @@ public final class CombatNenEvents {
         // Defensa del objetivo: Ken es la que más aguanta, luego Ryu, y al final Ten y Ren. Crece con el tier del
         // portador y con su Resistencia (ver Stances.defense).
         INenCapability targetCap = NenCapabilityProvider.getOrNull(target);
-        if (targetCap != null && targetCap.isNenActivated()) {
+        if (targetCap != null) {
             float resist = com.myhunterxh.nen.technique.Stances.defense(target, targetCap);
             if (NenControl.isSilenced(target)) resist *= NenConfig.COMMON.hatsuSilencedGuard.get().floatValue();
             if (resist > 0.0f) {
