@@ -83,7 +83,7 @@ public final class CardTests {
         p.setGameMode(GameType.SURVIVAL);
         Vec3 at = helper.absoluteVec(new Vec3(x + 0.5, 2, 2.5));
         p.teleportTo(at.x, at.y, at.z);
-        p.setClientLoaded(true);
+        MockPlayers.ready(p);
         INenCapability cap = NenCapabilityProvider.get(p);
         cap.setNenUnlocked(true);
         cap.setNenType(NenType.CONJURER);

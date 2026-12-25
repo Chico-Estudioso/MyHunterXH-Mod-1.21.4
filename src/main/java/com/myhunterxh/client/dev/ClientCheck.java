@@ -300,7 +300,7 @@ public final class ClientCheck {
     private static void createWorld(Minecraft mc) {
         WorldDataConfiguration data = WorldDataConfiguration.DEFAULT;
         LevelSettings settings = new LevelSettings("prueba", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
-                new GameRules(data.enabledFeatures()), data);
+                new GameRules(), data);
         mc.createWorldOpenFlows().createFreshLevel("prueba", settings, new WorldOptions(287L, true, false),
                 ClientCheck::dimensions, mc.screen);
     }
@@ -1136,7 +1136,7 @@ public final class ClientCheck {
     private static void look(Minecraft mc, Vec3 from, Vec3 to) {
         mc.setScreen(null);
         mc.options.hideGui = true;
-        mc.getToastManager().clear();
+        mc.getToasts().clear();
         Vec3 at = mc.player.position().add(from).subtract(0, camera.getEyeHeight(), 0), dir = to.subtract(from);
         float yaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z)), pitch = (float) -Math.toDegrees(Math.atan2(dir.y, Math.hypot(dir.x, dir.z)));
         camera.absMoveTo(at.x, at.y, at.z, yaw, pitch);
@@ -1374,7 +1374,7 @@ public final class ClientCheck {
         });
         then(14, () -> {
             apply.run();
-            mc.getToastManager().clear();
+            mc.getToasts().clear();
         });
         then(1, () -> photo(mc, "gui-" + name));
         then(1, () -> mc.setScreen(null));
@@ -1723,7 +1723,7 @@ public final class ClientCheck {
 
     private static void screen(Minecraft mc, String name, Supplier<Screen> open) {
         then(4, () -> mc.setScreen(open.get()));
-        then(14, () -> { mc.getToastManager().clear(); }); // un aviso de receta taparía la esquina
+        then(14, () -> { mc.getToasts().clear(); }); // un aviso de receta taparía la esquina
         then(1, () -> photo(mc, "gui-" + name));
         then(1, () -> mc.setScreen(null));
     }
@@ -1744,7 +1744,7 @@ public final class ClientCheck {
 
     private static void inside(Minecraft mc) {
         mc.options.hideGui = false; // con la interfaz oculta no se dibujan las manos
-        mc.getToastManager().clear();
+        mc.getToasts().clear();
         mc.options.setCameraType(CameraType.FIRST_PERSON);
         mc.setCameraEntity(mc.player);
     }
@@ -1752,7 +1752,7 @@ public final class ClientCheck {
     /** Mira al jugador desde un punto a su alrededor, con una cámara puesta en un soporte que no existe en el mundo. */
     private static void outside(Minecraft mc, double dx, double dy, double dz) {
         mc.options.hideGui = true;
-        mc.getToastManager().clear();
+        mc.getToasts().clear();
         Vec3 at = mc.player.position().add(dx, dy - camera.getEyeHeight(), dz);
         Vec3 look = mc.player.position().add(0, 1.0, 0).subtract(at.add(0, camera.getEyeHeight(), 0));
         float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));

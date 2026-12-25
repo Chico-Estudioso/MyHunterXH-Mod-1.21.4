@@ -142,7 +142,7 @@ public final class PrincipianteHatsu {
                         new com.myhunterxh.particle.AuraParticleOptions(type().getColor()), 6);
                 com.myhunterxh.entity.NenProjectile pr =
                         com.myhunterxh.entity.NenProjectile.shoot(p, type(), dmg, 1.8F + pct * 0.6F, false);
-                pr.setTrailAccent(new net.minecraft.core.particles.DustParticleOptions(type().getColor(), 1.5F));
+                pr.setTrailAccent(com.myhunterxh.hatsu.Dust.of(type().getColor(), 1.5F));
                 pr.setRenderScale(0.85F + pct * 0.7F); // más grande cuanto más se cargó
                 if (pct > 0.5F) pr.setPierce(1);
                 return true;
@@ -196,7 +196,7 @@ public final class PrincipianteHatsu {
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p,
                         new com.myhunterxh.particle.AuraParticleOptions(0x32CD32), 5);
                 com.myhunterxh.hatsu.NenFlavor.tetherToEntity(p, t,
-                        new net.minecraft.core.particles.DustParticleOptions(0x32CD32, 1.4F));
+                        com.myhunterxh.hatsu.Dust.of(0x32CD32, 1.4F));
                 burst(p, t.position(), 0x32CD32, 25);
                 return true;
             }
@@ -238,7 +238,7 @@ public final class PrincipianteHatsu {
                         com.myhunterxh.common.registry.ModSounds.vanilla("entity.tnt.primed"),
                         net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.0F);
                 com.myhunterxh.hatsu.NenFlavor.handBurst(p,
-                        new net.minecraft.core.particles.DustParticleOptions(0xB5651D, 1.4F), 5);
+                        com.myhunterxh.hatsu.Dust.of(0xB5651D, 1.4F), 5);
                 burst(p, t.position(), 0xB5651D, 24);
                 return true;
             }

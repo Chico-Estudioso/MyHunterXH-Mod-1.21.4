@@ -214,6 +214,7 @@ public abstract class NenMentor extends AbstractNenNpc implements Coach {
     @Override
     public void customServerAiStep() {
         super.customServerAiStep();
+        if (!(level() instanceof ServerLevel level)) return;
         if (!rankStatsApplied) applyStats(null, false);
         if (isBoss()) return;
         if (isKneeling()) {

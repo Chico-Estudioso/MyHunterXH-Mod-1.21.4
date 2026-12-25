@@ -143,7 +143,7 @@ public class ClanMemberEntity extends AbstractNenNpc implements Coach {
         setYRot(task.yaw());
         setYHeadRot(task.yaw());
         yBodyRot = task.yaw();
-        if (task.works()) Townsfolk.act(level, this);
+        if (task.works() && level() instanceof net.minecraft.server.level.ServerLevel level) Townsfolk.act(level, this);
     }
 
     @Override

@@ -50,7 +50,7 @@ public class BreathSeedItem extends Item {
         BlockState sapling = ContinentBlocks.BREATH_SAPLING.get().defaultBlockState();
         // En un combate la semilla no se suelta: se usa.
         if (!(context.getPlayer() instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
-        if (StoryEncounters.isFighting(p)) return use(level, p, context.getHand());
+        if (StoryEncounters.isFighting(p)) return use(level, p, context.getHand()).getResult();
         if (context.getClickedFace() != Direction.UP && at != context.getClickedPos() || !level.getBlockState(at).canBeReplaced()
                 || !level.getFluidState(at).isEmpty() || !sapling.canSurvive(level, at) || !p.mayUseItemAt(at, Direction.UP, context.getItemInHand())
                 || com.myhunterxh.dimension.ArenaProtection.isProtected(level, at)) {

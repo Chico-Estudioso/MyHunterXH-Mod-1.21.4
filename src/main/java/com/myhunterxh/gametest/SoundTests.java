@@ -113,7 +113,7 @@ public final class SoundTests {
         expect(helper, "dar con el Ko", "nen.ko.hit", () -> KoHandler.strike(p, cap));
         expect(helper, "quedarse sin aura", "nen.collapse", () -> NenCombat.triggerCollapse(p, cap));
         for (HatsuTechnique t : HatsuRegistry.all()) {
-            String want = "hatsu.cast." + t.type().getSerialName(), got = ModSounds.cast(t.type()).location().getPath();
+            String want = "hatsu.cast." + t.type().getSerialName(), got = ModSounds.cast(t.type()).getLocation().getPath();
             if (!want.equals(got)) helper.fail(t.id() + " suena a " + got + " y tocaba " + want);
         }
         helper.succeed();
@@ -122,7 +122,7 @@ public final class SoundTests {
     private static void expect(GameTestHelper helper, String what, String sound, Runnable action) {
         List<String> heard = new ArrayList<>();
         Consumer<PlayLevelSoundEvent.AtPosition> ear = e -> {
-            if (e.getSound() != null) heard.add(e.getSound().value().location().getPath());
+            if (e.getSound() != null) heard.add(e.getSound().value().getLocation().getPath());
         };
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, PlayLevelSoundEvent.AtPosition.class, ear);
         try {

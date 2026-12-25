@@ -141,7 +141,7 @@ final class BossCheck {
     /** Lo que hace el juego de verdad cuando el cliente avisa de que ya ha cargado. */
     static void settle() {
         p().hasChangedDimension();
-        p().setClientLoaded(true);
+        MockPlayers.ready(p());
     }
 
     static void dress(int level, boolean netherite) {

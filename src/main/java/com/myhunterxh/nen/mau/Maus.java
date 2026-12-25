@@ -163,7 +163,7 @@ public final class Maus {
         for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
             BlockPos col = at.offset(dx, 0, dz);
             BlockPos up = col.above();
-            if (level.getBlockState(col).isSolidRender() && level.getBlockState(up).isAir()) {
+            if (level.getBlockState(col).isSolidRender(level, col) && level.getBlockState(up).isAir()) {
                 level.setBlockAndUpdate(up, Blocks.FIRE.defaultBlockState());
             }
         }
@@ -204,7 +204,7 @@ public final class Maus {
             BlockState st = level.getBlockState(pos);
             if (st.getFluidState().is(Fluids.WATER) && st.getFluidState().isSource()) {
                 level.setBlockAndUpdate(pos, Blocks.ICE.defaultBlockState());
-            } else if (st.isSolidRender() && level.getBlockState(pos.above()).isAir()) {
+            } else if (st.isSolidRender(level, pos) && level.getBlockState(pos.above()).isAir()) {
                 level.setBlockAndUpdate(pos.above(), Blocks.SNOW.defaultBlockState());
             }
         }
@@ -289,8 +289,7 @@ public final class Maus {
         cloud.setPotionContents(new net.minecraft.world.item.alchemy.PotionContents(
                 java.util.Optional.empty(), java.util.Optional.empty(),
                 List.of(new MobEffectInstance(MobEffects.POISON, 80, 0),
-                        new MobEffectInstance(MobEffects.WITHER, 40, 0)),
-                java.util.Optional.empty()));
+                        new MobEffectInstance(MobEffects.WITHER, 40, 0))));
         cloud.setOwner(p);
         level.addFreshEntity(cloud);
         level.playSound(null, BlockPos.containing(impact),
@@ -326,7 +325,7 @@ public final class Maus {
                         // Quema bloques inflamables y marca el final.
                         BlockPos endPos = BlockPos.containing(end);
                         if (t % 5 == 0 && level.getBlockState(endPos).isAir()
-                                && level.getBlockState(endPos.below()).isSolidRender()) {
+                                && level.getBlockState(endPos.below()).isSolidRender(level, endPos.below())) {
                             level.setBlockAndUpdate(endPos, Blocks.FIRE.defaultBlockState());
                         }
                         if (t >= dur) {
@@ -747,12 +746,12 @@ public final class Maus {
                     default -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1);
                 };
                 cloud.setPotionContents(new net.minecraft.world.item.alchemy.PotionContents(
-                        java.util.Optional.empty(), java.util.Optional.empty(), List.of(eff), java.util.Optional.empty()));
+                        java.util.Optional.empty(), java.util.Optional.empty(), List.of(eff)));
                 cloud.setOwner(p);
                 level.addFreshEntity(cloud);
                 if (ea == com.myhunterxh.nen.ElementAffinity.FUEGO) {
                     BlockPos at = BlockPos.containing(impact);
-                    if (level.getBlockState(at).isAir() && level.getBlockState(at.below()).isSolidRender()) {
+                    if (level.getBlockState(at).isAir() && level.getBlockState(at.below()).isSolidRender(level, at.below())) {
                         level.setBlockAndUpdate(at, Blocks.FIRE.defaultBlockState());
                     }
                 }
@@ -806,7 +805,7 @@ public final class Maus {
                 pr.setShape("lance");
                 pr.setPierce(5);
                 pr.setColor(NenType.EMITTER.getColor());
-                pr.setTrailAccent(new net.minecraft.core.particles.DustParticleOptions(NenType.EMITTER.getColor(), 1.2F));
+                pr.setTrailAccent(com.myhunterxh.hatsu.Dust.of(NenType.EMITTER.getColor(), 1.2F));
                 p.level().playSound(null, p.blockPosition(),
                         com.myhunterxh.common.registry.ModSounds.vanilla("entity.arrow.shoot"), SoundSource.PLAYERS, 1.0F, 1.4F);
                 return true;

@@ -73,7 +73,7 @@ public final class ShuMining {
     // ── Minar 3×3 ─────────────────────────────────────────────────────────
     private static void mine3x3(ServerPlayer player, ItemStack held, BlockPos origin) {
         Vec3 look = player.getLookAngle();
-        Direction.Axis axis = Direction.getApproximateNearest(look.x, look.y, look.z).getAxis();
+        Direction.Axis axis = Direction.getNearest(look.x, look.y, look.z).getAxis();
         for (int a = -1; a <= 1; a++) {
             for (int b = -1; b <= 1; b++) {
                 if (a == 0 && b == 0) continue;
@@ -85,7 +85,7 @@ public final class ShuMining {
     // ── Picar en direcciones (taladro hacia tu mirada) ────────────────────
     private static void digForward(ServerPlayer player, ItemStack held, BlockPos origin) {
         Vec3 look = player.getLookAngle();
-        Direction facing = Direction.getApproximateNearest(look.x, look.y, look.z);
+        Direction facing = Direction.getNearest(look.x, look.y, look.z);
         BlockPos pos = origin;
         for (int i = 0; i < 2; i++) {           // 2 bloques más de profundidad
             pos = pos.relative(facing);

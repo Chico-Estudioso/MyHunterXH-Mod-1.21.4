@@ -181,7 +181,7 @@ public final class ClanActions {
         no = build(p, clan, kind, plot.turn(), plot.origin());
         if (no != null && clan.buildings.stream().noneMatch(b -> b.origin.equals(plot.origin()))) return no;
         BlockPos to = plot.origin().offset(Building.sizeX(kind, plot.turn()) / 2, 0, Building.sizeZ(kind, plot.turn()) / 2).subtract(clan.banner);
-        Direction way = Direction.getApproximateNearest(to.getX(), 0, to.getZ());
+        Direction way = Direction.getNearest(to.getX(), 0, to.getZ());
         return Clan.tr("raise.done", kind.label(), Clan.tr("way." + way.getName()), (int) Math.sqrt(to.getX() * to.getX() + to.getZ() * to.getZ()));
     }
 

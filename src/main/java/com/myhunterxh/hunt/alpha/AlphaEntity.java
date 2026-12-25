@@ -161,7 +161,7 @@ public class AlphaEntity extends PathfinderMob implements Enemy {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (isBuried()) return false;
-        if (source.getEntity() instanceof Player p) meet(p);
+        if (!level().isClientSide() && source.getEntity() instanceof Player p) meet(p);
         return super.hurt(source, amount);
     }
 
@@ -170,6 +170,7 @@ public class AlphaEntity extends PathfinderMob implements Enemy {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (!(level() instanceof ServerLevel level)) return;
         if (alphaLevel() <= 1) tune(levelAgainst(kind, 0));
         bar(level);
         LivingEntity target = getTarget();

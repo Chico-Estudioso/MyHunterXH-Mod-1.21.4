@@ -147,7 +147,7 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME,
                     getX(), getY(0.6), getZ(), 6, 0.3, 0.5, 0.3, 0.02);
             if (getHealth() > 1.0F) setHealth(getHealth() - 1.0F);
-            else kill(level);
+            else kill();
         }
     }
 

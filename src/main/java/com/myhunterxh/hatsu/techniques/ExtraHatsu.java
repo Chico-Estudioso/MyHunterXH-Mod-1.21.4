@@ -84,8 +84,8 @@ public final class ExtraHatsu {
                 pr.setLifesteal(0.5F, 5.0F + pct * 10.0F);
                 pr.setShape("lance"); // modelo 3D de lanza
                 pr.setRenderScale(0.8F + pct * 0.7F); // más grande cuanto más se cargó
-                pr.setTrailAccent(new net.minecraft.core.particles.DustParticleOptions(0x8B0000, 1.3F));
-                com.myhunterxh.hatsu.NenFlavor.handBurst(p, new net.minecraft.core.particles.DustParticleOptions(0x8B0000, 1.3F), 6);
+                pr.setTrailAccent(com.myhunterxh.hatsu.Dust.of(0x8B0000, 1.3F));
+                com.myhunterxh.hatsu.NenFlavor.handBurst(p, com.myhunterxh.hatsu.Dust.of(0x8B0000, 1.3F), 6);
                 return true;
             }
         });
@@ -161,7 +161,7 @@ public final class ExtraHatsu {
                         com.myhunterxh.hatsu.NenZone.Kind.VOID, scaled(1.0F));
                 // Mini-terremoto: destroza un poco la zona + partículas rosas persistentes.
                 com.myhunterxh.hatsu.HatsuImpact.crater(p.serverLevel(), net.minecraft.core.BlockPos.containing(at), 4);
-                p.serverLevel().sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xFF69B4, 1.4F),
+                p.serverLevel().sendParticles(com.myhunterxh.hatsu.Dust.of(0xFF69B4, 1.4F),
                         at.x, at.y + 0.5, at.z, 40, 4.0, 1.0, 4.0, 0.0);
                 // El pozo ignora la armadura (daño mágico) y precipita a todo lo que esté en el aire.
                 for (LivingEntity t : Aim.near(p.serverLevel(), at, 5.0, p)) {

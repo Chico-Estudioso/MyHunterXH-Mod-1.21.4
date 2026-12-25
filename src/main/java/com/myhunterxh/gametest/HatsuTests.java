@@ -382,7 +382,7 @@ public final class HatsuTests {
         helper.getLevel().getServer().setDifficulty(Difficulty.NORMAL, true);
         ServerPlayer p = MockPlayers.connect(helper.getLevel());
         p.setGameMode(GameType.SURVIVAL);
-        p.setClientLoaded(true);
+        MockPlayers.ready(p);
         INenCapability cap = NenCapabilityProvider.get(p);
         cap.setNenUnlocked(true);
         cap.setNenType(NenType.ENHANCER);

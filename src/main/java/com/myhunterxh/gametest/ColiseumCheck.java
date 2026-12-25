@@ -214,7 +214,7 @@ final class ColiseumCheck {
     private static void dress(int level) {
         p.server.setDifficulty(Difficulty.NORMAL, true);
         p.setGameMode(GameType.SURVIVAL);
-        p.setClientLoaded(true);
+        MockPlayers.ready(p);
         p.removeAllEffects();
         Item[] gear = level >= 23 ? new Item[] {Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS, Items.DIAMOND_SWORD}
                 : new Item[] {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS, Items.IRON_SWORD};

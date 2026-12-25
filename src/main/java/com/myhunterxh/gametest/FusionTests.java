@@ -91,7 +91,7 @@ public final class FusionTests {
             level.getServer().setDifficulty(Difficulty.NORMAL, true);
             p = MockPlayers.connect(level);
             p.setGameMode(GameType.SURVIVAL);
-            p.setClientLoaded(true);
+            MockPlayers.ready(p);
             cap = NenCapabilityProvider.get(p);
             cap.setNenUnlocked(true);
             cap.setNenType(NenType.TRANSMUTER);
