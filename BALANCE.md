@@ -517,7 +517,7 @@ Pide **3 renaceres** y **nivel 100**. Nada de lo que da pega más fuerte.
 | Un jefe de la Fila | 18; en la torcida, 27; sin fin, un sexto más por cada uno |
 | Primera vez que se gana una medalla | 40 por medalla |
 
-Cuesta de 45 (una carta) a 900 (el aura sin luz). Todos los títulos y colores que se compran suman 6.000.
+Cuesta de 45 (una carta) a 900 (el aura sin luz). Todos los títulos y colores que se compran suman 6.350.
 
 <!--MEDIDO-->
 
