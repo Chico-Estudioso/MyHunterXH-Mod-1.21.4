@@ -44,10 +44,14 @@ que hacer, no golpes más fuertes.
 | Prestigio | Ya daba | Deja además |
 |---|---|---|
 | 1 | Habilidad nata, primer mineral | Título **Quien volvió** y aura **Rescoldo** |
-| 2 | Segundo mineral, fundar tu clan | Postura de reposo **Brazos cruzados** |
+| 2 | Segundo mineral | Postura de reposo **Brazos cruzados** |
 | 3 | Tercer mineral, Continente abierto | Posturas **Manos a la espalda** y **Sentarse** · *Primera raza (falta Blockbench)* |
 | 4 | Cuarto mineral | **Estela de ascuas** al correr y **Dos usos de Shu** en cada herramienta de trabajo |
 | 5 | Quinto mineral | Título **Cinco vidas**, aura **Aurora**, **Estela de relámpago** y **Firma** · *Las dos últimas razas (falta Blockbench)* |
+
+![El espejo, una estela, una postura de reposo y la firma](img/prestigio-espejo.jpg)
+
+*Fotos del juego, sacadas por la CI.*
 
 - Todo se pone y se quita en **El espejo**, un botón del Equipo del Cazador. De cada clase se lleva una cosa, y ahí salen también los títulos y auras del Sin Nombre.
 - **Postura de reposo:** sale sola al quedarse quieto un momento. Cualquier cosa que hagas la quita, y no te esconde.

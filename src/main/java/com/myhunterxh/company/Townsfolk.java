@@ -3,6 +3,7 @@ package com.myhunterxh.company;
 import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.entity.ClanMemberEntity;
 import com.myhunterxh.robe.RobeState;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -48,18 +49,22 @@ public final class Townsfolk {
         if (near > NEAR * NEAR || !level.isLoaded(clan.banner)) return;
         for (Member m : clan.members) if (m.away == 0) entity(level, clan, m);
         for (Candidate c : clan.board) entity(level, clan, c.who);
+        entity(level, clan, clan.mauro);
         Roads.second(level, clan);
     }
 
     /** Todavía no es del clan: ha venido a ver. */
-    private static boolean visits(Clan clan, Member m) { return !clan.members.contains(m); }
+    private static boolean visits(Clan clan, Member m) { return m == clan.mauro ? !clan.hasMauro : !clan.members.contains(m); }
+
+    /** La túnica del clan es de quien se ha quedado. Mauro va siempre con sus pieles. */
+    private static CompoundTag clothes(Clan clan, Member m) { return m == clan.mauro || visits(clan, m) ? RobeState.NO_UNIFORM : clan.uniform; }
 
     /** Su figura; si no está, la pone donde le toca estar. Null si está fuera o ese sitio no está cargado. */
     static ClanMemberEntity entity(ServerLevel level, Clan clan, Member m) {
         ClanMemberEntity now = SEEN.get(m.id);
         if (now != null && !now.isRemoved()) {
             if (now.job() != m.job || now.visits() != visits(clan, m)) now.dress(m, visits(clan, m));
-            now.wear(now.visits() ? RobeState.NO_UNIFORM : clan.uniform);
+            now.wear(clothes(clan, m));
             return now;
         }
         SEEN.remove(m.id);
@@ -68,7 +73,7 @@ public final class Townsfolk {
         ClanMemberEntity e = ModEntities.CLAN_MEMBER.get().create(level, EntitySpawnReason.EVENT);
         if (e == null) return null;
         e.dress(m, visits(clan, m));
-        e.wear(e.visits() ? RobeState.NO_UNIFORM : clan.uniform);
+        e.wear(clothes(clan, m));
         e.moveTo(task.at().x, task.at().y, task.at().z, task.yaw(), 0);
         level.addFreshEntity(e);
         SEEN.put(m.id, e);
@@ -84,9 +89,9 @@ public final class Townsfolk {
         }
     }
 
-    /** La gente del clan y quien ha venido a ver. */
+    /** La gente del clan, quien ha venido a ver y Mauro. */
     private static List<Member> everyone(Clan clan) {
-        return java.util.stream.Stream.concat(clan.members.stream(), clan.board.stream().map(c -> c.who)).toList();
+        return java.util.stream.Stream.of(clan.members.stream(), clan.board.stream().map(c -> c.who), java.util.stream.Stream.of(clan.mauro)).flatMap(s -> s).toList();
     }
 
     static void forgetAll() { SEEN.clear(); }
@@ -109,6 +114,12 @@ public final class Townsfolk {
         if (clan.banner == null) return null;
         if (visits(clan, m)) return bySide(level, clan, m);
         long hour = level.getDayTime() % 24_000;
+        if (m == clan.mauro) {
+            Building lodge = clan.first(BuildingKind.PABELLON);
+            if (lodge == null || !lodge.open()) return bySide(level, clan, m);
+            Plan plan = Plans.of(lodge.kind, lodge.level);
+            return hour > DUSK && hour < DAWN ? at(lodge, plan.rests.get(0), true, false) : at(lodge, plan.stations.get((int) (level.getGameTime() / 1_200) % plan.stations.size()), false, true);
+        }
         if (m.hurt > 0) {
             Building ward = clan.first(BuildingKind.ENFERMERIA);
             Task bed = ward == null || !ward.open() ? null : rest(ward, (int) clan.members.stream().filter(o -> o.hurt > 0 && o.id.compareTo(m.id) < 0).count());
@@ -198,6 +209,10 @@ public final class Townsfolk {
     /** El gesto de su oficio. Solo se ve y se oye: lo que produce lo cuenta el reloj. */
     public static void act(ServerLevel level, ClanMemberEntity e) {
         if (e.getRandom().nextInt(4) != 0) return;
+        if (e.isMauro()) {
+            swing(level, e, dust(Blocks.BONE_BLOCK), SoundEvents.AXE_STRIP, 1.2F);
+            return;
+        }
         switch (e.job()) {
             case LENADOR -> swing(level, e, dust(Blocks.OAK_LOG), SoundEvents.AXE_STRIP, 0.9F);
             case MINERO -> swing(level, e, dust(Blocks.STONE), SoundEvents.STONE_HIT, 0.8F);

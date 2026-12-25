@@ -12,6 +12,14 @@ import com.myhunterxh.client.render.PlotPlacer;
 import com.myhunterxh.client.screen.ClanNameScreen;
 import com.myhunterxh.client.screen.ClanScreen;
 import net.minecraft.nbt.CompoundTag;
+import com.myhunterxh.client.screen.ColiseumScreen;
+import com.myhunterxh.client.screen.HuntmasterScreen;
+import com.myhunterxh.client.screen.StarTrialScreen;
+import com.myhunterxh.coliseum.Coliseum;
+import com.myhunterxh.coliseum.ColiseumTravel;
+import com.myhunterxh.common.config.Pace;
+import com.myhunterxh.company.Building;
+import com.myhunterxh.hunt.Trick;
 import com.myhunterxh.nameless.Row;
 import com.myhunterxh.nameless.NamelessTrip;
 import com.myhunterxh.nameless.NamelessDebug;
@@ -33,6 +41,9 @@ import com.myhunterxh.client.screen.ForgeScreen;
 import com.myhunterxh.client.screen.FusionScreen;
 import com.myhunterxh.fusion.Fusions;
 import com.myhunterxh.fusion.Pair;
+import com.myhunterxh.nen.HunterRank;
+import com.myhunterxh.nen.StarState;
+import com.myhunterxh.nen.system.HeavensArena;
 import com.myhunterxh.network.FusionActionPacket;
 import com.myhunterxh.client.screen.GearScreen;
 import com.myhunterxh.client.screen.MirrorScreen;
@@ -327,6 +338,7 @@ public final class ClientCheck {
                 p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSuppressedOutput(),
                         "gamerule doDaylightCycle false");
                 INenCapability cap = NenCapabilityProvider.get(p);
+                cap.stars().setEnrolled(false); // las pruebas de estrella tienen sus fotos: el resto, con el rango de su nivel
                 cap.setCharacterCreated(true);
                 cap.setNenUnlocked(true);
                 cap.setExamCompleted(true);
@@ -357,6 +369,7 @@ public final class ClientCheck {
         int before = STEPS.size();
         if (does("pantallas")) screens(mc);
         if (does("mundo")) {
+            coliseum(mc);
             continent(mc);
             nameless(mc);
         }
@@ -488,7 +501,7 @@ public final class ClientCheck {
         screen(mc, "creador-cadena", () -> creator(HatsuCreatorScreen.Tab.EFFECTS, 17, HatsuCastMode.INSTANT,
                 List.of(CustomEffect.CHAIN, CustomEffect.DASH), List.of(Counterpart.NEN_FAST, Counterpart.LOW_HP_ONLY)));
         screen(mc, "logros", AchievementsScreen::new);
-        String[] tabs = {"telefono", "telefono-gps", "telefono-encargo", "telefono-tarjeta", "telefono-jugadores", "telefono-bestiario"};
+        String[] tabs = {"telefono", "telefono-gps", "telefono-encargo", "telefono-tarjeta", "telefono-jugadores", "telefono-bestiario", "telefono-coliseo"};
         for (int i = 0; i < tabs.length; i++) {
             int tab = i;
             screen(mc, tabs[i], () -> phone().tab(tab));
@@ -587,6 +600,7 @@ public final class ClientCheck {
         }));
         screen(mc, "alquimia-preparados", () -> new AlchemyTableScreen().at(Prep.PAN.id));
         screen(mc, "alquimia-vendas", () -> new AlchemyTableScreen().at(Prep.VENDA_TRANSMUTADOR.id));
+        screen(mc, "alquimia-cebo", () -> new AlchemyTableScreen().at("beast_bait"));
         then(1, () -> inside(mc));
         then(20, () -> photo(mc, "hud-preparado"));
         screen(mc, "paraguas", UmbrellaTreeScreen::new);
@@ -1229,6 +1243,7 @@ public final class ClientCheck {
             screen(mc, "agenda-" + t.id, () -> phone().show(t));
         }
         clan(mc);
+        stars(mc);
         lesson(mc, Teacher.PAIRO, "sombras");
         lesson(mc, Teacher.ILLUMI, "aguante");
     }
@@ -1294,6 +1309,20 @@ public final class ClientCheck {
         then(40, () -> photo(mc, "clan-pueblo-2"));
         then(1, () -> look(mc, new Vec3(1, 3.2, 1), new Vec3(3, 2, -14)));
         then(40, () -> photo(mc, "clan-dojo"));
+        // El pabellón de Mauro, de frente y a media altura.
+        Vec3[] lodge = new Vec3[2];
+        then(1, () -> server(p -> {
+            Clan clan = Clans.of(p.server).owned(p);
+            Building b = clan == null ? null : clan.first(BuildingKind.PABELLON);
+            if (b == null) return;
+            lodge[0] = b.at(-5, 13, -11).getCenter();
+            lodge[1] = b.at(b.kind.width / 2, 3, b.kind.depth / 2).getCenter();
+        }));
+        then(20, () -> {
+            if (lodge[1] == null) error("El pueblo no tiene pabellón");
+            else look(mc, lodge[0].subtract(mc.player.position()), lodge[1].subtract(mc.player.position()));
+        });
+        then(60, () -> photo(mc, "clan-pabellon"));
         // Los mismos, con la túnica de quien fundó el clan.
         then(1, () -> server(p -> {
             RobeState robe = NenCapabilityProvider.get(p).robe();
@@ -1330,6 +1359,144 @@ public final class ClientCheck {
         then(20, () -> photo(mc, "clan-colocar"));
         then(1, PlotPlacer::end);
         then(1, () -> mc.options.renderDistance().set(4));
+    }
+
+    /** Pone algo en los datos que ve la pantalla, sin tocar los del servidor, y le hace la foto. */
+    private static void pretend(Minecraft mc, String name, Consumer<INenCapability> with, Supplier<Screen> open) {
+        Runnable apply = () -> {
+            INenCapability cap = ClientNenData.localPlayer();
+            if (cap != null) with.accept(cap);
+        };
+        then(4, () -> {
+            apply.run();
+            mc.setScreen(open.get());
+        });
+        then(14, () -> {
+            apply.run();
+            mc.getToastManager().clear();
+        });
+        then(1, () -> photo(mc, "gui-" + name));
+        then(1, () -> mc.setScreen(null));
+    }
+
+    /** La prueba de la segunda y la tercera estrella, la de la segunda vida, y Mauro: al llegar, enseñando y comprando. */
+    private static void stars(Minecraft mc) {
+        Consumer<INenCapability> first = cap -> {
+            StarState s = cap.stars();
+            s.load(new CompoundTag());
+            s.setEnrolled(true);
+            s.note(1, Pace.NORMAL);
+            for (String id : List.of("cow", "zombie", "wolf")) s.hunted("minecraft:" + id, Grade.C);
+            var u = Teacher.KILLUA.umbrella();
+            s.practise(u.nodes().get(0).techniqueId(), 46);
+            s.practise(u.nodes().get(1).techniqueId(), 17);
+            cap.innate().setRebirths(0);
+            cap.setArenaFloor(3);
+            cap.setHunterXP(2_140);
+            cap.setHunterRank(HunterRank.STAR_1);
+        };
+        Consumer<INenCapability> second = first.andThen(cap -> {
+            cap.stars().pass(HunterRank.STAR_2);
+            cap.setHunterRank(HunterRank.STAR_2);
+            cap.setHunterXP(4_300);
+            for (Trick t : List.of(Trick.PULSO, Trick.RASTRO)) cap.hunt().learn(t);
+        });
+        Consumer<INenCapability> again = second.andThen(cap -> cap.innate().setRebirths(1));
+        for (int i = 0; i < 4; i++) {
+            int row = i;
+            pretend(mc, "prueba-" + List.of("clan", "caza", "instructor", "coliseo").get(i), first.andThen(cap -> { if (mc.screen instanceof StarTrialScreen s) s.row(row); }), () -> new StarTrialScreen(null).row(row));
+        }
+        pretend(mc, "prueba-tercera", second, () -> new StarTrialScreen(null));
+        pretend(mc, "prueba-segunda-vida", again, () -> new StarTrialScreen(null));
+        pretend(mc, "tarjeta-prueba", first, () -> new HunterCardScreen().at(2));
+        then(1, () -> new HunterCardScreen().at(0));
+
+        Consumer<INenCapability> hunter = cap -> {
+            for (Trick t : List.of(Trick.PULSO, Trick.RASTRO)) cap.hunt().learn(t);
+            while (cap.hunt().feat(Trick.Feat.CLEAN) < 3) cap.hunt().did(Trick.Feat.CLEAN);
+            if (cap.hunt().feat(Trick.Feat.SURPRISE) < 1) cap.hunt().did(Trick.Feat.SURPRISE);
+        };
+        Supplier<Clan> clan = () -> {
+            Clan c = new Clan(mc.player.getUUID(), "Los del Puente");
+            c.banner = mc.player.blockPosition();
+            c.hasMauro = true;
+            Building b = new Building(c.nextId(), BuildingKind.PABELLON, c.banner, net.minecraft.world.level.block.Rotation.NONE);
+            b.begin(1);
+            b.finish();
+            c.buildings.add(b);
+            return c;
+        };
+        then(1, () -> server(p -> {
+            p.getInventory().clearContent();
+            p.getInventory().add(HuntPartItem.create(PartKind.HIDE, "minecraft:cow", Grade.C, 12));
+            p.getInventory().add(HuntPartItem.create(PartKind.HORN, "minecraft:goat", Grade.D, 5));
+            p.getInventory().add(HuntPartItem.create(PartKind.CLAW, "minecraft:wolf", Grade.B, 3));
+        }));
+        pretend(mc, "mauro-llega", cap -> { }, () -> {
+            Clan c = clan.get();
+            c.hasMauro = false;
+            return new HuntmasterScreen(c);
+        });
+        pretend(mc, "mauro-trucos", hunter, () -> new HuntmasterScreen(clan.get()).at(false, 3));
+        pretend(mc, "mauro-piezas", hunter, () -> new HuntmasterScreen(clan.get()).at(true, 0));
+        then(1, () -> server(NenCapabilityProvider::sync));
+        then(5, () -> server(HuntSyncPacket::send));
+    }
+
+    // ── El Coliseo ────────────────────────────────────────────────────────────
+
+    /** Dónde está, cuando el servidor lo dice. */
+    private static volatile BlockPos arena;
+
+    /** La torre por fuera, el vestíbulo con su gente, un combate en la pista y lo que se ve en el mostrador y en el Teléfono. */
+    private static void coliseum(Minecraft mc) {
+        then(5, () -> server(p -> Coliseum.of(p.server).want()));
+        when(() -> {
+            server(p -> arena = Coliseum.of(p.server).site());
+            return arena != null;
+        }, SITE_WAIT, () -> {
+            if (arena == null) error("El Coliseo no se levanta");
+            mc.options.renderDistance().set(9);
+            server(p -> {
+                p.setGameMode(GameType.CREATIVE);
+                ColiseumTravel.bring(p);
+            });
+        });
+        then(40, () -> { });
+        when(() -> arena != null && mc.player.blockPosition().closerThan(arena, 40) && isGroundLoaded(mc), GROUND_WAIT, () -> {
+            if (arena == null || !mc.player.blockPosition().closerThan(arena, 40)) error("No se llega al Coliseo");
+            if (mc.player.isInWall()) error("Al Coliseo se llega dentro de un bloque");
+            Vec3 at = mc.player.position();
+            camera = new ArmorStand(mc.level, at.x, at.y, at.z);
+            look(mc, new Vec3(-68, 30, 62), new Vec3(0, 46, -8));
+        });
+        when(drawn(mc), DRAW_WAIT, () -> photo(mc, "coliseo-fuera"));
+        then(1, () -> look(mc, new Vec3(4.5, 3.4, 3.5), new Vec3(-1, 1.4, -14)));
+        when(drawn(mc), DRAW_WAIT, () -> photo(mc, "coliseo-vestibulo"));
+        then(1, () -> server(p -> {
+            INenCapability cap = NenCapabilityProvider.get(p);
+            cap.setArenaFloor(11);
+            cap.coliseum().setStreak(2);
+            cap.coliseum().setBack(net.minecraft.core.GlobalPos.of(p.level().dimension(), p.blockPosition()));
+            NenCapabilityProvider.sync(p);
+        }));
+        then(10, () -> inside(mc));
+        screen(mc, "coliseo", ColiseumScreen::new);
+        screen(mc, "telefono-coliseo-dentro", () -> phone().tab(6));
+        then(5, () -> server(HeavensArena::requestBout));
+        then(40, () -> {
+            if (mc.player.getY() < arena.getY() + 10) error("En el Coliseo no se sube a la pista");
+            look(mc, new Vec3(-2.5, 5.5, 8.5), new Vec3(6.5, 0.6, -1));
+        });
+        when(drawn(mc), DRAW_WAIT, () -> photo(mc, "coliseo-pista"));
+        then(1, () -> {
+            inside(mc);
+            mc.options.renderDistance().set(4);
+            server(p -> {
+                p.serverLevel().getEntitiesOfClass(com.myhunterxh.entity.MentorEntity.class, p.getBoundingBox().inflate(30)).forEach(net.minecraft.world.entity.Entity::discard);
+                com.myhunterxh.nen.system.Sparring.remove(p.getUUID());
+            });
+        });
     }
 
     /** Una lección a medias, vista desde los ojos de quien aprende. */

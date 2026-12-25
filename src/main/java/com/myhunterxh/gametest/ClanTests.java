@@ -16,6 +16,7 @@ import com.myhunterxh.company.Clans;
 import com.myhunterxh.company.Dispatch;
 import com.myhunterxh.company.Dojo;
 import com.myhunterxh.company.Errand;
+import com.myhunterxh.company.Huntmaster;
 import com.myhunterxh.company.Job;
 import com.myhunterxh.company.Member;
 import com.myhunterxh.company.Mission;
@@ -26,13 +27,22 @@ import com.myhunterxh.company.Recruiting;
 import com.myhunterxh.company.Stock;
 import com.myhunterxh.company.Topic;
 import com.myhunterxh.entity.ClanMemberEntity;
+import com.myhunterxh.hunt.Grade;
+import com.myhunterxh.hunt.HuntState;
+import com.myhunterxh.hunt.PartKind;
+import com.myhunterxh.hunt.Trick;
+import com.myhunterxh.items.HuntPartItem;
 import com.myhunterxh.mentor.lesson.LessonKind;
 import com.myhunterxh.mentor.lesson.Lessons;
 import com.myhunterxh.nen.HunterAttribute;
+import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.capability.NenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.HunterAttributes;
+import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.prestige.Offering;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -40,10 +50,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -92,11 +104,12 @@ public final class ClanTests {
         for (Topic t : Topic.values()) keys.addAll(List.of("topic." + t.id, "topic." + t.id + ".hint"));
         for (Topic t : Topic.values()) if (t != Topic.CASA) keys.add("topic." + t.id + ".how");
         for (String a : List.of("seat", "pay", "pay_poor", "broken", "food", "food_none", "welcome", "teach", "exam", "errand", "wait_works", "bring", "fame", "top",
-                "build", "gather", "fund", "upgrade")) keys.add("advice." + a);
+                "build", "gather", "fund", "upgrade", "mauro")) keys.add("advice." + a);
         for (String d : List.of("rest", "soon", "full", "broken", "no_works", "learns", "no_teacher_ready", "no_teacher", "teaches", "untaught", "no_ore", "no_coal",
                 "no_wares", "hungry", "unpaid", "output")) keys.add("doing." + d);
         for (String way : List.of("north", "south", "east", "west")) keys.add("way." + way);
-        for (String a : List.of("raise", "upgrade", "deposit", "store", "join", "exam", "send", "tab", "wait")) keys.add("ui.do." + a);
+        for (String a : List.of("raise", "upgrade", "deposit", "store", "join", "exam", "send", "tab", "wait", "mauro")) keys.add("ui.do." + a);
+        keys.add("report.mauro");
         for (Stock s : Stock.values()) keys.add("stock." + s.name().toLowerCase(java.util.Locale.ROOT));
         for (Dojo.Trial t : Dojo.Trial.values()) keys.add("trial." + t.name().toLowerCase(java.util.Locale.ROOT));
         for (Errand e : Errand.values()) {
@@ -143,6 +156,22 @@ public final class ClanTests {
         clan.store(Items.BREAD, 64);
         clan.second(RandomSource.create(1));
         if (clan.unpaid || clan.hungry || clan.output(miner) < fed * 0.99) helper.fail("Con dinero y comida otra vez, no se vuelve a lo de siempre");
+        helper.succeed();
+    }
+
+    /** La guía avisa de que Mauro espera en cuanto se ha cazado algo, y su pabellón no se levanta hasta que se queda. */
+    @GameTest(template = FLOOR)
+    public static void mauroComesFirst(GameTestHelper helper) {
+        Clan clan = ClanDebug.start(RandomSource.create(3));
+        stand(clan, BuildingKind.SEDE, 1);
+        NenCapability cap = new NenCapability();
+        if (Advice.next(clan, cap, null).action().startsWith("mauro")) helper.fail("La guía manda a Mauro sin haber cazado nada");
+        if (ClanActions.refusal(clan, BuildingKind.PABELLON) == null) helper.fail("Se levanta el pabellón sin Mauro");
+        cap.hunt().record("minecraft:cow", PartKind.HIDE, Grade.D);
+        if (!Advice.next(clan, cap, null).action().equals("mauro|join")) helper.fail("La guía no dice que Mauro espera: " + Advice.next(clan, cap, null).action());
+        clan.hasMauro = true;
+        if (ClanActions.refusal(clan, BuildingKind.PABELLON) != null) helper.fail("Con Mauro no se puede levantar: " + ClanActions.refusal(clan, BuildingKind.PABELLON).getString());
+        if (Advice.next(clan, cap, null).action().startsWith("mauro")) helper.fail("La guía sigue con Mauro cuando ya se ha quedado");
         helper.succeed();
     }
 
@@ -236,11 +265,11 @@ public final class ClanTests {
             p.teleportTo(at.getX() + 2.5, at.getY(), at.getZ() + 2.5);
             level.setBlockAndUpdate(at, ModBlocks.CLAN_BANNER.get().defaultBlockState());
             Clans clans = Clans.of(level.getServer());
-            cap.innate().setRebirths(1);
             cap.addJenny(NenConfig.COMMON.clanCost.get());
             ClanActions.act(p, "found|Prueba", at);
-            if (clans.owned(p) != null) helper.fail("Se funda con un solo renacer");
-            cap.innate().setRebirths(2);
+            if (clans.owned(p) != null) helper.fail("Se funda sin la primera estrella");
+            cap.setHunterXP(HunterRank.STAR_1.getXpThreshold());
+            NenProgression.recalculate(cap);
             cap.addJenny(-1);
             ClanActions.act(p, "found|Prueba", at);
             if (clans.owned(p) != null) helper.fail("Se funda sin dinero");
@@ -248,12 +277,13 @@ public final class ClanTests {
             ClanActions.act(p, "found|Prueba", at);
             Clan clan = clans.owned(p);
             if (clan == null) {
-                helper.fail("No se puede fundar con dos renaceres y el dinero");
+                helper.fail("No se puede fundar con una estrella y el dinero");
                 return;
             }
             if (cap.getJenny() != 0) helper.fail("Fundarlo no se cobra bien: quedan " + cap.getJenny());
             if (clan.members.size() != 2 || clan.members.stream().noneMatch(m -> m.job == Job.CONSTRUCTOR)) helper.fail("No vienen dos personas, una de ellas constructora");
             if (level.getBlockState(at).getDestroyProgress(p, level, at) != 0) helper.fail("El estandarte de un clan se puede romper");
+            mauro(helper, p, clan, at);
 
             List<String> faults = new ArrayList<>();
             for (int l = 1; l <= BuildingKind.LEVELS; l++) {
@@ -275,6 +305,45 @@ public final class ClanTests {
         });
     }
 
+    /** Mauro se queda en cuanto ve algo cazado, enseña lo que se ha ganado y compra lo justo cada día. */
+    private static void mauro(GameTestHelper helper, ServerPlayer p, Clan clan, BlockPos at) {
+        HuntState hunt = NenCapabilityProvider.get(p).hunt();
+        INenCapability cap = NenCapabilityProvider.get(p);
+        ClanActions.act(p, "mauro|join", BlockPos.ZERO);
+        if (clan.hasMauro) helper.fail("Mauro se queda sin haber visto nada");
+        hunt.record("minecraft:cow", PartKind.HIDE, Grade.D);
+        ClanActions.act(p, "mauro|join", BlockPos.ZERO);
+        if (!clan.hasMauro) helper.fail("Mauro no se queda aunque se le enseñe algo");
+
+        ClanActions.act(p, "mauro|learn|pulso", BlockPos.ZERO);
+        if (hunt.knows(Trick.PULSO)) helper.fail("Pulso firme se aprende sin hacer nada");
+        for (int i = 0; i < Trick.PULSO.times; i++) hunt.did(Trick.PULSO.feat);
+        for (int i = 0; i < Trick.LIMPIO.times; i++) hunt.did(Trick.LIMPIO.feat);
+        ClanActions.act(p, "mauro|learn|pulso", BlockPos.ZERO);
+        ClanActions.act(p, "mauro|learn|limpio", BlockPos.ZERO);
+        if (!hunt.knows(Trick.PULSO)) helper.fail("Pulso firme no se aprende");
+        if (hunt.knows(Trick.LIMPIO)) helper.fail("Corte limpio se aprende sin pabellón");
+
+        int most = NenConfig.COMMON.huntmasterDay.get(), before = cap.getJenny();
+        p.getInventory().add(HuntPartItem.create(PartKind.HIDE, "minecraft:cow", Grade.C, 40));
+        p.getInventory().add(HuntPartItem.create(PartKind.BADGE, "myhunterxh:mafioso_armado", Grade.C, 1));
+        List<ItemStack> wares = Huntmaster.wares(p);
+        if (wares.size() != 1 || wares.get(0).getCount() != 40) helper.fail("Mauro quiere comprar " + wares);
+        String id = Offering.idOf(wares.get(0));
+        ClanActions.act(p, "mauro|sell|" + id + "|64", BlockPos.ZERO);
+        ClanActions.act(p, "mauro|sell|" + id + "|64", BlockPos.ZERO);
+        int paid = cap.getJenny() - before;
+        if (paid != most * Huntmaster.price(Grade.C, 0) || Huntmaster.wares(p).get(0).getCount() != 40 - most) helper.fail("Vender 40 piezas paga " + paid + " y quedan " + Huntmaster.wares(p));
+        cap.addJenny(-paid);
+        Vec3 here = p.position();
+        p.setPos(here.add(400, 0, 0));
+        hunt.sell(clan.day() - 1, 1); // otro día: vuelve a comprar, pero solo en persona
+        ClanActions.act(p, "mauro|sell|" + id + "|1", BlockPos.ZERO);
+        if (cap.getJenny() != 0) helper.fail("Mauro compra a distancia");
+        p.setPos(here);
+        p.getInventory().clearContent();
+    }
+
     /** La gente se ve, trabaja donde toca, y se le puede dar clase. */
     private static void seen(GameTestHelper helper, ServerPlayer p, Clan clan, BlockPos at) {
         ServerLevel level = helper.getLevel();
@@ -282,7 +351,8 @@ public final class ClanTests {
         for (int i = 1; i < 12; i++) helper.runAfterDelay(i * 10L, p::doTick);
         helper.runAfterDelay(120, () -> {
             List<ClanMemberEntity> all = level.getEntitiesOfClass(ClanMemberEntity.class, new AABB(at).inflate(60));
-            int people = clan.members.size() + clan.board.size();
+            int people = clan.members.size() + clan.board.size() + 1; // y Mauro
+            if (all.stream().filter(ClanMemberEntity::isMauro).count() != 1) helper.fail("Mauro no está en su clan");
             if (all.size() != people) helper.fail("Son " + people + " y se ven " + all.size() + ": " + ClanDebug.missing(level, clan, all));
             Member pupil = clan.members.stream().filter(m -> m.job == Job.INSTRUCTOR).findFirst().orElseThrow();
             Building dojo = clan.first(BuildingKind.DOJO);

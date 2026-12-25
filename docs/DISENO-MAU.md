@@ -3,6 +3,10 @@
 Documento de seguimiento del sistema de **Maus**. Los Maus **son técnicas** 触 (no bestias/entidades):
 la habilidad de firma de bajo coste por tipo de Nen, que el jugador lanza con **Shift + clic derecho**.
 
+![Elegir el Mau y elegir el Shu](img/mau-shu.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 ## Visión (lo que buscamos)
 
 - Cada jugador puede **coleccionar y ELEGIR** entre varios Maus **de su tipo de Nen** (uno activo).

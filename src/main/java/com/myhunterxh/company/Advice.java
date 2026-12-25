@@ -17,7 +17,7 @@ import java.util.List;
  */
 public record Advice(Component text, String action) {
     /** Por este orden se levanta un pueblo: primero comer y dormir, luego lo que da dinero, y con eso el dojo. */
-    private static final List<BuildingKind> ORDER = List.of(BuildingKind.SEDE, BuildingKind.HUERTO, BuildingKind.CASA, BuildingKind.CASA, BuildingKind.MINA,
+    private static final List<BuildingKind> ORDER = List.of(BuildingKind.SEDE, BuildingKind.HUERTO, BuildingKind.CASA, BuildingKind.PABELLON, BuildingKind.CASA, BuildingKind.MINA,
             BuildingKind.MERCADO, BuildingKind.DOJO, BuildingKind.CASA, BuildingKind.ASERRADERO, BuildingKind.FRAGUA, BuildingKind.CASA, BuildingKind.ENFERMERIA,
             BuildingKind.EMBARCADERO, BuildingKind.CASA);
 
@@ -35,6 +35,7 @@ public record Advice(Component text, String action) {
         if (broken != null) return of("broken", "tab|OBRAS|" + broken.id, broken.kind.label());
         if (clan.hungry && clan.has(BuildingKind.HUERTO)) return of(Stock.carries(bag) ? "food" : "food_none", Stock.carries(bag) ? "store" : "");
 
+        if (!clan.hasMauro && cap != null && Huntmaster.refusal(cap.hunt()) == null) return of("mauro", "mauro|join");
         for (Candidate c : clan.board) if (Recruiting.ready(clan, c)) return of("welcome", "join|" + c.who.id, c.who.name);
         if (cap != null) {
             for (Member m : clan.members) {

@@ -81,7 +81,8 @@ public interface INenCapability {
 
     int getHunterXP();
     void setHunterXP(int xp);
-    void addHunterXP(int amount);
+    /** Devuelve lo que ha ganado de verdad: quien ha renacido aprende más deprisa, y el ritmo del mundo también cuenta. */
+    int addHunterXP(int amount);
 
     HunterRank getHunterRank();
     void setHunterRank(HunterRank rank);
@@ -440,6 +441,12 @@ public interface INenCapability {
 
     /** Su túnica, sus pegatinas y lo que ha decidido no enseñar. */
     com.myhunterxh.robe.RobeState robe();
+
+    /** Lo que lleva hecho para sus pruebas de estrella en esta vida. */
+    com.myhunterxh.nen.StarState stars();
+
+    /** Su sitio en el Coliseo: si ya ha estado, a dónde vuelve y cuándo puede ir otra vez. */
+    com.myhunterxh.coliseum.ColiseumPass coliseum();
 
     /** El color con el que se ve su aura: el de su tipo o, si se ha puesto otro, ese. */
     default int auraColor() {

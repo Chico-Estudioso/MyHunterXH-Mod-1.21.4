@@ -9,6 +9,10 @@
 > `burst()` (polvo de color) + sonido genérico. El "rework" consiste sobre todo en darles
 > **partícula/proyectil propio, animación de lanzamiento y sonido temático**.
 
+![Seis de las diez posturas de carga](img/hatsu-cargas.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 ## Leyenda de estado
 - ✅ **Mecánica OK** — hace lo que promete su nombre.
 - 🎨 **Falta identidad** — funciona pero su efecto visual es genérico (`burst`), sin animación/proyectil propio.

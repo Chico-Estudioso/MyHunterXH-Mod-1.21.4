@@ -3,6 +3,7 @@ package com.myhunterxh.story.underworld;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.system.StarTrials;
 
 /**
  * Los capítulos del arco 2, en orden. El que toca se guarda en la capability ({@code storyChapter}); aquí solo está
@@ -78,7 +79,10 @@ public enum UnderworldChapter {
     /** Qué hay que hacer ahora, en una frase. */
     public String objective(INenCapability cap) {
         if (this == FIN && UnderworldEnding.of(cap) != null) return UnderworldEnding.of(cap).summary;
-        if (!rankReached(cap)) return "Alcanza el rango " + rank.getDisplayName() + ".";
+        if (!rankReached(cap)) {
+            String trial = StarTrials.next(cap) == rank ? StarTrials.summary(cap, rank) : "";
+            return "Alcanza el rango " + rank.getDisplayName() + (trial.isEmpty() ? "." : ". Te falta: " + trial + ". Lo tienes en tu Tarjeta de Cazador.");
+        }
         if (this == PUERTO) {
             return objective + " (" + cap.getStoryProgress() + "/" + NenConfig.COMMON.storyJobs.get() + ").";
         }

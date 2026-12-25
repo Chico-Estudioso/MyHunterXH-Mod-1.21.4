@@ -86,10 +86,10 @@ public enum NenAchievements {
         for (NenAchievements a : values()) {
             if (cap.isAchievementCompleted(a.id)) continue;
             if (a.met(cap) && cap.addCompletedAchievement(a.id)) {
-                cap.addHunterXP(a.xpReward);
+                int xp = cap.addHunterXP(a.xpReward);
                 NenProgression.recalculate(cap);
                 player.displayClientMessage(Component.literal(
-                        "§6✦ Logro de Nen: §e" + a.title + " §7(+" + a.xpReward + " XP)"), false);
+                        "§6✦ Logro de Nen: §e" + a.title + " §7(+" + xp + " XP)"), false);
                 player.level().playSound(null, player.blockPosition(),
                         ModSounds.vanilla("ui.toast.challenge_complete"), SoundSource.PLAYERS, 0.7F, 1.0F);
                 any = true;

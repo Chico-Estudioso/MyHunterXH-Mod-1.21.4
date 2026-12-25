@@ -117,6 +117,10 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final com.myhunterxh.nameless.NamelessState nameless = new com.myhunterxh.nameless.NamelessState();
     private final com.myhunterxh.fusion.FusionState fusion = new com.myhunterxh.fusion.FusionState();
     private final com.myhunterxh.robe.RobeState robe = new com.myhunterxh.robe.RobeState();
+    private final com.myhunterxh.nen.StarState stars = new com.myhunterxh.nen.StarState();
+    private final com.myhunterxh.coliseum.ColiseumPass coliseum = new com.myhunterxh.coliseum.ColiseumPass();
+    /** Lo que le falta al ritmo lento para dar otro punto de experiencia. No se guarda. */
+    private double xpRest;
     private final Map<String, Integer> trainingBest = new HashMap<>();
     private final Map<String, Long> trainingDay = new HashMap<>();
 
@@ -201,11 +205,18 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public int getHunterXP() { return hunterXP; }
     @Override public void setHunterXP(int xp) { this.hunterXP = Math.max(0, xp); }
     /** Quien ha renacido recorre más deprisa el camino que ya se sabe. */
-    @Override public void addHunterXP(int amount) {
+    @Override public int addHunterXP(int amount) {
         if (amount > 0 && innate.formerLevel() > hunterLevel) {
             amount = (int) Math.round(amount * com.myhunterxh.common.config.NenConfig.COMMON.rebirthXp.get());
         }
+        com.myhunterxh.common.config.Pace pace = com.myhunterxh.common.config.Pace.current();
+        if (amount > 0 && pace != com.myhunterxh.common.config.Pace.NORMAL) {
+            double exact = amount * pace.xp + xpRest;
+            amount = (int) exact;
+            xpRest = exact - amount;
+        }
         setHunterXP(this.hunterXP + amount);
+        return amount;
     }
 
     @Override public HunterRank getHunterRank() { return hunterRank; }
@@ -277,6 +288,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public int getAbilityUsage(String abilityId) { return abilityUsage.getOrDefault(abilityId, 0); }
     @Override public void incrementAbilityUsage(String abilityId) {
         abilityUsage.merge(abilityId, 1, Integer::sum);
+        // Para las pruebas de estrella solo cuenta lo que se lanza peleando.
+        if (stars.isEnrolled() && com.myhunterxh.hatsu.custom.CustomHatsuCast.isInCombat(this)) stars.practise(abilityId, 1);
     }
     @Override public Map<String, Integer> getOwnedCards() { return ownedCards; }
     @Override public int getCardCount(String cardId) { return ownedCards.getOrDefault(cardId, 0); }
@@ -465,6 +478,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public com.myhunterxh.prestige.PrestigeState prestige() { return prestige; }
     @Override public com.myhunterxh.expedition.ExpeditionState expedition() { return expedition; }
     @Override public com.myhunterxh.robe.RobeState robe() { return robe; }
+    @Override public com.myhunterxh.nen.StarState stars() { return stars; }
+    @Override public com.myhunterxh.coliseum.ColiseumPass coliseum() { return coliseum; }
     @Override public com.myhunterxh.nameless.NamelessState nameless() { return nameless; }
     @Override public com.myhunterxh.fusion.FusionState fusion() { return fusion; }
 
@@ -612,6 +627,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.nameless.copyFrom(other.nameless());
         this.fusion.copyFrom(other.fusion());
         this.robe.copyFrom(other.robe());
+        this.stars.copyFrom(other.stars());
+        this.coliseum.copyFrom(other.coliseum());
         for (IslandZone zone : IslandZone.sectors()) {
             this.trainingBest.put(zone.id, other.getTrainingBest(zone.id));
             this.trainingDay.put(zone.id, other.getTrainingDay(zone.id));
@@ -788,6 +805,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.put("nameless", nameless.save());
         tag.put("fusion", fusion.save());
         tag.put("robe", robe.save());
+        tag.put("stars", stars.save());
+        tag.put("coliseum", coliseum.save());
         CompoundTag training = new CompoundTag();
         for (IslandZone zone : IslandZone.sectors()) {
             if (getTrainingBest(zone.id) > 0) training.putInt(zone.id, getTrainingBest(zone.id));
@@ -982,6 +1001,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         nameless.load(tag.getCompound("nameless"));
         fusion.load(tag.getCompound("fusion"));
         robe.load(tag.getCompound("robe"));
+        stars.load(tag.getCompound("stars"));
+        coliseum.load(tag.getCompound("coliseum"));
         CompoundTag training = tag.getCompound("islandTraining");
         trainingBest.clear();
         trainingDay.clear();

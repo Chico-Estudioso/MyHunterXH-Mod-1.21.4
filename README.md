@@ -4,6 +4,8 @@ Un mod de Minecraft (**NeoForge 1.21.4**) que recrea el sistema de **Nen** de *H
 conviértete en Cazador, despierta tu aura, sube de rango y domina técnicas propias. El mod apuesta por
 mantener la esencia **vanilla** de Minecraft y añadir sistemas encima (efectos 3D **opcionales**).
 
+![Cargar un Hatsu, tu clan, los jefes, tu túnica, el Continente Oscuro y el Sin Nombre](docs/img/portada.jpg)
+
 ## Qué ofrece
 
 - **Sistema de Nen completo** — tipo de Nen (6 tipos + hexágono de compatibilidad), aura y las técnicas

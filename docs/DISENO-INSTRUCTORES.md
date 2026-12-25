@@ -2,6 +2,10 @@
 
 Bloque 11 del [plan](PLAN-NUEVA-ERA.md). Primero lo que estaba mal, con el código delante; luego cómo queda.
 
+![Hablar con quien te enseña, su ficha en el Teléfono y dos lecciones](img/instructores.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 ## Lo que estaba mal
 
 | # | Qué pasaba | Por qué importa |

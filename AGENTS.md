@@ -109,6 +109,13 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 39. **Sonidos**: uno nuevo es una línea en `ModSounds`, su función en `art_templates/sounds/generar.py` (que escribe el `.ogg`), su entrada en `sounds.json` y su subtítulo en los dos idiomas; `SoundTests`
     falla si falta algo. En mono y hechos desde cero: nada de audio de otros. Se tocan con `ModSounds.play`; la voz de un tipo al lanzar, con `CastAnim.voice`.
 
+40. **Ritmo** (`docs/DISENO-RITMO.md`): qué pide cada estrella vive solo en `nen/system/StarTrials`; lo hecho en esta vida, en `nen/StarState`. La experiencia nunca espera, solo la estrella, y **nada puede
+    quedar cerrado**: lo que se pida tiene que poder hacerse siempre (`StarTests.nothingLocksItself`). Las pruebas son para personas con `enrolled`: ni enemigos ni jugadores de prueba. Un truco de Mauro es una entrada
+    en `hunt/Trick` y sus textos; no pega más fuerte. **El Coliseo es uno**: su plano, en `ColiseumPlan`; quién pelea dónde, en `ColiseumTravel`. Mirar sus líneas `COLISEO`. Lo que da
+    experiencia o piden las pruebas pasa por `Pace`. Para probar: `/hxh estrella <n>` y `/hxh coliseo [piso]`.
+41. **Documentos con imágenes**: un documento de diseño enseña lo que cuenta con `![qué se ve](img/x.png)`. Las fotos salen de la CI (`CLIENTE_JPG`), juntas en una lámina de menos de 1 MB en `docs/img/`.
+    Se cambian cuando cambia lo que enseñan. Decir si es foto del juego, dibujo o boceto.
+
 ## Estado del proyecto (traspaso de sesión)
 
 > **📍 Mapa maestro al día:** ver **[`docs/ESTADO-DEL-MOD.md`](docs/ESTADO-DEL-MOD.md)** — estado de TODOS los

@@ -6,7 +6,6 @@ import com.myhunterxh.client.render.PlotPlacer;
 import com.myhunterxh.client.ui.GuiActor;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.registry.ModBlocks;
-import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.company.Advice;
 import com.myhunterxh.company.Building;
 import com.myhunterxh.company.BuildingKind;
@@ -25,7 +24,6 @@ import com.myhunterxh.company.Staff;
 import com.myhunterxh.company.Stock;
 import com.myhunterxh.company.Topic;
 import com.myhunterxh.company.Works;
-import com.myhunterxh.entity.ClanMemberEntity;
 import com.myhunterxh.mentor.Teacher;
 import com.myhunterxh.nen.HunterAttribute;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -34,7 +32,6 @@ import com.myhunterxh.robe.RobeState;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -43,11 +40,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -70,7 +65,7 @@ public class ClanScreen extends PickScreen {
     private Component note = CommonComponents.EMPTY;
     /** Quién va al encargo que se está mirando. */
     private final Set<UUID> team = new LinkedHashSet<>();
-    private final Map<UUID, ClanMemberEntity> faces = new HashMap<>();
+    private final MemberFigure figure = new MemberFigure();
     private final GuiActor actor = new GuiActor();
     /** Despedir a alguien o mudarse pide pulsar dos veces. */
     private Object sure;
@@ -136,6 +131,7 @@ public class ClanScreen extends PickScreen {
         switch (tab) {
             case SEDE -> out.addAll(clan.log);
             case GENTE -> {
+                if (clan.banner != null) out.add(clan.mauro);
                 out.addAll(clan.members);
                 out.addAll(clan.board);
             }
@@ -237,6 +233,10 @@ public class ClanScreen extends PickScreen {
         if (row instanceof Report r) {
             cell(g, x, y, w, h, on, hover, tone(r));
             NenUI.fitText(g, this.font, r.text(), x + 6, ty, w - 8, on ? GOLD : r.tone() < 0 ? BAD : r.tone() > 0 ? GOOD : TEXT);
+        } else if (row == clan.mauro) {
+            cell(g, x, y, w, h, on, hover, HuntmasterScreen.FUR);
+            NenUI.fitText(g, this.font, Component.literal(clan.mauro.name), x + 7, ty, 56, color);
+            NenUI.fitText(g, this.font, Clan.tr(clan.hasMauro ? "mauro.job" : "mauro.waits"), x + 66, ty, w - 70, clan.hasMauro ? DIM : GOLD);
         } else if (row instanceof Member m) {
             cell(g, x, y, w, h, on, hover, m.job.color);
             String rank = m.stars < 0 ? "" : "★" + m.stars;
@@ -297,6 +297,7 @@ public class ClanScreen extends PickScreen {
     protected void detail(GuiGraphics g, int i, int x, int y, int w, int h, int mouseX, int mouseY) {
         Object row = rows.get(i);
         if (tab == Tab.SEDE) seat(g, x, y, w);
+        else if (row == clan.mauro) huntmaster(g, x, y, w, h, mouseX, mouseY);
         else if (tab == Tab.DOJO && row instanceof Member m) pupil(g, m, x, y, w);
         else if (row instanceof Member m) member(g, m, x, y, w, mouseX, mouseY);
         else if (row instanceof Candidate c) candidate(g, c, x, y, w, mouseX, mouseY);
@@ -337,13 +338,8 @@ public class ClanScreen extends PickScreen {
 
     private void face(GuiGraphics g, Member m, int x, int y, int w, int h, int mouseX, int mouseY) {
         stage(g, x, y, w, h, m.job.color & 0xFFFFFF);
-        ClanMemberEntity e = faces.computeIfAbsent(m.id, id -> this.minecraft.level == null ? null : ModEntities.CLAN_MEMBER.get().create(this.minecraft.level, EntitySpawnReason.LOAD));
-        if (e == null || this.minecraft.player == null) return;
-        e.dress(m);
         INenCapability cap = ClientNenData.localPlayer();
-        e.wear(cap == null || clan.member(m.id) == null ? RobeState.NO_UNIFORM : cap.robe().uniform());
-        e.tickCount = this.minecraft.player.tickCount;
-        NenUI.entityModel(g, x + 2, y + 4, x + w - 2, y + h - 3, mouseX, mouseY, e);
+        figure.render(g, m, cap == null || clan.member(m.id) == null ? RobeState.NO_UNIFORM : cap.robe().uniform(), x + 2, y + 4, x + w - 2, y + h - 3, mouseX, mouseY);
     }
 
     /** Nombre, forma de ser, rango y tipo. Devuelve por dónde se sigue. */
@@ -367,6 +363,13 @@ public class ClanScreen extends PickScreen {
         lines(g, ui("record", m.days, m.missions), tx, ty + 46, tw - 78, 2, DIM);
         hexagon(g, m, x + w - 38, y + 48, 30);
         lines(g, m.job.what(), x, y + 104, w, 2, TEXT);
+    }
+
+    private void huntmaster(GuiGraphics g, int x, int y, int w, int h, int mouseX, int mouseY) {
+        stage(g, x, y, 100, h, HuntmasterScreen.FUR);
+        figure.render(g, clan.mauro, RobeState.NO_UNIFORM, x + 2, y + 6, x + 98, y + h - 4, mouseX, mouseY);
+        g.drawString(this.font, Clan.tr("mauro.sign", clan.mauro.name), x + 108, y + 4, HuntmasterScreen.FUR, false);
+        lines(g, Clan.tr(clan.hasMauro ? "mauro.what" : "mauro.waits_what"), x + 108, y + 20, w - 108, 9, TEXT);
     }
 
     private void hexagon(GuiGraphics g, Member m, int cx, int cy, int r) {
@@ -611,6 +614,8 @@ public class ClanScreen extends PickScreen {
                 if (sure != PURSE) note = ui("move_sure");
                 twice(PURSE, "move");
             }));
+        } else if (row == clan.mauro) {
+            out.add(new Act(Clan.tr("mauro.talk"), x + 108, y - 1, w - 108, 17, true, () -> this.minecraft.setScreen(new HuntmasterScreen(clan))));
         } else if (tab == Tab.DOJO && row instanceof Member m) {
             INenCapability cap = ClientNenData.localPlayer();
             if (m.job == Job.INSTRUCTOR && cap != null) for (HunterAttribute a : HunterAttribute.values()) {

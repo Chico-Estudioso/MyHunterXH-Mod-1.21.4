@@ -1,7 +1,6 @@
 package com.myhunterxh.nen.system;
 
 import com.myhunterxh.common.config.NenConfig;
-import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.capability.INenCapability;
 
 /**
@@ -59,7 +58,7 @@ public final class NenProgression {
     public static void recalculate(INenCapability cap) {
         int level = levelFromXp(cap.getHunterXP());
         cap.setHunterLevel(level);
-        cap.setHunterRank(HunterRank.fromXp(cap.getHunterXP(), cap.isNenUnlocked()));
+        cap.setHunterRank(StarTrials.rank(cap));
 
         // Curva continua: maxAuraForLevel ya incorpora el crecimiento por nivel (sin saltos).
         float maxAura = maxAuraForLevel(level);

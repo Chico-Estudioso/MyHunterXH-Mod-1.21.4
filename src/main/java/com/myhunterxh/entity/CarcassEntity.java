@@ -53,6 +53,8 @@ public class CarcassEntity extends Entity {
     private int preyLevel = 1;
     private float[] wounds = new float[Wound.COUNT];
     private boolean unseen;
+    /** Ya se le ha salvado una parte con Aprovecharlo todo. */
+    private boolean salvaged;
     private long seed;
     private int[] results = new int[0];
     private int wait;
@@ -103,6 +105,13 @@ public class CarcassEntity extends Entity {
     public double steady() { return steady; }
     public void setSteady(double value) { steady = value; }
     public boolean belongsTo(Player p) { return p.getUUID().equals(hunter); }
+
+    /** Una sola vez por cuerpo: la parte perdida que se aprovecha de todos modos. */
+    public boolean salvage() {
+        boolean can = !salvaged;
+        salvaged = true;
+        return can;
+    }
 
     /** Apunta cómo ha salido una parte. Cuando no queda nada que sacar, el cuerpo se va. */
     public void settle(int part, Grade grade) {
@@ -182,6 +191,7 @@ public class CarcassEntity extends Entity {
         tag.putInt("PreyLevel", preyLevel);
         for (Wound w : Wound.values()) tag.putFloat("Wound_" + w.id, wounds[w.ordinal()]);
         tag.putBoolean("Unseen", unseen);
+        tag.putBoolean("Salvaged", salvaged);
         tag.putLong("Seed", seed);
         tag.putIntArray("Results", results);
         tag.putInt("Wait", wait);
@@ -196,6 +206,7 @@ public class CarcassEntity extends Entity {
         preyLevel = Math.max(1, tag.getInt("PreyLevel"));
         for (Wound w : Wound.values()) wounds[w.ordinal()] = tag.getFloat("Wound_" + w.id);
         unseen = tag.getBoolean("Unseen");
+        salvaged = tag.getBoolean("Salvaged");
         seed = tag.getLong("Seed");
         wait = tag.getInt("Wait");
         life = tag.getInt("Life");

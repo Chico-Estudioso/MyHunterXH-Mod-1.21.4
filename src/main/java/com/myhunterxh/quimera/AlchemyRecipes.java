@@ -1,9 +1,16 @@
 package com.myhunterxh.quimera;
 
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.company.Huntmaster;
+import com.myhunterxh.hunt.Grade;
+import com.myhunterxh.hunt.PartKind;
+import com.myhunterxh.hunt.Trick;
+import com.myhunterxh.items.HuntGrade;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.prestige.Pouch;
 import com.myhunterxh.story.underworld.UnderworldStory;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +22,7 @@ import java.util.function.Predicate;
 
 /**
  * Registro y utilidades de las recetas de la Mesa de Alquimia. Las recetas se resuelven leyendo el
- * inventario del jugador (sin BlockEntity): se comprueban los ingredientes, se consumen y se entrega
+ * inventario y el zurrón del jugador (sin BlockEntity): se comprueban los ingredientes, se consumen y se entrega
  * la salida.
  *
  * <p>Primera tanda: (1) vial de aura máxima, (2) álbum de cromos (Card Book), (3) Manzana de Nen.
@@ -82,6 +89,12 @@ public final class AlchemyRecipes {
         prep(Prep.LENTE, ModItems.SILVER_DISC.get(), 1);
         prep(Prep.GOMINOLA, ModItems.QUETELIN_CUBE.get(), 1);
 
+        // Lo que enseña Mauro: con piezas de caza corrientes, un Cebo o un vial.
+        RECIPES.add(new AlchemyRecipe("beast_bait", AlchemyRecipe.Group.PREPARADOS, List.of(
+                pieces(Grade.D, Grade.C, 2), AlchemyRecipe.Ingredient.of(Items.WHEAT, 1)), () -> new ItemStack(ModItems.BEAST_BAIT.get(), 2)));
+        RECIPES.add(new AlchemyRecipe("beast_vial", AlchemyRecipe.Group.PREPARADOS, List.of(
+                pieces(Grade.C, Grade.B, 3), AlchemyRecipe.Ingredient.of(Items.GLASS_BOTTLE, 1)), () -> new ItemStack(ModItems.AURA_VIAL.get())));
+
         // Vendas de ligamento: la seda de un tipo y dos Vendas de Nen.
         for (NenType type : NenType.hexagon()) {
             Prep wrap = Prep.wrap(type);
@@ -99,8 +112,24 @@ public final class AlchemyRecipes {
                 () -> new ItemStack(prep.item())));
     }
 
-    /** ¿Conoce el jugador esta receta? Todas menos la del taller, que se gana en la historia. */
+    /** Piezas de bestia entre esas dos letras. Las mejores no entran: que nadie gaste una S sin querer. */
+    private static AlchemyRecipe.Ingredient pieces(Grade from, Grade to, int count) {
+        return new AlchemyRecipe.Ingredient(s -> Huntmaster.buys(s) && HuntGrade.of(s).atLeast(from) && to.atLeast(HuntGrade.of(s)),
+                ModItems.HUNT_PARTS.get(PartKind.HIDE).get(), count, Component.translatable("screen.myhunterxh.alchemy_table.pieces", from.name(), to.name()));
+    }
+
+    /** El truco de Mauro que la enseña, o null. */
+    public static Trick trickOf(AlchemyRecipe recipe) {
+        return switch (recipe.id()) {
+            case "beast_bait" -> Trick.CEBO;
+            case "beast_vial" -> Trick.DESTILAR;
+            default -> null;
+        };
+    }
+
+    /** ¿Conoce el jugador esta receta? Todas menos la del taller, que se gana en la historia, y las que enseña Mauro. */
     public static boolean isKnown(INenCapability cap, AlchemyRecipe recipe) {
+        if (trickOf(recipe) != null) return cap.hunt().knows(trickOf(recipe));
         return !recipe.id().equals(WORKSHOP_FORMULA) || UnderworldStory.knowsWorkshopFormula(cap);
     }
 
@@ -117,13 +146,7 @@ public final class AlchemyRecipes {
 
     // ── Matcher sobre el inventario del jugador ─────────────────────────────────
 
-    public static int count(Player p, Predicate<ItemStack> match) {
-        int n = 0;
-        for (ItemStack s : p.getInventory().items) {
-            if (!s.isEmpty() && match.test(s)) n += s.getCount();
-        }
-        return n;
-    }
+    public static int count(Player p, Predicate<ItemStack> match) { return Pouch.count(p, match); }
 
     /** True si el jugador tiene todos los ingredientes de la receta. */
     public static boolean hasIngredients(Player p, AlchemyRecipe recipe) {
@@ -137,14 +160,8 @@ public final class AlchemyRecipes {
     public static void consume(Player p, AlchemyRecipe recipe) {
         for (AlchemyRecipe.Ingredient ing : recipe.ingredients()) {
             int need = ing.count();
-            for (ItemStack s : p.getInventory().items) {
-                if (need <= 0) break;
-                if (!s.isEmpty() && ing.match().test(s)) {
-                    int take = Math.min(need, s.getCount());
-                    s.shrink(take);
-                    need -= take;
-                }
-            }
+            for (Grade grade : Grade.values()) need = Pouch.spend(p, s -> ing.match().test(s) && HuntGrade.of(s) == grade, need); // de las piezas, primero las peores
+            Pouch.spend(p, ing.match(), need);
         }
     }
 }

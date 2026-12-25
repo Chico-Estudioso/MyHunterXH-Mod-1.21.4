@@ -90,8 +90,7 @@ public final class UnderworldStory {
         }
         if (busy(p)) return;
         if (!chapter.rankReached(cap)) {
-            line(p, Voices.corredor("Para lo que viene ahora te falta cartel. Vuelve con el rango "
-                    + chapter.rank.getDisplayName() + "."));
+            line(p, Voices.corredor("Para lo que viene ahora te falta cartel. " + chapter.objective(cap)));
             return;
         }
         switch (chapter) {
@@ -224,13 +223,12 @@ public final class UnderworldStory {
         if (UnderworldChapter.of(cap) != done) return;
         NenConfig c = NenConfig.COMMON;
         UnderworldChapter next = done.next();
-        int xp = c.storyXpPerChapter.get() * done.number();
+        int xp = cap.addHunterXP(c.storyXpPerChapter.get() * done.number());
         int jenny = c.storyJennyPerChapter.get() * done.number();
         cap.setStoryChapter(next.id());
         boolean pending = done == UnderworldChapter.VENA || done == UnderworldChapter.TALLER && rewardPending(cap);
         cap.setStoryProgress(pending ? REWARD_PENDING : 0);
         if (next == UnderworldChapter.FIN) cap.setStoryStage(STAGE_RESOLVED);
-        cap.addHunterXP(xp);
         cap.addJenny(jenny);
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(p);

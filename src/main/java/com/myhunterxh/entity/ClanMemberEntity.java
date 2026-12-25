@@ -1,6 +1,9 @@
 package com.myhunterxh.entity;
 
+import com.myhunterxh.coliseum.ColiseumCrowd;
+import com.myhunterxh.coliseum.ColiseumTravel;
 import com.myhunterxh.company.Clans;
+import com.myhunterxh.company.Huntmaster;
 import com.myhunterxh.company.Job;
 import com.myhunterxh.company.Member;
 import com.myhunterxh.company.Townsfolk;
@@ -48,6 +51,8 @@ public class ClanMemberEntity extends AbstractNenNpc implements Coach {
     private double nearest;
     private net.minecraft.world.phys.Vec3 bound = net.minecraft.world.phys.Vec3.ZERO;
     private boolean visits;
+    /** Su puesto en el Coliseo, o -1 si es del clan. */
+    private int post = -1;
 
     public ClanMemberEntity(EntityType<? extends ClanMemberEntity> type, Level level) { super(type, level); }
 
@@ -71,8 +76,19 @@ public class ClanMemberEntity extends AbstractNenNpc implements Coach {
         entityData.set(DATA_ID, Optional.of(m.id));
         entityData.set(DATA_SEED, m.seed);
         entityData.set(DATA_JOB, m.job.ordinal());
-        setCustomName(visitor ? Component.translatable("clan.myhunterxh.visitor", m.name) : Component.literal(m.name));
+        setCustomName(m.seed == Huntmaster.SEED ? Component.translatable("clan.myhunterxh.mauro.sign", m.name)
+                : visitor ? Component.translatable("clan.myhunterxh.visitor", m.name) : Component.literal(m.name));
     }
+
+    /** Trabaja o mira en el Coliseo: de ahí no se mueve. */
+    public void postAt(int post, long seed, Component name, Posture posture) {
+        this.post = post;
+        entityData.set(DATA_SEED, seed);
+        setCustomName(name);
+        setPosture(posture);
+    }
+
+    public int post() { return post; }
 
     /** Se pone esa túnica, o ninguna si está vacía. */
     public void wear(CompoundTag robe) { entityData.set(DATA_ROBE, robe); }
@@ -80,6 +96,9 @@ public class ClanMemberEntity extends AbstractNenNpc implements Coach {
     public CompoundTag robe() { return entityData.get(DATA_ROBE); }
 
     public boolean visits() { return visits; }
+
+    /** El maestro de bestias, y no alguien del montón. */
+    public boolean isMauro() { return entityData.get(DATA_SEED) == Huntmaster.SEED; }
 
     public UUID memberId() { return entityData.get(DATA_ID).orElse(null); }
     public long seed() { return entityData.get(DATA_SEED); }
@@ -94,6 +113,10 @@ public class ClanMemberEntity extends AbstractNenNpc implements Coach {
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         if (lesson != null || tickCount % 10 != 0) return;
+        if (post >= 0) {
+            if (!ColiseumCrowd.stays(this)) discard();
+            return;
+        }
         Townsfolk.Task task = Townsfolk.task(this);
         if (task == null) {
             discard();
@@ -128,7 +151,8 @@ public class ClanMemberEntity extends AbstractNenNpc implements Coach {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (player instanceof ServerPlayer p && hand == InteractionHand.MAIN_HAND && lesson == null) {
             triggerAnim("greet");
-            Clans.talk(p, memberId());
+            if (post < 0) Clans.talk(p, memberId());
+            else ColiseumTravel.greet(p);
         }
         return InteractionResult.SUCCESS;
     }

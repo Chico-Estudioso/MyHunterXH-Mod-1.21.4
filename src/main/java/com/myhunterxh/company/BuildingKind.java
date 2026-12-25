@@ -7,7 +7,7 @@ import net.minecraft.world.item.Items;
 import java.util.Locale;
 
 /**
- * Los diez edificios del clan. Tres niveles cada uno, siempre sobre la misma huella: se coloca una vez y crece en su sitio. Cada
+ * Los edificios del clan. Tres niveles cada uno, siempre sobre la misma huella: se coloca una vez y crece en su sitio. Cada
  * columna de números es un nivel. Las formas están en {@link Plans}.
  */
 public enum BuildingKind {
@@ -21,7 +21,9 @@ public enum BuildingKind {
     DOJO(1, 17, 17, new int[] {2, 4, 7}, new int[] {8_000, 20_000, 50_000}, new int[] {64, 128, 256}, new int[] {48, 96, 192}, new int[] {0, 16, 32}, new int[] {3, 5, 8}),
     FRAGUA(1, 9, 9, new int[] {3, 4, 6}, new int[] {5_000, 10_000, 22_000}, new int[] {32, 48, 96}, new int[] {64, 128, 256}, new int[] {8, 24, 48}, new int[] {1, 2, 2}),
     ENFERMERIA(1, 11, 9, new int[] {3, 5, 7}, new int[] {6_000, 12_000, 25_000}, new int[] {48, 96, 160}, new int[] {32, 64, 128}, new int[] {4, 12, 24}, new int[] {1, 1, 2}),
-    EMBARCADERO(1, 13, 13, new int[] {6, 7, 9}, new int[] {25_000, 50_000, 90_000}, new int[] {128, 192, 256}, new int[] {64, 128, 256}, new int[] {32, 64, 96}, new int[] {0, 0, 0});
+    EMBARCADERO(1, 13, 13, new int[] {6, 7, 9}, new int[] {25_000, 50_000, 90_000}, new int[] {128, 192, 256}, new int[] {64, 128, 256}, new int[] {32, 64, 96}, new int[] {0, 0, 0}),
+    /** Donde Mauro enseña y compra. No da puestos de trabajo. */
+    PABELLON(1, 11, 11, new int[] {1, 3, 5}, new int[] {2_500, 8_000, 18_000}, new int[] {32, 64, 128}, new int[] {16, 48, 96}, new int[] {0, 8, 16}, new int[] {0, 0, 0});
 
     public static final int LEVELS = 3;
 
@@ -70,6 +72,7 @@ public enum BuildingKind {
             case FRAGUA -> Items.ANVIL;
             case ENFERMERIA -> Items.GOLDEN_APPLE;
             case EMBARCADERO -> Items.FEATHER;
+            case PABELLON -> Items.LEATHER;
         };
     }
 

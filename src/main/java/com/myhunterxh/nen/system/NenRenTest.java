@@ -41,7 +41,7 @@ public final class NenRenTest {
 
         int xp = gained * NenConfig.COMMON.renTestXpPerMilestone.get();
         if (xp > 0) {
-            cap.addHunterXP(xp);
+            xp = cap.addHunterXP(xp);
         }
 
         float auraCap = NenConfig.COMMON.essenceAuraBonusCap.get().floatValue();

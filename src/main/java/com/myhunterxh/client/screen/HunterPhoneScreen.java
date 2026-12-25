@@ -5,6 +5,7 @@ import com.myhunterxh.client.ui.GuiActor;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.company.Clans;
 import com.myhunterxh.mentor.BondState;
 import com.myhunterxh.mentor.Bonds;
 import com.myhunterxh.mentor.Teacher;
@@ -13,6 +14,7 @@ import com.myhunterxh.nen.HunterRole;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.nen.system.StarTrials;
 import com.myhunterxh.network.ClanActionPacket;
 import com.myhunterxh.network.PhoneActionPacket;
 import com.myhunterxh.phone.Bestiary;
@@ -43,7 +45,7 @@ public class HunterPhoneScreen extends PickScreen {
     private static final int CYAN = 0xFF55CCFF;
     private static final int GRID = 0x1255CCFF;
 
-    private enum Tab { CONTACTS, GPS, CONTRACT, CARD, PLAYERS, INTEL }
+    private enum Tab { CONTACTS, GPS, CONTRACT, CARD, PLAYERS, INTEL, COLISEUM }
 
     private static final int LOVE = 0xFFE08CFF;
 
@@ -63,6 +65,7 @@ public class HunterPhoneScreen extends PickScreen {
     /** Por dónde vas en la historia; null si el servidor no lo ha dicho. */
     private final StoryGuide.Step story;
     private final GuiActor actor = new GuiActor();
+    private final ColiseumPanel coliseum = new ColiseumPanel(this);
     private Tab tab = Tab.CONTACTS;
 
     public HunterPhoneScreen(String unlockedCsv, String playerCsv, String bestiaryCsv, String story) {
@@ -151,6 +154,12 @@ public class HunterPhoneScreen extends PickScreen {
         INenCapability cap = ClientNenData.localPlayer();
         if (cap != null && tab == Tab.CONTRACT) contract(g, cap, mouseX, mouseY);
         if (cap != null && tab == Tab.CARD) card(g, cap, mouseX, mouseY);
+        if (cap != null && tab == Tab.COLISEUM) {
+            int ty = coliseum.draw(g, cap, x, y + 20, w, H - HEAD - 28, mouseX, mouseY), wait = ColiseumPanel.wait(cap);
+            boolean been = cap.coliseum().hasVisited();
+            lines(g, !been ? ColiseumPanel.tr("first_walk") : wait > 0 ? ColiseumPanel.tr("wait", (wait + 59) / 60) : ColiseumPanel.tr("ready"),
+                    x + ColiseumPanel.STAGE_W + 12, ty, w - ColiseumPanel.STAGE_W - 12, 4, been && wait == 0 ? GOOD : DIM);
+        }
         if (tab == Tab.PLAYERS) {
             if (players.isEmpty()) g.drawCenteredString(this.font, tr("players.none"), l + W / 2, t + 104, TEXT);
             g.drawCenteredString(this.font, tr("players.how"), l + W / 2, t + H - (players.isEmpty() ? 122 : 18), DIM);
@@ -451,8 +460,10 @@ public class HunterPhoneScreen extends PickScreen {
             }
             case CARD -> {
                 INenCapability cap = ClientNenData.localPlayer();
-                boolean clan = cap != null && cap.innate().rebirths() >= NenConfig.COMMON.clanRebirths.get();
+                boolean clan = cap != null && Clans.canFound(cap) && cap.innate().rebirths() >= NenConfig.COMMON.clanRebirths.get();
+                boolean trial = cap != null && StarTrials.next(cap) != null;
                 int cx = left() + 172, cw = W - 184, half = clan ? (cw - 4) / 2 : cw;
+                if (trial) out.add(new Act(Component.translatable("trial.myhunterxh.open"), cx, top() + H - 47, cw, 18, true, () -> this.minecraft.setScreen(new StarTrialScreen(this))));
                 out.add(new Act(tr("card.open"), cx, top() + H - 26, half, 18, true, () -> this.minecraft.setScreen(new HunterCardScreen())));
                 if (clan) out.add(new Act(tr("card.own_clan"), cx + half + 4, top() + H - 26, half, 18, true, () -> PacketDistributor.sendToServer(new ClanActionPacket("open"))));
             }
@@ -461,6 +472,15 @@ public class HunterPhoneScreen extends PickScreen {
                 String name = players.get(Math.min(sel, players.size() - 1));
                 out.add(new Act(tr("players.write"), x, y - 14, w, 18, info(name) != null, () ->
                         this.minecraft.setScreen(new net.minecraft.client.gui.screens.ChatScreen("/msg " + name + " "))));
+            }
+            case COLISEUM -> {
+                INenCapability cap = ClientNenData.localPlayer();
+                if (cap == null) return out;
+                int cx = left() + 20 + ColiseumPanel.STAGE_W, cw = W - 28 - ColiseumPanel.STAGE_W, half = (cw - 4) / 2, by = top() + H - 27;
+                boolean back = cap.coliseum().back() != null;
+                out.add(new Act(ColiseumPanel.tr("gps"), cx, by, half, 18, hasSignal(), () -> send("coliseum:gps")));
+                out.add(new Act(ColiseumPanel.tr(back ? "back" : "go"), cx + half + 4, by, half, 18, hasSignal() && (back || cap.coliseum().hasVisited() && ColiseumPanel.wait(cap) == 0),
+                        () -> send(back ? "coliseum:back" : "coliseum:go")));
             }
             default -> { }
         }

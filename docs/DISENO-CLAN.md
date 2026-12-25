@@ -4,17 +4,21 @@ Bloque 12 del [plan](PLAN-NUEVA-ERA.md). Adapta a Hunter × Hunter la aldea de C
 
 ## La idea
 
-Has renacido dos veces y cada vez te ha olvidado todo el mundo. Un clan es lo que se queda. **Vive en el mundo, no en ti**: al renacer
-sigue donde lo dejaste, con tu nombre en la puerta.
+Un sitio tuyo, con gente que se queda. **Vive en el mundo, no en ti**: al renacer, cuando todo el mundo te ha olvidado, sigue donde lo dejaste, con tu nombre en la
+puerta. Desde #319 se funda en la primera vida y hace falta para la segunda estrella: el porqué, en [`DISENO-RITMO.md`](DISENO-RITMO.md).
 
 | Qué | Cómo |
 |---|---|
-| Cuándo | Con **2 renaceres** |
-| Cuánto | **250.000 Jenny**. A ★5 un encargo da unos 7.000: son treinta y tantos encargos buenos |
+| Cuándo | Con **★1** |
+| Cuánto | **4.000 Jenny**: unos tres encargos de ★1 |
 | Dónde | Se planta el **Estandarte del Clan** en el mundo normal. Lo que hay a 48 bloques es vuestro |
-| Quién lo cuenta | Netero, al llegar a la segunda vuelta. Te da el estandarte; si lo pierdes, se fabrica |
+| Quién lo cuenta | Netero, al llegar a ★1. Te da el estandarte; si lo pierdes, se fabrica |
 | Con qué se empieza | 6.000 Jenny en la caja y dos personas que ya te seguían: una construye y la otra aprende rápido |
 | Mudarse | Desde la Sede. Te llevas el estandarte, la gente, la caja y el Arca; lo construido se queda |
+
+![Recién fundado, el pueblo crecido, la guía, la gente, los encargos y el dojo](img/clan.jpg)
+
+*Fotos del juego, sacadas por la CI.*
 
 ## La guía: qué hacer ahora
 
@@ -55,6 +59,13 @@ Lo que **no** puede pasar:
 - Que se vayan por tardar, se enfaden o se gasten los intentos: esperan lo que haga falta.
 - Que no te guste nadie y no haya más que hacer: **buscar a otra gente** es gratis una vez al día.
 
+### Mauro, el maestro de bestias
+
+Llega a la hoguera **en cuanto plantas el estandarte**. Para quedarse pide una sola cosa: que le enseñes algo que hayas cazado tú. No ocupa cama, no cobra y no se le puede
+despedir. Enseña ocho trucos para cazar, compra las piezas y mejora con el **Pabellón de Caza**. Todo está en [`DISENO-RITMO.md`](DISENO-RITMO.md#mauro-el-maestro-de-bestias-w3).
+
+### Cómo es la gente
+
 Cada miembro tiene su cara, su forma de ser, un tipo de Nen que no sabe que tiene y seis atributos. Las caras las pinta el cliente a partir
 de una semilla, así que no hay dos iguales y no hacen falta texturas.
 
@@ -87,7 +98,7 @@ hoguera. No tocan tu mundo: lo que producen sale del **tiempo**, estés delante 
 
 Los constructores lo levantan bloque a bloque. Tres niveles cada uno: más camas, más puestos o mejores resultados.
 
-Sede · Casa · Huerto · Aserradero · Mina · Fragua · Mercado · Enfermería · **Dojo** · **Embarcadero** (las expediciones).
+Sede · Casa · Huerto · Aserradero · Mina · Fragua · Mercado · Enfermería · **Dojo** · **Pabellón de Caza** (Mauro) · **Embarcadero** (las expediciones).
 
 **El pueblo se va formando.** Primero, la hoguera. Con cada edificio sale un camino de tierra desde su puerta hasta el estandarte, con un farol cada pocos pasos.
 

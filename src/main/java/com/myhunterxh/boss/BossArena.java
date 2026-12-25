@@ -242,8 +242,7 @@ public final class BossArena {
             cap.markBossDefeated(fight.def.id());
             milestone = Bosses.allDefeated(cap) && !allBefore;
         }
-        int xp = CardEvents.lesson(player, fight.def.xp(mode));
-        cap.addHunterXP(xp);
+        int xp = cap.addHunterXP(CardEvents.lesson(player, fight.def.xp(mode)));
         cap.addJenny(fight.def.jenny(mode));
         giveItem(player, new ItemStack(ModItems.NEN_ESSENCE.get()));
         MutableComponent cards = giveCards(player, cap, mode);

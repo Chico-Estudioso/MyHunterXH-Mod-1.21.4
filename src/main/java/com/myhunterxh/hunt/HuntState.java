@@ -6,9 +6,13 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 /** El cuaderno de caza de un jugador: lo mejor que ha sacado de cada especie y los instintos que lleva. Se queda al renacer. */
@@ -16,6 +20,12 @@ public final class HuntState {
 
     private final Map<String, EnumMap<PartKind, Grade>> best = new TreeMap<>();
     private final List<Instinct> worn = new ArrayList<>();
+    /** Lo que ha aprendido de Mauro, y lo que lleva hecho de lo que pide cada truco. */
+    private final EnumSet<Trick> tricks = EnumSet.noneOf(Trick.class);
+    private final EnumMap<Trick.Feat, Integer> feats = new EnumMap<>(Trick.Feat.class);
+    /** Piezas que ha vendido hoy en el pabellón, y qué día era para el clan. */
+    private int sold;
+    private long soldDay = -1;
     /** Aura máxima extra que da la armadura puesta. No se guarda: se mira cada medio segundo. */
     private double gearAura;
 
@@ -26,6 +36,28 @@ public final class HuntState {
     }
 
     public boolean knows(String prey) { return best.containsKey(prey); }
+
+    /** La mejor pieza que ha sacado de esa especie, de la parte que sea, o null. */
+    public Grade bestOf(Prey prey) {
+        EnumMap<PartKind, Grade> of = best.get(prey.id());
+        return of == null ? null : of.values().stream().max(Comparator.naturalOrder()).orElse(null);
+    }
+
+    // ── Los trucos de Mauro ─────────────────────────────────
+
+    public Set<Trick> tricks() { return Collections.unmodifiableSet(tricks); }
+    public boolean knows(Trick t) { return tricks.contains(t); }
+    public void learn(Trick t) { tricks.add(t); }
+
+    public int feat(Trick.Feat f) { return f == Trick.Feat.SPECIES ? best.size() : feats.getOrDefault(f, 0); }
+    public void did(Trick.Feat f) { feats.merge(f, 1, Integer::sum); }
+
+    /** Cuántas piezas ha vendido ya ese día. */
+    public int sold(long day) { return day == soldDay ? sold : 0; }
+    public void sell(long day, int count) {
+        sold = sold(day) + count;
+        soldDay = day;
+    }
 
     /** Apunta una pieza. True si es la mejor que ha sacado de esa parte. */
     public boolean record(String prey, PartKind part, Grade grade) {
@@ -99,6 +131,14 @@ public final class HuntState {
         ListTag list = new ListTag();
         for (Instinct i : worn) list.add(StringTag.valueOf(i.id));
         tag.put("instincts", list);
+        ListTag known = new ListTag();
+        for (Trick t : tricks) known.add(StringTag.valueOf(t.id()));
+        tag.put("tricks", known);
+        CompoundTag done = new CompoundTag();
+        feats.forEach((f, n) -> done.putInt(f.id(), n));
+        tag.put("feats", done);
+        tag.putInt("sold", sold);
+        tag.putLong("soldDay", soldDay);
         return tag;
     }
 
@@ -118,5 +158,14 @@ public final class HuntState {
             Instinct i = Instinct.byId(t.getAsString());
             if (i != null && !worn.contains(i)) worn.add(i);
         }
+        tricks.clear();
+        for (Tag t : tag.getList("tricks", Tag.TAG_STRING)) {
+            Trick known = Trick.byId(t.getAsString());
+            if (known != null) tricks.add(known);
+        }
+        feats.clear();
+        for (Trick.Feat f : Trick.Feat.values()) if (tag.getCompound("feats").contains(f.id())) feats.put(f, tag.getCompound("feats").getInt(f.id()));
+        sold = tag.getInt("sold");
+        soldDay = tag.contains("soldDay") ? tag.getLong("soldDay") : -1;
     }
 }

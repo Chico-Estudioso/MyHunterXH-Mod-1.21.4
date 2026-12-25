@@ -25,14 +25,15 @@ import java.util.Map;
  */
 public final class Offering {
 
-    public static final HunterRank RANK = HunterRank.STAR_5;
+    /** La estrella que pide. La segunda vida es más corta que las demás: con cuatro basta. */
+    public static HunterRank rank(INenCapability cap) { return cap.innate().rebirths() <= 1 ? HunterRank.STAR_4 : HunterRank.STAR_5; }
 
     private Offering() {}
 
     /** ¿Espera algo de este jugador? No antes de que lo haga renacer él, ni después de la quinta. */
     public static boolean isWaiting(INenCapability cap) { return PrestigeState.asked(cap.innate()) != null; }
 
-    public static boolean hasRank(INenCapability cap) { return cap.getHunterRank().ordinal() >= RANK.ordinal(); }
+    public static boolean hasRank(INenCapability cap) { return cap.getHunterRank().ordinal() >= rank(cap).ordinal(); }
 
     /** Le vale: de la letra que pide o mejor, y de una especie nueva para él. */
     public static boolean accepts(INenCapability cap, ItemStack stack) {

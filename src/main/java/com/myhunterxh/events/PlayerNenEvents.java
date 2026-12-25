@@ -114,6 +114,10 @@ public final class PlayerNenEvents {
             com.myhunterxh.nen.system.AttributeBonuses.tickSecond(serverPlayer, cap);
             com.myhunterxh.nen.skills.SkillNews.check(serverPlayer, cap);
             com.myhunterxh.expedition.ActThree.check(serverPlayer, cap);
+            // Pruebas de estrella, y lo que llega con la primera: el estandarte del clan y la túnica.
+            changed |= com.myhunterxh.nen.system.StarTrials.check(serverPlayer, cap);
+            com.myhunterxh.company.Clans.invite(serverPlayer);
+            com.myhunterxh.robe.Robes.gift(serverPlayer);
             com.myhunterxh.story.StoryGuide.check(serverPlayer, cap);
             // Logros de Nen: comprobacion de hitos una vez por segundo.
             changed |= com.myhunterxh.nen.system.NenAchievements.check(serverPlayer, cap);
@@ -201,6 +205,7 @@ public final class PlayerNenEvents {
     public static void onLogin(final PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             INenCapability cap = NenCapabilityProvider.get(player);
+            com.myhunterxh.nen.system.StarTrials.enroll(cap);
             NenProgression.recalculate(cap);
             // Red de seguridad: un Transmutador sin afinidad (saves antiguos, comandos) despierta una.
             com.myhunterxh.nen.system.NenAssignment.ensureAffinity(cap, player.getRandom());

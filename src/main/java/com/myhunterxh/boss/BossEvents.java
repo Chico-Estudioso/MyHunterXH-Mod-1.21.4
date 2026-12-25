@@ -51,6 +51,8 @@ public final class BossEvents {
             if (brain == null) return;
             BossTerms terms = event.getSource().getEntity() instanceof ServerPlayer player ? BossArena.termsOf(player) : null;
             event.setAmount(brain.filterDamage(terms == null ? event.getAmount() : terms.dealt((ServerPlayer) event.getSource().getEntity(), event.getAmount())));
+        } else if (mentor.toughness() > 1) { // un rival de los pisos altos del Coliseo
+            event.setAmount(event.getAmount() / mentor.toughness());
         }
     }
 

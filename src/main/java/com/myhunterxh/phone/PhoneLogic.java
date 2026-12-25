@@ -1,8 +1,10 @@
 package com.myhunterxh.phone;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.coliseum.ColiseumTravel;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.mentor.Teacher;
+import com.myhunterxh.nen.system.HeavensArena;
 import com.myhunterxh.network.GpsTargetPacket;
 import com.myhunterxh.story.underworld.UnderworldStory;
 import net.minecraft.core.BlockPos;
@@ -19,7 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Lo que hace el servidor con cada botón del Teléfono: llamadas, visitas ({@link Visits}) y GPS. */
+/** Lo que hace el servidor con cada botón del Teléfono: llamadas, visitas ({@link Visits}), GPS y el Coliseo ({@link ColiseumTravel}). */
 public final class PhoneLogic {
 
     private PhoneLogic() {}
@@ -51,6 +53,10 @@ public final class PhoneLogic {
                 if (t != null) Visits.call(sp, t);
             }
             case "gps" -> locate(sp, parts[1]);
+            case "coliseum" -> {
+                if (parts[1].equals("fight")) HeavensArena.requestBout(sp);
+                else ColiseumTravel.handle(sp, parts[1]);
+            }
             default -> { }
         }
     }

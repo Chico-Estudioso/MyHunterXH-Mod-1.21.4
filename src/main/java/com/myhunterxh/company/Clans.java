@@ -1,8 +1,10 @@
 package com.myhunterxh.company;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.coliseum.Coliseum;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModBlocks;
+import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.network.ClanViewPacket;
@@ -88,9 +90,28 @@ public final class Clans extends SavedData {
         if (mine != null && mine.banner != null) return Clan.tr("found.already", mine.name);
         if (p.level().dimension() != Level.OVERWORLD) return Clan.tr("found.where");
         for (Clan c : all.values()) if (c.banner != null && c.banner.distSqr(at) < 4.0 * Clan.RADIUS * Clan.RADIUS) return Clan.tr("found.near", c.name);
+        if (Coliseum.crowds(p.level(), at, Clan.RADIUS)) return Clan.tr("found.coliseum");
         if (mine != null) return null;
         if (cap.innate().rebirths() < NenConfig.COMMON.clanRebirths.get()) return Clan.tr("found.rebirths", NenConfig.COMMON.clanRebirths.get());
+        if (!canFound(cap)) return Clan.tr("found.star", HunterRank.STAR_1.getDisplayName());
         return cap.getJenny() < NenConfig.COMMON.clanCost.get() ? Clan.tr("found.cost", NenConfig.COMMON.clanCost.get()) : null;
+    }
+
+    /** ¿Hay algún clan a menos de {@code reach} bloques? */
+    public boolean isNear(BlockPos at, int reach) {
+        for (Clan c : all.values()) if (c.banner != null && c.banner.atY(0).closerThan(at.atY(0), reach)) return true;
+        return false;
+    }
+
+    /** Con la primera estrella ya hay quien siga a alguien. A quien ha renacido se le conoce de antes. */
+    public static boolean canFound(INenCapability cap) {
+        return cap.innate().rebirths() > 0 || cap.getHunterRank().ordinal() >= HunterRank.STAR_1.ordinal();
+    }
+
+    /** Cómo va el clan de alguien: 0 sin fundar, 1 fundado, 2 con Mauro. */
+    public static int step(ServerPlayer p) {
+        Clan clan = of(p.server).owned(p);
+        return clan == null ? 0 : clan.hasMauro ? 2 : 1;
     }
 
     Component found(ServerPlayer p, BlockPos at, String name) {
@@ -178,8 +199,12 @@ public final class Clans extends SavedData {
     /** Al hablar con alguien: su ficha, si es de los tuyos o ha venido a verte. */
     public static void talk(ServerPlayer p, UUID who) {
         for (Clan clan : of(p.server).everyone()) {
+            if (who.equals(clan.mauro.id) && clan.owner.equals(p.getUUID())) {
+                open(p, Huntmaster.FOCUS);
+                return;
+            }
             boolean visitor = clan.board.stream().anyMatch(c -> c.who.id.equals(who));
-            if (!visitor && clan.member(who) == null) continue;
+            if (!visitor && clan.member(who) == null && !who.equals(clan.mauro.id)) continue;
             if (clan.owner.equals(p.getUUID())) open(p, (visitor ? "candidate:" : "member:") + who);
             else p.displayClientMessage(Clan.tr("theirs", clan.name, clan.members.size(), clan.level()), true);
             return;
@@ -238,22 +263,13 @@ public final class Clans extends SavedData {
         if (WATCHING.contains(owner.getUUID()) && clan.clock % 2 == 0) ClanViewPacket.refresh(owner, clan, CommonComponents.EMPTY);
     }
 
-    /** A quien vuelve por segunda vez, Netero le habla del estandarte y le manda uno. */
-    static void invite(ServerPlayer p) {
+    /** Con la primera estrella, Netero le habla del estandarte y le manda uno. Se mira cada segundo. */
+    public static void invite(ServerPlayer p) {
         INenCapability cap = NenCapabilityProvider.get(p);
+        if (!cap.stars().isEnrolled() || !cap.isNenUnlocked() || !canFound(cap)) return;
         if (cap.innate().rebirths() < NenConfig.COMMON.clanRebirths.get() || p.level().dimension() != Level.OVERWORLD || of(p.server).owned(p) != null) return;
         if (!Tutorial.once(p, "clan", "tutorial.myhunterxh.clan")) return;
         p.getInventory().placeItemBackInInventory(new net.minecraft.world.item.ItemStack(ModBlocks.CLAN_BANNER.get()));
-    }
-
-    @SubscribeEvent
-    public static void onLogin(final PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p) invite(p);
-    }
-
-    @SubscribeEvent
-    public static void onChangeDimension(final PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p) invite(p);
     }
 
     /** Una explosión no se lleva por delante lo que ha levantado un clan. */
