@@ -1,5 +1,6 @@
 package com.myhunterxh.fusion;
 
+import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.boss.BossArena;
 import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.common.config.NenConfig;
@@ -72,7 +73,8 @@ final class Strikes {
             f.hurt(e, COMBO[step]);
             if (step == 2) f.pushFrom(e, f.p.position(), 0.9, 0.3);
         }
-        f.sound(hit.isEmpty() ? "entity.player.attack.sweep" : "entity.player.attack.strong", 0.7F, 0.9F + step * 0.15F);
+        if (hit.isEmpty()) f.sound("entity.player.attack.sweep", 0.7F, 0.9F + step * 0.15F);
+        else f.sound(ModSounds.FUSION_STRIKE, 0.8F, 0.9F + step * 0.1F);
         step = (step + 1) % COMBO.length;
     }
 
@@ -139,7 +141,7 @@ final class Strikes {
                 else f.push(e, Vec3.ZERO); // lo sujeta: cada golpe lo apartaría
             }
             holdsBack = false;
-            f.sound("entity.player.attack.strong", 0.5F, 1.2F + f.random().nextFloat() * 0.5F);
+            f.sound(ModSounds.FUSION_STRIKE, 0.5F, 1.1F + f.random().nextFloat() * 0.4F);
         }
         if (t % 4 == 0) f.p.swing(t % 8 == 0 ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, true);
         if (last) {
@@ -184,7 +186,7 @@ final class Strikes {
         if (on) {
             if (heavy >= 0 || heavyRest > 0 || rush >= 0 || grabbed != null || f.isHolding() || f.isUntouchable() || f.isFinishing()) return;
             heavy = 0;
-            f.sound("block.beacon.power_select", 0.5F, 1.6F);
+            f.sound(ModSounds.FUSION_HEAVY_READY, 0.6F, 1.0F);
             return;
         }
         if (heavy < 0) return;
@@ -200,7 +202,7 @@ final class Strikes {
         }
         f.show(ParticleTypes.SWEEP_ATTACK, front, 1, 0, 0);
         f.wave(front, (float) (1.5 + 3 * charge));
-        f.sound("entity.iron_golem.attack", 1.0F, (float) (1.2 - 0.5 * charge));
+        f.sound(ModSounds.FUSION_HEAVY_HIT, 1.0F, (float) (1.25 - 0.35 * charge));
         if (charge >= 0.5) f.screen(FusionFxPacket.Kind.LENS, 10, 24);
     }
 

@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Recién hecho** | Los ataques de las nueve parejas de la forma híbrida, a falta del cuerpo (#317) |
+| **Recién hecho** | Los primeros sonidos propios del mod, 29 (#318) |
 | **Siguiente** | Lo que falta de la forma híbrida (Y1 y Y2) en cuanto haya una bestia de Blockbench, o el próximo bloque de ideas del autor (20) |
-| **Esperando al autor** | D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T177 |
+| **Esperando al autor** | D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T180 |
 
 ## Cómo se lee
 
@@ -307,6 +307,7 @@ Diseño en [`DISENO-SEGUNDA-MURALLA.md`](DISENO-SEGUNDA-MURALLA.md).
 | U4 | Pantallas de mundo | 🔀 #302 |
 | U5 | Icono para cada técnica (62) y uno por tipo de Nen | 🔀 #294 |
 | U6 | Indicador de aura y técnicas de abajo a la izquierda | 🔀 #309 |
+| U7 | Sonidos propios: aura y posturas, Hatsus por tipo, forma híbrida, examen y Copa | 🔀 #318 |
 
 ---
 
@@ -493,12 +494,25 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T175 | El choque de ráfagas | #317 | 🔀 | Contra Hisoka o Neferpitou cuando sueltan la suya. Clic al compás del aro |
 | T176 | Tres segundos parados | #317 | 🔀 | `/hxh fusion pegaso` y el 5. ¿Se ve bien el gris? ¿Da tiempo a colocarse? |
 | T177 | Dos jugadores fundidos | #317 | 🔀 | Que se vean los efectos del otro, y el choque entre los dos |
+| T178 | Las posturas, de oído | #318 | 🔀 | X, R, K, Y, Z, C, N y G. ¿Se distinguen sin mirar? ¿Alguna cansa o suena demasiado fuerte? |
+| T179 | La voz de cada tipo | #318 | 🔀 | Hatsus de los seis tipos. ¿Tapa el sonido de la propia técnica? |
+| T180 | La forma híbrida, de oído | #318 | 🔀 | Fundirse, los tres golpes, la ráfaga y el golpe pesado. Que la ráfaga no parezca una metralleta |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-25 — El aura se oye (#318)
+
+- **Pedido por el autor:** seguir, y decir qué queda.
+- **Por qué esto:** de lo que queda, casi todo espera a Blockbench o al autor. Los sonidos no. Había ocho registrados desde el principio, sin archivo y sin que nadie los usara.
+- **Hecho:** 29 sonidos en `art_templates/sounds/generar.py`, sin copiar audio de nadie, puestos en el juego en lugar de los de Minecraft. Nada de esto cambia el balance.
+- **Pruebas:** `SoundTests` mira que cada sonido tenga archivo, esté en mono y lleve subtítulo en los dos idiomas, y que cada postura suene a lo suyo.
+- **Sin oír:** están hechos mirando su espectrograma. El oído lo pone el autor, y cambiar uno es tocar su función y volver a generar.
+- **De paso:** comentarios viejos que daban por pendientes cosas ya hechas (Despellejar, los Maus Quimera y la Mesa de Alquimia).
+- **Sin probar en juego:** T178–T180.
 
 ### 2026-12-25 — Dos en uno (#317)
 

@@ -483,8 +483,8 @@ public final class Maus {
     }
 
     // ══════════════ MAUs QUIMERA (1ª tanda · B) — el "default MEJORADO" de cada tipo ══════════════
-    // Versión más potente del Mau base del tipo. Rareza RARA. Requiere el propio tipo. Fuente prevista:
-    // Ciencia Quimera (de momento, desbloqueo provisional en MauUnlocks para poder probarlos).
+    // Versión más potente del Mau base del tipo. Rareza RARA. Requiere el propio tipo. Se consiguen con la
+    // receta de la Mesa de Alquimia (Ciencia Quimera).
     private static void registerQuimeraMaus() {
         // ENHANCER — Meteoro: salto mayor + al aterrizar, cráter y onda MÁS grandes que aturden en área.
         MauRegistry.register("enhancer_quimera", NenType.ENHANCER, MauRarity.RARA, new MauTechnique() {

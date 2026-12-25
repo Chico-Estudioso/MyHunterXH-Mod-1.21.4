@@ -10,7 +10,6 @@ import com.myhunterxh.hatsu.CastAnim;
 import com.myhunterxh.hatsu.CastFocus;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -47,8 +46,7 @@ public final class KoHandler {
         cap.setKoArmed(true);
         cap.setKoRefund(refund);
         cap.setHatsuCooldown(WINDOW, NenConfig.COMMON.koWindowTicks.get());
-        entity.level().playSound(null, entity.blockPosition(),
-                com.myhunterxh.common.registry.ModSounds.vanilla("block.anvil.land"), SoundSource.PLAYERS, 0.6F, 1.8F);
+        ModSounds.play(entity, ModSounds.KO_READY, 0.8F, 1.0F);
         if (entity instanceof ServerPlayer player) CastAnim.arm(player, true);
     }
 
@@ -56,6 +54,7 @@ public final class KoHandler {
     public static void strike(LivingEntity entity, INenCapability cap) {
         cap.setKoArmed(false);
         cap.setKoRefund(0.0F);
+        ModSounds.play(entity, ModSounds.KO_HIT, 1.0F, 1.0F);
         if (entity instanceof ServerPlayer player) {
             CastAnim.arm(player, false);
             CastAnim.release(player, CastFocus.FIST);

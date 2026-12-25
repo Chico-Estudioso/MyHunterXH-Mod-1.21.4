@@ -23,8 +23,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * <ul>
  *   <li><b>Línea de Corte</b> — en un golpe crítico, traza una línea de corte en el suelo hacia donde
  *       miras: todo lo que esté en esa zona recibe daño.</li>
- *   <li><b>Despellejar</b> — clic derecho (sin agacharse) con el hacha impregnada: mecánica nueva,
- *       de momento un <i>placeholder</i>.</li>
+ *   <li><b>Despellejar</b> — clic derecho (sin agacharse) con el hacha impregnada: sirve de
+ *       cuchillo para despiezar una presa (ver {@code hunt/Harvest}).</li>
  * </ul>
  */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID)

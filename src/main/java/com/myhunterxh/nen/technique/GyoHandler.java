@@ -5,7 +5,6 @@ import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.system.NenCombat;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -33,8 +32,7 @@ public final class GyoHandler {
         cap.setGyoActiveTicks(Math.round(NenConfig.COMMON.gyoDurationTicks.get()
                 * com.myhunterxh.nen.system.HunterAttributes.perceptionMult(cap)));
 
-        entity.level().playSound(null, entity.blockPosition(),
-                com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"), SoundSource.PLAYERS, 0.5F, 1.6F);
+        ModSounds.play(entity, ModSounds.GYO, 0.7F, 1.0F);
         return true;
     }
 
@@ -43,8 +41,7 @@ public final class GyoHandler {
         if (cap.getGyoActiveTicks() <= 0) return false;
         cap.setGyoActiveTicks(0);
         cap.setGyoCooldownTicks(NenConfig.COMMON.gyoCooldownTicks.get());
-        entity.level().playSound(null, entity.blockPosition(),
-                com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"), SoundSource.PLAYERS, 0.3F, 0.8F);
+        ModSounds.play(entity, ModSounds.STANCE_OFF, 0.5F, 1.5F);
         return true;
     }
 

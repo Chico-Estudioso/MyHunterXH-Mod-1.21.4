@@ -201,8 +201,7 @@ public abstract class NenMentor extends AbstractNenNpc implements Coach {
                 setHostile(true);
                 attacker.displayClientMessage(
                         Component.translatable("mentor.myhunterxh.regret", getDisplayName()), true);
-                level.playSound(null, blockPosition(),
-                        ModSounds.vanilla("entity.lightning_bolt.thunder"), SoundSource.HOSTILE, 0.5F, 1.4F);
+                ModSounds.play(this, ModSounds.REN, 1.0F, 1.0F); // abre su aura: va en serio
                 // Al entrar en combate escala su poder con la fuerza del jugador que lo reta y
                 // despliega su perfil canon (letal y destructivo, propio del personaje).
                 if (attacker instanceof ServerPlayer sp) applyStats(sp, true);
@@ -403,8 +402,7 @@ public abstract class NenMentor extends AbstractNenNpc implements Coach {
             default -> { }
         }
 
-        level.playSound(null, blockPosition(),
-                ModSounds.vanilla("entity.ender_dragon.flap"), SoundSource.HOSTILE, 0.7F, 1.4F);
+        level.playSound(null, blockPosition(), ModSounds.cast(type), SoundSource.HOSTILE, 0.9F, 0.95F + random.nextFloat() * 0.1F);
         // Animacion de activacion de Hatsu (GeckoLib): gesto de concentracion y empuje de aura.
         triggerAnim("cast");
     }

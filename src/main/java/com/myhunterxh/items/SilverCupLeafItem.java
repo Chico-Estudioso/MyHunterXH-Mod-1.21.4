@@ -52,7 +52,7 @@ public class SilverCupLeafItem extends Item {
                 com.myhunterxh.nen.capability.NenCapabilityProvider.sync(serverPlayer);
             }
             level.playSound(null, player.blockPosition(),
-                    ModSounds.vanilla("item.totem.use"), SoundSource.PLAYERS, 1.0F, 1.0F);
+                    ModSounds.REVEAL_TYPE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
             // Abre la revelacion con el tipo ya resuelto en servidor.
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(serverPlayer,
                     new com.myhunterxh.network.OpenNenRevealPacket(cap.getNenType().getSerialName()));

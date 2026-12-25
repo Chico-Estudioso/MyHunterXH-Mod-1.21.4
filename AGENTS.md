@@ -106,6 +106,9 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     las líneas `PAREJA` y `FUSION` de la CI antes de tocar un número. Un ataque nuevo necesita icono en `textures/gui/fusion/` (salen de `art_templates/fusion_icons/generar.py`), textos y su prueba en `FusionTests`. No se ofrece al renacer
     hasta que la bestia tenga modelo. Para probar: `/hxh fusion <pareja> [armonía]` y la J.
 
+39. **Sonidos**: uno nuevo es una línea en `ModSounds`, su función en `art_templates/sounds/generar.py` (que escribe el `.ogg`), su entrada en `sounds.json` y su subtítulo en los dos idiomas; `SoundTests`
+    falla si falta algo. En mono y hechos desde cero: nada de audio de otros. Se tocan con `ModSounds.play`; la voz de un tipo al lanzar, con `CastAnim.voice`.
+
 ## Estado del proyecto (traspaso de sesión)
 
 > **📍 Mapa maestro al día:** ver **[`docs/ESTADO-DEL-MOD.md`](docs/ESTADO-DEL-MOD.md)** — estado de TODOS los
@@ -479,7 +482,7 @@ animations, sounds.json, patchouli_books/nen_guide).
 4. **EventHandlers con el side correcto** (cliente vs común).
 5. **Commits parciales**: un commit por cada punto/clase completada, mensaje
    descriptivo (`feat(área): ...`).
-6. Sonidos: registrar `SoundEvent` + `sounds.json`; los `.ogg` pueden ir después.
+6. Sonidos: ver el punto 39 de arriba.
 7. Entidades nuevas: importar GeckoLib desde el inicio (migrar luego es costoso).
 8. **GUIs sin desenfoque de menú (REGLA CONSTANTE)**: toda pantalla propia extiende
    `NenScreen` (no `Screen`). `NenScreen` sustituye el `renderBackground` de vanilla por un

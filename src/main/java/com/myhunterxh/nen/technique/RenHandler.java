@@ -1,12 +1,12 @@
 package com.myhunterxh.nen.technique;
 
+import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.system.NenCombat;
 import com.myhunterxh.nen.system.NenProgression;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -26,6 +26,7 @@ public final class RenHandler {
     public static boolean toggle(LivingEntity entity, INenCapability cap) {
         if (cap.getRenActiveTicks() > 0) {
             Stances.rest(entity, cap);
+            ModSounds.play(entity, ModSounds.STANCE_OFF, 0.8F, 0.8F);
             return true;
         }
         return activate(entity, cap);
@@ -48,9 +49,7 @@ public final class RenHandler {
         // Amplia el pool (boost) pero SIN rellenar: el porcentaje de aura baja al expandirse.
         NenProgression.recalculate(cap);
 
-        entity.level().playSound(null, entity.blockPosition(),
-                com.myhunterxh.common.registry.ModSounds.vanilla("entity.lightning_bolt.thunder"),
-                SoundSource.PLAYERS, 0.5F, 0.4F);
+        ModSounds.play(entity, ModSounds.REN, 1.0F, 1.0F);
         // Estallido inicial de carga de Ki (visible para todos).
         if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
             com.myhunterxh.nen.system.NenAuraVfx.burst(player, cap);
@@ -70,6 +69,7 @@ public final class RenHandler {
             if (cap.getCurrentAura() <= 1.0F
                     || cap.getRenActiveTicks() >= NenConfig.COMMON.renDurationTicks.get()) {
                 Stances.rest(entity, cap);
+                ModSounds.play(entity, ModSounds.STANCE_OFF, 0.8F, 0.7F);
                 return true;
             }
             cap.setRenActiveTicks(cap.getRenActiveTicks() + 1);

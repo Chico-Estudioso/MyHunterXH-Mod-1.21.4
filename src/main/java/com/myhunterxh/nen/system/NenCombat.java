@@ -5,7 +5,6 @@ import com.myhunterxh.common.registry.ModEffects;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -62,8 +61,7 @@ public final class NenCombat {
         entity.addEffect(new MobEffectInstance(ModEffects.AURA_COLLAPSE,
                 lockout, 0, false, false));
 
-        entity.level().playSound(null, entity.blockPosition(),
-                com.myhunterxh.common.registry.ModSounds.vanilla("entity.wither.shoot"), SoundSource.PLAYERS, 1.0F, 1.0F);
+        ModSounds.play(entity, ModSounds.COLLAPSE, 1.0F, 1.0F);
     }
 
     /** True si la entidad no puede activar/usar Nen por estar en Colapso. */
