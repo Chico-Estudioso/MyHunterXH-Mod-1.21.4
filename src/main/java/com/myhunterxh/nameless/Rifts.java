@@ -98,8 +98,8 @@ public final class Rifts {
 
         Memory(Rift rift) { this.rift = rift; }
 
-        @Override public double health() { return NenConfig.COMMON.rowHealth.get() * (1 + 0.10 * rift.depth()); }
-        @Override public double attack() { return NenConfig.COMMON.rowAttack.get() * (1 + 0.03 * Math.min(rift.depth(), NenConfig.COMMON.echoAttackCap.get())); }
+        @Override public double health() { return NenConfig.COMMON.rowHealth.get() * (1 + NenConfig.COMMON.riftBossHealth.get() * rift.depth()); }
+        @Override public double attack() { return NenConfig.COMMON.rowAttack.get() * (1 + NenConfig.COMMON.riftBossAttack.get() * Math.min(rift.depth(), NenConfig.COMMON.echoAttackCap.get())); }
 
         @Override
         public void won(ServerPlayer p, int ticks, int cards) {

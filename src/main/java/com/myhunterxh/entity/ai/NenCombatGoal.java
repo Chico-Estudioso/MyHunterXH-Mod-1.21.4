@@ -4,6 +4,7 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.common.registry.ModEffects;
 import com.myhunterxh.hatsu.NenControl;
+import com.myhunterxh.nameless.Echoes;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.core.particles.ParticleTypes;
@@ -129,6 +130,7 @@ public class NenCombatGoal extends Goal {
 
     /** Sube su golpe en esa parte (1.0 = el doble) un rato. */
     private void fury(double by, int dur) {
+        if (Echoes.isEcho(mob)) by *= NenConfig.COMMON.echoFury.get(); // ya pegan por la hondura: el doble encima mataría de un golpe
         int grade = (int) Math.round(by * 10);
         if (grade > 0) mob.addEffect(new MobEffectInstance(ModEffects.NEN_FURY, dur, grade - 1, false, false));
     }

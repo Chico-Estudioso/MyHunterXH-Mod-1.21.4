@@ -498,13 +498,17 @@ Falta ver cómo se siente jugando.
 
 Pide **3 renaceres** y **nivel 100**. Nada de lo que da pega más fuerte.
 
-**Un eco** tiene siempre nivel 100. Su vida es 44 y su golpe 17, por lo que valga su clase (de 0,8 a 1,5), y crecen con la hondura:
+**Un eco** tiene siempre nivel 100. Su vida es 30 y su golpe 8, por lo que valga su clase (de 0,8 a 1,5), y crecen con la hondura:
 
 | Por hondura | Vida | Golpe |
 |---|---|---|
-| Eco | +18 %, sin tope | +7 %, hasta la 30 |
-| Alfa de una cacería | +10 % | +4 %, hasta la 30 |
+| Eco | +11 %, sin tope | +5 %, hasta la 30 |
+| Alfa de una cacería | +10 % | +2 %, hasta la 30 |
 | Jefe de un recuerdo | +10 % | +3 %, hasta la 30 |
+
+El golpe parece poco y no lo es. A nivel 100 se multiplica por 5,4 antes de llegar a quien lo recibe, y la armadura cede cuanto más
+grande es el impacto: el doble de golpe quita el triple. Con 17, que fue la primera cifra, un eco de la llegada tumbaba de uno. Por eso
+también se queda en la mitad la furia con la que los de su tipo pegan el doble.
 
 **La Fila** usa a los siete jefes a máximo poder con el 80 % de su vida. Entre combate y combate se recupera un 34 % de la vida. Sin fin, cada uno tiene un
 12 % más de vida y un 6 % más de golpe que el anterior (el golpe, hasta el vigésimo). Oro por debajo de 10:00 y plata por debajo de 15:00.

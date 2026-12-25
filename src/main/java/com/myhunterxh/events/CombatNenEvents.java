@@ -211,7 +211,8 @@ public final class CombatNenEvents {
                 }
             }
 
-            paysXp = nenHit && attacker instanceof ServerPlayer && attacker != target && target.invulnerableTime <= 10;
+            paysXp = nenHit && attacker instanceof ServerPlayer && attacker != target && target.invulnerableTime <= 10
+                    && !com.myhunterxh.nameless.Echoes.isEcho(target); // un eco solo deja ceniza
         }
 
         if (event.getSource().getEntity() instanceof ServerPlayer striker && striker != target) {

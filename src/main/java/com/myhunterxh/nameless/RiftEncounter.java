@@ -110,8 +110,8 @@ final class RiftEncounter extends StoryEncounter {
         alpha = ally(p, ModEntities.ALPHAS.get(kind).get(), StoryPlaces.around(center, p.getRandom().nextInt(360), 10), "");
         if (alpha == null) return;
         alpha.setTarget(p); // se mide con quien pelea; después, la hondura
-        alpha.getAttribute(Attributes.MAX_HEALTH).setBaseValue(Math.min(1024, AlphaEntity.healthAt(kind, 100) * (1 + 0.10 * depth)));
-        alpha.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(AlphaEntity.attackAt(kind, 100) * (1 + 0.04 * Math.min(depth, NenConfig.COMMON.echoAttackCap.get())));
+        alpha.getAttribute(Attributes.MAX_HEALTH).setBaseValue(Math.min(1024, AlphaEntity.healthAt(kind, 100) * (1 + NenConfig.COMMON.riftAlphaHealth.get() * depth)));
+        alpha.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(AlphaEntity.attackAt(kind, 100) * (1 + NenConfig.COMMON.riftAlphaAttack.get() * Math.min(depth, NenConfig.COMMON.echoAttackCap.get())));
         alpha.setHealth(alpha.getMaxHealth());
     }
 

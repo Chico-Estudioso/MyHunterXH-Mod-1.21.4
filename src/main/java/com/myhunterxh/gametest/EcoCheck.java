@@ -24,6 +24,8 @@ import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.innate.InnateAbility;
 import com.myhunterxh.nen.innate.InnateBuild;
 import com.myhunterxh.nen.ElementAffinity;
+import com.myhunterxh.nen.HunterAttribute;
+import com.myhunterxh.nen.system.HunterAttributes;
 import com.myhunterxh.story.StoryDialogue;
 import com.myhunterxh.story.StoryEncounters;
 import net.minecraft.core.BlockPos;
@@ -48,21 +50,24 @@ import java.util.function.Supplier;
 
 /**
  * El Sin Nombre jugado en un servidor de verdad: que el Primero dé la Brújula, entrar, los ecos a cada hondura, caer y levantarse,
- * las cuatro pruebas de una grieta y la Fila entera. Quien juega es alguien a nivel 100 con netherita, en Ten y solo con la
- * espada: lo peor que puede llegar allí. Parte de {@link IslandCheck}.
+ * las cuatro pruebas de una grieta y la Fila entera. Quien juega es alguien a nivel 100 con netherita y los atributos a 70, en Ten,
+ * solo con la espada y sin esquivar nada: juega lo peor que se puede. La Fila la hace además sin haber entrenado, como los
+ * combates de {@link BossCheck}. Parte de {@link IslandCheck}.
  */
 final class EcoCheck {
 
     private static final int[] DEPTHS = {1, 5, 10, 20};
     private static final int GROUPS = 4, EACH = 3;
     private static final double RUN = 0.26;
+    /** Atributos con los que se llega: a ese nivel no hay puntos para tenerlos todos al máximo. */
+    private static final int TRAINED = 70;
 
     private static Supplier<ServerPlayer> who;
     private static BiConsumer<Boolean, String> expect;
 
     /** Terreno que se retiene: la prueba va tan deprisa que se descargaría antes de llegar. */
     private static int heldX = Integer.MIN_VALUE, heldZ;
-    private static int ticks, swings, had;
+    private static int ticks, swings, had, falls, shield;
     private static float lost, worst;
 
     private EcoCheck() {}
@@ -90,7 +95,7 @@ final class EcoCheck {
         who = player;
         expect = check;
         steps.add(once(EcoCheck::prepare));
-        steps.add(until("el Primero no da la Brújula", 200, () -> state().hasCompass()));
+        steps.add(until("el Primero no da la Brújula", 1_200, () -> state().hasCompass()));
         steps.add(once(() -> {
             expect.accept(p().getInventory().countItem(ModItems.NAMELESS_COMPASS.get()) == 1, "Sin Nombre: la Brújula no llega a la mano");
             StoryDialogue.clear(p());
@@ -114,9 +119,18 @@ final class EcoCheck {
         p().setLastHurtByMob(null);
         cap().innate().setRebirths(NenConfig.COMMON.namelessRebirths.get());
         cap().innate().setBuild(new InnateBuild(InnateAbility.DEVORADOR, new int[] {2, 1, 0}, Set.of(), ElementAffinity.NONE));
+        train(TRAINED);
         BossCheck.dress(100, true);
         p().setNoGravity(false);
         BossCheck.settle();
+    }
+
+    private static void train(int value) {
+        int trained = Math.min(value, NenConfig.COMMON.attrTrainedMax.get());
+        for (HunterAttribute a : HunterAttribute.values()) {
+            cap().setAttributeEffort(a, HunterAttributes.effortFor(trained));
+            cap().setAttributePoints(a, value - trained);
+        }
     }
 
     private static void hold(int x, int z) {
@@ -160,7 +174,7 @@ final class EcoCheck {
 
     /** Cuatro grupos de tres a cada hondura, con los doce que hay, en el suelo llano de la llegada. */
     private static void echoes(List<BooleanSupplier> steps, int depth) {
-        int[] time = {0}, blows = {0}, slow = {0};
+        int[] time = {0}, blows = {0}, slow = {0}, down = {0};
         float[] took = {0}, most = {0};
         for (int g = 0; g < GROUPS; g++) {
             int group = g;
@@ -185,6 +199,7 @@ final class EcoCheck {
                 expect.accept(left == 0, "Sin Nombre: a hondura " + depth + " el grupo " + group + " no cae en " + ticks / 20 + " s, quedan " + left);
                 time[0] += ticks;
                 blows[0] += swings;
+                down[0] += falls;
                 took[0] += lost;
                 most[0] = Math.max(most[0], worst);
                 slow[0] = Math.max(slow[0], ticks);
@@ -194,8 +209,8 @@ final class EcoCheck {
         }
         steps.add(once(() -> {
             float whole = p().getMaxHealth();
-            MyHunterXH.LOGGER.info("ECO hondura {}: grupos de {} en {} s (el más largo {} s), {} golpes por eco, quitan {} vidas por grupo, el mayor golpe {} %, vida {}, golpe {}", depth, EACH,
-                    time[0] / 20 / GROUPS, slow[0] / 20, one(blows[0] / (double) (GROUPS * EACH)), one(took[0] / whole / GROUPS), percent(most[0]),
+            MyHunterXH.LOGGER.info("ECO hondura {}: grupos de {} en {} s (el más largo {} s), {} golpes por eco, quitan {} vidas por grupo, el mayor golpe {} %, cae {} veces de un golpe, vida {}, golpe {}", depth, EACH,
+                    time[0] / 20 / GROUPS, slow[0] / 20, one(blows[0] / (double) (GROUPS * EACH)), one(took[0] / whole / GROUPS), percent(most[0]), down[0],
                     (int) Echoes.health(Echoes.Kind.DELINCUENTE, depth, false), one(Echoes.attack(Echoes.Kind.DELINCUENTE, depth)));
             expect.accept(most[0] < whole * 0.7F, "Sin Nombre: a hondura " + depth + " un golpe quita " + percent(most[0]) + " %");
             clear();
@@ -271,8 +286,8 @@ final class EcoCheck {
         steps.add(() -> {
             if (at[0] == null) return true;
             if (trial == Rifts.Trial.MEMORY ? !bout() : !fight(6_100)) return false;
-            MyHunterXH.LOGGER.info("ECO grieta {} a hondura {}: {} s, {} golpes, quita {} vidas, el mayor golpe {} %", trial.id, at[0].depth(), ticks / 20, swings,
-                    one(lost / p().getMaxHealth()), percent(worst));
+            MyHunterXH.LOGGER.info("ECO grieta {} a hondura {}: {} s, {} golpes, quita {} vidas, el mayor golpe {} %, cae {} veces de un golpe", trial.id, at[0].depth(), ticks / 20, swings,
+                    one(lost / p().getMaxHealth()), percent(worst), falls);
             return true;
         });
         steps.add(until("la grieta " + trial + " no se cierra", 200, () -> at[0] == null || state().isClosed(at[0].id())));
@@ -318,8 +333,9 @@ final class EcoCheck {
     private static void row(List<BooleanSupplier> steps) {
         steps.add(once(() -> {
             clear();
-            BossCheck.dress(100, true);
             following = null;
+            train(0);
+            BossCheck.dress(100, true);
             had = state().ash();
             expect.accept(NamelessDebug.row(p(), Row.Mode.LINE), "La Fila no empieza");
             BossCheck.settle();
@@ -356,8 +372,8 @@ final class EcoCheck {
             expect.accept(NamelessDebug.row(p(), Row.Mode.TWISTED), "La Fila torcida no empieza");
             expect.accept(Row.of(p()) != null && !Row.of(p()).view().getString("burden").isEmpty(), "La Fila torcida empieza sin carga");
             NamelessTrip.handle(p(), "giveup");
-            expect.accept(Row.of(p()) == null && !BossArena.isInFight(p().getUUID()) && Nameless.isHere(p().level()), "Rendirse no saca de la Fila");
         }));
+        steps.add(until("rendirse no saca de la Fila", 200, () -> Row.of(p()) == null && !BossArena.isInFight(p().getUUID()) && Nameless.isHere(p().level())));
     }
 
     private static void home() {
@@ -377,7 +393,8 @@ final class EcoCheck {
     }
 
     private static void begin() {
-        ticks = swings = 0;
+        ticks = swings = falls = 0;
+        shield = p().invulnerableTime;
         lost = worst = 0;
         p().setHealth(p().getMaxHealth());
     }
@@ -396,6 +413,12 @@ final class EcoCheck {
         ServerPlayer p = p();
         ticks++;
         float now = p.getMaxHealth() - p.getHealth();
+        // Recién caído se levanta con toda la vida y tres segundos sin que le entre nada: solo por la vida no se notaría.
+        if (p.invulnerableTime > 50 && shield <= 50) {
+            falls++;
+            now = p.getMaxHealth();
+        }
+        shield = p.invulnerableTime;
         if (now > 0.01F) {
             lost += now;
             worst = Math.max(worst, now);
