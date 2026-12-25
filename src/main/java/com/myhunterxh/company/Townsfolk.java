@@ -3,6 +3,7 @@ package com.myhunterxh.company;
 import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.entity.ClanMemberEntity;
 import com.myhunterxh.robe.RobeState;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -55,12 +56,15 @@ public final class Townsfolk {
     /** Todavía no es del clan: ha venido a ver. */
     private static boolean visits(Clan clan, Member m) { return m == clan.mauro ? !clan.hasMauro : !clan.members.contains(m); }
 
+    /** La túnica del clan es de quien se ha quedado. Mauro va siempre con sus pieles. */
+    private static CompoundTag clothes(Clan clan, Member m) { return m == clan.mauro || visits(clan, m) ? RobeState.NO_UNIFORM : clan.uniform; }
+
     /** Su figura; si no está, la pone donde le toca estar. Null si está fuera o ese sitio no está cargado. */
     static ClanMemberEntity entity(ServerLevel level, Clan clan, Member m) {
         ClanMemberEntity now = SEEN.get(m.id);
         if (now != null && !now.isRemoved()) {
             if (now.job() != m.job || now.visits() != visits(clan, m)) now.dress(m, visits(clan, m));
-            now.wear(now.visits() ? RobeState.NO_UNIFORM : clan.uniform);
+            now.wear(clothes(clan, m));
             return now;
         }
         SEEN.remove(m.id);
@@ -69,7 +73,7 @@ public final class Townsfolk {
         ClanMemberEntity e = ModEntities.CLAN_MEMBER.get().create(level, EntitySpawnReason.EVENT);
         if (e == null) return null;
         e.dress(m, visits(clan, m));
-        e.wear(e.visits() ? RobeState.NO_UNIFORM : clan.uniform);
+        e.wear(clothes(clan, m));
         e.moveTo(task.at().x, task.at().y, task.at().z, task.yaw(), 0);
         level.addFreshEntity(e);
         SEEN.put(m.id, e);

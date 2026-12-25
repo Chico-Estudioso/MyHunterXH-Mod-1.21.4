@@ -103,7 +103,7 @@ public final class ColiseumTravel {
         if (!pass.hasVisited()) return tr("first_walk");
         if (isInside(p)) return tr("already");
         int wait = pass.waitSeconds(p.level().getGameTime());
-        if (wait > 0) return tr("wait", wait / 60 + 1);
+        if (wait > 0) return tr("wait", (wait + 59) / 60);
         Component no = busy(p);
         if (no != null) return no;
         pass.setBack(GlobalPos.of(p.level().dimension(), p.blockPosition()));

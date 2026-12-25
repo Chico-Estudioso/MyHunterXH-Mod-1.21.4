@@ -157,7 +157,7 @@ public class HunterPhoneScreen extends PickScreen {
         if (cap != null && tab == Tab.COLISEUM) {
             int ty = coliseum.draw(g, cap, x, y + 20, w, H - HEAD - 28, mouseX, mouseY), wait = ColiseumPanel.wait(cap);
             boolean been = cap.coliseum().hasVisited();
-            lines(g, !been ? ColiseumPanel.tr("first_walk") : wait > 0 ? ColiseumPanel.tr("wait", wait / 60 + 1) : ColiseumPanel.tr("ready"),
+            lines(g, !been ? ColiseumPanel.tr("first_walk") : wait > 0 ? ColiseumPanel.tr("wait", (wait + 59) / 60) : ColiseumPanel.tr("ready"),
                     x + ColiseumPanel.STAGE_W + 12, ty, w - ColiseumPanel.STAGE_W - 12, 4, been && wait == 0 ? GOOD : DIM);
         }
         if (tab == Tab.PLAYERS) {
