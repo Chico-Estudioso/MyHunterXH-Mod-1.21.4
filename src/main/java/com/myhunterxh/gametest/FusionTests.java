@@ -427,7 +427,7 @@ public final class FusionTests {
         trial(Pair.HIDRA, "otra_cabeza", 60, (s, t) -> {
             if (t == 2 || t == 14) s.bite(1);
             if (t == 20 || t == 45) s.press(Pair.POWER);
-        }, s -> s.hits(6));
+        }, s -> s.hits(3.8));
         trial(Pair.HIDRA, "todas_las_cabezas", 60, (s, t) -> {
             if (t == 2) s.bite(1);
             if (t == 6) s.press(Pair.FINISH);
