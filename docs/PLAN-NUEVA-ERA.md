@@ -271,7 +271,7 @@ Pedido por el autor el 2026-12-25. Un traje de cuerpo entero que represente a tu
 
 ## Bloque 19 — La forma híbrida
 
-Pedido por el autor el 2026-12-25. **Espera a las bestias de Blockbench**: hasta entonces solo se diseña.
+Pedido por el autor el 2026-12-25. **Espera a las bestias de Blockbench.** Diseño: [`DISENO-FORMA-HIBRIDA.md`](DISENO-FORMA-HIBRIDA.md).
 
 | Código | Qué |
 |---|---|
@@ -363,5 +363,6 @@ Con cada una va lo que haré si no dices nada.
 | **D16–D17** | Razas al renacer: ¿una u otra?, ¿estas ocho? | Lo de [razas](DISENO-RAZAS-Y-PRESTIGIO.md) |
 | **D24–D27** | Cuarto acto: el giro de Beyra, si el cuarto renacer lo pide, el nombre del Primero y qué cambian las tres respuestas | Lo del [diseño](DISENO-SEGUNDA-MURALLA.md) |
 | **D29** | El voto del tercer acto: ¿para todo el mundo o solo para quien lo acepte? | Para todo el mundo, y se puede quitar en la configuración |
+| **D30** | La forma híbrida, ¿ocupa el sitio de la habilidad nata o se suma a ella? | Ocupa su sitio: se elige una de las dos |
 | **D28** | ¿Qué mod de JoJo es el que tiene permiso de quien lo hizo? Hace falta saber cuál para mirarlo | Diseñarlo sin mirar ninguno |
 | **D13–D15** | Calamidades nuevas, fruto permanente y técnica de cada distrito | Lo del [diseño](DISENO-CONTINENTE-OSCURO.md) |

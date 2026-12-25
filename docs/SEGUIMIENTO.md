@@ -9,8 +9,8 @@
 | | |
 |---|---|
 | **Recién hecho** | Las Calamidades enseñan al Creador de Hatsus, el tercer acto empieza con un voto, y la túnica que pintas tú (#314) |
-| **Siguiente** | El cuarto acto (bloque 16) y el diseño de la forma híbrida (bloque 19) |
-| **Esperando al autor** | D8–D29 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T159 |
+| **Siguiente** | El cuarto acto (bloque 16) |
+| **Esperando al autor** | D8–D30 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T159 |
 
 ## Cómo se lee
 
@@ -278,7 +278,7 @@ Diseño en [`DISENO-SEGUNDA-MURALLA.md`](DISENO-SEGUNDA-MURALLA.md).
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| Y1–Y3 | Fundirte con una bestia de Nen | ⛔ Falta Blockbench | |
+| Y1–Y3 | Fundirte con una bestia de Nen ([diseño](DISENO-FORMA-HIBRIDA.md)) | 🎨 Diseñado. ⛔ Falta Blockbench | |
 
 ### Bloque 20 — Bloque extra, modular
 

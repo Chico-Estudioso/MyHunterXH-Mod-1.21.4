@@ -229,6 +229,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - `DISENO-CIENCIA-QUIMERA.md` — alquimia + roadmap general.
 - `DISENO-CREADOR-HATSUS.md` — Creador de Hatsus.
 - `DISENO-TUNICA.md` — la túnica que pinta cada jugador y el Vestuario.
+- `DISENO-FORMA-HIBRIDA.md` — fundirse con una bestia de Nen. Solo diseño: espera a Blockbench.
 - `DISENO-SHU-APLICACIONES.md`, `DISENO-SHU-ORERUTI.md` — Shu.
 - `HATSU_MECHANICS.md` — qué hace, cuánto cuesta y cuánto daña cada Hatsu, medido. `HATSU_DESIGN.md` — cómo deberían verse.
 - `PENDIENTE-TESTEO-HATSUS.md` — lo que falta de su aspecto.
