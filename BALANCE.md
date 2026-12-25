@@ -589,7 +589,7 @@ Todo está en la sección `quimera` de la configuración. Son de partida.
 | Calamidad despierta | Hay que aguantar un 40 % más, quita un 35 % más y va todo el rato como al final |
 | Premio | 3 de cada mineral que reconoces, 2 fichas y 1 fragmento de estrella, por un Aliento de 6.000 Jenny |
 
-Lo que tarda en la CI quien reacciona a tiempo, a nivel de esa altura de la historia:
+Lo que tarda en la CI quien reacciona a tiempo, a nivel 80:
 
 | Calamidad | Normal | Despierta |
 |---|---|---|
@@ -600,6 +600,32 @@ Lo que tarda en la CI quien reacciona a tiempo, a nivel de esa altura de la hist
 | Zobae | 104 s | 142 s |
 
 Quien juega en la CI no falla casi nunca, así que esto dice cuánto dura y que se puede ganar, no lo difícil que es. Eso queda para T143.
+
+## 23. El Creador de Hatsus, las Calamidades y el voto (`hatsu/custom/`, `expedition/Vow`)
+
+Objetivo del autor: un Hatsu propio puede quedar por encima de la mayoría de las técnicas, nunca de las más fuertes, y solo con muchas Calamidades.
+
+Medido en la CI a nivel 40, cargado del todo, contra un enemigo que se lo come entero (líneas `CREADOR`):
+
+| Técnica | Daño | Aura | Recarga |
+|---|---|---|---|
+| **Rosa en Miniatura** | 1.064 | 269 | 15 s |
+| **Big Bang** | 992 | 254 | 12 s |
+| Creador, cinco Calamidades, seis efectos y eco | 970 | 170 | 10 s |
+| **Orbe doble** | 925 | 150 | 10 s |
+| Creador, cinco Calamidades, Semilla con eco | 768 | 134 | 8 s |
+| Creador, cinco Calamidades, canalizado (5 s) | 625 | 255 | 14 s |
+| Creador, cinco Calamidades, proyectil con eco | 616 | 107 | 6,4 s |
+| **Ciclotrón** | 584 | 120 | 10 s |
+| Creador, sin Calamidades, zona larga | 555 | 98 | 5,8 s |
+| Creador, sin Calamidades, cinco efectos | 541 | 95 | 5,6 s |
+| **Bola de Nen** | 456 | 90 | 5 s |
+| Creador, sin Calamidades, proyectil | 367 | 66 | 3,9 s |
+
+- Antes, ese mismo proyectil sin Calamidades quitaba unos 1.350 por 60 de aura cada 3 s: más que ninguna técnica del mod.
+- La CI falla si un Hatsu propio sin Calamidades pasa del Ciclotrón, si con las cinco pasa de la técnica más fuerte, o si con las cinco no llega ni al Ciclotrón.
+- **El voto** multiplica por 1,3 (`vow_strength`). En ese tramo no hay otra técnica con la que compararse. Se quita con `vow = false`.
+- Cada Calamidad da 3 puntos y sube 2 el tope de daño. Cumplir el voto da 4 puntos.
 
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).

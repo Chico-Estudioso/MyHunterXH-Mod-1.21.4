@@ -69,7 +69,7 @@ las pruebas de nivel 40, por 60 de aura y 3 s de recarga. La Rosa en Miniatura q
 Arreglado de paso: el Impacto no hacía daño; la Cadena con «Un solo objetivo» no daba a nadie; y si varios efectos llegaban a la vez, Minecraft se
 comía todos menos uno.
 
-La CI monta los más fuertes que deja el Creador y los mide al lado de las técnicas más fuertes (líneas `CREADOR`). Falla si se pasan.
+La CI monta los más fuertes que deja el Creador y los mide al lado de las técnicas más fuertes (líneas `CREADOR`). Falla si se pasan. La tabla está en `BALANCE.md` §23.
 
 ## El voto del tercer acto
 
