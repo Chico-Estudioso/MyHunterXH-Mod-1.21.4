@@ -321,6 +321,16 @@ Llegar a nivel 100 pide 39.204 de experiencia; a ★1, 484.
 Aguantan el 70 % de los empujones (`knockback_resist`). Antes no aguantaban ninguno: con la espada salían volando a cada golpe, no llegaban a tocarte y caían en 4 a 7 segundos con tu vida
 intacta. Lo que pasa de 1.024 de vida, el tope de Minecraft, se resta de los golpes, como en los jefes. `ColiseumCheck` juega los pisos 1, 5, 10, 15 y 20: líneas `COLISEO` de la CI.
 
+| Piso | Nivel de quien pelea | Dura | Su golpe mayor quita | Acabas con | Vida del rival | Jenny |
+|---|---|---|---|---|---|---|
+| 1 | 12 | 7 s | 5 % | 90 % | 332 | 75 |
+| 5 | 18 | 8 s | 4 % | 91 % | 456 | 175 |
+| 10 | 23 | 11 s | 4 % | 94 % | 826 | 300 |
+| 15 | 30 | 12 s | 3 % | 95 % | 1.056 | 425 |
+| 20 | 39 | 13 s | 3 % | 86 % | 1.350 | 550 |
+
+Medido en la CI con un jugador simulado que no esquiva ni usa Hatsus. Los pisos cansan, pero no asustan: si jugando saben a poco, sube `dmg_base`.
+
 Son los topes que salen del código. **Cuánto se tarda de verdad está sin medir**: depende de cómo juegue cada uno (T69).
 
 **Partidas que ya existían** (`BalanceUpdate`): al arrancar, cada número que siga en su valor de fábrica anterior pasa al nuevo. Lo que hayas

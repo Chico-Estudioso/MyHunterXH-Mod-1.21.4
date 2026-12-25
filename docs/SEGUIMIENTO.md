@@ -11,7 +11,7 @@
 | **Recién hecho** | Menos peajes: la maestría no se pierde y se nota, la prueba cede, buscador en el Libro y casas tranquilas (#320). Antes, el ritmo (#319) |
 | **Siguiente** | En este orden: pasar a la **1.21.1** como **0.7.0** · In y Gyo, la propuesta 5 de la [comparativa](COMPARATIVA-NAMHS.md) |
 | **Después** | La trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
-| **Esperando al autor** | D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T196 |
+| **Esperando al autor** | **Publicar la 0.64.4** en GitHub, con [este texto](versiones/0.64.4.md): la etiqueta es `v0.64.4` y sale del commit `9e72dcc`. Al publicarla, el `.jar` se compila y se cuelga solo · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T196 |
 
 ## Cómo se lee
 
@@ -556,6 +556,8 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Decidido por mi cuenta, por confirmar:** a nivel 3 un Hatsu llega más lejos y sus mejoras duran más; a nivel 5 sale gratis una vez por minuto; y fundar el clan no se perdona nunca, porque de ahí sale lo que viene después.
 - **Encontrado de paso:** tres descripciones decían que ciertos objetos los sueltan enemigos que no los sueltan.
 - **Pruebas:** `ComfortTests` y `StarTests.theTrialYields`. Ningún objeto del mod se puede quedar sin decir de dónde sale.
+- **Medido:** los combates del Coliseo duran de 7 a 13 segundos y el rival ya llega a pegar ([`BALANCE.md`](../BALANCE.md) §14).
+- **La versión 0.64.4 está lista, pero sin publicar:** las sesiones de Claude no pueden crear versiones en GitHub.
 - **Sin probar en juego:** T193–T196.
 
 ### 2026-12-25 — El ritmo (#319)

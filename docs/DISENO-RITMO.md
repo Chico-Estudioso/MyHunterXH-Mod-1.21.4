@@ -69,7 +69,7 @@ En la caja hay 6.000 para empezar, como siempre. Al renacer sigue ahí.
 
 Llega a la hoguera en cuanto plantas el estandarte. **Para quedarse solo pide que le enseñes algo que hayas cazado tú**: con una presa vale. No ocupa cama ni sitio.
 
-![Mauro al llegar y los trucos que enseña](img/mauro.jpg)
+![Mauro al llegar, los trucos que enseña, las piezas que compra y su Pabellón de Caza](img/mauro.jpg)
 
 *Fotos del juego, sacadas por la CI.*
 
