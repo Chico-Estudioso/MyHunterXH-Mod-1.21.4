@@ -60,6 +60,11 @@ public final class Works {
                 || s.getBlock() instanceof BedBlock || s.is(net.minecraft.tags.BlockTags.FLOWER_POTS);
     }
 
+    /** Media cama o media puerta: sola, Minecraft la quitaría antes de que llegue la otra mitad. */
+    private static boolean isHalf(BlockState s) {
+        return s.getBlock() instanceof BedBlock || s.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF);
+    }
+
     /** De 0 a 1, por dónde va la obra. */
     public static float progress(Building b) { return b.works ? Math.min(1, b.step / (float) steps(b.kind, b.target).size()) : 1; }
 
@@ -101,7 +106,7 @@ public final class Works {
                 if (most != Integer.MAX_VALUE && (b.due < 1 || put >= most)) return false;
                 b.due--;
                 put++;
-                level.setBlock(at, Block.updateFromNeighbourShapes(want, level, at), FLAGS);
+                level.setBlock(at, isHalf(want) ? want : Block.updateFromNeighbourShapes(want, level, at), FLAGS);
                 if (put == 1) {
                     BlockState heard = want.isAir() ? now : want;
                     SoundType sound = heard.getSoundType();

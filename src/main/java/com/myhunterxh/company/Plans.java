@@ -244,7 +244,7 @@ public final class Plans {
         for (int[] at : new int[][] {{6, 5}, {10, 5}, {8, 4}, {4, 4}, {12, 4}}) p.station(at[0], 1, at[1], SOUTH);
         if (level < 2) return;
         p.set(2, 1, 6, ModBlocks.TRAINING_DUMMY.get()).set(14, 1, 6, ModBlocks.TRAINING_DUMMY.get());
-        p.set(0, 1, 5, Blocks.FLOWERING_AZALEA).set(16, 1, 5, Blocks.FLOWERING_AZALEA);
+        for (int x = 0; x <= 16; x += 16) p.set(x, 0, 5, Blocks.MOSS_BLOCK).set(x, 1, 5, Blocks.FLOWERING_AZALEA);
         p.set(3, 1, 15, Blocks.TARGET).set(13, 1, 15, Blocks.TARGET);
         if (level < 3) return;
         p.hall(4, 11, 12, 15, 6, 3).hip(3, 10, 13, 16, 11).hang(8, 9, 13);

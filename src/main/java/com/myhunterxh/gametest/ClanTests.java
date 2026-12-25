@@ -293,6 +293,13 @@ public final class ClanTests {
 
     private static final class Purse { long income, lent, given, built; }
 
+    /** Un alumno al que todavía le pueden enseñar algo. */
+    private static boolean learning(Clan clan, Member m) {
+        if (m.job != Job.ALUMNO) return false;
+        for (HunterAttribute a : HunterAttribute.values()) if (m.get(a) < Member.cap(Dojo.best(clan, a))) return true;
+        return false;
+    }
+
     /** Lo que haría quien juega al pasarse por allí. */
     private static void manage(Clan clan, Purse purse, RandomSource random) {
         // Contratar: hablar de lo que buscan y de lo que haya.
@@ -300,8 +307,8 @@ public final class ClanTests {
             for (Topic t : c.likes) if (!c.told.contains(t) && c.talks < Recruiting.TALKS) Recruiting.pitch(clan, c, t);
             if (clan.jenny > 5 * clan.wages()) Recruiting.join(clan, c);
         }
-        // Repartir oficios: primero comer, luego construir, vender y enseñar.
-        Job[] order = {Job.CONSTRUCTOR, Job.LABRIEGO, Job.LENADOR, Job.MERCADER, Job.INSTRUCTOR, Job.MINERO, Job.ALUMNO, Job.HERRERO, Job.LABRIEGO, Job.MINERO, Job.ALUMNO, Job.ALUMNO, Job.MERCADER, Job.ALUMNO};
+        // Repartir oficios: primero comer, luego construir y llenar el dojo.
+        Job[] order = {Job.CONSTRUCTOR, Job.LABRIEGO, Job.INSTRUCTOR, Job.ALUMNO, Job.ALUMNO, Job.MERCADER, Job.LENADOR, Job.MINERO, Job.LABRIEGO, Job.HERRERO, Job.INSTRUCTOR, Job.ALUMNO, Job.ALUMNO, Job.MINERO, Job.MERCADER};
         List<Member> free = new ArrayList<>(clan.members);
         free.removeIf(m -> m.away != 0);
         free.sort(Comparator.comparing((Member m) -> m.job == Job.NINGUNO));
@@ -324,7 +331,8 @@ public final class ClanTests {
         List<Building> old = new ArrayList<>(clan.buildings);
         old.sort(Comparator.comparingInt((Building b) -> b.level * 3 + (later.contains(b.kind) ? later.indexOf(b.kind) : 9)));
         for (Building b : old) {
-            if (ClanActions.refusal(clan, b) != null || !pay(clan, ClanActions.next(b), purse, 1_500)) continue;
+            if (ClanActions.refusal(clan, b) != null) continue;
+            if (!pay(clan, ClanActions.next(b), purse, 1_500)) break;
             b.begin(b.level + 1);
             b.finish();
             clan.addFame(15 * (1 << b.level - 1));
@@ -346,10 +354,10 @@ public final class ClanTests {
             if (m.stars < 5) for (Dojo.Trial t : Dojo.Trial.values()) odds = odds * Dojo.chance(m, t, m.stars + 1) / 100;
             if (odds > 45 && m.stars < 5 && m.ready() && clan.jenny > Dojo.fee(m.stars + 1) + 6 * clan.wages()) Dojo.present(clan, m);
         }
-        // Encargos: con la menos gente posible que lo saque seis veces de cada diez.
+        // Encargos: con la menos gente posible que lo saque seis veces de cada diez. A quien le quede algo por aprender se le deja en el dojo.
         for (Mission m : List.copyOf(clan.offers)) {
             for (int size = 1; size <= Dispatch.TEAM; size++) {
-                List<Member> team = clan.members.stream().filter(who -> who.ready() && who.job != Job.LABRIEGO && who.job != Job.MERCADER)
+                List<Member> team = clan.members.stream().filter(who -> who.ready() && who.job != Job.LABRIEGO && who.job != Job.MERCADER && !learning(clan, who))
                         .sorted(Comparator.comparingInt((Member who) -> -who.get(m.errand.first) - who.get(m.errand.second))).limit(size).toList();
                 if (Dispatch.refusal(clan, m, team) != null || Dispatch.chance(m.errand, team) < 60) continue;
                 Dispatch.send(clan, m, team);

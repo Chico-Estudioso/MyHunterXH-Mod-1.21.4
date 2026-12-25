@@ -423,6 +423,43 @@ Todo se puede esquivar, y nadie gana quedándose quieto. Una persona fallará al
 **Premio** por liberar: 2.500 de experiencia y 400 Jenny por el número del distrito. Los seis suman 52.500. Quien llega
 con nivel 60 sube a 65, 74, 86, 99 y 100: el quinto distrito ya lo deja en lo más alto.
 
+## 18. Instructores (`mentor/`, secciones `phone` y `bond` en `NenConfig`)
+
+El vínculo va de 0 a 100. Todo es una vez al día con cada instructor, así que se sube volviendo, no repitiendo.
+
+| Qué | Vínculo |
+|---|---|
+| Lección de bronce, plata u oro | 4, 6 u 8 |
+| Duelo ganado o perdido | 5 o 2 |
+| Regalo: oro, esmeralda, diamante, netherita | 1, 2, 3, 6 |
+| Lo que más le gusta | 5 |
+| Pasar su prueba | 10, una sola vez |
+| Aprender una rama suya | 5 |
+
+| Trato | Desde | Qué da |
+|---|---|---|
+| Conocido y Alumno | 10 y 25 | Te presenta a un colega de su rango |
+| Discípulo | 50 | Sus técnicas cuestan un 10 % menos de aura |
+| Compañero | 80 | Y se recargan un 10 % antes |
+
+Haciéndolo todo bien cada día son 18: Compañero en unos cinco días de juego con uno solo, y nadie puede tener a los dieciocho a la vez sin dedicarse a ello.
+
+**Experiencia de una lección**: 3, 5 u 8 % de lo que pide tu nivel, y solo las dos primeras del día. Como mucho, un nivel cada seis o siete días: es un empujón, no la
+forma de subir. Matar a un instructor ya no existe: hinca la rodilla y no da nada.
+
+**Las seis lecciones**, 30 segundos cada una, jugadas en el servidor de pruebas (líneas `LECCION`) por alguien que lo hace bien y por alguien que no se mueve:
+
+| Lección | Bronce, plata y oro | Jugada | Sin moverse |
+|---|---|---|---|
+| Golpes | 16, 25, 34 | 46 | 0 |
+| Aguante | 20, 25, 29 | 29 | 9 |
+| Pilla | 6, 10, 15 | 18 a 23 | 0 |
+| Posturas | 6, 8, 10 | 10 | 0 |
+| Descarga | 9, 14, 20 | 26 | 0 |
+| Sombras | 4, 6, 8 | 7 | 0 |
+
+Quedarse quieto no da nada en ninguna. El oro se alcanza en cinco; en Sombras, quien prueba se queda en plata. Falta ver cómo le sale a una persona (T110).
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).
