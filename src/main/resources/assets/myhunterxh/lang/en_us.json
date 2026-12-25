@@ -3344,6 +3344,7 @@
   "clan.myhunterxh.advice.wait_works": "They are at it: %1$s, %2$s%%. More Builders make it faster.",
   "clan.myhunterxh.advice.build": "There is enough to raise the next one: %s.",
   "clan.myhunterxh.advice.upgrade": "There is enough to improve this: %1$s, to level %2$s.",
+  "clan.myhunterxh.advice.fund": "To raise this the purse is %2$s Jenny short: %1$s. What you carry is enough.",
   "clan.myhunterxh.advice.gather": "Next comes %1$s. Missing: %2$s.",
   "clan.myhunterxh.advice.bring": "%1$s would stay, but asks for something you lack: %2$s. See how to get it.",
   "clan.myhunterxh.advice.fame": "Level %1$s is %2$s fame away. Errands, exams and works give it.",

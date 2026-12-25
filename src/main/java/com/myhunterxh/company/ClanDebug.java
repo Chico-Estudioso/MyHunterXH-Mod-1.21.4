@@ -103,6 +103,7 @@ public final class ClanDebug {
     /** Un clan ya hecho: todos los edificios a ese nivel, con gente y con el Arca llena. */
     public static void town(ServerLevel level, Clan clan, int to) {
         clan.fame = Math.max(clan.fame, Clan.fameFor(new int[] {4, 7, 9}[to - 1]));
+        Works.camp(level, clan); // como al fundarlo de verdad: la hoguera es lo primero
         for (BuildingKind kind : TOWN) if (clan.count(kind) < kind.most) raise(level, clan, kind, to);
         // Con la gente que ya hay en la semilla: repetirla daría a los nuevos el identificador de otros.
         RandomSource random = RandomSource.create(clan.owner.getLeastSignificantBits() + clan.members.size());

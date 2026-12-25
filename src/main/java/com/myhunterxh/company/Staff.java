@@ -15,8 +15,9 @@ import java.util.Map;
  * repasa cada pocos segundos, así que da igual por qué se haya quedado sin sitio. Lo que eliges tú a mano no se toca.
  */
 public final class Staff {
-    /** Por orden: primero comer y construir, luego el dojo y el dinero. Se da una vuelta entera antes de repetir oficio. */
-    private static final List<Job> ORDER = List.of(Job.CONSTRUCTOR, Job.LABRIEGO, Job.INSTRUCTOR, Job.ALUMNO, Job.MERCADER, Job.MINERO, Job.LENADOR, Job.HERRERO, Job.SANADOR);
+    /** Por orden: primero comer y construir, luego el dojo y el dinero. Los alumnos salen varias veces: son los cazadores de mañana. */
+    private static final List<Job> ORDER = List.of(Job.CONSTRUCTOR, Job.LABRIEGO, Job.INSTRUCTOR, Job.ALUMNO, Job.MERCADER, Job.ALUMNO, Job.MINERO, Job.ALUMNO,
+            Job.LENADOR, Job.HERRERO, Job.ALUMNO, Job.SANADOR, Job.ALUMNO, Job.ALUMNO);
 
     private Staff() {}
 
@@ -25,9 +26,11 @@ public final class Staff {
         Map<Job, Integer> taken = new EnumMap<>(Job.class);
         for (Member m : clan.members) if (!free.contains(m)) taken.merge(m.job, 1, Integer::sum);
         List<Job> wanted = new ArrayList<>();
-        for (int round = 1; round <= clan.members.size(); round++) {
+        Map<Job, Integer> asked = new EnumMap<>(Job.class);
+        for (int round = 0; round < clan.members.size(); round++) {
             for (Job job : ORDER) {
-                if (wanted.size() >= free.size() || taken.getOrDefault(job, 0) >= Math.min(round, clan.places(job))) continue;
+                int upTo = Math.min(asked.merge(job, 1, Integer::sum), clan.places(job));
+                if (wanted.size() >= free.size() || taken.getOrDefault(job, 0) >= upTo) continue;
                 wanted.add(job);
                 taken.merge(job, 1, Integer::sum);
             }

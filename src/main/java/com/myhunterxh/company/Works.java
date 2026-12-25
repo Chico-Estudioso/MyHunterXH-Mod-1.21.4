@@ -92,13 +92,13 @@ public final class Works {
     }
 
     /** La hoguera, a unos pasos del estandarte: es lo primero que hay, y si se quita se vuelve a encender. */
-    private static void camp(ServerLevel level, Clan clan) {
+    static void camp(ServerLevel level, Clan clan) {
         if (clan.fire != null && (!level.isLoaded(clan.fire) || level.getBlockState(clan.fire).is(Blocks.CAMPFIRE))) return;
-        for (int r = 3; r <= 7; r++) for (int i = 0; i < 16; i++) {
+        for (int r = 3; r <= 14; r++) for (int i = 0; i < 16; i++) {
             double a = i * Math.PI / 8;
             BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, clan.banner.offset((int) Math.round(Math.cos(a) * r), 0, (int) Math.round(Math.sin(a) * r)));
             BlockState on = level.getBlockState(at.below()), now = level.getBlockState(at);
-            boolean busy = clan.buildings.stream().anyMatch(b -> b.covers(at.getX(), at.getZ(), 2));
+            boolean busy = clan.buildings.stream().anyMatch(b -> b.covers(at.getX(), at.getZ(), 1));
             if (busy || !level.isLoaded(at) || Math.abs(at.getY() - clan.banner.getY()) > 3 || !(now.isAir() || now.canBeReplaced()) || !now.getFluidState().isEmpty() || !Plots.isWild(on)
                     || !on.isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) continue;
             level.setBlock(at, Blocks.CAMPFIRE.defaultBlockState(), Block.UPDATE_ALL);

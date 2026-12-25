@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -92,6 +93,11 @@ public final class Dojo {
         for (Member m : clan.members) if (m.job == Job.INSTRUCTOR && clan.works(m)) best = Math.max(best, m.mastery[a.ordinal()]);
         for (Teacher t : clan.guests) if (t.lesson.attribute == a) best = Member.MASTERY;
         return best;
+    }
+
+    /** ¿Es un alumno al que todavía le pueden enseñar algo? */
+    public static boolean learning(Clan clan, Member m) {
+        return m.job == Job.ALUMNO && Arrays.stream(HunterAttribute.values()).anyMatch(a -> m.get(a) < Member.cap(best(clan, a)));
     }
 
     /** Un día de entrenamiento. */

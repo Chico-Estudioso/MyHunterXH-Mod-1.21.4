@@ -17,8 +17,8 @@ import java.util.List;
  */
 public record Advice(Component text, String action) {
     /** Por este orden se levanta un pueblo. */
-    private static final List<BuildingKind> ORDER = List.of(BuildingKind.SEDE, BuildingKind.HUERTO, BuildingKind.CASA, BuildingKind.DOJO, BuildingKind.ASERRADERO,
-            BuildingKind.MERCADO, BuildingKind.MINA, BuildingKind.CASA, BuildingKind.FRAGUA, BuildingKind.ENFERMERIA, BuildingKind.CASA, BuildingKind.EMBARCADERO,
+    private static final List<BuildingKind> ORDER = List.of(BuildingKind.SEDE, BuildingKind.HUERTO, BuildingKind.CASA, BuildingKind.CASA, BuildingKind.DOJO,
+            BuildingKind.MERCADO, BuildingKind.ASERRADERO, BuildingKind.MINA, BuildingKind.CASA, BuildingKind.FRAGUA, BuildingKind.ENFERMERIA, BuildingKind.CASA, BuildingKind.EMBARCADERO,
             BuildingKind.CASA, BuildingKind.CASA);
 
     private static Advice of(String key, String action, Object... args) { return new Advice(Clan.tr("advice." + key, args), action); }
@@ -56,28 +56,41 @@ public record Advice(Component text, String action) {
 
         Building doing = clan.buildings.stream().filter(b -> b.works).findFirst().orElse(null);
         if (doing != null) return of("wait_works", "", doing.kind.label(), Math.round(Works.progress(doing) * 100));
-        Advice works = works(clan, bag);
+        Advice works = works(clan, cap, bag);
         if (works != null) return works;
         Component no = Recruiting.noRoom(clan);
         if (no == null) for (Candidate c : clan.board) return of("bring", "tab|GENTE|" + c.who.id, c.who.name, c.missing(clan).get(0).label());
         return clan.level() < Clan.TOP_LEVEL ? of("fame", "tab|MISIONES|", clan.level() + 1, Clan.fameFor(clan.level() + 1) - clan.fame) : of("top", "");
     }
 
-    /** Lo siguiente que levantar o mejorar; lo primero que se pueda pagar y, si no, lo que falta para lo primero. */
-    private static Advice works(Clan clan, Inventory bag) {
+    /** Lo siguiente que levantar o mejorar. Si no llega, se ahorra para eso y solo se adelanta lo que no lo retrase. */
+    private static Advice works(Clan clan, INenCapability cap, Inventory bag) {
         Advice saving = null;
+        int kept = 0;
         int[] seen = new int[BuildingKind.values().length];
         for (BuildingKind kind : ORDER) {
             if (clan.count(kind) >= ++seen[kind.ordinal()] || ClanActions.refusal(clan, kind) != null) continue;
-            if (affords(clan, bag, kind.cost(1))) return of("build", "raise|" + kind, kind.label());
-            if (saving == null) saving = of("gather", "tab|OBRAS|" + kind, kind.label(), Stock.lacking(clan, bag, kind.cost(1)));
+            BuildingKind.Cost cost = kind.cost(1);
+            if (affords(clan, bag, cost) && (kept == 0 || spare(clan, cost.jenny() + kept))) return of("build", "raise|" + kind, kind.label());
+            if (saving != null) continue;
+            kept = cost.jenny();
+            saving = gather(clan, cap, bag, kind.label(), "" + kind, cost);
         }
         if (saving != null) return saving;
         List<Building> old = clan.buildings.stream().filter(b -> ClanActions.refusal(clan, b) == null && ClanActions.next(b) != null)
                 .sorted(Comparator.comparingInt((Building b) -> ClanActions.next(b).jenny())).toList();
         for (Building b : old) if (affords(clan, bag, ClanActions.next(b))) return of("upgrade", "upgrade|" + b.id, b.kind.label(), b.level + 1);
         if (old.isEmpty()) return null;
-        return of("gather", "tab|OBRAS|" + old.get(0).id, old.get(0).kind.label(), Stock.lacking(clan, bag, ClanActions.next(old.get(0))));
+        return gather(clan, cap, bag, old.get(0).kind.label(), "" + old.get(0).id, ClanActions.next(old.get(0)));
+    }
+
+    /** Lo que falta. Si es solo dinero y quien juega lo lleva encima, se ofrece a ponerlo. */
+    private static Advice gather(Clan clan, INenCapability cap, Inventory bag, Component what, String key, BuildingKind.Cost cost) {
+        int need = (int) (cost.jenny() + 3 * clan.wages() - clan.jenny);
+        if (cap != null && need > 0 && cap.getJenny() >= need && Stock.covers(clan, bag, new BuildingKind.Cost(0, cost.wood(), cost.stone(), cost.iron()))) {
+            return of("fund", "deposit|" + need, what, need);
+        }
+        return of("gather", "tab|OBRAS|" + key, what, Stock.lacking(clan, bag, cost));
     }
 
     private static boolean affords(Clan clan, Inventory bag, BuildingKind.Cost cost) { return Stock.covers(clan, bag, cost) && (cost.jenny() == 0 || spare(clan, cost.jenny())); }

@@ -91,6 +91,11 @@ public final class ClanTests {
         for (Nature n : Nature.values()) keys.add("nature." + n.id);
         for (Topic t : Topic.values()) keys.addAll(List.of("topic." + t.id, "topic." + t.id + ".hint"));
         for (Topic t : Topic.values()) if (t != Topic.CASA) keys.add("topic." + t.id + ".how");
+        for (String a : List.of("seat", "pay", "pay_poor", "broken", "food", "food_none", "welcome", "teach", "exam", "errand", "wait_works", "bring", "fame", "top",
+                "build", "gather", "fund", "upgrade")) keys.add("advice." + a);
+        for (String d : List.of("rest", "soon", "full", "broken", "no_works", "learns", "no_teacher_ready", "no_teacher", "teaches", "untaught", "no_ore", "no_coal",
+                "no_wares", "hungry", "unpaid", "output")) keys.add("doing." + d);
+        for (String way : List.of("north", "south", "east", "west")) keys.add("way." + way);
         for (String a : List.of("raise", "upgrade", "deposit", "store", "join", "exam", "send", "tab", "wait")) keys.add("ui.do." + a);
         for (Stock s : Stock.values()) keys.add("stock." + s.name().toLowerCase(java.util.Locale.ROOT));
         for (Dojo.Trial t : Dojo.Trial.values()) keys.add("trial." + t.name().toLowerCase(java.util.Locale.ROOT));
@@ -381,6 +386,8 @@ public final class ClanTests {
                         bad, clan.buildings.stream().map(b -> b.kind.id.substring(0, 3) + b.level).toList(), last);
             }
             if (clan.level() < 4 || clan.members.size() < 7) helper.fail("Siguiendo la guía, a los sesenta días el clan es de nivel " + clan.level() + " y son " + clan.members.size());
+            if (!clan.has(BuildingKind.DOJO)) helper.fail("Siguiendo la guía no se llega a levantar el dojo");
+            if (clan.members.stream().noneMatch(m -> m.stars >= 0)) helper.fail("Siguiendo la guía nadie aprueba el examen en sesenta días");
             if (bad > 20) helper.fail("Siguiendo la guía hay " + bad + " días de hambre o sin cobrar");
         }
         helper.succeed();
@@ -424,13 +431,6 @@ public final class ClanTests {
 
     private static final class Purse { long income, lent, given, built; }
 
-    /** Un alumno al que todavía le pueden enseñar algo. */
-    private static boolean learning(Clan clan, Member m) {
-        if (m.job != Job.ALUMNO) return false;
-        for (HunterAttribute a : HunterAttribute.values()) if (m.get(a) < Member.cap(Dojo.best(clan, a))) return true;
-        return false;
-    }
-
     /** Lo que haría quien juega al pasarse por allí. */
     private static void manage(Clan clan, Purse purse, RandomSource random) {
         // Contratar a quien se pueda pagar. Los oficios se los reparten solos.
@@ -468,7 +468,7 @@ public final class ClanTests {
         // Encargos: con la menos gente posible que lo saque seis veces de cada diez. A quien le quede algo por aprender se le deja en el dojo.
         for (Mission m : List.copyOf(clan.offers)) {
             for (int size = 1; size <= Dispatch.TEAM; size++) {
-                List<Member> team = clan.members.stream().filter(who -> who.ready() && who.job != Job.LABRIEGO && who.job != Job.MERCADER && !learning(clan, who))
+                List<Member> team = clan.members.stream().filter(who -> who.ready() && who.job != Job.LABRIEGO && who.job != Job.MERCADER && !Dojo.learning(clan, who))
                         .sorted(Comparator.comparingInt((Member who) -> -who.get(m.errand.first) - who.get(m.errand.second))).limit(size).toList();
                 if (Dispatch.refusal(clan, m, team) != null || Dispatch.chance(m.errand, team) < 60) continue;
                 Dispatch.send(clan, m, team);

@@ -26,7 +26,7 @@ public final class Candidate {
         for (Topic t : Topic.values()) if (t != Topic.CASA && t.within(clan)) topics.add(t);
         Collections.shuffle(topics, new Random(random.nextLong()));
         int wants = easy ? 0 : Math.min(topics.size(), clan.level() >= 3 && random.nextBoolean() ? 2 : 1);
-        List<Topic> asks = wants == 0 ? List.of(Topic.CASA) : List.copyOf(topics.subList(0, wants));
+        List<Topic> asks = wants == 0 ? List.of(Topic.CASA) : topics.subList(0, wants).stream().sorted().toList();
         return new Candidate(Member.fresh(Names.free(clan, random), clan.level() + 3 * wants, random), asks);
     }
 
