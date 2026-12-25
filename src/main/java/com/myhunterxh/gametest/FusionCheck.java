@@ -6,6 +6,7 @@ import com.myhunterxh.boss.BossDef;
 import com.myhunterxh.boss.BossMode;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.boss.fight.BossBrain;
+import com.myhunterxh.entity.NenProjectile;
 import com.myhunterxh.fusion.Fusion;
 import com.myhunterxh.fusion.Fusions;
 import com.myhunterxh.fusion.Pair;
@@ -13,6 +14,7 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,9 +40,6 @@ final class FusionCheck {
     private static BossCheck.Expect expect;
     private static FusionTests.Hands hands;
     private static int ticks, since, near, failures;
-    private static double taken;
-    /** Cuánta vida le ha quitado con cada cosa. */
-    private static final Map<String, Double> FROM = new TreeMap<>();
     private static final Map<Pair, double[]> SUMS = new TreeMap<>();
 
     private FusionCheck() {}
@@ -79,8 +78,6 @@ final class FusionCheck {
         BossCheck.begin(def, mode);
         hands = null;
         ticks = since = near = 0;
-        taken = 0;
-        FROM.clear();
         failures = Fusions.failures();
     }
 
@@ -105,11 +102,21 @@ final class FusionCheck {
         }
         since++;
         if (b.distance() <= 4.2) near++;
-        FROM.merge(hands.doing, b.damageTaken() - taken, Double::sum);
-        taken = b.damageTaken();
+        hands.credit(b.damageTaken());
         BossCheck.dodge(p, b);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, b.boss.getBoundingBox().getCenter());
-        hands.play(b.distance());
+        if (!ball(p, b)) hands.play(b.distance());
+        return false;
+    }
+
+    /** Un balón de Razor que llega: se devuelve de un golpe, igual que con la espada. */
+    private static boolean ball(ServerPlayer p, BossBrain b) {
+        for (Entity e : b.spawned()) {
+            if (!(e instanceof NenProjectile shot) || !shot.isReturnable() || shot.getOwner() != b.boss || shot.distanceTo(p) >= 3.2) continue;
+            p.lookAt(EntityAnchorArgument.Anchor.EYES, shot.getBoundingBox().getCenter());
+            Fusions.handle(p, Fusions.STRIKE, true);
+            return true;
+        }
         return false;
     }
 
@@ -118,9 +125,7 @@ final class FusionCheck {
         double took = b == null ? 1 : Math.min(1, b.damageTaken()), sword = since / (double) Math.max(1, BossCheck.swordTicks(def, mode));
         MyHunterXH.LOGGER.info("FUSION {}: {} s fundido, le quita {} % (solo con la espada, {} %)", name, since / 20,
                 String.format(Locale.ROOT, "%.0f", 100 * took), String.format(Locale.ROOT, "%.0f", 100 * sword));
-        StringBuilder each = new StringBuilder();
-        FROM.forEach((what, n) -> { if (n > 0) each.append(' ').append(what).append(' ').append(Math.round(100 * n / Math.max(0.01, taken))).append(" %"); });
-        MyHunterXH.LOGGER.info("FUSION {}: a su alcance el {} % del tiempo; de lo que quita:{}", name, 100 * near / Math.max(1, since), each);
+        MyHunterXH.LOGGER.info("FUSION {}: a su alcance el {} % del tiempo; por partes: {}", name, 100 * near / Math.max(1, since), hands == null ? "" : hands.sources());
         expect.that(ticks <= 2_000, name + ": la fusión no se acaba");
         expect.that(Fusions.failures() == failures, name + ": la fusión falla, mira el registro");
         expect.that(took < MOST * sword, name + ": le quita " + Math.round(100 * took) + " %, demasiado para lo que hace la espada (" + Math.round(100 * sword) + " %)");

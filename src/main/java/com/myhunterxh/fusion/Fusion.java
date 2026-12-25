@@ -375,6 +375,9 @@ public final class Fusion {
     }
 
     /** Lo que necesita la barra. */
+    /** El número de una casilla: golpes guardados, plumas… */
+    public int count(int slot) { return kit.count(slot); }
+
     CompoundTag snapshot() {
         CompoundTag tag = new CompoundTag();
         tag.putString("pair", pair.id);

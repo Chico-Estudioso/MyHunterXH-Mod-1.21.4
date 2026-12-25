@@ -4,6 +4,7 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModEffects;
 import com.myhunterxh.expedition.Vow;
+import com.myhunterxh.entity.NenProjectile;
 import com.myhunterxh.fusion.Fusion;
 import com.myhunterxh.fusion.FusionState;
 import com.myhunterxh.fusion.Fusions;
@@ -483,6 +484,12 @@ public final class FusionTests {
             if (t == 34 && s.a.isAlive()) s.saw.add("aguanta");
             if (t == 50 && !s.a.isAlive()) s.saw.add("cae");
         }, s -> s.sees("aguanta", "cae"));
+        trial(Pair.CERBERO, "devolver un balón", 30, (s, t) -> {
+            if (t == 2 || t == 14) NenProjectile.bossShot(s.a, s.p.getEyePosition().add(s.p.getLookAngle().scale(2)), Vec3.ZERO, 1, 0xFFFFFF)
+                    .returnable(who -> s.saw.add(t == 2 ? "de un golpe" : "con la ráfaga"));
+            if (t == 3) s.press(Fusions.STRIKE);
+            if (t == 5) s.press(Fusions.RUSH);
+        }, s -> s.sees("de un golpe", "con la ráfaga"));
         trial(Pair.CERBERO, "rafaga cortada", 60, (s, t) -> {
             if (t == 2) s.press(Fusions.RUSH);
             if (t == 20) s.bite(s.p.getMaxHealth() * 0.6F);
@@ -657,8 +664,27 @@ public final class FusionTests {
         private static final java.util.Set<String> FAR = java.util.Set.of("lazo", "chispas", "torbellino", "arpon", "lluvia", "fuego_enterrado", "embestida", "abanico",
                 "colmillos", "cabeza_suelta", "pluma_de_luz", "rastro", "adelanto");
         private int rushAt, heavyAt, twice = -1, twiceAt;
-        /** Lo último que ha soltado, para saber de dónde sale el daño. */
+        /** Lo último que ha soltado, y cuánto ha quitado y cuántas veces ha salido cada cosa. */
         String doing = "nada";
+        private String was = "";
+        private double had;
+        private final Map<String, double[]> from = new TreeMap<>();
+
+        /** Apunta lo quitado hasta ahora a lo último que ha soltado. */
+        void credit(double total) {
+            double[] n = from.computeIfAbsent(doing, k -> new double[2]);
+            n[0] += total - had;
+            had = total;
+            if (!doing.equals(was)) n[1]++;
+            was = doing;
+        }
+
+        /** De dónde ha salido el daño: parte del total, y veces que lo ha soltado. */
+        String sources() {
+            StringBuilder out = new StringBuilder();
+            from.forEach((what, n) -> { if (n[0] > 0) out.append(what).append(' ').append(Math.round(100 * n[0] / Math.max(0.01, had))).append(" % en ").append((int) n[1]).append(" · "); });
+            return out.toString();
+        }
 
         private void pound() {
             if (beat++ % 9 != 0) return;
@@ -674,6 +700,7 @@ public final class FusionTests {
                 // No atacan, o solo si hay algo que devolver, que arreglar o de lo que escapar.
                 case "rescoldo", "eco", "silencio", "sin_cuerpo", "un_paso_atras", "trueque" -> everything && since % 300 < 5;
                 case "rastro" -> since % 200 < 5;
+                case "otra_cabeza" -> f.count(slot) > 0;
                 case "corona" -> twice != 0 || since >= twiceAt;
                 case "cortina" -> twice != 2 || since >= twiceAt;
                 case "cabeza_suelta" -> twice != 2 || since >= twiceAt;
@@ -721,7 +748,7 @@ public final class FusionTests {
         List<String> wrong = new ArrayList<>();
         Map<Pair, Double> dealt = new TreeMap<>();
         Hands[] hands = {null};
-        double[] apart = new double[2];
+        double[] apart = new double[4];
         int[] now = {0, 0};
         helper.onEachTick(() -> {
             int index = now[0], t = now[1]++;
@@ -757,12 +784,15 @@ public final class FusionTests {
             else hands[0].play(s.p.distanceTo(s.a));
             s.p.doTick();
             s.observe();
+            if (pair != null) hands[0].credit(s.lostA);
             if (t < WHOLE + 60) return;
             if (pair == null) {
                 apart[0] = s.lostA / unit(s);
-                MyHunterXH.LOGGER.info("PAREJA ninguna: {} puntos en un minuto con {} y la espada, {} de aura", one(apart[0]), BEST, one(apart[1]));
+                MyHunterXH.LOGGER.info("PAREJA ninguna: {} puntos en un minuto con {} y la espada, {} de aura; {} de esos puntos son de la espada, en {} golpes", one(apart[0]), BEST, one(apart[1]),
+                        one(apart[2] / s.point), (int) apart[3]);
             } else {
                 dealt.put(pair, s.pointsA());
+                MyHunterXH.LOGGER.info("PAREJA {} entera, por partes: {}", pair.id, hands[0].sources());
                 if (Fusions.of(s.p) != null) wrong.add(pair.id + " sigue fundido al acabarse el minuto");
             }
             now[0]++;
@@ -780,8 +810,11 @@ public final class FusionTests {
         apart[1] += Math.max(0, aura - s.cap.getCurrentAura());
         if (s.p.getAttackStrengthScale(0.5F) >= 0.95F && s.p.distanceTo(s.a) < 3.2) {
             s.a.invulnerableTime = 0;
+            float had = Stage.life(s.a);
             s.p.attack(s.a);
             s.p.resetAttackStrengthTicker();
+            apart[2] += had - Stage.life(s.a);
+            apart[3]++;
         }
     }
 

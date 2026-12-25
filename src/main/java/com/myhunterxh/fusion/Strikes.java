@@ -5,6 +5,7 @@ import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.dimension.ArenaProtection;
 import com.myhunterxh.entity.NenMentor;
+import com.myhunterxh.entity.NenProjectile;
 import com.myhunterxh.hatsu.HatsuImpact;
 import com.myhunterxh.hatsu.NenControl;
 import com.myhunterxh.network.FusionFxPacket;
@@ -30,11 +31,11 @@ import java.util.List;
 final class Strikes {
 
     private static final double REACH = 4.2;
-    private static final double[] COMBO = {1.3, 1.3, 2.2};
+    private static final double[] COMBO = {1.5, 1.5, 2.5};
     /** Ticks entre un golpe y otro, y los que aguanta la cuenta antes de volver al primero. */
     private static final int COMBO_GAP = 8, COMBO_KEEP = 24;
-    private static final double RUSH = 0.36, RUSH_LAST = 2.8;
-    private static final double HEAVY = 1.5, HEAVY_FULL = 5.4;
+    private static final double RUSH = 0.42, RUSH_LAST = 3.2;
+    private static final double HEAVY = 1.5, HEAVY_FULL = 6.0;
     private static final int HEAVY_TICKS = 20, HEAVY_REST = 60;
     private static final double THROW = 3.0;
     private static final int GRAB_TICKS = 60;
@@ -65,6 +66,7 @@ final class Strikes {
         f.p.swing(step == 1 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, true);
         Vec3 fist = f.p.getEyePosition().add(f.p.getLookAngle().scale(1.8));
         f.sparks(fist, 3, 0.25);
+        returnShots();
         List<LivingEntity> hit = f.cone(REACH, 50);
         for (LivingEntity e : hit) {
             f.hurt(e, COMBO[step]);
@@ -72,6 +74,15 @@ final class Strikes {
         }
         f.sound(hit.isEmpty() ? "entity.player.attack.sweep" : "entity.player.attack.strong", 0.7F, 0.9F + step * 0.15F);
         step = (step + 1) % COMBO.length;
+    }
+
+    /** Lo que se devuelve de un golpe, como los balones de Razor. Fundido no se pega con el arma, así que lo hacen sus puños. */
+    private void returnShots() {
+        Vec3 eye = f.p.getEyePosition(), look = f.p.getLookAngle();
+        for (NenProjectile shot : f.level().getEntitiesOfClass(NenProjectile.class, f.p.getBoundingBox().inflate(REACH), NenProjectile::isReturnable)) {
+            Vec3 way = shot.getBoundingBox().getCenter().subtract(eye);
+            if (way.length() < 1.5 || way.normalize().dot(look) > 0.4) shot.skipAttackInteraction(f.p);
+        }
     }
 
     // ── La ráfaga ─────────────────────────────────────────────────────────────
@@ -120,6 +131,7 @@ final class Strikes {
                 f.glow(at, 0.5F);
                 f.show(ParticleTypes.CRIT, at, 2, 0.1, 0.3);
             }
+            returnShots();
             holdsBack = !last;
             for (LivingEntity e : f.cone(4.6, 40)) {
                 f.hurt(e, last ? RUSH_LAST : RUSH);
@@ -181,6 +193,7 @@ final class Strikes {
         heavyRest = (int) (HEAVY_REST * NenConfig.COMMON.fusionRest.get());
         f.p.swing(InteractionHand.MAIN_HAND, true);
         Vec3 look = f.p.getLookAngle(), front = f.p.getEyePosition().add(look.scale(2));
+        returnShots();
         for (LivingEntity e : f.cone(4.6, 40)) {
             f.hurt(e, HEAVY + (HEAVY_FULL - HEAVY) * charge);
             f.push(e, look.scale(charge >= 0.5 ? 1.2 + 1.4 * charge : 0.5).add(0, 0.25 + 0.35 * charge, 0));
