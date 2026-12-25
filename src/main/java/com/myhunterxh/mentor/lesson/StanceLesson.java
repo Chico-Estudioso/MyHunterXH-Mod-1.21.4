@@ -1,6 +1,6 @@
 package com.myhunterxh.mentor.lesson;
 
-import com.myhunterxh.entity.NenMentor;
+import com.myhunterxh.entity.AbstractNenNpc;
 import com.myhunterxh.expedition.Districts.Answer;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.skills.SkillTree;
@@ -18,7 +18,7 @@ public final class StanceLesson extends Lesson {
     private Answer asked;
     private int until, asks;
 
-    StanceLesson(ServerPlayer player, NenMentor teacher) { super(player, teacher, LessonKind.POSTURAS); }
+    StanceLesson(ServerPlayer player, AbstractNenNpc teacher) { super(player, teacher, LessonKind.POSTURAS); }
 
     /** Las posturas que ya sabe poner. */
     static List<Answer> known(INenCapability cap) {

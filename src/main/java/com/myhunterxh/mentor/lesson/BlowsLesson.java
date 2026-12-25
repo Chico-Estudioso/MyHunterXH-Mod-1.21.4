@@ -1,6 +1,6 @@
 package com.myhunterxh.mentor.lesson;
 
-import com.myhunterxh.entity.NenMentor;
+import com.myhunterxh.entity.AbstractNenNpc;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,7 +15,7 @@ final class BlowsLesson extends Lesson {
     private int last = -BEAT;
     private int leapAt = 50;
 
-    BlowsLesson(ServerPlayer player, NenMentor teacher) { super(player, teacher, LessonKind.GOLPES); }
+    BlowsLesson(ServerPlayer player, AbstractNenNpc teacher) { super(player, teacher, LessonKind.GOLPES); }
 
     @Override
     protected void step() {
@@ -36,7 +36,7 @@ final class BlowsLesson extends Lesson {
     }
 
     @Override
-    protected void struck(NenMentor who) {
+    protected void struck(AbstractNenNpc who) {
         if (!auraOn()) {
             player.displayClientMessage(Component.translatable("lesson.myhunterxh.golpes.aura"), true);
             return;

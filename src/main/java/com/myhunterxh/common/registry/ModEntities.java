@@ -61,6 +61,16 @@ public final class ModEntities {
                             .clientTrackingRange(10)
                             .build(entityKey("smoke_soldier")));
 
+    /** Alguien del clan de un jugador. No se guarda: lo pone {@code company.Townsfolk} cuando hay quien lo vea. */
+    public static final Supplier<EntityType<com.myhunterxh.entity.ClanMemberEntity>> CLAN_MEMBER =
+            ENTITIES.register("clan_member",
+                    () -> EntityType.Builder.<com.myhunterxh.entity.ClanMemberEntity>of(com.myhunterxh.entity.ClanMemberEntity::new, MobCategory.MISC)
+                            .sized(0.6F, 1.8F)
+                            .eyeHeight(1.62F)
+                            .noSave()
+                            .clientTrackingRange(8)
+                            .build(entityKey("clan_member")));
+
     /** Proyectil de aura de Nen (bola con estela del color del tipo). Entidad no-viva (sin atributos). */
     public static final Supplier<EntityType<com.myhunterxh.entity.NenProjectile>> NEN_PROJECTILE =
             ENTITIES.register("nen_projectile",

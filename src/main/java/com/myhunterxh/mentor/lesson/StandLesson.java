@@ -1,6 +1,6 @@
 package com.myhunterxh.mentor.lesson;
 
-import com.myhunterxh.entity.NenMentor;
+import com.myhunterxh.entity.AbstractNenNpc;
 import com.myhunterxh.nen.NenTechnique;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,7 +17,7 @@ final class StandLesson extends Lesson {
     private int pushAt = 34;
     private int inside;
 
-    StandLesson(ServerPlayer player, NenMentor teacher) { super(player, teacher, LessonKind.AGUANTE); }
+    StandLesson(ServerPlayer player, AbstractNenNpc teacher) { super(player, teacher, LessonKind.AGUANTE); }
 
     @Override
     protected void begin() {

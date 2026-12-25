@@ -486,6 +486,13 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue gpsWaitSeconds;
     public final ModConfigSpec.IntValue gpsSearchRadiusChunks;
 
+    // --- Tu clan ---
+    public final ModConfigSpec.IntValue clanRebirths;
+    public final ModConfigSpec.IntValue clanCost;
+    public final ModConfigSpec.DoubleValue clanGoods;
+    public final ModConfigSpec.DoubleValue clanPay;
+    public final ModConfigSpec.DoubleValue clanBuildRate;
+
     // --- Instructores: vínculo, lecciones y ramas ---
     public final ModConfigSpec.IntValue[] bondLevels;
     public final ModConfigSpec.DoubleValue bondAura;
@@ -1762,6 +1769,14 @@ public final class NenConfig {
                 .defineInRange("open_guard", 0.70, 0.0, 0.99);
         bossStaggerGuard = b.comment("Parte del dano que para aturdido")
                 .defineInRange("stagger_guard", 0.50, 0.0, 0.99);
+        b.pop();
+
+        b.comment("El clan que funda quien juega (el linaje va en «clan»).").push("own_clan");
+        clanRebirths = b.comment("Veces que hay que haber renacido para fundarlo.").defineInRange("rebirths", 2, 0, 100);
+        clanCost = b.comment("Jenny que cuesta fundarlo.").defineInRange("cost", 250_000, 0, 100_000_000);
+        clanGoods = b.comment("Multiplica lo que producen los oficios.").defineInRange("goods_mult", 1.0, 0.0, 100.0);
+        clanPay = b.comment("Multiplica los Jenny de encargos y expediciones.").defineInRange("pay_mult", 1.0, 0.0, 100.0);
+        clanBuildRate = b.comment("Bloques por segundo que pone un constructor normal.").defineInRange("build_rate", 2.0, 0.1, 1000.0);
         b.pop();
 
         b.comment("Efectos 3D (GeckoLib) — opcionales. Con false solo se ven las particulas vanilla (modo purista).")

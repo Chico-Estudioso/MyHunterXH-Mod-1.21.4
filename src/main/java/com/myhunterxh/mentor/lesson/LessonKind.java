@@ -1,7 +1,7 @@
 package com.myhunterxh.mentor.lesson;
 
 import com.myhunterxh.common.config.NenConfig;
-import com.myhunterxh.entity.NenMentor;
+import com.myhunterxh.entity.AbstractNenNpc;
 import com.myhunterxh.nen.HunterAttribute;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,14 +20,14 @@ public enum LessonKind {
 
     public final String id = name().toLowerCase(java.util.Locale.ROOT);
     public final HunterAttribute attribute;
-    private final BiFunction<ServerPlayer, NenMentor, Lesson> maker;
+    private final BiFunction<ServerPlayer, AbstractNenNpc, Lesson> maker;
 
-    LessonKind(HunterAttribute attribute, BiFunction<ServerPlayer, NenMentor, Lesson> maker) {
+    LessonKind(HunterAttribute attribute, BiFunction<ServerPlayer, AbstractNenNpc, Lesson> maker) {
         this.attribute = attribute;
         this.maker = maker;
     }
 
-    Lesson create(ServerPlayer p, NenMentor teacher) { return maker.apply(p, teacher); }
+    Lesson create(ServerPlayer p, AbstractNenNpc teacher) { return maker.apply(p, teacher); }
 
     /** Lo que hay que conseguir para bronce, plata y oro. */
     public ModConfigSpec.IntValue[] marks() { return NenConfig.COMMON.lessonMarks[ordinal()]; }

@@ -1,7 +1,7 @@
 package com.myhunterxh.mentor.lesson;
 
 import com.myhunterxh.common.config.NenConfig;
-import com.myhunterxh.entity.NenMentor;
+import com.myhunterxh.entity.AbstractNenNpc;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.core.BlockPos;
@@ -30,19 +30,19 @@ public abstract class Lesson {
     private static final int COUNTDOWN = 60;
 
     public final ServerPlayer player;
-    public final NenMentor teacher;
+    public final AbstractNenNpc teacher;
     protected final ServerLevel level;
     /** Donde se empezó. */
     protected final Vec3 middle;
     protected final RandomSource random;
-    private final LessonKind kind;
+    final LessonKind kind;
     private final ServerBossEvent bar;
     private int countdown = COUNTDOWN;
     /** Ticks desde la salida. */
     protected int ticks;
     protected int score;
 
-    protected Lesson(ServerPlayer player, NenMentor teacher, LessonKind kind) {
+    protected Lesson(ServerPlayer player, AbstractNenNpc teacher, LessonKind kind) {
         this.player = player;
         this.teacher = teacher;
         this.kind = kind;
@@ -61,7 +61,7 @@ public abstract class Lesson {
     protected abstract void step();
 
     /** Quien aprende le ha dado a una entidad de la lección. */
-    protected void struck(NenMentor who) {}
+    protected void struck(AbstractNenNpc who) {}
 
     protected int length() { return NenConfig.COMMON.lessonSeconds.get() * 20; }
 
@@ -98,7 +98,7 @@ public abstract class Lesson {
     final int grade() { return kind.grade(score); }
 
     /** Un golpe de quien aprende a una entidad de la lección. */
-    public final void hit(NenMentor who) { struck(who); }
+    public final void hit(AbstractNenNpc who) { struck(who); }
 
     public final boolean hasBegun() { return ticks > 0; }
     public final int score() { return score; }
@@ -111,7 +111,7 @@ public abstract class Lesson {
     final void close() {
         cleanup();
         bar.removeAllPlayers();
-        teacher.setLesson(null);
+        ((Coach) teacher).setLesson(null);
         teacher.getNavigation().stop();
         if (teacher.isAlive() && teacher.position().distanceTo(middle) > 3) blink(teacher, middle);
     }
@@ -143,7 +143,7 @@ public abstract class Lesson {
     }
 
     /** Aparece en otro sitio, dejando rastro en los dos. */
-    protected final void blink(NenMentor who, Vec3 to) {
+    protected final void blink(AbstractNenNpc who, Vec3 to) {
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, who.getX(), who.getY() + 1, who.getZ(), 14, 0.2, 0.5, 0.2, 0.02);
         who.teleportTo(to.x, to.y, to.z);
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, to.x, to.y + 1, to.z, 14, 0.2, 0.5, 0.2, 0.02);
@@ -156,7 +156,7 @@ public abstract class Lesson {
     }
 
     /** El sitio a pie firme más cercano en vertical a un punto, o null. */
-    static Vec3 stand(ServerLevel level, NenMentor who, Vec3 at) {
+    static Vec3 stand(ServerLevel level, AbstractNenNpc who, Vec3 at) {
         for (int step = 0; step <= 6; step++) {
             int dy = (step + 1) / 2 * (step % 2 == 0 ? 1 : -1);
             BlockPos feet = BlockPos.containing(at.x, at.y + dy + 0.01, at.z);
@@ -169,7 +169,7 @@ public abstract class Lesson {
     }
 
     /** ¿Hay campo para dar una lección aquí? Tres de cada cuatro sitios alrededor tienen que servir. */
-    static boolean hasRoom(ServerLevel level, NenMentor who) {
+    static boolean hasRoom(ServerLevel level, AbstractNenNpc who) {
         int good = 0;
         for (int i = 0; i < 16; i++) {
             double a = Math.PI / 8 * i, r = i % 2 == 0 ? 3.5 : 6.5;

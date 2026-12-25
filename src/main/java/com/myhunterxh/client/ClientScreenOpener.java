@@ -101,6 +101,20 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.OfferingScreen());
     }
 
+    /** Lo que manda el servidor de tu clan: abrirlo, ponerlo al día, fundarlo o quitar la pantalla de en medio. */
+    public static void clan(com.myhunterxh.network.ClanViewPacket data) {
+        Minecraft mc = Minecraft.getInstance();
+        switch (data.mode()) {
+            case OPEN -> mc.setScreen(new com.myhunterxh.client.screen.ClanScreen(com.myhunterxh.company.Clan.load(data.clan()), data.focus()));
+            case FOUND -> mc.setScreen(new com.myhunterxh.client.screen.ClanNameScreen(data.at(), data.note()));
+            case SHUT -> mc.setScreen(null);
+            case REFRESH -> {
+                if (mc.screen instanceof com.myhunterxh.client.screen.ClanScreen open) open.update(com.myhunterxh.company.Clan.load(data.clan()), data.note());
+                else if (mc.player != null && !data.note().getString().isEmpty()) mc.player.displayClientMessage(data.note(), true);
+            }
+        }
+    }
+
     /** Abre la forja de caza. */
     public static void openForge() {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.ForgeScreen());

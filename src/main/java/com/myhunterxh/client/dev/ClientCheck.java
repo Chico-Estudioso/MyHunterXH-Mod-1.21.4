@@ -6,6 +6,16 @@ import com.myhunterxh.boss.BossMode;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.client.pose.CastPoses;
+import com.myhunterxh.client.render.PlotPlacer;
+import com.myhunterxh.client.screen.ClanNameScreen;
+import com.myhunterxh.client.screen.ClanScreen;
+import com.myhunterxh.company.BuildingKind;
+import com.myhunterxh.company.Clan;
+import com.myhunterxh.company.ClanDebug;
+import com.myhunterxh.company.Clans;
+import com.myhunterxh.company.Dispatch;
+import com.myhunterxh.company.Member;
+import com.myhunterxh.company.Mission;
 import com.myhunterxh.client.screen.ForgeScreen;
 import com.myhunterxh.client.screen.GearScreen;
 import com.myhunterxh.client.screen.HarvestScreen;
@@ -96,6 +106,7 @@ import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.system.HunterAttributes;
 import com.myhunterxh.nen.innate.InnateAbility;
 import com.myhunterxh.nen.innate.InnateBuild;
 import com.myhunterxh.nen.innate.InnateOath;
@@ -943,8 +954,75 @@ public final class ClientCheck {
         for (Teacher t : List.of(Teacher.GON, Teacher.KILLUA, Teacher.SHIZUKU, Teacher.MERUEM)) {
             screen(mc, "agenda-" + t.id, () -> phone().show(t));
         }
+        clan(mc);
         lesson(mc, Teacher.PAIRO, "sombras");
         lesson(mc, Teacher.ILLUMI, "aguante");
+    }
+
+    /** Un clan ya hecho: sus seis pestañas, colocar un edificio y el pueblo de día. */
+    private static void clan(Minecraft mc) {
+        then(1, () -> {
+            mc.options.renderDistance().set(8);
+            server(p -> {
+                INenCapability cap = NenCapabilityProvider.get(p);
+                cap.innate().setRebirths(2);
+                cap.addJenny(300_000);
+                cap.addMentorLoyalty("gon", 100);
+                cap.expedition().light(ContinentSite.all().stream().filter(s -> s.realm == Realm.UMBRAL).findFirst().orElseThrow());
+                HunterAttributes.addEffort(cap, com.myhunterxh.nen.HunterAttribute.FUERZA, HunterAttributes.effortFor(40));
+                NenCapabilityProvider.sync(p);
+                p.teleportTo(p.getX() + 400, p.getY(), p.getZ());
+            });
+        });
+        screen(mc, "clan-fundar", () -> new ClanNameScreen(mc.player.blockPosition(), net.minecraft.network.chat.CommonComponents.EMPTY));
+        then(60, () -> server(p -> {
+            Clan clan = ClanDebug.found(p, p.blockPosition().offset(3, 0, 0));
+            clan.name = "Los del Puente";
+            ClanDebug.town(p.serverLevel(), clan, 2);
+            p.serverLevel().setDayTime(3_000);
+            ClanDebug.pass(clan, 4, p.getRandom());
+            for (Mission m : List.copyOf(clan.offers)) {
+                List<Member> team = clan.members.stream().filter(Member::ready).skip(6).limit(2).toList();
+                if (Dispatch.send(clan, m, team) == null) break;
+            }
+            Clans.open(p, "");
+        }));
+        for (ClanScreen.Tab tab : ClanScreen.Tab.values()) {
+            then(20, () -> {
+                if (mc.screen instanceof ClanScreen s) s.show(tab).row(tab == ClanScreen.Tab.OBRAS ? 1 : 0);
+                else error("El clan no se abre: " + mc.screen);
+            });
+            then(20, () -> photo(mc, "gui-clan-" + tab.name().toLowerCase(java.util.Locale.ROOT)));
+        }
+        then(1, () -> { if (mc.screen instanceof ClanScreen s) s.show(ClanScreen.Tab.GENTE).row(s.rows() - 1); });
+        then(20, () -> photo(mc, "gui-clan-candidato"));
+        then(1, () -> { if (mc.screen instanceof ClanScreen s) s.show(ClanScreen.Tab.MISIONES).row(s.rows() - 1); });
+        then(20, () -> photo(mc, "gui-clan-encargo"));
+        then(1, () -> { if (mc.screen instanceof ClanScreen s) s.show(ClanScreen.Tab.OBRAS).row(0); });
+        then(20, () -> photo(mc, "gui-clan-sede"));
+        then(1, () -> mc.setScreen(null));
+        then(120, () -> look(mc, new Vec3(-30, 26, -30), new Vec3(6, 0, 2)));
+        then(60, () -> photo(mc, "clan-pueblo"));
+        then(1, () -> look(mc, new Vec3(34, 22, 26), new Vec3(-4, 2, -4)));
+        then(40, () -> photo(mc, "clan-pueblo-2"));
+        then(1, () -> look(mc, new Vec3(1, 3.2, 1), new Vec3(3, 2, -14)));
+        then(40, () -> photo(mc, "clan-dojo"));
+        // Colocar un edificio: se ve entero antes de pagarlo.
+        then(1, () -> server(p -> {
+            ClanDebug.forget(p);
+            p.teleportTo(p.getX() + 300, p.getY(), p.getZ());
+        }));
+        then(60, () -> {
+            Clan clan = new Clan(mc.player.getUUID(), "");
+            clan.banner = mc.player.blockPosition().offset(-14, 0, 6);
+            inside(mc);
+            mc.player.setYRot(0);
+            mc.player.setXRot(9);
+            PlotPlacer.begin(clan, BuildingKind.CASA);
+        });
+        then(20, () -> photo(mc, "clan-colocar"));
+        then(1, PlotPlacer::end);
+        then(1, () -> mc.options.renderDistance().set(4));
     }
 
     /** Una lección a medias, vista desde los ojos de quien aprende. */

@@ -13,6 +13,7 @@ import com.myhunterxh.nen.HunterRole;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.network.ClanActionPacket;
 import com.myhunterxh.network.PhoneActionPacket;
 import com.myhunterxh.phone.Bestiary;
 import com.myhunterxh.phone.PhoneContacts;
@@ -448,7 +449,13 @@ public class HunterPhoneScreen extends PickScreen {
                 out.add(new Act(tr("gps.go"), x, y, half, 18, hasSignal() || p.key().equals("home"), () -> send("gps:" + p.key())));
                 if (going) out.add(new Act(tr("gps.stop"), x + half + 4, y, half, 18, true, ClientNenData::clearGpsTarget));
             }
-            case CARD -> out.add(new Act(tr("card.open"), left() + 172, top() + H - 26, W - 184, 18, true, () -> this.minecraft.setScreen(new HunterCardScreen())));
+            case CARD -> {
+                INenCapability cap = ClientNenData.localPlayer();
+                boolean clan = cap != null && cap.innate().rebirths() >= NenConfig.COMMON.clanRebirths.get();
+                int cx = left() + 172, cw = W - 184, half = clan ? (cw - 4) / 2 : cw;
+                out.add(new Act(tr("card.open"), cx, top() + H - 26, half, 18, true, () -> this.minecraft.setScreen(new HunterCardScreen())));
+                if (clan) out.add(new Act(tr("card.own_clan"), cx + half + 4, top() + H - 26, half, 18, true, () -> PacketDistributor.sendToServer(new ClanActionPacket("open"))));
+            }
             case PLAYERS -> {
                 if (players.isEmpty()) return out;
                 String name = players.get(Math.min(sel, players.size() - 1));

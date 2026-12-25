@@ -57,6 +57,13 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F)
                     .sound(SoundType.WOOD));
 
+    /** Estandarte del Clan: donde se funda. */
+    public static final DeferredBlock<com.myhunterxh.block.ClanBannerBlock> CLAN_BANNER = BLOCKS.registerBlock("clan_banner",
+            com.myhunterxh.block.ClanBannerBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 1200.0F).sound(SoundType.WOOD).noOcclusion().lightLevel(s -> 9));
+
+    public static final DeferredItem<BlockItem> CLAN_BANNER_ITEM = ModItems.ITEMS.registerSimpleBlockItem("clan_banner", CLAN_BANNER);
+
     /** Forja de Nen: hace armas y armaduras con las piezas de la caza. */
     public static final DeferredBlock<com.myhunterxh.block.NenForgeBlock> NEN_FORGE = BLOCKS.registerBlock("nen_forge",
             com.myhunterxh.block.NenForgeBlock::new,

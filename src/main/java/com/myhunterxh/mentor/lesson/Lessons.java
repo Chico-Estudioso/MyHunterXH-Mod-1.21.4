@@ -1,6 +1,9 @@
 package com.myhunterxh.mentor.lesson;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.company.Dojo;
+import com.myhunterxh.entity.AbstractNenNpc;
+import com.myhunterxh.entity.ClanMemberEntity;
 import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.mentor.Bonds;
 import com.myhunterxh.mentor.BondState;
@@ -40,9 +43,25 @@ public final class Lessons {
             p.displayClientMessage(no, true);
             return false;
         }
-        if (ACTIVE.containsKey(p.getUUID()) || mentor.isBusy()) return false;
-        Lesson lesson = t.lesson.create(p, mentor);
-        mentor.setLesson(lesson);
+        return begin(p, mentor, t.lesson);
+    }
+
+    /** Una clase que das tú a alguien del clan: la misma lección, y de cómo te salga aprende quien tienes delante. */
+    public static boolean teach(ServerPlayer p, ClanMemberEntity pupil, LessonKind kind) {
+        Component no = null;
+        if (kind == LessonKind.POSTURAS && StanceLesson.known(NenCapabilityProvider.get(p)).size() < 2) no = Component.translatable("lesson.myhunterxh.no_stances");
+        else if (!Lesson.hasRoom(p.serverLevel(), pupil)) no = Component.translatable("lesson.myhunterxh.no_room");
+        if (no != null) {
+            p.displayClientMessage(no, true);
+            return false;
+        }
+        return begin(p, pupil, kind);
+    }
+
+    private static boolean begin(ServerPlayer p, AbstractNenNpc other, LessonKind kind) {
+        if (ACTIVE.containsKey(p.getUUID()) || ((Coach) other).isBusy()) return false;
+        Lesson lesson = kind.create(p, other);
+        ((Coach) other).setLesson(lesson);
         ACTIVE.put(p.getUUID(), lesson);
         return true;
     }
@@ -61,6 +80,10 @@ public final class Lessons {
                 if (!p.hasDisconnected()) p.displayClientMessage(Component.translatable("lesson.myhunterxh.left"), true);
             } else if (lesson.tick()) {
                 cancel(p);
+                if (lesson.teacher instanceof ClanMemberEntity pupil) {
+                    Dojo.taught(p, pupil.memberId(), lesson.kind, lesson.grade());
+                    continue;
+                }
                 Teacher t = Teacher.of(lesson.teacher);
                 if (t != null) Bonds.lessonDone(p, t, lesson.grade());
             }

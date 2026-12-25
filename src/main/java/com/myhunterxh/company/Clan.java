@@ -1,0 +1,385 @@
+package com.myhunterxh.company;
+
+import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.mentor.Teacher;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.UUID;
+
+/**
+ * Un clan: su gente, sus edificios, su caja y su libro. Vive en el mundo, no en quien lo fundó, así que sobrevive a los renaceres. Todo
+ * lo que pasa sale de {@link #second}: un segundo de reloj, que solo corre con quien lo fundó conectado. No toca el mundo; de poner los
+ * bloques se encarga {@link Works}, y de que se vea a la gente, {@link Townsfolk}. El cliente recibe una copia entera para sus pantallas.
+ */
+public final class Clan {
+
+    /** Un día del clan, en segundos: lo que dura uno de Minecraft. */
+    public static final int DAY = 1_200;
+    /** Lo que hay a esta distancia del estandarte es del clan. */
+    public static final int RADIUS = 48;
+    public static final int TOP_LEVEL = 10;
+    /** Lo que ya hay en la caja al fundarlo, y las camas de campaña del primer día. */
+    static final int PURSE = 6_000;
+    private static final int TENTS = 2;
+    private static final int LOG = 40;
+
+    public final UUID owner;
+    public String name;
+    /** Null mientras se está mudando. */
+    public BlockPos banner;
+    public int fame, missionsWon;
+    public long clock;
+    public int jenny = PURSE;
+    /** Veces que ha renacido quien lo fundó, la última vez que se le vio. */
+    public int rebirths;
+    public boolean unpaid, hungry;
+    public final List<Member> members = new ArrayList<>();
+    public final List<Building> buildings = new ArrayList<>();
+    public final List<Candidate> board = new ArrayList<>();
+    public final List<Mission> offers = new ArrayList<>(), running = new ArrayList<>();
+    /** El Arca. */
+    public final Map<Item, Integer> ark = new TreeMap<>(Comparator.comparing(i -> BuiltInRegistries.ITEM.getKey(i).toString()));
+    /** Lo que se lleva hecho de cada cosa y aún no llega a una entera. */
+    private final Map<Item, Double> partial = new HashMap<>();
+    private double sold;
+    /** Instructores tuyos que vienen a dar clase. */
+    public final Set<Teacher> guests = new LinkedHashSet<>();
+    /** Distritos cuyo faro se ha encendido alguna vez. */
+    public final Set<String> routes = new LinkedHashSet<>();
+    /** El libro, de lo más nuevo a lo más viejo. */
+    public final Deque<Report> log = new ArrayDeque<>();
+    /** Lo que hay que contarle ya a quien lo fundó. */
+    final List<Report> news = new ArrayList<>();
+    private int lastId;
+
+    public Clan(UUID owner, String name) {
+        this.owner = owner;
+        this.name = name;
+    }
+
+    public static MutableComponent tr(String key, Object... args) { return Component.translatable("clan.myhunterxh." + key, args); }
+
+    public int nextId() { return ++lastId; }
+
+    // ── Cuentas ───────────────────────────────────────────────────────────────
+
+    public long day() { return clock / DAY; }
+
+    /** Fama con la que se llega a un nivel. */
+    public static int fameFor(int level) { return level * (level - 1) * 25; }
+
+    public int level() {
+        int level = 1;
+        while (level < TOP_LEVEL && fame >= fameFor(level + 1)) level++;
+        return level;
+    }
+
+    public void addFame(int by) {
+        int before = level();
+        fame += by;
+        if (level() > before) report(1, "level", "" + level());
+    }
+
+    /** Gente que cabe con este nombre, aunque sobren camas. */
+    public int most() { return 4 + level(); }
+
+    public int beds() {
+        int beds = TENTS;
+        for (Building b : buildings) if (b.kind == BuildingKind.CASA && b.open()) beds += b.kind.places(b.level);
+        return beds;
+    }
+
+    public Building building(int id) {
+        for (Building b : buildings) if (b.id == id) return b;
+        return null;
+    }
+
+    /** El primero de esa clase, o null. */
+    public Building first(BuildingKind kind) {
+        for (Building b : buildings) if (b.kind == kind) return b;
+        return null;
+    }
+
+    public long count(BuildingKind kind) { return buildings.stream().filter(b -> b.kind == kind).count(); }
+
+    /** Nivel de lo que esté en pie de esa clase; 0 si no hay o está roto. */
+    public int levelOf(BuildingKind kind) {
+        int best = 0;
+        for (Building b : buildings) if (b.kind == kind && b.open()) best = Math.max(best, b.level);
+        return best;
+    }
+
+    public boolean has(BuildingKind kind) { return levelOf(kind) > 0; }
+
+    public Member member(UUID id) {
+        for (Member m : members) if (m.id.equals(id)) return m;
+        return null;
+    }
+
+    public Mission mission(int id) {
+        for (Mission m : offers) if (m.id == id) return m;
+        for (Mission m : running) if (m.id == id) return m;
+        return null;
+    }
+
+    public long wages() { return members.stream().mapToLong(m -> m.job.wage + 10L * Math.max(0, m.stars)).sum(); }
+
+    // ── Oficios ───────────────────────────────────────────────────────────────
+
+    /** Cuánta gente cabe en un oficio. */
+    public int places(Job job) {
+        return switch (job) {
+            case NINGUNO -> Integer.MAX_VALUE;
+            case CONSTRUCTOR -> BuildingKind.SEDE.places(Math.max(1, levelOf(BuildingKind.SEDE))); // alguien tiene que levantar la primera
+            case INSTRUCTOR -> levelOf(BuildingKind.DOJO);
+            case ALUMNO -> job.place.places(levelOf(job.place)) - levelOf(job.place);
+            default -> job.place.places(levelOf(job.place));
+        };
+    }
+
+    public int taken(Job job) { return (int) members.stream().filter(m -> m.job == job).count(); }
+
+    public int openPlaces() {
+        int open = 0;
+        for (Job j : Job.values()) if (j != Job.NINGUNO) open += Math.max(0, places(j) - taken(j));
+        return open;
+    }
+
+    /** Le da un oficio. Null si todo bien; si no, por qué no. */
+    public Component assign(Member m, Job job) {
+        if (m.job == job) return null;
+        if (m.away != 0) return tr("mission.not_ready");
+        if (taken(job) >= places(job)) return tr("job.full", job.label());
+        m.job = job;
+        settle();
+        return null;
+    }
+
+    /** Reparte camas y puestos. Se llama cuando cambia la gente o los edificios. */
+    public void settle() {
+        List<Integer> beds = new ArrayList<>();
+        for (int i = 0; i < TENTS; i++) beds.add(-1);
+        for (Building b : buildings) if (b.kind == BuildingKind.CASA && b.open()) for (int i = 0; i < b.kind.places(b.level); i++) beds.add(b.id);
+        for (int i = 0; i < members.size(); i++) {
+            Member m = members.get(i);
+            m.home = i < beds.size() ? beds.get(i) : -1;
+            Building work = m.job.place == null ? null : first(m.job.place);
+            m.workplace = work == null ? -1 : work.id;
+        }
+    }
+
+    /** ¿Está haciendo su trabajo ahora mismo? */
+    public boolean works(Member m) {
+        if (m.job == Job.NINGUNO || unpaid || !m.ready()) return false;
+        if (m.job == Job.CONSTRUCTOR) return true;
+        Building b = building(m.workplace);
+        return b != null && b.open();
+    }
+
+    /** Lo que rinde: 1 es alguien normal en un edificio de nivel 1. */
+    public double output(Member m) {
+        if (!works(m)) return 0;
+        double skill = m.job.attribute == null ? 1 : 0.6 + 0.8 * m.get(m.job.attribute) / 100.0;
+        return skill * (hungry ? 0.5 : 1) * (0.9 + 0.1 * Math.max(1, levelOf(m.job.place)));
+    }
+
+    // ── El Arca ───────────────────────────────────────────────────────────────
+
+    /** Lo que cabe de cada cosa. */
+    public int room() { return 128 << levelOf(BuildingKind.SEDE); }
+    public int jennyRoom() { return 25_000 << levelOf(BuildingKind.SEDE); }
+    public int stock(Item item) { return ark.getOrDefault(item, 0); }
+
+    public void store(Item item, int count) { ark.merge(item, count, (a, b) -> Math.min(Math.max(room(), a), a + b)); }
+
+    /** Saca hasta esa cantidad y dice cuánto ha sacado. */
+    public int take(Item item, int count) {
+        int have = stock(item), out = Mth.clamp(count, 0, have);
+        if (out == have) ark.remove(item);
+        else ark.put(item, have - out);
+        return out;
+    }
+
+    /** Entra dinero en la caja. Dice cuánto ha cabido. */
+    public int earn(int amount) {
+        int in = Mth.clamp(amount, 0, Math.max(0, jennyRoom() - jenny));
+        jenny += in;
+        return in;
+    }
+
+    void report(int tone, String key, String... args) {
+        Report r = new Report(day() + 1, tone, key, List.of(args));
+        log.addFirst(r);
+        news.add(r);
+        while (log.size() > LOG) log.removeLast();
+    }
+
+    // ── El tiempo ─────────────────────────────────────────────────────────────
+
+    /** Pasa un segundo. */
+    public void second(RandomSource random) {
+        clock++;
+        boolean healer = members.stream().anyMatch(m -> m.job == Job.SANADOR && works(m));
+        for (Member m : members) {
+            if (m.hurt > 0 && (m.hurt -= healer ? 2 : 1) <= 0) report(0, "healed", m.name);
+            work(m);
+        }
+        for (Mission m : List.copyOf(running)) if (clock >= m.ends) Dispatch.finish(this, m, random);
+        if (clock % DAY == 0) newDay(random);
+    }
+
+    private void work(Member m) {
+        double part = output(m) / DAY * NenConfig.COMMON.clanGoods.get();
+        if (part <= 0) return;
+        for (Goods.Yield y : Goods.of(m.job)) make(y.item(), part * y.perDay());
+        if (m.job == Job.HERRERO) smelt(part * Goods.SMELTED);
+        if (m.job == Job.MERCADER) sell(part * Goods.SOLD);
+    }
+
+    /** Suma una parte de algo; cuando llega a uno entero, al Arca. Con el Arca llena no se acumula. */
+    private void make(Item item, double amount) {
+        double now = partial.getOrDefault(item, 0.0) + amount;
+        int whole = (int) now;
+        if (whole > 0) store(item, whole);
+        partial.put(item, now - whole);
+    }
+
+    private void smelt(double amount) {
+        Item raw = stock(Items.RAW_GOLD) > 0 ? Items.RAW_GOLD : Items.RAW_IRON, bar = Goods.smelted(raw);
+        if (stock(raw) == 0 || stock(Items.COAL) == 0 || stock(bar) >= room()) return;
+        int before = stock(bar);
+        make(bar, amount);
+        int done = stock(bar) - before;
+        if (done == 0) return;
+        take(raw, done);
+        double burnt = partial.getOrDefault(Items.COAL, 0.0) - (double) done / Goods.PER_COAL;
+        while (burnt < 0 && take(Items.COAL, 1) == 1) burnt++;
+        partial.put(Items.COAL, Math.max(0, burnt));
+    }
+
+    private void sell(double amount) {
+        if (jenny >= jennyRoom()) return;
+        sold += amount;
+        for (Goods.Ware w : Goods.wares()) {
+            while (sold >= w.price() && stock(w.item()) > w.keep()) {
+                take(w.item(), 1);
+                sold -= w.price();
+                earn(w.price());
+            }
+        }
+        sold = Math.min(sold, 45); // sin género no se guarda lo que habría vendido
+    }
+
+    private void newDay(RandomSource random) {
+        // Comer y cobrar.
+        int hunger = members.size() * Goods.RATION;
+        for (Item food : Goods.food()) hunger -= take(food, hunger);
+        boolean wasHungry = hungry, wasUnpaid = unpaid;
+        hungry = hunger > 0 && day() > 1; // el primer día traen comida
+        long wages = wages();
+        unpaid = jenny < wages;
+        if (!unpaid) jenny -= (int) wages;
+        if (hungry && !wasHungry) report(-1, "hungry");
+        if (unpaid && !wasUnpaid) report(-1, "unpaid", "" + wages);
+
+        for (Member m : members) m.days++;
+        if (!unpaid) Dojo.train(this);
+        Recruiting.refresh(this, random);
+        Dispatch.refresh(this, random);
+    }
+
+    // ── Guardar ───────────────────────────────────────────────────────────────
+
+    public CompoundTag save() {
+        CompoundTag tag = new CompoundTag();
+        tag.putUUID("owner", owner);
+        tag.putString("name", name);
+        if (banner != null) tag.putLong("banner", banner.asLong());
+        tag.putInt("fame", fame);
+        tag.putInt("missionsWon", missionsWon);
+        tag.putLong("clock", clock);
+        tag.putInt("jenny", jenny);
+        tag.putInt("rebirths", rebirths);
+        tag.putBoolean("unpaid", unpaid);
+        tag.putBoolean("hungry", hungry);
+        tag.putInt("lastId", lastId);
+        tag.putDouble("sold", sold);
+        tag.put("members", list(members.stream().map(Member::save).toList()));
+        tag.put("buildings", list(buildings.stream().map(Building::save).toList()));
+        tag.put("board", list(board.stream().map(Candidate::save).toList()));
+        tag.put("offers", list(offers.stream().map(Mission::save).toList()));
+        tag.put("running", list(running.stream().map(Mission::save).toList()));
+        tag.put("log", list(log.stream().map(Report::save).toList()));
+        CompoundTag goods = new CompoundTag(), parts = new CompoundTag();
+        ark.forEach((item, n) -> goods.putInt(key(item), n));
+        partial.forEach((item, n) -> parts.putDouble(key(item), n));
+        tag.put("ark", goods);
+        tag.put("partial", parts);
+        tag.putString("guests", String.join(",", guests.stream().map(t -> t.id).toList()));
+        tag.putString("routes", String.join(",", routes));
+        return tag;
+    }
+
+    private static ListTag list(List<CompoundTag> all) {
+        ListTag list = new ListTag();
+        list.addAll(all);
+        return list;
+    }
+
+    private static String key(Item item) { return BuiltInRegistries.ITEM.getKey(item).toString(); }
+
+    private static Item item(String key) {
+        ResourceLocation id = ResourceLocation.tryParse(key);
+        return id == null ? Items.AIR : BuiltInRegistries.ITEM.getOptional(id).orElse(Items.AIR);
+    }
+
+    public static Clan load(CompoundTag tag) {
+        Clan c = new Clan(tag.getUUID("owner"), tag.getString("name"));
+        if (tag.contains("banner")) c.banner = BlockPos.of(tag.getLong("banner"));
+        c.fame = tag.getInt("fame");
+        c.missionsWon = tag.getInt("missionsWon");
+        c.clock = tag.getLong("clock");
+        c.jenny = tag.getInt("jenny");
+        c.rebirths = tag.getInt("rebirths");
+        c.unpaid = tag.getBoolean("unpaid");
+        c.hungry = tag.getBoolean("hungry");
+        c.lastId = tag.getInt("lastId");
+        c.sold = tag.getDouble("sold");
+        for (Tag t : tag.getList("members", Tag.TAG_COMPOUND)) c.members.add(Member.load((CompoundTag) t));
+        for (Tag t : tag.getList("buildings", Tag.TAG_COMPOUND)) {
+            Building b = Building.load((CompoundTag) t);
+            if (b != null) c.buildings.add(b);
+        }
+        for (Tag t : tag.getList("board", Tag.TAG_COMPOUND)) c.board.add(Candidate.load((CompoundTag) t));
+        for (Tag t : tag.getList("offers", Tag.TAG_COMPOUND)) c.offers.add(Mission.load((CompoundTag) t));
+        for (Tag t : tag.getList("running", Tag.TAG_COMPOUND)) c.running.add(Mission.load((CompoundTag) t));
+        for (Tag t : tag.getList("log", Tag.TAG_COMPOUND)) c.log.addLast(Report.load((CompoundTag) t));
+        CompoundTag goods = tag.getCompound("ark"), parts = tag.getCompound("partial");
+        for (String k : goods.getAllKeys()) if (item(k) != Items.AIR) c.ark.put(item(k), goods.getInt(k));
+        for (String k : parts.getAllKeys()) if (item(k) != Items.AIR) c.partial.put(item(k), parts.getDouble(k));
+        for (String id : tag.getString("guests").split(",")) if (Teacher.byId(id) != null) c.guests.add(Teacher.byId(id));
+        for (String id : tag.getString("routes").split(",")) if (!id.isEmpty()) c.routes.add(id);
+        return c;
+    }
+}

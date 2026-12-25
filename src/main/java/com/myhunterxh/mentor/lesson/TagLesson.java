@@ -1,6 +1,6 @@
 package com.myhunterxh.mentor.lesson;
 
-import com.myhunterxh.entity.NenMentor;
+import com.myhunterxh.entity.AbstractNenNpc;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -13,7 +13,7 @@ final class TagLesson extends Lesson {
     /** Un respiro después de aparecer: que no se le toque sin querer. */
     private int safeUntil;
 
-    TagLesson(ServerPlayer player, NenMentor teacher) { super(player, teacher, LessonKind.PILLA); }
+    TagLesson(ServerPlayer player, AbstractNenNpc teacher) { super(player, teacher, LessonKind.PILLA); }
 
     @Override
     protected void begin() { away(); }
@@ -54,5 +54,5 @@ final class TagLesson extends Lesson {
     }
 
     @Override
-    protected void struck(NenMentor who) { } // vale con llegar
+    protected void struck(AbstractNenNpc who) { } // vale con llegar
 }

@@ -10,6 +10,7 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.mentor.Bonds;
 import com.myhunterxh.mentor.Teacher;
+import com.myhunterxh.mentor.lesson.Coach;
 import com.myhunterxh.mentor.lesson.Lesson;
 import com.myhunterxh.network.OpenTrainingPacket;
 import net.minecraft.network.chat.Component;
@@ -43,7 +44,7 @@ import java.util.List;
  * entrenamiento. Si el jugador le ataca, entra en modo hostil y usa técnicas de Nen
  * para defenderse (golpe melee + ráfaga de aura periódica).
  */
-public abstract class NenMentor extends AbstractNenNpc {
+public abstract class NenMentor extends AbstractNenNpc implements Coach {
 
     private static final EntityDataAccessor<Boolean> HOSTILE =
             SynchedEntityData.defineId(NenMentor.class, EntityDataSerializers.BOOLEAN);
@@ -133,10 +134,11 @@ public abstract class NenMentor extends AbstractNenNpc {
 
     // ── Clase, visitas y rodilla ──────────────────────────────────────────────
 
+    @Override
     public void setLesson(Lesson lesson) { this.lesson = lesson; }
 
-    /** Se convierte en una silueta de una lección. */
-    public void makeShade(Lesson of) {
+    @Override
+    public void makeShade(Lesson of, AbstractNenNpc real) {
         shade = true;
         lesson = of;
     }
@@ -147,6 +149,7 @@ public abstract class NenMentor extends AbstractNenNpc {
     private boolean isKneeling() { return kneelUntil > 0; }
 
     /** Ocupado: en clase, en un duelo, enfadado o recuperando el aliento. */
+    @Override
     public boolean isBusy() { return lesson != null || sparring || isMentorHostile() || isKneeling(); }
 
     @Override

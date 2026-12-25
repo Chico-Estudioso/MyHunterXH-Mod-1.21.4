@@ -1,5 +1,6 @@
 package com.myhunterxh.hatsu;
 
+import com.myhunterxh.entity.ClanMemberEntity;
 import com.myhunterxh.entity.NenBeastEntity;
 import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.entity.SmokeSoldierEntity;
@@ -36,6 +37,7 @@ public final class Aim {
         if (e == caster || e == caster.getVehicle() || e.getVehicle() == caster) return true;
         if (e instanceof OwnableEntity pet) return caster.getUUID().equals(pet.getOwnerUUID());
         if (e instanceof NenBeastEntity beast) return beast.getOwner() == caster;
+        if (e instanceof ClanMemberEntity) return true; // de quien sea el clan, a la gente que trabaja no se le apunta
         return e instanceof SmokeSoldierEntity smoke && smoke.belongsTo(caster);
     }
 

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WWW",
+    "WNW",
+    "GSG"
+  ],
+  "key": {
+    "W": "minecraft:purple_wool",
+    "N": "myhunterxh:refined_nen_crystal",
+    "G": "minecraft:gold_ingot",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "myhunterxh:clan_banner",
+    "count": 1
+  }
+}

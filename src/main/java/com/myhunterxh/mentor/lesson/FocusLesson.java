@@ -1,7 +1,7 @@
 package com.myhunterxh.mentor.lesson;
 
 import com.myhunterxh.particle.AuraParticleOptions;
-import com.myhunterxh.entity.NenMentor;
+import com.myhunterxh.entity.AbstractNenNpc;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,7 +17,7 @@ public final class FocusLesson extends Lesson {
     private Vec3 mark;
     private int held;
 
-    FocusLesson(ServerPlayer player, NenMentor teacher) { super(player, teacher, LessonKind.DESCARGA); }
+    FocusLesson(ServerPlayer player, AbstractNenNpc teacher) { super(player, teacher, LessonKind.DESCARGA); }
 
     /** Dónde está la marca. */
     public Vec3 mark() { return mark; }

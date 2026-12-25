@@ -97,6 +97,7 @@ public final class NenCommand {
                                 .executes(ctx -> prestige(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "veces"), false))
                                 .then(Commands.literal("equipo")
                                         .executes(ctx -> prestige(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "veces"), true)))))
+                .then(com.myhunterxh.company.ClanDebug.command())
                 // /hxh nata  → abre otra vez la elección de habilidad nata
                 .then(Commands.literal("nata")
                         .requires(s -> s.hasPermission(2))

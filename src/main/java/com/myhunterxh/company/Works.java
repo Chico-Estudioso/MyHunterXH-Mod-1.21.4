@@ -1,0 +1,142 @@
+package com.myhunterxh.company;
+
+import com.myhunterxh.common.config.NenConfig;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Las obras: los constructores ponen el plano bloque a bloque. El trabajo cuenta aunque no haya nadie; los bloques esperan a que lo haya. */
+public final class Works {
+
+    /** Los que se pueden poner de golpe al volver. */
+    private static final int MOST = 48;
+    /** Hasta dónde se rellena el suelo cuando hay un hueco debajo. */
+    private static final int FOOTING = 6;
+    private static final int FLAGS = Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS;
+
+    /** Un bloque de la obra. {@code ground}: solo si ahí no hay suelo firme. */
+    private record Step(int x, int y, int z, BlockState state, boolean ground) {}
+
+    private static final Map<String, List<Step>> STEPS = new HashMap<>();
+
+    private Works() {}
+
+    /** Los pasos, en orden: despejar de arriba abajo, cimientos, el resto capa a capa y, al final, lo que se cuelga o se apoya. */
+    private static synchronized List<Step> steps(BuildingKind kind, int level) {
+        return STEPS.computeIfAbsent(kind.id + level, k -> {
+            Plan plan = Plans.of(kind, level);
+            List<Step> clear = new ArrayList<>(), solid = new ArrayList<>(), last = new ArrayList<>();
+            for (int y = 0; y < plan.height; y++) for (int z = 0; z < plan.depth; z++) for (int x = 0; x < plan.width; x++) {
+                BlockState s = plan.get(x, y, z);
+                if (s == null && y == 0) solid.add(new Step(x, y, z, Blocks.GRASS_BLOCK.defaultBlockState(), true));
+                else if (s == null || s.isAir()) clear.add(new Step(x, y, z, Blocks.AIR.defaultBlockState(), false));
+                else (leans(s) ? last : solid).add(new Step(x, y, z, s, false));
+            }
+            clear.sort(Comparator.comparingInt(s -> -s.y()));
+            List<Step> all = new ArrayList<>(clear);
+            for (int y = -FOOTING; y < 0; y++) for (int z = 0; z < plan.depth; z++) for (int x = 0; x < plan.width; x++) {
+                all.add(new Step(x, y, z, Blocks.DIRT.defaultBlockState(), true));
+            }
+            all.addAll(solid);
+            all.addAll(last);
+            return all;
+        });
+    }
+
+    /** Lo que se cae si no tiene ya a su lado aquello en lo que se apoya. */
+    private static boolean leans(BlockState s) {
+        return !s.blocksMotion() || !s.getFluidState().isEmpty() || s.is(Blocks.LANTERN) || s.is(Blocks.CHAIN) || s.is(Blocks.CAKE) || s.is(Blocks.ANVIL)
+                || s.getBlock() instanceof BedBlock || s.is(net.minecraft.tags.BlockTags.FLOWER_POTS);
+    }
+
+    /** De 0 a 1, por dónde va la obra. */
+    public static float progress(Building b) { return b.works ? Math.min(1, b.step / (float) steps(b.kind, b.target).size()) : 1; }
+
+    /** Un segundo de obra. */
+    static void second(ServerLevel level, Clan clan) {
+        double hands = clan.members.stream().filter(m -> m.job == Job.CONSTRUCTOR).mapToDouble(clan::output).sum();
+        for (Building b : clan.buildings) {
+            if (!b.works) continue;
+            b.due = Math.min(b.due + hands * NenConfig.COMMON.clanBuildRate.get(), steps(b.kind, b.target).size());
+            if (build(level, b, MOST)) {
+                boolean fixed = b.target == b.level;
+                b.finish();
+                clan.settle();
+                if (!fixed) clan.addFame(15 * (1 << b.level - 1));
+                clan.report(1, fixed ? "fixed" : "built", "@clan.myhunterxh.building." + b.kind.id, "" + b.level);
+                level.playSound(null, b.middle(), net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8F, 1.2F);
+            }
+            break; // de una en una: la siguiente espera
+        }
+        if (clan.clock % 5 != 0) return;
+        for (Building b : clan.buildings) if (!b.works && b.level > 0) inspect(level, clan, b);
+    }
+
+    /** Pone lo que toque. True si ha terminado. */
+    private static boolean build(ServerLevel level, Building b, int most) {
+        List<Step> steps = steps(b.kind, b.target);
+        int put = 0;
+        while (b.step < steps.size()) {
+            Step s = steps.get(b.step);
+            BlockPos at = b.at(s.x(), s.y(), s.z());
+            if (!level.isLoaded(at)) return false;
+            BlockState now = level.getBlockState(at), want = s.state().rotate(b.turn);
+            boolean done = s.ground() ? now.isFaceSturdy(level, at, net.minecraft.core.Direction.UP) : now.is(want.getBlock()) && sameWay(now, want);
+            if (!done) {
+                if (most != Integer.MAX_VALUE && (b.due < 1 || put >= most)) return false;
+                b.due--;
+                put++;
+                level.setBlock(at, Block.updateFromNeighbourShapes(want, level, at), FLAGS);
+                if (put == 1) {
+                    BlockState heard = want.isAir() ? now : want;
+                    SoundType sound = heard.getSoundType();
+                    level.playSound(null, at, want.isAir() ? sound.getBreakSound() : sound.getPlaceSound(), SoundSource.BLOCKS, 0.7F, sound.getPitch() * 0.9F);
+                }
+            }
+            b.step++;
+        }
+        return true;
+    }
+
+    /** Mismo bloque y mirando igual: lo que cambia solo por sus vecinos no cuenta. */
+    private static boolean sameWay(BlockState now, BlockState want) {
+        for (var p : new net.minecraft.world.level.block.state.properties.Property<?>[] {
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS,
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE,
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.BED_PART}) {
+            if (want.hasProperty(p) && now.hasProperty(p) && !want.getValue(p).equals(now.getValue(p))) return false;
+        }
+        return true;
+    }
+
+    /** ¿Sigue ahí su puesto de trabajo? */
+    private static void inspect(ServerLevel level, Clan clan, Building b) {
+        Plan plan = Plans.of(b.kind, b.level);
+        BlockPos at = b.at(plan.coreX, plan.coreY, plan.coreZ);
+        if (!level.isLoaded(at)) return;
+        boolean gone = !level.getBlockState(at).is(plan.core().getBlock());
+        if (gone == b.broken) return;
+        b.broken = gone;
+        clan.settle();
+        if (gone) clan.report(-1, "broken", "@clan.myhunterxh.building." + b.kind.id);
+    }
+
+    /** Todo de golpe, para las pruebas y los comandos. */
+    static void rush(ServerLevel level, Clan clan, Building b) {
+        for (int i = 0; i < 400 && !build(level, b, Integer.MAX_VALUE); i++) { }
+        b.finish();
+        clan.settle();
+    }
+}
