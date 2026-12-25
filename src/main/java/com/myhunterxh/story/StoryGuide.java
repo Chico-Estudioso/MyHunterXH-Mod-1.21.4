@@ -146,8 +146,10 @@ public final class StoryGuide {
         }
         Grade asked = PrestigeState.asked(cap.innate());
         if (asked == null) {
-            return new Step("a4_fin", PALACE, "Cinco veces cero",
-                    "El Primero ya no te pide nada. Lo que viene está más allá del mar, y todavía no tiene nombre.");
+            return cap.nameless().hasCompass() ? new Step("a4_sin_nombre", PALACE, "Lo que no tiene nombre",
+                    "Ya no queda nada que terminar. Usa la Brújula sin Norte y mira hasta dónde llegas: hondura " + cap.nameless().best() + " por ahora.")
+                    : new Step("a4_fin", PALACE, "Cinco veces cero",
+                    "El Primero ya no te pide nada. Vuelve al nivel 100: lo que viene está más allá del mar, y todavía no tiene nombre.");
         }
         // La clave lleva el prestigio: cada vuelta avisa otra vez de lo mismo.
         String turn = "_" + cap.innate().rebirths(), title = "Prestigio " + cap.innate().rebirths() + " · la ofrenda";

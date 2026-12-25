@@ -27,7 +27,9 @@ public final class AttributeEvents {
     /** Antes que el resto: un golpe esquivado no debe gastar Ko, ni dar XP, ni contar como recibido. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onIncoming(final LivingIncomingDamageEvent event) {
-        if (AttributeBonuses.evades(event.getEntity(), event.getSource())) event.setCanceled(true);
+        if (!AttributeBonuses.evades(event.getEntity(), event.getSource())) return;
+        event.setCanceled(true);
+        if (event.getEntity() instanceof ServerPlayer p) com.myhunterxh.nameless.Row.dodged(p);
     }
 
     /** Antes que el resto: si sobrevive, nadie tiene que enterarse de la muerte. */

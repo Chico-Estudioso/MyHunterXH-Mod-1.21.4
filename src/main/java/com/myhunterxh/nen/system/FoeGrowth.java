@@ -116,7 +116,7 @@ public final class FoeGrowth {
 
     private static boolean grows(WorldNpcEntity foe, NpcDef def) {
         return def != null && (def.hostile() || def.retaliates()) && !STORY_ONLY.contains(id(foe))
-                && !StoryEncounters.belongsToStory(foe) && !ArenaGuard.inRoom(foe.level(), foe.getX(), foe.getY(), foe.getZ());
+                && foe.echo() == 0 && !StoryEncounters.belongsToStory(foe) && !ArenaGuard.inRoom(foe.level(), foe.getX(), foe.getY(), foe.getZ());
     }
 
     /** Nivel con el que pelea ahora mismo; 0 si no es de los que crecen. */
@@ -124,6 +124,7 @@ public final class FoeGrowth {
         if (!(entity instanceof WorldNpcEntity foe)) return 0;
         NpcDef def = ModWorldNpcs.npcDef(id(foe));
         if (def == null || !def.hostile() && !def.retaliates()) return 0;
+        if (foe.echo() > 0) return 100;
         int grown = foe.getPersistentData().getInt(LEVEL);
         return grown > 0 ? grown : onIsland(foe) ? NenConfig.COMMON.islandFoeLevel[IslandFoes.homeOf(foe).ordinal()].get() : def.nenLevel();
     }

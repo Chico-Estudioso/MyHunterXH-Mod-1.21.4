@@ -47,7 +47,7 @@ public final class IslandEvents {
     // ── Bloques ───────────────────────────────────────────────────────────────
 
     private static boolean forbidden(Entity who, net.minecraft.core.BlockPos pos) {
-        return who != null && who.level().dimension() == Porpora.DIM && ArenaProtection.isProtected(who.level(), pos)
+        return who != null && (who.level().dimension() == Porpora.DIM || com.myhunterxh.dimension.Nameless.isHere(who.level())) && ArenaProtection.isProtected(who.level(), pos)
                 && !(who instanceof Player p && p.isCreative());
     }
 

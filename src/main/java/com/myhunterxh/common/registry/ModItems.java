@@ -134,6 +134,9 @@ public final class ModItems {
     public static final DeferredHolder<Item, com.myhunterxh.items.ContinentMapItem> CONTINENT_MAP =
             ITEMS.registerItem("continent_map", com.myhunterxh.items.ContinentMapItem::new,
                     new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC));
+    public static final DeferredHolder<Item, com.myhunterxh.items.NamelessCompassItem> NAMELESS_COMPASS =
+            ITEMS.registerItem("nameless_compass", com.myhunterxh.items.NamelessCompassItem::new,
+                    new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC));
 
     /** Reliquias únicas de jefe (id del jefe → item), reparto de loot en la Pórpora. */
     public static final java.util.Map<String, DeferredHolder<Item, com.myhunterxh.items.RelicItem>> RELICS =
@@ -607,6 +610,8 @@ public final class ModItems {
                         output.accept(BREATH_SEED.get());
                         output.accept(BREATH_FRUIT.get());
                         output.accept(CONTINENT_MAP.get());
+                        output.accept(NAMELESS_COMPASS.get());
+                        ModBlocks.TROPHIES.values().forEach(output::accept);
                         output.accept(GACHA_TOKEN.get());
                         for (DeferredHolder<Item, com.myhunterxh.items.RelicItem> relic : RELICS.values()) {
                             output.accept(relic.get());

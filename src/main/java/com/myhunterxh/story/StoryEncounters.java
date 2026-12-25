@@ -62,6 +62,12 @@ public final class StoryEncounters {
         }
     }
 
+    /** Se acaba perdiendo, pero quien peleaba no se muere: lo recoge otro sitio. */
+    public static void fall(ServerPlayer p) {
+        StoryEncounter e = current(p);
+        if (e != null) e.lose(p, "");
+    }
+
     static void onPlayerDeath(ServerPlayer p) {
         StoryEncounter e = current(p);
         if (e != null) e.lose(p, "Has caído. Puedes volver a intentarlo.");

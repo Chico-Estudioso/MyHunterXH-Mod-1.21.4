@@ -189,7 +189,8 @@ public final class ActThree {
             case Districts.ACT_THREE + 1 -> List.of(
                     netero("Hola. Vienes de fuera. No me preguntes cómo lo sé."),
                     netero("Hay una Segunda Muralla y tres puertas selladas. Nadie ha escrito nunca qué hay detrás."),
-                    goal("Has cerrado el §etercer acto§f. Lo que espera tras la Segunda Muralla llega en la próxima gran actualización."));
+                    goal("Has cerrado el §etercer acto§f. Lo que espera tras la Segunda Muralla llega en la próxima gran actualización."),
+                    goal("Vuelve a subir hasta el §enivel 100§f. El Primero tiene algo para quien llega arriba por cuarta vez."));
             default -> List.of(
                     netero("Hola. No nos conocemos, creo... Qué raro. Juraría que esta frase ya la he dicho."),
                     netero("Da igual. Tienes cara de saber adónde vas. Eso no se ve mucho por aquí."));

@@ -3,6 +3,9 @@ package com.myhunterxh.entity;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.ai.NenCombatGoal;
 import com.myhunterxh.entity.ai.ReputationAllyGoal;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import com.myhunterxh.network.OpenShopPacket;
@@ -34,6 +37,9 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
     /** Cada cuántos ticks pierde un punto de vida un Forzado en combate. */
     private static final int BURNOUT_TICKS = 30;
 
+    /** 0 = es quien parece; 1 = un eco del Sin Nombre; 2 = un eco mayor. */
+    private static final EntityDataAccessor<Byte> ECHO = SynchedEntityData.defineId(WorldNpcEntity.class, EntityDataSerializers.BYTE);
+
     public WorldNpcEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
     }
@@ -45,6 +51,19 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
                 .add(Attributes.ATTACK_DAMAGE, def.damage())
                 .add(Attributes.FOLLOW_RANGE, 32.0);
     }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ECHO, (byte) 0);
+    }
+
+    public int echo() { return entityData.get(ECHO); }
+    public void setEcho(boolean greater) { entityData.set(ECHO, (byte) (greater ? 2 : 1)); }
+
+    /** Los ecos no se guardan con el mundo: si te alejas o cierras, se van. */
+    @Override
+    public boolean shouldBeSaved() { return echo() == 0 && super.shouldBeSaved(); }
 
     /** Ataca a los jugadores en cuanto los ve. */
     public boolean isHostile() {
@@ -114,6 +133,7 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
     @Override
     public ResourceLocation getTextureLocation() {
         ModWorldNpcs.NpcDef def = def();
+        if (echo() > 0) return com.myhunterxh.MyHunterXH.id("textures/entity/echo/" + BuiltInRegistries.ENTITY_TYPE.getKey(getType()).getPath() + ".png");
         return def != null ? def.texture() : com.myhunterxh.MyHunterXH.id("textures/entity/examiner.png");
     }
 

@@ -85,6 +85,25 @@ public final class NenCommand {
                                 .executes(ctx -> expedition(ctx.getSource(), StringArgumentType.getString(ctx, "distrito"), false))
                                 .then(Commands.literal("guarida")
                                         .executes(ctx -> expedition(ctx.getSource(), StringArgumentType.getString(ctx, "distrito"), true)))))
+                // /hxh sinnombre [hondura]  → al Sin Nombre, con la Brújula y a nivel 100. También: grieta [prueba], fila <modo>, todo
+                .then(Commands.literal("sinnombre")
+                        .requires(s -> s.hasPermission(2))
+                        .executes(ctx -> nameless(ctx.getSource(), "ir", "0"))
+                        .then(Commands.literal("grieta")
+                                .executes(ctx -> nameless(ctx.getSource(), "grieta", ""))
+                                .then(Commands.argument("prueba", StringArgumentType.word())
+                                        .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                                java.util.Arrays.stream(com.myhunterxh.nameless.Rifts.Trial.values()).map(t -> t.id), b))
+                                        .executes(ctx -> nameless(ctx.getSource(), "grieta", StringArgumentType.getString(ctx, "prueba")))))
+                        .then(Commands.literal("fila")
+                                .then(Commands.argument("modo", StringArgumentType.word())
+                                        .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                                java.util.Arrays.stream(com.myhunterxh.nameless.Row.Mode.values()).map(m -> m.id), b))
+                                        .executes(ctx -> nameless(ctx.getSource(), "fila", StringArgumentType.getString(ctx, "modo")))))
+                        .then(Commands.literal("todo").executes(ctx -> nameless(ctx.getSource(), "todo", "")))
+                        .then(Commands.argument("hondura", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 1000))
+                                .executes(ctx -> nameless(ctx.getSource(), "ir",
+                                        "" + com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "hondura")))))
                 // /hxh renacer  → el renacer sin pasar por el Palacio; /hxh renacer restaurar → deshace el último
                 .then(Commands.literal("renacer")
                         .requires(s -> s.hasPermission(2))
@@ -216,6 +235,37 @@ public final class NenCommand {
         }
         com.myhunterxh.expedition.ExpeditionAccess.travel(player, target);
         source.sendSuccess(() -> Component.translatable(realm.key()), true);
+        return 1;
+    }
+
+    /** El Sin Nombre sin haber llegado hasta él. Para probar. */
+    private static int nameless(CommandSourceStack source, String what, String with) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
+            return 0;
+        }
+        INenCapability cap = NenCapabilityProvider.get(player);
+        if (!cap.isNenUnlocked()) debug(source);
+        if (cap.innate().rebirths() < 3) prestige(source, 3, false);
+        var mode = com.myhunterxh.nameless.Row.Mode.byId(with);
+        boolean done = switch (what) {
+            case "grieta" -> com.myhunterxh.nameless.NamelessDebug.rift(player, with);
+            case "fila" -> mode != null && com.myhunterxh.nameless.NamelessDebug.row(player, mode);
+            case "todo" -> {
+                com.myhunterxh.nameless.NamelessDebug.riches(player);
+                yield true;
+            }
+            default -> {
+                com.myhunterxh.nameless.NamelessDebug.go(player, Integer.parseInt(with));
+                yield true;
+            }
+        };
+        if (!done) {
+            source.sendFailure(Component.literal("Ahora no se puede: termina antes el combate, o no existe eso."));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("nameless.myhunterxh.name"), true);
         return 1;
     }
 
