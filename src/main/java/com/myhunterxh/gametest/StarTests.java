@@ -45,14 +45,14 @@ public final class StarTests {
 
     private StarTests() {}
 
-    /** Alguien que juega de verdad, a ese nivel y con esas vidas a la espalda. */
-    private static NenCapability hunter(int level, int rebirths) {
+    /** Alguien que juega de verdad, con la experiencia de esa estrella y esas vidas a la espalda. */
+    private static NenCapability hunter(HunterRank star, int rebirths) {
         NenCapability cap = new NenCapability();
         cap.setNenUnlocked(true);
         cap.setNenType(NenType.ENHANCER);
         cap.innate().setRebirths(rebirths);
         cap.stars().setEnrolled(true);
-        xp(cap, NenProgression.xpForLevel(level));
+        xp(cap, star.getXpThreshold());
         return cap;
     }
 
@@ -81,7 +81,7 @@ public final class StarTests {
     /** La experiencia y el nivel suben siempre; la estrella espera a que se cumplan las cuatro cosas, y falta cualquiera y espera. */
     @GameTest(template = FLOOR)
     public static void theStarWaitsAndTheLevelDoesNot(GameTestHelper helper) {
-        NenCapability cap = hunter(12, 0);
+        NenCapability cap = hunter(HunterRank.STAR_1, 0);
         if (cap.getHunterRank() != HunterRank.STAR_1 || StarTrials.isWaiting(cap)) helper.fail("La primera estrella pide algo más que experiencia: " + cap.getHunterRank());
         xp(cap, HunterRank.STAR_3.getXpThreshold() + 100);
         if (cap.getHunterRank() != HunterRank.STAR_1 || !StarTrials.isWaiting(cap)) helper.fail("Sin la prueba se llega a " + cap.getHunterRank());
@@ -147,10 +147,10 @@ public final class StarTests {
         p.server.getPlayerList().remove(p);
 
         for (int lives = 2; lives <= 5; lives++) {
-            NenCapability old = hunter(39, lives);
+            NenCapability old = hunter(HunterRank.STAR_3, lives);
             if (old.getHunterRank() != HunterRank.STAR_3 || StarTrials.next(old) != null) helper.fail("Tras " + lives + " renaceres todavía hay pruebas");
         }
-        if (Offering.rank(hunter(1, 1)) != HunterRank.STAR_4 || Offering.rank(hunter(1, 2)) != HunterRank.STAR_5) helper.fail("El segundo renacer no pide cuatro estrellas, o el tercero no pide cinco");
+        if (Offering.rank(hunter(HunterRank.HUNTER, 1)) != HunterRank.STAR_4 || Offering.rank(hunter(HunterRank.HUNTER, 2)) != HunterRank.STAR_5) helper.fail("El segundo renacer no pide cuatro estrellas, o el tercero no pide cinco");
         helper.succeed();
     }
 
@@ -158,7 +158,7 @@ public final class StarTests {
     @GameTest(template = FLOOR)
     public static void savedAndReborn(GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();
-        NenCapability old = hunter(40, 0);
+        NenCapability old = hunter(HunterRank.STAR_3, 0);
         old.stars().setEnrolled(false);
         old.learnHatsu("nen_ball");
         for (int i = 0; i < 25; i++) old.incrementAbilityUsage("nen_ball");
@@ -167,7 +167,7 @@ public final class StarTests {
         if (old.getHunterRank() != HunterRank.STAR_3 || StarTrials.next(old) != null) helper.fail("Una partida de antes pierde su estrella: " + old.getHunterRank());
         if (old.stars().practice("nen_ball") != 25) helper.fail("No se le cuenta lo practicado: " + old.stars().practice("nen_ball"));
 
-        NenCapability cap = hunter(24, 0);
+        NenCapability cap = hunter(HunterRank.STAR_2, 0);
         cap.stars().note(2, Pace.LENTO);
         cap.stars().pass(HunterRank.STAR_2);
         cap.hunt().learn(Trick.PULSO);
@@ -220,7 +220,7 @@ public final class StarTests {
             int[] got = new int[Pace.values().length], asked = new int[got.length];
             for (Pace pace : Pace.values()) {
                 NenConfig.COMMON.pace.set(pace);
-                NenCapability cap = hunter(1, 0);
+                NenCapability cap = hunter(HunterRank.HUNTER, 0);
                 got[pace.ordinal()] = cap.addHunterXP(1_000);
                 if (cap.getHunterXP() != got[pace.ordinal()]) helper.fail("Dice que da " + got[pace.ordinal()] + " y da " + cap.getHunterXP());
                 cap.stars().note(0, pace);

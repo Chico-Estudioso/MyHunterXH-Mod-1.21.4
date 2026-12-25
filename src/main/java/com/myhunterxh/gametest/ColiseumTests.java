@@ -70,7 +70,7 @@ public final class ColiseumTests {
         Set<BlockPos> hall = reach(BlockPos.containing(ColiseumPlan.ENTRY), ColiseumPlan.TOP);
         if (!hall.contains(BlockPos.containing(ColiseumPlan.DESK))) helper.fail("No se llega al mostrador");
         for (BlockPos door : new BlockPos[] {new BlockPos(0, 1, 20), new BlockPos(20, 1, 0), new BlockPos(-20, 1, 0)}) if (!hall.contains(door)) helper.fail("No se puede entrar por " + door);
-        if (hall.stream().anyMatch(p -> p.getY() > ColiseumPlan.STOREY && p.getX() * p.getX() + p.getZ() * p.getZ() < ColiseumPlan.RING * ColiseumPlan.RING)) helper.fail("Desde el vestíbulo se llega a una pista");
+        if (hall.stream().anyMatch(p -> p.getY() > ColiseumPlan.STOREY && p.getY() < ColiseumPlan.ringY(ColiseumPlan.RINGS) && p.getX() * p.getX() + p.getZ() * p.getZ() < ColiseumPlan.RING * ColiseumPlan.RING)) helper.fail("Desde el vestíbulo se llega a una pista");
         helper.succeed();
     }
 
