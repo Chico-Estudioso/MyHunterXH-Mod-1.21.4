@@ -7,6 +7,23 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
 
+## [0.87.0] — 2026-12-25 — A tu ritmo
+
+**De ★1 a ★3 hay más que hacer, y la segunda vida se hace corta.**
+
+- **Pruebas de estrella.** La segunda y la tercera piden experiencia **y demostrarlo**: tu clan, cazar varias especies, aprender de un mismo instructor y subir pisos del Coliseo. Se ven en
+  la Tarjeta, en Hazañas, con lo que llevas y cómo se consigue. La experiencia se sigue ganando: solo espera la estrella.
+- **Tu clan, desde ★1.** Antes pedía dos renaceres y 250.000 Jenny; ahora, 4.000. Netero te da el estandarte.
+- **Mauro, el maestro de bestias.** Llega a tu hoguera y se queda si le enseñas algo que hayas cazado. Enseña ocho trucos, compra tus piezas, da dos recetas de alquimia y mejora con un
+  edificio nuevo, el **Pabellón de Caza**.
+- **El Coliseo existe.** Una torre, una sola en todo el mundo, que se encuentra con el Teléfono. Se pelea dentro, en cuatro arenas. Cuando ya has estado, el Teléfono te lleva y te devuelve al sitio
+  exacto. Para volver a ir se esperan 20 minutos, menos cuanto mejor sea tu racha: con cuatro victorias seguidas, nada.
+- **Tu túnica, con la primera estrella.** Te la regala Gon. Y tres pegatinas: una por estrella.
+- **La segunda vida, más corta:** una sola prueba, y el Primero espera con ★4 en vez de ★5. Desde la tercera no hay pruebas.
+- **Elige el ritmo:** lento, normal o rápido, en la configuración del mod o con `/hxh ritmo`.
+
+**Cambia:** perder en el Coliseo te deja con media vida, no a un golpe de morir. Los combates son dentro: con `/arena fight` ya no aparece un rival delante de ti. Illumi enseña la Aguja de Alfileres antes que la Hipnótica.
+
 ## [0.86.0] — 2026-12-25 — El aura se oye
 
 **Primeros sonidos propios del mod.** Hasta ahora el aura sonaba a mesa de encantar, a trueno o a yunque, todo prestado de Minecraft. Son 29, hechos desde cero.

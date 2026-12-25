@@ -7,6 +7,10 @@ Bloque 16 del [plan](PLAN-NUEVA-ERA.md). Empieza al renacer por **tercera** vez 
 - Los diálogos enteros están en [`GUION-HISTORIA.md`](GUION-HISTORIA.md), Parte 4.
 - No necesita Blockbench: en el Continente sigue sin haber ni una entidad. A Beyra se la oye, no se la ve.
 
+![Los tres distritos, dos guaridas y la pregunta de Beyra](img/segunda-muralla.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 ## La idea
 
 En el tercer acto se **aguanta**. En este se **recuerda**.

@@ -4,6 +4,10 @@
 > selección por categoría con GUI, guardado en la capability, cooldown de cambio, y las **12 apps
 > base** (pico/espada/hacha) funcionando. Este documento recoge lo hecho y la hoja de ruta pendiente.
 
+![Elegir el Mau y elegir el Shu](img/mau-shu.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 ## Sistema base (implementado)
 
 - **`ShuCategory`** — 10 categorías de ítem (pico, espada, hacha, pala, azada, caña de pescar, arco,

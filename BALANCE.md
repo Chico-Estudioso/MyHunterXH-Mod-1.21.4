@@ -290,6 +290,21 @@ Llegar a nivel 100 pide 39.204 de experiencia; a ★1, 484.
 | Sparring | cada 30 s | cada minuto |
 | Vencer a un enemigo del mod | fijo | + medio punto por nivel suyo |
 
+**Pruebas de estrella** (`nen/system/StarTrials`, sección `star_trials`; #319). La experiencia se gana siempre: lo que espera es la estrella.
+
+| | ★2 | ★3 | Segunda vida (solo ★3) |
+|---|---|---|---|
+| Clan | Fundarlo y que Mauro se quede | 4 de sus trucos | — |
+| Caza | 5 especies | 10 especies | 1 presa de nivel 25 o más, con una pieza **B** |
+| Instructor | 2 técnicas del mismo, 40 usos en combate | 3 técnicas, 80 usos | 1 técnica, 40 usos |
+| Coliseo | Piso 5 | Piso 15 | Piso 20 |
+
+- Una técnica que tarda mucho en recargar pide menos usos, nunca menos de 10. `StarTests` comprueba que ninguna pida más de 25 minutos de recargas.
+- Desde la tercera vida no hay pruebas. Quien ya tenía la estrella la conserva.
+- **La segunda vida** acaba en ★4: de 33.038 de experiencia pasa a 8.038. La primera pide 13.924 hasta el Palacio: de 2,4 veces a 0,6.
+- **La estrella de misiones** da el 10 % del tramo de ★1 a ★3, no el 25 %.
+- **El ritmo del mundo** (`Pace`): Lento, experiencia ×0,7 y pruebas ×1,5. Rápido, ×1,6 y ×0,5.
+
 Son los topes que salen del código. **Cuánto se tarda de verdad está sin medir**: depende de cómo juegue cada uno (T69).
 
 **Partidas que ya existían** (`BalanceUpdate`): al arrancar, cada número que siga en su valor de fábrica anterior pasa al nuevo. Lo que hayas
@@ -464,7 +479,7 @@ Quedarse quieto no da nada en ninguna. El oro se alcanza en cinco; en Sombras, q
 
 ## 19. Tu clan (`company/`, sección `own_clan` en `NenConfig`)
 
-Fundarlo pide **2 renaceres** y **250.000 Jenny**. No da fuerza a quien juega: solo cosas que ya se consiguen jugando, más despacio. Un día del
+Fundarlo pide **★1** y **4.000 Jenny** (hasta #318, 2 renaceres y 250.000). Con todo lo que se gana en la primera vida, unos 60.000, sobra. No da fuerza a quien juega: solo cosas que ya se consiguen jugando, más despacio. Un día del
 clan son 20 minutos conectado.
 
 **Lo que paga un encargo**, a repartir con quien va, y lo que tiene que sumar el grupo en sus dos atributos para ir justo:
@@ -505,10 +520,17 @@ jornales descontados, pero no las obras ni los exámenes:
 | 8.000 | 7 a 8 | 11 a 12 | ★3 | 450 a 670 | 650 a 750 |
 
 - **Nunca quiebra**, ni sin regalarle nada. Y seguir la guía sale mejor que ir por libre sin poner dinero.
-- **No es una inversión.** Con 1.240 al día, los 250.000 de fundarlo tardarían unos 200 días en volver, 67 horas de juego. Un solo encargo tuyo a ★5
-  da unos 7.000.
+- **No es un negocio.** Ni en el mejor caso pasa de 1.240 al día, y un solo encargo tuyo a ★5 da unos 7.000. Los 4.000 de fundarlo vuelven en unas horas de juego.
 - El dinero regalado compra **tiempo**: con 80.000 en total, a los 20 días ya son 9.
 - Ninguna de las nueve partidas llegó a las expediciones de ★4 y ★5 en sesenta días. Es la meta larga.
+
+**Mauro** (`company/Huntmaster`, claves `huntmaster_*`; #319). Compra hasta 20 piezas por día del clan, y cada nivel de su pabellón paga un 15 % más:
+
+| Pieza | D | C | B | A | S | SS |
+|---|---|---|---|---|---|---|
+| Jenny | 8 | 25 | 70 | 200 | 500 | 1.200 |
+
+Una presa corriente da piezas D y C: vender el tope del día deja entre 160 y 500 Jenny, menos que un encargo.
 
 Falta ver cómo se siente jugando.
 

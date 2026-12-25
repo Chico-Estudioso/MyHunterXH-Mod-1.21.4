@@ -25,7 +25,9 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
   (`nen/technique/*Handler`), por nivel según `SkillTree`. Las posturas entran y salen **solo** por `Stances`, que también dice
   cuánto pega y aguanta cada una. `SkillNews` avisa de las que se abren. Números: `BALANCE.md` §1–2.
 - **Progresión** ✅: `NenProgression` (nivel 1-100, curva √), `NenXp`, `HunterRank` (→ ★5 Élite), `SkillTree`.
-  Cuánto da cada cosa y sus topes: `BALANCE.md` §14.
+  Cuánto da cada cosa y sus topes: `BALANCE.md` §14. A qué ritmo se juega: `common/config/Pace`.
+- **Pruebas de estrella** ✅ (sin confirmar en juego): `nen/system/StarTrials` es el único sitio que dice qué pide cada estrella; `nen/StarState` guarda lo hecho en esta vida. Solo para personas.
+  Pantalla: `StarTrialScreen`. Doc: `DISENO-RITMO.md`.
 - **Enemigos corrientes** ✅ (sin confirmar en juego): `FoeGrowth` los pone a la altura del jugador al empezar la pelea (`FoeEvents`), mucho
   más despacio que él. Partida en `ModWorldNpcs`, reglas en la sección `foe_growth`, medidos por `FoeTests`. `BALANCE.md` §13.
 - **Combate** ✅: `NenCombat` (multiplicadores por cobertura + **Colapso de Aura**), `NenRegeneration`.
@@ -156,12 +158,17 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   - `lesson/`: seis lecciones (`Lesson` y una clase por cada una). Quien la da es un `Coach`: un instructor o alguien del clan.
 - **Tu clan** 🟡 (`company/`): **sin confirmar en juego**. Diseño en `DISENO-CLAN.md`.
   - `Clans` guarda los del mundo (fichero `myhunterxh_clanes`) y cuenta los segundos; `Clan` es uno: gente, caja, Arca, edificios, encargos y libro.
-  - `BuildingKind` y `Plans`: los diez edificios y sus planos a tres niveles. `Plots` dice si caben y `Works` los levanta bloque a bloque y los vigila.
+  - `BuildingKind` y `Plans`: los once edificios y sus planos a tres niveles. `Plots` dice si caben y `Works` los levanta bloque a bloque y los vigila.
   - `Job`, `Goods`, `Dojo`, `Errand` y `Dispatch`: oficios, lo que producen, las clases y exámenes, y los encargos.
   - `Topic`, `Candidate` y `Recruiting`: qué pide cada persona, cómo se consigue y cómo entra. `Staff` reparte los oficios. `Advice` es la guía de la Sede.
   - `Roads`: los caminos entre edificios. La hoguera la enciende `Works`.
   - `Townsfolk` pone en el mundo a la gente (`ClanMemberEntity`, no se guarda) y decide qué hace cada uno según la hora. La cara la pinta `client/entity/MemberSkins`.
+  - `Huntmaster`: Mauro, el maestro de bestias. No está en la lista de miembros: no cobra, no ocupa cama y no se le despide. Sus trucos son `hunt/Trick`; el rastro, `hunt/Trails`. Pantalla:
+    `HuntmasterScreen`.
   - Lo que pide el cliente llega siempre por `ClanActions`. Pantallas: `ClanScreen`, `ClanNameScreen` y `PlotPlacer`, que enseña el edificio en su sitio.
+- **Coliseo del Cielo** 🟡 (`coliseum/`): una sola torre en todo el mundo, **sin confirmar en juego**. `Coliseum` le busca sitio y la levanta poco a poco, también en mundos viejos;
+  `ColiseumPlan` es su plano, `ColiseumTravel` el viaje rápido y qué arena está libre, `ColiseumCrowd` la gente. Los combates y lo que pagan siguen en `nen/system/HeavensArena`. Lo juega
+  `ColiseumCheck` en la CI: líneas `COLISEO`.
 - **El Sin Nombre** 🟡 (`nameless/`, `dimension/nameless/`): la dimensión de después del final, **sin confirmar en juego**. Diseño en `DISENO-SIN-NOMBRE.md`, cifras en `BALANCE.md` §20.
   - `NamelessShape` y `NamelessPaint` son la forma y lo que se construye, sin clases de Minecraft; comparten `Terrain` con el Continente. La semilla sale de la partida.
   - `NamelessState` es lo de cada jugador (ceniza, racha, anclas, marcas, títulos) y se conserva al renacer. `NamelessTrip` lleva entrar, salir y caer; `NamelessSyncPacket` se lo cuenta al cliente.
@@ -196,10 +203,10 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 
 ## 10. Cliente / UI / red ✅
 
-- **30 pantallas** (`client/screen/`): HatsuCreator, HatsuTree, UmbrellaTree, HatsuLoadout, **MauSelect**, **ShuSelect**,
+- **33 pantallas** (`client/screen/`): HatsuCreator, HatsuTree, UmbrellaTree, HatsuLoadout, **MauSelect**, **ShuSelect**,
   Shop, Bank, MissionBoard, MafiaMission, AlchemyTable, CardBook, HunterCard, HunterComputer, HunterPhone,
   Exam/Quiz, Achievements, Training, NenGuide, NenReveal, RoleSelect, CharacterCreation, Gacha, StoryChoice, IslandMap, Zero, InnateCreator,
-  Harvest, HuntBook, Forge, Fusion.
+  Harvest, HuntBook, Forge, Fusion, StarTrial, Huntmaster, Coliseum.
   Todas se montan con las piezas de `NenScreen` (marco, casillas, pestañas, botones, barras). Las de lista y detalle heredan de
   `PickScreen`, y las de encargos, de `ContractScreen`. `HatsuTreeScreen` es el árbol antiguo: ya no se abre desde ningún sitio.
   Para poner un personaje en 3D en una pantalla: `client/ui/GuiActor`.
@@ -240,6 +247,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - `DISENO-CIENCIA-QUIMERA.md` — alquimia + roadmap general.
 - `DISENO-CREADOR-HATSUS.md` — Creador de Hatsus.
 - `DISENO-TUNICA.md` — la túnica que pinta cada jugador y el Vestuario.
+- `DISENO-RITMO.md` — cuánto dura cada tramo, las pruebas de estrella, Mauro y el Coliseo. `GUION-PRIMER-RENACER.md` — borrador de trama, fuera del juego.
 - `DISENO-FORMA-HIBRIDA.md` — fundirse con una bestia de Nen. Los ataques están hechos; el cuerpo espera a Blockbench.
 - `DISENO-SHU-APLICACIONES.md`, `DISENO-SHU-ORERUTI.md` — Shu.
 - `HATSU_MECHANICS.md` — qué hace, cuánto cuesta y cuánto daña cada Hatsu, medido. `HATSU_DESIGN.md` — cómo deberían verse.

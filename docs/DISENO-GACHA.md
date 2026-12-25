@@ -2,6 +2,10 @@
 
 Fuente de los **Maus extra** por tipo (1ª tanda). Decisiones confirmadas con el usuario.
 
+![La máquina de Gacha y un premio](img/gacha.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 ## Decisiones
 
 - **Moneda**: **Ficha de Gacha** (ítem nuevo, `gacha_token`). La sueltan **mentores/jefes** al derrotarlos.

@@ -19,6 +19,10 @@ Lo que se repetía:
 - **Las que apuntaban a un punto pasaban por el lado del enemigo** y estallaban detrás.
 - **Lanzarla sin poder usarla** ya no gasta aura y te dice por qué.
 
+![El árbol de mejoras de Hatsus, rehecho en #302](img/arbol-hatsus.png)
+
+*Fotos del juego, sacadas por la CI.*
+
 ## Cómo se ha medido
 
 `HatsuTests` lanza cada técnica en la CI como la lanza un jugador, contra dos enemigos sin Nen, y falla si no hace lo que dice. Va con

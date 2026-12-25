@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Recién hecho** | Los primeros sonidos propios del mod, 29 (#318) |
-| **Siguiente** | Lo que falta de la forma híbrida (Y1 y Y2) en cuanto haya una bestia de Blockbench, o el próximo bloque de ideas del autor (20) |
-| **Esperando al autor** | D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T180 |
+| **Recién hecho** | El ritmo: pruebas de estrella, Mauro, un solo Coliseo y el clan en la primera vida (#319) |
+| **Siguiente** | La trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
+| **Esperando al autor** | D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T192 |
 
 ## Cómo se lee
 
@@ -291,6 +291,22 @@ Diseño en [`DISENO-SEGUNDA-MURALLA.md`](DISENO-SEGUNDA-MURALLA.md).
 |---|---|---|---|
 | J1–J2 | El próximo bloque de ideas del autor, en piezas que sirvan para otro mod | ⬜ Lo mandará más adelante | |
 
+### Bloque 21 — El ritmo
+
+Diseño: [`DISENO-RITMO.md`](DISENO-RITMO.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| W1 | La segunda vida, más corta: una sola prueba y ★4 para renacer | 🔀 | #319 |
+| W2 | El clan, en la primera vida: con ★1 y 4.000 Jenny | 🔀 | #319 |
+| W3 | Mauro, el maestro de bestias, y su Pabellón de Caza | 🔀 | #319 |
+| W4 | Pruebas de estrella: ★2 y ★3 piden clan, caza, instructor y Coliseo | 🔀 | #319 |
+| W5 | Un solo Coliseo en todo el mundo, con viaje rápido | 🔀 | #319 |
+| W6 | La túnica, con la primera estrella | 🔀 | #319 |
+| W7 | Ritmo lento, normal o rápido | 🔀 | #319 |
+| W8 | Una sola fuente de lo que pide cada estrella | 🔀 | #319 |
+| — | El giro del primer renacer | 🎨 [Borrador](GUION-PRIMER-RENACER.md): lo ampliará el autor | |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -430,7 +446,7 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T111 | Pegarle a Gon hasta el final | #309 | 🔀 | Hinca la rodilla, no muere y no da experiencia |
 | T112 | Vencer a un jefe y que te enseñe | #309 | 🔀 | Tras ganar a Hisoka o a Razor, su rama se puede aprender y sale en la agenda |
 | T113 | Quien ya tenía partida | #309 | 🔀 | Que no se pierdan contactos ni técnicas aprendidas |
-| T114 | Fundar el clan | #309 | 🔀 | Con dos renaceres. ¿250.000 Jenny es mucho, poco o lo justo? |
+| T114 | Fundar el clan | #309, #319 | 🔀 | Con ★1. ¿4.000 Jenny es mucho, poco o lo justo? |
 | T115 | Colocar un edificio | #309 | 🔀 | Se ve entero antes de pagar. Girar con la rueda. Que no se coma una casa tuya |
 | T116 | Ver el pueblo | #309 | 🔀 | `/hxh clan pueblo 2`. ¿Da gusto mirarlo de día? ¿Y de noche, cada uno en su cama? |
 | T117 | Convencer a alguien | #309 | 🔀 | ¿Se entiende qué le importa? ¿Dan ganas de tener más gente? |
@@ -497,12 +513,36 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T178 | Las posturas, de oído | #318 | 🔀 | X, R, K, Y, Z, C, N y G. ¿Se distinguen sin mirar? ¿Alguna cansa o suena demasiado fuerte? |
 | T179 | La voz de cada tipo | #318 | 🔀 | Hatsus de los seis tipos. ¿Tapa el sonido de la propia técnica? |
 | T180 | La forma híbrida, de oído | #318 | 🔀 | Fundirse, los tres golpes, la ráfaga y el golpe pesado. Que la ráfaga no parezca una metralleta |
+| T181 | La prueba de ★2 | #319 | 🔀 | `/hxh estrella 1` y ábrela desde la Tarjeta, en Hazañas. ¿Se hace sola jugando o parece una lista de tareas? |
+| T182 | La prueba de ★3 | #319 | 🔀 | `/hxh estrella 2`. ¿10 especies, 80 usos y el piso 15 cansan? |
+| T183 | La segunda vida | #319 | 🔀 | `/hxh prestigio 1` y llegar a ★3. ¿Se nota más corta? El Primero espera con ★4 |
+| T184 | Mauro llega | #319 | 🔀 | Planta el estandarte y mira la hoguera. ¿Se entiende qué hay que enseñarle? |
+| T185 | Los trucos de Mauro | #319 | 🔀 | Sobre todo el Rastro (agáchate y usa el cuchillo) y el Cebo. ¿Se nota cada uno? |
+| T186 | Venderle piezas | #319 | 🔀 | Hasta 20 al día. ¿Compensa frente a guardarlas? |
+| T187 | El Pabellón de Caza | #319 | 🔀 | `/hxh clan pueblo 2` |
+| T188 | Encontrar el Coliseo | #319 | 🔀 | Teléfono, pestaña Coliseo, y andando. En un mundo viejo también. ¿Está en buen sitio? |
+| T189 | Pelear dentro | #319 | 🔀 | Subir en el ascensor, los pisos 5 y 15, y perder a propósito: sales con media vida |
+| T190 | El viaje rápido | #319 | 🔀 | Ir, volver al mismo sitio y la espera. Con cuatro victorias seguidas no hay espera |
+| T191 | La túnica de Gon | #319 | 🔀 | Al llegar a ★1. Las tres pegatinas nuevas |
+| T192 | Los tres ritmos | #319 | 🔀 | Mods → MyHunterXH → Configuración, o `/hxh ritmo` |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-25 — El ritmo (#319)
+
+- **Pedido por el autor:** frenar de ★1 a ★3 con cosas que hacer, adelantar el clan y la túnica, un experto en bestias en el clan, un solo Coliseo al que se viaje con el Teléfono y
+  una segunda vida más corta. También, que los documentos lleven imágenes.
+- **Decidido por el autor:** el diseño entero ([`DISENO-RITMO.md`](DISENO-RITMO.md)) y que el maestro de bestias se llame **Mauro**. La trama del primer renacer la ampliará el autor: de ella no hay
+  nada en el juego.
+- **Encontrado de paso:** el Coliseo no tenía edificio; perder en él te dejaba a un golpe de morir; los usos de un Hatsu se perdían al morir, así que las pruebas llevan su propia
+  cuenta; y la segunda técnica de Illumi pedía ★2, justo la estrella que ahora pide dos técnicas.
+- **Partidas que ya existen:** quien tenía una estrella la conserva, y el Coliseo se levanta también en mundos viejos.
+- **Pruebas:** `StarTests`, `HuntmasterTests` y `ColiseumTests`. `ColiseumCheck` le busca sitio a la torre en un mundo nuevo, la compara con su plano, hace el viaje y pelea en cinco pisos.
+- **Sin probar en juego:** T181–T192.
 
 ### 2026-12-25 — El aura se oye (#318)
 
@@ -814,6 +854,10 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Sin probar en juego:** T28–T34.
 
 ### 2026-12-23 — Arco 2 completo (#296)
+
+![Boceto de las pantallas del arco 2](img/arco2-pantallas.png)
+
+*Boceto de entonces: el Teléfono de ahora es otro.*
 
 - **Hecho:** H1–H6 en un solo PR. Diez capítulos, siete combates con reglas propias, casa de subastas, Ojo de Aura
   usable, pantalla de preguntas con el personaje en 3D y tres finales a elegir.

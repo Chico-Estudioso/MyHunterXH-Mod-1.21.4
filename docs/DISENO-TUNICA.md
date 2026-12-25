@@ -4,7 +4,7 @@ Un traje de cuerpo entero que pinta cada jugador y que ven todos. Pedido por el 
 
 ## Qué es
 
-- **Se consigue** con siete bloques de lana y una Gema de Nen, con forma de peto. Al usarla pasa a tu **Vestuario** y se queda para siempre, también al morir y al renacer.
+- **Te la regala Gon** al llegar a ★1 (#319). También se fabrica, con siete bloques de lana y una Gema de Nen, con forma de peto. Al usarla pasa a tu **Vestuario** y se queda para siempre, también al morir y al renacer.
 - **Tiene su propio hueco**, como el talismán: no ocupa el del peto ni sitio en el inventario.
 - **No da ninguna estadística.** Es para representarte a ti y a tu clan.
 - **Un diseño por jugador.** Se puede cambiar cuando se quiera.
@@ -32,6 +32,10 @@ A la izquierda, tu personaje con lo que estás pintando. Se gira arrastrando. En
 
 Lo pintado se guarda solo al cerrar.
 
+![El Vestuario, la túnica puesta y la gente del clan con ella](img/tunica.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 ## Las pegatinas
 
 | Se gana | Pegatinas |
@@ -39,6 +43,7 @@ Lo pintado se guarda solo al cerrar.
 | Venciendo a los jefes de Greed Island | Illumi, Hisoka, Razor, Pouf, Uvogin, Neferpitou y Meruem |
 | Superando una Calamidad | Brion, Hellbell, Ai, Pap y Zobae |
 | Con la historia de Pórpora | El corazón partido |
+| Con las tres primeras estrellas | La estrella, la huella y el puño vendado |
 | De otras maneras | Una alfa estudiada entera, el piso 200 del Coliseo, la hondura 5 del Sin Nombre y fundar un clan |
 
 Las hazañas de antes cuentan: la primera vez que se entra, salen todas juntas.

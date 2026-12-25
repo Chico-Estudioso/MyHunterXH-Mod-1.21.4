@@ -11,6 +11,10 @@ Bloque 19 del [plan](PLAN-NUEVA-ERA.md), códigos **Y1–Y4**. Pedido por el aut
 
 Para probarlo ya: `/hxh fusion <pareja> [armonía]` y la **J**. Agachándote y pulsando la J se abre su ficha. `/hxh fusion fuera` lo quita.
 
+![La ficha del Dragón y ataques de tres parejas](img/fusion.jpg)
+
+*Fotos del juego, sacadas por la CI. Las bestias aún no tienen cuerpo: se ve su silueta.*
+
 ## La idea
 
 Al renacer puedes elegir **fundirte con una de tus bestias de Nen**. Mientras no os fundís, luchas con ella al lado. Cuando estáis en armonía os

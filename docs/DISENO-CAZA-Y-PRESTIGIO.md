@@ -8,8 +8,12 @@
 - Que la caza mejore al personaje: habilidades, puntos, fuerza, prestigio, objetos y armaduras.
 - Que la calidad dependa de con qué cazas y de lo fuerte que sea la presa.
 
-Lo marcado con 🟨 es propuesta. **La caza (punto 1) y los minerales (punto 2) ya están en el juego**; la expansión, todavía no. Las imágenes son dibujos, no
-capturas. Los números de la caza están en `BALANCE.md` §15.
+Lo marcado con 🟨 es propuesta. **La caza (punto 1) y los minerales (punto 2) ya están en el juego**; la expansión, todavía no. La primera lámina son fotos del
+juego; las demás imágenes, dibujos. Los números de la caza están en `BALANCE.md` §15.
+
+![Las alfas, los cuerpos, el despiece y el equipo de caza](img/caza-en-juego.jpg)
+
+*Fotos del juego, sacadas por la CI.*
 
 ## Cómo encaja todo
 
@@ -169,7 +173,7 @@ hay que cazar y renacer: con una sola de las dos cosas no basta.
 | Prestigio 4 | Una S de otra especie |
 | Prestigio 5 | Una SS |
 
-- Además hay que volver a ★5, y **nunca es a la fuerza**: del segundo en adelante eliges tú.
+- Además hay que volver a ★5 (★4 para el segundo, desde #319: la segunda vida se hacía larga), y **nunca es a la fuerza**: del segundo en adelante eliges tú.
 - Se pierde y se queda lo mismo que ahora, según la tabla del guion.
 - Vuelves a elegir habilidad nata, con más puntos para montarla cada vez.
 - Minerales, piezas y objetos no se tocan.
@@ -232,7 +236,7 @@ Con cada una va lo que haré si no dices nada.
 | # | Pregunta | Por defecto |
 |---|---|---|
 | **D8** | ¿A las personas se les corta algo o se les registra? | Se les registra |
-| **D9** | ¿Renacer otra vez pide una ofrenda y volver a ★5? | Sí |
+| ~~**D9**~~ | ¿Renacer otra vez pide una ofrenda y volver a ★5? | ✅ **Sí, y ★4 para el segundo** (#319) |
 | **D10** | ¿Cinco prestigios, cinco minerales y cinco regiones? | Sí |
 | **D11** | ¿Lo estudiado se queda al renacer? | Sí |
 | **D12** | ¿Te gustan los nombres de minerales, alfas y regiones? | Los de aquí |

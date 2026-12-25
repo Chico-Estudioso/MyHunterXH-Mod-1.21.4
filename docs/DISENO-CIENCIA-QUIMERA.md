@@ -4,6 +4,10 @@
 > Hormigas Quimera. Recoge lo **decidido** y las **preguntas abiertas**. Es la base del
 > PR grande; nada de esto está implementado todavía.
 
+![La Mesa de Alquimia, un preparado, una venda y un preparado puesto](img/quimera.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 ## Visión
 Un sistema de **alquimia de aura** que sirva de **sumidero** para recompensas y recursos que
 hoy se desperdician (Jenny, cartas repetidas, ingredientes, aura sobrante), y cuya **salida

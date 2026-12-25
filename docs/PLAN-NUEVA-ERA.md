@@ -23,7 +23,7 @@ Blockbench. **Primero se prepara, luego se construye.**
 | **9. El Continente Oscuro** | C1–C9 | El tercer acto. El mundo y la historia van sin entidades |
 | **10. Lo que vive ahí** | X1–X3 | Necesita las bestias de Blockbench |
 | **11. Instructores y teléfono** | I1–I6 | Rompían la historia y se podían exprimir. Va antes del clan, que usa sus lecciones |
-| **12. Tu clan** | L1–L8 | Tras dos renaceres. Le da sentido a lo que se queda |
+| **12. Tu clan** | L1–L12 | Desde ★1 (#319). Le da sentido a lo que se queda |
 | **13. Más allá** | Z1–Z5 | Lo que hay cuando ya lo has hecho todo |
 | **14. Razas y prestigio** | R1–R3 | Lo que no es raza ya está. R1 necesita Blockbench |
 | **15. Que todo lo que se vende sirva** | Q1–Q5 | Los mercaderes vendían cosas sin uso |
@@ -32,6 +32,7 @@ Blockbench. **Primero se prepara, luego se construye.**
 | **18. La túnica del clan** | V1–V5 | Se lleva puesta, la pinta cada uno y la ven los demás |
 | **19. La forma híbrida** | Y1–Y4 | Los ataques, hechos (#317). El cuerpo y elegirla al renacer necesitan las bestias de Blockbench |
 | **20. Bloque extra, modular** | J1–J2 | El otro bloque de ideas del autor, cuando lo pase |
+| **21. El ritmo** | W1–W8 | De ★1 a ★3 se iba demasiado deprisa, y la segunda vida se hacía larga |
 | **En paralelo** | E1–E6 (Blockbench) y U1–U4 (pantallas) | Avanzan a la vez que el bloque que las usa |
 
 ---
@@ -185,10 +186,10 @@ Pedido por el autor el 2026-12-25. Detalle en [`DISENO-CLAN.md`](DISENO-CLAN.md)
 
 | Código | Qué |
 |---|---|
-| **L1** | Fundarlo: 2 renaceres, 250.000 Jenny y el Estandarte |
+| **L1** | Fundarlo: ★1, 4.000 Jenny y el Estandarte (antes, 2 renaceres y 250.000) |
 | **L2** | La gente: tablón, convencer, caras y forma de ser |
 | **L3** | Oficios que se ven y producen con el tiempo |
-| **L4** | Obras: diez edificios que se levantan bloque a bloque |
+| **L4** | Obras: once edificios que se levantan bloque a bloque |
 | **L5** | Dojo: tú a los instructores, ellos a los alumnos |
 | **L6** | Exámenes y rangos |
 | **L7** | Misiones, hasta el Continente Oscuro |
@@ -289,6 +290,21 @@ El autor pasará otro bloque de ideas más adelante. **Queda pendiente** hasta e
 | **J1** | Añadir ese bloque cuando lo pase |
 | **J2** | Hacerlo **modular**: que sus piezas no dependan de la historia de este mod, para poder llevárselas a otro |
 
+## Bloque 21 — El ritmo
+
+Pedido por el autor el 2026-12-25. Detalle en [`DISENO-RITMO.md`](DISENO-RITMO.md). La trama del primer renacer es un [borrador aparte](GUION-PRIMER-RENACER.md) que ampliará el autor.
+
+| Código | Qué |
+|---|---|
+| **W1** | La segunda vida, más corta: una sola prueba y ★4 para renacer |
+| **W2** | El clan, en la primera vida |
+| **W3** | Mauro, el maestro de bestias: trucos, compra de piezas, recetas y el Pabellón de Caza |
+| **W4** | Pruebas de estrella: clan, caza, instructor y Coliseo |
+| **W5** | Un solo Coliseo en todo el mundo, con viaje rápido por el Teléfono |
+| **W6** | La túnica, con la primera estrella |
+| **W7** | Ritmo lento, normal o rápido |
+| **W8** | Por dentro: una sola fuente de lo que pide cada estrella |
+
 ---
 
 ## En paralelo: entidades en Blockbench
@@ -353,7 +369,7 @@ Con cada una va lo que haré si no dices nada.
 | **D6** | ¿Puede bajar la defensa de quien no entrene Resistencia? | Sí, con las cifras del diseño |
 | **D7** | ¿El Ojo de Aura es el talismán de la historia? | Sí |
 | **D8** | A las personas, ¿se les corta algo o se les registra? | Se les registra |
-| **D9** | ¿Renacer otra vez pide una ofrenda y volver a ★5? | Sí |
+| ~~D9~~ | ¿Renacer otra vez pide una ofrenda y volver a ★5? | ✅ **Sí, y ★4 para el segundo** (#319) |
 | **D10** | ¿Cinco prestigios, cinco minerales y cinco regiones? | Sí |
 | **D11** | ¿Lo estudiado de cada presa se queda al renacer? | Sí |
 | **D12** | ¿Valen los nombres de minerales, alfas y regiones? | Los del diseño |

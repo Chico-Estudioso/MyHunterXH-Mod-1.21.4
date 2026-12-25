@@ -17,6 +17,10 @@ No es un arco más. La historia acaba con el tercer renacer; esto es el sitio al
 | Cómo se sale | La misma Brújula, fuera de combate. Vuelves a donde estabas |
 | Perder | Se vuelve al último ancla con todo encima. No se pierde nada, solo la racha |
 
+![La llegada, una zona más honda, una grieta, los ecos, la Fila y los favores](img/sin-nombre.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 ## Z1 — Un mundo sin fin
 
 - **Procedural y distinto en cada mundo**: sale de la semilla de la partida. No se acaba en ninguna dirección.

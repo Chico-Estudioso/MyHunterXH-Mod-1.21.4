@@ -7,6 +7,10 @@ Continuación de la historia: **puente de poder intermedio entre el Examen de Ca
 Arco **original** de este HxH (inspirado en Yorknew, pero con historia distinta): el bajo mundo
 portuario está en guerra y el jugador elige bando.
 
+![Una decisión del arco, los trabajos de las familias y el Teléfono](img/inframundo.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 ## Escalera de poder
 
 `Examen (Cazador)` → **`Arco del Inframundo (★1 → ★3)`** → `Greed Island (jefes B … SS)`
