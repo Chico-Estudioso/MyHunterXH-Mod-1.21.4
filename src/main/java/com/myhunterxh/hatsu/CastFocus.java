@@ -88,7 +88,7 @@ public enum CastFocus {
     private static CastFocus of(CustomEffect effect) {
         return switch (effect) {
             case PROJECTILE, BEAM -> PALMS;
-            case ZONE -> GROUND;
+            case ZONE, SEED -> GROUND;
             case IMPACT -> FIST;
             case PULL, ENSNARE -> PALM;
             case CHAIN -> FINGER;

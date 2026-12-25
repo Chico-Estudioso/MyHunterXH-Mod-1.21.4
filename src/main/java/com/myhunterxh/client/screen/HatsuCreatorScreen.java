@@ -701,7 +701,7 @@ public class HatsuCreatorScreen extends NenScreen {
             say(tr("bad_code"), BAD);
             return;
         }
-        drafts[slot] = HatsuDraft.from(data, type);
+        drafts[slot] = HatsuDraft.from(data, type, craft);
         nameBox.setValue(draft().name());
         say(tr("pasted"), GOOD);
     }
