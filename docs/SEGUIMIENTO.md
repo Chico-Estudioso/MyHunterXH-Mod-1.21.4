@@ -374,7 +374,7 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T123 | Andar por el Sin Nombre | #310 | 🔀 | `/hxh sinnombre 6`. ¿Da ganas de seguir? ¿Va fluido volando entre comarcas? |
 | T124 | Los ecos | #310 | 🔀 | **Con tus Hatsus**, a hondura 1, 5 y 10. ¿Desde cuándo cuesta de verdad? |
 | T125 | Las cuatro grietas | #310 | 🔀 | `/hxh sinnombre grieta circle` (o `waves`, `hunt`, `memory`). ¿El haz se ve de lejos? |
-| T126 | La Fila | #310 | 🔀 | **Lo más importante.** `/hxh sinnombre fila fila`. ¿Los favores cambian cómo juegas? ¿10 minutos es un buen oro? |
+| T126 | La Fila | #310 | 🔀 | **Lo más importante.** `/hxh sinnombre fila fila`. ¿Los favores cambian cómo juegas? ¿8 minutos es un buen oro? |
 | T127 | La Fila torcida y la sin fin | #310 | 🔀 | ¿Las cargas se notan o fastidian? |
 | T128 | Caer allí | #310 | 🔀 | Con cosas encima. No se pierde nada y te levantas en el ancla |
 | T129 | Títulos, auras y trofeos | #310 | 🔀 | `/hxh sinnombre todo`. ¿El color se ve bien en Ren? ¿Los trofeos quedan bien en el pueblo? |
