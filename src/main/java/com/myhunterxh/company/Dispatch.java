@@ -91,8 +91,11 @@ public final class Dispatch {
 
     /** Quién iría a ese encargo sin dejar el pueblo sin comer ni el dojo a medias: la menos gente que lo saque bien. Vacío si no merece la pena. */
     public static List<Member> pick(Clan clan, Mission m) {
-        for (boolean merchants : new boolean[] {false, true}) for (int size = 1; size <= TEAM; size++) {
-            List<Member> team = strongest(clan, m.errand, size, who -> !Dojo.learning(clan, who) && (merchants || who.job != Job.MERCADER));
+        // Quien vende y quien aprende, los últimos; y a quien aprende solo se le saca del dojo si no hay para pagar los jornales.
+        int most = clan.jenny < 6 * clan.wages() ? 2 : 1;
+        for (int reach = 0; reach <= most; reach++) for (int size = 1; size <= TEAM; size++) {
+            int far = reach;
+            List<Member> team = strongest(clan, m.errand, size, who -> (far > 0 || who.job != Job.MERCADER) && (far > 1 || !Dojo.learning(clan, who)));
             if (refusal(clan, m, team) == null && chance(m.errand, team) >= WORTH) return team;
         }
         return List.of();

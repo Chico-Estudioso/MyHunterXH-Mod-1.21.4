@@ -16,10 +16,10 @@ import java.util.List;
  * @param action lo que se manda al servidor; {@code tab|<pestaña>|<id>} solo lleva a otra pestaña, y vacío es que toca esperar
  */
 public record Advice(Component text, String action) {
-    /** Por este orden se levanta un pueblo. */
-    private static final List<BuildingKind> ORDER = List.of(BuildingKind.SEDE, BuildingKind.HUERTO, BuildingKind.CASA, BuildingKind.CASA, BuildingKind.DOJO,
-            BuildingKind.MERCADO, BuildingKind.ASERRADERO, BuildingKind.MINA, BuildingKind.CASA, BuildingKind.FRAGUA, BuildingKind.ENFERMERIA, BuildingKind.CASA, BuildingKind.EMBARCADERO,
-            BuildingKind.CASA, BuildingKind.CASA);
+    /** Por este orden se levanta un pueblo: primero comer y dormir, luego lo que da dinero, y con eso el dojo. */
+    private static final List<BuildingKind> ORDER = List.of(BuildingKind.SEDE, BuildingKind.HUERTO, BuildingKind.CASA, BuildingKind.CASA, BuildingKind.MINA,
+            BuildingKind.MERCADO, BuildingKind.DOJO, BuildingKind.CASA, BuildingKind.ASERRADERO, BuildingKind.FRAGUA, BuildingKind.CASA, BuildingKind.ENFERMERIA,
+            BuildingKind.EMBARCADERO, BuildingKind.CASA);
 
     private static Advice of(String key, String action, Object... args) { return new Advice(Clan.tr("advice." + key, args), action); }
 

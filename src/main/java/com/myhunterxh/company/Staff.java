@@ -16,8 +16,8 @@ import java.util.Map;
  */
 public final class Staff {
     /** Por orden: primero comer y construir, luego el dojo y el dinero. Los alumnos salen varias veces: son los cazadores de mañana. */
-    private static final List<Job> ORDER = List.of(Job.CONSTRUCTOR, Job.LABRIEGO, Job.INSTRUCTOR, Job.ALUMNO, Job.MERCADER, Job.ALUMNO, Job.MINERO, Job.ALUMNO,
-            Job.LENADOR, Job.HERRERO, Job.ALUMNO, Job.SANADOR, Job.ALUMNO, Job.ALUMNO);
+    private static final List<Job> ORDER = List.of(Job.CONSTRUCTOR, Job.LABRIEGO, Job.INSTRUCTOR, Job.ALUMNO, Job.MERCADER, Job.MINERO, Job.ALUMNO, Job.LENADOR,
+            Job.ALUMNO, Job.HERRERO, Job.ALUMNO, Job.SANADOR, Job.ALUMNO);
 
     private Staff() {}
 
