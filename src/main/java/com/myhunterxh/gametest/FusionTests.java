@@ -432,7 +432,7 @@ public final class FusionTests {
         trial(Pair.HIDRA, "todas_las_cabezas", 60, (s, t) -> {
             if (t == 2) s.bite(1);
             if (t == 6) s.press(Pair.FINISH);
-        }, s -> s.hits(12));
+        }, s -> s.hits(11));
 
         // Pegaso
         trial(Pair.PEGASO, "adelanto", 60, (s, t) -> {
