@@ -39,6 +39,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -57,9 +58,17 @@ public final class BossArena {
     static final String BOSS = "myhunterxh_boss";
 
     private static final Map<UUID, BossFight> ACTIVE = new HashMap<>();
+    /** Entre un combate y el siguiente de una serie: siguen en la arena. */
+    private static final Set<UUID> BETWEEN = new HashSet<>();
 
     public static boolean isInFight(UUID playerId) {
-        return ACTIVE.containsKey(playerId);
+        return ACTIVE.containsKey(playerId) || BETWEEN.contains(playerId);
+    }
+
+    /** Las condiciones del combate en el que está, o {@code null} si es uno de los de siempre. */
+    static BossTerms termsOf(ServerPlayer player) {
+        BossFight fight = ACTIVE.get(player.getUUID());
+        return fight == null ? null : fight.terms;
     }
 
     /** El cerebro del jefe contra el que pelea, o {@code null}. */
@@ -77,7 +86,10 @@ public final class BossArena {
     }
 
     /** Inicia el combate contra {@code def} en el modo dado. Devuelve false si no se pudo. */
-    public static boolean start(ServerPlayer player, BossDef def, BossMode mode) {
+    public static boolean start(ServerPlayer player, BossDef def, BossMode mode) { return start(player, def, mode, null); }
+
+    /** Lo mismo, con las condiciones de quien lo encarga. */
+    public static boolean start(ServerPlayer player, BossDef def, BossMode mode, BossTerms terms) {
         if (ACTIVE.containsKey(player.getUUID())) {
             player.displayClientMessage(Component.translatable("boss.myhunterxh.already"), true);
             return false;
@@ -89,7 +101,8 @@ public final class BossArena {
         }
         ArenaPlan arena = ArenaPlan.build(dim, mode == BossMode.EMPOWERED ? Porpora.nextArena() : GreedIsland.nextArena(),
                 def.id(), mode);
-        BossReturn.save(player);
+        // En una serie se vuelve a donde se empezó, no a la arena anterior.
+        if (terms == null || !BETWEEN.remove(player.getUUID())) BossReturn.save(player);
         Vec3 in = arena.playerSpawn(), at = arena.bossSpawn();
         player.teleportTo(dim, in.x, in.y, in.z, Set.<Relative>of(), 180.0F, 0.0F, true);
 
@@ -101,19 +114,21 @@ public final class BossArena {
         boss.getPersistentData().putBoolean(BOSS, true);
         BossKit kit = BossKit.of(def.id());
         // Quien ya ha renacido los ha vencido antes, y algo de eso se les queda.
-        double memory = com.myhunterxh.island.IslandFoes.memory(player);
-        boss.startBossFight(player, def.hpMult(mode) * memory, def.atk(mode) * memory, kit.speed(), kit.scale());
+        double memory = terms != null ? 1 : com.myhunterxh.island.IslandFoes.memory(player);
+        boss.startBossFight(player, def.hpMult(mode) * (terms == null ? memory : terms.health()),
+                def.atk(mode) * (terms == null ? memory : terms.attack()), kit.speed(), kit.scale());
         BossBrain brain = new BossBrain(def.id(), boss, player, kit, mode, arena);
+        if (terms != null) brain.hurry(terms.tempo());
 
         BossEvent.BossBarColor color = mode == BossMode.EMPOWERED
                 ? BossEvent.BossBarColor.PURPLE : BossEvent.BossBarColor.RED;
         ServerBossEvent bar = new ServerBossEvent(boss.getDisplayName(), color, BossEvent.BossBarOverlay.NOTCHED_10);
         bar.addPlayer(player);
-        ACTIVE.put(player.getUUID(), new BossFight(player.getUUID(), def, mode, boss, brain, bar));
+        ACTIVE.put(player.getUUID(), new BossFight(player.getUUID(), def, mode, boss, brain, bar, terms));
 
         player.resetFallDistance();
         // Lo demás ya lo dicen su frase y la barra; así el chat no tapa las posturas.
-        if (mode == BossMode.EMPOWERED) {
+        if (mode == BossMode.EMPOWERED && terms == null) {
             player.displayClientMessage(Component.translatable("boss.myhunterxh.start_emp", boss.getDisplayName()), false);
         }
         if (memory > 1) player.sendSystemMessage(Component.translatable("boss.myhunterxh.remember", boss.getDisplayName(), Component.translatable("boss.myhunterxh.remember." + def.id())));
@@ -130,7 +145,9 @@ public final class BossArena {
     /** Cartas del Libro que aún puede usar en su combate. */
     public static int cardsLeft(ServerPlayer player) {
         BossFight fight = ACTIVE.get(player.getUUID());
-        return fight == null ? Integer.MAX_VALUE : NenConfig.COMMON.cardBossLimit.get() - fight.cardsUsed;
+        if (fight == null) return BETWEEN.contains(player.getUUID()) ? 0 : Integer.MAX_VALUE;
+        int most = NenConfig.COMMON.cardBossLimit.get();
+        return (fight.terms == null ? most : fight.terms.cards(most)) - fight.cardsUsed;
     }
 
     public static void cardUsed(ServerPlayer player) {
@@ -148,14 +165,21 @@ public final class BossArena {
             } else if (fight.leaving >= 0) {
                 if (--fight.leaving < 0) {
                     close(fight);
-                    BossReturn.restore(player);
+                    if (fight.terms == null) {
+                        BossReturn.restore(player);
+                    } else {
+                        BETWEEN.add(player.getUUID());
+                        fight.terms.won(player, fight.ticks, fight.cardsUsed);
+                    }
                 }
             } else if (fight.fallen || player.level().dimension() != arenaDim(fight.mode)) {
                 lose(player, fight);
             } else if (!fight.boss.isAlive()) {
                 win(player, fight);
             } else if (awake(fight)) {
+                fight.ticks++;
                 fight.brain.tick(player);
+                if (fight.terms != null) fight.terms.tick(player);
                 fight.bar.setProgress(Mth.clamp(fight.boss.getHealth() / fight.boss.getMaxHealth(), 0F, 1F));
                 fight.bar.setName(fight.brain.title());
                 if (fight.boss.getTarget() != player) fight.boss.setTarget(player);
@@ -182,7 +206,33 @@ public final class BossArena {
         return mode == BossMode.EMPOWERED ? Porpora.DIM : GreedIsland.DIM;
     }
 
+    /** El jefe empieza ya tocado: con esa parte de su vida. */
+    public static void wound(ServerPlayer player, float part) {
+        BossFight fight = ACTIVE.get(player.getUUID());
+        if (fight != null) fight.boss.setHealth(fight.boss.getMaxHealth() * part);
+    }
+
+    /** Se acabó la serie: a donde estaba antes de empezarla. */
+    public static void goBack(ServerPlayer player) {
+        if (BETWEEN.remove(player.getUUID())) BossReturn.restore(player);
+    }
+
+    /** El jefe ha caído: su frase y un rato para respirar antes de salir. */
+    private static void bow(ServerPlayer player, BossFight fight) {
+        BossReturn.setCard(player, "");
+        fight.brain.say("defeat");
+        fight.brain.close();
+        fight.bar.setProgress(0.0F);
+        fight.leaving = BossFight.LEAVE;
+        player.level().playSound(null, player.blockPosition(),
+                ModSounds.vanilla("ui.toast.challenge_complete"), SoundSource.PLAYERS, 1.0F, 1.2F);
+    }
+
     private static void win(ServerPlayer player, BossFight fight) {
+        if (fight.terms != null) {
+            bow(player, fight);
+            return;
+        }
         INenCapability cap = NenCapabilityProvider.get(player);
         BossMode mode = fight.mode;
 
@@ -200,16 +250,9 @@ public final class BossArena {
         NenProgression.recalculate(cap);
         NenCapabilityProvider.sync(player);
 
-        BossReturn.setCard(player, "");
-        fight.brain.say("defeat");
-        fight.brain.close();
-        fight.bar.setProgress(0.0F);
-        fight.leaving = BossFight.LEAVE;
-
+        bow(player, fight);
         player.displayClientMessage(Component.translatable("boss.myhunterxh.win",
                 fight.boss.getDisplayName(), fight.def.jenny(mode), xp), false);
-        player.level().playSound(null, player.blockPosition(),
-                ModSounds.vanilla("ui.toast.challenge_complete"), SoundSource.PLAYERS, 1.0F, 1.2F);
 
         if (cards != null) player.displayClientMessage(Component.translatable("boss.myhunterxh.cards", cards), false);
 
@@ -273,6 +316,7 @@ public final class BossArena {
         boolean left = player.level().dimension() != arenaDim(fight.mode);
         if (left) BossReturn.giveBackCard(player);
         else BossReturn.restore(player);
+        if (fight.terms != null) fight.terms.lost(player);
     }
 
     /** Da el combate por perdido en el siguiente tick. */
@@ -284,13 +328,17 @@ public final class BossArena {
     /** Consejos por jefe. */
     public static final int TIPS = 2;
 
-    /** ¿Lo salva el combate de un golpe mortal? Termina en el siguiente tick. */
-    static boolean saves(ServerPlayer player) {
+    /** Un golpe mortal: la vida con la que se queda, o 0 si no está en un combate. Si cae, termina en el siguiente tick. */
+    static float saves(ServerPlayer player) {
         BossFight fight = ACTIVE.get(player.getUUID());
-        if (fight == null) return false;
-        fight.fallen = fight.leaving < 0;
-        return true;
+        if (fight == null) return BETWEEN.contains(player.getUUID()) ? 1 : 0;
+        float left = fight.leaving < 0 && fight.terms != null ? fight.terms.rescue(player) : 0;
+        fight.fallen = left <= 0 && fight.leaving < 0;
+        return Math.max(1, left);
     }
+
+    /** Se ha desconectado: al volver a entrar, {@link BossReturn} lo devuelve. */
+    static void forget(ServerPlayer player) { BETWEEN.remove(player.getUUID()); }
 
     private static void close(BossFight fight) {
         fight.brain.close();
@@ -302,6 +350,7 @@ public final class BossArena {
     /** Al cerrar el servidor: que ningún jefe se guarde con el mundo. */
     static void closeAll() {
         for (BossFight fight : List.copyOf(ACTIVE.values())) close(fight);
+        BETWEEN.clear();
         ArenaGuard.clear();
     }
 
