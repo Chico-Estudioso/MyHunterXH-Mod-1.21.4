@@ -212,15 +212,19 @@ import java.util.function.Supplier;
 import javax.imageio.ImageIO;
 
 /**
- * Arranca el cliente de verdad en la CI y le hace fotos ({@code -Dmyhunterxh.clientCheck=true}): las posturas de cada
- * técnica en tercera y primera persona y las pantallas del mod. Escribe las fotos en el registro ({@code CLIENTE_JPG}) y
- * «CLIENTE OK» si nada ha fallado. En una partida normal no hace nada.
+ * Arranca el cliente de verdad en la CI y le hace fotos ({@code -Dmyhunterxh.clientCheck=<parte>}): las posturas de cada
+ * técnica en tercera y primera persona, las pantallas del mod y los sitios del Continente. Escribe las fotos en el registro
+ * ({@code CLIENTE_JPG}) y «CLIENTE OK» si nada ha fallado. En una partida normal no hace nada.
+ *
+ * <p>El recorrido va en tres partes, y la CI las hace a la vez: {@code pantallas}, {@code mundo} y {@code guaridas}. Con
+ * {@code todo} van seguidas. Cada una tiene que valer por sí sola, sin contar con lo que haya hecho otra.
  */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID, value = Dist.CLIENT)
 public final class ClientCheck {
 
-    private static final boolean ON = Boolean.getBoolean("myhunterxh.clientCheck");
-    private static final int MAX_TICKS = 20 * 60 * 20;
+    private static final String PART = System.getProperty("myhunterxh.clientCheck", "");
+    private static final boolean ON = !PART.isEmpty(), ALL = PART.equals("todo");
+    private static final int MAX_TICKS = 20 * 60 * (ALL ? 60 : 20);
 
     /** Espera {@code delay} ticks y, si hay algo que comprobar, hasta que se cumpla o pasen {@code most}. */
     private record Step(int delay, BooleanSupplier ready, int most, Runnable action) {}
@@ -342,6 +346,24 @@ public final class ClientCheck {
             camera = new ArmorStand(mc.level, at.x, at.y, at.z);
         });
 
+        int before = STEPS.size();
+        if (does("pantallas")) screens(mc);
+        if (does("mundo")) {
+            continent(mc);
+            nameless(mc);
+        }
+        if (does("guaridas")) {
+            expedition(mc);
+            trials(mc);
+        }
+        if (STEPS.size() == before) error("No hay ninguna parte que se llame «" + PART + "»");
+        then(10, () -> finish(mc));
+    }
+
+    private static boolean does(String part) { return ALL || PART.equals(part); }
+
+    /** Las posturas, las pantallas, la túnica y los jefes en su arena. */
+    private static void screens(Minecraft mc) {
         // Cada postura: cargada del todo y soltándose, desde fuera y desde los ojos.
         NenType[] types = {NenType.ENHANCER, NenType.EMITTER, NenType.TRANSMUTER, NenType.CONJURER, NenType.MANIPULATOR,
                 NenType.SPECIALIST};
@@ -571,11 +593,10 @@ public final class ClientCheck {
                 {"meruem", "aura_beam"}, {"meruem", "gungi"}, {"meruem", "supernova"}};
         for (String[] shot : shots) boss(mc, shot[0], shot[1], BossMode.NORMAL);
         boss(mc, "razor", "ball_rain", BossMode.EMPOWERED);
-        expedition(mc);
-        continent(mc);
-        nameless(mc);
-        trials(mc);
-        then(10, () -> finish(mc));
+        then(5, () -> server(p -> {
+            if (BossArena.isInFight(p.getUUID())) BossArena.forfeit(p);
+        }));
+        then(40, () -> { });
     }
 
     /** La caza: las seis alfas y sus cuerpos en el mundo, el despiece con sus cinco minijuegos, el cuaderno y la forja. */
