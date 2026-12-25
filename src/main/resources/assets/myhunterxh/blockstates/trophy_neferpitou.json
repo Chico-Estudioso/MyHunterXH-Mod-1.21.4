@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "myhunterxh:block/trophy_neferpitou"
+    },
+    "facing=east": {
+      "model": "myhunterxh:block/trophy_neferpitou",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "myhunterxh:block/trophy_neferpitou",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "myhunterxh:block/trophy_neferpitou",
+      "y": 270
+    }
+  }
+}

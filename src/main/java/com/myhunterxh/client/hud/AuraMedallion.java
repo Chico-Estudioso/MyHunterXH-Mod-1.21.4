@@ -109,7 +109,7 @@ public final class AuraMedallion {
         watch(tick, cap.getCurrentAura(), max);
         NenType type = cap.getNenType();
         boolean on = cap.isNenActivated(), broken = cap.getCollapseLockout() > 0;
-        int color = broken ? 0xFFFF3A28 : 0xFF000000 | type.getColor();
+        int color = broken ? 0xFFFF3A28 : 0xFF000000 | cap.auraColor();
 
         g.blit(RenderType::guiTextured, BASE, cx - SIZE / 2, cy - SIZE / 2, 0, 0, SIZE, SIZE, SIZE, SIZE, on ? 0xFFFFFFFF : 0xFFA2A2AE);
         if (on) NenUI.glow(g, cx, cy, HEX - 3, color & 0xFFFFFF, 26 + (int) (22 * (1 + Mth.sin(time * 0.15F))), 4);

@@ -1,0 +1,32 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "myhunterxh:entity/illumi"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "myhunterxh:entity/hisoka"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "myhunterxh:entity/razor"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "myhunterxh:entity/pouf"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "myhunterxh:entity/uvogin"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "myhunterxh:entity/neferpitou"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "myhunterxh:entity/meruem"
+    }
+  ]
+}

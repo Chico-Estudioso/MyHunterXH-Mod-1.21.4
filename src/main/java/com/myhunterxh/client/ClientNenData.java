@@ -46,6 +46,17 @@ public final class ClientNenData {
         if (cap != null) cap.expedition().load(data);
     }
 
+    /** Lo que el servidor cuenta aparte del Sin Nombre: la grieta más cercana y cómo va la Fila. */
+    private static net.minecraft.nbt.CompoundTag nameless = new net.minecraft.nbt.CompoundTag();
+
+    public static void applyNameless(net.minecraft.nbt.CompoundTag data) {
+        INenCapability cap = localPlayer();
+        if (cap != null) cap.nameless().load(data);
+        nameless = data;
+    }
+
+    public static net.minecraft.nbt.CompoundTag nameless() { return nameless; }
+
     @Nullable
     private static com.myhunterxh.network.PressurePacket pressure;
     private static long pressureUntil;

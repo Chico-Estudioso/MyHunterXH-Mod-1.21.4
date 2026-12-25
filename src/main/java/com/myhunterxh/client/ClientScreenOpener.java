@@ -160,6 +160,12 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new ShopScreen(vendorId));
     }
 
+    /** La Brújula sin Norte o, entre dos jefes de la Fila, los favores. Si ya está abierta, se queda como está. */
+    public static void openNameless(String which) {
+        if (which.equals("compass")) Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.NamelessScreen());
+        else if (which.equals("favor")) Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.FavorScreen());
+    }
+
     /** Abre la GUI del Banco de Jenny (cajero). */
     public static void openBank() {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.BankScreen());

@@ -9,6 +9,15 @@ import com.myhunterxh.client.pose.CastPoses;
 import com.myhunterxh.client.render.PlotPlacer;
 import com.myhunterxh.client.screen.ClanNameScreen;
 import com.myhunterxh.client.screen.ClanScreen;
+import net.minecraft.nbt.CompoundTag;
+import com.myhunterxh.nameless.Row;
+import com.myhunterxh.nameless.NamelessTrip;
+import com.myhunterxh.nameless.NamelessDebug;
+import com.myhunterxh.nameless.Favor;
+import com.myhunterxh.nameless.Echoes;
+import com.myhunterxh.client.screen.NamelessScreen;
+import com.myhunterxh.client.screen.FavorScreen;
+import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.company.BuildingKind;
 import com.myhunterxh.company.Clan;
 import com.myhunterxh.company.ClanDebug;
@@ -508,6 +517,7 @@ public final class ClientCheck {
         boss(mc, "razor", "ball_rain", BossMode.EMPOWERED);
         expedition(mc);
         continent(mc);
+        nameless(mc);
         trials(mc);
         then(10, () -> finish(mc));
     }
@@ -824,6 +834,94 @@ public final class ClientCheck {
         place(mc, "maravilla_mar_colgante", new Vec3(-66, -34, 78), new Vec3(4, -14, 0));
         place(mc, "maravilla_tierra_viva", new Vec3(-60, 50, 30), new Vec3(0, 0, -70));
         then(1, () -> mc.options.renderDistance().set(4));
+    }
+
+    // ── El Sin Nombre ─────────────────────────────────────────────────────────
+
+    /** El sitio, los ecos y la grieta más cercana, y después sus pantallas con algo ya ganado. */
+    private static void nameless(Minecraft mc) {
+        then(1, () -> mc.options.renderDistance().set(12));
+        spot(mc, "llegada", p -> NamelessDebug.go(p, 0), new Vec3(-24, 17, 26), new Vec3(2, 3, -12));
+        spot(mc, "honda", p -> NamelessDebug.go(p, 6), new Vec3(-26, 24, 26), new Vec3(20, 0, -30));
+        spot(mc, "grieta", p -> NamelessDebug.rift(p, ""), new Vec3(-15, 9, 13), new Vec3(1, 4, -6));
+        then(5, () -> server(p -> {
+            NamelessDebug.riches(p);
+            Echoes.Kind[] kinds = {Echoes.Kind.GUARDIA, Echoes.Kind.MERCENARIO, Echoes.Kind.ALQUIMISTA, Echoes.Kind.CENTINELA, Echoes.Kind.VIDENTE};
+            for (int i = 0; i < kinds.length; i++) {
+                WorldNpcEntity foe = kinds[i].type().create(p.serverLevel(), EntitySpawnReason.LOAD);
+                Echoes.make(foe, kinds[i], 6, i == 2);
+                foe.setNoAi(true);
+                double x = p.getX() - 4 + i * 2, z = p.getZ() + 6 + (i % 2) * 1.5;
+                foe.moveTo(x, p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)), z, 180, 0);
+                foe.setYHeadRot(180);
+                p.serverLevel().addFreshEntity(foe);
+            }
+        }));
+        then(5, () -> {
+            mc.options.renderDistance().set(6);
+            look(mc, new Vec3(0, 2.4, -1.5), new Vec3(0, 1.2, 7));
+        });
+        then(30, () -> photo(mc, "sin-nombre-ecos"));
+        then(1, () -> {
+            inside(mc);
+            mc.player.setYRot(150);
+            mc.player.setXRot(-6);
+        });
+        then(30, () -> photo(mc, "sin-nombre-hud"));
+        String[] tabs = {"viaje", "fila", "titulos", "ceniza"};
+        for (int i = 0; i < tabs.length; i++) {
+            int tab = i;
+            screen(mc, "sin-nombre-" + tabs[i], () -> new NamelessScreen(tab));
+        }
+        then(1, () -> {
+            CompoundTag data = ClientNenData.nameless().copy(), row = new CompoundTag(), have = new CompoundTag();
+            row.putString("mode", Row.Mode.TWISTED.id);
+            row.putInt("beaten", 4);
+            row.putInt("ticks", 6_340);
+            row.putInt("wait", 38 * 20);
+            row.putString("next", "neferpitou");
+            row.putString("burden", com.myhunterxh.nameless.Burden.SIN_KEN.id);
+            net.minecraft.nbt.ListTag offer = new net.minecraft.nbt.ListTag();
+            for (Favor f : new Favor[] {Favor.CORAZA, Favor.ALIENTO, Favor.GRIETA}) offer.add(net.minecraft.nbt.StringTag.valueOf(f.id));
+            row.put("offer", offer);
+            have.putInt(Favor.CORAZA.id, 1);
+            have.putInt(Favor.BRASAS.id, 2);
+            have.putInt(Favor.SED.id, 1);
+            row.put("favors", have);
+            data.put("row", row);
+            ClientNenData.applyNameless(data);
+        });
+        screen(mc, "sin-nombre-favor", FavorScreen::new);
+        then(4, () -> inside(mc));
+        then(10, () -> photo(mc, "sin-nombre-fila-hud"));
+        then(1, () -> server(p -> NamelessTrip.handle(p, "leave")));
+        then(20, () -> mc.options.renderDistance().set(4));
+    }
+
+    /** Una vista de allí, contada desde donde se queda el jugador. */
+    private static void spot(Minecraft mc, String name, java.util.function.Consumer<ServerPlayer> go, Vec3 from, Vec3 to) {
+        then(5, () -> server(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            go.accept(p);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        }));
+        then(20, () -> { });
+        when(() -> {
+            if (!com.myhunterxh.dimension.Nameless.isHere(mc.level)) return false;
+            int cx = mc.player.chunkPosition().x, cz = mc.player.chunkPosition().z;
+            for (int x = -GROUND; x <= GROUND; x++) for (int z = -GROUND; z <= GROUND; z++) if (!mc.level.getChunkSource().hasChunk(cx + x, cz + z)) return false;
+            return true;
+        }, GROUND_WAIT, () -> {
+            if (!com.myhunterxh.dimension.Nameless.isHere(mc.level)) error("sin-nombre-" + name + ": no se llega");
+            if (mc.player.isInWall()) error("sin-nombre-" + name + ": se aparece dentro de un bloque");
+            mc.setScreen(null);
+            Vec3 at = mc.player.position();
+            camera = new ArmorStand(mc.level, at.x, at.y, at.z);
+            look(mc, from, to);
+        });
+        when(drawn(mc), DRAW_WAIT, () -> photo(mc, "sin-nombre-" + name));
+        then(1, () -> inside(mc));
     }
 
     /** Hasta dónde tiene que haber terreno para hacer la foto, en chunks, y cuánto se espera por él. */

@@ -2,7 +2,6 @@ package com.myhunterxh.client.hud;
 
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.nen.NenTechnique;
-import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.particle.AuraParticleOptions;
 import net.minecraft.client.Minecraft;
@@ -43,7 +42,6 @@ public final class AuraParticleHandler {
         // El Ren lo emite el servidor (carga de Ki visible para todos, ver NenAuraVfx); aquí solo Ten.
         if (tech != NenTechnique.TEN) return;
 
-        NenType type = cap.getNenType();
         float ratio = cap.getMaxAura() > 0 ? cap.getCurrentAura() / cap.getMaxAura() : 0.0F;
 
         // Intensidad del aura: con Ren sube la densidad y la altura del cilindro.
@@ -52,7 +50,7 @@ public final class AuraParticleHandler {
         float intensity = ren ? renIntensity(cap) : 0.5f;
         intensity *= Math.max(0.2f, ratio);     // el aura baja merma el efecto
 
-        emitAuraColumn(mc, entity, type, ringPoints, intensity, ren);
+        emitAuraColumn(mc, entity, cap.auraColor(), ringPoints, intensity, ren);
     }
 
     /**
@@ -60,11 +58,11 @@ public final class AuraParticleHandler {
      * cuerpo; la altura sube con la intensidad (Ren). Las particulas nacen en el anillo y
      * ascienden, dando una columna de aura visible. Color = tipo de Nen.
      */
-    private static void emitAuraColumn(Minecraft mc, LivingEntity entity, NenType type,
+    private static void emitAuraColumn(Minecraft mc, LivingEntity entity, int color,
                                        int ringPoints, float intensity, boolean ren) {
         // Aura Ki ascendente del color del tipo (estilo Ki de Dragon Ball), dispuesta como
         // columna cilindrica alrededor del cuerpo.
-        AuraParticleOptions aura = new AuraParticleOptions(type.getColor());
+        AuraParticleOptions aura = new AuraParticleOptions(color);
         var random = entity.getRandom();
 
         double radius = entity.getBbWidth() * 0.6 + 0.15;
@@ -119,7 +117,7 @@ public final class AuraParticleHandler {
         if (cap == null || !cap.isNenUnlocked()) return;
         if (!cap.isNenActivated() || cap.getActiveTechnique() == NenTechnique.ZETSU) return;
 
-        DustParticleOptions dust = new DustParticleOptions(cap.getNenType().getColor(), 0.8F);
+        DustParticleOptions dust = new DustParticleOptions(cap.auraColor(), 0.8F);
         var random = entity.getRandom();
         double angle = random.nextDouble() * Math.PI * 2.0;
         double r = entity.getBbWidth() * 0.8;
@@ -141,7 +139,7 @@ public final class AuraParticleHandler {
         INenCapability cap = entity.getData(ModCapabilities.NEN);
         if (cap == null || !cap.isNenUnlocked()) return;
 
-        DustParticleOptions dust = new DustParticleOptions(cap.getNenType().getColor(), 1.0F);
+        DustParticleOptions dust = new DustParticleOptions(cap.auraColor(), 1.0F);
         var random = entity.getRandom();
         for (int i = 0; i < 2; i++) {
             double ox = (random.nextDouble() - 0.5) * entity.getBbWidth() * 1.4;
