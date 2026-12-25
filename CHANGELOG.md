@@ -8,11 +8,20 @@ implementación definido en el mega-prompt del Sistema de Nen.
 | Versión | Minecraft | Qué trae |
 |---|---|---|
 | **0.64.4** | 1.21.4 | Todo, hasta el apartado 0.87.0. Es la última para la 1.21.4 |
-| **0.7.0** | 1.21.1 | En preparación: el mod pasa a la 1.21.1. Empieza por el apartado 0.88.0 |
+| **0.7.0** | 1.21.1 | El mod pasa a la 1.21.1. Desde el apartado 0.88.0 |
 
 ## [Próximo] — En preparación
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
+
+## [0.89.0] — 2026-12-26 — A la 1.21.1
+
+**Mismo mod, otra versión de Minecraft: la que más mods tiene en NeoForge.**
+
+- **El mod es ahora para la 1.21.1**, y su versión, la **0.7.0**. No falta nada de lo que había en la 1.21.4.
+- **Un mundo de la 1.21.4 no se puede abrir en la 1.21.1:** Minecraft no baja mundos de versión. Quien quiera seguir el suyo tiene la 0.64.4.
+- **Un solo cambio a la vista:** el árbol muerto de una guarida del Continente era de roble pálido, que en la 1.21.1 no existe. Ahora es de hueso y acacia.
+- **La Fragua de bolsillo repara cualquier cosa que esté gastada**, también lo que no tiene arreglo en un yunque.
 
 ## [0.88.0] — 2026-12-25 — Menos peajes
 

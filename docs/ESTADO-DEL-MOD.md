@@ -1,4 +1,4 @@
-# Estado del mod — MyHunterXH (NeoForge 1.21.4)
+# Estado del mod — MyHunterXH (NeoForge 1.21.1)
 
 Mapa maestro y **estado al día** de todos los subsistemas. Índice de los docs de diseño/seguimiento.
 Leyenda: ✅ implementado · 🟡 parcial / en curso · 🎨 diseñado (sin cablear) · ⬜ por hacer.

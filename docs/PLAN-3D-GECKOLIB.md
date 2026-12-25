@@ -26,8 +26,7 @@ Hoja de ruta viva de todo lo que podemos llevar a **modelos 3D GeckoLib**. Se va
 - **Entidades** (`NenProjectile`, NPCs): implementan `GeoEntity` + `GeoModel` + `GeoEntityRenderer`.
   `NenProjectile` **ya es GeoEntity** → cualquier técnica que lance un proyectil ya tiene entidad.
 - **Jugador** (auras, canalizaciones): vía `RenderLevelStageEvent` iterando jugadores (así se accede a
-  la capability; el refactor EntityRenderState de 1.21.4 impide usar RenderLayer/ RenderPlayerEvent para
-  leer datos del jugador).
+  la capability). En la 1.21.1 también vale una capa sobre el jugador, como `client/robe/RobeLayer`.
 - **Solo partículas sin entidad**: para darles 3D hay que **crear una entidad visual efímera** con el
   modelo, o dejarlo en partículas si ya luce.
 

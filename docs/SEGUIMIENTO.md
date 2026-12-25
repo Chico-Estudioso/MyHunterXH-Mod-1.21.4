@@ -320,6 +320,17 @@ Sale de la [comparativa con NAMHS](COMPARATIVA-NAMHS.md), propuestas 1 a 4 y par
 | X4 | Buscador del Libro de Nen y de dónde sale cada objeto | 🔀 | #320 |
 | X5 | Nadie aparece dentro de tu casa | 🔀 | #320 |
 
+### Bloque 23 — A la 1.21.1
+
+Pedido por el autor: bajar de la 1.21.4 a la 1.21.1, que es donde están los mods de NeoForge, sin que se quede nada por el camino. Versión **0.7.0**.
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| V1 | Todo el código, con las reglas y los números de antes | 🔨 | #321 |
+| V2 | Objetos, armaduras, huevos y recetas | 🔨 | #321 |
+| V3 | Lo que se dibuja: jugador, túnica, bestias, pantallas y efecto de la fusión | 🔨 | #321 |
+| V4 | Las mismas pruebas y las mismas fotos que en la 1.21.4 | 🔨 | #321 |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -542,12 +553,21 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T194 | La prueba que cede | #320 | 🔀 | En Hazañas, con más experiencia de la que pide la estrella: qué se perdona y con cuánta la siguiente |
 | T195 | El buscador del Libro | #320 | 🔀 | Escribir «talisman», «cadena» o «coliseo». Las teclas y la cruz de borrar |
 | T196 | Una casa tranquila | #320 | 🔀 | Varias noches en casa y en la aldea del clan sin que salga nadie dentro |
+| T197 | La 0.7.0 en la 1.21.1 | #321 | 🔀 | Mundo nuevo, con GeckoLib para la 1.21.1. Vale lo pendiente de arriba: no hay que probarlo dos veces |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-26 — A la 1.21.1 (#321)
+
+- **Pedido por el autor:** bajar a la 1.21.1 con la versión 0.7.0 y que no se quede nada sin portar.
+- **Hecho:** V1 a V4.
+- **Lo que cambia para quien juega:** nada de reglas ni de números. Un árbol del Continente cambia de madera, porque el roble pálido no existe en la 1.21.1.
+- **Mundos:** uno de la 1.21.4 no se abre en la 1.21.1.
+- **Sin probar en juego:** T197.
 
 ### 2026-12-25 — Menos peajes (#320)
 
