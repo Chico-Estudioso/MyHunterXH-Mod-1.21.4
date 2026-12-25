@@ -25,8 +25,13 @@ Blockbench. **Primero se prepara, luego se construye.**
 | **11. Instructores y teléfono** | I1–I6 | Rompían la historia y se podían exprimir. Va antes del clan, que usa sus lecciones |
 | **12. Tu clan** | L1–L8 | Tras dos renaceres. Le da sentido a lo que se queda |
 | **13. Más allá** | Z1–Z5 | Lo que hay cuando ya lo has hecho todo |
-| **14. Razas y prestigio** | R1–R2 | Anotado. Necesita Blockbench |
-| **Parte 2** | Por definir | Se elabora entre los dos |
+| **14. Razas y prestigio** | R1–R3 | Lo que no es raza ya está. R1 necesita Blockbench |
+| **15. Que todo lo que se vende sirva** | Q1–Q5 | Los mercaderes vendían cosas sin uso |
+| **16. Detrás de la Segunda Muralla** | S1–S7 | El cuarto acto. Sin entidades, como el tercero |
+| **17. El Creador y las Calamidades** | B1–B4 | Le da al Creador un sitio en la segunda mitad del juego |
+| **18. La túnica del clan** | V1–V5 | Se lleva puesta, la pinta cada uno y la ven los demás |
+| **19. La forma híbrida** | Y1–Y3 | Necesita las bestias de Blockbench |
+| **20. Bloque extra, modular** | J1–J2 | El otro bloque de ideas del autor, cuando lo pase |
 | **En paralelo** | E1–E6 (Blockbench) y U1–U4 (pantallas) | Avanzan a la vez que el bloque que las usa |
 
 ---
@@ -188,6 +193,10 @@ Pedido por el autor el 2026-12-25. Detalle en [`DISENO-CLAN.md`](DISENO-CLAN.md)
 | **L6** | Exámenes y rangos |
 | **L7** | Misiones, hasta el Continente Oscuro |
 | **L8** | Pantalla del clan |
+| **L9** | Reclutar fácil: dicen qué piden y cómo conseguirlo, y no se van |
+| **L10** | Oficios que se reparten solos y que nunca se paran del todo |
+| **L11** | La guía: un consejo y un botón, siempre |
+| **L12** | Un pueblo que se forma: hoguera, caminos, faroles y sitio elegido por ellos |
 
 ## Bloque 13 — Más allá
 
@@ -222,6 +231,62 @@ Los mercaderes vendían 34 objetos sin uso. Diseño al final de [`DISENO-CIENCIA
 | **Q3** | Estatuas de esencia que valen por los usos de la técnica anterior |
 | **Q4** | Despertar a una Calamidad devolviéndole su Aliento |
 | **Q5** | La Mesa en tres pestañas |
+
+## Bloque 16 — Detrás de la Segunda Muralla
+
+El cuarto acto. Diseño en [`DISENO-SEGUNDA-MURALLA.md`](DISENO-SEGUNDA-MURALLA.md) y diálogos en la Parte 4 del [guion](GUION-HISTORIA.md).
+
+| Código | Qué |
+|---|---|
+| **S1** | Tres puertas que se abren contestando a quien llama desde dentro |
+| **S2** | Tres maneras nuevas de aguantar la presión: cambiar, En y compás |
+| **S3** | Veintiún recuerdos de los que se quedaron |
+| **S4** | Corrientes para subir a las islas del Mar Colgante |
+| **S5** | Las guaridas de Tizne, Numa y Nana |
+| **S6** | Beyra, sus hojas y la decisión |
+| **S7** | El nombre del Primero y el cuarto renacer |
+
+## Bloque 17 — El Creador y las Calamidades
+
+Pedido por el autor el 2026-12-25. El Creador es un buen complemento, pero al final del juego se queda corto y no hay nada que lo haga crecer.
+
+| Código | Qué |
+|---|---|
+| **B1** | Cada Calamidad superada le enseña **algo nuevo** al Creador: un concepto, un ajuste o una condición. Una cosa distinta por Calamidad |
+| **B2** | Lo que puede llegar a hacer un Hatsu creado sube con las Calamidades superadas. Con pocas, como ahora. Con casi todas, por encima de la mayoría de las técnicas, y **nunca** por encima de las más fuertes |
+| **B3** | El **voto del tercer acto**: se empieza solo con lo elegido al renacer y con **tres** Hatsus, los tres del Creador |
+| **B4** | El voto se rompe hacia la mitad baja del acto. Vuelve todo lo demás y queda un premio por haberlo cumplido |
+
+## Bloque 18 — La túnica del clan
+
+Pedido por el autor el 2026-12-25. Un traje de cuerpo entero que represente a tu clan, como las capas de los grupos famosos del anime.
+
+| Código | Qué |
+|---|---|
+| **V1** | Ranura propia para el traje, junto al talismán. Tapa el cuerpo entero y se mueve con el personaje en todas las animaciones |
+| **V2** | Tres cortes de cabeza: solo los ojos, la cara, o la cara y el pelo |
+| **V3** | Taller para pintarlo dentro del juego: pincel, cubo, espejo, goma y deshacer. **Un diseño por jugador**, y lo ve todo el mundo |
+| **V4** | Pegatinas que se ganan venciendo a jefes, alfas y Calamidades. **Tres como mucho** por traje |
+| **V5** | Cada accesorio que se ve se puede esconder sin quitárselo |
+
+## Bloque 19 — La forma híbrida
+
+Pedido por el autor el 2026-12-25. **Espera a las bestias de Blockbench**: hasta entonces solo se diseña.
+
+| Código | Qué |
+|---|---|
+| **Y1** | Al renacer se puede aprender la forma híbrida con **una** de tus bestias de Nen |
+| **Y2** | Esa bestia deja de usar Hatsus, o usa uno solo, que tiene que ser tuyo y del Creador |
+| **Y3** | Luchando juntos sube la **armonía**. Con ella llena os fundís un rato, y en ese estado hay poderes que no existen fuera |
+
+## Bloque 20 — Bloque extra, modular
+
+El autor tiene otro bloque de ideas para cuando se acaben estas.
+
+| Código | Qué |
+|---|---|
+| **J1** | Añadir ese bloque cuando lo pase |
+| **J2** | Hacerlo **modular**: que sus piezas no dependan de la historia de este mod, para poder llevárselas a otro |
 
 ---
 
@@ -296,4 +361,6 @@ Con cada una va lo que haré si no dices nada.
 | **D22** | ¿Vale que una estatua ahorre los usos de la técnica anterior? | Sí |
 | **D23** | ¿Un preparado o venda puesto a la vez? | Sí |
 | **D16–D17** | Razas al renacer: ¿una u otra?, ¿estas ocho? | Lo de [razas](DISENO-RAZAS-Y-PRESTIGIO.md) |
+| **D24–D27** | Cuarto acto: el giro de Beyra, si el cuarto renacer lo pide, el nombre del Primero y qué cambian las tres respuestas | Lo del [diseño](DISENO-SEGUNDA-MURALLA.md) |
+| **D28** | ¿Qué mod de JoJo es el que tiene permiso de quien lo hizo? Hace falta saber cuál para mirarlo | Diseñarlo sin mirar ninguno |
 | **D13–D15** | Calamidades nuevas, fruto permanente y técnica de cada distrito | Lo del [diseño](DISENO-CONTINENTE-OSCURO.md) |

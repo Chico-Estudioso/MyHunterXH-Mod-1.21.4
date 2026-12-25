@@ -186,7 +186,7 @@ public class ClanScreen extends PickScreen {
 
     @Override
     protected void head(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY) {
-        tabs(g, Arrays.stream(Tab.values()).map(t -> ui("tab." + t.name().toLowerCase(Locale.ROOT))).toList(), tab.ordinal(), x, y, w, mouseX, mouseY);
+        tabs(g, Arrays.stream(Tab.values()).<Component>map(t -> ui("tab." + t.name().toLowerCase(Locale.ROOT))).toList(), tab.ordinal(), x, y, w, mouseX, mouseY);
         int fy = top() + H - 24;
         Component low = !note.getString().isEmpty() ? note : clan.banner == null ? Clan.tr("moving") : clan.unpaid ? ui("unpaid", money(clan.wages()))
                 : clan.hungry ? ui("hungry") : CommonComponents.EMPTY;

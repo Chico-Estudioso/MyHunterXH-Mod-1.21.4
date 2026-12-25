@@ -16,14 +16,49 @@ sigue donde lo dejaste, con tu nombre en la puerta.
 | Con qué se empieza | 6.000 Jenny en la caja y dos personas que ya te seguían: una construye y la otra aprende rápido |
 | Mudarse | Desde la Sede. Te llevas el estandarte, la gente, la caja y el Arca; lo construido se queda |
 
+## La guía: qué hacer ahora
+
+La pestaña **Sede** enseña siempre **un solo consejo** y un botón que lo hace. Si no sabes por dónde seguir, púlsalo.
+
+```mermaid
+flowchart LR
+    A[¿Falta dinero,<br/>comida o un puesto?] -- no --> B[¿Alguien quiere<br/>quedarse?]
+    B -- no --> C[¿Toca clase<br/>o examen?]
+    C -- no --> D[¿Un encargo<br/>a medida?]
+    D -- no --> E[La siguiente obra:<br/>levantarla o qué falta]
+```
+
+Se queda con lo primero que toque, y cada cosa va con su porqué. La CI juega sesenta días con alguien que **solo pulsa ese botón**: si el pueblo se
+atasca, la prueba falla.
+
 ## La gente
 
-**Vienen, no se compran.** En el tablón de la Sede hay tres personas que buscan sitio. A cada una le importan dos cosas y le molesta otra
-(casa, trabajo, seguridad, dinero, compañía, aventura). Se le habla de ellas; si el clan lo respalda, le convences. Prometer una casa sin
-tener cama libre no cuela.
+### Cómo se recluta
+
+1. **Vienen a verte.** Llegan hasta tres personas, se las ve junto a la **hoguera** del pueblo y salen en la pestaña Gente. También puedes invitar a alguien
+   del mundo: clic derecho en un aldeano cazador, periodista o estudiante de medicina, y va para allá. Una persona al día.
+2. **Cada una dice qué pide**, con una marca verde si ya lo tienes y, si no, **cómo se consigue**. Todo el mundo pide una cama. Algunos, además, una o dos cosas de esta lista:
+
+   | Pide | Se cumple con |
+   |---|---|
+   | Trabajo | Un puesto libre |
+   | Seguridad | Una enfermería, o alguien con una estrella |
+   | Dinero | Que haya caja para varios días de jornales |
+   | Compañía | Ser ya cuatro |
+   | Aventura | Un dojo, o un encargo bien hecho |
+
+3. **Le dices que se quede.** Si lo tienes todo, es gratis. Si falta algo que no sea la cama, puedes convencerle con **2.500 Jenny** por cada cosa.
+
+Lo que **no** puede pasar:
+
+- Que pidan algo que aún no se puede construir. Y siempre hay alguien que **solo pide una cama**.
+- Que se vayan por tardar, se enfaden o se gasten los intentos: esperan lo que haga falta.
+- Que no te guste nadie y no haya más que hacer: **buscar a otra gente** es gratis una vez al día.
 
 Cada miembro tiene su cara, su forma de ser, un tipo de Nen que no sabe que tiene y seis atributos. Las caras las pinta el cliente a partir
 de una semilla, así que no hay dos iguales y no hacen falta texturas.
+
+### El trabajo
 
 | Oficio | Dónde | Qué trae al día |
 |---|---|---|
@@ -35,19 +70,29 @@ de una semilla, así que no hay dos iguales y no hacen falta texturas.
 | Mercader | Mercado | Vende lo que sobra: Jenny |
 | Constructor | Sede | Levanta las obras |
 
-**El trabajo se ve y se cuenta aparte.** Se les ve ir a su puesto, picar, talar o martillear, y al caer la noche volver a casa. Pero no
-tocan tu mundo: lo que producen sale del **tiempo**, estés delante o no. Mientras el mundo está abierto, cuenta. Cobran un sueldo diario de
-la caja; si no hay, dejan de trabajar. Comen de lo que da el huerto; si falta, rinden la mitad. Un día del clan son 20 minutos y solo cuenta
-mientras estás conectado.
+- **Se reparten solos.** Quien entra se pone a lo que más falta. Al abrir un edificio, alguien va. Primero comer y construir; luego el dojo y el dinero.
+- **Si eliges tú, manda lo tuyo.** A quien le pones un oficio a mano no se le mueve. Con «Que elija solo» vuelve a repartirse con los demás.
+- **Nunca se para del todo.** Con hambre se trabaja a la mitad, y sin cobrar también. En cuanto entran comida o dinero, vuelven a lo suyo sin esperar al día siguiente.
+- **Quien no tiene puesto ayuda** en las obras. Si nadie construye, arrima el hombro todo el mundo, más despacio.
+- **Su ficha dice qué le pasa** en una frase: qué hace, a cuánto rinde y, si no rinde, por qué.
+
+**El trabajo se ve y se cuenta aparte.** Se les ve ir a su puesto, picar, talar o martillear, y al caer la noche volver a casa. Quien aún no tiene cama la pasa junto a la
+hoguera. No tocan tu mundo: lo que producen sale del **tiempo**, estés delante o no. Un día del clan son 20 minutos y solo cuenta mientras estás conectado.
 
 ## Las obras
 
-Se elige el edificio en la Sede y se coloca con un plano: se ve el contorno en el suelo antes de pagar. Los constructores lo levantan bloque
-a bloque. Tres niveles cada uno: más camas, más puestos o mejores resultados.
+- **Que elijan ellos dónde:** buscan un sitio llano cerca del estandarte y empiezan. Es lo cómodo.
+- **Elegir yo dónde:** se coloca con un plano, y se ve el edificio entero en su sitio antes de pagar.
+- **El material sale del Arca y de tu mochila.** «Dejar lo que sirva» mete en el Arca de una vez los troncos, la piedra, el hierro, el carbón y la comida que lleves.
+
+Los constructores lo levantan bloque a bloque. Tres niveles cada uno: más camas, más puestos o mejores resultados.
 
 Sede · Casa · Huerto · Aserradero · Mina · Fragua · Mercado · Enfermería · **Dojo** · **Embarcadero** (las expediciones).
 
-Son bloques normales: se pueden decorar. Si se rompe el puesto de trabajo, quien trabaja ahí para hasta que se repare.
+**El pueblo se va formando.** Primero, la hoguera. Con cada edificio sale un camino de tierra desde su puerta hasta el estandarte, con un farol cada pocos pasos.
+
+**Son bloques normales:** se pueden decorar. Las explosiones no les hacen nada. Si se rompe el puesto de trabajo, lo reponen solos y gratis en medio minuto; si has puesto
+algo en su sitio, la guía te dice cuál es.
 
 ## El dojo
 
