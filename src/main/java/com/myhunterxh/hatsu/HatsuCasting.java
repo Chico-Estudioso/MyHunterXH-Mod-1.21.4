@@ -122,8 +122,10 @@ public final class HatsuCasting {
                 payOaths(player, cap, tech);
             }
         }
-        if (executed) CastAnim.release(player, tech);
-        else CastAnim.stop(player);
+        if (executed) {
+            CastAnim.release(player, tech);
+            CastAnim.voice(player, tech);
+        } else CastAnim.stop(player);
         clear(cap);
         NenCapabilityProvider.sync(player);
     }

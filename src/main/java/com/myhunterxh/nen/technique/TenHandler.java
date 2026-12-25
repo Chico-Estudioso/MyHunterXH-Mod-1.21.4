@@ -5,7 +5,6 @@ import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.system.NenCombat;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -30,8 +29,7 @@ public final class TenHandler {
 
         Stances.enter(entity, cap, NenTechnique.TEN);
 
-        entity.level().playSound(null, entity.blockPosition(),
-                com.myhunterxh.common.registry.ModSounds.vanilla("ambient.cave"), SoundSource.PLAYERS, 0.4F, 1.6F);
+        ModSounds.play(entity, ModSounds.TEN, 0.8F, 1.0F);
         return true;
     }
 
@@ -40,8 +38,7 @@ public final class TenHandler {
         if (cap.getActiveTechnique() != NenTechnique.TEN && !cap.isNenActivated()) return false;
         Stances.off(entity, cap);
 
-        entity.level().playSound(null, entity.blockPosition(),
-                com.myhunterxh.common.registry.ModSounds.vanilla("ambient.cave"), SoundSource.PLAYERS, 0.3F, 0.9F);
+        ModSounds.play(entity, ModSounds.AURA_OFF, 0.8F, 1.0F);
         return true;
     }
 }

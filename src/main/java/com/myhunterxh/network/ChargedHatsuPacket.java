@@ -130,6 +130,7 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
                 com.myhunterxh.hatsu.custom.CustomHatsuCast.onCast(player, cap, cht2);
             }
             NenCapabilityProvider.sync(player);
+            com.myhunterxh.hatsu.CastAnim.voice(player, tech);
         }
         // Al aire también se ve el gesto: sin objetivo no cuesta aura, pero no se queda en nada.
         com.myhunterxh.hatsu.CastAnim.release(player, tech);

@@ -1,5 +1,6 @@
 package com.myhunterxh.exam;
 
+import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.common.registry.ModItems;
@@ -160,6 +161,7 @@ public final class HunterExam {
         int total = session.quizIds.size();
         int min = NenConfig.COMMON.examQuizMinCorrect.get();
 
+        ModSounds.play(player, correct >= min ? ModSounds.EXAM_CORRECT : ModSounds.EXAM_WRONG, 1.0F, 1.0F);
         if (correct >= min) {
             player.sendSystemMessage(Component.literal(
                     "Aprobado (" + correct + "/" + total + "). Pasas a la Arena de Resistencia."));

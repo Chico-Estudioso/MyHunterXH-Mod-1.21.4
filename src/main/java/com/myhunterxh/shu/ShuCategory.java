@@ -9,8 +9,7 @@ import java.util.function.Predicate;
 
 /**
  * Categoría de ítem para las aplicaciones de Shu. Cubre herramientas y armas (algunas por tag,
- * otras por item concreto). De momento solo PICKAXE/SWORD/AXE tienen aplicaciones; el resto quedan
- * preparadas para diseñarles apps más adelante.
+ * otras por item concreto).
  */
 public enum ShuCategory {
     PICKAXE(s -> s.is(ItemTags.PICKAXES)),

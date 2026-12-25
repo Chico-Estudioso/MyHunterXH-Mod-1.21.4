@@ -8,30 +8,69 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.Enemy;
+import com.myhunterxh.nen.NenType;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.function.Supplier;
 
 /**
- * Eventos de sonido del Nen. Los archivos .ogg se anaden en una fase posterior;
- * aqui solo se registran los SoundEvent con su ResourceLocation (placeholder).
+ * Los sonidos propios del mod. Los archivos los hace {@code art_templates/sounds/generar.py}, sin copiar audio de nadie. Uno nuevo es una
+ * línea aquí, su función en el generador, su entrada en {@code sounds.json} y su subtítulo en los dos idiomas: si falta algo, lo dice la CI.
  */
 public final class ModSounds {
 
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(Registries.SOUND_EVENT, MyHunterXH.MOD_ID);
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> REN_ACTIVATE = register("nen.ren.activate");
-    public static final DeferredHolder<SoundEvent, SoundEvent> TEN_ACTIVATE = register("nen.ten.activate");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ZETSU_ACTIVATE = register("nen.zetsu.activate");
-    public static final DeferredHolder<SoundEvent, SoundEvent> AURA_ACTIVATE = register("nen.aura.activate");
+    // ── Nen ──
+    public static final DeferredHolder<SoundEvent, SoundEvent> AURA_ON = register("nen.aura.activate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AURA_OFF = register("nen.aura.deactivate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TEN = register("nen.ten.activate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REN = register("nen.ren.activate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ZETSU = register("nen.zetsu.activate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KEN = register("nen.ken.activate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RYU = register("nen.ryu.activate");
+    /** Soltar una postura, o dejar En y Gyo. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> STANCE_OFF = register("nen.stance.off");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KO_READY = register("nen.ko.ready");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KO_HIT = register("nen.ko.hit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GYO = register("nen.gyo");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EN = register("nen.en");
     public static final DeferredHolder<SoundEvent, SoundEvent> COLLAPSE = register("nen.collapse");
     public static final DeferredHolder<SoundEvent, SoundEvent> EXAM_CORRECT = register("nen.exam.correct");
     public static final DeferredHolder<SoundEvent, SoundEvent> EXAM_WRONG = register("nen.exam.wrong");
     public static final DeferredHolder<SoundEvent, SoundEvent> REVEAL_TYPE = register("nen.reveal.type");
+
+    // ── Hatsus: cada tipo tiene su voz ──
+    private static final Map<NenType, DeferredHolder<SoundEvent, SoundEvent>> CASTS = new EnumMap<>(NenType.class);
+
+    static {
+        for (NenType type : NenType.values()) if (type != NenType.UNKNOWN) CASTS.put(type, register("hatsu.cast." + type.getSerialName()));
+    }
+
+    // ── Forma híbrida ──
+    public static final DeferredHolder<SoundEvent, SoundEvent> FUSION_ENTER = register("fusion.enter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FUSION_LEAVE = register("fusion.leave");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FUSION_STRIKE = register("fusion.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FUSION_HEAVY_READY = register("fusion.heavy.ready");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FUSION_HEAVY_HIT = register("fusion.heavy.hit");
 
     private ModSounds() {}
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String path) {
         ResourceLocation loc = ResourceLocation.fromNamespaceAndPath(MyHunterXH.MOD_ID, path);
         return SOUNDS.register(path, () -> SoundEvent.createVariableRangeEvent(loc));
+    }
+
+    /** La voz de un tipo de Nen al lanzar un Hatsu. */
+    public static SoundEvent cast(NenType type) { return CASTS.getOrDefault(type, AURA_ON).get(); }
+
+    /** Suena donde está alguien y lo oye quien ande cerca. */
+    public static void play(Entity who, Supplier<SoundEvent> sound, float volume, float pitch) {
+        who.level().playSound(null, who.blockPosition(), sound.get(), who instanceof Enemy ? SoundSource.HOSTILE : SoundSource.PLAYERS, volume, pitch);
     }
 
     /**

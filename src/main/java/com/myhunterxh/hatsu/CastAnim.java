@@ -1,12 +1,14 @@
 package com.myhunterxh.hatsu;
 
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.hatsu.custom.CustomHatsuTechnique;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.network.CastPosePacket;
 import com.myhunterxh.network.CastPosePacket.Phase;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.HashMap;
@@ -63,10 +65,16 @@ public final class CastAnim {
 
     public static void channel(ServerPlayer player, HatsuTechnique tech) {
         send(player, Phase.CHANNEL, tech, 20);
+        voice(player, tech);
     }
 
     public static void release(ServerPlayer player, HatsuTechnique tech) {
         send(player, Phase.RELEASE, tech, 0);
+    }
+
+    /** La voz de su tipo, cuando la técnica ha salido de verdad: al aire se ve el gesto, pero no suena. */
+    public static void voice(ServerPlayer player, HatsuTechnique tech) {
+        player.level().playSound(null, player.blockPosition(), ModSounds.cast(tech.type()), SoundSource.PLAYERS, 0.7F, 0.95F + player.getRandom().nextFloat() * 0.1F);
     }
 
     /** Suelta energía sin que haya un Hatsu detrás (Mau, Ren). */

@@ -17,6 +17,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntConsumer;
+import java.util.function.Supplier;
 
 /** Una fusión en marcha: lo que le queda, sus recargas y todo lo que se ha soltado y sigue vivo. Existe solo mientras dura. */
 public final class Fusion {
@@ -356,6 +358,9 @@ public final class Fusion {
     public void sound(String id, Vec3 at, float volume, float pitch) {
         level().playSound(null, BlockPos.containing(at), ModSounds.vanilla(id), SoundSource.PLAYERS, volume, pitch);
     }
+
+    /** Lo mismo, con un sonido propio del mod. */
+    public void sound(Supplier<SoundEvent> sound, float volume, float pitch) { ModSounds.play(p, sound, volume, pitch); }
 
     /** Un efecto de pantalla para quien esté cerca. */
     public void screen(FusionFxPacket.Kind kind, int ticks, double range) {

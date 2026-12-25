@@ -40,3 +40,8 @@ Esta carpeta **NO se empaqueta en el mod** (está fuera de `src/`); es solo mate
 1. Lienzo al tamaño exacto (no grande "y luego reduzco").
 2. Sin anti-aliasing (lápiz de 1 px).
 3. Exportar PNG **con canal alfa** (transparencia), no fondo blanco.
+
+## Lo que se genera con código
+
+- **`fusion_icons/`** — iconos de la forma híbrida.
+- **`sounds/`** — los sonidos del mod. `python3 art_templates/sounds/generar.py` los escribe en su sitio; `--lista` dice cuánto dura y cuánto suena cada uno.

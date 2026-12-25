@@ -103,6 +103,7 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
                 }
                 NenCapabilityProvider.sync(player);
                 com.myhunterxh.hatsu.CastAnim.release(player, tech);
+                com.myhunterxh.hatsu.CastAnim.voice(player, tech);
             }
         });
     }

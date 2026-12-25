@@ -7,6 +7,16 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
 
+## [0.86.0] — 2026-12-25 — El aura se oye
+
+**Primeros sonidos propios del mod.** Hasta ahora el aura sonaba a mesa de encantar, a trueno o a yunque, todo prestado de Minecraft. Son 29, hechos desde cero.
+
+- **Cada postura suena a lo que hace:** el Ten envuelve, el Ren estalla, el Zetsu se traga el sonido, el Ken encaja y el Ryu va de un lado a otro. También Gyo, En, el Ko al prepararse y al dar, y quedarse sin aura.
+- **Cada tipo de Nen tiene su voz** al lanzar un Hatsu. Los mentores también: se sabe de qué tipo es quien ataca sin mirarlo.
+- **La forma híbrida** suena al fundirse, al separarse y al pegar.
+- **El examen y la Copa:** aprobar, suspender y descubrir tu tipo.
+- Todos llevan subtítulo, en español y en inglés.
+
 ## [0.85.0] — 2026-12-25 — Dos en uno
 
 **La forma híbrida, a falta del cuerpo.** Te fundes un minuto con una bestia de Nen y tus Hatsus duermen: en su lugar tienes los ataques de la pareja. Hasta que haya modelos no se puede

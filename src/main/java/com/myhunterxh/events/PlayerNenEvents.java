@@ -117,9 +117,9 @@ public final class PlayerNenEvents {
             com.myhunterxh.story.StoryGuide.check(serverPlayer, cap);
             // Logros de Nen: comprobacion de hitos una vez por segundo.
             changed |= com.myhunterxh.nen.system.NenAchievements.check(serverPlayer, cap);
-            // Desbloqueo de Maus nuevas (gancho; gating real por eventos, pendiente de afinar).
+            // Las dos primeras Maus nuevas llegan con el Árbol de Hatsus.
             changed |= com.myhunterxh.nen.mau.MauUnlocks.check(serverPlayer, cap);
-            // Ciencia Quimera: entrega de la Mesa de Alquimia al desbloquear los Hatsus (placeholder).
+            // Ciencia Quimera: entrega de la Mesa de Alquimia al desbloquear el Árbol de Hatsus.
             changed |= com.myhunterxh.quimera.QuimeraGrant.check(serverPlayer, cap);
             // Creador de Hatsus: se abre con uno de los tres primeros jefes; los huecos, por nivel.
             changed |= com.myhunterxh.hatsu.custom.HatsuCreatorUnlock.update(serverPlayer, cap);

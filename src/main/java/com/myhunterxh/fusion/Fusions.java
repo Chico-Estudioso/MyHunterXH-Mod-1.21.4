@@ -1,5 +1,6 @@
 package com.myhunterxh.fusion;
 
+import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.hatsu.HatsuCasting;
 import com.myhunterxh.hatsu.TwoStep;
@@ -79,7 +80,7 @@ public final class Fusions {
         cap.fusion().setFused(true);
         f.wave(p.position().add(0, 0.2, 0), 5.0F);
         f.sparks(p.position().add(0, 1, 0), 40, 0.7);
-        f.sound("block.beacon.activate", 1.0F, 1.4F);
+        f.sound(ModSounds.FUSION_ENTER, 1.0F, 1.0F);
         sync(p);
         return f;
     }
@@ -93,7 +94,7 @@ public final class Fusions {
         cap.fusion().setFused(false);
         cap.fusion().setWait(20 * NenConfig.COMMON.fusionWait.get());
         f.sparks(p.position().add(0, 1, 0), 24, 0.6);
-        f.sound("block.beacon.deactivate", 0.9F, 1.3F);
+        f.sound(ModSounds.FUSION_LEAVE, 0.9F, 1.0F);
         sync(p);
     }
 

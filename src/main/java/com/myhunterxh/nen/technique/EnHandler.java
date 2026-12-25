@@ -5,7 +5,6 @@ import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.system.NenCombat;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -32,8 +31,7 @@ public final class EnHandler {
         Stances.wake(entity, cap);
         cap.setEnActive(true);
 
-        entity.level().playSound(null, entity.blockPosition(),
-                com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"), SoundSource.PLAYERS, 0.5F, 1.3F);
+        ModSounds.play(entity, ModSounds.EN, 0.8F, 1.0F);
         return true;
     }
 
@@ -41,8 +39,7 @@ public final class EnHandler {
         if (!cap.isEnActive()) return false;
         cap.setEnActive(false);
 
-        entity.level().playSound(null, entity.blockPosition(),
-                com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"), SoundSource.PLAYERS, 0.4F, 0.9F);
+        ModSounds.play(entity, ModSounds.STANCE_OFF, 0.6F, 1.3F);
         return true;
     }
 

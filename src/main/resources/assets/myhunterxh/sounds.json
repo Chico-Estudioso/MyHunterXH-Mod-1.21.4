@@ -1,58 +1,208 @@
 {
-    "nen.ren.activate": {
-        "category": "player",
-        "subtitle": "subtitles.myhunterxh.nen.ren.activate",
-        "sounds": [
-            "myhunterxh:nen/ren_activate"
-        ]
-    },
-    "nen.ten.activate": {
-        "category": "player",
-        "subtitle": "subtitles.myhunterxh.nen.ten.activate",
-        "sounds": [
-            "myhunterxh:nen/ten_activate"
-        ]
-    },
-    "nen.zetsu.activate": {
-        "category": "player",
-        "subtitle": "subtitles.myhunterxh.nen.zetsu.activate",
-        "sounds": [
-            "myhunterxh:nen/zetsu_activate"
-        ]
-    },
-    "nen.aura.activate": {
-        "category": "player",
-        "subtitle": "subtitles.myhunterxh.nen.aura.activate",
-        "sounds": [
-            "myhunterxh:nen/aura_activate"
-        ]
-    },
-    "nen.collapse": {
-        "category": "player",
-        "subtitle": "subtitles.myhunterxh.nen.collapse",
-        "sounds": [
-            "myhunterxh:nen/collapse"
-        ]
-    },
-    "nen.exam.correct": {
-        "category": "master",
-        "subtitle": "subtitles.myhunterxh.nen.exam.correct",
-        "sounds": [
-            "myhunterxh:nen/exam_correct"
-        ]
-    },
-    "nen.exam.wrong": {
-        "category": "master",
-        "subtitle": "subtitles.myhunterxh.nen.exam.wrong",
-        "sounds": [
-            "myhunterxh:nen/exam_wrong"
-        ]
-    },
-    "nen.reveal.type": {
-        "category": "master",
-        "subtitle": "subtitles.myhunterxh.nen.reveal.type",
-        "sounds": [
-            "myhunterxh:nen/reveal_type"
-        ]
-    }
+  "nen.aura.activate": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.nen.aura.activate",
+    "sounds": [
+      "myhunterxh:nen/aura_activate"
+    ]
+  },
+  "nen.aura.deactivate": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.nen.aura.deactivate",
+    "sounds": [
+      "myhunterxh:nen/aura_deactivate"
+    ]
+  },
+  "nen.ten.activate": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.nen.ten.activate",
+    "sounds": [
+      "myhunterxh:nen/ten_activate"
+    ]
+  },
+  "nen.ren.activate": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.nen.ren.activate",
+    "sounds": [
+      {
+        "name": "myhunterxh:nen/ren_activate",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "nen.zetsu.activate": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.nen.zetsu.activate",
+    "sounds": [
+      "myhunterxh:nen/zetsu_activate"
+    ]
+  },
+  "nen.ken.activate": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.nen.ken.activate",
+    "sounds": [
+      "myhunterxh:nen/ken_activate"
+    ]
+  },
+  "nen.ryu.activate": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.nen.ryu.activate",
+    "sounds": [
+      "myhunterxh:nen/ryu_activate"
+    ]
+  },
+  "nen.stance.off": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.nen.stance.off",
+    "sounds": [
+      "myhunterxh:nen/stance_off"
+    ]
+  },
+  "nen.ko.ready": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.nen.ko.ready",
+    "sounds": [
+      "myhunterxh:nen/ko_ready"
+    ]
+  },
+  "nen.ko.hit": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.nen.ko.hit",
+    "sounds": [
+      {
+        "name": "myhunterxh:nen/ko_hit",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "nen.gyo": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.nen.gyo",
+    "sounds": [
+      "myhunterxh:nen/gyo"
+    ]
+  },
+  "nen.en": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.nen.en",
+    "sounds": [
+      "myhunterxh:nen/en"
+    ]
+  },
+  "nen.collapse": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.nen.collapse",
+    "sounds": [
+      {
+        "name": "myhunterxh:nen/collapse",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "nen.exam.correct": {
+    "category": "master",
+    "subtitle": "subtitles.myhunterxh.nen.exam.correct",
+    "sounds": [
+      "myhunterxh:nen/exam_correct"
+    ]
+  },
+  "nen.exam.wrong": {
+    "category": "master",
+    "subtitle": "subtitles.myhunterxh.nen.exam.wrong",
+    "sounds": [
+      "myhunterxh:nen/exam_wrong"
+    ]
+  },
+  "nen.reveal.type": {
+    "category": "master",
+    "subtitle": "subtitles.myhunterxh.nen.reveal.type",
+    "sounds": [
+      "myhunterxh:nen/reveal_type"
+    ]
+  },
+  "hatsu.cast.enhancer": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.hatsu.cast.enhancer",
+    "sounds": [
+      "myhunterxh:hatsu/enhancer"
+    ]
+  },
+  "hatsu.cast.transmuter": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.hatsu.cast.transmuter",
+    "sounds": [
+      "myhunterxh:hatsu/transmuter"
+    ]
+  },
+  "hatsu.cast.emitter": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.hatsu.cast.emitter",
+    "sounds": [
+      "myhunterxh:hatsu/emitter"
+    ]
+  },
+  "hatsu.cast.conjurer": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.hatsu.cast.conjurer",
+    "sounds": [
+      "myhunterxh:hatsu/conjurer"
+    ]
+  },
+  "hatsu.cast.manipulator": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.hatsu.cast.manipulator",
+    "sounds": [
+      "myhunterxh:hatsu/manipulator"
+    ]
+  },
+  "hatsu.cast.specialist": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.hatsu.cast.specialist",
+    "sounds": [
+      "myhunterxh:hatsu/specialist"
+    ]
+  },
+  "fusion.enter": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.fusion.enter",
+    "sounds": [
+      {
+        "name": "myhunterxh:fusion/enter",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fusion.leave": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.fusion.leave",
+    "sounds": [
+      "myhunterxh:fusion/leave"
+    ]
+  },
+  "fusion.strike": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.fusion.strike",
+    "sounds": [
+      "myhunterxh:fusion/strike1",
+      "myhunterxh:fusion/strike2",
+      "myhunterxh:fusion/strike3"
+    ]
+  },
+  "fusion.heavy.ready": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.fusion.heavy.ready",
+    "sounds": [
+      "myhunterxh:fusion/heavy_ready"
+    ]
+  },
+  "fusion.heavy.hit": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.fusion.heavy.hit",
+    "sounds": [
+      {
+        "name": "myhunterxh:fusion/heavy_hit",
+        "attenuation_distance": 32
+      }
+    ]
+  }
 }
