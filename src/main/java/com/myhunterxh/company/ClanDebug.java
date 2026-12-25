@@ -113,7 +113,8 @@ public final class ClanDebug {
     public static void town(ServerLevel level, Clan clan, int to) {
         clan.fame = Math.max(clan.fame, Clan.fameFor(new int[] {4, 7, 9}[to - 1]));
         for (BuildingKind kind : TOWN) if (clan.count(kind) < kind.most) raise(level, clan, kind, to);
-        RandomSource random = RandomSource.create(clan.owner.getLeastSignificantBits());
+        // Con la gente que ya hay en la semilla: repetirla daría a los nuevos el identificador de otros.
+        RandomSource random = RandomSource.create(clan.owner.getLeastSignificantBits() + clan.members.size());
         while (clan.members.size() < Math.min(clan.most(), clan.beds())) clan.members.add(Member.fresh(Names.free(clan, random), clan.level(), random));
         clan.settle();
         Job[] order = {Job.CONSTRUCTOR, Job.LABRIEGO, Job.INSTRUCTOR, Job.ALUMNO, Job.MINERO, Job.HERRERO, Job.MERCADER, Job.ALUMNO, Job.LENADOR, Job.SANADOR, Job.ALUMNO, Job.INSTRUCTOR, Job.LABRIEGO, Job.ALUMNO};
