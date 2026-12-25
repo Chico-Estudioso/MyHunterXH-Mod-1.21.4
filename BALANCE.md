@@ -647,6 +647,20 @@ Medido en la CI a nivel 40, cargado del todo, contra un enemigo que se lo come e
 | Numa | 90 s | 46 % |
 | Nana | 100 s | 48 % |
 
+Medido en la CI a nivel 80, con alguien que ve cada aviso y tarda un tercio de segundo en moverse:
+
+| Guarida | Quieto | Esquivando | Despierta, esquivando |
+|---|---|---|---|
+| Tizne | Cae en 23 s, con 9 golpes | Gana en 95 s, 0 golpes | Gana en 154 s, 0 golpes |
+| Numa | Cae en 22 s, con 7 golpes | Gana en 99 s, 0 golpes | Gana en 134 s, 0 golpes |
+| Nana | Cae en 59 s, con 10 golpes | Gana en 111 s, 0 golpes | Gana en 151 s, 0 golpes |
+
+Los tiempos incluyen la escena del principio. Cero golpes no quiere decir fácil: quiere decir que ningún golpe es inevitable. La primera medida de Numa daba 5 porque su mirada
+no dejaba salir a tiempo desde el borde: ahora es más estrecha (90°, y 110° al final), avisa 2,5 s antes y no cae a la vez que otra tanda. Si quien esquiva recibe más de dos golpes, la CI falla.
+
+La presión, medida igual: aguantándola bien no sube en ninguno de los tres. Sin hacer caso duele a los 64 s en las Fraguas, a los 55 s en el Mar Colgante y a los 12 s en la Tierra Viva,
+donde se paga de una vez en cada latido (20 % de vida). La Llamada, fallando una serie, se abre en 8, 11 y 13 s contestando sin dudar.
+
 **Lo que se gana** no pega más fuerte: experiencia y Jenny por número de distrito (del séptimo al noveno), 5.000 Jenny por juntar los siete recuerdos de uno, títulos, colores
 y un viaje más cómodo. En el Creador, la Brasa es lo único que suma daño: hasta un 20 %, solo al repetir y nunca en el mismo lanzamiento.
 

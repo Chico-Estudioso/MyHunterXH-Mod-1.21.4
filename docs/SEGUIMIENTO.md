@@ -498,6 +498,8 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Decidido por mí:** Tizne, Numa y Nana también enseñan algo al Creador, pero son maneras de usar un Hatsu. No suben el tope de daño: ese lo dan las cinco de dentro.
 - **Cambia:** el cuarto renacer pide el nombre del Primero en vez de una pieza de caza. A quien ya hubiera renacido cuatro veces no se le pide nada.
 - **Añadido por mi cuenta:** la gente de tu clan puede llevar tu túnica, sin tus pegatinas. Era para representar al clan, y solo la llevaba quien juega.
+- **Comprobado en la CI:** juega el acto entero, de la puerta de las Fraguas al cuarto renacer. Así salió que la mirada de Numa no se podía esquivar desde el
+  borde: arreglado, y ahora la CI falla si una guarida da golpes inevitables. Los números, en `BALANCE.md` §24.
 - **Diseñado, sin código:** la forma híbrida con una bestia Nen (bloque 19), en [`DISENO-FORMA-HIBRIDA.md`](DISENO-FORMA-HIBRIDA.md). Espera a los modelos y a D28 y D30.
 - **Sin probar en juego:** T160–T171.
 
