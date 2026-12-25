@@ -28,7 +28,7 @@ Blockbench. **Primero se prepara, luego se construye.**
 | **14. Razas y prestigio** | R1–R3 | Lo que no es raza ya está. R1 necesita Blockbench |
 | **15. Que todo lo que se vende sirva** | Q1–Q5 | Los mercaderes vendían cosas sin uso |
 | **16. Detrás de la Segunda Muralla** | S1–S7 | El cuarto acto. Sin entidades, como el tercero |
-| **17. El Creador y las Calamidades** | B1–B4 | Le da al Creador un sitio en la segunda mitad del juego |
+| **17. El Creador y las Calamidades** | CH1–CH4 | Le da al Creador un sitio en la segunda mitad del juego |
 | **18. La túnica del clan** | V1–V5 | Se lleva puesta, la pinta cada uno y la ven los demás |
 | **19. La forma híbrida** | Y1–Y3 | Necesita las bestias de Blockbench |
 | **20. Bloque extra, modular** | J1–J2 | El otro bloque de ideas del autor, cuando lo pase |
@@ -252,10 +252,10 @@ Pedido por el autor el 2026-12-25. El Creador es un buen complemento, pero al fi
 
 | Código | Qué |
 |---|---|
-| **B1** | Cada Calamidad superada le enseña **algo nuevo** al Creador: un concepto, un ajuste o una condición. Una cosa distinta por Calamidad |
-| **B2** | Lo que puede llegar a hacer un Hatsu creado sube con las Calamidades superadas. Con pocas, como ahora. Con casi todas, por encima de la mayoría de las técnicas, y **nunca** por encima de las más fuertes |
-| **B3** | El **voto del tercer acto**: se empieza solo con lo elegido al renacer y con **tres** Hatsus, los tres del Creador |
-| **B4** | El voto se rompe hacia la mitad baja del acto. Vuelve todo lo demás y queda un premio por haberlo cumplido |
+| **CH1** | Cada Calamidad superada le enseña **algo nuevo** al Creador: un concepto, un ajuste o una condición. Una cosa distinta por Calamidad |
+| **CH2** | Lo que puede llegar a hacer un Hatsu creado sube con las Calamidades superadas. Con pocas, como ahora. Con casi todas, por encima de la mayoría de las técnicas, y **nunca** por encima de las más fuertes |
+| **CH3** | El **voto del tercer acto**: se empieza solo con lo elegido al renacer y con **tres** Hatsus, los tres del Creador |
+| **CH4** | El voto se rompe hacia la mitad baja del acto. Vuelve todo lo demás y queda un premio por haberlo cumplido |
 
 ## Bloque 18 — La túnica del clan
 

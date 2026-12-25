@@ -54,7 +54,8 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
 - **Creador de Hatsus** ✅ (`hatsu/custom/`; pantalla nueva sin confirmar en juego): el jugador diseña su Hatsu (efectos, ajustes,
   contrapartes, balance por puntos, copiar y pegar códigos). `HatsuDial` tiene los límites de cada ajuste y `HatsuDraft` limpia
   todo lo que llega al servidor. La vista previa es `client/ui/HatsuStage`, con las posturas de carga del juego. Doc:
-  `DISENO-CREADOR-HATSUS.md`.
+  `DISENO-CREADOR-HATSUS.md`. Crece con las Calamidades (`Teaching`, `Craft`), y cuánto pega sale de `HatsuBalance`. El voto del tercer acto, en
+  `expedition/Vow`: hasta comer el fruto solo responden los Hatsus propios.
 
 ## 3. Shu (周) ✅
 

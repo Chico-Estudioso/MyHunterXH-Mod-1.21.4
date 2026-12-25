@@ -42,7 +42,8 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 19. **Renacer**: un campo nuevo del jugador se pierde al renacer salvo que se apunte en `nen/innate/Rebirth.KEPT`. Las reglas de las
     habilidades natas viven solo en `nen/innate/Innate`; quien lanza una técnica pregunta `boost` antes y avisa con `afterCast`.
 20. **Creador de Hatsus**: un ajuste nuevo es una línea en `hatsu/custom/HatsuDial` y otra en `AdvantageDim`. Lo que llega del
-    cliente pasa siempre por `HatsuDraft`. Una contraparte dice en `Counterpart.appliesTo` a qué técnicas les quita algo.
+    cliente pasa siempre por `HatsuDraft`. Una contraparte dice en `Counterpart.appliesTo` a qué técnicas les quita algo. Lo que enseña cada Calamidad es una
+    entrada en `Teaching`; lo que sabe cada cual, `Craft`. Cuánto pega lo dice solo `HatsuBalance.power`: mirar las líneas `CREADOR` de la CI antes de tocarlo.
 
 21. **Jefes**: un ataque nuevo es un `move(...)` en su kit de `boss/fight/`, siempre con aviso (`mark` o `cue`) y su nombre en
     `boss.myhunterxh.move.<id>`. Los jefes no llevan metas de Minecraft. Los bloques de una arena no se rompen (`ArenaGuard`):
