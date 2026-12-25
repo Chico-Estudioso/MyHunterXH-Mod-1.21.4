@@ -1807,7 +1807,7 @@ public final class NenConfig {
         b.comment("El Sin Nombre: los ecos, la ceniza y la Fila de jefes").push("nameless");
         namelessRebirths = b.comment("Veces que hay que haber renacido para que el Primero de la Brujula sin Norte.").defineInRange("rebirths", 3, 0, 100);
         namelessLevel = b.comment("Nivel que hace falta para entrar.").defineInRange("min_level", 100, 1, 100);
-        echoHealth = b.comment("Vida de un eco corriente en la llegada.").defineInRange("echo_health", 30.0, 1.0, 1000.0);
+        echoHealth = b.comment("Vida de un eco corriente en la llegada.").defineInRange("echo_health", 40.0, 1.0, 1000.0);
         echoAttack = b.comment("Golpe de un eco corriente en la llegada.").defineInRange("echo_attack", 8.0, 0.0, 1000.0);
         echoHealthGrowth = b.comment("Vida de mas por cada hondura (0.11 = +11 %).").defineInRange("echo_health_per_depth", 0.11, 0.0, 10.0);
         echoAttackGrowth = b.comment("Golpe de mas por cada hondura.").defineInRange("echo_attack_per_depth", 0.05, 0.0, 10.0);

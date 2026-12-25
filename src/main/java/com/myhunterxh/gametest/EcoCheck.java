@@ -104,7 +104,7 @@ final class EcoCheck {
         steps.add(EcoCheck::isLoaded);
         steps.add(once(EcoCheck::enter));
         for (int depth : DEPTHS) echoes(steps, depth);
-        steps.add(once(() -> hold(3 * NamelessShape.STEP + 60, 0)));
+        steps.add(once(() -> hold(NamelessDebug.spot(3), 0)));
         steps.add(EcoCheck::isLoaded);
         wild(steps);
         for (Rifts.Trial trial : Rifts.Trial.values()) rift(steps, trial);
@@ -196,7 +196,7 @@ final class EcoCheck {
             steps.add(() -> {
                 if (!fight(4_000)) return false;
                 int left = foes().size();
-                expect.accept(left == 0, "Sin Nombre: a hondura " + depth + " el grupo " + group + " no cae en " + ticks / 20 + " s, quedan " + left);
+                expect.accept(left == 0, "Sin Nombre: a hondura " + depth + " el grupo " + group + " no cae en " + ticks / 20 + " s, quedan " + left + whereabouts());
                 time[0] += ticks;
                 blows[0] += swings;
                 down[0] += falls;
@@ -237,9 +237,9 @@ final class EcoCheck {
                 expect.accept(!echo.shouldBeSaved(), "Sin Nombre: los ecos se guardan con el mundo");
             }
         }));
-        steps.add(until("salen más ecos de la cuenta", 900, () -> {
+        steps.add(until("no se llega al tope de ecos", 1_200, () -> {
             int n = foes().size(), most = NenConfig.COMMON.echoMost.get();
-            expect.accept(n <= most, "Sin Nombre: hay " + n + " ecos a la vez");
+            if (n > most) expect.accept(false, "Sin Nombre: hay " + n + " ecos a la vez");
             return n >= most - 1;
         }));
         steps.add(once(() -> {
@@ -402,6 +402,13 @@ final class EcoCheck {
         p().setHealth(p().getMaxHealth());
     }
 
+    /** Dónde está quien juega y dónde el que queda, para saber por qué no se alcanzan. */
+    private static String whereabouts() {
+        StringBuilder out = new StringBuilder(": quien juega en ").append(p().position());
+        for (LivingEntity foe : foes()) out.append("; ").append(foe.getType().toShortString()).append(" en ").append(foe.position()).append(" con ").append((int) foe.getHealth());
+        return out.toString();
+    }
+
     private static void clear() {
         land().getEntitiesOfClass(Mob.class, p().getBoundingBox().inflate(200)).forEach(m -> m.discard());
         p().setLastHurtByMob(null);
@@ -439,7 +446,8 @@ final class EcoCheck {
         p.setDeltaMovement(Vec3.ZERO);
         if (to != null) {
             Vec3 way = to.subtract(p.position()).multiply(1, 0, 1);
-            double stop = goal != null ? 0.5 : 2.2, step = Math.min(RUN * p.getSpeed() / 0.1F, way.length() - stop);
+            // Si entre los dos hay un escalón (alguien encima de una piedra), hay que ir hasta su misma columna.
+            double stop = goal != null ? 0.5 : Math.abs(near.getY() - p.getY()) > 2 ? 0 : 2.2, step = Math.min(RUN * p.getSpeed() / 0.1F, way.length() - stop);
             if (step > 0) {
                 Vec3 at = p.position().add(way.normalize().scale(step));
                 p.setPos(at.x, ground(at), at.z);

@@ -498,7 +498,7 @@ Falta ver cómo se siente jugando.
 
 Pide **3 renaceres** y **nivel 100**. Nada de lo que da pega más fuerte.
 
-**Un eco** tiene siempre nivel 100. Su vida es 30 y su golpe 8, por lo que valga su clase (de 0,8 a 1,5), y crecen con la hondura:
+**Un eco** tiene siempre nivel 100. Su vida es 40 y su golpe 8, por lo que valga su clase (de 0,8 a 1,5), y crecen con la hondura:
 
 | Por hondura | Vida | Golpe |
 |---|---|---|

@@ -17,6 +17,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -57,6 +58,12 @@ public final class NamelessEvents {
         } else if (Echoes.isEcho(event.getEntity())) {
             Echoes.onDown(event.getEntity(), event.getSource().getEntity() instanceof ServerPlayer p ? p : null);
         }
+    }
+
+    /** Los ecos no se hacen nada entre ellos: con uno que dispara en medio del grupo, acabarían peleándose. */
+    @SubscribeEvent
+    public static void onEchoHit(final LivingIncomingDamageEvent event) {
+        if (Echoes.isEcho(event.getEntity()) && event.getSource().getEntity() != event.getEntity() && Echoes.isEcho(event.getSource().getEntity())) event.setCanceled(true);
     }
 
     @SubscribeEvent

@@ -3,6 +3,7 @@ package com.myhunterxh.nameless;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.dimension.Nameless;
+import com.myhunterxh.dimension.continent.ContinentShape;
 import com.myhunterxh.dimension.nameless.NamelessShape;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -38,6 +39,21 @@ public final class NamelessDebug {
         NamelessTrip.sync(p, "");
     }
 
+    /** Coordenada x, con z a cero, donde se deja a quien pide una hondura: tierra firme si la hay, que un lago no sirve para probar nada. */
+    public static int spot(int depth) {
+        int x = depth * NamelessShape.STEP + 60;
+        for (int i = 0; i < 16; i++) if (isDry(x + i * 20)) return x + i * 20;
+        return x;
+    }
+
+    private static boolean isDry(int x) {
+        for (int i = 0; i < 9; i++) {
+            double a = i * Math.PI / 4, far = i == 8 ? 0 : 34;
+            if (Nameless.shape().height(x + Math.cos(a) * far, Math.sin(a) * far) <= ContinentShape.SEA + 1) return false;
+        }
+        return true;
+    }
+
     /** Lo deja a esa hondura, en el suelo. */
     public static void go(ServerPlayer p, int depth) {
         ready(p);
@@ -48,7 +64,7 @@ public final class NamelessDebug {
             NamelessTrip.arrive(p, null);
             return;
         }
-        int x = depth * NamelessShape.STEP + 60, z = 0;
+        int x = spot(depth), z = 0;
         level.getChunk(x >> 4, z >> 4);
         p.teleportTo(level, x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, Set.<Relative>of(), 90, 0, true);
         p.resetFallDistance();

@@ -63,7 +63,7 @@ public final class Echoes {
 
     /** Un atributo de vida no pasa de aquí en Minecraft. */
     private static final double MOST_HEALTH = 1024;
-    private static final int NEAREST = 28, SPREAD = 16;
+    private static final int NEAREST = 28, SPREAD = 16, TRIES = 5;
     /** Uno de cada tantos grupos lleva un eco mayor. */
     private static final int GREATER = 6;
 
@@ -121,12 +121,15 @@ public final class Echoes {
         if (room >= 2) group(p, Math.min(room, 2 + random.nextInt(3)), random.nextInt(GREATER) == 0);
     }
 
-    /** Un grupo a la vista pero sin estar encima. Si donde toca no se puede estar de pie, esta vez no sale. */
+    /** Un grupo a la vista pero sin estar encima. Si no hay dónde estar de pie, esta vez no sale. */
     static void group(ServerPlayer p, int count, boolean greater) {
         ServerLevel level = p.serverLevel();
         RandomSource random = p.getRandom();
-        double angle = random.nextDouble() * Math.PI * 2, far = NEAREST + random.nextInt(SPREAD);
-        BlockPos middle = ground(level, p.getX() + Math.cos(angle) * far, p.getZ() + Math.sin(angle) * far, p.getY());
+        BlockPos middle = null;
+        for (int i = 0; i < TRIES && middle == null; i++) {
+            double angle = random.nextDouble() * Math.PI * 2, far = NEAREST + random.nextInt(SPREAD);
+            middle = ground(level, p.getX() + Math.cos(angle) * far, p.getZ() + Math.sin(angle) * far, p.getY());
+        }
         if (middle == null) return;
         int depth = NamelessShape.depthAt(middle.getX(), middle.getZ());
         for (int i = 0; i < count; i++) {
