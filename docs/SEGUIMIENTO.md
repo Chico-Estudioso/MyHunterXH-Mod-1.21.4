@@ -419,6 +419,8 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **La regla:** el dinero compra tiempo y comodidad, no golpes más fuertes. Nada de esto hace falta para la historia.
 - **La CI lo juega:** cinco Calamidades despiertas, cada una con quien reacciona a tiempo. Cifras en `BALANCE.md` §22.
 - **Arreglado de paso:** la tienda de ceniza enseñaba con precio 0, y un botón de comprar que no hacía nada, los colores de aura que no se venden.
+- **Lo cazó una foto:** la tienda decía de los trofeos de alfa que «no se fabrica nada» con ellos, y la Forja de Caza los pide desde la letra A. Otros
+  diez objetos que se compran o se venden tampoco decían para qué sirven. Ya lo dicen todos, y la CI falla si alguno se queda sin explicación.
 - **Decidido por mi cuenta, por confirmar:** D22 y D23, los precios de las estatuas y el premio de despertar a una Calamidad.
 - **Sin probar en juego:** T139–T144.
 

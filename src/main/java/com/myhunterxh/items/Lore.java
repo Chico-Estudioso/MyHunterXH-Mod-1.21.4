@@ -4,15 +4,33 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /** Descripciones de objeto partidas en líneas cortas: Minecraft solo las parte cuando ya no caben en la pantalla. */
 public final class Lore {
 
     private static final int WIDTH = 44;
 
+    /** Quien las dibuja ya las parte a su ancho. Solo lo toca el hilo que dibuja. */
+    private static boolean whole;
+
     private Lore() {}
 
+    /** Las descripciones, sin partir. */
+    public static <T> T whole(Supplier<T> read) {
+        whole = true;
+        try {
+            return read.get();
+        } finally {
+            whole = false;
+        }
+    }
+
     public static void add(List<Component> tooltip, Component text) {
+        if (whole) {
+            tooltip.add(text);
+            return;
+        }
         Style style = text.getStyle();
         String carry = "";
         StringBuilder line = new StringBuilder();

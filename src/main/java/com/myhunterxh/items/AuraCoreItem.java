@@ -10,7 +10,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -19,10 +18,10 @@ import net.minecraft.world.level.Level;
  * usuario al instante. Tras usarlo entra en un cooldown largo (config, 2 min por defecto)
  * antes de poder consumir otro. Solo funciona con el Nen desbloqueado.
  */
-public class AuraCoreItem extends Item {
+public class AuraCoreItem extends DescribedItem {
 
     public AuraCoreItem(Properties properties) {
-        super(properties);
+        super(() -> Component.translatable("item.myhunterxh.aura_core.desc", NenConfig.COMMON.auraCoreCooldownTicks.get() / 1200), properties);
     }
 
     @Override

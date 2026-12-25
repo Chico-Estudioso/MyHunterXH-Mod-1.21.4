@@ -27,6 +27,7 @@ Los mercaderes vendían 34 objetos que no hacían nada. Ya sirven todos, y ningu
 
 - La Mesa de Alquimia tiene tres pestañas, y cada objeto dice para qué sirve.
 - Un disco a la derecha de la barra enseña lo que llevas puesto y cuánto le queda.
+- Todo lo que se compra o se vende dice para qué sirve: trofeos de caza, talismanes, cristales, Núcleo y Esencia. De los trofeos la tienda decía que no valían para nada.
 - La tienda de ceniza ya no enseña colores que no se venden.
 - Las descripciones largas de los objetos salen en líneas cortas.
 - Iconos nuevos para la Ficha de Nen y la Carta de Acceso.

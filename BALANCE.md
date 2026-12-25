@@ -573,6 +573,18 @@ Todo está en la sección `quimera` de la configuración. Son de partida.
 | Calamidad despierta | Hay que aguantar un 40 % más, quita un 35 % más y va todo el rato como al final |
 | Premio | 3 de cada mineral que reconoces, 2 fichas y 1 fragmento de estrella, por un Aliento de 6.000 Jenny |
 
+Lo que tarda en la CI quien reacciona a tiempo, a nivel de esa altura de la historia:
+
+| Calamidad | Normal | Despierta |
+|---|---|---|
+| Ai | 87 s | 119 s |
+| Brion | 80 s | 108 s |
+| Hellbell | 85 s | 115 s |
+| Pap | 93 s | 126 s, y cayó hasta el 79 % de vida |
+| Zobae | 104 s | 142 s |
+
+Quien juega en la CI no falla casi nunca, así que esto dice cuánto dura y que se puede ganar, no lo difícil que es. Eso queda para T143.
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

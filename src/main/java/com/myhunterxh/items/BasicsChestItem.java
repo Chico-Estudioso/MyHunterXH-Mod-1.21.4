@@ -18,10 +18,10 @@ import net.minecraft.world.level.Level;
  * catálogo) y al usarlo entrega un <b>mini-lote aleatorio</b> de ítems básicos del mercader
  * ambulante.
  */
-public class BasicsChestItem extends Item {
+public class BasicsChestItem extends DescribedItem {
 
     public BasicsChestItem(Properties properties) {
-        super(properties);
+        super(() -> Component.translatable("item.myhunterxh.basics_chest.desc"), properties);
     }
 
     @Override

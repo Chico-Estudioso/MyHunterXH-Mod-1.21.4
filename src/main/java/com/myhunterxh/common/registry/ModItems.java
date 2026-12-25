@@ -245,13 +245,13 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> AURA_WHEAT =
             ITEMS.registerItem("aura_wheat", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("quimera.myhunterxh.basic", com.myhunterxh.quimera.Prep.PAN.label()), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> LIGHT_FATE_THREAD =
-            ITEMS.registerItem("light_fate_thread", Item::new, new Item.Properties());
+            ITEMS.registerItem("light_fate_thread", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("hunt.myhunterxh.trophy"), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> FIRE_ROACH_LEG =
-            ITEMS.registerItem("fire_roach_leg", Item::new, new Item.Properties());
+            ITEMS.registerItem("fire_roach_leg", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("hunt.myhunterxh.trophy"), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> JASMINE_CRYSTAL =
             ITEMS.registerItem("jasmine_crystal", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("quimera.myhunterxh.basic", com.myhunterxh.quimera.Prep.TE.label()), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> SILVERWHITE_HIDE =
-            ITEMS.registerItem("silverwhite_hide", Item::new, new Item.Properties());
+            ITEMS.registerItem("silverwhite_hide", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("hunt.myhunterxh.trophy"), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> SILVER_DISC =
             ITEMS.registerItem("silver_disc", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("quimera.myhunterxh.basic", com.myhunterxh.quimera.Prep.LENTE.label()), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> QUETELIN_CUBE =
@@ -272,13 +272,13 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> LIGAMENT_SILK_SPECIALIST =
             ITEMS.registerItem("ligament_silk_specialist", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.silkText(com.myhunterxh.nen.NenType.SPECIALIST), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> NIGHT_FRAGMENT =
-            ITEMS.registerItem("night_fragment", Item::new, new Item.Properties());
+            ITEMS.registerItem("night_fragment", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("hunt.myhunterxh.trophy"), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> CRAWLING_WORM_TOOTH =
-            ITEMS.registerItem("crawling_worm_tooth", Item::new, new Item.Properties());
+            ITEMS.registerItem("crawling_worm_tooth", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("hunt.myhunterxh.trophy"), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> STALKER_JAW =
-            ITEMS.registerItem("stalker_jaw", Item::new, new Item.Properties());
+            ITEMS.registerItem("stalker_jaw", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("hunt.myhunterxh.trophy"), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> WHITE_TIGER_CLAWS =
-            ITEMS.registerItem("white_tiger_claws", Item::new, new Item.Properties());
+            ITEMS.registerItem("white_tiger_claws", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("hunt.myhunterxh.trophy"), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> CALAMITY_BREATH_AI =
             ITEMS.registerItem("calamity_breath_ai", p -> new com.myhunterxh.items.DescribedItem(() -> com.myhunterxh.quimera.Essences.breathText("ai"), p), new Item.Properties());
     public static final DeferredHolder<Item, Item> CALAMITY_BREATH_ZOBAE =
@@ -337,13 +337,13 @@ public final class ModItems {
     // --- Sistema de mena de Nen (Fase 8): bruto -> gema -> derivados ---
     /** Cristal de Nen en bruto: lo que suelta la mena de Nen al picarla. Se funde en Gema. */
     public static final DeferredHolder<Item, Item> RAW_NEN_CRYSTAL =
-            ITEMS.registerItem("raw_nen_crystal", Item::new, new Item.Properties().stacksTo(64));
+            ITEMS.registerItem("raw_nen_crystal", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("item.myhunterxh.raw_nen_crystal.desc"), p), new Item.Properties().stacksTo(64));
     /** Gema de Nen: producto de fundir el cristal en bruto. Base de todos los derivados. */
     public static final DeferredHolder<Item, Item> NEN_GEM =
             ITEMS.registerItem("nen_gem", Item::new, new Item.Properties().stacksTo(64));
     /** Cristal de Nen refinado: combina Gemas; ingrediente de recetas avanzadas y partes de arma. */
     public static final DeferredHolder<Item, Item> REFINED_NEN_CRYSTAL =
-            ITEMS.registerItem("refined_nen_crystal", Item::new, new Item.Properties().stacksTo(64));
+            ITEMS.registerItem("refined_nen_crystal", p -> new com.myhunterxh.items.DescribedItem(() -> net.minecraft.network.chat.Component.translatable("item.myhunterxh.refined_nen_crystal.desc"), p), new Item.Properties().stacksTo(64));
     /** Ficha de Gacha: moneda del Gacha de Nen (clic derecho abre la GUI). La sueltan mentores/jefes. */
     public static final DeferredHolder<Item, com.myhunterxh.items.GachaTokenItem> GACHA_TOKEN =
             ITEMS.registerItem("gacha_token", com.myhunterxh.items.GachaTokenItem::new,

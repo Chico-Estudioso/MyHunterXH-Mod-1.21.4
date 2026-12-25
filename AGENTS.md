@@ -87,7 +87,7 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 34. **Lo que deja cada renacer**: una entrada en `prestige/Keepsake` y sus textos; se pone en `MirrorScreen`. **Nada de eso pega más fuerte.** Lo que
     lleva alguien empuñado se pregunta con `ShuEffects.has`, no con `active`: desde el cuarto renacer una herramienta lleva dos usos.
 35. **Ciencia Quimera**: un preparado nuevo es una entrada en `quimera/Prep`, su efecto en `Preps`, su receta en `AlchemyRecipes`, su dibujo y sus textos. **El dinero compra tiempo, no
-    golpes más fuertes.** Lo que venda un mercader tiene que servir para algo y decirlo en su descripción. Las descripciones
+    golpes más fuertes.** Lo que venda un mercader tiene que servir para algo y decirlo en su descripción (`ShopScreen.unexplained` lo mira en la CI). Las descripciones
     largas se añaden con `items/Lore.add`, que las parte en líneas.
 
 ## Estado del proyecto (traspaso de sesión)

@@ -11,7 +11,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -20,10 +19,10 @@ import net.minecraft.world.level.Level;
  * usuario (config: cantidad por uso y tope acumulable). Al usarla recalcula el pool y lo
  * deja lleno. No hace nada si ya se alcanzo el tope. Solo con el Nen desbloqueado.
  */
-public class NenEssenceItem extends Item {
+public class NenEssenceItem extends DescribedItem {
 
     public NenEssenceItem(Properties properties) {
-        super(properties);
+        super(() -> Component.translatable("item.myhunterxh.nen_essence.desc", Math.round(NenConfig.COMMON.essenceAuraBonus.get()), Math.round(NenConfig.COMMON.essenceAuraBonusCap.get())), properties);
     }
 
     @Override

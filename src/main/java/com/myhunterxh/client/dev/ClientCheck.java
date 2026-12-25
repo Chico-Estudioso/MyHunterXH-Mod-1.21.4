@@ -515,7 +515,9 @@ public final class ClientCheck {
         }
         screen(mc, "revelacion", () -> new NenRevealScreen(NenType.TRANSMUTER));
         screen(mc, "banco", BankScreen::new);
+        then(1, () -> ShopScreen.unexplained().forEach(id -> error("Se vende sin decir para qué sirve: " + id)));
         screen(mc, "tienda", () -> new ShopScreen("mercado_negro"));
+        screen(mc, "tienda-tematica", () -> new ShopScreen("tematico").at(ModItems.ESSENCE_STATUE_EMITTER_MASTER.get()));
         screen(mc, "tienda-cartas", () -> new ShopScreen("naipe"));
         screen(mc, "mau", MauSelectScreen::new);
         screen(mc, "shu", ShuSelectScreen::new);
