@@ -227,9 +227,9 @@ public final class ClanTests {
             p.teleportTo(yard.getX() + 0.5, yard.getY(), yard.getZ() + 0.5);
             ClanActions.act(p, "teach|" + pupil.id + "|FUERZA", BlockPos.ZERO);
             if (Lessons.of(p) != null) helper.fail("Se enseña lo que no se sabe");
-            HunterAttributes.addEffort(cap, HunterAttribute.FUERZA, HunterAttributes.effortFor(40));
+            cap.setAttributeEffort(HunterAttribute.FUERZA, HunterAttributes.effortFor(40)); // entrenando de verdad son varios días
             ClanActions.act(p, "teach|" + pupil.id + "|FUERZA", BlockPos.ZERO);
-            if (Lessons.of(p) == null) helper.fail("La clase del dojo no empieza");
+            if (Lessons.of(p) == null) helper.fail("La clase del dojo no empieza: " + Dojo.refusal(clan, pupil, HunterAttribute.FUERZA, cap));
             Lessons.cancel(p);
             Dojo.taught(p, pupil.id, LessonKind.GOLPES, 3);
             if (pupil.mastery[0] != 1) helper.fail("Una clase de oro no llega para la primera maestría");
