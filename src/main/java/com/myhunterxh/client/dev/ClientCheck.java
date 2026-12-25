@@ -1276,6 +1276,26 @@ public final class ClientCheck {
         then(40, () -> photo(mc, "clan-pueblo-2"));
         then(1, () -> look(mc, new Vec3(1, 3.2, 1), new Vec3(3, 2, -14)));
         then(40, () -> photo(mc, "clan-dojo"));
+        // Los mismos, con la túnica de quien fundó el clan.
+        then(1, () -> server(p -> {
+            RobeState robe = NenCapabilityProvider.get(p).robe();
+            robe.give();
+            robe.setDesign(painted(RobeCut.HAIR).design());
+            robe.share(true);
+        }));
+        then(5, () -> look(mc, new Vec3(2, 2.6, -5), new Vec3(3, 1.4, -14)));
+        then(55, () -> photo(mc, "clan-tunica"));
+        then(1, () -> server(p -> Clans.open(p, "")));
+        then(30, () -> { if (mc.screen instanceof ClanScreen s) s.show(ClanScreen.Tab.GENTE).row(1); });
+        then(20, () -> photo(mc, "gui-clan-tunica"));
+        then(1, () -> {
+            mc.setScreen(null);
+            server(p -> {
+                RobeState robe = NenCapabilityProvider.get(p).robe();
+                robe.share(false);
+                robe.wear(false);
+            });
+        });
         // Colocar un edificio: se ve entero antes de pagarlo.
         then(1, () -> server(p -> {
             ClanDebug.forget(p);

@@ -21,6 +21,8 @@ Las bestias, las personas y las Calamidades del Continente, y la forma híbrida,
 
 **El Creador de Hatsus** aprende tres cosas más: la **Brasa** de Tizne, el **Reflejo** de Numa y el **Compás** de Nana.
 
+**Tu clan, con tu túnica.** En el Vestuario puedes hacer que toda tu gente la lleve. Las pegatinas no: esas son tuyas.
+
 También: tres colores de aura, tres pegatinas para la túnica, tres títulos y sus tres Alientos.
 
 

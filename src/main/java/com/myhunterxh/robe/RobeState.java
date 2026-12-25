@@ -13,8 +13,17 @@ import java.util.Set;
 /** El vestuario de un jugador: su única túnica, las pegatinas ganadas y lo que ha decidido no enseñar. */
 public final class RobeState {
 
+    /** Nadie lleva nada. No se toca. */
+    public static final CompoundTag NO_UNIFORM = new CompoundTag();
+
     private boolean owned, worn;
+    /** ¿Se la pone también la gente de su clan? */
+    private boolean shared;
+    /** Solo lo sabe el cliente, y de su propio jugador: si hay un clan al que vestir. */
+    private boolean clan;
     private RobeDesign design = RobeDesign.BLANK;
+    private RobeDesign cutFrom;
+    private CompoundTag uniform = NO_UNIFORM;
     private final Set<Sticker> earned = EnumSet.noneOf(Sticker.class);
     private final Set<RobeExtra> hidden = EnumSet.noneOf(RobeExtra.class);
     private boolean dirty;
@@ -23,6 +32,8 @@ public final class RobeState {
     /** ¿La lleva puesta ahora? */
     public boolean isWorn() { return owned && worn; }
     public RobeDesign design() { return design; }
+    public boolean isShared() { return shared; }
+    public boolean hasClan() { return clan; }
     public Set<Sticker> earned() { return Collections.unmodifiableSet(earned); }
     public boolean hides(RobeExtra extra) { return hidden.contains(extra); }
     public Set<RobeExtra> hidden() { return Collections.unmodifiableSet(hidden); }
@@ -43,6 +54,22 @@ public final class RobeState {
         if (worn == on) return;
         worn = on;
         dirty = true;
+    }
+
+    public void share(boolean on) {
+        if (shared == on) return;
+        shared = on;
+        dirty = true;
+    }
+
+    /** Lo que se pone la gente de su clan: la misma, sin las pegatinas, que son de quien las ha ganado. Vacío si no toca. */
+    public CompoundTag uniform() {
+        if (!owned || !shared) return NO_UNIFORM;
+        if (cutFrom != design) {
+            cutFrom = design;
+            uniform = design.only(Set.of()).save();
+        }
+        return uniform;
     }
 
     public void hide(Collection<RobeExtra> what) {
@@ -81,6 +108,7 @@ public final class RobeState {
     public CompoundTag save() {
         CompoundTag tag = look();
         if (owned) tag.put("design", design.save());
+        tag.putBoolean("shared", shared);
         tag.put("earned", names(earned.stream().map(Sticker::id).toList()));
         return tag;
     }
@@ -88,6 +116,8 @@ public final class RobeState {
     public void load(CompoundTag tag) {
         owned = tag.getBoolean("owned");
         worn = tag.getBoolean("worn");
+        shared = tag.getBoolean("shared");
+        clan = tag.getBoolean("clan");
         RobeDesign next = tag.contains("design") ? RobeDesign.load(tag.getCompound("design")) : RobeDesign.BLANK;
         if (!next.equals(design)) design = next; // el mismo objeto si no ha cambiado: el cliente no la vuelve a coser
         earned.clear();

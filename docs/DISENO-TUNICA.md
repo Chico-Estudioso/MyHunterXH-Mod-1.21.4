@@ -43,10 +43,19 @@ Lo pintado se guarda solo al cerrar.
 
 Las hazañas de antes cuentan: la primera vez que se entra, salen todas juntas.
 
+## Tu clan con tu túnica
+
+En «Qué se ve», quien ha fundado un clan tiene una fila más: **la gente de tu clan**. Con ella puesta, todos llevan tu túnica en el pueblo y en las pantallas del clan.
+
+- Sin pegatinas: esas las has ganado tú.
+- Si la repintas, la suya cambia al momento.
+- Quien ha venido a ver el clan sigue con su ropa hasta que se queda.
+
 ## Por dentro
 
 - `robe/`: el diseño y las herramientas, sin nada de cliente. `RobeZone` son las piezas del patrón; `RobePattern` las cose en una imagen de 128×128.
 - `client/robe/`: `RobeModel` copia cada hueso del jugador **después** de que se haya movido. Por eso sigue cualquier animación sin tener que tocarla.
+- `UniformLayer` se la pone a la gente del clan. Su cuerpo no es el de Minecraft, pero mide lo mismo: se apunta dónde queda cada hueso y se dibujan las mismas cajas.
 - El servidor quita las pegatinas que no se han ganado y solo manda el dibujo a quien lo tiene a la vista. Un motivo ocupa unos 150 bytes, y pintado al azar no pasa de 5 KB.
 - **Pegatina nueva:** una línea al final de `Sticker`, doce píxeles más en `textures/gui/robe_stickers.png` y sus textos.
 - **Motivo nuevo:** una entrada en `RobeMotif` y su nombre.
@@ -54,6 +63,5 @@ Las hazañas de antes cuentan: la primera vez que se entra, salen todas juntas.
 
 ## Para más adelante
 
-- Que la gente de tu clan lleve tu túnica.
 - Copiar y pegar diseños con un código, como en el Creador de Hatsus.
 - Telas con caída propia, cuando haya Blockbench.

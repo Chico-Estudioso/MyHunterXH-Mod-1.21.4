@@ -3,6 +3,7 @@ package com.myhunterxh.client.screen;
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.robe.RobeLooks;
 import com.myhunterxh.client.ui.NenUI;
+import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.SaveRobePacket;
@@ -65,7 +66,9 @@ public class RobeScreen extends NenScreen {
 
     private RobeZone zone = RobeZone.BODY;
     private RobeDraft draft;
-    private boolean owned, worn;
+    private boolean owned, worn, shared;
+    /** ¿Hay un clan al que vestir? */
+    private boolean clan;
     private final Set<RobeExtra> hidden = EnumSet.noneOf(RobeExtra.class);
     /** Qué color se elige en Motivos: el del dibujo o el del fondo. */
     private boolean choosingGround;
@@ -90,6 +93,8 @@ public class RobeScreen extends NenScreen {
         RobeState robe = cap.robe();
         owned = robe.isOwned();
         worn = robe.isWorn();
+        shared = robe.isShared();
+        clan = robe.hasClan();
         hidden.addAll(robe.hidden());
         draft = new RobeDraft(robe.design());
     }
@@ -100,13 +105,13 @@ public class RobeScreen extends NenScreen {
         zone = z;
         if (d != null) draft = d;
         turn = turned;
-        owned = worn = true;
+        owned = worn = clan = true;
         return this;
     }
 
     /** Para las fotos: como quien todavía no tiene túnica. */
     public RobeScreen without() {
-        owned = worn = false;
+        owned = worn = clan = false;
         return this;
     }
 
@@ -337,8 +342,12 @@ public class RobeScreen extends NenScreen {
 
     // ── Vestuario ─────────────────────────────────────────────────────────────
 
-    /** Una fila: la túnica primero y después lo que se puede esconder. */
+    /** Una fila: la túnica, lo que se puede esconder y, si hay clan, su gente. */
     private int rowY(int i) { return top() + 46 + i * ROW_H; }
+
+    private static final int CLAN_ROW = 1 + RobeExtra.values().length;
+
+    private int rows() { return owned && clan ? CLAN_ROW + 1 : CLAN_ROW; }
 
     private void wardrobe(GuiGraphics g, INenCapability cap, Player me, int mouseX, int mouseY) {
         int x = left() + ART_X, w = SIDE_X + SIDE_W - ART_X;
@@ -354,9 +363,10 @@ public class RobeScreen extends NenScreen {
             boolean seen = !hidden.contains(e);
             row(g, 1 + e.ordinal(), stack, Component.translatable(e.key()), tr(seen ? "seen" : "hidden"), seen, true, x, w, mouseX, mouseY);
         }
-        int y = rowY(1 + RobeExtra.values().length) + 5;
+        if (rows() > CLAN_ROW) row(g, CLAN_ROW, new ItemStack(ModBlocks.CLAN_BANNER.get()), tr("clan"), tr(shared ? "clan.on" : "clan.off"), shared, true, x, w, mouseX, mouseY);
+        int y = rowY(rows()) + 5;
         if (!owned) lines(g, tr("craft"), x, y, w, 4, TEXT);
-        else lines(g, tr("hint.wardrobe"), x, y, w, 4, DIM);
+        else lines(g, tr(rows() > CLAN_ROW && hit(mouseX, mouseY, x, rowY(CLAN_ROW), w, ROW_H - 2) ? "hint.clan" : "hint.wardrobe"), x, y, w, 4, DIM);
     }
 
     private void row(GuiGraphics g, int i, ItemStack icon, Component name, Component state, boolean on, boolean live, int x, int w, int mouseX, int mouseY) {
@@ -441,11 +451,13 @@ public class RobeScreen extends NenScreen {
     }
 
     private boolean clickWardrobe(double mx, double my) {
-        for (int i = 0; i <= RobeExtra.values().length; i++) {
+        for (int i = 0; i < rows(); i++) {
             if (!hit(mx, my, left() + ART_X, rowY(i), SIDE_X + SIDE_W - ART_X, ROW_H - 2)) continue;
             if (i == 0) {
                 if (!owned) return true;
                 worn = !worn;
+            } else if (i == CLAN_ROW) {
+                shared = !shared;
             } else {
                 RobeExtra e = RobeExtra.values()[i - 1];
                 if (!hidden.remove(e)) hidden.add(e);
@@ -565,7 +577,7 @@ public class RobeScreen extends NenScreen {
     @Override
     public void removed() {
         RobeLooks.stopTrying();
-        if (this.minecraft != null && this.minecraft.getConnection() != null) PacketDistributor.sendToServer(SaveRobePacket.of(draft.design(), worn, hidden));
+        if (this.minecraft != null && this.minecraft.getConnection() != null) PacketDistributor.sendToServer(SaveRobePacket.of(draft.design(), worn, shared, hidden));
         super.removed();
     }
 }

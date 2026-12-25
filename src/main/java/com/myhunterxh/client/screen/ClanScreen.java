@@ -30,6 +30,7 @@ import com.myhunterxh.mentor.Teacher;
 import com.myhunterxh.nen.HunterAttribute;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.ClanActionPacket;
+import com.myhunterxh.robe.RobeState;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -339,6 +340,8 @@ public class ClanScreen extends PickScreen {
         ClanMemberEntity e = faces.computeIfAbsent(m.id, id -> this.minecraft.level == null ? null : ModEntities.CLAN_MEMBER.get().create(this.minecraft.level, EntitySpawnReason.LOAD));
         if (e == null || this.minecraft.player == null) return;
         e.dress(m);
+        INenCapability cap = ClientNenData.localPlayer();
+        e.wear(cap == null || clan.member(m.id) == null ? RobeState.NO_UNIFORM : cap.robe().uniform());
         e.tickCount = this.minecraft.player.tickCount;
         NenUI.entityModel(g, x + 2, y + 4, x + w - 2, y + h - 3, mouseX, mouseY, e);
     }

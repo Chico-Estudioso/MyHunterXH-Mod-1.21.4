@@ -2,6 +2,7 @@ package com.myhunterxh.company;
 
 import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.entity.ClanMemberEntity;
+import com.myhunterxh.robe.RobeState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -58,6 +59,7 @@ public final class Townsfolk {
         ClanMemberEntity now = SEEN.get(m.id);
         if (now != null && !now.isRemoved()) {
             if (now.job() != m.job || now.visits() != visits(clan, m)) now.dress(m, visits(clan, m));
+            now.wear(now.visits() ? RobeState.NO_UNIFORM : clan.uniform);
             return now;
         }
         SEEN.remove(m.id);
@@ -66,6 +68,7 @@ public final class Townsfolk {
         ClanMemberEntity e = ModEntities.CLAN_MEMBER.get().create(level, EntitySpawnReason.EVENT);
         if (e == null) return null;
         e.dress(m, visits(clan, m));
+        e.wear(e.visits() ? RobeState.NO_UNIFORM : clan.uniform);
         e.moveTo(task.at().x, task.at().y, task.at().z, task.yaw(), 0);
         level.addFreshEntity(e);
         SEEN.put(m.id, e);

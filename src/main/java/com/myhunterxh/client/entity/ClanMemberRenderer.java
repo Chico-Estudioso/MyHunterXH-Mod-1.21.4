@@ -1,6 +1,7 @@
 package com.myhunterxh.client.entity;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.client.robe.UniformLayer;
 import com.myhunterxh.entity.ClanMemberEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -21,6 +22,7 @@ public class ClanMemberRenderer extends GeoEntityRenderer<ClanMemberEntity> {
             public ResourceLocation getTextureResource(ClanMemberEntity e, GeoRenderer<ClanMemberEntity> renderer) { return MemberSkins.texture(e.seed(), e.job()); }
         });
         this.shadowRadius = 0.4F;
+        addRenderLayer(new UniformLayer(this));
     }
 
     @SubscribeEvent

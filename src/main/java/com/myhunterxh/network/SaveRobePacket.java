@@ -15,8 +15,8 @@ import java.util.Collection;
 import java.util.EnumSet;
 import java.util.Set;
 
-/** Cliente -> servidor: al cerrar el taller, la túnica tal como ha quedado, si se lleva puesta y lo que se esconde. */
-public record SaveRobePacket(CompoundTag design, boolean worn, int hidden) implements CustomPacketPayload {
+/** Cliente -> servidor: al cerrar el taller, la túnica tal como ha quedado, si se lleva puesta, si la lleva también el clan y lo que se esconde. */
+public record SaveRobePacket(CompoundTag design, boolean worn, boolean shared, int hidden) implements CustomPacketPayload {
 
     public static final Type<SaveRobePacket> TYPE = new Type<>(MyHunterXH.id("save_robe"));
 
@@ -24,17 +24,18 @@ public record SaveRobePacket(CompoundTag design, boolean worn, int hidden) imple
             (buf, p) -> {
                 buf.writeNbt(p.design);
                 buf.writeBoolean(p.worn);
+                buf.writeBoolean(p.shared);
                 buf.writeVarInt(p.hidden);
             },
             buf -> {
                 CompoundTag tag = buf.readNbt();
-                return new SaveRobePacket(tag == null ? new CompoundTag() : tag, buf.readBoolean(), buf.readVarInt());
+                return new SaveRobePacket(tag == null ? new CompoundTag() : tag, buf.readBoolean(), buf.readBoolean(), buf.readVarInt());
             });
 
-    public static SaveRobePacket of(RobeDesign design, boolean worn, Collection<RobeExtra> hidden) {
+    public static SaveRobePacket of(RobeDesign design, boolean worn, boolean shared, Collection<RobeExtra> hidden) {
         int bits = 0;
         for (RobeExtra e : hidden) bits |= 1 << e.ordinal();
-        return new SaveRobePacket(design.save(), worn, bits);
+        return new SaveRobePacket(design.save(), worn, shared, bits);
     }
 
     public Set<RobeExtra> hiddenExtras() {

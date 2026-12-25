@@ -6,6 +6,7 @@ import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.network.ClanViewPacket;
+import com.myhunterxh.robe.Robes;
 import com.myhunterxh.story.Tutorial;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -112,6 +113,7 @@ public final class Clans extends SavedData {
         clan.report(1, "founded", clan.name);
         all.put(clan.owner, clan);
         setDirty();
+        Robes.tell(p); // ya hay a quien vestir
         return clan;
     }
 
@@ -221,6 +223,7 @@ public final class Clans extends SavedData {
     private void second(ServerLevel world, ServerPlayer owner, Clan clan) {
         INenCapability cap = NenCapabilityProvider.get(owner);
         clan.rebirths = Math.max(clan.rebirths, cap.innate().rebirths());
+        clan.uniform = cap.robe().uniform();
         cap.expedition().litBeacons().forEach(site -> clan.routes.add(site.realm.id));
         clan.second(world.random);
         if (clan.banner != null) {

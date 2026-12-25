@@ -10,7 +10,7 @@
 |---|---|
 | **Recién hecho** | El cuarto acto entero: las tres puertas de la Segunda Muralla y lo que hay detrás (#315) |
 | **Siguiente** | Lo que decidas de la forma híbrida (bloque 19), o el bloque modular (20) |
-| **Esperando al autor** | D8–D30 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T170 |
+| **Esperando al autor** | D8–D30 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T171 |
 
 ## Cómo se lee
 
@@ -274,6 +274,7 @@ Diseño en [`DISENO-SEGUNDA-MURALLA.md`](DISENO-SEGUNDA-MURALLA.md).
 | V3 | El taller: pintar, motivos y deshacer | 🔀 | #314 |
 | V4 | Diecisiete pegatinas, tres por túnica | 🔀 | #314 |
 | V5 | Esconder lo que se lleva puesto | 🔀 | #314 |
+| V6 | Que la lleve también la gente de tu clan | 🔀 | #315 |
 
 ### Bloque 19 — La forma híbrida
 
@@ -482,6 +483,7 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T168 | La cuerda de nudos | #315 | 🔀 | Llevarla encima, abrir el mapa y viajar desde cualquier sitio del Continente |
 | T169 | Beyra y el cuarto renacer | #315 | 🔀 | `/hxh expedicion tierra_viva fin`, la Boca, la pregunta y el Palacio. Y volver luego a la Boca |
 | T170 | Brasa, Reflejo y Compás | #315 | 🔀 | Las tres en el Creador. ¿El Compás se oye? |
+| T171 | El clan con tu túnica | #315 | 🔀 | Vestuario → Qué se ve → La gente de tu clan. Trabajando, sentados y durmiendo |
 
 ---
 
@@ -491,12 +493,13 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 
 ### 2026-12-25 — Los que se quedaron (#315)
 
-- **Hecho:** S1–S7 y CH5. El cuarto acto entero, desde que se renace por tercera vez hasta que se puede hacer por cuarta.
+- **Hecho:** S1–S7, CH5 y V6. El cuarto acto entero, desde que se renace por tercera vez hasta que se puede hacer por cuarta.
 - **Encontrado de paso:** con los recuerdos donde estaban, juntar cinco eran más de nueve mil bloques andando. Ahora son unos tres mil quinientos por distrito.
 - **Decidido por mí:** Tizne, Numa y Nana también enseñan algo al Creador, pero son maneras de usar un Hatsu. No suben el tope de daño: ese lo dan las cinco de dentro.
 - **Cambia:** el cuarto renacer pide el nombre del Primero en vez de una pieza de caza. A quien ya hubiera renacido cuatro veces no se le pide nada.
+- **Añadido por mi cuenta:** la gente de tu clan puede llevar tu túnica, sin tus pegatinas. Era para representar al clan, y solo la llevaba quien juega.
 - **Diseñado, sin código:** la forma híbrida con una bestia Nen (bloque 19), en [`DISENO-FORMA-HIBRIDA.md`](DISENO-FORMA-HIBRIDA.md). Espera a los modelos y a D28 y D30.
-- **Sin probar en juego:** T160–T170.
+- **Sin probar en juego:** T160–T171.
 
 ### 2026-12-25 — Tu túnica (#314)
 
