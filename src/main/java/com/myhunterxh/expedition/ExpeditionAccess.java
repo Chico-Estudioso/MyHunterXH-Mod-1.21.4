@@ -49,6 +49,8 @@ public final class ExpeditionAccess {
         if (level == null) return;
         int[] spot = arrival(site);
         int x = site.x + spot[0], z = site.z + spot[1];
+        // Lejos de todo aún no hay terreno, y su altura saldría del fondo del mundo: se aparecía enterrado.
+        level.getChunk(x >> 4, z >> 4);
         // En lo construido se conoce el suelo; en el resto manda el terreno.
         boolean built = site.kind == ContinentSite.Kind.LAIR || site.kind == ContinentSite.Kind.SEAL || site.kind == ContinentSite.Kind.CAMP;
         int y = built ? site.floor : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);

@@ -115,6 +115,12 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
+import java.util.Optional;
+import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
+import net.minecraft.world.level.levelgen.WorldDimensions;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -204,12 +210,19 @@ public final class ClientCheck {
         WorldDataConfiguration data = WorldDataConfiguration.DEFAULT;
         LevelSettings settings = new LevelSettings("prueba", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
                 new GameRules(data.enabledFeatures()), data);
-        mc.createWorldOpenFlows().createFreshLevel("prueba", settings, new WorldOptions(287L, false, false),
-                registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value()
-                        .createWorldDimensions(), mc.screen);
+        mc.createWorldOpenFlows().createFreshLevel("prueba", settings, new WorldOptions(287L, true, false),
+                ClientCheck::dimensions, mc.screen);
     }
 
     // ── Guion ─────────────────────────────────────────────────────────────────
+
+    /** El mundo plano sin aldeas, que se colarían en las fotos; las demás dimensiones, con todo lo construido. */
+    private static WorldDimensions dimensions(HolderLookup.Provider registries) {
+        WorldDimensions all = registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions();
+        FlatLevelGeneratorSettings flat = ((FlatLevelSource) all.overworld()).settings();
+        return all.replaceOverworldGenerator(registries, new FlatLevelSource(flat.withBiomeAndLayers(flat.getLayersInfo(),
+                Optional.of(HolderSet.empty()), flat.getBiome())));
+    }
 
     private static void then(int delay, Runnable action) { STEPS.add(new Step(delay, () -> true, 0, action)); }
 
@@ -673,6 +686,7 @@ public final class ClientCheck {
         when(() -> isGroundLoaded(mc, site), GROUND_WAIT, () -> {
             // Sin esto, la foto de otro sitio pasaba por buena.
             double away = site.distance(mc.player.getX(), mc.player.getZ());
+            if (mc.player.isInWall()) error(id + ": se aparece dentro de un bloque");
             if (away > 130 || !mc.level.getChunkSource().hasChunk(site.x >> 4, site.z >> 4)) error(id + ": la foto no es de ahí (a " + (int) away + " bloques)");
             mc.setScreen(null);
             Vec3 at = mc.player.position();
