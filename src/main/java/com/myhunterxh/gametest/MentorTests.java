@@ -10,6 +10,7 @@ import com.myhunterxh.expedition.Districts;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.MentorRank;
+import com.myhunterxh.hatsu.custom.CustomHatsuCast;
 import com.myhunterxh.hatsu.umbrella.HatsuUmbrellas;
 import com.myhunterxh.mentor.BondState;
 import com.myhunterxh.mentor.Bonds;
@@ -372,10 +373,8 @@ public final class MentorTests {
 
         /** El empujón que le ha dado el servidor, que en el juego mueve el cliente. */
         void shoved() {
-            if (p.hurtMarked) {
-                push = p.getDeltaMovement().multiply(1, 0, 1);
-                p.hurtMarked = false;
-            }
+            Vec3 given = p.getDeltaMovement().multiply(1, 0, 1); // la marca de golpe ya se ha borrado al mandarla
+            if (given.lengthSqr() > 0.01) push = given;
             p.setDeltaMovement(Vec3.ZERO);
             if (push.lengthSqr() < 1e-4) return;
             place(p.position().add(push));
@@ -491,6 +490,7 @@ public final class MentorTests {
         }));
 
         // Llamar a alguien: viene andando desde donde no se le ve y se marcha solo.
+        steps.add(until(y, "El combate no se acaba nunca", 1_200, () -> !CustomHatsuCast.isInCombat(y.cap)));
         int stay = NenConfig.COMMON.visitSeconds.get();
         steps.add(once(() -> {
             NenConfig.COMMON.visitSeconds.set(40);
