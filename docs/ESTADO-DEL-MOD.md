@@ -115,17 +115,23 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   - `island/`: reglas de juego (fronteras, vecinos, enemigos, mapa, historia) y `island/training/`, un archivo por entrenamiento.
 - **Continente Oscuro** 🟡: lo que rodea la isla, en la misma dimensión. **Sin confirmar en juego.** Se visita con `/hxh continente <lugar>`.
   Diseño: `DISENO-CONTINENTE-OSCURO.md`.
-  - `dimension/continent/`: `Realm` (distritos), `ContinentShape` (alturas, lava e islas flotantes), `ContinentSite` (todos los lugares; los de los tres distritos de fuera siguen cerrados), los planos y `ContinentPaint`
+  - `dimension/continent/`: `Realm` (distritos), `ContinentShape` (alturas, lava e islas flotantes), `ContinentSite` (todos los lugares), los planos y `ContinentPaint`
     (plantas). Sin clases de Minecraft.
   - `worldgen/continent/`: una estructura para todo lo construido y dos *features*, una para el suelo y otra para los bosques.
   - `ArenaProtection`: qué no se rompe.
 - **La expedición** 🟡 (`expedition/`), el tercer acto. **Sin confirmar en juego.** Cifras: `BALANCE.md` §17. Se prueba con `/hxh expedicion <distrito> [guarida]`.
   - `ExpeditionState` (en la capability, se conserva al renacer): pulmones, Puertas, sellos, faros, Alientos y lo explorado. `Districts`: todas las reglas de orden.
   - `ExpeditionAccess`: hasta dónde se puede llegar y dónde se aparece. `Expedition`: presión, sellos, faros, cuadernos y viajes, cada medio segundo.
-  - `ActThree`: lo que dicen Netero y el Primero, y el tercer renacer. `BreathEncounter`: las cinco guaridas. `GateDoors`: las Puertas.
+  - `ActThree`: lo que dicen Netero y el Primero, y el tercer renacer. `BreathEncounter`: las ocho guaridas. `GateDoors`: las Puertas.
   - `BreathSeed`, `BreathTree` y sus bloques: la semilla, el árbol y el fruto.
   - `dimension/continent/ContinentChart` y `Relief`: el mapa y su relieve, sin clases de Minecraft. La pantalla es `ContinentMapScreen`.
   - `ExpeditionCheck` lo juega entero en la CI; líneas `ALIENTO` y `EXPEDICION`.
+- **Detrás de la Segunda Muralla** 🟡 (`expedition/`), el cuarto acto. **Sin confirmar en juego.** Diseño: `DISENO-SEGUNDA-MURALLA.md`; cifras: `BALANCE.md` §24. Se prueba con
+  `/hxh expedicion <distrito> [guarida|puerta|fin]`.
+  - `WallCall`: la Llamada. `Chant`: una serie de técnicas que se enseña y se devuelve; la usan las puertas y Nana. `WallDoors`: las hojas.
+  - `Pressure`: la presión de los nueve distritos, con la costra de las Fraguas y el latido de la Tierra Viva. `Currents`: las subidas del Mar Colgante.
+  - `ActFour`: Beyra, su pregunta (`Tally`), el nombre del Primero y el cuarto renacer. Un recuerdo es un `ContinentSite` y su texto `memory.myhunterxh.<id>`.
+  - `WallCheck` lo juega entero en la CI; líneas `MURALLA` y `ALIENTO`.
 - **La caza** 🟡 (`hunt/`), **sin confirmar en juego**. Diseño: `DISENO-CAZA-Y-PRESTIGIO.md`; cifras: `BALANCE.md` §15.
   - `PreyBook` lista las presas (una línea cada una) y `PartKind` qué se saca, con qué minijuego y qué lo estropea.
   - `Wounds` apunta en la propia presa con qué se le va quitando la vida; al morir, `HuntEvents` deja un `CarcassEntity`.

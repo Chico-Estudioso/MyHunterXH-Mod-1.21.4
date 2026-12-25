@@ -49,6 +49,10 @@ sustituir el PNG de la ruta indicada por otro del mismo tamaño.
 - `textures/item/calamity_breath_pap.png` — Aliento de la Calamidad Pap
 - `textures/item/calamity_breath_brion.png` — Aliento de la Calamidad Brion
 - `textures/item/calamity_breath_hellbell.png` — Aliento de la Calamidad Hellbell
+- `textures/item/calamity_breath_tizne.png` — Aliento de la Calamidad Tizne
+- `textures/item/calamity_breath_numa.png` — Aliento de la Calamidad Numa
+- `textures/item/calamity_breath_nana.png` — Aliento de la Calamidad Nana
+- `textures/item/knotted_cord.png` — Cuerda de nudos de Beyra
 
 ## Estatuas de esencia (Mercader Temático) — 18 (tipo × rango)
 - `textures/item/essence_statue_enhancer.png` — Estatua de Esencia de Potenciador
