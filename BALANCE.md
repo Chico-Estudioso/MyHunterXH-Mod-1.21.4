@@ -119,7 +119,7 @@ máxima; se cura entre golpes, así que mide lo que castiga cada jefe, no cuánt
 
 | Jefe | Isla: duración · vidas · golpe mayor | Plena potencia: duración · vidas · golpe mayor |
 |---|---|---|
-| Illumi | 46 s · 0,5 · 7 % | 102 s · 2,1 · 10 % |
+| Illumi | 63 s · 0,7 · 8 % | 129 s · 3,4 · 11 % |
 | Hisoka | 73 s · 1,7 · 8 % | 116 s · 5,4 · 17 % |
 | Razor | 77 s · 0,3 · 9 % | 134 s · 1,0 · 11 % |
 | Pouf | 92 s · 1,6 · 8 % | 144 s · 5,4 · 10 % |
@@ -131,6 +131,7 @@ máxima; se cura entre golpes, así que mide lo que castiga cada jefe, no cuánt
 - **Entre una pasada y otra** la duración cambia hasta un 20 % y las vidas algo más: son combates con azar. No ajustar nada por una sola.
 - **Las cifras anteriores a esta versión no valen** a plena potencia: el jefe empezaba a pelear antes de que el terreno estuviera listo y
   hasta dos de cada tres golpes no le contaban. Ahora el combate espera, y la vida se ha vuelto a ajustar.
+- **Illumi está vuelto a medir** en 0.85, tras arreglar lo que le entraba escondido en Zetsu.
 - **Razor sale flojo** porque el jugador de prueba devuelve los balones muy bien. A una persona le costará más: es T55.
 
 ## 7. Examen de Cazador (`NenConfig` / `HunterExam`) — equilibrado ~tier hierro
@@ -678,26 +679,26 @@ Se mide en **puntos**. Un punto es un golpe de base 1, que ya lleva el multiplic
 |---|---|---|---|---|---|---|---|---|
 | 91 % | 86 % | 97 % | 97 % | 90 % | 87 % | 97 % | 99 % | 94 % |
 
-**Contra los jefes**, cada uno al nivel con el que se llega a él. Es la media de dos tandas. Entre paréntesis, lo que quita la
+**Contra los jefes**, cada uno al nivel con el que se llega a él. Es la media de cuatro tandas. Entre paréntesis, lo que quita la
 espada sola en ese mismo tiempo; con un `+`, el jefe potenciado:
 
 | Pareja | | | | | | | Frente a la espada |
 |---|---|---|---|---|---|---|---|
-| Fénix | Illumi: 99 % (90) | Neferpitou: 52 % (56) | Pouf+: 36 % (35) | Hisoka: 68 % (74) | Meruem: 36 % (31) | Uvogin+: 35 % (32) | ×1,02 |
-| Kukulkán | Hisoka: 84 % (75) | Meruem: 39 % (31) | Uvogin+: 41 % (31) | Razor: 78 % (73) | Illumi+: 64 % (55) | Neferpitou+: 48 % (45) | ×1,15 |
-| Kraken | Razor: 73 % (70) | Illumi+: 52 % (55) | Neferpitou+: 42 % (43) | Pouf: 62 % (47) | Hisoka+: 40 % (45) | Meruem+: 30 % (25) | ×1,05 |
-| Bloop | Pouf: 68 % (47) | Hisoka+: 48 % (44) | Meruem+: 29 % (25) | Uvogin: 50 % (44) | Razor+: 46 % (41) | Illumi: 100 % (67) | ×1,27 |
-| Dragón | Uvogin: 51 % (46) | Razor+: 41 % (42) | Illumi: 100 % (76) | Neferpitou: 48 % (55) | Pouf+: 44 % (34) | Hisoka: 67 % (72) | ×1,07 |
-| Grifo | Neferpitou: 54 % (54) | Pouf+: 40 % (33) | Hisoka: 62 % (70) | Meruem: 36 % (30) | Uvogin+: 33 % (30) | Razor: 64 % (69) | ×1,01 |
-| Cerbero | Meruem: 36 % (30) | Uvogin+: 34 % (30) | Razor: 68 % (70) | Illumi+: 52 % (54) | Neferpitou+: 38 % (42) | Pouf: 62 % (47) | ×1,07 |
-| Hidra | Illumi+: 51 % (53) | Neferpitou+: 40 % (42) | Pouf: 64 % (46) | Hisoka+: 45 % (44) | Meruem+: 26 % (24) | Uvogin: 50 % (45) | ×1,08 |
-| Pegaso | Hisoka+: 48 % (46) | Meruem+: 28 % (26) | Uvogin: 54 % (46) | Razor+: 42 % (43) | Illumi: 100 % (87) | Neferpitou: 55 % (58) | ×1,07 |
+| Fénix | Illumi: 100 % (85) | Neferpitou: 52 % (57) | Pouf+: 38 % (36) | Hisoka: 70 % (73) | Meruem: 35 % (31) | Uvogin+: 32 % (30) | ×1,05 |
+| Kukulkán | Hisoka: 80 % (73) | Meruem: 38 % (30) | Uvogin+: 38 % (29) | Razor: 80 % (73) | Illumi+: 58 % (45) | Neferpitou+: 47 % (43) | ×1,16 |
+| Kraken | Razor: 71 % (71) | Illumi+: 50 % (46) | Neferpitou+: 39 % (42) | Pouf: 62 % (50) | Hisoka+: 43 % (45) | Meruem+: 28 % (24) | ×1,06 |
+| Bloop | Pouf: 58 % (49) | Hisoka+: 45 % (44) | Meruem+: 30 % (24) | Uvogin: 52 % (43) | Razor+: 44 % (40) | Illumi: 100 % (90) | ×1,13 |
+| Dragón | Uvogin: 51 % (45) | Razor+: 40 % (42) | Illumi: 100 % (91) | Neferpitou: 49 % (56) | Pouf+: 42 % (35) | Hisoka: 68 % (71) | ×1,03 |
+| Grifo | Neferpitou: 55 % (54) | Pouf+: 40 % (33) | Hisoka: 62 % (69) | Meruem: 35 % (29) | Uvogin+: 33 % (28) | Razor: 67 % (70) | ×1,04 |
+| Cerbero | Meruem: 33 % (29) | Uvogin+: 32 % (28) | Razor: 68 % (70) | Illumi+: 50 % (45) | Neferpitou+: 37 % (42) | Pouf: 66 % (49) | ×1,09 |
+| Hidra | Illumi+: 51 % (43) | Neferpitou+: 39 % (41) | Pouf: 62 % (49) | Hisoka+: 43 % (44) | Meruem+: 26 % (24) | Uvogin: 49 % (43) | ×1,10 |
+| Pegaso | Hisoka+: 49 % (46) | Meruem+: 29 % (25) | Uvogin: 55 % (45) | Razor+: 43 % (42) | Illumi: 100 % (82) | Neferpitou: 56 % (57) | ×1,11 |
 
-De media, ×1,09. Fénix y Grifo quedan casi a la par de la espada: lo que dan es otra manera de pelear. Un jefe no pelea dos veces igual y la misma pareja baila un 15 % de una
-tanda a otra, así que las diferencias pequeñas de la última columna son suerte. La CI pide que la media no baje de 1, y que ninguna se salga de entre 0,8 y 1,5.
+De media, ×1,09. Dragón y Grifo son las que menos sacan (×1,03 y ×1,04): lo que dan es sobre todo otra manera de pelear. Un jefe no pelea dos veces igual y la misma pareja baila
+un 15 % de una tanda a otra, así que las diferencias pequeñas de la última columna son suerte. La CI pide que la media no baje de 1, y que ninguna se salga de entre 0,8 y 1,5.
 
 Neferpitou se cura a mitad del combate, así que hay que quitarle más de una vida entera (entre 1,3 y 1,9). Se cuenta igual para la espada que para la fusión.
-Las de Illumi son de antes de arreglar su Zetsu (sección 6): ahora aguanta algo más, con espada y fundido.
+Las de Illumi son de una sola tanda: la única desde que se arregló su Zetsu (sección 6).
 
 Se rinde menos que contra el muñeco porque un jefe se mueve, y fuera de su alcance se pierde más con una ráfaga que con un tajo.
 
