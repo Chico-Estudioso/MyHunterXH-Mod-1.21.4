@@ -30,7 +30,12 @@ public final class Fusions {
 
     private static final Map<UUID, Fusion> LIVE = new HashMap<>();
 
+    /** Las que se han cortado por un fallo del código. Las pruebas miran que no suba. */
+    private static int failures;
+
     private Fusions() {}
+
+    public static int failures() { return failures; }
 
     @Nullable
     public static Fusion of(Entity e) { return LIVE.isEmpty() || e == null ? null : LIVE.get(e.getUUID()); }
@@ -129,6 +134,7 @@ public final class Fusions {
             goes = f.tick();
         } catch (RuntimeException e) {
             f.error(e);
+            failures++;
             goes = false;
         }
         if (!goes) separate(p);

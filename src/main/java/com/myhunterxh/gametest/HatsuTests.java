@@ -370,7 +370,7 @@ public final class HatsuTests {
                 });
     }
 
-    private static void press(ServerPlayer p, HatsuTechnique tech, boolean charged) {
+    static void press(ServerPlayer p, HatsuTechnique tech, boolean charged) {
         switch (tech.castMode()) {
             case CHANNELED, CAST_TIME -> StartCastPacket.handleServer(new StartCastPacket(tech.id()), from(p));
             case CHARGE -> ChargedHatsuPacket.handleServer(new ChargedHatsuPacket(tech.id(), charged ? tech.maxChargeTicks() : 0), from(p));
