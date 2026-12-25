@@ -408,7 +408,7 @@ public final class FusionTests {
             if (t == 0) s.a.setTarget(s.b);
             if (t == 2) s.press(1);
             if (t == 6 && s.a.getTarget() == s.p) s.saw.add("va a por él");
-        }, s -> s.has("exposed:2") + s.sees("va a por él"));
+        }, s -> s.has("exposed") + s.sees("va a por él"));
         trial(Pair.CERBERO, "dentellada", 50, hold(2, 20), s -> s.hits(6) + s.has("bleeding"));
         trial(Pair.CERBERO, "tres_caminos", 60, (s, t) -> {
             if (t == 2) s.press(Pair.POWER);
@@ -607,7 +607,7 @@ public final class FusionTests {
         private final ServerPlayer p;
         private int busy, heavy = -1, beat, since;
 
-        /** Usa también, de vez en cuando, lo que no hace daño: solo para ver que no rompe nada. */
+        /** Usa también, una vez cada cosa, lo que no hace daño: solo para ver que no rompe nada. */
         private final boolean everything;
 
         Hands(ServerPlayer p, boolean everything) {
@@ -699,7 +699,7 @@ public final class FusionTests {
             if (f.isResting(slot) || distance > (FAR.contains(id) ? 14 : 6)) return false;
             return switch (id) {
                 // No atacan, o solo si hay algo que devolver, que arreglar o de lo que escapar.
-                case "rescoldo", "eco", "silencio", "sin_cuerpo", "un_paso_atras", "trueque" -> everything && since % 300 < 5;
+                case "rescoldo", "eco", "silencio", "sin_cuerpo", "un_paso_atras", "trueque" -> everything && since / 5 == 60 + slot * 40;
                 case "rastro" -> since % 200 < 5;
                 case "otra_cabeza" -> f.count(slot) > 0;
                 case "corona" -> twice != 0 || since >= twiceAt;

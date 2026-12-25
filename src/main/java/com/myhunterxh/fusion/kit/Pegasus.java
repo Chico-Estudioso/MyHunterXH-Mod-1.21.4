@@ -145,7 +145,7 @@ public final class Pegasus extends PairKit {
                 way[0] = shot.velocity().normalize();
             }
             f.glow(shot.at(), 0.6F);
-        }).onHit((e, t) -> f.hurt(e, walls[0] == 0 ? 11.0 : 5.5)).fire();
+        }).onHit((e, t) -> f.hurt(e, walls[0] == 0 ? 12.0 : 6.0)).fire();
         f.sound("item.trident.throw", 1.0F, 1.6F);
         return true;
     }

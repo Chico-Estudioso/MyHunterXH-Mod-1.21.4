@@ -105,7 +105,6 @@ public final class Cerberus extends PairKit {
             Mob mob = (Mob) e;
             if (!(e instanceof NenMentor mentor && !mentor.isBoss())) mob.setTarget(p);
             Ailment.EXPOSED.add(e);
-            if (share == 1) Ailment.EXPOSED.add(e);
             show(ParticleTypes.ANGRY_VILLAGER, e.getEyePosition().add(0, 0.5, 0), 1, 0.1, 0);
         }
         return true;
@@ -120,13 +119,17 @@ public final class Cerberus extends PairKit {
         Set<UUID> cut = new HashSet<>();
         f.sound("entity.evoker_fangs.attack", 1.0F, 0.7F);
         f.repeat(9, t -> {
-            if (t < 6 && share == 1) f.launch(way.scale(1.0 + 0.9 * charge).add(0, 0.06, 0));
+            if (t < 6 && share == 1) {
+                // Sigue mientras le quede alguien por cruzar: si no, acabaría lejos de a quien acaba de morder.
+                boolean more = cut.isEmpty() || f.cone(7, 50).stream().anyMatch(e -> !cut.contains(e.getUUID()));
+                f.launch(more ? way.scale(1.0 + 0.9 * charge).add(0, 0.06, 0) : way.scale(0.1));
+            }
             Vec3 at = share == 1 ? p.position().add(0, 1, 0) : p.position().add(0, 1, 0).add(ahead().scale(t * 0.9));
             show(ParticleTypes.SWEEP_ATTACK, at, 1, 0.3, 0);
             f.sparks(at, 4, 0.4);
             for (LivingEntity e : f.near(at, 1.9)) {
                 if (!cut.add(e.getUUID())) continue;
-                f.hurt(e, (4 + 3 * charge) * share);
+                f.hurt(e, (5.5 + 3.5 * charge) * share);
                 Ailment.BLEEDING.add(e);
             }
         });
@@ -171,7 +174,7 @@ public final class Cerberus extends PairKit {
             }
             f.sound("entity.evoker_fangs.attack", spot[0], 1.2F, 0.5F + n * 0.12F);
             for (LivingEntity x : f.near(spot[0].add(0, 0.9, 0), 2.7)) {
-                f.hurt(x, 7.2);
+                f.hurt(x, 8.0);
                 if (n == 0) NenControl.bind(x, 45);
                 Ailment.BLEEDING.add(x);
             }
