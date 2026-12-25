@@ -170,7 +170,8 @@ public final class Coliseum extends SavedData {
         if (i < 400 && !level.getWorldBorder().isWithinBounds(new BlockPos(x, 0, z))) return null;
         if (i < 400 && Clans.of(level.getServer()).isNear(new BlockPos(x, 0, z), 200)) return null;
         int[] heights = new int[17];
-        int sea = level.getSeaLevel(), max = i < 60 ? 3 : i < 160 ? 7 : 16;
+        // Al generador, y no al mundo: el mundo de la 1.21.1 dice siempre 63, y en uno plano la torre quedaba en lo alto de un cerro.
+        int sea = level.getChunkSource().getGenerator().getSeaLevel(), max = i < 60 ? 3 : i < 160 ? 7 : 16;
         for (int k = 0; k < heights.length; k++) {
             double a = Math.PI / 4 * k, r = k == 16 ? 0 : k < 8 ? 13 : 26;
             int px = x + (int) (Math.cos(a) * r), pz = z + (int) (Math.sin(a) * r);

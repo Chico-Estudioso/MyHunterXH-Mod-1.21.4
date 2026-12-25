@@ -567,6 +567,7 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Hecho:** V1 a V4.
 - **Lo que cambia para quien juega:** nada de reglas ni de números. Un árbol del Continente cambia de madera, porque el roble pálido no existe en la 1.21.1.
 - **Mundos:** uno de la 1.21.4 no se abre en la 1.21.1.
+- **Encontrado al comparar las fotos:** en un mundo plano, el Coliseo se levantaba en lo alto de un cerro de cien bloques. La 1.21.1 dice siempre que el mar está a 63, sea como sea el mundo. Arreglado, y la prueba lo mira.
 - **Pedido por el autor:** publicar también la 0.7.0. El [texto](versiones/0.7.0.md) está listo; publicarla solo lo puede hacer su cuenta.
 - **Sin probar en juego:** T197.
 

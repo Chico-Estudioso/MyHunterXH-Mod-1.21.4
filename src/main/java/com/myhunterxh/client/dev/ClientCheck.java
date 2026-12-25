@@ -1095,18 +1095,24 @@ public final class ClientCheck {
         return site.distance(mc.player.getX(), mc.player.getZ()) <= AWAY && isGroundLoaded(mc);
     }
 
-    /** Todo el terreno o, pasado su tiempo, al menos el del sitio: sin él no hay foto que valga. */
-    private static BooleanSupplier hasGround(Minecraft mc, ContinentSite site) {
+    /**
+     * Todo el terreno o, pasado su tiempo, al menos el del sitio y el de la cámara, con lo de alrededor: al primero le faltarían trozos, y
+     * sin el segundo Minecraft no sabe el bioma y pinta el cielo de cualquier color.
+     */
+    private static BooleanSupplier hasGround(Minecraft mc, ContinentSite site, Vec3 from) {
         int[] waited = {0};
         return () -> isGroundLoaded(mc, site) || ++waited[0] >= GROUND_WAIT && site.distance(mc.player.getX(), mc.player.getZ()) <= AWAY
-                && mc.level.getChunkSource().hasChunk(site.x >> 4, site.z >> 4);
+                && isGroundLoaded(mc, site.x >> 4, site.z >> 4, 4) && isGroundLoaded(mc, (int) (mc.player.getX() + from.x) >> 4, (int) (mc.player.getZ() + from.z) >> 4, 1);
+    }
+
+    private static boolean isGroundLoaded(Minecraft mc, int cx, int cz, int r) {
+        for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (!mc.level.getChunkSource().hasChunk(cx + x, cz + z)) return false;
+        return true;
     }
 
     /** ¿Ha llegado todo el terreno que se manda alrededor del jugador? Se manda en círculo: aquí se mira el cuadrado que cabe dentro. */
     private static boolean isGroundLoaded(Minecraft mc) {
-        int cx = mc.player.chunkPosition().x, cz = mc.player.chunkPosition().z, r = (int) Math.ceil(mc.options.renderDistance().get() / Math.sqrt(2));
-        for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (!mc.level.getChunkSource().hasChunk(cx + x, cz + z)) return false;
-        return true;
+        return isGroundLoaded(mc, mc.player.chunkPosition().x, mc.player.chunkPosition().z, (int) Math.ceil(mc.options.renderDistance().get() / Math.sqrt(2)));
     }
 
     private static void place(Minecraft mc, String id, Vec3 from, Vec3 to) {
@@ -1117,7 +1123,7 @@ public final class ClientCheck {
             p.getAbilities().flying = true;
             p.onUpdateAbilities();
         }));
-        when(hasGround(mc, site), SITE_WAIT, () -> {
+        when(hasGround(mc, site, from), SITE_WAIT, () -> {
             // Sin esto, la foto de otro sitio pasaba por buena.
             double away = site.distance(mc.player.getX(), mc.player.getZ());
             if (mc.player.isInWall()) error(id + ": se aparece dentro de un bloque");

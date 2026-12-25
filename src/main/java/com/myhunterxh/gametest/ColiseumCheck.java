@@ -172,6 +172,7 @@ final class ColiseumCheck {
         MyHunterXH.LOGGER.info("COLISEO en {} {} {}, a {} bloques de la aparición, en {}: escalones {}, desnivel {}", site.getX(), site.getY(), site.getZ(),
                 (int) Math.hypot(site.getX() - spawn.getX(), site.getZ() - spawn.getZ()), level.getBiome(site).unwrapKey().map(b -> b.location().getPath()).orElse("?"), cliff, most);
         expect.accept(cliff < 40, "Coliseo: hay " + cliff + " cortes alrededor de la explanada"); // un árbol o dos cuentan
+        expect.accept(most <= 24, "Coliseo: la explanada queda a " + most + " bloques del terreno de al lado");
     }
 
     /** No se le puede quitar un bloque ni a mano ni a explosiones. */

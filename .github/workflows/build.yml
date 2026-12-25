@@ -52,7 +52,7 @@ jobs:
       # Solo en el PR y en main, para no hacerlo dos veces por commit.
       - name: Isla de Pórpora
         if: github.event_name != 'push' || github.ref == 'refs/heads/main'
-        timeout-minutes: 15
+        timeout-minutes: 25 # suele tardar 9; con una máquina lenta, el doble
         run: |
           set -o pipefail
           mkdir -p run-island
@@ -81,7 +81,7 @@ jobs:
   cliente:
     if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
