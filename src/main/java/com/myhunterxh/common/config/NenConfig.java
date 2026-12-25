@@ -425,8 +425,7 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue examMobAttackPerWave;
 
     // --- Teléfono de Cazador (Fase 10.4) ---
-    public final ModConfigSpec.IntValue phoneHisokaUnlockLevel;
-    public final ModConfigSpec.IntValue phoneKurapikaBountyMissions;
+    public final ModConfigSpec.IntValue phoneNeteroLevel;
     public final ModConfigSpec.IntValue phoneNeteroStoryStage;
     // Arco 2: las mafias y el talisman
     public final ModConfigSpec.IntValue storyJobs;
@@ -483,17 +482,30 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue eyeRestSeconds;
     public final ModConfigSpec.DoubleValue eyeUnsealedAura;
     public final ModConfigSpec.IntValue eyeUnsealedClosedSeconds;
-    public final ModConfigSpec.IntValue phoneDuelDespawnSeconds;
-    public final ModConfigSpec.IntValue gpsVillageCooldownSeconds;
-    public final ModConfigSpec.IntValue gpsHomeCooldownSeconds;
-    public final ModConfigSpec.IntValue gpsPostCooldownSeconds;
-    public final ModConfigSpec.IntValue gpsMafiaCooldownSeconds;
-    public final ModConfigSpec.IntValue gpsSpecialCooldownSeconds;
+    public final ModConfigSpec.IntValue visitSeconds;
+    public final ModConfigSpec.IntValue gpsWaitSeconds;
     public final ModConfigSpec.IntValue gpsSearchRadiusChunks;
-    public final ModConfigSpec.IntValue mentorLoyaltyPerSpar;
-    public final ModConfigSpec.IntValue mentorLoyaltyPerTraining;
-    public final ModConfigSpec.IntValue mentorLoyaltyPerGift;
-    public final ModConfigSpec.IntValue mentorLoyaltyForIntro;
+
+    // --- Instructores: vínculo, lecciones y ramas ---
+    public final ModConfigSpec.IntValue[] bondLevels;
+    public final ModConfigSpec.DoubleValue bondAura;
+    public final ModConfigSpec.DoubleValue bondCooldown;
+    public final ModConfigSpec.IntValue[] bondLesson;
+    public final ModConfigSpec.IntValue bondDuelWin;
+    public final ModConfigSpec.IntValue bondDuelLose;
+    public final ModConfigSpec.IntValue[] bondGift;
+    public final ModConfigSpec.IntValue bondFavourite;
+    public final ModConfigSpec.IntValue bondTrial;
+    public final ModConfigSpec.IntValue bondBranch;
+    public final ModConfigSpec.IntValue branchBond;
+    public final ModConfigSpec.IntValue branchUses;
+    public final ModConfigSpec.IntValue trialPrice;
+    public final ModConfigSpec.IntValue lessonSeconds;
+    public final ModConfigSpec.DoubleValue[] lessonXp;
+    public final ModConfigSpec.IntValue lessonsWithXp;
+    public final ModConfigSpec.IntValue[] lessonEffort;
+    /** Marcas de cada lección, en el orden de {@code LessonKind}. */
+    public final ModConfigSpec.IntValue[][] lessonMarks;
 
     // --- XP de cazador ---
     public final ModConfigSpec.IntValue xpKillNoNen;
@@ -850,11 +862,11 @@ public final class NenConfig {
                 .defineInRange("hatsu_damage_factor", 1.5, 0.0, 100.0);
         mentorHatsuRadius = b.comment("Radio (bloques) del area afectada por la Hatsu del mentor")
                 .defineInRange("hatsu_radius", 6, 1, 64);
-        xpMentorMultiplier = b.comment("Multiplicador de XP de cazador al derrotar a un mentor (escala ademas con su rango)")
+        xpMentorMultiplier = b.comment("Multiplicador de XP de cazador al vencer a un jefe (escala ademas con su rango)")
                 .defineInRange("xp_multiplier", 40.0, 1.0, 100000.0);
         b.pop();
 
-        b.comment("Sparring: duelo no letal con un mentor (shift+interactuar). Nadie muere; gana quien deje KO al otro")
+        b.comment("Sparring: duelo no letal con un mentor (se pide al hablar con el). Nadie muere; gana quien deje KO al otro")
                 .push("spar");
         sparKoHealthFraction = b.comment("Fraccion de vida maxima a la que un combatiente queda KO (0-1)")
                 .defineInRange("ko_health_fraction", 0.15, 0.01, 0.9);
@@ -1247,25 +1259,44 @@ public final class NenConfig {
 
         b.comment("Teléfono de Cazador: desbloqueo de contactos, duelos y cooldowns del GPS.")
                 .push("phone");
-        phoneHisokaUnlockLevel = b.defineInRange("hisoka_unlock_level", 5, 1, 100);
-        phoneKurapikaBountyMissions = b.defineInRange("kurapika_bounty_missions", 3, 0, 1000);
+        phoneNeteroLevel = b.comment("Nivel de Cazador con el que Gon te pasa el numero de Netero.")
+                .defineInRange("netero_level", 10, 1, 100);
         phoneNeteroStoryStage = b.defineInRange("netero_story_stage", 4, 0, 100);
-        phoneDuelDespawnSeconds = b.comment("Tras un duelo convocado, el NPC desaparece pasados estos segundos.")
-                .defineInRange("duel_despawn_seconds", 90, 10, 3600);
-        gpsVillageCooldownSeconds = b.defineInRange("gps_village_cooldown_seconds", 390, 0, 100000);
-        gpsHomeCooldownSeconds = b.defineInRange("gps_home_cooldown_seconds", 600, 0, 100000);
-        gpsPostCooldownSeconds = b.defineInRange("gps_post_cooldown_seconds", 900, 0, 100000);
-        gpsMafiaCooldownSeconds = b.defineInRange("gps_mafia_cooldown_seconds", 1200, 0, 100000);
-        gpsSpecialCooldownSeconds = b.defineInRange("gps_special_cooldown_seconds", 1800, 0, 100000);
+        visitSeconds = b.comment("Segundos que se queda un instructor al que has llamado. No se va en mitad de una leccion o de un duelo.")
+                .defineInRange("visit_seconds", 300, 30, 36000);
+        gpsWaitSeconds = b.comment("Segundos entre dos busquedas del GPS. La cama no espera.")
+                .defineInRange("gps_wait_seconds", 60, 0, 100000);
         gpsSearchRadiusChunks = b.defineInRange("gps_search_radius_chunks", 100, 1, 1000);
-        mentorLoyaltyPerSpar = b.comment("Lealtad base ganada al superar a un mentor invocado en un sparring (se multiplica por su rango).")
-                .defineInRange("mentor_loyalty_per_spar", 1, 0, 1000);
-        mentorLoyaltyPerTraining = b.comment("Lealtad ganada al aprender un Hatsu de un mentor invocado (entrenar refuerza el vínculo).")
-                .defineInRange("mentor_loyalty_per_training", 1, 0, 1000);
-        mentorLoyaltyPerGift = b.comment("Lealtad ganada al regalar un objeto valioso a un mentor invocado (clic derecho con oro/esmeralda/diamante).")
-                .defineInRange("mentor_loyalty_per_gift", 1, 0, 1000);
-        mentorLoyaltyForIntro = b.comment("Lealtad necesaria para que un mentor te presente a uno de tipo adyacente.")
-                .defineInRange("mentor_loyalty_for_intro", 3, 1, 1000);
+        b.pop();
+
+        b.comment("Instructores: el vinculo va de 0 a 100. Lo que se puede hacer con cada uno, una vez al dia.")
+                .push("bond");
+        bondLevels = ints(b, "level", "Vinculo para ser Conocido, Alumno, Discipulo y Companero.", 1, 100, 10, 25, 50, 80);
+        bondAura = b.comment("Discipulo: cuanto menos cuestan sus tecnicas (0.1 = 10%).").defineInRange("aura_discount", 0.10, 0.0, 0.9);
+        bondCooldown = b.comment("Companero: cuanto antes se recargan sus tecnicas.").defineInRange("cooldown_discount", 0.10, 0.0, 0.9);
+        bondLesson = ints(b, "lesson", "Vinculo por una leccion de bronce, plata y oro.", 0, 100, 4, 6, 8);
+        bondDuelWin = b.comment("Vinculo por ganarle un duelo.").defineInRange("duel_win", 5, 0, 100);
+        bondDuelLose = b.comment("Vinculo por perderlo.").defineInRange("duel_lose", 2, 0, 100);
+        bondGift = ints(b, "gift", "Vinculo por regalar oro, esmeralda, diamante y netherita.", 0, 100, 1, 2, 3, 6);
+        bondFavourite = b.comment("Vinculo por regalarle lo que mas le gusta.").defineInRange("gift_favourite", 5, 0, 100);
+        bondTrial = b.comment("Vinculo por pasar su prueba.").defineInRange("trial", 10, 0, 100);
+        bondBranch = b.comment("Vinculo por aprender una rama suya.").defineInRange("branch", 5, 0, 100);
+        branchBond = b.comment("Vinculo que pide cada rama, por su profundidad.").defineInRange("branch_need", 15, 0, 100);
+        branchUses = b.comment("Usos de la tecnica anterior que pide cada rama, por su profundidad.").defineInRange("branch_uses", 20, 0, 100000);
+        trialPrice = b.comment("Jenny que cobra Illumi por su prueba.").defineInRange("trial_price", 5000, 0, 100000000);
+        b.push("lesson");
+        lessonSeconds = b.comment("Lo que dura una leccion.").defineInRange("seconds", 30, 5, 600);
+        lessonXp = doubles(b, "xp", "Parte de la experiencia que pide tu nivel, por marca.", 0.03, 0.05, 0.08);
+        lessonsWithXp = b.comment("Lecciones al dia que dan experiencia, contandolas todas.").defineInRange("with_xp_per_day", 2, 0, 100);
+        lessonEffort = ints(b, "effort", "Esfuerzo del atributo, por marca. Cuenta para el tope diario.", 0, 100000, 30, 50, 80);
+        lessonMarks = new ModConfigSpec.IntValue[][] {
+                ints(b, "marks_golpes", "Golpes: golpes acertados.", 1, 1000, 14, 20, 27),
+                ints(b, "marks_aguante", "Aguante: segundos dentro del circulo.", 1, 1000, 20, 25, 29),
+                ints(b, "marks_pilla", "Pilla: veces que se le toca.", 1, 1000, 5, 8, 11),
+                ints(b, "marks_posturas", "Posturas: aciertos de diez.", 1, 1000, 6, 8, 10),
+                ints(b, "marks_descarga", "Descarga: marcas reventadas.", 1, 1000, 8, 12, 16),
+                ints(b, "marks_sombras", "Sombras: aciertos de ocho.", 1, 1000, 4, 6, 8)};
+        b.pop();
         b.pop();
 
         b.comment("Atributos del Cazador: Fuerza, Resistencia, Agilidad, Aura, Control y Percepcion.")

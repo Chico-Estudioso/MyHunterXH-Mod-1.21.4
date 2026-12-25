@@ -35,12 +35,12 @@ public final class ClientScreenOpener {
     }
 
     /** Abre el menu de entrenamiento del mentor con el id de entidad indicado. */
-    public static void openTraining(int mentorId, boolean umbrellaUnlocked) {
+    public static void openTraining(int mentorId) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         Entity entity = mc.level.getEntity(mentorId);
         if (entity instanceof NenMentor mentor) {
-            mc.setScreen(new TrainingScreen(mentor, umbrellaUnlocked));
+            mc.setScreen(new TrainingScreen(mentor));
         }
     }
 
@@ -156,11 +156,10 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.AlchemyTableScreen());
     }
 
-    /** Abre el Teléfono de Cazador con contactos desbloqueados, de jugador, de mentor y bestiario. */
-    public static void openPhone(String unlockedContacts, String playerContacts,
-                                 String mentorContacts, String bestiary, String story) {
+    /** Abre el Teléfono de Cazador con contactos desbloqueados, de jugador y bestiario. */
+    public static void openPhone(String unlockedContacts, String playerContacts, String bestiary, String story) {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.HunterPhoneScreen(
-                unlockedContacts, playerContacts, mentorContacts, bestiary, story));
+                unlockedContacts, playerContacts, bestiary, story));
     }
 
     /** Abre el test resolviendo los indices del banco a sus preguntas. */

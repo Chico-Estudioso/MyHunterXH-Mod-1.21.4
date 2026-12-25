@@ -77,11 +77,6 @@ public final class NenPacketHandler {
                 OpenTrainingPacket::handleClient);
 
         registrar.playToServer(
-                LearnHatsuPacket.TYPE,
-                LearnHatsuPacket.CODEC,
-                LearnHatsuPacket::handleServer);
-
-        registrar.playToServer(
                 ActivateHatsuPacket.TYPE,
                 ActivateHatsuPacket.CODEC,
                 ActivateHatsuPacket::handleServer);
@@ -240,16 +235,11 @@ public final class NenPacketHandler {
                 SellItemPacket.CODEC,
                 SellItemPacket::handleServer);
 
-        registrar.playToServer(
-                LearnHatsuTreePacket.TYPE,
-                LearnHatsuTreePacket.CODEC,
-                LearnHatsuTreePacket::handleServer);
-
         // --- Rework de aprendizaje de Hatsus (Hatsus-paraguas) ---
         registrar.playToServer(
-                StartUmbrellaPacket.TYPE,
-                StartUmbrellaPacket.CODEC,
-                StartUmbrellaPacket::handleServer);
+                MentorActionPacket.TYPE,
+                MentorActionPacket.CODEC,
+                MentorActionPacket::handleServer);
 
         registrar.playToClient(
                 EpicUnlockPacket.TYPE,

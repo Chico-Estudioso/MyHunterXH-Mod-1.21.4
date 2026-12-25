@@ -10,7 +10,9 @@ import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.HatsuTree;
 import com.myhunterxh.hatsu.umbrella.HatsuUmbrellas;
 import com.myhunterxh.hatsu.umbrella.HatsuUpgrades;
-import com.myhunterxh.hatsu.umbrella.MentorMissions;
+import com.myhunterxh.mentor.Bonds;
+import com.myhunterxh.mentor.Learning;
+import com.myhunterxh.mentor.Teacher;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.BuyUpgradePacket;
@@ -18,7 +20,6 @@ import com.myhunterxh.network.LearnUmbrellaNodePacket;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -64,7 +65,7 @@ public class UmbrellaTreeScreen extends NenScreen {
     protected void init() {
         types.clear();
         INenCapability cap = ClientNenData.localPlayer();
-        types.addAll(HatsuTree.accessibleTypes(cap == null ? NenType.UNKNOWN : cap.getNenType()));
+        types.addAll(HatsuTree.accessibleTypes(cap));
         tab = Math.min(tab, Math.max(0, types.size() - 1));
     }
 
@@ -160,8 +161,7 @@ public class UmbrellaTreeScreen extends NenScreen {
             NenUI.fitText(g, this.font, tr("upgrades", bought, upgrades), x + 6, y + tall + 54, w - 12, TEXT);
             bar(g, x + 6, y + tall + 65, w - 12, 4, bought / (float) upgrades, UPGRADE);
         } else {
-            MentorMissions.Spec trust = MentorMissions.spec(u.mentorId());
-            lines(g, trust == null ? tr("locked") : Component.literal(trust.desc()), x + 6, y + tall + 32, w - 12, 4, BAD);
+            lines(g, Bonds.hint(this.minecraft.player, cap, Teacher.byId(u.mentorId())), x + 6, y + tall + 32, w - 12, 5, BAD);
         }
     }
 
@@ -206,12 +206,8 @@ public class UmbrellaTreeScreen extends NenScreen {
     private boolean ready(INenCapability cap, Spot s) {
         if (owned(cap, s)) return false;
         if (s.node() == null) return HatsuUpgrades.canBuy(cap, s.upgrade());
-        HatsuUmbrellas.Requirement need = HatsuUmbrellas.requirementFor(s.node());
-        return HatsuUmbrellas.meetsGates(cap, open, s.node()) && carried(ModItems.NEN_GEM.get()) >= need.nenGems()
-                && carried(ModItems.STAR_FRAGMENT.get()) >= need.starFragments();
+        return Learning.ready(this.minecraft.player, cap, open, s.node());
     }
-
-    private int carried(Item item) { return this.minecraft.player == null ? 0 : this.minecraft.player.getInventory().countItem(item); }
 
     private static ItemStack icon(HatsuUpgrades.Upgrade up) {
         if (up.id().endsWith(":capstone")) return new ItemStack(Items.NETHER_STAR);
@@ -352,35 +348,11 @@ public class UmbrellaTreeScreen extends NenScreen {
             if (tech == null) return;
             y = lines(g, Component.translatable(tech.descKey()), x, y, w, 6, TEXT) + 6;
             if (!owned(cap, s)) {
-                HatsuUmbrellas.Requirement r = HatsuUmbrellas.requirementFor(s.node());
-                if (cap.getHunterRank().ordinal() < r.minRank().ordinal()) {
-                    y = need(g, tr("need.rank", r.minRank().getDisplayName()), "", false, x, y, w);
+                for (Learning.Need need : Learning.needs(this.minecraft.player, cap, open, s.node())) {
+                    y = need(g, need.what(), need.amount(), need.met(), x, y, w);
                 }
-                if (r.parentUses() > 0) {
-                    HatsuTechnique before = HatsuRegistry.get(s.node().parentTechniqueId());
-                    int uses = cap.getAbilityUsage(s.node().parentTechniqueId());
-                    y = need(g, tr("need.uses", before == null ? "" : Component.translatable(before.nameKey())),
-                            Math.min(uses, r.parentUses()) + "/" + r.parentUses(), uses >= r.parentUses(), x, y, w);
-                }
-                int trust = cap.getMentorLoyalty(open.mentorId());
-                if (r.loyalty() > 0) y = need(g, tr("need.loyalty"), Math.min(trust, r.loyalty()) + "/" + r.loyalty(), trust >= r.loyalty(), x, y, w);
-                if (r.nenGems() > 0) y = need(g, ModItems.NEN_GEM.get(), r.nenGems(), x, y, w);
-                if (r.starFragments() > 0) need(g, ModItems.STAR_FRAGMENT.get(), r.starFragments(), x, y, w);
             }
         }
-    }
-
-    private int need(GuiGraphics g, Item item, int count, int x, int y, int w) {
-        int have = carried(item);
-        return need(g, new ItemStack(item).getHoverName(), Math.min(have, count) + "/" + count, have >= count, x, y, w);
-    }
-
-    private int need(GuiGraphics g, Component what, String amount, boolean met, int x, int y, int w) {
-        int right = this.font.width(amount);
-        g.drawString(this.font, met ? "✔" : "✘", x, y, met ? GOOD : BAD, false);
-        NenUI.fitText(g, this.font, what, x + 11, y, w - 15 - right, met ? DIM : TEXT);
-        g.drawString(this.font, amount, x + w - right, y, met ? GOOD : BAD, false);
-        return y + 11;
     }
 
     @Override

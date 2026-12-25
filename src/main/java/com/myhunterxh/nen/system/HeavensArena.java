@@ -29,22 +29,31 @@ public final class HeavensArena {
 
     private HeavensArena() {}
 
-    // Retadores por tramo de piso (rango creciente). Se evitan mentores con mecanicas
-    // especiales de interaccion (carta/hostilidad), que aqui no aplican.
-    private static final List<Supplier<EntityType<MentorEntity>>> TIER1 = List.of(
-            ModEntities.GON, ModEntities.KILLUA, ModEntities.LEORIO,
-            ModEntities.KURAPIKA, ModEntities.ILLUMI, ModEntities.PAIRO);
-    private static final List<Supplier<EntityType<MentorEntity>>> TIER2 = List.of(
-            ModEntities.BISCUIT, ModEntities.HISOKA, ModEntities.RAZOR,
-            ModEntities.SHIZUKU, ModEntities.KORTOPI, ModEntities.POUF);
-    private static final List<Supplier<EntityType<MentorEntity>>> TIER3 = List.of(
-            ModEntities.MERUEM, ModEntities.NEFERPITOU, ModEntities.MOREL, ModEntities.SILVA);
+    /** Un luchador del Coliseo: su cara, su nombre (en lang) y de quién toma el tipo y el rango. */
+    private record Fighter(String name, String face, Supplier<EntityType<MentorEntity>> like) {}
 
-    private static Supplier<EntityType<MentorEntity>> pickOpponent(int floor, RandomSource rng) {
+    private static final List<Fighter> TIER1 = List.of(
+            new Fighter("bruto", "maton_callejero", ModEntities.GON),
+            new Fighter("zurda", "delincuente_nen", ModEntities.KILLUA),
+            new Fighter("doctor", "estudiante_medicina", ModEntities.LEORIO),
+            new Fighter("guarda", "guardia_mafia", ModEntities.KURAPIKA),
+            new Fighter("sonrisas", "comerciante_ambulante", ModEntities.ILLUMI),
+            new Fighter("novel", "candidate", ModEntities.PAIRO));
+    private static final List<Fighter> TIER2 = List.of(
+            new Fighter("martillo", "mafioso_armado", ModEntities.BISCUIT),
+            new Fighter("sombra", "asesino_sueldo", ModEntities.HISOKA),
+            new Fighter("artillera", "soldado_peligroso", ModEntities.RAZOR),
+            new Fighter("cartera", "mercader_tematico", ModEntities.SHIZUKU),
+            new Fighter("renegado", "cazador_renegado", ModEntities.POUF));
+    private static final List<Fighter> TIER3 = List.of(
+            new Fighter("muralla", "mercenario_elite", ModEntities.UVOGIN),
+            new Fighter("condesa", "cazador_elite", ModEntities.SILVA),
+            new Fighter("leyenda", "guardia_real", ModEntities.MOREL),
+            new Fighter("humo", "mercado_negro", ModEntities.NEFERPITOU));
+
+    private static Fighter pickOpponent(int floor, RandomSource rng) {
         NenConfig cfg = NenConfig.COMMON;
-        List<Supplier<EntityType<MentorEntity>>> tier =
-                floor >= cfg.arenaNenFloor.get() ? TIER3
-                        : floor >= cfg.arenaTier2Floor.get() ? TIER2 : TIER1;
+        List<Fighter> tier = floor >= cfg.arenaNenFloor.get() ? TIER3 : floor >= cfg.arenaTier2Floor.get() ? TIER2 : TIER1;
         return tier.get(rng.nextInt(tier.size()));
     }
 
@@ -84,9 +93,11 @@ public final class HeavensArena {
         }
         if (!(player.level() instanceof ServerLevel level)) return;
 
-        Supplier<EntityType<MentorEntity>> sup = pickOpponent(floor, player.getRandom());
+        // Al llegar a los pisos de Nen espera Hisoka, en persona. Los demás son luchadores de la casa.
+        Fighter fighter = floor == cfg.arenaNenFloor.get() ? null : pickOpponent(floor, player.getRandom());
         BlockPos pos = player.blockPosition().relative(player.getDirection(), 3);
-        MentorEntity opp = sup.get().spawn(level, pos, EntitySpawnReason.EVENT);
+        MentorEntity opp = (fighter == null ? ModEntities.HISOKA : fighter.like).get().spawn(level, pos, EntitySpawnReason.EVENT);
+        if (opp != null && fighter != null) opp.disguise(fighter.face, Component.translatable("arena.myhunterxh.fighter." + fighter.name));
         if (opp == null) {
             player.displayClientMessage(Component.translatable("arena.myhunterxh.no_space"), true);
             return;

@@ -24,6 +24,7 @@ import com.myhunterxh.expedition.ExpeditionState;
 import com.myhunterxh.network.ExpeditionSyncPacket;
 import com.myhunterxh.network.OpenContinentMapPacket;
 import com.myhunterxh.story.StoryEncounters;
+import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.entity.CarcassEntity;
 import com.myhunterxh.expedition.ExpeditionAccess;
 import com.myhunterxh.hunt.Grade;
@@ -52,7 +53,6 @@ import com.myhunterxh.client.screen.ExamQuizScreen;
 import com.myhunterxh.client.screen.GachaScreen;
 import com.myhunterxh.client.screen.HatsuCreatorScreen;
 import com.myhunterxh.client.screen.HatsuLoadoutScreen;
-import com.myhunterxh.client.screen.HatsuTreeScreen;
 import com.myhunterxh.client.screen.HunterCardScreen;
 import com.myhunterxh.client.screen.HunterComputerScreen;
 import com.myhunterxh.client.screen.HunterPhoneScreen;
@@ -87,6 +87,11 @@ import com.myhunterxh.hatsu.custom.CustomEffect;
 import com.myhunterxh.hatsu.custom.HatsuDial;
 import com.myhunterxh.hatsu.custom.HatsuDraft;
 import com.myhunterxh.nen.ElementAffinity;
+import com.myhunterxh.mentor.BondState;
+import com.myhunterxh.mentor.Bonds;
+import com.myhunterxh.mentor.Teacher;
+import com.myhunterxh.mentor.lesson.Lesson;
+import com.myhunterxh.mentor.lesson.Lessons;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -362,7 +367,6 @@ public final class ClientCheck {
         then(1, () -> mc.setScreen(null));
         screen(mc, "tarjeta", HunterCardScreen::new);
         screen(mc, "equipar", HatsuLoadoutScreen::new);
-        screen(mc, "arbol", HatsuTreeScreen::new);
         screen(mc, "creador", HatsuCreatorScreen::new);
         screen(mc, "creador-efectos", () -> creator(HatsuCreatorScreen.Tab.EFFECTS, 53, HatsuCastMode.CHARGE,
                 List.of(CustomEffect.PROJECTILE, CustomEffect.IMPACT), List.of(Counterpart.NIGHT_ONLY, Counterpart.LONG_COOLDOWN)));
@@ -462,10 +466,7 @@ public final class ClientCheck {
         screen(mc, "alquimia", AlchemyTableScreen::new);
         screen(mc, "paraguas", UmbrellaTreeScreen::new);
         screen(mc, "paraguas-abierto", () -> new UmbrellaTreeScreen().open("killua"));
-        screen(mc, "mentor-prueba", () -> new TrainingScreen(
-                ModEntities.mentorType("gon").get().create(mc.level, EntitySpawnReason.LOAD), false));
-        screen(mc, "mentor", () -> new TrainingScreen(
-                ModEntities.mentorType("killua").get().create(mc.level, EntitySpawnReason.LOAD), true));
+        mentors(mc);
         screen(mc, "examen", () -> new ExamQuizScreen(List.of(0, 1), List.of(QuestionBank.get(0), QuestionBank.get(1))));
         hunt(mc);
         prestige(mc);
@@ -918,8 +919,50 @@ public final class ClientCheck {
     }
 
     private static HunterPhoneScreen phone() {
-        return new HunterPhoneScreen("gon,netero,hisoka", "", "killua:40", "gon,killua,hisoka",
-                "FF6FCF6FEl Examen del Cazador\nAprende tu primer Hatsu con un mentor. El GPS te lleva al Puesto de Cazadores.");
+        return new HunterPhoneScreen("gon,netero", "", "gon,killua,hisoka",
+                "FF6FCF6FEl Examen del Cazador\nLlama a Killua Zoldyck para que venga. Pasa su prueba y te enseñará tu primer Hatsu.");
+    }
+
+    /** Los instructores: sin prueba, con ella, enseñando, cerrados, y en la agenda conocidos y por conocer. */
+    private static void mentors(Minecraft mc) {
+        then(1, () -> server(p -> {
+            INenCapability cap = NenCapabilityProvider.get(p);
+            for (Teacher t : List.of(Teacher.GON, Teacher.KILLUA, Teacher.BISCUIT)) cap.addMentorContact(t.id);
+            cap.addMentorLoyalty("gon", 6);
+            cap.addMentorLoyalty("killua", 58);
+            cap.addCompletedTrust("killua");
+            cap.unlockUmbrella(Teacher.KILLUA.umbrella().id());
+            cap.learnHatsu(Teacher.KILLUA.umbrella().rootTechniqueId());
+            cap.bonds().mark(Teacher.KILLUA, BondState.Daily.LESSON, Bonds.today(p));
+            NenCapabilityProvider.sync(p);
+        }));
+        then(10, () -> { });
+        for (Teacher t : List.of(Teacher.GON, Teacher.KILLUA, Teacher.ILLUMI, Teacher.RAZOR)) {
+            screen(mc, "mentor-" + t.id, () -> new TrainingScreen(t.entity().create(mc.level, EntitySpawnReason.LOAD)));
+        }
+        for (Teacher t : List.of(Teacher.GON, Teacher.KILLUA, Teacher.SHIZUKU, Teacher.MERUEM)) {
+            screen(mc, "agenda-" + t.id, () -> phone().show(t));
+        }
+        lesson(mc, Teacher.PAIRO, "sombras");
+        lesson(mc, Teacher.ILLUMI, "aguante");
+    }
+
+    /** Una lección a medias, vista desde los ojos de quien aprende. */
+    private static void lesson(Minecraft mc, Teacher t, String name) {
+        then(5, () -> server(p -> {
+            NenMentor mentor = t.entity().create(p.serverLevel(), EntitySpawnReason.LOAD);
+            Vec3 at = p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(3));
+            mentor.moveTo(at.x, p.getY(), at.z, p.getYRot() + 180, 0);
+            p.serverLevel().addFreshEntity(mentor);
+            if (!Lessons.start(p, mentor, t)) error("La lección de " + t + " no empieza");
+        }));
+        then(1, () -> inside(mc));
+        then(100, () -> photo(mc, "leccion-" + name));
+        then(2, () -> server(p -> {
+            Lesson lesson = Lessons.of(p);
+            Lessons.cancel(p);
+            if (lesson != null) lesson.teacher.discard();
+        }));
     }
 
     private static void screen(Minecraft mc, String name, Supplier<Screen> open) {

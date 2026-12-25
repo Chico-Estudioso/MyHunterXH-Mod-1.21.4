@@ -239,6 +239,7 @@ public final class BossArena {
                             Component.translatable(zone.key())), false);
                 }
             }
+            com.myhunterxh.mentor.Bonds.bossBeaten(player, cap, fight.def.id());
             if (IslandAccess.giveKey(player)) {
                 player.displayClientMessage(Component.translatable("porpora.myhunterxh.unlocked"), false);
             }

@@ -3,178 +3,213 @@ package com.myhunterxh.client.screen;
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ui.HatsuIcons;
 import com.myhunterxh.client.ui.NenUI;
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.umbrella.HatsuUmbrellas;
-import com.myhunterxh.hatsu.umbrella.MentorMissions;
+import com.myhunterxh.mentor.BondState;
+import com.myhunterxh.mentor.Bonds;
+import com.myhunterxh.mentor.Learning;
+import com.myhunterxh.mentor.Teacher;
 import com.myhunterxh.nen.capability.INenCapability;
-import com.myhunterxh.network.LearnHatsuPacket;
-import com.myhunterxh.network.StartUmbrellaPacket;
+import com.myhunterxh.network.LearnUmbrellaNodePacket;
+import com.myhunterxh.network.MentorActionPacket;
+import com.myhunterxh.network.MentorActionPacket.Action;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Hablar con un mentor. Primero hay que ganarse su confianza con la prueba que pide; entonces te abre su paraguas y enseña sus
- * técnicas. El mentor está delante de cuerpo entero.
+ * Hablar con un instructor. A la izquierda, él y vuestro vínculo; en medio, sus técnicas y lo que queda por hacer hoy; a la derecha, su
+ * prueba o la técnica elegida con lo que te falta. Las reglas son las de {@link Bonds} y {@link Learning}.
  */
 public class TrainingScreen extends PickScreen {
 
     private static final int SIDE = 110;
+    private static final int LOVE = 0xFFE08CFF;
 
     private final NenMentor mentor;
-    private final String id;
-    private final boolean open;
+    private final Teacher teacher;
     private final HatsuUmbrellas.Umbrella umbrella;
-    private final List<HatsuTechnique> techniques = new ArrayList<>();
 
-    public TrainingScreen(NenMentor mentor, boolean umbrellaUnlocked) {
+    public TrainingScreen(NenMentor mentor) {
         super(mentor.getDisplayName());
         this.mentor = mentor;
-        this.id = BuiltInRegistries.ENTITY_TYPE.getKey(mentor.getType()).getPath();
-        this.umbrella = HatsuUmbrellas.forMentor(id);
-        this.open = umbrella == null || umbrellaUnlocked;
-        for (String tech : mentor.getTaughtTechniqueIds()) {
-            HatsuTechnique found = HatsuRegistry.get(tech);
-            if (found != null) techniques.add(found);
-        }
+        this.teacher = Teacher.of(mentor);
+        this.umbrella = teacher.umbrella();
     }
 
     private static Component tr(String key, Object... args) {
         return Component.translatable("screen.myhunterxh.mentor." + key, args);
     }
 
-    private int color() { return 0xFF000000 | mentor.getMentorType().getColor(); }
+    private int color() { return 0xFF000000 | teacher.type().getColor(); }
+    private LocalPlayer me() { return this.minecraft.player; }
+    private Component refusal(INenCapability cap) { return Bonds.refusal(me(), cap, teacher); }
+    private boolean isOpen(INenCapability cap) { return cap.hasUnlockedUmbrella(umbrella.id()); }
+    private void ask(Action what) { PacketDistributor.sendToServer(new MentorActionPacket(mentor.getId(), what)); }
 
-    /** Sin confianza no hay lista: solo la prueba. */
     @Override
-    protected int count() { return open ? techniques.size() : 0; }
-
+    protected int count() { return umbrella.nodes().size(); }
     @Override
     protected int listX() { return left() + 8 + SIDE + 6; }
-
     @Override
     protected int listW() { return 128; }
-
     @Override
     protected int rowH() { return 24; }
-
     @Override
     protected int headH() { return HEAD + 18; }
 
-    @Override
-    protected int footH() { return 26; }
+    private int todayY() { return listY() + count() * rowH() + 6; }
+
+    // ── Él y el vínculo ───────────────────────────────────────────────────────
 
     @Override
     protected void head(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY) {
-        int t = top(), color = color();
+        int t = top(), color = color(), mid = x + SIDE / 2, foot = t + H - 8;
         INenCapability cap = ClientNenData.localPlayer();
         stage(g, x, y, SIDE, H - HEAD - 8, color);
-        NenUI.entityModel(g, x + 2, y + 8, x + SIDE - 2, t + H - 34, mouseX, mouseY, mentor);
+        NenUI.entityModel(g, x + 2, y + 8, x + SIDE - 2, foot - 44, mouseX, mouseY, mentor);
         g.pose().pushPose();
         g.pose().translate(0, 0, 250);
-        g.fillGradient(x, t + H - 40, x + SIDE, t + H - 9, 0x000E1120, 0xE00E1120);
-        g.drawCenteredString(this.font, Component.translatable(mentor.getMentorRank().getTranslationKey()), x + SIDE / 2, t + H - 32, color);
+        g.fillGradient(x, foot - 58, x + SIDE, foot - 1, 0x000E1120, 0xF00E1120);
+        g.drawCenteredString(this.font, Component.translatable(teacher.rank().getTranslationKey()), mid, foot - 45, color);
         if (cap != null) {
-            Component loyalty = tr("loyalty", cap.getMentorLoyalty(id));
-            g.drawCenteredString(this.font, loyalty, x + SIDE / 2, t + H - 21, TEXT);
+            Bonds.Level level = Bonds.level(cap, teacher), next = level.next();
+            int points = Bonds.points(cap, teacher);
+            g.drawCenteredString(this.font, level.label(), mid, foot - 32, LOVE);
+            bar(g, x + 8, foot - 21, SIDE - 16, 4, points / (float) Bonds.MAX, LOVE);
+            for (Bonds.Level l : Bonds.Level.values()) {
+                if (l.need() > 0) g.fill(x + 8 + (SIDE - 16) * l.need() / Bonds.MAX, foot - 22, x + 9 + (SIDE - 16) * l.need() / Bonds.MAX, foot - 16, 0xFF0E1120);
+            }
+            g.drawCenteredString(this.font, next == null ? tr("bond_top") : tr("bond_next", points, next.need()), mid, foot - 13, DIM);
         }
         g.pose().popPose();
 
         int tx = listX(), tw = left() + W - 8 - tx;
-        if (umbrella != null) NenUI.fitText(g, this.font, tr(open ? "umbrella" : "umbrella_closed", Component.translatable(umbrella.nameKey())), tx, y, tw, color);
+        NenUI.fitText(g, this.font, tr("umbrella", Component.translatable(umbrella.nameKey())), tx, y, tw, color);
         g.fill(tx, y + 12, tx + tw, y + 13, EDGE);
-        if (!open) trial(g, cap, tx, y + 24, tw);
+        if (cap != null && refusal(cap) == null) today(g, cap, tx, todayY());
     }
 
-    /** Lo que pide antes de enseñarte nada, y cómo se hace. */
-    private void trial(GuiGraphics g, INenCapability cap, int x, int y, int w) {
-        MentorMissions.Spec s = MentorMissions.spec(id);
-        if (s == null || cap == null) return;
-        boolean done = cap.hasCompletedTrust(id);
-        int progress = done ? s.required() : id.equals(cap.getTrustMentor()) ? Math.min(cap.getTrustProgress(), s.required()) : 0;
-        g.drawString(this.font, tr("trial"), x, y, DIM, false);
-        y = lines(g, Component.literal(s.desc()), x, y + 14, w, 3, done ? GOOD : TEXT) + 8;
-        bar(g, x, y, w, 6, progress / (float) Math.max(1, s.required()), done ? GOOD : GOLD);
-        String count = done ? "✔" : progress + " / " + s.required();
-        g.drawString(this.font, count, x + w - this.font.width(count), y + 10, done ? GOOD : GOLD, false);
-        y = lines(g, done ? tr("earned") : tr("how." + s.kind().name().toLowerCase(java.util.Locale.ROOT)), x, y + 28, w, 4, DIM) + 6;
-        if (umbrella == null) return;
-        // Un vistazo a lo que hay detrás.
-        for (int i = 0; i < umbrella.nodes().size(); i++) {
-            HatsuTechnique tech = HatsuRegistry.get(umbrella.nodes().get(i).techniqueId());
-            if (tech == null) continue;
-            int tx = x + i * (w / 3);
-            g.fill(tx, y, tx + w / 3 - 4, y + 44, CELL);
-            HatsuIcons.draw(g, tech, tx + (w / 3 - 4) / 2 - 11, y + 5, 22);
-            Component name = Component.translatable(tech.nameKey());
-            int tw = Math.min(w / 3 - 10, this.font.width(name));
-            NenUI.fitText(g, this.font, name, tx + (w / 3 - 4 - tw) / 2, y + 32, w / 3 - 10, DIM);
-        }
+    /** Lo que queda por hacer hoy con él: el detalle de cada botón. */
+    private void today(GuiGraphics g, INenCapability cap, int x, int y) {
+        NenConfig cfg = NenConfig.COMMON;
+        int w = listW();
+        g.drawString(this.font, tr("today"), x, y, GOLD, false);
+        boolean lesson = left(cap, BondState.Daily.LESSON), duel = left(cap, BondState.Daily.DUEL), gift = left(cap, BondState.Daily.GIFT);
+        note(g, lesson ? tr("lesson.gain", Component.translatable(teacher.lesson.attribute.key()), cfg.bondLesson[2].get()) : tr("tomorrow"), x, y + 31, w, lesson);
+        int rest = cap.getSparCooldownTicks() / 20;
+        note(g, rest > 0 ? tr("duel.rest", rest) : duel ? tr("duel.gain", cfg.bondDuelWin.get()) : tr("duel.done"), x, y + 61, w, rest <= 0 && duel);
+        int value = Bonds.giftValue(teacher, me().getMainHandItem());
+        note(g, !gift ? tr("tomorrow") : value > 0 ? tr("gift.gain", me().getMainHandItem().getHoverName(), value)
+                : Bonds.is(cap, teacher, Bonds.Level.CONOCIDO) ? tr("gift.likes", new ItemStack(teacher.favourite()).getHoverName()) : tr("gift.hold"),
+                x, y + 91, w, gift && value > 0);
     }
 
-    private static boolean learned(HatsuTechnique t) {
-        INenCapability cap = ClientNenData.localPlayer();
-        return cap != null && cap.hasLearnedHatsu(t.id());
-    }
+    private void note(GuiGraphics g, Component text, int x, int y, int w, boolean good) { NenUI.fitText(g, this.font, text, x + 2, y, w - 4, good ? GOOD : DIM); }
 
-    private static boolean ranked(HatsuTechnique t) {
-        INenCapability cap = ClientNenData.localPlayer();
-        return cap != null && t.rank().canTrain(cap.getHunterRank());
-    }
+    private boolean left(INenCapability cap, BondState.Daily what) { return Bonds.left(me(), cap, teacher, what); }
+
+    // ── Sus técnicas ──────────────────────────────────────────────────────────
 
     @Override
     protected void row(GuiGraphics g, int i, int x, int y, int w, int h, boolean on, boolean hover) {
-        HatsuTechnique t = techniques.get(i);
-        boolean learned = learned(t), can = ranked(t);
-        cell(g, x, y, w, h, on, hover, learned ? GOOD : can ? GOLD : OFF);
+        INenCapability cap = ClientNenData.localPlayer();
+        HatsuUmbrellas.Node node = umbrella.nodes().get(i);
+        HatsuTechnique t = HatsuRegistry.get(node.techniqueId());
+        if (cap == null || t == null) return;
+        boolean learned = cap.hasLearnedHatsu(t.id()), ready = isOpen(cap) && Learning.ready(me(), cap, umbrella, node);
+        cell(g, x, y, w, h, on && isOpen(cap), hover, learned ? GOOD : ready ? GOLD : OFF);
         HatsuIcons.draw(g, t, x + 5, y + (h - 16) / 2, 16);
-        NenUI.fitText(g, this.font, Component.translatable(t.nameKey()), x + 26, y + h / 2 - 4, w - (learned ? 42 : 30), learned ? GOOD : can ? TEXT : OFF);
+        NenUI.fitText(g, this.font, Component.translatable(t.nameKey()), x + 26, y + h / 2 - 4, w - (learned ? 42 : 30), learned ? GOOD : ready ? TEXT : DIM);
         if (learned) g.drawString(this.font, "✔", x + w - 12, y + h / 2 - 4, GOOD, false);
     }
 
     @Override
     protected void detail(GuiGraphics g, int i, int x, int y, int w, int h, int mouseX, int mouseY) {
-        HatsuTechnique t = techniques.get(i);
         INenCapability cap = ClientNenData.localPlayer();
+        if (cap == null) return;
+        Component no = refusal(cap);
+        if (no != null) {
+            g.drawString(this.font, tr("refused"), x, y, DIM, false);
+            y = lines(g, no, x, y + 14, w, 8, BAD) + 8;
+            lines(g, teacher.where(), x, y, w, 3, DIM);
+            return;
+        }
+        if (!isOpen(cap)) {
+            trial(g, cap, x, y, w);
+            return;
+        }
+        HatsuUmbrellas.Node node = umbrella.nodes().get(i);
+        HatsuTechnique t = HatsuRegistry.get(node.techniqueId());
+        if (t == null) return;
         int color = 0xFF000000 | t.type().getColor();
-        stage(g, x, y, w, 58, color);
-        NenUI.glow(g, x + w / 2, y + 28, 18, color, 70, 6);
-        HatsuIcons.draw(g, t, x + w / 2 - 20, y + 9, 40);
-        y = lines(g, Component.translatable(t.nameKey()), x, y + 65, w, 2, color) + 2;
-        y = lines(g, Component.translatable(t.descKey()), x, y, w, 6, TEXT) + 5;
-        if (learned(t) || cap == null) return;
-        int cost = Math.round(t.trainingCost());
-        boolean enough = cap.getCurrentAura() >= cost;
-        g.drawString(this.font, tr("cost", cost), x, y, enough ? GOOD : BAD, false);
-        if (!ranked(t)) lines(g, tr("rank", t.rank().getMinHunterRank().getDisplayName()), x, y + 12, w, 2, BAD);
+        stage(g, x, y, w, 46, color);
+        HatsuIcons.draw(g, t, x + 7, y + 7, 32);
+        lines(g, Component.translatable(t.nameKey()), x + 46, y + 9, w - 50, 3, color);
+        y = lines(g, Component.translatable(t.descKey()), x, y + 53, w, 4, TEXT) + 5;
+        if (cap.hasLearnedHatsu(t.id())) return;
+        for (Learning.Need need : Learning.needs(me(), cap, umbrella, node)) y = need(g, need.what(), need.amount(), need.met(), x, y, w);
     }
+
+    /** Lo que pide antes de abrir su rama, y cómo se hace. */
+    private void trial(GuiGraphics g, INenCapability cap, int x, int y, int w) {
+        boolean done = Bonds.passed(cap, teacher);
+        int progress = Bonds.trialProgress(cap, teacher);
+        g.drawString(this.font, tr("trial"), x, y, DIM, false);
+        y = lines(g, teacher.trialText(), x, y + 14, w, 4, done ? GOOD : TEXT) + 6;
+        bar(g, x, y, w, 6, progress / (float) teacher.times, done ? GOOD : GOLD);
+        String count = done ? "✔" : progress + " / " + teacher.times;
+        g.drawString(this.font, count, x + w - this.font.width(count), y + 10, done ? GOOD : GOLD, false);
+        y += 26;
+        if (Learning.isTooFar(cap, teacher)) lines(g, tr("too_far", HatsuTechnique.OPPOSITE_TYPE_MIN_LEVEL), x, y, w, 5, BAD);
+        else if (done) lines(g, tr("earned"), x, y, w, 5, TEXT);
+        else if (teacher.trial == Teacher.Trial.LESSONS) {
+            g.drawString(this.font, teacher.lesson.label(), x, y, GOLD, false);
+            lines(g, teacher.lesson.how(), x, y + 12, w, 6, DIM);
+        } else lines(g, tr("how." + teacher.trial.name().toLowerCase(Locale.ROOT)), x, y, w, 6, DIM);
+    }
+
+    // ── Botones ───────────────────────────────────────────────────────────────
 
     @Override
     protected List<Act> acts() {
-        int x = open ? detailX() : listX(), w = left() + W - 8 - x, y = top() + H - 26;
         INenCapability cap = ClientNenData.localPlayer();
-        if (cap == null) return List.of();
-        if (!open) {
-            return List.of(new Act(tr("begin", Component.translatable(umbrella.nameKey())), x, y, w, 18, cap.hasCompletedTrust(id), () -> {
-                PacketDistributor.sendToServer(new StartUmbrellaPacket(mentor.getId()));
+        List<Act> out = new ArrayList<>();
+        if (cap == null || refusal(cap) != null) return out;
+        int lx = listX(), lw = listW(), ty = todayY() + 11;
+        out.add(new Act(tr("lesson", teacher.lesson.label()), lx, ty, lw, 18, left(cap, BondState.Daily.LESSON), () -> {
+            ask(Action.LESSON);
+            onClose();
+        }));
+        out.add(new Act(tr("duel"), lx, ty + 30, lw, 18, cap.getSparCooldownTicks() <= 0, () -> {
+            ask(Action.DUEL);
+            onClose();
+        }));
+        out.add(new Act(tr("gift"), lx, ty + 60, lw, 18, left(cap, BondState.Daily.GIFT) && Bonds.giftValue(teacher, me().getMainHandItem()) > 0, () -> ask(Action.GIFT)));
+
+        int x = detailX(), w = detailW(), y = top() + H - 26;
+        if (isOpen(cap)) {
+            HatsuUmbrellas.Node node = umbrella.nodes().get(Math.min(sel, count() - 1));
+            boolean known = cap.hasLearnedHatsu(node.techniqueId());
+            out.add(new Act(tr(known ? "known" : "learn"), x, y, w, 18, Learning.ready(me(), cap, umbrella, node),
+                    () -> PacketDistributor.sendToServer(new LearnUmbrellaNodePacket(umbrella.id(), node.techniqueId()))));
+        } else if (Bonds.passed(cap, teacher)) {
+            out.add(new Act(tr("begin"), x, y, w, 18, Learning.canOpen(me(), cap, teacher), () -> {
+                ask(Action.OPEN);
                 onClose();
             }));
+        } else if (teacher.trial == Teacher.Trial.PAY) {
+            out.add(new Act(tr("pay", String.format("%,d", Bonds.price())), x, y, w, 18, cap.getJenny() >= Bonds.price(), () -> ask(Action.PAY)));
         }
-        if (techniques.isEmpty()) return List.of();
-        HatsuTechnique t = techniques.get(sel);
-        boolean known = learned(t);
-        return List.of(new Act(tr(known ? "known" : "learn"), x, y, w, 18, !known && ranked(t) && cap.getCurrentAura() >= t.trainingCost(),
-                () -> PacketDistributor.sendToServer(new LearnHatsuPacket(mentor.getId(), t.id()))));
-    }
-
-    @Override
-    protected void late(GuiGraphics g, int over, int mouseX, int mouseY) {
-        if (open) NenUI.fitText(g, this.font, tr("sparring"), listX(), top() + H - 20, listW(), DIM);
+        return out;
     }
 }

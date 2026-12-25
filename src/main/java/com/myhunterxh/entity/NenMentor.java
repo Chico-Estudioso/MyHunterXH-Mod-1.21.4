@@ -5,10 +5,12 @@ import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.hatsu.HatsuImpact;
 import com.myhunterxh.hatsu.MentorRank;
-import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.mentor.Bonds;
+import com.myhunterxh.mentor.Teacher;
+import com.myhunterxh.mentor.lesson.Lesson;
 import com.myhunterxh.network.OpenTrainingPacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -64,6 +66,18 @@ public abstract class NenMentor extends AbstractNenNpc {
 
     private enum SparEnd { WIN, LOSE, DRAW, CANCELLED }
 
+    /** La lección que está dando, o null. */
+    private Lesson lesson;
+    /** Es una silueta de la lección de Sombras: no se guarda, no pega y desaparece con ella. */
+    private boolean shade;
+    /** Tick hasta el que sigue con la rodilla en el suelo; 0 si está de pie. */
+    private int kneelUntil;
+    /** Quién le ha dado un golpe sin querer, y cuándo: el segundo ya va en serio. */
+    private java.util.UUID warned;
+    private int warnedAt;
+    /** Ticks que lleva enfadado sin nadie delante. */
+    private int alone;
+
     protected NenMentor(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         this.setPersistenceRequired();
@@ -95,17 +109,85 @@ public abstract class NenMentor extends AbstractNenNpc {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(0, new BusyGoal());
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2, true));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        // El re-targeting hostil se gestiona manualmente en hurtServer (setTarget).
+        // De un monstruo se defiende solo; contra quien juega decide hurtServer.
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this) {
+            @Override
+            public boolean canUse() { return !(mob.getLastHurtByMob() instanceof Player) && super.canUse(); }
+        });
         // Comportamiento pacífico (stroll, look) heredado de AbstractNenNpc
         super.registerGoals();
+    }
+
+    /** Mientras da clase, o con la rodilla en el suelo, no se mueve por su cuenta. */
+    private final class BusyGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        BusyGoal() { setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+
+        @Override
+        public boolean canUse() { return lesson != null || isKneeling(); }
+
+        @Override
+        public boolean isInterruptable() { return false; }
+    }
+
+    // ── Clase, visitas y rodilla ──────────────────────────────────────────────
+
+    public void setLesson(Lesson lesson) { this.lesson = lesson; }
+
+    /** Se convierte en una silueta de una lección. */
+    public void makeShade(Lesson of) {
+        shade = true;
+        lesson = of;
+    }
+
+    /** Vino por una llamada: se va solo y no se guarda. */
+    public boolean isVisiting() { return getPersistentData().getBoolean(com.myhunterxh.phone.Visits.VISITOR); }
+
+    private boolean isKneeling() { return kneelUntil > 0; }
+
+    /** Ocupado: en clase, en un duelo, enfadado o recuperando el aliento. */
+    public boolean isBusy() { return lesson != null || sparring || isMentorHostile() || isKneeling(); }
+
+    @Override
+    public boolean shouldBeSaved() { return !shade && !isVisiting() && super.shouldBeSaved(); }
+
+    /** Se acabó la pelea: hinca la rodilla y, al poco, se levanta como si nada. Un instructor no se muere. */
+    private void kneel(ServerLevel level) {
+        LivingEntity foe = getTarget();
+        calm();
+        setPosture(Posture.KNEEL);
+        kneelUntil = tickCount + 100;
+        getNavigation().stop();
+        level.playSound(null, blockPosition(), ModSounds.vanilla("entity.player.attack.knockback"), SoundSource.NEUTRAL, 0.8F, 0.7F);
+        if (foe instanceof ServerPlayer p) p.displayClientMessage(Component.translatable("mentor.myhunterxh.yield", getDisplayName()), false);
+    }
+
+    private void calm() {
+        setHostile(false);
+        setTarget(null);
+        warned = null;
+        alone = 0;
+        applyStats(null, false);
     }
 
     // ── Combate ───────────────────────────────────────────────────────────────
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (lesson != null && source.getEntity() == lesson.player && lesson.hasBegun()) lesson.hit(this);
+        if ((lesson != null || isKneeling()) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
+        // Un golpe suelto puede ser un descuido: avisa. Con el segundo ya sabe a qué has venido.
+        if (!isBoss() && !isNoAi() && !sparring && !isMentorHostile() && source.getEntity() instanceof ServerPlayer p) {
+            if (!p.getUUID().equals(warned) || tickCount - warnedAt > 200) {
+                warned = p.getUUID();
+                warnedAt = tickCount;
+                p.displayClientMessage(Component.translatable("mentor.myhunterxh.warning", getDisplayName()), true);
+                triggerAnim("stagger");
+                return false;
+            }
+            if (tickCount - warnedAt < 10) return false; // sigue siendo el mismo golpe
+        }
         boolean result = super.hurtServer(level, source, amount);
         if (result && source.getEntity() instanceof Player attacker) {
             // En sparring el mentor NO se vuelve hostil: mantiene el duelo no letal.
@@ -132,6 +214,23 @@ public abstract class NenMentor extends AbstractNenNpc {
         super.customServerAiStep(level);
         if (!rankStatsApplied) applyStats(null, false);
         if (isBoss()) return;
+        if (isKneeling()) {
+            if (tickCount >= kneelUntil) {
+                kneelUntil = 0;
+                setPosture(Posture.NONE);
+            }
+            return;
+        }
+        if (lesson != null) return;
+        if (!sparring && getHealth() <= com.myhunterxh.nen.system.Sparring.koThreshold(this)) {
+            kneel(level);
+            return;
+        }
+        if (isMentorHostile()) {
+            LivingEntity foe = getTarget();
+            alone = foe != null && foe.isAlive() && distanceTo(foe) < 40 ? 0 : alone + 1;
+            if (alone > 100) calm();
+        }
         if (sparring) {
             tickSpar(level);
             // Los retadores de Nen (Coliseo 200+) lanzan Hatsu durante el duelo (no letal).
@@ -236,6 +335,8 @@ public abstract class NenMentor extends AbstractNenNpc {
      */
     public void startBossFight(ServerPlayer challenger, double hpMult, double attack, double speed, double scale) {
         this.sparring = false;
+        this.lesson = null;
+        this.kneelUntil = 0;
         setHostile(true);
         applyStats(challenger, true);
         double health = getAttributeValue(Attributes.MAX_HEALTH);
@@ -332,94 +433,23 @@ public abstract class NenMentor extends AbstractNenNpc {
     /** Ids de las técnicas Hatsu que este mentor puede enseñar (orden de menú). */
     public abstract List<String> getTaughtTechniqueIds();
 
-    /** Rango mínimo de Cazador para que el mentor hable contigo. */
-    public HunterRank getMinInteractRank() {
-        return HunterRank.HUNTER;
-    }
-
-    /** True si el mentor exige la carta de acceso (Silva). */
-    public boolean requiresAccessCard() {
-        return false;
-    }
-
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (isMentorHostile()) {
-            player.displayClientMessage(
-                    Component.translatable("mentor.myhunterxh.busy", getDisplayName()), true);
+        Teacher teacher = Teacher.of(this);
+        if (hand != InteractionHand.MAIN_HAND || teacher == null || shade) return InteractionResult.PASS;
+        if (!(player instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
+        if (isBusy()) {
+            p.displayClientMessage(Component.translatable("mentor.myhunterxh.busy", getDisplayName()), true);
             return InteractionResult.SUCCESS;
         }
-        if (!level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
-            INenCapability cap = NenCapabilityProvider.get(serverPlayer);
-            if (!cap.isNenUnlocked() || cap.getHunterRank().ordinal() < getMinInteractRank().ordinal()) {
-                serverPlayer.displayClientMessage(
-                        Component.translatable("mentor.myhunterxh.not_worthy"), true);
-                return InteractionResult.SUCCESS;
-            }
-            if (requiresAccessCard() && !serverPlayer.getInventory()
-                    .contains(com.myhunterxh.common.registry.ModItems.SILVA_CARD.get().getDefaultInstance())) {
-                serverPlayer.displayClientMessage(
-                        Component.translatable("mentor.myhunterxh.need_card"), true);
-                return InteractionResult.SUCCESS;
-            }
-            // Entrega de misión de confianza: clic derecho con el item pedido por el mentor.
-            if (hand == InteractionHand.MAIN_HAND) {
-                String dmid = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
-                        .getKey(getType()).getPath();
-                if (com.myhunterxh.hatsu.umbrella.MentorTrust.onDeliver(
-                        serverPlayer, cap, dmid, serverPlayer.getMainHandItem())) {
-                    triggerAnim("greet");
-                    return InteractionResult.SUCCESS;
-                }
-            }
-            // Regalo: clic derecho con un objeto valioso sobre un mentor invocado sube su lealtad
-            // (los mentores son muy fuertes, así que la lealtad no depende solo de vencerlos).
-            if (hand == InteractionHand.MAIN_HAND
-                    && this.getPersistentData().getBoolean("PhoneSummon")) {
-                net.minecraft.world.item.ItemStack held = serverPlayer.getMainHandItem();
-                if (isGift(held)) {
-                    held.shrink(1);
-                    String mid = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
-                            .getKey(getType()).getPath();
-                    cap.addMentorLoyalty(mid, NenConfig.COMMON.mentorLoyaltyPerGift.get());
-                    NenCapabilityProvider.sync(serverPlayer);
-                    serverPlayer.sendSystemMessage(Component.literal("§d♥ Lealtad con "
-                            + getDisplayName().getString() + ": " + cap.getMentorLoyalty(mid)));
-                    triggerAnim("greet");
-                    return InteractionResult.SUCCESS;
-                }
-            }
-            // Shift + interactuar: reta al mentor a un sparring no letal en vez de entrenar.
-            if (serverPlayer.isShiftKeyDown()) {
-                startSpar(serverPlayer, false);
-                return InteractionResult.SUCCESS;
-            }
-            triggerAnim("greet");
-            String mid = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
-                    .getKey(getType()).getPath();
-            com.myhunterxh.hatsu.umbrella.HatsuUmbrellas.Umbrella umb =
-                    com.myhunterxh.hatsu.umbrella.HatsuUmbrellas.forMentor(mid);
-            boolean umbrellaUnlocked = umb != null && cap.hasUnlockedUmbrella(umb.id());
-            // Si el paraguas no está desbloqueado, activa (acepta) su misión de confianza de caza/entrega.
-            if (umb != null && !umbrellaUnlocked) {
-                com.myhunterxh.hatsu.umbrella.MentorTrust.accept(serverPlayer, cap, mid);
-            }
-            PacketDistributor.sendToPlayer(serverPlayer, new OpenTrainingPacket(this.getId(), umbrellaUnlocked));
-        }
+        INenCapability cap = NenCapabilityProvider.get(p);
+        triggerAnim("greet");
+        if (Bonds.refusal(p, cap, teacher) == null) Bonds.meet(p, cap, teacher);
+        // Agachado y con algo en la mano: es un regalo.
+        if (p.isShiftKeyDown() && Bonds.knows(cap, teacher) && Bonds.gift(p, cap, teacher, p.getMainHandItem())) return InteractionResult.SUCCESS;
+        NenCapabilityProvider.sync(p);
+        PacketDistributor.sendToPlayer(p, new OpenTrainingPacket(getId()));
         return InteractionResult.SUCCESS;
-    }
-
-    /** Objetos válidos como regalo para subir lealtad (materiales valiosos). */
-    private static boolean isGift(net.minecraft.world.item.ItemStack s) {
-        if (s.isEmpty()) return false;
-        var i = s.getItem();
-        return i == net.minecraft.world.item.Items.GOLD_INGOT
-                || i == net.minecraft.world.item.Items.GOLD_BLOCK
-                || i == net.minecraft.world.item.Items.EMERALD
-                || i == net.minecraft.world.item.Items.EMERALD_BLOCK
-                || i == net.minecraft.world.item.Items.DIAMOND
-                || i == net.minecraft.world.item.Items.DIAMOND_BLOCK
-                || i == net.minecraft.world.item.Items.NETHERITE_INGOT;
     }
 
     // ── Sparring (duelo no letal) ───────────────────────────────────────────────
@@ -429,8 +459,10 @@ public abstract class NenMentor extends AbstractNenNpc {
      * Devuelve true si el duelo arranco. Si {@code arena} es true, omite el mensaje de
      * entrenamiento (el Coliseo pone su propio mensaje).
      */
+    public boolean startDuel(ServerPlayer player) { return startSpar(player, false); }
+
     private boolean startSpar(ServerPlayer player, boolean arena) {
-        if (sparring || isMentorHostile()) return false;
+        if (isBusy() || isBoss() || com.myhunterxh.mentor.lesson.Lessons.of(player) != null) return false;
         if (com.myhunterxh.nen.system.Sparring.isSparring(player)) {
             player.displayClientMessage(Component.translatable("mentor.myhunterxh.already_dueling"), true);
             return false;
@@ -536,29 +568,7 @@ public abstract class NenMentor extends AbstractNenNpc {
                 cap.addSparWins(1); // metrica de logros de Nen
                 com.myhunterxh.nen.system.HunterAttributes.train(player, cap,
                         com.myhunterxh.nen.HunterAttribute.FUERZA, NenConfig.COMMON.attrEffortSpar.get());
-                // Misión de confianza: si la del mentor es de sparring, vencerle la completa.
-                String tmid = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
-                        .getKey(getType()).getPath();
-                com.myhunterxh.hatsu.umbrella.MentorTrust.onSparWin(player, cap, tmid);
-                // Transfusión (Ciencia Quimera): vencer a un mentor te entrega un vial de su tipo de
-                // aura. Es la vía para conseguir viales de tipos no afines al tuyo. El cooldown de spar
-                // limita el ritmo de forma natural.
-                net.minecraft.world.item.ItemStack vial =
-                        com.myhunterxh.items.AuraVialItem.create(getMentorType(), 1);
-                if (!player.getInventory().add(vial)) player.drop(vial, false);
-                player.displayClientMessage(Component.translatable("quimera.myhunterxh.transfusion",
-                        Component.translatable("nen.myhunterxh.type." + getMentorType().getSerialName())), true);
                 msg = Component.translatable("mentor.myhunterxh.spar_win", getDisplayName());
-                // Lealtad: superar a un mentor invocado por el Teléfono refuerza el vínculo.
-                if (this.getPersistentData().getBoolean("PhoneSummon")) {
-                    String mid = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
-                            .getKey(getType()).getPath();
-                    // Los mentores son muy fuertes: vencer a uno de rango alto da más lealtad.
-                    int gain = NenConfig.COMMON.mentorLoyaltyPerSpar.get() * (1 + getMentorRank().ordinal());
-                    cap.addMentorLoyalty(mid, gain);
-                    player.sendSystemMessage(Component.literal("§d♥ Lealtad con "
-                            + getDisplayName().getString() + ": " + cap.getMentorLoyalty(mid)));
-                }
             }
             case LOSE -> {
                 // El jugador queda KO pero no muere: se recupera a media vida.
@@ -566,6 +576,15 @@ public abstract class NenMentor extends AbstractNenNpc {
                 msg = Component.translatable("mentor.myhunterxh.spar_lose", getDisplayName());
             }
             default -> msg = Component.translatable("mentor.myhunterxh.spar_draw");
+        }
+        Teacher teacher = Teacher.of(this);
+        if (teacher != null && outcome != SparEnd.DRAW) {
+            // Quien pierde se queda con la rodilla en el suelo un momento.
+            if (outcome == SparEnd.WIN) {
+                setPosture(Posture.KNEEL);
+                kneelUntil = tickCount + 60;
+            }
+            Bonds.duelDone(player, cap, teacher, outcome == SparEnd.WIN);
         }
         if (xp > 0) {
             cap.addHunterXP(xp);

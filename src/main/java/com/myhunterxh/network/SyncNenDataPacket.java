@@ -69,8 +69,9 @@ public record SyncNenDataPacket(
         Map<String, Integer> abilityUsage,
         List<String> unlockedUmbrellas,
         List<String> completedTrust,
-        String trustMentor,
-        int trustProgress,
+        List<String> defeatedBosses,
+        List<String> mentorContacts,
+        net.minecraft.nbt.CompoundTag bonds,
         List<String> learnedUpgrades,
         Map<String, Integer> ownedCards,
         boolean hatsuTreeUnlocked,
@@ -142,8 +143,9 @@ public record SyncNenDataPacket(
                 new HashMap<>(cap.getAbilityUsage()),
                 new ArrayList<>(cap.getUnlockedUmbrellas()),
                 new ArrayList<>(cap.getCompletedTrust()),
-                cap.getTrustMentor(),
-                cap.getTrustProgress(),
+                new ArrayList<>(cap.getDefeatedBosses()),
+                new ArrayList<>(cap.getMentorContacts()),
+                cap.bonds().save(),
                 new ArrayList<>(cap.getLearnedUpgrades()),
                 new HashMap<>(cap.getOwnedCards()),
                 cap.isHatsuTreeUnlocked(),
@@ -215,8 +217,11 @@ public record SyncNenDataPacket(
         cap.getUnlockedUmbrellas().addAll(unlockedUmbrellas);
         cap.getCompletedTrust().clear();
         cap.getCompletedTrust().addAll(completedTrust);
-        cap.setTrustMentor(trustMentor);
-        cap.setTrustProgress(trustProgress);
+        cap.getDefeatedBosses().clear();
+        cap.getDefeatedBosses().addAll(defeatedBosses);
+        cap.getMentorContacts().clear();
+        cap.getMentorContacts().addAll(mentorContacts);
+        cap.bonds().load(bonds);
         cap.getLearnedUpgrades().clear();
         cap.getLearnedUpgrades().addAll(learnedUpgrades);
         cap.getOwnedCards().clear();
@@ -238,7 +243,7 @@ public record SyncNenDataPacket(
     /** La lealtad con cada mentor de paraguas: el árbol la necesita para decir qué falta. */
     private static Map<String, Integer> loyalties(INenCapability cap) {
         Map<String, Integer> out = new HashMap<>();
-        for (var u : com.myhunterxh.hatsu.umbrella.HatsuUmbrellas.all()) out.put(u.mentorId(), cap.getMentorLoyalty(u.mentorId()));
+        for (var t : com.myhunterxh.mentor.Teacher.values()) out.put(t.id, cap.getMentorLoyalty(t.id));
         return out;
     }
 
@@ -314,8 +319,9 @@ public record SyncNenDataPacket(
         for (String id : p.completedTrust) {
             buf.writeUtf(id);
         }
-        buf.writeUtf(p.trustMentor);
-        buf.writeVarInt(p.trustProgress);
+        buf.writeCollection(p.defeatedBosses, net.minecraft.network.FriendlyByteBuf::writeUtf);
+        buf.writeCollection(p.mentorContacts, net.minecraft.network.FriendlyByteBuf::writeUtf);
+        buf.writeNbt(p.bonds);
         buf.writeVarInt(p.learnedUpgrades.size());
         for (String id : p.learnedUpgrades) {
             buf.writeUtf(id);
@@ -398,8 +404,9 @@ public record SyncNenDataPacket(
                 readStringIntMap(buf),
                 readStringList(buf),
                 readStringList(buf),
-                buf.readUtf(),
-                buf.readVarInt(),
+                readStringList(buf),
+                readStringList(buf),
+                buf.readNbt(),
                 readStringList(buf),
                 readStringIntMap(buf),
                 buf.readBoolean(),

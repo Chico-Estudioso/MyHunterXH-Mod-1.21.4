@@ -177,6 +177,49 @@ Diseño y mapa: [`DISENO-CONTINENTE-OSCURO.md`](DISENO-CONTINENTE-OSCURO.md).
 | X2 | Las cinco calamidades con cuerpo | ⛔ Falta Blockbench |
 | X3 | Detrás de la Segunda Muralla | 🎨 Próxima actualización grande |
 
+### Bloque 11 — Instructores y teléfono
+
+Diseño: [`DISENO-INSTRUCTORES.md`](DISENO-INSTRUCTORES.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| I1 | Uno de cada, y no mueren | 🔨 | #309 |
+| I2 | Cuándo enseña cada uno, según la historia | 🔨 | #309 |
+| I3 | El vínculo | 🔨 | #309 |
+| I4 | Seis lecciones | 🔨 | #309 |
+| I5 | Teléfono: llamadas, agenda y GPS | 🔨 | #309 |
+| I6 | Coliseo con luchadores propios | 🔨 | #309 |
+
+### Bloque 12 — Tu clan
+
+Diseño: [`DISENO-CLAN.md`](DISENO-CLAN.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| L1 | Fundarlo | 🎨 | #309 |
+| L2 | La gente | 🎨 | #309 |
+| L3 | Oficios | 🎨 | #309 |
+| L4 | Obras | 🎨 | #309 |
+| L5 | Dojo | 🎨 | #309 |
+| L6 | Exámenes y rangos | 🎨 | #309 |
+| L7 | Misiones y expediciones | 🎨 | #309 |
+| L8 | Pantalla del clan | 🎨 | #309 |
+
+### Bloque 13 — Más allá
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| Z1–Z5 | Dimensión sin fin, enemigos de mucho nivel, Boss Rush y retos | ⬜ | |
+
+### Bloque 14 — Razas y prestigio
+
+Anotado en [`DISENO-RAZAS-Y-PRESTIGIO.md`](DISENO-RAZAS-Y-PRESTIGIO.md).
+
+| Código | Qué | Estado |
+|---|---|---|
+| R1 | Cambiar de raza al renacer | ⛔ Falta Blockbench |
+| R2 | Más variedad en cada prestigio | 🎨 |
+
 ### En paralelo
 
 | Código | Qué | Estado |

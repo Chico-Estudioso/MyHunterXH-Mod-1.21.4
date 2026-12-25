@@ -418,7 +418,7 @@ Jugadas en el servidor de pruebas (`ExpeditionCheck`), una vez sin moverse y otr
 | Pap | pierde en 28 s, 11 golpes | gana, 0 golpes |
 | Zobae | pierde en 102 s, 28 golpes: levanta dos veces a quien cae | gana, 0 golpes |
 
-Todo se puede esquivar, y nadie gana quedándose quieto. Una persona fallará algo: ahí está la dificultad, y es lo que falta por ver jugando (T105).
+Todo se puede esquivar, y nadie gana quedándose quieto. Una persona fallará algo: ahí está la dificultad, y es lo que falta por ver jugando (T104).
 
 **Premio** por liberar: 2.500 de experiencia y 400 Jenny por el número del distrito. Los seis suman 52.500. Quien llega
 con nivel 60 sube a 65, 74, 86, 99 y 100: el quinto distrito ya lo deja en lo más alto.
