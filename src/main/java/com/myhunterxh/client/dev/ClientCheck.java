@@ -10,7 +10,9 @@ import com.myhunterxh.client.screen.ForgeScreen;
 import com.myhunterxh.client.screen.GearScreen;
 import com.myhunterxh.client.screen.HarvestScreen;
 import com.myhunterxh.client.screen.HuntBookScreen;
+import com.myhunterxh.dimension.continent.ContinentSite;
 import com.myhunterxh.entity.CarcassEntity;
+import com.myhunterxh.expedition.ExpeditionAccess;
 import com.myhunterxh.hunt.Grade;
 import com.myhunterxh.hunt.HuntForge;
 import com.myhunterxh.hunt.HuntSet;
@@ -113,6 +115,12 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
+import java.util.Optional;
+import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
+import net.minecraft.world.level.levelgen.WorldDimensions;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -130,6 +138,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.imageio.ImageIO;
@@ -143,9 +152,10 @@ import javax.imageio.ImageIO;
 public final class ClientCheck {
 
     private static final boolean ON = Boolean.getBoolean("myhunterxh.clientCheck");
-    private static final int MAX_TICKS = 20 * 60 * 11;
+    private static final int MAX_TICKS = 20 * 60 * 20;
 
-    private record Step(int delay, Runnable action) {}
+    /** Espera {@code delay} ticks y, si hay algo que comprobar, hasta que se cumpla o pasen {@code most}. */
+    private record Step(int delay, BooleanSupplier ready, int most, Runnable action) {}
 
     private static final List<Step> STEPS = new ArrayList<>();
     private static final List<String> ERRORS = new ArrayList<>();
@@ -185,7 +195,7 @@ public final class ClientCheck {
         }
         if (step >= STEPS.size()) return;
         Step now = STEPS.get(step);
-        if (waited++ < now.delay) return;
+        if (waited++ < now.delay || waited < now.most && !now.ready.getAsBoolean()) return;
         waited = 0;
         step++;
         try {
@@ -200,14 +210,23 @@ public final class ClientCheck {
         WorldDataConfiguration data = WorldDataConfiguration.DEFAULT;
         LevelSettings settings = new LevelSettings("prueba", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
                 new GameRules(data.enabledFeatures()), data);
-        mc.createWorldOpenFlows().createFreshLevel("prueba", settings, new WorldOptions(287L, false, false),
-                registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value()
-                        .createWorldDimensions(), mc.screen);
+        mc.createWorldOpenFlows().createFreshLevel("prueba", settings, new WorldOptions(287L, true, false),
+                ClientCheck::dimensions, mc.screen);
     }
 
     // ── Guion ─────────────────────────────────────────────────────────────────
 
-    private static void then(int delay, Runnable action) { STEPS.add(new Step(delay, action)); }
+    /** El mundo plano sin aldeas, que se colarían en las fotos; las demás dimensiones, con todo lo construido. */
+    private static WorldDimensions dimensions(HolderLookup.Provider registries) {
+        WorldDimensions all = registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions();
+        FlatLevelGeneratorSettings flat = ((FlatLevelSource) all.overworld()).settings();
+        return all.replaceOverworldGenerator(registries, new FlatLevelSource(flat.withBiomeAndLayers(flat.getLayersInfo(),
+                Optional.of(HolderSet.empty()), flat.getBiome())));
+    }
+
+    private static void then(int delay, Runnable action) { STEPS.add(new Step(delay, () -> true, 0, action)); }
+
+    private static void when(BooleanSupplier ready, int most, Runnable action) { STEPS.add(new Step(20, ready, most, action)); }
 
     private static void server(Consumer<ServerPlayer> action) {
         Minecraft mc = Minecraft.getInstance();
@@ -443,6 +462,7 @@ public final class ClientCheck {
                 {"meruem", "aura_beam"}, {"meruem", "gungi"}, {"meruem", "supernova"}};
         for (String[] shot : shots) boss(mc, shot[0], shot[1], BossMode.NORMAL);
         boss(mc, "razor", "ball_rain", BossMode.EMPOWERED);
+        continent(mc);
         then(10, () -> finish(mc));
     }
 
@@ -624,6 +644,57 @@ public final class ClientCheck {
             NenCapabilityProvider.sync(p);
             p.setGameMode(GameType.CREATIVE);
         }));
+    }
+
+    /** El Continente Oscuro tal como lo dibuja el juego, desde lejos: hace falta más distancia de visión que en el resto. */
+    private static void continent(Minecraft mc) {
+        then(5, () -> server(p -> {
+            if (BossArena.isInFight(p.getUUID())) BossArena.forfeit(p);
+        }));
+        then(40, () -> mc.options.renderDistance().set(12));
+        place(mc, "puertas", new Vec3(-52, 34, -84), new Vec3(4, 34, 40));
+        place(mc, "campamento", new Vec3(-30, 26, 44), new Vec3(2, 6, -6));
+        place(mc, "maravilla_tierra_roja", new Vec3(-74, 40, 40), new Vec3(0, 40, -70));
+        place(mc, "guarida_dunas_hueso", new Vec3(-52, 26, 44), new Vec3(0, 24, -10));
+        place(mc, "maravilla_selva_muda", new Vec3(-60, 34, 66), new Vec3(0, 60, -70));
+        place(mc, "faro_grieta", new Vec3(-40, 30, 60), new Vec3(10, 4, -40));
+        place(mc, "maravilla_blanco_sin_fin", new Vec3(-20, 66, 40), new Vec3(0, 0, -70));
+        place(mc, "maravilla_fraguas", new Vec3(-60, 30, 40), new Vec3(0, 30, -70));
+        place(mc, "maravilla_mar_colgante", new Vec3(-90, 26, 90), new Vec3(0, -10, 0));
+        place(mc, "maravilla_tierra_viva", new Vec3(-60, 50, 30), new Vec3(0, 0, -70));
+        then(1, () -> mc.options.renderDistance().set(4));
+    }
+
+    /** Hasta dónde tiene que haber terreno para hacer la foto, en chunks, y cuánto se espera por él. */
+    private static final int GROUND = 9, GROUND_WAIT = 20 * 40;
+
+    private static boolean isGroundLoaded(Minecraft mc, ContinentSite site) {
+        for (int x = -GROUND; x <= GROUND; x++) {
+            for (int z = -GROUND; z <= GROUND; z++) if (!mc.level.getChunkSource().hasChunk((site.x >> 4) + x, (site.z >> 4) + z)) return false;
+        }
+        return true;
+    }
+
+    private static void place(Minecraft mc, String id, Vec3 from, Vec3 to) {
+        ContinentSite site = ContinentSite.byId(id);
+        then(5, () -> server(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            if (!ExpeditionAccess.visit(p, site)) error("No se puede ir a " + id);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        }));
+        when(() -> isGroundLoaded(mc, site), GROUND_WAIT, () -> {
+            // Sin esto, la foto de otro sitio pasaba por buena.
+            double away = site.distance(mc.player.getX(), mc.player.getZ());
+            if (mc.player.isInWall()) error(id + ": se aparece dentro de un bloque");
+            if (away > 130 || !mc.level.getChunkSource().hasChunk(site.x >> 4, site.z >> 4)) error(id + ": la foto no es de ahí (a " + (int) away + " bloques)");
+            mc.setScreen(null);
+            Vec3 at = mc.player.position();
+            camera = new ArmorStand(mc.level, at.x, at.y, at.z);
+            look(mc, from, to);
+        });
+        then(60, () -> photo(mc, "continente-" + id));
+        then(1, () -> inside(mc));
     }
 
     /** La cámara en un punto y mirando a otro, los dos contados desde el jugador. */

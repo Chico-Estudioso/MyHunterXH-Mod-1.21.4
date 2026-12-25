@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Recién hecho** | Los minerales de cada renacer (#306), después de la caza (#305) |
-| **Siguiente** | La expansión de Pórpora (X1–X4): [diseño](DISENO-CAZA-Y-PRESTIGIO.md). Las bestias necesitan Blockbench (E3) |
-| **Esperando al autor** | D8–D12 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T93 |
+| **Recién hecho** | El mundo del Continente Oscuro (#307): se ve con `/hxh continente` |
+| **Siguiente** | La historia del tercer acto (C3–C9): [guion](GUION-HISTORIA.md), Parte 3 |
+| **Esperando al autor** | D8–D15 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T97 |
 
 ## Cómo se lee
 
@@ -153,14 +153,29 @@ Diseño y pantallas: [`DISENO-CAZA-Y-PRESTIGIO.md`](DISENO-CAZA-Y-PRESTIGIO.md).
 | N3 | Diez objetos de comodidad y Equipo del Cazador | 🔀 | #306 |
 | N4 | Temple del equipo de caza | 🔀 | #306 |
 
-### Bloque 9 — De la isla al Continente Oscuro
+### Bloque 9 — El Continente Oscuro (tercer acto)
+
+Diseño y mapa: [`DISENO-CONTINENTE-OSCURO.md`](DISENO-CONTINENTE-OSCURO.md).
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| X1 | Las Seis Bestias (islotes) | 🎨 Necesita E3 | |
-| X2 | El mar interior y el barco | 🎨 Necesita E3 | |
-| X3 | El Continente y su primera región | 🎨 | |
-| X4 | Las otras cuatro regiones | 🎨 | |
+| C1 | El mundo exterior: mar, Confín, Puertas y nueve distritos | 🔀 | #307 |
+| C2 | Guaridas, sellos, faros, maravillas y restos | 🔀 | #307 |
+| C3 | El arco 2 se repite; en la tercera vuelta, con la semilla | 🎨 | |
+| C4 | El árbol, el fruto y el aire | 🎨 | |
+| C5 | La isla recuerda | 🎨 | |
+| C6 | Las Puertas, los sellos, la presión y las guaridas | 🎨 | |
+| C7 | Mapa del Continente y viaje entre faros | 🎨 | |
+| C8 | Cartas en los distritos liberados | 🎨 | |
+| C9 | Tercer renacer con los cinco Alientos | 🎨 | |
+
+### Bloque 10 — Lo que vive ahí
+
+| Código | Qué | Estado |
+|---|---|---|
+| X1 | Bestias de Nen en los distritos | ⛔ Falta Blockbench |
+| X2 | Las cinco calamidades con cuerpo | ⛔ Falta Blockbench |
+| X3 | Detrás de la Segunda Muralla | 🎨 Próxima actualización grande |
 
 ### En paralelo
 
@@ -279,12 +294,28 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T91 | Morir con el Sello | #306 | 🔀 | Que vuelva cada cosa a su hueco, también con otros mods de inventario |
 | T92 | Templar | #306 | 🔀 | Cuarta pestaña de la forja. ¿Se nota un +5? |
 | T93 | La ofrenda | #306 | 🔀 | Con ★5, los jefes vencidos y una pieza A, vuelve al Palacio. ¿Apetece renacer otra vez? |
+| T94 | Un paseo por el Continente | #307 | 🔀 | `/hxh continente` y un lugar. ¿Da sensación de grande y de peligro? ¿Va fluido? |
+| T95 | Las Puertas desde el mar | #307 | 🔀 | `/hxh continente puertas`. ¿Impresionan? |
+| T96 | Las nueve maravillas | #307 | 🔀 | `maravilla_…`. ¿Cuál se queda corta? |
+| T97 | Una partida antigua | #307 | 🔀 | Que la isla siga igual y que el Continente salga alrededor |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-24 — El mundo del Continente Oscuro (#307)
+
+- **Hecho:** C1 y C2, y el guion de todo el tercer acto. Pórpora deja de acabarse en el mar: la rodean el Confín, seis distritos y otros tres detrás de la
+  Segunda Muralla, casi 20 km de lado a lado.
+- **Todavía no se llega jugando.** El mar te devuelve a la orilla hasta que esté la historia (C3–C9). Para verlo: `/hxh continente <lugar>`.
+- **Vale en partidas ya empezadas**: la isla no cambia ni un bloque y el terreno nuevo sale donde aún no se hubiera generado.
+- **Sin entidades**, como pediste: nada de bestias ni de personas hasta Blockbench.
+- **La forma se dibujó fuera del juego** antes de meterla. La CI genera los 42 lugares en un servidor y los compara con sus planos.
+- **Decidido por mi cuenta, por confirmar:** nombres de distritos y calamidades nuevas (D13), que no se rompan el Confín ni las guaridas, y que las maravillas y el
+  terreno sí se puedan picar.
+- **Sin probar en juego:** T94–T97.
 
 ### 2026-12-24 — Los minerales de cada renacer (#306)
 

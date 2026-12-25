@@ -138,6 +138,7 @@ public final class PrestigeGear {
         if (isBusy(p)) return refuse(p, "busy");
         ServerLevel level = p.server.getLevel(ResourceKey.create(Registries.DIMENSION, to.dimension()));
         if (level == null) return refuse(p, "gone");
+        if (level.dimension() == Porpora.DIM && !IslandShape.isNear(to.pos().getX(), to.pos().getZ())) return refuse(p, "closed"); // al Continente se va por sus faros
         if (level.dimension() == Porpora.DIM) { // tras renacer, sus zonas vuelven a estar cerradas
             IslandZone zone = IslandShape.zoneAt(to.pos().getX(), to.pos().getZ());
             if (!IslandAccess.canEnter(cap) || !IslandAccess.isOpen(cap, zone)) return refuse(p, "closed");

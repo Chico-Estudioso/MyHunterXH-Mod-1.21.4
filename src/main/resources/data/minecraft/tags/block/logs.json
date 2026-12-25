@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "myhunterxh:porpora_log"
+    "myhunterxh:porpora_log",
+    "myhunterxh:mute_log"
   ]
 }

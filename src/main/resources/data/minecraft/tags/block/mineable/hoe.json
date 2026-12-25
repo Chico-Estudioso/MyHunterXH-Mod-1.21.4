@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "myhunterxh:porpora_leaves"
+    "myhunterxh:porpora_leaves",
+    "myhunterxh:mute_leaves",
+    "myhunterxh:living_flesh",
+    "myhunterxh:vein_flesh"
   ]
 }

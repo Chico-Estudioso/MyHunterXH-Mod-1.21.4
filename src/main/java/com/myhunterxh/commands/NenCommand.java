@@ -68,6 +68,14 @@ public final class NenCommand {
                                 .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
                                         java.util.Arrays.stream(com.myhunterxh.dimension.island.IslandSite.values()).map(s -> s.id), b))
                                 .executes(ctx -> island(ctx.getSource(), StringArgumentType.getString(ctx, "lugar")))))
+                // /hxh continente [lugar]  → al Continente Oscuro, con todo abierto hasta que salgas de la partida
+                .then(Commands.literal("continente")
+                        .requires(s -> s.hasPermission(2))
+                        .executes(ctx -> continent(ctx.getSource(), "campamento"))
+                        .then(Commands.argument("lugar", StringArgumentType.word())
+                                .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        com.myhunterxh.dimension.continent.ContinentSite.all().stream().map(s -> s.id), b))
+                                .executes(ctx -> continent(ctx.getSource(), StringArgumentType.getString(ctx, "lugar")))))
                 // /hxh renacer  → el renacer sin pasar por el Palacio; /hxh renacer restaurar → deshace el último
                 .then(Commands.literal("renacer")
                         .requires(s -> s.hasPermission(2))
@@ -152,6 +160,23 @@ public final class NenCommand {
         if (!com.myhunterxh.dimension.Porpora.enter(player)) return 0;
         com.myhunterxh.dimension.Porpora.travel(player, site);
         source.sendSuccess(() -> Component.translatable(site.key()), true);
+        return 1;
+    }
+
+    /** Lleva a un lugar del Continente Oscuro. Para probar. */
+    private static int continent(CommandSourceStack source, String place) {
+        ServerPlayer player = source.getPlayer();
+        var site = com.myhunterxh.dimension.continent.ContinentSite.byId(place);
+        if (player == null || site == null) {
+            source.sendFailure(Component.literal("No existe ese lugar: " + place));
+            return 0;
+        }
+        if (!NenCapabilityProvider.get(player).isNenUnlocked()) debug(source);
+        if (!com.myhunterxh.expedition.ExpeditionAccess.visit(player, site)) {
+            source.sendFailure(Component.literal("Ahora no se puede ir: termina antes el combate."));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal(site.id + " · " + site.x + ", " + site.floor + ", " + site.z), true);
         return 1;
     }
 

@@ -1,6 +1,7 @@
 package com.myhunterxh.gametest;
 
 import com.myhunterxh.dimension.island.IslandSite;
+import com.myhunterxh.dimension.continent.ContinentSite;
 import com.myhunterxh.dimension.island.IslandShape;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.registry.ModCapabilities;
@@ -106,6 +107,14 @@ public final class ServerSmokeTests {
                 // Las de la isla de Pórpora solo se generan en su sitio.
                 case "island_site" -> {
                     for (IslandSite site : IslandSite.values()) {
+                        if (!place(level, id, site.x, site.floor, site.z)) failed.add(id.getPath() + " " + site.id);
+                    }
+                }
+                // Las del Continente, también. Aquí, una de cada clase; todas, en ContinentCheck.
+                case "continent" -> {
+                    for (ContinentSite.Kind kind : ContinentSite.Kind.values()) {
+                        if (kind == ContinentSite.Kind.WONDER) continue; // más anchas que el terreno que se carga
+                        ContinentSite site = ContinentSite.all().stream().filter(s -> s.kind == kind).findFirst().orElseThrow();
                         if (!place(level, id, site.x, site.floor, site.z)) failed.add(id.getPath() + " " + site.id);
                     }
                 }

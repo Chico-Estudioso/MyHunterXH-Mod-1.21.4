@@ -186,12 +186,9 @@ hay que cazar y renacer: con una sola de las dos cosas no basta.
 
 ## 3. De la isla al Continente
 
-![Mapa a escala](img/continente-mapa.png)
+Esta parte ha cambiado: ahora es el **tercer acto**, con historia propia y seis distritos. Está en [`DISENO-CONTINENTE-OSCURO.md`](DISENO-CONTINENTE-OSCURO.md).
 
-*La isla sale del mismo código que la genera. Lo demás es un boceto, a la misma escala.*
-
-| Etapa | Qué | Tamaño |
-|---|---|---|
+---|---|---|
 | **0. La isla** | La de ahora, con sus seis alfas | 2 km |
 | **1. Las Seis Bestias** | Seis islotes alrededor, con una bestia de Nen en cada uno: grifo, fénix, Kukulkán, cerbero, hidra y pegaso | A 2,5 km |
 | **2. El mar interior** | El barco de Puerto Bruma. En el agua viven el kraken y el bloop; el dragón guarda la llegada | 10 km de lado a lado |
@@ -219,7 +216,7 @@ ya existen como objetos y hoy no sirven para nada.
 |---|---|---|
 | **7. La caza** (K1–K6) | Cuerpo, minijuegos, calidad, presas, estudio y equipo | No |
 | **8. Los minerales** (N1–N4) | Ofrenda, cinco minerales, diez objetos y temple | No |
-| **9. La expansión** (X1–X4) | Islotes, mar, primera región y las demás | Sí, para las bestias |
+| **9. El Continente** (C1–C9) | Mundo e historia del tercer acto | No |
 
 Primero la caza porque se puede jugar desde el primer día, mientras que un mineral de prestigio no lo ve nadie hasta acabar la Parte 1.
 

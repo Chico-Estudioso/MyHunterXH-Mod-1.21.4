@@ -1,0 +1,19 @@
+{
+  "type": "myhunterxh:continent",
+  "biomes": [
+    "myhunterxh:mar_moebius",
+    "myhunterxh:confin",
+    "myhunterxh:umbral",
+    "myhunterxh:tierra_roja",
+    "myhunterxh:dunas_hueso",
+    "myhunterxh:selva_muda",
+    "myhunterxh:grieta",
+    "myhunterxh:blanco_sin_fin",
+    "myhunterxh:fraguas",
+    "myhunterxh:mar_colgante",
+    "myhunterxh:tierra_viva"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

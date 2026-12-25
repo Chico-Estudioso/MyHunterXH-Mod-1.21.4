@@ -25,6 +25,8 @@ import com.myhunterxh.worldgen.ReinforcedMafiaPiece;
 import com.myhunterxh.worldgen.ReinforcedMafiaStructure;
 import com.myhunterxh.worldgen.TrainingGroundPiece;
 import com.myhunterxh.worldgen.TrainingGroundStructure;
+import com.myhunterxh.worldgen.continent.ContinentPiece;
+import com.myhunterxh.worldgen.continent.ContinentStructure;
 import com.myhunterxh.worldgen.island.IslandSitePiece;
 import com.myhunterxh.worldgen.island.IslandSiteStructure;
 import net.minecraft.core.registries.Registries;
@@ -118,6 +120,15 @@ public final class ModStructures {
             });
     public static final Supplier<StructurePieceType> ISLAND_SITE_PIECE =
             STRUCTURE_PIECES.register("island_site", () -> (StructurePieceType.ContextlessType) IslandSitePiece::new);
+
+    /** Lugares, maravillas y restos del Continente Oscuro. */
+    public static final Supplier<StructureType<ContinentStructure>> CONTINENT =
+            STRUCTURE_TYPES.register("continent", () -> {
+                StructureType<ContinentStructure> type = () -> ContinentStructure.CODEC;
+                return type;
+            });
+    public static final Supplier<StructurePieceType> CONTINENT_PIECE =
+            STRUCTURE_PIECES.register("continent", () -> (StructurePieceType.ContextlessType) ContinentPiece::new);
 
     // --- Estructuras de Fase 8 ---
     public static final Supplier<StructureType<NenDepositStructure>> NEN_DEPOSIT =
