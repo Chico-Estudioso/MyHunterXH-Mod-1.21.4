@@ -56,8 +56,8 @@ final class ColiseumCheck {
     private static BlockPos site;
     private static Vec3 home;
     private static BiConsumer<Boolean, String> expect;
-    private static int ticks, swings;
-    private static float health, blow;
+    private static int ticks, swings, taken;
+    private static float health, blow, last, worst;
 
     private ColiseumCheck() {}
 
@@ -149,7 +149,7 @@ final class ColiseumCheck {
             BlockState want = ColiseumPlan.at(off.getX(), off.getY(), off.getZ()), now = level.getBlockState(site.offset(off));
             if (want == null || want.isAir()) continue; // en el aire puede haber caído nieve
             if (off.getY() < 0) {
-                if (!now.blocksMotion()) hollow++;
+                if (!now.blocksMotion() && !level.isOutsideBuildHeight(site.offset(off))) hollow++; // el mundo de la prueba es plano: debajo no hay sitio
             } else if (!now.is(want.getBlock())) {
                 if (wrong++ == 0) first = want.getBlock() + " en " + off + " y hay " + now.getBlock();
             }
@@ -241,12 +241,13 @@ final class ColiseumCheck {
         cap().setArenaFloor(floor - 1);
         cap().setSparCooldownTicks(0);
         HeavensArena.requestBout(p);
-        ticks = swings = 0;
-        health = blow = 0;
+        ticks = swings = taken = 0;
+        health = blow = worst = 0;
+        last = p.getHealth();
         MentorEntity foe = rival(level);
         expect.accept(Sparring.isSparring(p) && ColiseumTravel.ringOf(p) >= 0 && foe != null, "Coliseo: en el piso " + floor + " no empieza el combate");
         if (foe == null) return;
-        health = foe.getMaxHealth();
+        health = foe.getMaxHealth() * foe.toughness();
         blow = (float) foe.getAttributeValue(Attributes.ATTACK_DAMAGE);
     }
 
@@ -255,6 +256,11 @@ final class ColiseumCheck {
         MentorEntity foe = rival(level);
         if (foe == null || !Sparring.isSparring(p)) return true;
         ticks++;
+        if (p.getHealth() < last - 0.01F) {
+            taken++;
+            worst = Math.max(worst, (last - p.getHealth()) / p.getMaxHealth());
+        }
+        last = p.getHealth();
         p.getFoodData().setFoodLevel(20);
         p.setDeltaMovement(Vec3.ZERO);
         Vec3 way = foe.position().subtract(p.position()).multiply(1, 0, 1);
@@ -284,10 +290,12 @@ final class ColiseumCheck {
         });
         steps.add(once(() -> {
             boolean won = cap().getArenaFloor() == floor;
-            MyHunterXH.LOGGER.info("COLISEO piso {} a nivel {}: {} en {} s y {} golpes, quedan {} % de vida; rival con {} de vida y {} de golpe; paga {} Jenny", floor, at, won ? "gana" : "NO gana",
-                    ticks / 20, swings, (int) (left[0] * 100), (int) health, (int) (blow * 10) / 10.0, cap().getJenny() - jenny[0]);
+            MyHunterXH.LOGGER.info("COLISEO piso {} a nivel {}: {} en {} s y {} golpes, recibe {} y el mayor quita el {} %, quedan {} % de vida; rival con {} de vida y {} de golpe; paga {} Jenny", floor, at, won ? "gana" : "NO gana",
+                    ticks / 20, swings, taken, (int) (worst * 100), (int) (left[0] * 100), (int) health, (int) (blow * 10) / 10.0, cap().getJenny() - jenny[0]);
             expect.accept(won, "Coliseo: a nivel " + at + " no se gana en el piso " + floor);
-            expect.accept(ticks > 60 && ticks < 1_800, "Coliseo: el combate del piso " + floor + " dura " + ticks / 20.0 + " s");
+            expect.accept(ticks > 100 && ticks < 1_200, "Coliseo: el combate del piso " + floor + " dura " + ticks / 20.0 + " s");
+            expect.accept(taken > 1, "Coliseo: en el piso " + floor + " el rival no llega a pegar");
+            expect.accept(worst < 0.25F, "Coliseo: en el piso " + floor + " un golpe quita el " + (int) (worst * 100) + " %");
             expect.accept(!won || cap().getJenny() - jenny[0] == HeavensArena.jenny(floor), "Coliseo: el piso " + floor + " paga " + (cap().getJenny() - jenny[0]));
         }));
         steps.add(until("nadie baja de la pista", 10, () -> p.getY() < site.getY() + 5));

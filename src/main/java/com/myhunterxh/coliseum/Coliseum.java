@@ -242,6 +242,7 @@ public final class Coliseum extends SavedData {
         BlockState want = ColiseumPlan.at(off.getX(), off.getY(), off.getZ());
         if (want == null) return;
         BlockPos pos = site.offset(off);
+        if (level.isOutsideBuildHeight(pos)) return; // en un mundo plano los cimientos no caben
         BlockState now = level.getBlockState(pos);
         if (now == want || off.getY() < 0 && isGround(now)) return;
         level.setBlock(pos, want, ColiseumPlan.FLAGS);

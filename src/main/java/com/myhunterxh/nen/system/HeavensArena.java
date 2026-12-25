@@ -127,8 +127,8 @@ public final class HeavensArena {
             player.displayClientMessage(Component.translatable("arena.myhunterxh.no_space"), true);
             return;
         }
-        double hpMult = 1.0 + floor * cfg.arenaHpPerFloor.get();
-        double dmgMult = 1.0 + floor * cfg.arenaDmgPerFloor.get();
+        double hpMult = cfg.arenaHpBase.get() * (1.0 + floor * cfg.arenaHpPerFloor.get());
+        double dmgMult = cfg.arenaDmgBase.get() * (1.0 + floor * cfg.arenaDmgPerFloor.get());
         if (!opp.startArenaBout(player, hpMult, dmgMult, useNen)) {
             opp.discard();
             return;

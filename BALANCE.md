@@ -305,6 +305,10 @@ Llegar a nivel 100 pide 39.204 de experiencia; a ★1, 484.
 - **La estrella de misiones** da el 10 % del tramo de ★1 a ★3, no el 25 %.
 - **El ritmo del mundo** (`Pace`): Lento, experiencia ×0,7 y pruebas ×1,5. Rápido, ×1,6 y ×0,5.
 
+**Rivales del Coliseo** (`HeavensArena`, sección `arena`). Son un duelo de entrenamiento con vida ×2 y golpe ×0,3, y encima lo que suma el piso: +4 % de vida y +3 % de golpe por cada uno.
+Aguantan el 70 % de los empujones (`knockback_resist`). Antes no aguantaban ninguno: con la espada salían volando a cada golpe, no llegaban a tocarte y caían en 4 a 7 segundos con tu vida
+intacta. Lo que pasa de 1.024 de vida, el tope de Minecraft, se resta de los golpes, como en los jefes. `ColiseumCheck` juega los pisos 1, 5, 10, 15 y 20: líneas `COLISEO` de la CI.
+
 Son los topes que salen del código. **Cuánto se tarda de verdad está sin medir**: depende de cómo juegue cada uno (T69).
 
 **Partidas que ya existían** (`BalanceUpdate`): al arrancar, cada número que siga en su valor de fábrica anterior pasa al nuevo. Lo que hayas

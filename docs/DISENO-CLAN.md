@@ -16,6 +16,10 @@ puerta. Desde #319 se funda en la primera vida y hace falta para la segunda estr
 | Con qué se empieza | 6.000 Jenny en la caja y dos personas que ya te seguían: una construye y la otra aprende rápido |
 | Mudarse | Desde la Sede. Te llevas el estandarte, la gente, la caja y el Arca; lo construido se queda |
 
+![Recién fundado, el pueblo crecido, la guía, la gente, los encargos y el dojo](img/clan.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 ## La guía: qué hacer ahora
 
 La pestaña **Sede** enseña siempre **un solo consejo** y un botón que lo hace. Si no sabes por dónde seguir, púlsalo.

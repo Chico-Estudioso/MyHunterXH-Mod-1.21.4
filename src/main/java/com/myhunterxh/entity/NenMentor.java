@@ -500,9 +500,12 @@ public abstract class NenMentor extends AbstractNenNpc implements Coach {
         arenaBout = true;
         arenaUsesNen = useNen;
         var hpAttr = getAttribute(Attributes.MAX_HEALTH);
-        if (hpAttr != null) hpAttr.setBaseValue(hpAttr.getBaseValue() * hpMult);
+        double health = hpAttr == null ? getMaxHealth() : hpAttr.getBaseValue() * hpMult;
+        toughness = (float) Math.max(1.0, health / HEALTH_CAP);
+        base(Attributes.MAX_HEALTH, Math.min(health, HEALTH_CAP));
         var atkAttr = getAttribute(Attributes.ATTACK_DAMAGE);
         if (atkAttr != null) atkAttr.setBaseValue(atkAttr.getBaseValue() * dmgMult);
+        base(Attributes.KNOCKBACK_RESISTANCE, NenConfig.COMMON.arenaKnockback.get());
         setHealth(getMaxHealth());
         return true;
     }

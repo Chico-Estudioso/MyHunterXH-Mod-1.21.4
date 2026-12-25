@@ -1,0 +1,51 @@
+name: Release
+
+# Al publicar una versión en GitHub, compila el mod desde su etiqueta y cuelga el .jar en ella.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Etiqueta de una versión ya publicada
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  jar:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # La versión del mod y la etiqueta tienen que ser la misma: si no, alguien se bajaría otra cosa.
+      - name: Comprobar la versión
+        run: |
+          mod=$(sed -n 's/^mod_version=//p' gradle.properties)
+          [ "v$mod" = "$TAG" ] || { echo "::error::La etiqueta es $TAG y el mod dice $mod"; exit 1; }
+
+      - name: Compilar
+        run: |
+          chmod +x ./gradlew
+          ./gradlew build --no-daemon --stacktrace
+
+      - name: Colgar el .jar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mc=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+          mod=$(sed -n 's/^mod_version=//p' gradle.properties)
+          cp "build/libs/myhunterxh-$mod.jar" "MyHunterXH-$mc-$mod.jar"
+          gh release upload "$TAG" "MyHunterXH-$mc-$mod.jar" --clobber

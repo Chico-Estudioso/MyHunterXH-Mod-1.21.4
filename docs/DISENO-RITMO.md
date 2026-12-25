@@ -31,6 +31,10 @@ larga.
 | **Aprender** | 2 técnicas del **mismo** instructor, con 40 usos en combate cada una | Las 3, con 80 |
 | **Subir** | Piso 5 del Coliseo | Piso 15 |
 
+![La prueba de la segunda estrella, la de la tercera, la de la segunda vida y el botón de la Tarjeta](img/pruebas-estrella.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 - **La experiencia nunca se pierde.** Se sigue ganando y se sigue subiendo de nivel. Solo espera la estrella.
 - **Todo cuenta desde el principio**, aunque aún no te toque.
 - **El instructor lo eliges tú.** Cuenta el que lleves más avanzado. La tercera técnica pide un vínculo de 30: tres o cuatro días de juego con la misma persona.
@@ -65,6 +69,10 @@ En la caja hay 6.000 para empezar, como siempre. Al renacer sigue ahí.
 
 Llega a la hoguera en cuanto plantas el estandarte. **Para quedarse solo pide que le enseñes algo que hayas cazado tú**: con una presa vale. No ocupa cama ni sitio.
 
+![Mauro al llegar y los trucos que enseña](img/mauro.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 | Qué hace | Cómo |
 |---|---|
 | **Te enseña** | Ocho trucos. Cada uno es una lección: te dice qué hacer, lo haces y lo aprendes. Se quedan al renacer |
@@ -86,6 +94,10 @@ Llega a la hoguera en cuanto plantas el estandarte. **Para quedarse solo pide qu
 Ninguno pega más fuerte: hacen que cazar rinda más.
 
 ## El Coliseo, uno en todo el mundo (W5)
+
+![La torre por fuera, el vestíbulo, un combate y el mostrador](img/coliseo.jpg)
+
+*Fotos del juego, sacadas por la CI.*
 
 No había edificio: solo se podía pelear escribiendo `/arena fight`, y el rival aparecía delante de ti.
 

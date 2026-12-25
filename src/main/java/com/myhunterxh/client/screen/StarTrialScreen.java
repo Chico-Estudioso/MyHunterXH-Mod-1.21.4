@@ -125,7 +125,7 @@ public class StarTrialScreen extends PickScreen {
         int ty = lines(g, t.goal().what(), tx, y + 2, tw, 3, t.goal().met() ? GOOD : GOLD) + 4;
         for (Need n : t.detail()) ty = need(g, n.what(), n.amount(), n.met(), tx, ty, tw);
         if (t.kind() == StarTrials.Kind.HUNT) ty = lines(g, hunted(cap), tx, ty, tw, 5, TEXT);
-        lines(g, tr("how." + key(t.kind()) + (cap.innate().rebirths() > 0 ? ".again" : "")), tx, Math.max(ty + 6, y + 92), tw, 6, DIM);
+        lines(g, tr("how." + key(t.kind()) + (cap.innate().rebirths() > 0 ? ".again" : "")), tx, Math.max(ty + 6, y + 82), tw, 8, DIM);
     }
 
     /** Lo cazado en esta vida, cada especie con la letra de su mejor pieza. */

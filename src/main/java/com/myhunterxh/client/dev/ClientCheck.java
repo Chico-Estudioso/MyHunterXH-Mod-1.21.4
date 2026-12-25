@@ -1315,7 +1315,7 @@ public final class ClientCheck {
             Clan clan = Clans.of(p.server).owned(p);
             Building b = clan == null ? null : clan.first(BuildingKind.PABELLON);
             if (b == null) return;
-            lodge[0] = b.at(-3, 6, -9).getCenter();
+            lodge[0] = b.at(-5, 13, -11).getCenter();
             lodge[1] = b.at(b.kind.width / 2, 3, b.kind.depth / 2).getCenter();
         }));
         then(20, () -> {
@@ -1404,7 +1404,7 @@ public final class ClientCheck {
         Consumer<INenCapability> again = second.andThen(cap -> cap.innate().setRebirths(1));
         for (int i = 0; i < 4; i++) {
             int row = i;
-            pretend(mc, "prueba-" + List.of("clan", "caza", "instructor", "coliseo").get(i), first, () -> new StarTrialScreen(null).row(row));
+            pretend(mc, "prueba-" + List.of("clan", "caza", "instructor", "coliseo").get(i), first.andThen(cap -> { if (mc.screen instanceof StarTrialScreen s) s.row(row); }), () -> new StarTrialScreen(null).row(row));
         }
         pretend(mc, "prueba-tercera", second, () -> new StarTrialScreen(null));
         pretend(mc, "prueba-segunda-vida", again, () -> new StarTrialScreen(null));
@@ -1427,6 +1427,7 @@ public final class ClientCheck {
             return c;
         };
         then(1, () -> server(p -> {
+            p.getInventory().clearContent();
             p.getInventory().add(HuntPartItem.create(PartKind.HIDE, "minecraft:cow", Grade.C, 12));
             p.getInventory().add(HuntPartItem.create(PartKind.HORN, "minecraft:goat", Grade.D, 5));
             p.getInventory().add(HuntPartItem.create(PartKind.CLAW, "minecraft:wolf", Grade.B, 3));

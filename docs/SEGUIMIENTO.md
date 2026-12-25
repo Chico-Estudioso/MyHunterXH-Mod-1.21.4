@@ -9,7 +9,8 @@
 | | |
 |---|---|
 | **Recién hecho** | El ritmo: pruebas de estrella, Mauro, un solo Coliseo y el clan en la primera vida (#319) |
-| **Siguiente** | La trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) · lo que se elija de la [comparativa con NAMHS](COMPARATIVA-NAMHS.md) |
+| **Siguiente** | En este orden: publicar la **0.64.4** para la 1.21.4 · las propuestas pequeñas de la [comparativa](COMPARATIVA-NAMHS.md) · pasar a la **1.21.1** como **0.7.0** · In y Gyo |
+| **Después** | La trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
 | **Esperando al autor** | D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T192 |
 
 ## Cómo se lee
@@ -543,6 +544,8 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Partidas que ya existen:** quien tenía una estrella la conserva, y el Coliseo se levanta también en mundos viejos.
 - **Pruebas:** `StarTests`, `HuntmasterTests` y `ColiseumTests`. `ColiseumCheck` le busca sitio a la torre en un mundo nuevo, la compara con su plano, hace el viaje y pelea en cinco pisos.
 - **Sin probar en juego:** T181–T192.
+
+![El Coliseo: por fuera, el vestíbulo, un combate y el mostrador](img/coliseo.jpg)
 
 ### 2026-12-25 — El aura se oye (#318)
 

@@ -3,6 +3,13 @@
 Todas las fechas en formato AAAA-MM-DD. Este proyecto sigue el orden de
 implementación definido en el mega-prompt del Sistema de Nen.
 
+**Versiones publicadas.** Los números de cada apartado son internos. Los del `.jar` van aparte:
+
+| Versión | Minecraft | Qué trae |
+|---|---|---|
+| **0.64.4** | 1.21.4 | Todo, hasta el apartado 0.87.0. Es la última para la 1.21.4 |
+| **0.7.0** | 1.21.1 | En preparación: el mod pasa a la 1.21.1 |
+
 ## [Próximo] — En preparación
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
@@ -22,7 +29,7 @@ Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la 
 - **La segunda vida, más corta:** una sola prueba, y el Primero espera con ★4 en vez de ★5. Desde la tercera no hay pruebas.
 - **Elige el ritmo:** lento, normal o rápido, en la configuración del mod o con `/hxh ritmo`.
 
-**Cambia:** perder en el Coliseo te deja con media vida, no a un golpe de morir. Los combates son dentro: con `/arena fight` ya no aparece un rival delante de ti. Illumi enseña la Aguja de Alfileres antes que la Hipnótica.
+**Cambia:** los rivales del Coliseo ya no salen volando con cada golpe: llegan, pegan y aguantan el doble, y cada golpe suyo quita menos. En los pisos altos tienen la vida que les toca. Perder te deja con media vida, no a un golpe de morir. Los combates son dentro: con `/arena fight` ya no aparece un rival delante de ti. Illumi enseña la Aguja de Alfileres antes que la Hipnótica.
 
 ## [0.86.0] — 2026-12-25 — El aura se oye
 

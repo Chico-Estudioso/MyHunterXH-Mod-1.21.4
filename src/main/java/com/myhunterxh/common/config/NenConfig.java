@@ -377,6 +377,7 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue arenaMaxFloor;
     public final ModConfigSpec.IntValue arenaTier2Floor;
     public final ModConfigSpec.IntValue arenaNenFloor;
+    public final ModConfigSpec.DoubleValue arenaHpBase, arenaDmgBase, arenaKnockback;
     public final ModConfigSpec.DoubleValue arenaHpPerFloor;
     public final ModConfigSpec.DoubleValue arenaDmgPerFloor;
     public final ModConfigSpec.IntValue arenaJennyBase;
@@ -998,6 +999,12 @@ public final class NenConfig {
         arenaNenFloor = b.comment("Piso de Nen: a partir de aqui los retadores son Maestros que usan "
                 + "Hatsu y se exige ser Cazador para competir (canon: 200)")
                 .defineInRange("nen_floor", 200, 1, 1000);
+        arenaHpBase = b.comment("Vida de un rival del Coliseo respecto a la de un duelo de entrenamiento")
+                .defineInRange("hp_base", 2.0, 0.1, 100.0);
+        arenaDmgBase = b.comment("Golpe de un rival del Coliseo respecto al de un duelo de entrenamiento")
+                .defineInRange("dmg_base", 0.3, 0.0, 100.0);
+        arenaKnockback = b.comment("Cuanto aguanta los empujones un rival del Coliseo (0-1). Sin esto, con la espada no llega ni a acercarse")
+                .defineInRange("knockback_resist", 0.7, 0.0, 1.0);
         arenaHpPerFloor = b.comment("Multiplicador extra de vida del retador por piso (0.04 = +4%/piso)")
                 .defineInRange("hp_per_floor", 0.04, 0.0, 1.0);
         arenaDmgPerFloor = b.comment("Multiplicador extra de dano del retador por piso (0.03 = +3%/piso)")
