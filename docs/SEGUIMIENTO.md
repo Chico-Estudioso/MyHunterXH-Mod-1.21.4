@@ -2,16 +2,16 @@
 
 **La página para saber en qué punto está todo.** Se actualiza en **cada PR**, sin excepción.
 
-Última actualización: **2026-12-25**
+Última actualización: **2026-12-26**
 
 ## Ahora mismo
 
 | | |
 |---|---|
-| **Recién hecho** | Menos peajes: la maestría no se pierde y se nota, la prueba cede, buscador en el Libro y casas tranquilas (#320). Antes, el ritmo (#319) |
-| **Siguiente** | En este orden: pasar a la **1.21.1** como **0.7.0** · In y Gyo, la propuesta 5 de la [comparativa](COMPARATIVA-NAMHS.md) |
+| **Recién hecho** | El mod entero en Minecraft **1.21.1**, versión **0.7.0** (#321). Antes, menos peajes (#320) |
+| **Siguiente** | In y Gyo, la propuesta 5 de la [comparativa](COMPARATIVA-NAMHS.md) |
 | **Después** | La trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
-| **Esperando al autor** | **Publicar la 0.64.4** en GitHub, con [este texto](versiones/0.64.4.md): la etiqueta es `v0.64.4` y sale del commit `9e72dcc`. Al publicarla, el `.jar` se compila y se cuelga solo · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T196 |
+| **Esperando al autor** | **Publicar las dos versiones** en GitHub: la [0.64.4](versiones/0.64.4.md), con la etiqueta `v0.64.4` y desde el commit `9e72dcc`, y la [0.7.0](versiones/0.7.0.md), con la etiqueta `v0.7.0` y desde el merge de #321. Al publicarlas, el `.jar` se compila y se cuelga solo · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T197 |
 
 ## Cómo se lee
 
@@ -326,10 +326,10 @@ Pedido por el autor: bajar de la 1.21.4 a la 1.21.1, que es donde están los mod
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| V1 | Todo el código, con las reglas y los números de antes | 🔨 | #321 |
-| V2 | Objetos, armaduras, huevos y recetas | 🔨 | #321 |
-| V3 | Lo que se dibuja: jugador, túnica, bestias, pantallas y efecto de la fusión | 🔨 | #321 |
-| V4 | Las mismas pruebas y las mismas fotos que en la 1.21.4 | 🔨 | #321 |
+| V1 | Todo el código, con las reglas y los números de antes | 🔀 | #321 |
+| V2 | Objetos, armaduras, huevos y recetas | 🔀 | #321 |
+| V3 | Lo que se dibuja: jugador, túnica, bestias, pantallas y efecto de la fusión | 🔀 | #321 |
+| V4 | Las mismas pruebas y las mismas fotos que en la 1.21.4 | 🔀 | #321 |
 
 ### En paralelo
 
@@ -567,6 +567,7 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Hecho:** V1 a V4.
 - **Lo que cambia para quien juega:** nada de reglas ni de números. Un árbol del Continente cambia de madera, porque el roble pálido no existe en la 1.21.1.
 - **Mundos:** uno de la 1.21.4 no se abre en la 1.21.1.
+- **Pedido por el autor:** publicar también la 0.7.0. El [texto](versiones/0.7.0.md) está listo; publicarla solo lo puede hacer su cuenta.
 - **Sin probar en juego:** T197.
 
 ### 2026-12-25 — Menos peajes (#320)
