@@ -113,16 +113,56 @@ public final class ExpeditionTests {
             if (!Districts.allowsCards(s, now)) helper.fail(now + ": liberado y sin cartas");
         }
         if (Districts.current(s) != null || s.breaths() != Districts.BREATHS) helper.fail("Al acabar quedan distritos o faltan Alientos: " + s.breaths());
-        for (Realm r : Realm.values()) if (r.belt == Realm.Belt.OUTER && Districts.isReached(s, r)) helper.fail(r + " se abre, y es de la próxima actualización");
+        for (Realm r : Realm.outer()) if (Districts.isReached(s, r)) helper.fail(r + " se abre sin haber llamado a su puerta");
         if (!Districts.allowsCards(s, Realm.MAR)) helper.fail("En el mar de la isla no valen las cartas");
         // Cada uno aprieta más que el anterior.
         NenConfig c = NenConfig.COMMON;
         for (int i = 1; i < inner.length; i++) {
             if (c.pressureSeconds[i].getDefault() >= c.pressureSeconds[i - 1].getDefault() || c.sealSeconds[i].getDefault() <= c.sealSeconds[i - 1].getDefault()) helper.fail(inner[i] + " no es más difícil que " + inner[i - 1]);
         }
+        for (int i = inner.length; i < c.pressureSeconds.length; i++) {
+            if (c.pressureSeconds[i].getDefault() >= c.pressureSeconds[i - 1].getDefault()) helper.fail("La presión del distrito " + (i + 1) + " no aprieta más que la anterior");
+        }
         for (int i = 1; i < Districts.BREATHS; i++) {
             if (c.trialSeconds[i].getDefault() <= c.trialSeconds[i - 1].getDefault() || c.trialDamage[i].getDefault() <= c.trialDamage[i - 1].getDefault()) helper.fail("La guarida " + (i + 1) + " no es más difícil que la anterior");
         }
+        helper.succeed();
+    }
+
+    /** El cuarto acto: de puerta en puerta, con los recuerdos en vez de los sellos, y todo se guarda. */
+    @GameTest(template = FLOOR)
+    public static void theWallOpensInOrder(GameTestHelper helper) {
+        NenCapability cap = new NenCapability();
+        ExpeditionState s = cap.expedition();
+        cap.innate().setRebirths(Districts.ACT_THREE);
+        Districts.reachDoor(s, Realm.FRAGUAS);
+        if (s.breaths() != Districts.BREATHS || Districts.canCall(cap, Realm.FRAGUAS)) helper.fail("En el tercer acto contestan en la muralla");
+        cap.innate().setRebirths(Districts.ACT_FOUR);
+        Realm[] outer = Realm.outer();
+        for (int i = 0; i < outer.length; i++) {
+            Realm now = outer[i];
+            if (Districts.now(cap) != now) helper.fail("Toca " + Districts.now(cap) + " en vez de " + now);
+            for (Realm r : outer) if (Districts.canCall(cap, r) != (r == now)) helper.fail("En " + now + ", la puerta de " + r + " no hace lo que debe");
+            if (Districts.behind(Districts.door(now)) != now || Districts.answer(now) == null || Districts.beacon(now) == null) helper.fail(now + ": falta su puerta, su presión o su hoguera");
+            s.openDoor(now);
+            if (!Districts.isReached(s, now) || Districts.canCall(cap, now)) helper.fail(now + ": la puerta no se queda abierta");
+            var memories = Districts.seals(now);
+            if (memories.size() != ContinentSite.MEMORIES) helper.fail(now + " tiene " + memories.size() + " recuerdos");
+            for (int k = 0; k < memories.size(); k++) {
+                s.light(memories.get(k));
+                if (Districts.isLairOpen(s, now) != (k + 1 >= Districts.MEMORIES)) helper.fail(now + ": con " + (k + 1) + " recuerdos la guarida no está como debe");
+                if (memories.get(k).distance(memories.get(k).zoneX(), memories.get(k).zoneZ()) < 8) helper.fail(memories.get(k).id + ": la zona del mapa cae encima");
+            }
+            s.addBreath(now);
+        }
+        if (Districts.now(cap) != null || s.breaths() != Districts.BREATHS || s.outerBreaths() != outer.length) helper.fail("Al acabar hay " + s.breaths() + " y " + s.outerBreaths() + " Alientos");
+        s.setTally(com.myhunterxh.expedition.Tally.REST);
+        ExpeditionState copy = new ExpeditionState();
+        copy.load(s.save());
+        if (copy.tally() != s.tally() || copy.outerBreaths() != outer.length || !copy.hasDoor(Realm.TIERRA_VIVA)) helper.fail("Al guardar se pierde algo del cuarto acto: " + copy.save());
+        if (com.myhunterxh.expedition.ActFour.host(cap).equals("Iven")) helper.fail("Se le llama por su nombre antes de decírselo");
+        cap.innate().setRebirths(Districts.ACT_FOUR + 1);
+        if (!com.myhunterxh.expedition.ActFour.host(cap).equals("Iven")) helper.fail("Nadie se acuerda de cómo se llamaba");
         helper.succeed();
     }
 
@@ -201,11 +241,14 @@ public final class ExpeditionTests {
         NenCapability cap = new NenCapability();
         cap.setNenActivated(true);
         for (Districts.Answer a : Districts.Answer.values()) {
+            if (!a.isTechnique()) continue; // eso no es una técnica: cuenta el rato que se lleva
             if (a.isHeld(cap)) helper.fail(a + " cuenta como puesta sin nada");
             if (a == Districts.Answer.GYO) cap.setGyoActiveTicks(20);
+            else if (a == Districts.Answer.EN) cap.setEnActive(true);
             else cap.setActiveTechnique(NenTechnique.valueOf(a.name()));
             if (!a.isHeld(cap)) helper.fail(a + " puesta y no cuenta");
             cap.setGyoActiveTicks(0);
+            cap.setEnActive(false);
             cap.setActiveTechnique(NenTechnique.NONE);
         }
         helper.succeed();
@@ -218,6 +261,8 @@ public final class ExpeditionTests {
         for (ContinentSite s : ContinentSite.all()) {
             keys.add("site.myhunterxh." + s.id);
             if (s.kind == ContinentSite.Kind.WONDER) keys.add("site.myhunterxh." + s.id + ".desc");
+            if (s.kind == ContinentSite.Kind.MEMORY) keys.add("memory.myhunterxh." + s.id);
+            if (Expedition.hasLog(s)) keys.add("log.myhunterxh." + s.id);
         }
         for (Realm r : Realm.values()) {
             keys.add(r.key());
@@ -225,7 +270,7 @@ public final class ExpeditionTests {
             if (!r.calamity.isEmpty()) for (String end : List.of("", ".tag", ".desc")) keys.add("calamity.myhunterxh." + r.calamity + end);
         }
         for (Districts.Answer a : Districts.Answer.values()) keys.add(a.key());
-        for (String item : List.of("breath_seed", "breath_fruit", "continent_map")) {
+        for (String item : List.of("breath_seed", "breath_fruit", "continent_map", "knotted_cord", "calamity_breath_tizne", "calamity_breath_numa", "calamity_breath_nana")) {
             keys.add("item.myhunterxh." + item);
             if (ExpeditionTests.class.getResource("/assets/" + MyHunterXH.MOD_ID + "/textures/item/" + item + ".png") == null) missing.add(item + ".png");
         }
