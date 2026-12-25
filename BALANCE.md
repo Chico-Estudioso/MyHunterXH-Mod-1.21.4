@@ -527,18 +527,19 @@ Cuesta de 45 (una carta) a 900 (el aura sin luz). Todos los títulos y colores q
 
 | Tres ecos a hondura | Tiempo | Golpes por eco | Vidas que quitan | Mayor golpe |
 |---|---|---|---|---|
-| 1 | 19 s | 10 | 0,8 | 10 % |
-| 5 | 14 s | 9 | 0,9 | 12 % |
-| 20 | 44 s | 26 | 5,5 | 20 % |
+| 1 | 13 s | 8 | 0,7 | 10 % |
+| 5 | 19 s | 11 | 1,4 | 12 % |
+| 10 | 25 s | 15 | 2,3 | 15 % |
+| 20 | 38 s | 23 | 4,7 | 20 % |
 
 | Grieta | Hondura | Tiempo | Vidas que quita |
 |---|---|---|---|
-| Oleadas | 3 | 60 s | 3,5 |
-| Cacería | 3 | 16 s | 1,5 |
-| Círculo | 5 | 50 s | 1,8 |
-| Recuerdo (Pouf) | 7 | 150 s | 3,4 |
+| Oleadas | 1 | 63 s | 3,0 |
+| Cacería | 1 | 15 s | 1,6 |
+| Círculo | 1 | 51 s | 1,5 |
+| Recuerdo (Razor) | 3 | 100 s | 0,5 |
 
-La Fila entera, así y sin haber entrenado ningún atributo, sale entre 10:57 y 13:36 según los favores: plata o bronce. El oro pide usar lo que
+La Fila entera, así y sin haber entrenado ningún atributo, sale entre 11 y 15 minutos según los favores: plata o bronce. El oro pide usar lo que
 se tiene. Uvogin sigue siendo quien más pega: su golpe grande quita un 70 % a quien no ha entrenado Resistencia.
 
 ## Pendientes de balance (ideas)

@@ -69,6 +69,8 @@ final class BossCheck {
     // Combate en curso
     private static Vec3 home;
     private static Vec3 knock = Vec3.ZERO;
+    /** Por qué lado rodea los obstáculos: 1 o -1. */
+    private static int hand = 1;
     private static int ticks, moveAt, moveTicks, tries;
     private static float lost, worst, total;
     private static int hits, swings, staggers, cards, book, knownFor;
@@ -506,15 +508,23 @@ final class BossCheck {
         }
         Vec3 next = b.arena.clamp(at.add(cut(step, run)).add(knock), 0.8);
         knock = knock.length() < 0.05 ? Vec3.ZERO : knock.scale(0.8);
-        if (!fits(p, next)) {
-            // Rodea lo que haya en medio.
-            for (int turn : new int[] {50, -50, 90, -90}) {
-                Vec3 side = b.arena.clamp(at.add(cut(step, run).yRot((float) Math.toRadians(turn))), 0.8);
-                if (fits(p, side)) { next = side; break; }
-            }
-            if (!fits(p, next)) next = at;
-        }
+        if (!fits(p, next)) next = around(p, b, cut(step, run));
         p.setPos(next.x, b.arena.floor(), next.z);
+    }
+
+    /** Rodea lo que haya en medio, siempre por el mismo lado mientras se pueda: si no, se queda yendo y viniendo tras un pilar pegado al muro. */
+    private static Vec3 around(ServerPlayer p, BossBrain b, Vec3 step) {
+        Vec3 at = p.position();
+        for (int side : new int[] {hand, -hand}) {
+            for (int turn = 20; turn <= 100; turn += 20) {
+                Vec3 to = b.arena.clamp(at.add(step.yRot((float) Math.toRadians(turn * side))), 0.8);
+                if (to.distanceTo(at) > step.length() * 0.6 && fits(p, to)) {
+                    hand = side;
+                    return to;
+                }
+            }
+        }
+        return at;
     }
 
     private static Vec3 cut(Vec3 v, double max) {
