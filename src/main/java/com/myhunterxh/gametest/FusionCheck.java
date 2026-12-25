@@ -31,13 +31,16 @@ final class FusionCheck {
 
     /** Combates por pareja. */
     private static final int EACH = 3;
-    /** Ninguna fusión se lleva por delante más de esta parte de un jefe. */
-    private static final double MOST = 0.75;
+    /** Lo que quitan la espada y las dos mejores técnicas juntas es 2,25 veces lo que quita la espada sola: ninguna fusión pasa de ahí. */
+    private static final double MOST = 2.25;
 
     private static Supplier<ServerPlayer> who;
     private static BossCheck.Expect expect;
     private static FusionTests.Hands hands;
-    private static int ticks, since, failures;
+    private static int ticks, since, near, failures;
+    private static double taken;
+    /** Cuánta vida le ha quitado con cada cosa. */
+    private static final Map<String, Double> FROM = new TreeMap<>();
     private static final Map<Pair, double[]> SUMS = new TreeMap<>();
 
     private FusionCheck() {}
@@ -75,7 +78,9 @@ final class FusionCheck {
         cap.fusion().setWait(0);
         BossCheck.begin(def, mode);
         hands = null;
-        ticks = since = 0;
+        ticks = since = near = 0;
+        taken = 0;
+        FROM.clear();
         failures = Fusions.failures();
     }
 
@@ -99,6 +104,9 @@ final class FusionCheck {
             return true;
         }
         since++;
+        if (b.distance() <= 4.2) near++;
+        FROM.merge(hands.doing, b.damageTaken() - taken, Double::sum);
+        taken = b.damageTaken();
         BossCheck.dodge(p, b);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, b.boss.getBoundingBox().getCenter());
         hands.play(b.distance());
@@ -110,9 +118,12 @@ final class FusionCheck {
         double took = b == null ? 1 : Math.min(1, b.damageTaken()), sword = since / (double) Math.max(1, BossCheck.swordTicks(def, mode));
         MyHunterXH.LOGGER.info("FUSION {}: {} s fundido, le quita {} % (solo con la espada, {} %)", name, since / 20,
                 String.format(Locale.ROOT, "%.0f", 100 * took), String.format(Locale.ROOT, "%.0f", 100 * sword));
+        StringBuilder each = new StringBuilder();
+        FROM.forEach((what, n) -> { if (n > 0) each.append(' ').append(what).append(' ').append(Math.round(100 * n / Math.max(0.01, taken))).append(" %"); });
+        MyHunterXH.LOGGER.info("FUSION {}: a su alcance el {} % del tiempo; de lo que quita:{}", name, 100 * near / Math.max(1, since), each);
         expect.that(ticks <= 2_000, name + ": la fusión no se acaba");
         expect.that(Fusions.failures() == failures, name + ": la fusión falla, mira el registro");
-        expect.that(took < MOST, name + ": una sola fusión le quita " + Math.round(100 * took) + " %");
+        expect.that(took < MOST * sword, name + ": le quita " + Math.round(100 * took) + " %, demasiado para lo que hace la espada (" + Math.round(100 * sword) + " %)");
         double[] sum = SUMS.computeIfAbsent(pair, k -> new double[2]);
         sum[0] += took;
         sum[1] += sword;

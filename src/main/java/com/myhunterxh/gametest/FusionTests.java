@@ -629,15 +629,20 @@ public final class FusionTests {
             if (f.isHolding() || f.isUntouchable()) return true;
             if (f.left() <= 100) {
                 Fusions.handle(p, Pair.FINISH, true);
-                if (f.isFinishing()) return true;
+                if (f.isFinishing()) {
+                    doing = "remate";
+                    return true;
+                }
             }
             for (int slot : ORDER) if (worth(f, slot, distance) && use(f, slot)) return true;
             if (distance > 4) return true;
             if (rushAt <= since) {
+                doing = "rafaga";
                 Fusions.handle(p, Fusions.RUSH, true);
                 rushAt = since + 145;
                 busy = 42;
             } else if (heavyAt <= since) {
+                doing = "pesado";
                 Fusions.handle(p, Fusions.HEAVY, true);
                 heavyAt = since + 82;
                 heavy = 0;
@@ -648,16 +653,24 @@ public final class FusionTests {
         }
 
         private static final int[] ORDER = {Pair.POWER, 0, 1, 2};
+        /** Lo que llega lejos. */
+        private static final java.util.Set<String> FAR = java.util.Set.of("lazo", "chispas", "torbellino", "arpon", "lluvia", "fuego_enterrado", "embestida", "abanico",
+                "colmillos", "cabeza_suelta", "pluma_de_luz", "rastro", "adelanto");
         private int rushAt, heavyAt, twice = -1, twiceAt;
+        /** Lo último que ha soltado, para saber de dónde sale el daño. */
+        String doing = "nada";
 
         private void pound() {
-            if (beat++ % 9 == 0) Fusions.handle(p, Fusions.STRIKE, true);
+            if (beat++ % 9 != 0) return;
+            doing = "golpes";
+            Fusions.handle(p, Fusions.STRIKE, true);
         }
 
         /** Lo que no serviría de nada ahora mismo. */
         private boolean worth(Fusion f, int slot, double distance) {
-            if (f.isResting(slot) || distance > 6) return false;
-            return switch (f.pair.skill(slot).id()) {
+            String id = f.pair.skill(slot).id();
+            if (f.isResting(slot) || distance > (FAR.contains(id) ? 14 : 6)) return false;
+            return switch (id) {
                 // No atacan, o solo si hay algo que devolver, que arreglar o de lo que escapar.
                 case "rescoldo", "eco", "silencio", "sin_cuerpo", "un_paso_atras", "trueque" -> everything && since % 300 < 5;
                 case "rastro" -> since % 200 < 5;
@@ -681,6 +694,7 @@ public final class FusionTests {
                 }
                 default -> {}
             }
+            if (!id.equals("rastro")) doing = id;
             Fusions.handle(p, slot, true);
             if (again) {
                 twice = slot;

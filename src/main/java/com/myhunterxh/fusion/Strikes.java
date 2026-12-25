@@ -30,11 +30,11 @@ import java.util.List;
 final class Strikes {
 
     private static final double REACH = 4.2;
-    private static final double[] COMBO = {0.9, 0.9, 1.5};
+    private static final double[] COMBO = {1.3, 1.3, 2.2};
     /** Ticks entre un golpe y otro, y los que aguanta la cuenta antes de volver al primero. */
     private static final int COMBO_GAP = 8, COMBO_KEEP = 24;
-    private static final double RUSH = 0.30, RUSH_LAST = 2.2;
-    private static final double HEAVY = 1.5, HEAVY_FULL = 5.0;
+    private static final double RUSH = 0.36, RUSH_LAST = 2.8;
+    private static final double HEAVY = 1.5, HEAVY_FULL = 5.4;
     private static final int HEAVY_TICKS = 20, HEAVY_REST = 60;
     private static final double THROW = 3.0;
     private static final int GRAB_TICKS = 60;
