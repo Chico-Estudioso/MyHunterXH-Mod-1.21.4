@@ -98,7 +98,7 @@ public final class FusionTests {
             cap.setHunterXP(NenProgression.xpForLevel(LEVEL));
             NenProgression.recalculate(cap);
             cap.setNenActivated(true);
-            spot = helper.absoluteVec(new Vec3(3.5, 1, 1.5));
+            spot = helper.absoluteVec(new Vec3(3.5, 2, 1.5));
         }
 
         Vec3 at(double x, double y, double z) { return spot.add(x, y, z); }

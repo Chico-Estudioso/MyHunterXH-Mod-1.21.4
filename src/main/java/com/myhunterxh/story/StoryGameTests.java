@@ -237,7 +237,7 @@ public final class StoryGameTests {
     /** Jugador de prueba en el centro del suelo, con Nen y ★3, y su alrededor cargado. */
     private static ServerPlayer player(GameTestHelper helper) {
         ServerPlayer p = MockPlayers.connect(helper.getLevel());
-        p.setPos(helper.absoluteVec(new Vec3(3.5, 1, 3.5)));
+        p.setPos(helper.absoluteVec(new Vec3(3.5, 2, 3.5)));
         loadAround(p);
         INenCapability cap = NenCapabilityProvider.get(p);
         cap.setNenUnlocked(true);

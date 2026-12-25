@@ -56,7 +56,7 @@ public final class ServerSmokeTests {
     }
 
     private static void checkLevel(GameTestHelper helper, Supplier<EntityType<WorldNpcEntity>> type, int level) {
-        WorldNpcEntity npc = type.get().spawn(helper.getLevel(), helper.absolutePos(new BlockPos(3, 1, 3)),
+        WorldNpcEntity npc = type.get().spawn(helper.getLevel(), helper.absolutePos(new BlockPos(3, 2, 3)),
                 MobSpawnType.EVENT);
         if (npc == null) {
             helper.fail("No aparece: " + type.get());
