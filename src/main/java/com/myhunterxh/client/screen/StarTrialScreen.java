@@ -3,6 +3,7 @@ package com.myhunterxh.client.screen;
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ui.GuiActor;
 import com.myhunterxh.client.ui.NenUI;
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.company.Huntmaster;
 import com.myhunterxh.hunt.Grade;
@@ -84,11 +85,16 @@ public class StarTrialScreen extends PickScreen {
         }
         int have = cap.getHunterXP(), want = star.getXpThreshold();
         boolean met = have >= want;
-        Component say = tr(met ? "xp.met" : "xp", star.getDisplayName());
-        g.drawString(this.font, say, x, y + 2, met ? GOOD : TEXT, false);
-        String count = String.format("%,d / %,d XP", Math.min(have, want), want);
-        g.drawString(this.font, count, x + w - this.font.width(count), y + 2, met ? GOOD : DIM, false);
-        bar(g, x, y + 14, w, 6, have / (float) want, met ? GOOD : GOLD);
+        // Con la experiencia ya ganada, la barra cuenta lo que falta para que se perdone algo.
+        int spare = StarTrials.spare(cap, star), next = StarTrials.nextSpare(cap, star), left = (int) tasks().stream().filter(t -> !t.goal().met()).count();
+        boolean yields = met && next > 0 && spare < left;
+        Component say = !met ? tr("xp", star.getDisplayName()) : spare > 0 ? tr(spare == 1 ? "xp.spare" : "xp.spares", spare) : tr("xp.met");
+        String count = yields ? tr("xp.next", String.format("%,d", next)).getString() : String.format("%,d / %,d XP", Math.min(have, want), want);
+        int cw = this.font.width(count);
+        NenUI.fitText(g, this.font, say, x, y + 2, w - cw - 8, met ? GOOD : TEXT);
+        g.drawString(this.font, count, x + w - cw, y + 2, met ? GOOD : DIM, false);
+        int from = yields ? next - (int) Math.round(want * NenConfig.COMMON.trialYield.get()) : 0;
+        bar(g, x, y + 14, w, 6, yields ? (have - from) / (float) (next - from) : have / (float) want, met ? GOOD : GOLD);
     }
 
     @Override
@@ -126,6 +132,9 @@ public class StarTrialScreen extends PickScreen {
         for (Need n : t.detail()) ty = need(g, n.what(), n.amount(), n.met(), tx, ty, tw);
         if (t.kind() == StarTrials.Kind.HUNT) ty = lines(g, hunted(cap), tx, ty, tw, 5, TEXT);
         lines(g, tr("how." + key(t.kind()) + (cap.innate().rebirths() > 0 ? ".again" : "")), tx, Math.max(ty + 6, y + 82), tw, 8, DIM);
+        // Fundar el clan no se perdona: se dice cuando ya sobra experiencia, que es cuando alguien lo esperaría.
+        HunterRank star = StarTrials.next(cap);
+        if (star != null && !t.goal().met() && StarTrials.isFirm(t, star) && StarTrials.spare(cap, star) > 0) NenUI.fitText(g, this.font, tr("firm"), tx, y + h - 12, tw, GOLD);
     }
 
     /** Lo cazado en esta vida, cada especie con la letra de su mejor pieza. */

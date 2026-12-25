@@ -582,6 +582,8 @@ public final class ClientCheck {
         for (String page : List.of("you", "types", "techniques", "keys", "bosses", "hunt", "minerals", "nen_ball")) {
             screen(mc, "guia-" + page, () -> new NenGuideScreen(NenType.ENHANCER).page(page));
         }
+        screen(mc, "guia-buscar", () -> new NenGuideScreen(NenType.ENHANCER).find("talism"));
+        screen(mc, "guia-buscar-hatsu", () -> new NenGuideScreen(NenType.ENHANCER).find("cadena"));
         screen(mc, "revelacion", () -> new NenRevealScreen(NenType.TRANSMUTER));
         screen(mc, "banco", BankScreen::new);
         then(1, () -> ShopScreen.unexplained().forEach(id -> error("Se vende sin decir para qué sirve: " + id)));

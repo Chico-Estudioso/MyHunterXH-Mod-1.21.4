@@ -157,7 +157,8 @@ public class ShopScreen extends PickScreen {
         if (note != null) NenUI.fitText(g, this.font, note, x, by + 11, w, color);
     }
 
-    private static List<Component> tips(ItemStack stack) {
+    /** Su nombre y su descripción, sin partir en líneas. */
+    static List<Component> tips(ItemStack stack) {
         Minecraft mc = Minecraft.getInstance();
         return Lore.whole(() -> stack.getTooltipLines(Item.TooltipContext.of(mc.level), mc.player, TooltipFlag.NORMAL));
     }
@@ -165,7 +166,7 @@ public class ShopScreen extends PickScreen {
     private static boolean isMute(List<Component> tips) { return tips.stream().skip(1).allMatch(c -> c.getString().isBlank()); }
 
     /** Para los objetos que no cuentan nada por sí mismos: qué son. */
-    private static Component about(ItemStack stack) {
+    static Component about(ItemStack stack) {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         String known = "jei.myhunterxh." + id.getPath() + ".info";
         return id.getNamespace().equals(MyHunterXH.MOD_ID) && I18n.exists(known) ? Component.translatable(known) : Component.empty();

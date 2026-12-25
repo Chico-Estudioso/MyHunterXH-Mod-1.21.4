@@ -239,11 +239,6 @@ public final class PlayerNenEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             // copyOnDeath ya preserva los datos; recalculamos derivados y sincronizamos.
             INenCapability cap = NenCapabilityProvider.get(player);
-            // La maestria de Hatsu se gana viviendo: una muerte real la reinicia (no asi
-            // volver del End). Se deriva de abilityUsage, asi que basta con vaciarlo.
-            if (!event.isEndConquered()) {
-                cap.getAbilityUsage().clear();
-            }
             NenProgression.recalculate(cap);
             com.myhunterxh.nen.system.RoleAttributes.apply(player, cap);
             com.myhunterxh.nen.system.ClanAttributes.apply(player, cap.getHunterClan());

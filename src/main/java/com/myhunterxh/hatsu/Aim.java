@@ -25,7 +25,8 @@ import java.util.List;
 
 /**
  * A quién y adónde va un Hatsu. Todas las técnicas apuntan por aquí: no atraviesan paredes, no tocan a los que pelean de tu
- * lado y, si apuntas a alguien, lo que se lanza a un sitio cae a sus pies y no en el bloque que tenga detrás.
+ * lado y, si apuntas a alguien, lo que se lanza a un sitio cae a sus pies y no en el bloque que tenga detrás. Un Hatsu dominado
+ * llega más lejos ({@link HatsuMastery#FAR}): también se cuenta aquí.
  */
 public final class Aim {
 
@@ -53,7 +54,10 @@ public final class Aim {
 
     /** A quien miras, si no hay una pared en medio. */
     @Nullable
-    public static LivingEntity target(ServerPlayer p, double range) {
+    public static LivingEntity target(ServerPlayer p, double range) { return aimed(p, range * HatsuMastery.reach(p)); }
+
+    @Nullable
+    private static LivingEntity aimed(ServerPlayer p, double range) {
         Vec3 eye = p.getEyePosition(), end = blockInSight(p, range).getLocation();
         // Un poco más allá del bloque: quien se asoma por una esquina también cuenta.
         double wall = eye.distanceTo(end) + 0.5;
@@ -74,13 +78,15 @@ public final class Aim {
 
     /** Donde da lo que lanzas: en quien miras o, si no hay nadie, en el primer bloque. */
     public static Vec3 point(ServerPlayer p, double range) {
-        LivingEntity t = target(p, range);
+        range *= HatsuMastery.reach(p);
+        LivingEntity t = aimed(p, range);
         return t != null ? t.getBoundingBox().getCenter() : blockInSight(p, range).getLocation();
     }
 
     /** Como {@link #point}, pero en el suelo: para lo que se queda en un sitio. Apuntar al aire no lo deja flotando. */
     public static Vec3 ground(ServerPlayer p, double range) {
-        LivingEntity t = target(p, range);
+        range *= HatsuMastery.reach(p);
+        LivingEntity t = aimed(p, range);
         // Un paso atrás respecto al bloque, para no buscar el suelo dentro de la pared.
         Vec3 at = t != null ? t.position().add(0, 0.5, 0) : blockInSight(p, range).getLocation().subtract(p.getLookAngle().scale(0.3));
         BlockHitResult floor = p.level().clip(new ClipContext(at.add(0, 0.2, 0), at.subtract(0, 24, 0),
@@ -96,7 +102,7 @@ public final class Aim {
 
     /** Todos los que tienes alrededor y no están de tu lado. */
     public static List<LivingEntity> near(ServerPlayer p, double range) {
-        return inside(p.serverLevel(), p.getBoundingBox().inflate(range), p);
+        return inside(p.serverLevel(), p.getBoundingBox().inflate(range * HatsuMastery.reach(p)), p);
     }
 
     /** Todos los que hay alrededor de un punto y no están del lado de {@code caster}. */

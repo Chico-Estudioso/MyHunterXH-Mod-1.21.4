@@ -67,10 +67,9 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
                 ? Math.max(0.0F, Math.min(1.0F, chargeTicks / (float) maxTicks))
                 : 0.0F;
 
-        int usesBefore = cap.getAbilityUsage(techniqueId);
-        int mastery = com.myhunterxh.hatsu.HatsuMastery.level(usesBefore);
+        int mastery = com.myhunterxh.hatsu.HatsuMastery.level(cap, techniqueId);
         var innate = com.myhunterxh.nen.innate.Innate.boost(player, cap, tech);
-        float cm = com.myhunterxh.hatsu.HatsuMastery.costMult(mastery)
+        float cm = com.myhunterxh.hatsu.HatsuMastery.costMult(cap, techniqueId)
                 * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.auraMult(cap, techniqueId)
                 * com.myhunterxh.nen.system.HunterAttributes.hatsuCostMult(cap)
                 * com.myhunterxh.quimera.Preps.costMult(cap, tech.type())
@@ -120,12 +119,11 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
                     cap.setHatsuCooldown(techniqueId, cd);
                 }
             }
-            cap.incrementAbilityUsage(techniqueId);
+            com.myhunterxh.hatsu.HatsuMastery.used(player, cap, tech);
             if (!primed) com.myhunterxh.nen.system.HunterAttributes.onHatsuCast(player, cap, cost);
             com.myhunterxh.nen.innate.Innate.afterCast(player, cap, innate);
             com.myhunterxh.nen.system.NenXp.grantFromHatsu(cap);
             if (!"nen_copy".equals(techniqueId)) cap.setLastHatsu(techniqueId);
-            com.myhunterxh.hatsu.HatsuMastery.notifyIfLeveledUp(player, tech, usesBefore);
             if (tech instanceof com.myhunterxh.hatsu.custom.CustomHatsuTechnique cht2) {
                 com.myhunterxh.hatsu.custom.CustomHatsuCast.onCast(player, cap, cht2);
             }

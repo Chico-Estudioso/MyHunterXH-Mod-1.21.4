@@ -70,6 +70,8 @@ sí nos falta son razones para **volver** al terminar: eso lo dan los amigos y u
 
 ## Lo que propongo
 
+> **Hecho (#320):** las propuestas 1, 2, 3 y 4, y que nadie aparezca dentro de tu casa. **Aprobadas:** el In y el Gyo (5) y bajar a la 1.21.1.
+
 Ordenado por lo que da a cambio de lo que cuesta. **Pequeño** cabe en un PR con otras cosas; **mediano** es un PR; **grande** pide diseño antes y uno o dos PR.
 
 ### Primero: quitar nuestras dobles puertas
@@ -126,7 +128,7 @@ solo luchando. **El texto es historia, así que lo decides tú.**
 Es lo que más nos separa de ellos, y no es programar.
 
 - **Una alfa con sus fallos conocidos escritos.** NAMHS salió así y arregla lo que su gente le cuenta. Nosotros tenemos unas 180 pruebas esperando a que alguien juegue (T11 y T13–T192).
-- **¿1.21.4 o 1.21.1?** En NeoForge, la 1.21.1 se lleva el 39 % de las descargas de mods en Modrinth y la 1.20.1 el 22 %; la 1.21.4 ni aparece en la lista. Los *modpacks* se hacen en esas dos. Bajar a 1.21.1 tiene
+- **¿1.21.4 o 1.21.1?** **Decidido: 1.21.1**, desde la versión 0.7.0. En NeoForge, la 1.21.1 se lleva el 39 % de las descargas de mods en Modrinth y la 1.20.1 el 22 %; la 1.21.4 ni aparece en la lista. Los *modpacks* se hacen en esas dos. Bajar a 1.21.1 tiene
   trabajo, sobre todo en lo que se dibuja, y **cuanto más crezca el mod, más costará**. Antes de decidir se puede medir con una prueba en la CI.
 - **Antes de publicar:** un archivo de licencia, que el número de versión cuadre (el mod dice 0.9.0 y el registro de cambios va por la 0.87), un aviso de que es un mod de fans y una prueba con muchos personajes juntos, que es
   donde a ellos les va lento.

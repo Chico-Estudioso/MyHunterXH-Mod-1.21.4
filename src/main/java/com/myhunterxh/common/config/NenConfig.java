@@ -377,6 +377,10 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue arenaMaxFloor;
     public final ModConfigSpec.IntValue arenaTier2Floor;
     public final ModConfigSpec.IntValue arenaNenFloor;
+    public final ModConfigSpec.IntValue[] masteryUses;
+    public final ModConfigSpec.DoubleValue masteryDamage, masteryCost, masteryCooldown, masteryReach;
+    public final ModConfigSpec.IntValue masteryFree;
+    public final ModConfigSpec.DoubleValue trialYield;
     public final ModConfigSpec.DoubleValue arenaHpBase, arenaDmgBase, arenaKnockback;
     public final ModConfigSpec.DoubleValue arenaHpPerFloor;
     public final ModConfigSpec.DoubleValue arenaDmgPerFloor;
@@ -709,6 +713,7 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue repStandingLegend;
 
     // --- Spawn de NPCs (ligado a rango y reputacion) ---
+    public final ModConfigSpec.IntValue spawnHomeRadius, spawnClanRadius;
     public final ModConfigSpec.IntValue spawnCheckRadius;
     public final ModConfigSpec.IntValue spawnNotoriousThreshold;
     public final ModConfigSpec.IntValue spawnRespectedThreshold;
@@ -990,6 +995,15 @@ public final class NenConfig {
                 .defineInRange("cooldown_ticks", 1200, 0, 72000);
         b.pop();
 
+        b.comment("La maestria de cada Hatsu, de 0 a 5 segun las veces que se usa").push("hatsu_mastery");
+        masteryUses = ints(b, "uses", "Usos para llegar a cada nivel", 1, 1000000, 40, 120, 300, 700, 1500);
+        masteryDamage = b.comment("Dano de mas por cada nivel").defineInRange("damage_per_level", 0.03, 0.0, 1.0);
+        masteryCost = b.comment("Aura de menos por cada nivel").defineInRange("cost_per_level", 0.04, 0.0, 0.2);
+        masteryCooldown = b.comment("Recarga de menos por cada nivel").defineInRange("cooldown_per_level", 0.06, 0.0, 0.2);
+        masteryReach = b.comment("A nivel 3: cuanto mas lejos llega y cuanto mas duran las mejoras que te pone").defineInRange("reach", 0.25, 0.0, 2.0);
+        masteryFree = b.comment("A nivel 5: segundos entre una vez que sale sin gastar aura y la siguiente. 0 = nunca").defineInRange("free_seconds", 60, 0, 3600);
+        b.pop();
+
         b.comment("Coliseo del Cielo: combates por pisos contra retadores. Ganar sube de piso y paga Jenny")
                 .push("arena");
         arenaMaxFloor = b.comment("Piso maximo del Coliseo (canon: 251)")
@@ -1036,6 +1050,8 @@ public final class NenConfig {
 
         b.comment("Las pruebas de estrella: lo que piden la segunda y la tercera ademas de experiencia").push("star_trials");
         starTrials = b.comment("Con false, las estrellas solo piden experiencia").define("enabled", true);
+        trialYield = b.comment("Por cada esta parte de experiencia que sobre, se perdona una de las cosas que falten (el clan, nunca). 0 = no se perdona nada")
+                .defineInRange("yield", 0.25, 0.0, 100.0);
         trialSpecies2 = b.comment("Segunda estrella: especies distintas que hay que cazar").defineInRange("species_two", 5, 1, 1000);
         trialUses2 = b.comment("Segunda estrella: usos en combate de cada tecnica del instructor").defineInRange("uses_two", 40, 1, 100000);
         trialFloor2 = b.comment("Segunda estrella: piso del Coliseo").defineInRange("floor_two", 5, 1, 1000);
@@ -1202,6 +1218,8 @@ public final class NenConfig {
         b.comment("Aparicion de NPCs: gate por rango del jugador cercano, modulado por reputacion")
                 .push("spawn");
         spawnCheckRadius = b.comment("Radio (bloques) para buscar un jugador valido al decidir un spawn de NPC").defineInRange("check_radius", 96, 16, 256);
+        spawnHomeRadius = b.comment("Ningun enemigo aparece a menos de estos bloques de la cama de alguien conectado. 0 = da igual").defineInRange("home_radius", 24, 0, 128);
+        spawnClanRadius = b.comment("Ni a menos de estos bloques del Estandarte de un clan. 0 = da igual").defineInRange("clan_radius", 64, 0, 256);
         spawnNotoriousThreshold = b.comment("Rep. Asociacion <= este valor: los criminales con Nen te buscan (spawnean a un tier por debajo de tu rango)").defineInRange("notorious_threshold", -50, -100000, 100000);
         spawnRespectedThreshold = b.comment("Rep. Asociacion >= este valor: los criminales con Nen te evitan (exigen un tier mas de tu rango)").defineInRange("respected_threshold", 75, 0, 100000);
         spawnMafiaAllyThreshold = b.comment("Rep. Mafia >= este valor: los mafiosos no aparecen cerca de ti (territorio aliado)").defineInRange("mafia_ally_threshold", 100, 0, 100000);

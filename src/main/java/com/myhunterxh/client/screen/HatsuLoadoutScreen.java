@@ -196,7 +196,7 @@ public class HatsuLoadoutScreen extends PickScreen {
         g.drawString(this.font, Component.translatable("screen.myhunterxh.hatsu_loadout.mode." + t.castMode().name().toLowerCase(Locale.ROOT)),
                 x + 56, y + 24, DIM, false);
         if (cap != null) {
-            Component cost = Component.translatable("screen.myhunterxh.hatsu_loadout.cost", Math.round(t.realCost(cap)), t.cooldownTicks() / 20);
+            Component cost = Component.translatable("screen.myhunterxh.hatsu_loadout.cost", Math.round(t.usualCost(cap)), t.cooldownTicks() / 20);
             NenUI.fitText(g, this.font, cost, x + 56, y + 36, w - 56, GOLD);
         }
         boolean asleep = cap != null && Vow.sleeps(cap, t);
@@ -204,6 +204,10 @@ public class HatsuLoadoutScreen extends PickScreen {
         if (cap == null) return;
         int uses = cap.getAbilityUsage(t.id()), level = HatsuMastery.level(uses), next = HatsuMastery.usesForNext(level);
         int my = y + h - 40;
+        // Lo que ya da por dominarla o, si todavía no, lo que dará.
+        int perk = level < HatsuMastery.FAR ? HatsuMastery.FAR : HatsuMastery.MAX_LEVEL;
+        boolean has = level >= perk;
+        NenUI.fitText(g, this.font, has ? HatsuMastery.perk(perk) : Component.translatable("mastery.myhunterxh.next", perk, HatsuMastery.perk(perk)), x, my - 12, w, has ? GOOD : DIM);
         g.drawString(this.font, Component.translatable("screen.myhunterxh.hatsu_loadout.mastery", level), x, my, DIM, false);
         String left = next < 0 ? "✔" : uses + " / " + next;
         g.drawString(this.font, left, x + w - this.font.width(left), my, DIM, false);

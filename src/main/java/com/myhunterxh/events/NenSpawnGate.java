@@ -4,14 +4,20 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.boss.fight.ArenaGuard;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModWorldNpcs;
+import com.myhunterxh.company.Clans;
 import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.island.IslandFoes;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.story.underworld.UnderworldEnding;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
@@ -26,6 +32,7 @@ import java.util.Set;
  *       criminales, una reputacion muy baja (notorio) baja el requisito un tier (te
  *       buscan mas) y una reputacion alta (respetado) lo sube (te evitan).</li>
  *   <li>Mafiosos (sin Nen): no aparecen cerca de un jugador aliado de la mafia.</li>
+ *   <li>Ningún enemigo aparece junto a la cama de alguien ni en la aldea de un clan ({@link #isHome}).</li>
  * </ul>
  */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID)
@@ -59,6 +66,11 @@ public final class NenSpawnGate {
         }
 
         NenConfig c = NenConfig.COMMON;
+        // Tu casa y la aldea de tu clan son sitio seguro.
+        if (def.hostile() && isHome(npc)) {
+            event.setSpawnCancelled(true);
+            return;
+        }
         Player nearest = npc.level().getNearestPlayer(npc, c.spawnCheckRadius.get().doubleValue());
         INenCapability cap = nearest != null ? NenCapabilityProvider.getOrNull(nearest) : null;
 
@@ -89,5 +101,17 @@ public final class NenSpawnGate {
         if (!allowed) {
             event.setSpawnCancelled(true);
         }
+    }
+
+    /** ¿Está junto a la cama de alguien conectado, o en la aldea de un clan? */
+    public static boolean isHome(Entity e) {
+        if (!(e.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return false;
+        BlockPos at = e.blockPosition();
+        int home = NenConfig.COMMON.spawnHomeRadius.get(), clan = NenConfig.COMMON.spawnClanRadius.get();
+        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
+            BlockPos bed = p.getRespawnDimension() == Level.OVERWORLD ? p.getRespawnPosition() : null;
+            if (home > 0 && bed != null && bed.closerThan(at, home)) return true;
+        }
+        return clan > 0 && Clans.of(level.getServer()).isNear(at, clan);
     }
 }

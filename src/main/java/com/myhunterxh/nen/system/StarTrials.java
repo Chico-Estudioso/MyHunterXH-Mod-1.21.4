@@ -32,7 +32,8 @@ import java.util.Map;
 
 /**
  * Las pruebas de estrella: ★2 y ★3 piden la experiencia de siempre y, además, tu clan, cazar, aprender de alguien y subir pisos.
- * Es el <b>único sitio</b> que dice qué se pide. La experiencia y el nivel no esperan nunca: solo espera la estrella.
+ * Es el <b>único sitio</b> que dice qué se pide. La experiencia y el nivel no esperan nunca: solo espera la estrella. Y si a
+ * alguien le sobra experiencia, la prueba cede: se le van perdonando cosas ({@link #spare}).
  *
  * <p>La segunda vida tiene una sola prueba, en ★3 y mucho más corta. Desde la tercera no hay ninguna.</p>
  */
@@ -166,7 +167,30 @@ public final class StarTrials {
         return Math.min(normal, Math.max(FEWEST_USES, normal * QUICK_TICKS / tech.cooldownTicks()));
     }
 
-    public static boolean isMet(INenCapability cap, HunterRank star) { return tasks(cap, star).stream().allMatch(t -> t.goal().met()); }
+    public static boolean isMet(INenCapability cap, HunterRank star) {
+        int left = 0;
+        for (Task t : tasks(cap, star)) {
+            if (t.goal().met()) continue;
+            if (isFirm(t, star)) return false;
+            left++;
+        }
+        return left <= spare(cap, star);
+    }
+
+    /** Fundar el clan no se perdona nunca: de ahí sale lo que viene después. */
+    public static boolean isFirm(Task t, HunterRank star) { return t.kind() == Kind.CLAN && star == HunterRank.STAR_2; }
+
+    /** Cuántas de las cosas que falten se perdonan ya, por la experiencia que le sobra. */
+    public static int spare(INenCapability cap, HunterRank star) {
+        double each = star.getXpThreshold() * NenConfig.COMMON.trialYield.get();
+        return each <= 0 ? 0 : (int) Math.max(0, (cap.getHunterXP() - star.getXpThreshold()) / each);
+    }
+
+    /** La experiencia con la que se perdona una más, o -1 si no se perdona nada. */
+    public static int nextSpare(INenCapability cap, HunterRank star) {
+        double each = star.getXpThreshold() * NenConfig.COMMON.trialYield.get();
+        return each <= 0 ? -1 : (int) Math.ceil(star.getXpThreshold() + each * (spare(cap, star) + 1));
+    }
 
     // ── Servidor ──────────────────────────────────────────────────────────────
 
