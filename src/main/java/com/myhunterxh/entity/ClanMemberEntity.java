@@ -7,6 +7,7 @@ import com.myhunterxh.company.Townsfolk;
 import com.myhunterxh.mentor.lesson.Coach;
 import com.myhunterxh.mentor.lesson.Lesson;
 import com.myhunterxh.MyHunterXH;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -35,6 +36,8 @@ public class ClanMemberEntity extends AbstractNenNpc implements Coach {
     private static final EntityDataAccessor<Optional<UUID>> DATA_ID = SynchedEntityData.defineId(ClanMemberEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Long> DATA_SEED = SynchedEntityData.defineId(ClanMemberEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Integer> DATA_JOB = SynchedEntityData.defineId(ClanMemberEntity.class, EntityDataSerializers.INT);
+    /** La túnica de quien fundó el clan, o nada. */
+    private static final EntityDataAccessor<CompoundTag> DATA_ROBE = SynchedEntityData.defineId(ClanMemberEntity.class, EntityDataSerializers.COMPOUND_TAG);
     /** Lo mira {@code NenNpcModel}; la de verdad la pinta el cliente. */
     private static final ResourceLocation PLAIN = MyHunterXH.id("textures/entity/examiner.png");
 
@@ -54,6 +57,7 @@ public class ClanMemberEntity extends AbstractNenNpc implements Coach {
         builder.define(DATA_ID, Optional.empty());
         builder.define(DATA_SEED, 0L);
         builder.define(DATA_JOB, 0);
+        builder.define(DATA_ROBE, new CompoundTag());
     }
 
     @Override
@@ -69,6 +73,11 @@ public class ClanMemberEntity extends AbstractNenNpc implements Coach {
         entityData.set(DATA_JOB, m.job.ordinal());
         setCustomName(visitor ? Component.translatable("clan.myhunterxh.visitor", m.name) : Component.literal(m.name));
     }
+
+    /** Se pone esa túnica, o ninguna si está vacía. */
+    public void wear(CompoundTag robe) { entityData.set(DATA_ROBE, robe); }
+
+    public CompoundTag robe() { return entityData.get(DATA_ROBE); }
 
     public boolean visits() { return visits; }
 

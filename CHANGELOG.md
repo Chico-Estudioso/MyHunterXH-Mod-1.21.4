@@ -5,7 +5,26 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 ## [Próximo] — En preparación
 
-Las bestias, las personas y las cinco Calamidades del Continente, en cuanto haya Blockbench. Detrás de la Segunda Muralla, la próxima gran actualización.
+Las bestias, las personas y las Calamidades del Continente, y la forma híbrida, en cuanto haya Blockbench.
+
+## [0.84.0] — 2026-12-25 — Los que se quedaron
+
+**El cuarto acto.** Empieza al renacer por tercera vez. De la primera expedición volvieron tres. Detrás de la Segunda Muralla, alguien lleva cincuenta años contando a los demás.
+
+- **Tres puertas cerradas por dentro.** No se fuerzan: te enseñan una serie de técnicas y se la devuelves en el mismo orden.
+- **Tres distritos que se aguantan de otra manera.** En las Fraguas hay que cambiar de postura. En el Mar Colgante, llevar el En. En la Tierra Viva, estarse quieto en cada latido.
+- **Veintiún recuerdos.** Cada uno es alguien que se quedó. El mapa te da la zona y el sonido te acerca. Con cinco de siete se abre la guarida.
+- **Islas a más de cien bloques.** Se sube por corrientes de aire que salen del agua.
+- **Tizne, Numa y Nana.** Tres pruebas nuevas, y se pueden despertar como a las otras cinco.
+- **Una cuerda de nudos** para viajar desde cualquier punto del Continente a cualquier fuego que hayas encendido.
+- **Una pregunta sin respuesta buena**, y un nombre que decirle al Primero para renacer por cuarta vez.
+
+**El Creador de Hatsus** aprende tres cosas más: la **Brasa** de Tizne, el **Reflejo** de Numa y el **Compás** de Nana.
+
+**Tu clan, con tu túnica.** En el Vestuario puedes hacer que toda tu gente la lleve. Las pegatinas no: esas son tuyas.
+
+También: tres colores de aura, tres pegatinas para la túnica, tres títulos y sus tres Alientos.
+
 
 ## [0.83.0] — 2026-12-25 — Un voto, cinco maestras y tu túnica
 

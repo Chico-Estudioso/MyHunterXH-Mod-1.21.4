@@ -3,6 +3,7 @@
 Bloque 16 del [plan](PLAN-NUEVA-ERA.md). Empieza al renacer por **tercera** vez y termina cuando puedes hacerlo por **cuarta**.
 
 - 🟨 **Todo es propuesta mía**, para que tengas de dónde tirar. Se puede cambiar cualquier cosa.
+- **Construido en #315**, sin confirmar en juego. Las cifras están en [`BALANCE.md`](../BALANCE.md) §24.
 - Los diálogos enteros están en [`GUION-HISTORIA.md`](GUION-HISTORIA.md), Parte 4.
 - No necesita Blockbench: en el Continente sigue sin haber ni una entidad. A Beyra se la oye, no se la ve.
 
@@ -61,11 +62,12 @@ Aquí no hay sellos. Hay **siete recuerdos por distrito**, y con cinco se abre l
 
 - El mapa enseña la zona, no el punto. Al acercarte, un pulso va más deprisa cuanto más cerca estás.
 - Cada uno es una persona de la expedición, con una línea que cuenta quién era. Son veintiuna.
-- Los que encuentras se quedan apuntados en el mapa. Encontrar los siete de un distrito da algo más de Jenny y completa su página.
+- Los que encuentras se quedan apuntados en el mapa. Encontrar los siete de un distrito da 5.000 Jenny.
+- Entre uno y el siguiente hay unos seiscientos bloques: juntar cinco son unos tres mil quinientos.
 
 ## S4 — Andar por el Mar Colgante
 
-Las islas flotan a más de cien bloques. Se sube por **corrientes**: columnas de aire que salen de anillos de piedra, en el agua y en el borde de las islas. Si te
+Las islas flotan a más de cien bloques. Se sube por **corrientes**: columnas de aire que salen de anillos de piedra, en el agua. Cada una sube a su isla. Si te
 caes, caes al mar y buscas otra. No hace falta ni un bloque ni un élitro.
 
 ## S5 — Las tres guaridas
@@ -85,7 +87,7 @@ Las tres se pueden **despertar** con su Aliento, como las otras cinco, y dan su 
 Se la oye en las tres puertas, en las hogueras y al caer cada Calamidad. Al final pregunta qué hacer con la cuenta, y hay tres respuestas. Ninguna es la buena: cada una
 da un título distinto, y Beyra y el Primero hablan de ella después.
 
-Te da su **cuerda de nudos**: en el Continente, te lleva a cualquier faro u hoguera encendidos desde donde estés, si no estás peleando.
+Al caer Tizne te da su **cuerda de nudos**: en el Continente, te lleva a cualquier faro u hoguera encendidos desde donde estés, si no estás peleando.
 
 ## S7 — El cuarto renacer
 

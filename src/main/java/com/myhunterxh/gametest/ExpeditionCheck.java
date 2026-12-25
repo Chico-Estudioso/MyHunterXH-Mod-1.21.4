@@ -49,7 +49,8 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
- * El tercer acto jugado en un servidor de verdad: las Puertas, el aire, la presión, los sellos, las cinco guaridas y el tercer renacer.
+ * El tercer acto jugado en un servidor de verdad: las Puertas, el aire, la presión, los sellos, las cinco guaridas y el tercer renacer. El cuarto
+ * lo juega {@link WallCheck}.
  * Cada guarida se juega dos veces: con alguien que no se mueve, que tiene que perder, y con alguien que reacciona. Parte de {@link IslandCheck}.
  */
 final class ExpeditionCheck {
@@ -60,27 +61,29 @@ final class ExpeditionCheck {
     /** Nivel con el que se llega al Continente en la tercera vuelta. */
     private static final int LEVEL = 80;
     private static final int REACT = 7;
+    /** Golpes que se le perdonan a una guarida contra quien reacciona siempre a tiempo: todo aviso se tiene que poder esquivar. */
+    private static final int DODGED = 2;
     private static final double RUN = 0.25;
 
     private static Supplier<ServerPlayer> who;
-    private static BiConsumer<Boolean, String> expect;
-    private static Place place;
+    static BiConsumer<Boolean, String> expect;
+    static Place place;
     private static int ticks, hits;
     private static float low, last;
 
     private ExpeditionCheck() {}
 
-    private static BooleanSupplier once(Runnable action) {
+    static BooleanSupplier once(Runnable action) {
         return () -> { action.run(); return true; };
     }
 
-    private static BooleanSupplier wait(int n) {
+    static BooleanSupplier wait(int n) {
         int[] left = {n};
         return () -> left[0]-- <= 0;
     }
 
     /** Espera a que pase algo; si no pasa en {@code most} ticks, es un fallo. */
-    private static BooleanSupplier until(String what, int most, BooleanSupplier done) {
+    static BooleanSupplier until(String what, int most, BooleanSupplier done) {
         int[] left = {most};
         return () -> {
             boolean ok = done.getAsBoolean();
@@ -90,28 +93,28 @@ final class ExpeditionCheck {
         };
     }
 
-    /** La prueba va acelerada y no espera al terreno: lo que hay alrededor de un lugar se carga antes de ir. */
     /** Terreno que se retiene: los ticks van tan deprisa que se descargaría antes de que lo sostenga el jugador. */
     private static ContinentSite held;
 
-    private static void load(ContinentSite site) {
+    /** La prueba va acelerada y no espera al terreno: lo que hay alrededor de un lugar se carga antes de ir. */
+    static void load(ContinentSite site) {
         hold(false);
         held = site;
         hold(true);
     }
 
-    private static void hold(boolean on) {
+    static void hold(boolean on) {
         if (held == null) return;
         ServerLevel land = Objects.requireNonNull(p().server.getLevel(Porpora.DIM));
         for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) land.setChunkForced((held.x >> 4) + x, (held.z >> 4) + z, on);
         if (!on) held = null;
     }
 
-    private static ServerPlayer p() { return who.get(); }
-    private static INenCapability cap() { return NenCapabilityProvider.get(p()); }
-    private static ExpeditionState state() { return cap().expedition(); }
+    static ServerPlayer p() { return who.get(); }
+    static INenCapability cap() { return NenCapabilityProvider.get(p()); }
+    static ExpeditionState state() { return cap().expedition(); }
 
-    private static void stand(ContinentSite site, double dx, double dz) { place.at(site.x + 0.5 + dx, site.floor, site.z + 0.5 + dz); }
+    static void stand(ContinentSite site, double dx, double dz) { place.at(site.x + 0.5 + dx, site.floor, site.z + 0.5 + dz); }
 
     static void plan(List<BooleanSupplier> steps, Supplier<ServerPlayer> player, BiConsumer<Boolean, String> check, Place put) {
         who = player;
@@ -122,6 +125,7 @@ final class ExpeditionCheck {
         firstDistrict(steps);
         for (Realm realm : Realm.inner()) if (!realm.calamity.isEmpty()) lair(steps, realm);
         returnHome(steps);
+        WallCheck.plan(steps);
     }
 
     // ── El aire y las Puertas ─────────────────────────────────────────────────
@@ -243,7 +247,7 @@ final class ExpeditionCheck {
 
     private static BreathEncounter trial() { return StoryEncounters.current(p()) instanceof BreathEncounter b ? b : null; }
 
-    private static void lair(List<BooleanSupplier> steps, Realm realm) {
+    static void lair(List<BooleanSupplier> steps, Realm realm) {
         ContinentSite site = ContinentSite.of(realm, ContinentSite.Kind.LAIR);
         BlockPos platform = new BlockPos(site.x + 3, site.floor, site.z);
         steps.add(once(() -> {
@@ -317,6 +321,7 @@ final class ExpeditionCheck {
             boolean won = awake ? cap().nameless().owns(Offering.tint(realm).id) : state().hasBreath(realm);
             MyHunterXH.LOGGER.info("ALIENTO {} {}: {} en {} s, {} golpes, llega a tener {} % de vida", realm.calamity, awake ? "despierta" : good ? "jugando" : "quieto",
                     won ? "gana" : "pierde", ticks / 20, hits, percent(low));
+            expect.accept(!good || hits <= DODGED, "Expedición: " + realm.calamity + (awake ? " despierta" : "") + " da " + hits + " golpes a quien los esquiva todos");
             return true;
         }
         p.getFoodData().setFoodLevel(18);
@@ -338,13 +343,21 @@ final class ExpeditionCheck {
         Districts.Answer want = b.asking();
         asked = want == null ? 0 : asked + 1;
         if (b.isGasUnseen() && cap.getGyoCooldownTicks() <= 0 && cap.getGyoActiveTicks() <= 0) cap.setGyoActiveTicks(200);
-        NenTechnique next = want == null || want == Districts.Answer.GYO ? NenTechnique.TEN : NenTechnique.valueOf(want.name());
-        if (want != null && asked < REACT * 2 || cap.getActiveTechnique() == next) return;
+        if (want != null && asked < REACT * 2) return;
+        if (want == Districts.Answer.CHANGE) {
+            // Una vez, a la contraria: es justo lo que se pide.
+            if (asked == REACT * 2) Stances.enter(p(), cap, cap.getActiveTechnique() == NenTechnique.TEN ? NenTechnique.KEN : NenTechnique.TEN);
+            return;
+        }
+        if (want == Districts.Answer.EN) cap.setEnActive(true);
+        if (want == Districts.Answer.ZETSU) cap.setEnActive(false);
+        NenTechnique next = want == null || !want.isTechnique() || want == Districts.Answer.GYO || want == Districts.Answer.EN ? NenTechnique.TEN : NenTechnique.valueOf(want.name());
+        if (cap.getActiveTechnique() == next) return;
         cap.setNenActivated(true);
         Stances.enter(p(), cap, next);
     }
 
-    /** Sale de lo que duele por el camino más corto, sin acercarse al borde. */
+    /** Sale de lo que duele por el camino más corto que no cruce nada a punto de caer, sin acercarse al borde. */
     private static void move(BreathEncounter b, Realm realm, ContinentSite site) {
         ServerPlayer p = p();
         Vec3 middle = new Vec3(site.x + 0.5, site.floor, site.z + 0.5), at = new Vec3(p.getX(), site.floor, p.getZ());
@@ -352,11 +365,11 @@ final class ExpeditionCheck {
         if (!b.wantsStillness() && b.isDanger(at, REACT)) {
             Vec3 best = null;
             for (int i = 0; i < 32; i++) {
-                double a = i * Math.PI / 16;
+                Vec3 step = new Vec3(Math.cos(i * Math.PI / 16), 0, Math.sin(i * Math.PI / 16));
                 for (double d = 0.5; d < 16; d += 0.5) {
-                    Vec3 to = at.add(Math.cos(a) * d, 0, Math.sin(a) * d);
+                    Vec3 to = at.add(step.scale(d));
                     if (to.distanceTo(middle) > LairPlan.CLEAR - 0.5) break;
-                    if (b.isDanger(to, REACT) || best != null && best.distanceTo(at) <= d) continue;
+                    if (b.isDanger(to, REACT) || !b.isSafeWalk(at, step, d, RUN, REACT) || best != null && best.distanceTo(at) <= d) continue;
                     best = to;
                     break;
                 }
@@ -396,5 +409,5 @@ final class ExpeditionCheck {
         }));
     }
 
-    private static String percent(float amount) { return String.format(Locale.ROOT, "%.0f", 100 * amount / p().getMaxHealth()); }
+    static String percent(float amount) { return String.format(Locale.ROOT, "%.0f", 100 * amount / p().getMaxHealth()); }
 }

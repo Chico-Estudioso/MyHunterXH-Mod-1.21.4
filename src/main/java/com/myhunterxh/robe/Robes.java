@@ -62,6 +62,7 @@ public final class Robes {
         robe.hide(sent.hiddenExtras()); // lo de esconder el casco vale también sin túnica
         if (robe.isOwned()) {
             robe.wear(sent.worn());
+            robe.share(sent.shared());
             robe.setDesign(RobeDesign.load(sent.design()));
         }
         share(p); // aunque no haya cambiado nada: así el taller enseña lo que se ha guardado de verdad
@@ -71,7 +72,7 @@ public final class Robes {
     private static void share(ServerPlayer p) {
         NenCapabilityProvider.get(p).robe().takeDirty();
         PacketDistributor.sendToPlayersTrackingEntity(p, RobeLookPacket.seen(p));
-        PacketDistributor.sendToPlayer(p, RobeLookPacket.own(p, false));
+        tell(p);
     }
 
     @SubscribeEvent
@@ -91,6 +92,9 @@ public final class Robes {
     public static void onChangeDimension(final PlayerEvent.PlayerChangedDimensionEvent event) { again(event); }
 
     private static void again(PlayerEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p) PacketDistributor.sendToPlayer(p, RobeLookPacket.own(p, false));
+        if (event.getEntity() instanceof ServerPlayer p) tell(p);
     }
+
+    /** Le cuenta a su dueño cómo está su vestuario. */
+    public static void tell(ServerPlayer p) { PacketDistributor.sendToPlayer(p, RobeLookPacket.own(p, false)); }
 }

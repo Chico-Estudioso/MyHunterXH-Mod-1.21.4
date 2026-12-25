@@ -41,6 +41,8 @@ public class StoryChoiceScreen extends NenScreen {
     /** Una opción ya colocada: su caja y las líneas de su consecuencia. */
     private record Row(int y, int h, List<FormattedCharSequence> detail) {}
 
+    private static final net.minecraft.world.item.ItemStack CANDLE = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WHITE_CANDLE);
+
     private final OpenStoryChoicePacket question;
     private final GuiActor speaker = new GuiActor();
     private final long openedAt = Util.getMillis();
@@ -96,7 +98,8 @@ public class StoryChoiceScreen extends NenScreen {
         g.fill(px, py, px + PORTRAIT_W, bottom, 0xFF0E1120);
         g.fillGradient(px, py + (bottom - py) / 2, px + PORTRAIT_W, bottom, 0x00B8860B, 0x50B8860B);
         g.fill(px, bottom - 1, px + PORTRAIT_W, bottom, BORDER);
-        speaker.render(g, question.entity(), px, py + 2, px + PORTRAIT_W, bottom - 2, mouseX, mouseY);
+        if (question.entity().isEmpty()) candle(g, px + PORTRAIT_W / 2, (py + bottom) / 2);
+        else speaker.render(g, question.entity(), px, py + 2, px + PORTRAIT_W, bottom - 2, mouseX, mouseY);
 
         int tx = px + PORTRAIT_W + 10;
         int letters = (int) ((Util.getMillis() - openedAt) / MS_PER_LETTER);
@@ -108,6 +111,17 @@ public class StoryChoiceScreen extends NenScreen {
         }
 
         for (int i = 0; i < rows.size(); i++) renderRow(g, i, mouseX, mouseY);
+    }
+
+    /** A quien no se le ha visto nunca la cara: una vela de su hoguera, que se mece. */
+    private void candle(GuiGraphics g, int x, int y) {
+        double breath = Math.sin(Util.getMillis() / 420.0), size = 3.2 + breath * 0.06;
+        for (int r = 5; r > 0; r--) NenUI.disc(g, x, y, (int) (r * 6 + breath * 2), 0x10FFB84A);
+        g.pose().pushPose();
+        g.pose().translate(x, y, 60);
+        g.pose().scale((float) size, (float) size, 1);
+        g.renderItem(CANDLE, -8, -8);
+        g.pose().popPose();
     }
 
     private void renderRow(GuiGraphics g, int i, int mouseX, int mouseY) {

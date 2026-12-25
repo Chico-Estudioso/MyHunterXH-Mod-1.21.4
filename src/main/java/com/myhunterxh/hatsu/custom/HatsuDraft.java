@@ -115,6 +115,7 @@ public final class HatsuDraft {
                 (int) value(HatsuDial.CRATER), zoneKind, (float) value(HatsuDial.AURA_COST), (int) value(HatsuDial.COOLDOWN),
                 type.getColor(), counted, animStyle, value(HatsuDial.KNOCKBACK), (int) value(HatsuDial.MULTISHOT),
                 (float) value(HatsuDial.SELF_HEAL), value(HatsuDial.SELF_BUFF) > 0, value(HatsuDial.BEAM_ANGLE),
-                value(HatsuDial.CHAIN_RANGE), (float) value(HatsuDial.ECHO), (float) value(HatsuDial.MARK), (int) value(HatsuDial.SHIELD));
+                value(HatsuDial.CHAIN_RANGE), (float) value(HatsuDial.ECHO), (float) value(HatsuDial.MARK), (int) value(HatsuDial.SHIELD),
+                (float) value(HatsuDial.EMBER), value(HatsuDial.MIRROR) > 0);
     }
 }

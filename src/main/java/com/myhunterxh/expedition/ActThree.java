@@ -55,6 +55,7 @@ public final class ActThree {
                     goal("El §eCreador§f ya está abierto (H → Árbol). Se cumple al comer el §afruto§f de la semilla.")));
             return;
         }
+        ActFour.check(p, cap);
         if (!Districts.needsBreaths(cap) || cap.innate().mustChoose() || state.hasSeen(ExpeditionState.SEEN_THREAT)
                 || cap.getHunterRank().ordinal() < HunterRank.STAR_1.ordinal() || StoryDialogue.isPlaying(p) || StoryEncounters.isFighting(p)) return;
         state.see(ExpeditionState.SEEN_THREAT);
@@ -88,12 +89,13 @@ public final class ActThree {
 
     /** ¿Lo espera el Primero por el Continente, y no por una ofrenda? */
     public static boolean isAwaited(INenCapability cap) {
-        return Districts.isActThree(cap) && !cap.innate().mustChoose() && Bosses.allDefeated(cap)
+        return ActFour.isAwaited(cap) || Districts.isActThree(cap) && !cap.innate().mustChoose() && Bosses.allDefeated(cap)
                 && (Districts.needsBreaths(cap) || !cap.expedition().isOpen());
     }
 
     /** El latido, cuando cae Meruem en el tercer acto. */
     public static List<String> pulse(INenCapability cap) {
+        if (ActFour.isAwaited(cap) && cap.expedition().isOpen()) return ActFour.pulse(cap);
         List<String> lines = new ArrayList<>();
         lines.add(scene("El latido otra vez. Pero hoy no viene del Palacio: viene del mar, y el Palacio le contesta."));
         lines.add(goal("El Primero te espera en el §bPalacio§f."
@@ -105,6 +107,7 @@ public final class ActThree {
     public static boolean hall(ServerPlayer p, INenCapability cap) {
         if (!isAwaited(cap)) return false;
         ExpeditionState state = cap.expedition();
+        if (state.isOpen() && ActFour.hall(p, cap)) return true;
         boolean ready = !state.isOpen() ? state.hasLungs() : state.breaths() >= Districts.BREATHS;
         int scene = !state.isOpen() ? ExpeditionState.SEEN_GATE : ExpeditionState.SEEN_FAREWELL;
         // Si no trae lo que hace falta, se lo dice una vez; y si lo trae, no hace falta ni hablarle.
@@ -120,6 +123,7 @@ public final class ActThree {
         if (!isAwaited(cap)) return false;
         if (StoryDialogue.isPlaying(p)) return true;
         ExpeditionState state = cap.expedition();
+        if (state.isOpen() && ActFour.talk(p, cap)) return true;
         if (!state.isOpen()) {
             if (state.hasLungs()) openGates(p, cap);
             else StoryDialogue.play(p, List.of(
@@ -192,8 +196,8 @@ public final class ActThree {
     }
 
     /** Lo primero que se oye al despertar, según cuántas veces se haya renacido. */
-    public static List<String> awakening(int rebirths) {
-        return switch (rebirths) {
+    public static List<String> awakening(INenCapability cap) {
+        return switch (cap.innate().rebirths()) {
             case Districts.ACT_THREE -> List.of(
                     netero("Hola. No nos conocemos, creo... Qué raro. Juraría que esta frase ya la he dicho."),
                     netero("Da igual. Tienes cara de saber adónde vas. Eso no se ve mucho por aquí."),
@@ -201,9 +205,11 @@ public final class ActThree {
                     goal("La verdadera amenaza aún está por llegar. Vuelve a ser §eCazador ★1§f: las mafias te esperan otra vez, y ahora buscan otra cosa."));
             case Districts.ACT_THREE + 1 -> List.of(
                     netero("Hola. Vienes de fuera. No me preguntes cómo lo sé."),
-                    netero("Hay una Segunda Muralla y tres puertas selladas. Nadie ha escrito nunca qué hay detrás."),
-                    goal("Has cerrado el §etercer acto§f. Lo que espera tras la Segunda Muralla llega en la próxima gran actualización."),
-                    goal("Vuelve a subir hasta el §enivel 100§f. El Primero tiene algo para quien llega arriba por cuarta vez."));
+                    netero("Ciento cuarenta y seis. Perdona, no sé por qué he dicho ese número."),
+                    goal("Has cerrado el §etercer acto§f. Vuelve a ser §eCazador ★1§f: Netero tiene otra historia que contarte."));
+            case Districts.ACT_FOUR + 1 -> ActFour.knowsName(cap) ? ActFour.awakening() : List.of(
+                    netero("Hola. No nos conocemos, creo... Qué raro. Juraría que esta frase ya la he dicho."),
+                    netero("Da igual. Tienes cara de saber adónde vas. Eso no se ve mucho por aquí."));
             default -> List.of(
                     netero("Hola. No nos conocemos, creo... Qué raro. Juraría que esta frase ya la he dicho."),
                     netero("Da igual. Tienes cara de saber adónde vas. Eso no se ve mucho por aquí."));
@@ -214,6 +220,10 @@ public final class ActThree {
 
     /** Acaba de aguantar una Calamidad. */
     static void onBreath(ServerPlayer p, INenCapability cap, Realm realm) {
+        if (Districts.isOuter(realm)) {
+            ActFour.onBreath(p, cap, realm);
+            return;
+        }
         ExpeditionState state = cap.expedition();
         int have = state.breaths();
         List<String> lines = new ArrayList<>();

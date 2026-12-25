@@ -37,7 +37,7 @@ public final class HatsuCreatorTests {
 
     private static final String FLOOR = "test_floor";
 
-    /** Quien ha superado las cinco Calamidades. */
+    /** Quien ha superado las ocho Calamidades. */
     private static final Craft MASTER = new Craft(40, EnumSet.allOf(Teaching.class), 0);
 
     private HatsuCreatorTests() {}
@@ -105,7 +105,7 @@ public final class HatsuCreatorTests {
 
         CustomHatsuData forged = new CustomHatsuData("x".repeat(200), NenType.SPECIALIST, HatsuCastMode.INSTANT,
                 java.util.List.of(CustomEffect.PROJECTILE), 9_000F, 500, 80, Float.NaN, 90_000, 400, 90, true, 50F, 90, 60,
-                mine.zoneKind(), -30F, -500, 0, java.util.List.of(), mine.animStyle(), 40, 300, 900F, true, 400, 90, 30F, 9F, 80);
+                mine.zoneKind(), -30F, -500, 0, java.util.List.of(), mine.animStyle(), 40, 300, 900F, true, 400, 90, 30F, 9F, 80, 7F, true);
         CustomHatsuData clean = HatsuDraft.from(forged, NenType.EMITTER, MASTER).build();
         if (clean.type() != NenType.EMITTER || clean.name().length() > HatsuDraft.NAME_LENGTH) helper.fail("Entra con otro tipo o con un nombre enorme");
         for (HatsuDial dial : HatsuDial.values()) {
@@ -125,7 +125,7 @@ public final class HatsuCreatorTests {
             cap.expedition().addBreath(t.realm);
             Craft one = Craft.of(cap);
             if (one.taught().size() != 1 || !one.knows(t)) helper.fail("El Aliento de " + t.realm + " enseña " + one.taught());
-            if (one.budget() <= Craft.NOVICE.budget() || one.most(HatsuDial.DAMAGE) <= HatsuDial.DAMAGE.max) helper.fail(t + " no da puntos ni daño");
+            if (one.budget() <= Craft.NOVICE.budget() || one.most(HatsuDial.DAMAGE) > HatsuDial.DAMAGE.max == t.isOuter()) helper.fail(t + " no da puntos, o sube el daño cuando no toca");
             int opens = 0;
             for (CustomEffect e : CustomEffect.values()) if (e.teaching == t) opens++;
             for (HatsuDial d : HatsuDial.values()) if (d.teaching == t) opens++;
@@ -137,18 +137,77 @@ public final class HatsuCreatorTests {
         all.set(HatsuDial.MARK, 0.3);
         all.set(HatsuDial.SHIELD, 4);
         all.set(HatsuDial.DAMAGE, 99);
+        all.set(HatsuDial.EMBER, 9);
         all.toggle(Counterpart.BLOOD);
+        all.toggle(Counterpart.COMPASS);
         CustomHatsuData full = all.build();
         if (!full.effects().contains(CustomEffect.SEED) || full.echo() < 0.39F || full.mark() < 0.29F || full.shield() != 4
-                || full.damage() != 50 || !full.counterparts().contains(Counterpart.BLOOD)) helper.fail("Quien lo sabe todo no puede usarlo: " + full);
+                || full.damage() != 50 || Math.abs(full.ember() - 0.2F) > 0.001 || !full.counterparts().contains(Counterpart.COMPASS) || !full.counterparts().contains(Counterpart.BLOOD)) helper.fail("Quien lo sabe todo no puede usarlo: " + full);
         CustomHatsuData bare = HatsuDraft.from(CustomHatsuData.importFrom(full.export()), NenType.EMITTER, Craft.NOVICE).build();
-        if (bare.effects().contains(CustomEffect.SEED) || bare.effects().isEmpty() || bare.echo() > 0 || bare.mark() > 0 || bare.shield() > 0
+        if (bare.effects().contains(CustomEffect.SEED) || bare.effects().isEmpty() || bare.echo() > 0 || bare.mark() > 0 || bare.shield() > 0 || bare.ember() > 0 || bare.mirror() || bare.counterparts().contains(Counterpart.COMPASS)
                 || bare.damage() > 40 || bare.counterparts().contains(Counterpart.BLOOD)) helper.fail("Un código enseña lo que no se sabe: " + bare);
         // Los que ya estaban guardados antes de esto se leen igual.
         var old = new HatsuDraft(NenType.EMITTER).build().toNbt();
-        for (String key : new String[] {"echo", "mark", "shield"}) old.remove(key);
+        for (String key : new String[] {"echo", "mark", "shield", "ember", "mirror"}) old.remove(key);
         if (!CustomHatsuData.fromNbt(old).equals(new HatsuDraft(NenType.EMITTER).build())) helper.fail("Los Hatsus guardados antes cambian al leerlos");
         helper.succeed();
+    }
+
+    /** Un jugador de prueba mirando a un gólem y con otro a la espalda. */
+    private static ServerPlayer between(GameTestHelper helper, net.minecraft.world.entity.LivingEntity[] foes) {
+        ServerPlayer p = MockPlayers.connect(helper.getLevel());
+        Vec3 spot = helper.absoluteVec(new Vec3(3.5, 2, 3.5));
+        p.moveTo(spot.x, spot.y, spot.z, 0, 0);
+        foes[0] = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.IRON_GOLEM, new Vec3(3.5, 2, 6));
+        foes[1] = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.IRON_GOLEM, new Vec3(3.5, 2, 1));
+        for (var foe : foes) ((net.minecraft.world.entity.Mob) foe).setNoAi(true); // si no, caen al suelo durante la espera y se salen del rayo
+        return p;
+    }
+
+    /** Lo que enseñan las tres de fuera: el reflejo da también al de detrás, la brasa premia repetir y el compás, entrar a tiempo. */
+    @GameTest(template = FLOOR, timeoutTicks = 200)
+    public static void outerCalamitiesTeachTricks(GameTestHelper helper) {
+        var foes = new net.minecraft.world.entity.LivingEntity[2];
+        ServerPlayer p = between(helper, foes);
+        INenCapability cap = NenCapabilityProvider.get(p);
+        String id = HatsuLookup.slotId(0);
+        HatsuDraft d = draft(MASTER, HatsuCastMode.INSTANT, CustomEffect.BEAM);
+        d.set(HatsuDial.RANGE, 4);
+        d.set(HatsuDial.MIRROR, 1);
+        d.set(HatsuDial.EMBER, 0.2);
+        cap.setCustomHatsu(id, d.build());
+        CustomHatsuTechnique tech = new CustomHatsuTechnique(id, d.build());
+        float yaw = p.getYRot();
+        float[] first = hits(p, cap, tech, foes);
+        if (first[0] <= 0 || Math.abs(first[0] - first[1]) > 0.01) helper.fail("El reflejo quita " + first[1] + ", y de frente " + first[0]);
+        if (p.getYRot() != yaw) helper.fail("Se queda mirando hacia atrás");
+        float[] again = hits(p, cap, tech, foes);
+        if (Math.abs(again[0] - first[0]) > 0.01) helper.fail("La brasa prende con la misma tanda: " + first[0] + " y " + again[0]);
+        d.set(HatsuDial.EMBER, 0);
+        d.set(HatsuDial.MIRROR, 0);
+        d.toggle(Counterpart.COMPASS);
+        CustomHatsuTechnique song = new CustomHatsuTechnique(HatsuLookup.slotId(1), d.build());
+        helper.runAfterDelay(com.myhunterxh.hatsu.custom.Marks.KINDLE + 5, () -> {
+            float[] ember = hits(p, cap, tech, foes);
+            if (Math.abs(ember[0] / first[0] - 1.2) > 0.02) helper.fail("Con la brasa quita " + ember[0] + ", y sin ella " + first[0]);
+            float[] late = hits(p, cap, song, foes);
+            if (Math.abs(late[0] / first[0] - com.myhunterxh.hatsu.custom.Compass.LATE) > 0.02 || late[1] > 0) helper.fail("Fuera de compás quita " + late[0] + " y " + late[1]);
+            helper.runAfterDelay(10, () -> {
+                float[] onTime = hits(p, cap, song, foes);
+                if (Math.abs(onTime[0] - first[0]) > 0.02) helper.fail("A tiempo quita " + onTime[0] + " en vez de " + first[0]);
+                for (var foe : foes) foe.discard();
+                p.server.getPlayerList().remove(p);
+                helper.succeed();
+            });
+        });
+    }
+
+    /** Lo que le quita a cada uno un lanzamiento. */
+    private static float[] hits(ServerPlayer p, INenCapability cap, CustomHatsuTechnique tech, net.minecraft.world.entity.LivingEntity[] foes) {
+        float[] before = {foes[0].getHealth(), foes[1].getHealth()};
+        for (var foe : foes) foe.invulnerableTime = 0;
+        com.myhunterxh.hatsu.HatsuTechnique.asHatsu(tech.id(), () -> tech.execute(p, cap));
+        return new float[] {before[0] - foes[0].getHealth(), before[1] - foes[1].getHealth()};
     }
 
     /** El pacto de sangre cobra en vida y nunca mata. */

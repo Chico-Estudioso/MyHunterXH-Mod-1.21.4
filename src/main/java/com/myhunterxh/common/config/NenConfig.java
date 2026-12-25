@@ -35,6 +35,11 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue[] sealSeconds;
     public final ModConfigSpec.IntValue[] trialSeconds;
     public final ModConfigSpec.DoubleValue[] trialDamage;
+    public final ModConfigSpec.IntValue crustSeconds;
+    public final ModConfigSpec.DoubleValue pulseShare;
+    public final ModConfigSpec.IntValue callSeconds;
+    public final ModConfigSpec.IntValue memoryReach;
+    public final ModConfigSpec.IntValue memoryJenny;
     public final ModConfigSpec.IntValue districtXp;
     public final ModConfigSpec.IntValue districtJenny;
 
@@ -1766,14 +1771,19 @@ public final class NenConfig {
         islandMemory = b.comment("Porpora te recuerda: vida y dano de mas de sus enemigos y jefes por cada vez que has renacido")
                 .defineInRange("island_memory", 0.10, 0.0, 5.0);
         airDamage = b.comment("Vida maxima que quita cada segundo el aire del Continente sin haber comido el fruto").defineInRange("air_damage", 0.10, 0.0, 1.0);
-        pressureSeconds = ints(b, "pressure_seconds", "Segundos que tarda la presion en llenarse sin la tecnica que la aguanta, del primer distrito al sexto",
-                5, 3600, 120, 105, 95, 85, 75, 65);
+        pressureSeconds = ints(b, "pressure_seconds", "Segundos que tarda la presion en llenarse sin lo que la aguanta, del primer distrito al noveno",
+                5, 3600, 120, 105, 95, 85, 75, 65, 60, 55, 50);
         pressureRelief = b.comment("Segundos que tarda la presion en vaciarse con la tecnica puesta").defineInRange("pressure_relief", 12, 1, 600);
         pressureDamage = b.comment("Vida maxima que quita la presion cada segundo cuando esta llena").defineInRange("pressure_damage", 0.04, 0.0, 1.0);
         pressureAura = b.comment("Aura maxima que quita la presion cada segundo cuando esta llena").defineInRange("pressure_aura", 0.05, 0.0, 1.0);
         sealSeconds = ints(b, "seal_seconds", "Segundos que hay que aguantar junto a un sello, del primer distrito al sexto", 1, 600, 10, 12, 14, 16, 18, 20);
-        trialSeconds = ints(b, "trial_seconds", "Segundos que dura cada guarida: Brion, Hellbell, Ai, Pap y Zobae", 10, 900, 70, 75, 80, 85, 95);
-        trialDamage = doubles(b, "trial_damage", "Vida maxima que quita un golpe entero de cada guarida, antes de tu defensa", 0.30, 0.34, 0.38, 0.42, 0.46);
+        trialSeconds = ints(b, "trial_seconds", "Segundos que dura cada guarida: Brion, Hellbell, Ai, Pap, Zobae, Tizne, Numa y Nana", 10, 900, 70, 75, 80, 85, 95, 85, 90, 100);
+        trialDamage = doubles(b, "trial_damage", "Vida maxima que quita un golpe entero de cada guarida, antes de tu defensa", 0.30, 0.34, 0.38, 0.42, 0.46, 0.44, 0.46, 0.48);
+        crustSeconds = b.comment("Las Fraguas: segundos con la misma postura hasta que la ceniza se hace costra").defineInRange("crust_seconds", 14, 1, 600);
+        pulseShare = b.comment("La Tierra Viva: parte de la presion que sube al moverse en un latido, y que baja al quedarse quieto").defineInRange("pulse_share", 0.34, 0.0, 1.0);
+        callSeconds = b.comment("Puertas de la Segunda Muralla: segundos para contestar cada tecnica").defineInRange("call_seconds", 8, 1, 120);
+        memoryReach = b.comment("A cuantos bloques se nota un recuerdo").defineInRange("memory_reach", 130, 16, 512);
+        memoryJenny = b.comment("Jenny por encontrar los siete recuerdos de un distrito").defineInRange("memory_jenny", 5000, 0, 1_000_000);
         districtXp = b.comment("XP de Cazador por liberar el primer distrito; cada uno da esto por su numero").defineInRange("district_xp", 2500, 0, 1_000_000);
         districtJenny = b.comment("Jenny por liberar el primer distrito; cada uno da esto por su numero").defineInRange("district_jenny", 400, 0, 1_000_000);
         b.pop();

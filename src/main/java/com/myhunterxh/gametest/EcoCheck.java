@@ -121,6 +121,7 @@ final class EcoCheck {
         cap().innate().setBuild(new InnateBuild(InnateAbility.DEVORADOR, new int[] {2, 1, 0}, Set.of(), ElementAffinity.NONE));
         train(TRAINED);
         BossCheck.dress(100, true);
+        NamelessTrip.again(p()); // puede que ya se la diera en el cuarto acto, y la mochila se acaba de vaciar
         p().setNoGravity(false);
         BossCheck.settle();
     }

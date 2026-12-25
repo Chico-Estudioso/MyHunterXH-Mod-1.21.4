@@ -430,11 +430,11 @@ public class HatsuCreatorScreen extends NenScreen {
 
     private static Component valueText(HatsuDial dial, double v) {
         return switch (dial) {
-            case HOMING, SELF_BUFF -> tr(v > 0 ? "yes" : "no");
+            case HOMING, SELF_BUFF, MIRROR -> tr(v > 0 ? "yes" : "no");
             case RANGE, RADIUS, CHAIN_RANGE -> tr("blocks", number(v));
             case DURATION, COOLDOWN -> tr("seconds", number(v / 20.0));
             case SPEED, PULL_FORCE, KNOCKBACK -> Component.literal("×" + number(v));
-            case LIFESTEAL, ECHO, MARK -> Component.literal(number(v * 100) + " %");
+            case LIFESTEAL, ECHO, MARK, EMBER -> Component.literal(number(v * 100) + " %");
             case BEAM_ANGLE -> Component.literal(number(v * 2) + "°"); // se guarda el medio ángulo
             case MULTISHOT, PIERCE -> Component.literal("+" + number(v));
             case SELF_HEAL -> Component.literal(number(v / 2) + " ♥");

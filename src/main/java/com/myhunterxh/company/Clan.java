@@ -3,6 +3,7 @@ package com.myhunterxh.company;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.mentor.Teacher;
 import com.myhunterxh.nen.HunterAttribute;
+import com.myhunterxh.robe.RobeState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -79,6 +80,8 @@ public final class Clan {
     public final Set<String> routes = new LinkedHashSet<>();
     /** El libro, de lo más nuevo a lo más viejo. */
     public final Deque<Report> log = new ArrayDeque<>();
+    /** La túnica de quien lo fundó, si quiere que la lleven todos. No se guarda: se mira cada segundo. */
+    CompoundTag uniform = RobeState.NO_UNIFORM;
     /** Lo que hay que contarle ya a quien lo fundó. */
     final List<Report> news = new ArrayList<>();
     private int lastId;

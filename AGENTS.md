@@ -71,9 +71,10 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 29. **Continente Oscuro**: todo sale de `dimension/continent/`, sin clases de Minecraft. Un lugar es una línea en `ContinentSite` y su plano; un resto suelto, un
     método de `Landmark`. Los planos se dibujan con `Brush`, que recorta por chunk: nada de recorrer la figura entera a mano. La altura para asentar algo es
     `ContinentShape.surface`, no `height`. Un bloque nuevo va en `ContinentBlocks`. **Ninguna entidad sin modelo de Blockbench.** Para verlo: `/hxh continente <lugar>`.
-30. **Tercer acto**: el orden de los distritos y qué técnica pide cada uno viven solo en `expedition/Districts`; lo que lleva hecho el jugador, en `ExpeditionState`.
+30. **Tercer acto**: el orden de los distritos y qué pide cada uno viven solo en `expedition/Districts`; lo que lleva hecho el jugador, en `ExpeditionState`.
     Lo que dicen Netero y el Primero, en `ActThree`. Un ataque de guarida es un `mark` o un `ask` en `BreathEncounter`, siempre con aviso, y quitando una parte de la
-    vida máxima. `ExpeditionCheck` lo juega en la CI: mirar sus líneas `ALIENTO` antes de tocar un número. Un texto nuevo de las mafias en otra vuelta va en `Retold`.
+    vida máxima. `ExpeditionCheck` lo juega en la CI: mirar sus líneas `ALIENTO` antes de tocar un número. Todo aviso se tiene que poder esquivar: si quien reacciona a tiempo
+    recibe más de dos golpes, la CI falla. Un texto nuevo de las mafias en otra vuelta va en `Retold`.
 
 31. **Instructores**: quiénes son, cuándo enseñan y dónde viven, solo en `mentor/Teacher`; lo que falta para aprender, en `mentor/Learning`; el vínculo, en
     `mentor/Bonds`. Una visita la lleva `phone/Visits`: nadie aparece de golpe ni en mitad de una pelea. Una lección nueva es un `LessonKind` y una clase que
@@ -94,7 +95,11 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 
 36. **Túnica** (`robe/`): una pegatina nueva es una línea **al final** de `Sticker`, doce píxeles más en `textures/gui/robe_stickers.png` y sus textos; un motivo, una entrada en
     `RobeMotif`. Lo que se pinta llega siempre por `RobeDesign.load` y `RobeState.setDesign`, que quitan lo que no vale. **No da estadísticas.** Algo nuevo que se vea puesto en el
-    jugador se añade a `RobeExtra`, para poder esconderlo. Si se toca el dibujo del jugador, mirar las fotos `tunica-*` de la CI. Para probar: `/hxh tunica`.
+    jugador se añade a `RobeExtra`, para poder esconderlo. A la gente del clan se la pone `UniformLayer`. Si se toca el dibujo del jugador o el de la gente del clan, mirar las fotos `tunica-*` y `clan-tunica` de la CI. Para probar: `/hxh tunica`.
+
+37. **Cuarto acto**: el orden y lo que falta siguen en `expedition/Districts`; lo que dice Beyra y el cuarto renacer, en `ActFour`. Una manera nueva de aguantar un distrito es un
+    `Answer` y su rama en `Pressure`. Lo que haya que repetir de memoria se hace con `Chant`. Un recuerdo es una línea en `ContinentSite` y su texto `memory.myhunterxh.<id>` en los dos idiomas. `WallCheck` lo juega
+    en la CI: mirar sus líneas `MURALLA` y `ALIENTO`. Para probar: `/hxh expedicion <distrito> [guarida|puerta|fin]`.
 
 ## Estado del proyecto (traspaso de sesión)
 

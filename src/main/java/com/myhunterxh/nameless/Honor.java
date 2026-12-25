@@ -12,6 +12,10 @@ public enum Honor {
     CINCO_VIDAS(0x8CF0C8, 0),
     /** Cumplir el voto del tercer acto ({@code expedition/Vow}). */
     PALABRA(0xF2C84B, 0),
+    /** Qué se hizo con la cuenta de Beyra ({@code expedition/Tally}). */
+    CUENTA(0xFFC36B, 0),
+    APAGO_LA_LUZ(0x9C93B8, 0),
+    QUIEN_VUELVE(0x8FE6A0, 0),
 
     CAMINANTE(0xB8B0A4, 100),
     CENICIENTO(0xD8D2C8, 250),

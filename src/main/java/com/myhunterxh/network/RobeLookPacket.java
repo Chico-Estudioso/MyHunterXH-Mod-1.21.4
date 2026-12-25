@@ -2,7 +2,9 @@ package com.myhunterxh.network;
 
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.robe.RobeLooks;
+import com.myhunterxh.company.Clans;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -30,8 +32,12 @@ public record RobeLookPacket(int entityId, CompoundTag look, boolean open) imple
     /** Lo que ven los demás. */
     public static RobeLookPacket seen(Player p) { return new RobeLookPacket(p.getId(), NenCapabilityProvider.get(p).robe().look(), false); }
 
-    /** Todo lo suyo, con las pegatinas ganadas. */
-    public static RobeLookPacket own(Player p, boolean open) { return new RobeLookPacket(p.getId(), NenCapabilityProvider.get(p).robe().save(), open); }
+    /** Todo lo suyo, con las pegatinas ganadas y si hay un clan al que vestir. */
+    public static RobeLookPacket own(ServerPlayer p, boolean open) {
+        CompoundTag tag = NenCapabilityProvider.get(p).robe().save();
+        tag.putBoolean("clan", Clans.of(p.server).owned(p) != null);
+        return new RobeLookPacket(p.getId(), tag, open);
+    }
 
     public static void handleClient(RobeLookPacket payload, IPayloadContext context) {
         context.enqueueWork(() -> RobeLooks.receive(payload));

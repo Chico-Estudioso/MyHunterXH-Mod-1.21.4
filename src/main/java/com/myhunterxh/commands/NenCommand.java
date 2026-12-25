@@ -76,15 +76,18 @@ public final class NenCommand {
                                 .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
                                         com.myhunterxh.dimension.continent.ContinentSite.all().stream().map(s -> s.id), b))
                                 .executes(ctx -> continent(ctx.getSource(), StringArgumentType.getString(ctx, "lugar")))))
-                // /hxh expedicion <distrito> [guarida]  → en el tercer acto, con todo lo anterior hecho; con «guarida», ya con los sellos
+                // /hxh expedicion <distrito> [guarida|puerta|fin]  → con todo lo anterior hecho. «guarida», ya con los sellos o los recuerdos;
+                // «puerta», delante de una de la Segunda Muralla; «fin», con la Calamidad del distrito ya aguantada
                 .then(Commands.literal("expedicion")
                         .requires(s -> s.hasPermission(2))
                         .then(Commands.argument("distrito", StringArgumentType.word())
                                 .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
-                                        java.util.Arrays.stream(com.myhunterxh.dimension.continent.Realm.inner()).map(r -> r.id), b))
-                                .executes(ctx -> expedition(ctx.getSource(), StringArgumentType.getString(ctx, "distrito"), false))
-                                .then(Commands.literal("guarida")
-                                        .executes(ctx -> expedition(ctx.getSource(), StringArgumentType.getString(ctx, "distrito"), true)))))
+                                        java.util.Arrays.stream(com.myhunterxh.dimension.continent.Realm.values()).filter(r -> r.isDistrict()).map(r -> r.id), b))
+                                .executes(ctx -> expedition(ctx.getSource(), StringArgumentType.getString(ctx, "distrito"), ""))
+                                .then(Commands.argument("sitio", StringArgumentType.word())
+                                        .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(java.util.List.of("guarida", "puerta", "fin"), b))
+                                        .executes(ctx -> expedition(ctx.getSource(), StringArgumentType.getString(ctx, "distrito"),
+                                                StringArgumentType.getString(ctx, "sitio"))))))
                 // /hxh sinnombre [hondura]  → al Sin Nombre, con la Brújula y a nivel 100. También: grieta [prueba], fila <modo>, todo
                 .then(Commands.literal("sinnombre")
                         .requires(s -> s.hasPermission(2))
@@ -217,20 +220,24 @@ public final class NenCommand {
         return 1;
     }
 
-    /** El tercer acto por el distrito que se pida. No quita nada de lo que ya se tuviera. Para probar. */
-    private static int expedition(CommandSourceStack source, String id, boolean lair) {
+    /** El tercer acto, o el cuarto, por el distrito que se pida. No quita nada de lo que ya se tuviera. Para probar. */
+    private static int expedition(CommandSourceStack source, String id, String where) {
         ServerPlayer player = source.getPlayer();
         var realm = com.myhunterxh.dimension.continent.Realm.byId(id);
-        if (player == null || realm == null || !realm.isDistrict() || realm.belt != com.myhunterxh.dimension.continent.Realm.Belt.INNER) {
+        if (player == null || realm == null || !realm.isDistrict()) {
             source.sendFailure(Component.literal("No existe ese distrito: " + id));
             return 0;
         }
         INenCapability cap = NenCapabilityProvider.get(player);
-        int act = com.myhunterxh.expedition.Districts.ACT_THREE;
+        boolean outer = com.myhunterxh.expedition.Districts.isOuter(realm), lair = where.equals("guarida"), end = where.equals("fin");
+        int act = outer ? com.myhunterxh.expedition.Districts.ACT_FOUR : com.myhunterxh.expedition.Districts.ACT_THREE;
         if (cap.innate().rebirths() < act) prestige(source, act, false);
-        com.myhunterxh.expedition.Districts.reach(cap.expedition(), realm);
+        if (outer && where.equals("puerta")) com.myhunterxh.expedition.Districts.reachDoor(cap.expedition(), realm);
+        else com.myhunterxh.expedition.Districts.reach(cap.expedition(), realm);
         com.myhunterxh.boss.Bosses.ordered().forEach(b -> cap.markBossDefeated(b.id()));
-        var target = com.myhunterxh.expedition.Districts.beacon(realm);
+        var target = outer && where.equals("puerta") ? com.myhunterxh.expedition.Districts.door(realm) : com.myhunterxh.expedition.Districts.beacon(realm);
+        if (outer && end) com.myhunterxh.expedition.Districts.finish(cap.expedition(), realm);
+        if (end && realm == com.myhunterxh.dimension.continent.Realm.TIERRA_VIVA) target = com.myhunterxh.expedition.ActFour.mouth();
         if (lair && !realm.calamity.isEmpty()) {
             com.myhunterxh.expedition.Districts.seals(realm).forEach(cap.expedition()::light);
             target = com.myhunterxh.dimension.continent.ContinentSite.of(realm, com.myhunterxh.dimension.continent.ContinentSite.Kind.LAIR);

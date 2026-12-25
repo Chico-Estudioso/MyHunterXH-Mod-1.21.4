@@ -41,6 +41,8 @@ public final class ContinentSite {
     public static final int DEPTH = 62;
     /** Recuerdos de cada distrito de fuera. */
     public static final int MEMORIES = 7;
+    /** Lado de la zona en la que se dice que está un recuerdo, en bloques. */
+    public static final int ZONE = 110;
 
     private static final List<ContinentSite> LIST = new ArrayList<>();
 
@@ -55,10 +57,10 @@ public final class ContinentSite {
         district(Realm.SELVA, new int[]{248, 5_000}, new int[]{256, 5_850, 271, 4_600, 286, 5_500}, new int[]{273, 5_250}, 261, 5_150);
         district(Realm.GRIETA, new int[]{309, 4_800}, new int[]{317, 5_800, 331, 4_550, 345, 5_500}, new int[]{333, 5_200}, 322, 5_100);
         district(Realm.BLANCO, new int[]{9, 4_900}, new int[]{17, 5_800, 31, 4_700, 46, 5_600}, new int[]{34, 5_300}, 22, 5_150);
-        // Puerta, hoguera, siete recuerdos, guarida y maravilla.
-        outer(0, new int[]{119, 7_430}, new int[]{74, 7_650, 87, 8_300, 97, 7_300, 111, 8_450, 135, 7_450, 147, 8_350, 161, 7_750}, new int[]{128, 8_050}, 104, 7_900);
-        outer(1, new int[]{239, 7_230}, new int[]{196, 7_600, 207, 8_300, 217, 7_250, 231, 8_450, 253, 7_400, 267, 8_300, 281, 7_700}, new int[]{246, 8_000}, 222, 7_800);
-        outer(2, new int[]{-1, 6_900}, new int[]{-45, 7_650, -33, 8_300, -21, 7_300, -9, 8_400, 14, 7_350, 29, 8_350, 43, 7_700}, new int[]{-12, 7_900}, 18, 7_900);
+        // Puerta, hoguera, siete recuerdos, guarida y maravilla. Entre un recuerdo y el siguiente hay medio kilómetro largo: son siete, y se va andando.
+        outer(0, new int[]{119, 7_430}, new int[]{109, 7_600, 112, 8_150, 116, 7_800, 120, 8_350, 123, 7_700, 128, 7_500, 132, 7_900}, new int[]{126, 8_150}, 104, 7_900);
+        outer(1, new int[]{239, 7_230}, new int[]{229, 7_500, 232, 8_050, 236, 7_650, 240, 8_200, 243, 7_600, 248, 7_350, 252, 7_800}, new int[]{246, 8_000}, 222, 7_800);
+        outer(2, new int[]{-1, 6_900}, new int[]{-17, 7_550, -12, 7_350, -7, 7_700, -4, 8_250, 0, 7_600, 5, 7_350, 9, 7_850}, new int[]{-11, 7_950}, 18, 7_900);
     }
 
     private static final ContinentSite[] ALL = LIST.toArray(ContinentSite[]::new);
@@ -135,6 +137,10 @@ public final class ContinentSite {
     /** Dónde sale del mar la corriente que sube a su isla: siempre por el lado de la muralla. */
     public int currentX() { return x + (int) Math.round((IslandShape.CENTER_X - x) / centre() * (isle() + 8)); }
     public int currentZ() { return z + (int) Math.round((IslandShape.CENTER_Z - z) / centre() * (isle() + 8)); }
+
+    /** El centro de la zona en la que se busca un recuerdo: cerca, pero no encima. */
+    public int zoneX() { return x + (int) Math.round((com.myhunterxh.dimension.ShapeNoise.chance(x, z, 521) - 0.5) * ZONE); }
+    public int zoneZ() { return z + (int) Math.round((com.myhunterxh.dimension.ShapeNoise.chance(x, z, 522) - 0.5) * ZONE); }
 
     private double centre() { return Math.hypot(IslandShape.CENTER_X - x, IslandShape.CENTER_Z - z); }
 

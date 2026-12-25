@@ -43,8 +43,10 @@ import com.myhunterxh.expedition.BreathTree;
 import com.myhunterxh.expedition.Districts;
 import com.myhunterxh.expedition.ExpeditionEvents;
 import com.myhunterxh.expedition.ExpeditionState;
+import com.myhunterxh.expedition.WallCall;
 import com.myhunterxh.network.ExpeditionSyncPacket;
 import com.myhunterxh.network.OpenContinentMapPacket;
+import com.myhunterxh.story.StoryDialogue;
 import com.myhunterxh.story.StoryEncounters;
 import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.entity.CarcassEntity;
@@ -355,6 +357,7 @@ public final class ClientCheck {
         if (does("guaridas")) {
             expedition(mc);
             trials(mc);
+            wall(mc);
         }
         if (STEPS.size() == before) error("No hay ninguna parte que se llame «" + PART + "»");
         then(10, () -> finish(mc));
@@ -782,7 +785,7 @@ public final class ClientCheck {
     /** El tercer acto hasta las puertas de un distrito, con todo lo de antes andado y dos de sus tres sellos. */
     private static void reach(ServerPlayer p, Realm realm) {
         INenCapability cap = NenCapabilityProvider.get(p);
-        cap.innate().setRebirths(Districts.ACT_THREE);
+        cap.innate().setRebirths(Districts.isOuter(realm) ? Districts.ACT_FOUR : Districts.ACT_THREE);
         ExpeditionState state = cap.expedition();
         state.load(new net.minecraft.nbt.CompoundTag());
         state.beginLap(Districts.ACT_THREE);
@@ -856,6 +859,55 @@ public final class ClientCheck {
         });
         trial(mc, Realm.TIERRA_ROJA, 108);
         trial(mc, Realm.SELVA, 60);
+    }
+
+    /** El cuarto acto: una puerta que enseña su serie, el mapa del otro lado, las tres guaridas de fuera, un recuerdo y la pregunta de Beyra. */
+    private static void wall(Minecraft mc) {
+        ContinentSite door = Districts.door(Realm.FRAGUAS);
+        then(5, () -> server(p -> {
+            reach(p, Realm.FRAGUAS);
+            ExpeditionState state = NenCapabilityProvider.get(p).expedition();
+            state.load(new net.minecraft.nbt.CompoundTag());
+            Districts.reachDoor(state, Realm.FRAGUAS);
+            state.see(ExpeditionState.SEEN_WALL | ExpeditionState.SEEN_KNOCK); // sin lo que se habla antes
+            ExpeditionAccess.travel(p, door);
+        }));
+        double back = Math.hypot(IslandShape.CENTER_X - door.x, IslandShape.CENTER_Z - door.z);
+        double dx = (IslandShape.CENTER_X - door.x) / back, dz = (IslandShape.CENTER_Z - door.z) / back;
+        when(() -> isGroundLoaded(mc, door), GROUND_WAIT, () -> server(p -> {
+            NenCapabilityProvider.get(p).expedition().setGuest(false);
+            p.setGameMode(GameType.SURVIVAL);
+            p.setInvulnerable(true);
+            p.teleportTo(p.serverLevel(), door.x + 0.5 + dx * 20, door.floor, door.z + 0.5 + dz * 20, java.util.Set.of(),
+                    (float) Math.toDegrees(Math.atan2(dx, -dz)), -14, true);
+        }));
+        when(drawn(mc), DRAW_WAIT, () -> {
+            inside(mc);
+            server(p -> {
+                StoryDialogue.clear(p);
+                WallCall.touch(p, door);
+                if (!WallCall.isCalling(p)) error("La puerta de las Fraguas no contesta");
+            });
+        });
+        then(34, () -> photo(mc, "llamada"));
+        ContinentMapScreen[] map = {null};
+        BooleanSupplier drawn = () -> map[0].isReady();
+        then(5, () -> server(p -> reach(p, Realm.MAR_COLGANTE)));
+        then(10, () -> mc.setScreen(map[0] = new ContinentMapScreen(new OpenContinentMapPacket(""))));
+        when(drawn, GROUND_WAIT, () -> { });
+        then(1, () -> map[0].look(Realm.MAR_COLGANTE, 2.0F));
+        when(drawn, GROUND_WAIT, () -> { });
+        then(4, () -> photo(mc, "gui-continente-muralla"));
+        then(1, () -> mc.setScreen(null));
+        trial(mc, Realm.FRAGUAS, 90);
+        trial(mc, Realm.MAR_COLGANTE, 90);
+        trial(mc, Realm.TIERRA_VIVA, 90);
+        place(mc, Districts.seals(Realm.FRAGUAS).getFirst().id, new Vec3(-5, 4, 9), new Vec3(0, 2, 0));
+        place(mc, Districts.seals(Realm.MAR_COLGANTE).getFirst().id, new Vec3(-34, -16, 38), new Vec3(4, -8, 0));
+        screen(mc, "pregunta-beyra", () -> new StoryChoiceScreen(new OpenStoryChoicePacket(1, "", "Beyra", "¿Qué hago con la cuenta?",
+                List.of(Component.literal("Dámela. Los cuento yo"), Component.literal("Déjalos descansar"), Component.literal("Sigue tú. Vendré a verte")),
+                List.of(Component.literal("Beyra descansa. La cuenta la llevas tú."), Component.literal("Nadie vuelve a contar. Ya se sabe quiénes eran."),
+                        Component.literal("Ella sigue contando. Tú sabes dónde encontrarla.")))));
     }
 
     /** Una guarida {@code at} ticks después de empezar a aguantar, desde los ojos y desde arriba. */
@@ -984,12 +1036,7 @@ public final class ClientCheck {
             p.onUpdateAbilities();
         }));
         then(20, () -> { });
-        when(() -> {
-            if (!com.myhunterxh.dimension.Nameless.isHere(mc.level)) return false;
-            int cx = mc.player.chunkPosition().x, cz = mc.player.chunkPosition().z;
-            for (int x = -GROUND; x <= GROUND; x++) for (int z = -GROUND; z <= GROUND; z++) if (!mc.level.getChunkSource().hasChunk(cx + x, cz + z)) return false;
-            return true;
-        }, GROUND_WAIT, () -> {
+        when(() -> com.myhunterxh.dimension.Nameless.isHere(mc.level) && isGroundLoaded(mc), GROUND_WAIT, () -> {
             if (!com.myhunterxh.dimension.Nameless.isHere(mc.level)) error("sin-nombre-" + name + ": no se llega");
             if (mc.player.isInWall()) error("sin-nombre-" + name + ": se aparece dentro de un bloque");
             mc.setScreen(null);
@@ -1001,8 +1048,11 @@ public final class ClientCheck {
         then(1, () -> inside(mc));
     }
 
-    /** Hasta dónde tiene que haber terreno para hacer la foto, en chunks, y cuánto se espera por él. */
-    private static final int GROUND = 9, GROUND_WAIT = 20 * 40;
+    /** Cuánto se espera a que llegue todo el terreno que se ve. En la CI, a doce chunks no suele dar tiempo a que llegue entero: la foto se hace con lo que haya. */
+    private static final int GROUND_WAIT = 20 * 40;
+
+    /** Cuánto se espera, como mucho, al suelo del propio sitio. Una máquina lenta de la CI tarda más que lo de arriba. */
+    private static final int SITE_WAIT = 20 * 120;
 
     /** Tiempo que se le da a dibujar todo lo que se ve: aquí no hay tarjeta gráfica. */
     private static final int DRAW_WAIT = 20 * 20;
@@ -1016,10 +1066,24 @@ public final class ClientCheck {
         };
     }
 
+    /** A cuántos bloques de un sitio se puede aparecer. */
+    private static final int AWAY = 130;
+
     private static boolean isGroundLoaded(Minecraft mc, ContinentSite site) {
-        for (int x = -GROUND; x <= GROUND; x++) {
-            for (int z = -GROUND; z <= GROUND; z++) if (!mc.level.getChunkSource().hasChunk((site.x >> 4) + x, (site.z >> 4) + z)) return false;
-        }
+        return site.distance(mc.player.getX(), mc.player.getZ()) <= AWAY && isGroundLoaded(mc);
+    }
+
+    /** Todo el terreno o, pasado su tiempo, al menos el del sitio: sin él no hay foto que valga. */
+    private static BooleanSupplier hasGround(Minecraft mc, ContinentSite site) {
+        int[] waited = {0};
+        return () -> isGroundLoaded(mc, site) || ++waited[0] >= GROUND_WAIT && site.distance(mc.player.getX(), mc.player.getZ()) <= AWAY
+                && mc.level.getChunkSource().hasChunk(site.x >> 4, site.z >> 4);
+    }
+
+    /** ¿Ha llegado todo el terreno que se manda alrededor del jugador? Se manda en círculo: aquí se mira el cuadrado que cabe dentro. */
+    private static boolean isGroundLoaded(Minecraft mc) {
+        int cx = mc.player.chunkPosition().x, cz = mc.player.chunkPosition().z, r = (int) Math.ceil(mc.options.renderDistance().get() / Math.sqrt(2));
+        for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (!mc.level.getChunkSource().hasChunk(cx + x, cz + z)) return false;
         return true;
     }
 
@@ -1031,11 +1095,12 @@ public final class ClientCheck {
             p.getAbilities().flying = true;
             p.onUpdateAbilities();
         }));
-        when(() -> isGroundLoaded(mc, site), GROUND_WAIT, () -> {
+        when(hasGround(mc, site), SITE_WAIT, () -> {
             // Sin esto, la foto de otro sitio pasaba por buena.
             double away = site.distance(mc.player.getX(), mc.player.getZ());
             if (mc.player.isInWall()) error(id + ": se aparece dentro de un bloque");
-            if (away > 130 || !mc.level.getChunkSource().hasChunk(site.x >> 4, site.z >> 4)) error(id + ": la foto no es de ahí (a " + (int) away + " bloques)");
+            if (away > AWAY) error(id + ": la foto no es de ahí (a " + (int) away + " bloques)");
+            else if (!mc.level.getChunkSource().hasChunk(site.x >> 4, site.z >> 4)) error(id + ": no llega el terreno");
             mc.setScreen(null);
             Vec3 at = mc.player.position();
             camera = new ArmorStand(mc.level, at.x, at.y, at.z);
@@ -1222,6 +1287,26 @@ public final class ClientCheck {
         then(40, () -> photo(mc, "clan-pueblo-2"));
         then(1, () -> look(mc, new Vec3(1, 3.2, 1), new Vec3(3, 2, -14)));
         then(40, () -> photo(mc, "clan-dojo"));
+        // Los mismos, con la túnica de quien fundó el clan.
+        then(1, () -> server(p -> {
+            RobeState robe = NenCapabilityProvider.get(p).robe();
+            robe.give();
+            robe.setDesign(painted(RobeCut.HAIR).design());
+            robe.share(true);
+        }));
+        then(5, () -> look(mc, new Vec3(2, 2.6, -5), new Vec3(3, 1.4, -14)));
+        then(55, () -> photo(mc, "clan-tunica"));
+        then(1, () -> server(p -> Clans.open(p, "")));
+        then(30, () -> { if (mc.screen instanceof ClanScreen s) s.show(ClanScreen.Tab.GENTE).row(1); });
+        then(20, () -> photo(mc, "gui-clan-tunica"));
+        then(1, () -> {
+            mc.setScreen(null);
+            server(p -> {
+                RobeState robe = NenCapabilityProvider.get(p).robe();
+                robe.share(false);
+                robe.wear(false);
+            });
+        });
         // Colocar un edificio: se ve entero antes de pagarlo.
         then(1, () -> server(p -> {
             ClanDebug.forget(p);

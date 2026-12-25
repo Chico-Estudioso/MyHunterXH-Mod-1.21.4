@@ -45,7 +45,12 @@ public final class ExpeditionEvents {
     public static void onServerTick(final ServerTickEvent.Post event) {
         int now = event.getServer().getTickCount();
         ServerLevel island = event.getServer().getLevel(Porpora.DIM);
-        if (island != null && now % 2 == 0 && !island.players().isEmpty()) GateDoors.tick(island);
+        if (island != null && now % 2 == 0 && !island.players().isEmpty()) {
+            GateDoors.tick(island);
+            WallDoors.tick(island);
+            Currents.tick(island, now);
+        }
+        WallCall.tick(event.getServer());
         if (now % Expedition.STEP != 0) return;
         if (island != null) for (ServerPlayer p : List.copyOf(island.players())) Expedition.tick(p);
         for (ServerPlayer p : event.getServer().getPlayerList().getPlayers()) {
@@ -80,7 +85,7 @@ public final class ExpeditionEvents {
     public static void onDrown(final LivingDrownEvent event) {
         if (event.getEntity() instanceof ServerPlayer p && isChoking(p)) {
             // Minecraft golpea cada 20 de aire, y aquí se gasta más deprisa: entre todos los golpes de un segundo suman lo que pide la configuración.
-            event.setDamageAmount(Expedition.painOf(p, NenConfig.COMMON.airDamage.get().floatValue() / AIR));
+            event.setDamageAmount(Pressure.painOf(p, NenConfig.COMMON.airDamage.get().floatValue() / AIR));
         }
     }
 
@@ -92,16 +97,27 @@ public final class ExpeditionEvents {
         BlockPos pos = event.getPos();
         BlockState state = event.getLevel().getBlockState(pos);
         boolean altar = state.is(ContinentBlocks.CALAMITY_ALTAR.get()), beacon = state.is(ContinentBlocks.EXPEDITION_BEACON.get());
-        if (!altar && !beacon && !state.is(Blocks.LECTERN)) return;
+        boolean memory = state.is(ContinentBlocks.MEMORY_PLATE.get()), door = isDoor(state);
+        if (!altar && !beacon && !memory && !door && !state.is(Blocks.LECTERN)) return;
         ContinentSite site = ContinentSite.near(pos.getX(), pos.getZ(), 0);
-        if (site == null) return;
+        if (site == null || door && site.kind != ContinentSite.Kind.SEALED_GATE || memory && site.kind != ContinentSite.Kind.MEMORY) return;
         if (event.getEntity() instanceof ServerPlayer p && event.getHand() == InteractionHand.MAIN_HAND) {
             if (altar) challenge(p, site);
-            else if (beacon) Expedition.openMap(p);
+            else if (memory) Expedition.remember(p, site);
+            else if (door) WallCall.touch(p, site);
+            else if (beacon) {
+                ActFour.returnCord(p, site);
+                Expedition.openMap(p);
+            }
             else if (!Expedition.read(p, site)) return;
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
+    }
+
+    /** De lo que están hechas las hojas de una puerta. */
+    private static boolean isDoor(BlockState state) {
+        return state.is(ContinentBlocks.ALL.get("confin_door").get()) || state.is(ContinentBlocks.ALL.get("confin_rune").get());
     }
 
     /** Poner la mano en el altar de una guarida. */
@@ -114,7 +130,8 @@ public final class ExpeditionEvents {
         } else if (state.hasBreath(site.realm)) {
             if (!StoryEncounters.recentlyLost(p) && !Offering.wake(p, site)) p.displayClientMessage(Component.translatable("expedition.myhunterxh.altar.done", name), true);
         } else if (!Districts.isLairOpen(state, site.realm)) {
-            p.displayClientMessage(Component.translatable("expedition.myhunterxh.altar.sealed", Districts.sealsLit(state, site.realm), Districts.SEALS), true);
+            p.displayClientMessage(Component.translatable(Districts.isOuter(site.realm) ? "expedition.myhunterxh.altar.forgotten" : "expedition.myhunterxh.altar.sealed",
+                    Districts.sealsLit(state, site.realm), Districts.needed(site.realm)), true);
         } else if (!StoryEncounters.recentlyLost(p)) {
             StoryEncounters.start(p, new BreathEncounter(p, site, false));
         }
@@ -124,9 +141,18 @@ public final class ExpeditionEvents {
 
     @SubscribeEvent
     public static void onLogout(final PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p) Expedition.forget(p);
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        Expedition.forget(p);
+        WallCall.forget(p);
+        Currents.forget(p);
+        ActFour.forget(p);
     }
 
     @SubscribeEvent
-    public static void onStopping(final ServerStoppingEvent event) { Expedition.forgetAll(); }
+    public static void onStopping(final ServerStoppingEvent event) {
+        Expedition.forgetAll();
+        WallCall.forgetAll();
+        Currents.forgetAll();
+        ActFour.forgetAll();
+    }
 }

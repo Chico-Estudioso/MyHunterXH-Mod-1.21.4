@@ -16,7 +16,7 @@ public record Craft(int level, Set<Teaching> taught, int prize) {
 
     /** Puntos que se ahorran por cada Calamidad superada, y por cumplir el voto del tercer acto. */
     public static final int POINTS = 3, VOW_POINTS = 4;
-    /** Lo que sube el tope de daño con cada una. */
+    /** Lo que sube el tope de daño con cada una de las cinco de dentro. */
     private static final int DAMAGE = 2;
 
     public static Craft of(INenCapability cap) {
@@ -36,5 +36,5 @@ public record Craft(int level, Set<Teaching> taught, int prize) {
     public double budget() { return 8.0 + Math.max(0, level) * 1.5 + gift(); } // 8 a nivel 0, 23 a 10, 53 a 30
 
     /** Hasta dónde llega un ajuste. */
-    public double most(HatsuDial dial) { return dial == HatsuDial.DAMAGE ? dial.max + DAMAGE * taught.size() : dial.max; }
+    public double most(HatsuDial dial) { return dial == HatsuDial.DAMAGE ? dial.max + DAMAGE * taught.stream().filter(t -> !t.isOuter()).count() : dial.max; }
 }

@@ -5,11 +5,13 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.screen.RobeScreen;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.network.RobeLookPacket;
+import com.myhunterxh.robe.RobeCut;
 import com.myhunterxh.robe.RobeDesign;
 import com.myhunterxh.robe.RobeExtra;
 import com.myhunterxh.robe.RobePattern;
 import com.myhunterxh.robe.RobeState;
 import com.myhunterxh.robe.Sticker;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -33,6 +35,8 @@ public final class RobeLooks {
     }
 
     private static final Map<UUID, Sewn> SEWN = new HashMap<>();
+    private static final Map<CompoundTag, Uniform> UNIFORMS = new HashMap<>();
+    private static int sewnUniforms;
     private static int[][] art;
     /** Con el taller abierto, el propio jugador lleva lo que se está pintando, o nada. */
     private static boolean fitting;
@@ -84,14 +88,40 @@ public final class RobeLooks {
         });
         if (s.design != design) {
             s.design = design;
-            NativeImage image = s.texture.getPixels();
-            if (image != null) {
-                int[] pixels = RobePattern.sew(design, RobeLooks::art);
-                for (int y = 0; y < RobePattern.SIZE; y++) for (int x = 0; x < RobePattern.SIZE; x++) image.setPixel(x, y, pixels[y * RobePattern.SIZE + x]);
-                s.texture.upload();
-            }
+            sew(s.texture, design);
         }
         return s.id;
+    }
+
+    /** Una túnica ya cosida para quien no es un jugador: la gente del clan. */
+    record Uniform(DynamicTexture cloth, ResourceLocation id, RobeCut cut, boolean collar) {}
+
+    /** La que dice ese dibujo, o null si no lleva. Todo el clan comparte la misma. */
+    static Uniform uniform(CompoundTag tag) {
+        if (tag.isEmpty()) return null;
+        Uniform known = UNIFORMS.get(tag);
+        if (known != null) return known;
+        if (UNIFORMS.size() >= 8) dropUniforms(); // las de antes de repintarla
+        RobeDesign design = RobeDesign.load(tag);
+        DynamicTexture cloth = new DynamicTexture(new NativeImage(RobePattern.SIZE, RobePattern.SIZE, true));
+        sew(cloth, design);
+        Uniform made = new Uniform(cloth, MyHunterXH.id("robe/clan_" + sewnUniforms++), design.cut(), design.collar());
+        Minecraft.getInstance().getTextureManager().register(made.id, cloth);
+        UNIFORMS.put(tag.copy(), made);
+        return made;
+    }
+
+    private static void dropUniforms() {
+        UNIFORMS.values().forEach(u -> Minecraft.getInstance().getTextureManager().release(u.id));
+        UNIFORMS.clear();
+    }
+
+    private static void sew(DynamicTexture cloth, RobeDesign design) {
+        NativeImage image = cloth.getPixels();
+        if (image == null) return;
+        int[] pixels = RobePattern.sew(design, RobeLooks::art);
+        for (int y = 0; y < RobePattern.SIZE; y++) for (int x = 0; x < RobePattern.SIZE; x++) image.setPixel(x, y, pixels[y * RobePattern.SIZE + x]);
+        cloth.upload();
     }
 
     /** Los píxeles de una pegatina, en 0xAARRGGBB. */
@@ -124,5 +154,6 @@ public final class RobeLooks {
         stopTrying();
         SEWN.values().forEach(s -> Minecraft.getInstance().getTextureManager().release(s.id));
         SEWN.clear();
+        dropUniforms();
     }
 }

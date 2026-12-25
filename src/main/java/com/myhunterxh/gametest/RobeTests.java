@@ -169,16 +169,27 @@ public final class RobeTests {
         d.dab(RobeZone.BODY, 10, 10, 3, RED, false, false);
         for (Sticker s : List.of(Sticker.ILLUMI, Sticker.MERUEM, Sticker.ZOBAE)) if (!d.stick(s, 10, 6)) helper.fail("No caben tres pegatinas");
         if (d.stick(Sticker.ALFA, 10, 6)) helper.fail("Caben cuatro pegatinas");
-        Robes.save(p, SaveRobePacket.of(d.design(), true, Set.of(RobeExtra.BOOTS)));
+        Robes.save(p, SaveRobePacket.of(d.design(), true, true, Set.of(RobeExtra.BOOTS)));
         if (robe.isOwned() || robe.isWorn() || !robe.design().equals(RobeDesign.BLANK)) helper.fail("Se puede pintar una túnica que no se tiene");
+        if (!robe.uniform().isEmpty()) helper.fail("El clan se viste con una túnica que no existe");
         if (!robe.hides(RobeExtra.BOOTS)) helper.fail("Esconder las botas no debería necesitar la túnica");
 
         cap.markBossDefeated("illumi");
         if (!Robes.give(p) || Robes.give(p)) helper.fail("La túnica se da una vez, y solo una");
         if (!robe.earned().equals(EnumSet.of(Sticker.ILLUMI))) helper.fail("Con Illumi vencido se tienen " + robe.earned());
-        Robes.save(p, SaveRobePacket.of(d.design(), true, Set.of()));
+        Robes.save(p, SaveRobePacket.of(d.design(), true, false, Set.of()));
         if (robe.design().stickers().size() != 1 || robe.design().stickers().getFirst().sticker() != Sticker.ILLUMI) helper.fail("Se cuelan pegatinas sin ganar: " + robe.design().stickers());
         if (robe.design().pixels()[RobeZone.BODY.at(10, 10)] != RED) helper.fail("No se guarda lo pintado");
+
+        // El clan: solo si se pide, con lo mismo pintado y sin las pegatinas, que son de quien las gana.
+        if (!robe.uniform().isEmpty()) helper.fail("El clan se pone la túnica sin que se lo pidan");
+        Robes.save(p, SaveRobePacket.of(d.design(), true, true, Set.of()));
+        RobeDesign uniform = RobeDesign.load(robe.uniform());
+        if (!uniform.stickers().isEmpty() || uniform.pixels()[RobeZone.BODY.at(10, 10)] != RED) helper.fail("El uniforme del clan no es la túnica sin pegatinas");
+        if (robe.uniform() != robe.uniform()) helper.fail("El uniforme se vuelve a cortar cada vez que se mira");
+        RobeState later = new RobeState();
+        later.copyFrom(robe);
+        if (!later.isShared()) helper.fail("Al morir se olvida que el clan lleva la túnica");
 
         // Lo que llegue estropeado no rompe nada.
         CompoundTag junk = d.design().save();

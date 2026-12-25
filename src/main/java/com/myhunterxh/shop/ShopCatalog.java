@@ -116,7 +116,10 @@ public final class ShopCatalog {
         new ShopEntry(new ItemStack(ModItems.CALAMITY_BREATH_ZOBAE.get(), 1), 6000, 250),
         new ShopEntry(new ItemStack(ModItems.CALAMITY_BREATH_PAP.get(), 1), 6000, 250),
         new ShopEntry(new ItemStack(ModItems.CALAMITY_BREATH_BRION.get(), 1), 6000, 250),
-        new ShopEntry(new ItemStack(ModItems.CALAMITY_BREATH_HELLBELL.get(), 1), 6000, 250)
+        new ShopEntry(new ItemStack(ModItems.CALAMITY_BREATH_HELLBELL.get(), 1), 6000, 250),
+        new ShopEntry(new ItemStack(ModItems.CALAMITY_BREATH_TIZNE.get(), 1), 9000, 300),
+        new ShopEntry(new ItemStack(ModItems.CALAMITY_BREATH_NUMA.get(), 1), 9000, 300),
+        new ShopEntry(new ItemStack(ModItems.CALAMITY_BREATH_NANA.get(), 1), 9000, 300)
     );
 
     /** Naipe, en el mercado de Pórpora: cartas del Libro. Se gastan al usarlas, así que siempre hacen falta. Las de rareza B y A no

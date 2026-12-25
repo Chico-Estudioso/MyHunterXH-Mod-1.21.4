@@ -627,6 +627,43 @@ Medido en la CI a nivel 40, cargado del todo, contra un enemigo que se lo come e
 - **El voto** multiplica por 1,3 (`vow_strength`). En ese tramo no hay otra técnica con la que compararse. Se quita con `vow = false`.
 - Cada Calamidad da 3 puntos y sube 2 el tope de daño. Cumplir el voto da 4 puntos.
 
+## 24. El cuarto acto (`expedition/`, sección `expedition` en `NenConfig`)
+
+**La presión**, a continuación de la tabla de §17. Sigue quitando un 4 % de vida y un 5 % de aura por segundo cuando se llena:
+
+| Distrito | Se aguanta | Se llena en |
+|---|---|---|
+| Las Fraguas | Con cualquier postura, un máximo de 14 s seguidos | 60 s |
+| Mar Colgante | Con el En, que mientras tanto no deja recuperar aura | 55 s |
+| Tierra Viva | Quieto en cada latido, uno cada 5 s. Moverse sube un 34 %; quedarse quieto baja lo mismo | Tres latidos seguidos |
+
+**Las puertas**: series de 3, 4 y 5 técnicas, y 8 s para contestar cada una. Mientras se contesta, el Ren se recarga en 1 s como mucho. Fallar solo enseña otra serie.
+
+**Las guaridas**, con las mismas reglas que las otras cinco:
+
+| Guarida | Dura | Un golpe entero, antes de tu defensa |
+|---|---|---|
+| Tizne | 85 s | 44 % |
+| Numa | 90 s | 46 % |
+| Nana | 100 s | 48 % |
+
+Medido en la CI a nivel 80, con alguien que ve cada aviso y tarda un tercio de segundo en moverse:
+
+| Guarida | Quieto | Esquivando | Despierta, esquivando |
+|---|---|---|---|
+| Tizne | Cae en 23 s, con 9 golpes | Gana en 95 s, 0 golpes | Gana en 154 s, 0 golpes |
+| Numa | Cae en 22 s, con 7 golpes | Gana en 99 s, 0 golpes | Gana en 134 s, 0 golpes |
+| Nana | Cae en 59 s, con 10 golpes | Gana en 111 s, 0 golpes | Gana en 151 s, 0 golpes |
+
+Los tiempos incluyen la escena del principio. Cero golpes no quiere decir fácil: quiere decir que ningún golpe es inevitable. La primera medida de Numa daba 5 porque su mirada
+no dejaba salir a tiempo desde el borde: ahora es más estrecha (90°, y 110° al final), avisa 2,5 s antes y no cae a la vez que otra tanda. Si quien esquiva recibe más de dos golpes, la CI falla.
+
+La presión, medida igual: aguantándola bien no sube en ninguno de los tres. Sin hacer caso duele a los 64 s en las Fraguas, a los 55 s en el Mar Colgante y a los 12 s en la Tierra Viva,
+donde se paga de una vez en cada latido (20 % de vida). La Llamada, fallando una serie, se abre en 8, 11 y 13 s contestando sin dudar.
+
+**Lo que se gana** no pega más fuerte: experiencia y Jenny por número de distrito (del séptimo al noveno), 5.000 Jenny por juntar los siete recuerdos de uno, títulos, colores
+y un viaje más cómodo. En el Creador, la Brasa es lo único que suma daño: hasta un 20 %, solo al repetir y nunca en el mismo lanzamiento.
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

@@ -133,7 +133,8 @@ public final class GatePlan {
         }
     }
 
-    private static final int SEALED_THICK = 2;
+    /** Lo gruesas que son. */
+    public static final int SEALED_THICK = 2;
 
     private static double arch(int side) { return SEALED_TOP + 14 * Math.sqrt(1 - Brush.sq(side / 18.0)); }
 

@@ -26,6 +26,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+
 /**
  * Técnica Hatsu <b>creada por el jugador</b>. Se construye desde una {@link CustomHatsuData} y despacha
  * a las primitivas de efecto según los efectos elegidos. Reutiliza todo el pipeline de {@link
@@ -59,11 +61,16 @@ public class CustomHatsuTechnique extends HatsuTechnique {
     public boolean execute(ServerPlayer player, INenCapability cap) {
         // Un conjuro tarda y se puede cortar: a cambio, pega más con la misma aura. Nunca tanto como una carga completa.
         float power = data.castMode() == HatsuCastMode.CAST_TIME ? NenConfig.COMMON.customCastTimeDamage.get().floatValue() : 1.0F;
-        return pay(player, 1) && apply(player, scaled(strength(cap) * power), true, false);
+        return pay(player, 1) && apply(player, scaled(strength(cap) * power * beat(player)), true, false);
     }
 
     /** Lo que pega antes de la carga y la maestría. Cumplir un voto también da fuerza. */
     private float strength(INenCapability cap) { return (float) HatsuBalance.hit(data) * cap.expedition().vow().strength(); }
+
+    /** Con el compás de Nana solo sale entera si se lanza a tiempo. */
+    private float beat(ServerPlayer p) {
+        return data.counterparts().contains(Counterpart.COMPASS) ? Compass.strike(p, id(), maxChargeTicks() + castTimeTicks()) : 1.0F;
+    }
 
     /** Con el pacto de sangre no se gasta aura: se gasta vida. False si no hay bastante, y entonces no sale. */
     private boolean pay(ServerPlayer p, float times) {
@@ -80,7 +87,7 @@ public class CustomHatsuTechnique extends HatsuTechnique {
 
     @Override
     public boolean executeCharged(ServerPlayer player, INenCapability cap, float chargePct) {
-        return pay(player, 1.0F + chargePct * NenConfig.COMMON.hatsuChargeCostMult.get().floatValue()) && apply(player, scaledCharged(strength(cap), chargePct), true, false);
+        return pay(player, 1.0F + chargePct * NenConfig.COMMON.hatsuChargeCostMult.get().floatValue()) && apply(player, scaledCharged(strength(cap) * beat(player), chargePct), true, false);
     }
 
     /**
@@ -134,9 +141,20 @@ public class CustomHatsuTechnique extends HatsuTechnique {
                         double cos = Math.cos(ang), sin = Math.sin(ang);
                         ex.setDeltaMovement(v.x * cos - v.z * sin, v.y, v.x * sin + v.z * cos);
                     }
+                    if (data.mirror()) behind(p, () -> NenProjectile.shoot(p, type, dmg, data.speed(), false)
+                            .setVolley(true).setPierce(data.pierce()).setHoming(data.homing()).sharing(proj));
                     did = true;
                 }
-                case BEAM -> { NenBeam.cone(level, p, type, effRange, data.beamAngle(), dmg); did = true; }
+                case BEAM -> {
+                    List<LivingEntity> front = NenBeam.inCone(p, effRange, data.beamAngle());
+                    NenBeam.cone(level, p, type, effRange, data.beamAngle(), dmg);
+                    if (data.mirror()) behind(p, () -> {
+                        NenBeam.inCone(p, effRange, data.beamAngle()).stream().filter(t -> !front.contains(t))
+                                .forEach(t -> t.hurtServer(level, p.damageSources().playerAttack(p), dmg));
+                        NenBeam.spray(level, p, type.getColor(), effRange, data.beamAngle(), null);
+                    });
+                    did = true;
+                }
                 case ZONE -> {
                     int ticks = data.castMode() == HatsuCastMode.CHANNELED ? Math.min(40, data.durationTicks()) : data.durationTicks();
                     float each = (float) (dmg * HatsuBalance.zoneTotal(data) * 10 / ticks); // el daño es el de quedarse hasta el final
@@ -191,6 +209,19 @@ public class CustomHatsuTechnique extends HatsuTechnique {
             }
         }
         return did;
+    }
+
+    /** El reflejo de Numa: lo mismo, como si mirara hacia atrás. A nadie le dan los dos. */
+    private static void behind(ServerPlayer p, Runnable shot) {
+        float yaw = p.getYRot(), head = p.getYHeadRot();
+        p.setYRot(yaw + 180);
+        p.setYHeadRot(head + 180);
+        try {
+            shot.run();
+        } finally {
+            p.setYRot(yaw);
+            p.setYHeadRot(head);
+        }
     }
 
     /** La semilla se queda en el suelo. Con eco, estalla dos veces. */

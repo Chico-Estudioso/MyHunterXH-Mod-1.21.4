@@ -19,6 +19,7 @@ Estado de cada pieza: [`SEGUIMIENTO.md`](SEGUIMIENTO.md). Trabajo que implica: [
 | 3 | **6. La semilla** | Las mafias otra vez, pero ahora buscan una semilla | Segundo renacer · ★1 → ★3 | 🟦 Hecho (#308) |
 | 3 | **7. La isla que recuerda** | Greed Island y Pórpora saben quién eres | ★3 → ★5 | 🟦 Hecho (#308) |
 | 3 | **8. La expedición** | El Continente Oscuro: seis distritos y las cinco calamidades | ★5 | 🟦 Hecho sin entidades (#307, #308) |
+| 4 | **9 a 11. Los que se quedaron** | Detrás de la Segunda Muralla, alguien cuenta a los que no volvieron | Tercer renacer | 🟦 Hecho sin entidades (#315) |
 
 ### El hilo que lo une todo 🟨
 
@@ -517,7 +518,7 @@ Lo que hay detrás es la Parte 4.
 
 ---
 
-## Parte 4 — Los que se quedaron 🟨
+## Parte 4 — Los que se quedaron 🟦 Hecho (#315)
 
 Reglas y lugares: [`DISENO-SEGUNDA-MURALLA.md`](DISENO-SEGUNDA-MURALLA.md). Todo es propuesta: los nombres, el giro y el final se pueden cambiar.
 
@@ -525,7 +526,7 @@ Empieza **al renacer por tercera vez** y termina cuando se puede **renacer por c
 
 **De qué va.** Quien renace pierde a todo el mundo: nadie se acuerda de él. Aquí se conoce a alguien que lleva cincuenta años haciendo lo contrario.
 
-### Escena 13 — Un número 🟨
+### Escena 13 — Un número 🟦
 
 *(Al despertar del tercer renacer.)*
 
@@ -646,7 +647,7 @@ Empieza **al renacer por tercera vez** y termina cuando se puede **renacer por c
 
 > *(Es una nana. La conoces. No sabes de qué, porque de ti tampoco se acuerda ya nadie que te la cantara.)*
 
-### Escena 14 — La cuenta 🟨
+### Escena 14 — La cuenta 🟦
 
 *(Al borde de la Boca. Ya no hay piedra en medio y, aun así, no se la ve.)*
 
@@ -676,7 +677,17 @@ Empieza **al renacer por tercera vez** y termina cuando se puede **renacer por c
 | «Déjalos descansar» | «Sí... Sí. Que alguien apague la luz al salir» *(Las hogueras bajan. Solo un poco)* | **Quien apagó la luz** |
 | «Sigue tú. Vendré a verte» | «Eso dicen todos. *(Una pausa.)* Tú vuelves mucho, ¿no?» | **Quien vuelve** |
 
-### Escena 15 — El segundo 🟨
+**Si vuelves otro día a la Boca**
+
+| Lo que elegiste | Lo que pasa |
+|---|---|
+| Los cuento yo | *(Los cuentas en voz baja, sin prisa. Ciento cuarenta y cinco. Detrás de ti, alguien dice: y yo.)* |
+| Que descansen | *(No cuenta nadie. Se oye el viento, y ya está. Es la primera vez en cincuenta años que aquí se puede dormir.)* |
+| Vendré a verte | **Beyra:** Has vuelto. Eso lo dicen todos, pero tú has vuelto. Anda, quédate un rato. Voy por el sesenta y dos. |
+
+Si ya le has dicho su nombre a Iven, Beyra pregunta primero: «¿Se lo dijiste?». Y al contárselo: «Pequeño, dice. Siempre fue de quejarse».
+
+### Escena 15 — El segundo 🟦
 
 > **El Primero:** Has tardado. Eso es que había alguien.
 >

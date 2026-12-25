@@ -20,6 +20,8 @@ import net.minecraft.world.entity.HumanoidArm;
  */
 final class RobeModel {
 
+    enum Bone { HEAD, BODY, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG }
+
     /** El dibujo va al doble de resolución que el mapa de las cajas. */
     private static final int HALF = RobePattern.SIZE / 2;
 
@@ -58,6 +60,26 @@ final class RobeModel {
         follow(skirtLeft, body.leftLeg, pose, out, light, overlay);
         follow(sleeveRight, body.rightArm, pose, out, light, overlay);
         follow(sleeveLeft, body.leftArm, pose, out, light, overlay);
+    }
+
+    /** Lo que tapa un hueso de un cuerpo que no es el de Minecraft. {@code pose} ya está en ese hueso, con su giro. */
+    void renderOn(Bone bone, RobeCut cut, boolean withCollar, PoseStack pose, VertexConsumer out, int light, int overlay) {
+        switch (bone) {
+            case HEAD -> { if (cut != RobeCut.HAIR) alone(hood, pose, out, light, overlay); }
+            case BODY -> {
+                alone(torso, pose, out, light, overlay);
+                if (withCollar) alone(collar, pose, out, light, overlay);
+            }
+            case RIGHT_ARM -> alone(sleeveRight, pose, out, light, overlay);
+            case LEFT_ARM -> alone(sleeveLeft, pose, out, light, overlay);
+            case RIGHT_LEG -> alone(skirtRight, pose, out, light, overlay);
+            case LEFT_LEG -> alone(skirtLeft, pose, out, light, overlay);
+        }
+    }
+
+    private static void alone(ModelPart cloth, PoseStack pose, VertexConsumer out, int light, int overlay) {
+        cloth.resetPose();
+        cloth.render(pose, out, light, overlay);
     }
 
     /** La manga en primera persona, sobre el brazo que se acaba de dibujar. */

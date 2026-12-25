@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Recién hecho** | Las Calamidades enseñan al Creador de Hatsus, el tercer acto empieza con un voto, y la túnica que pintas tú (#314) |
-| **Siguiente** | El cuarto acto (bloque 16) y el diseño de la forma híbrida (bloque 19) |
-| **Esperando al autor** | D8–D29 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T159 |
+| **Recién hecho** | El cuarto acto entero: las tres puertas de la Segunda Muralla y lo que hay detrás (#315) |
+| **Siguiente** | Lo que decidas de la forma híbrida (bloque 19), o el bloque modular (20) |
+| **Esperando al autor** | D8–D30 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T171 |
 
 ## Cómo se lee
 
@@ -247,13 +247,13 @@ Diseño en [`DISENO-SEGUNDA-MURALLA.md`](DISENO-SEGUNDA-MURALLA.md).
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| S1 | Tres puertas que se abren contestando a quien llama | 🔨 Construidas y cerradas | #313 |
-| S2 | Tres maneras nuevas de aguantar la presión | 🎨 | |
-| S3 | Veintiún recuerdos | 🔨 Los sitios; falta lo que cuentan | #313 |
-| S4 | Corrientes para subir a las islas | 🎨 | |
-| S5 | Guaridas de Tizne, Numa y Nana | 🔨 Construidas; falta la prueba | #313 |
-| S6 | Beyra y la decisión | 🎨 | |
-| S7 | El cuarto renacer | 🎨 | |
+| S1 | Tres puertas que se abren contestando a quien llama | 🔀 | #313, #315 |
+| S2 | Tres maneras nuevas de aguantar la presión | 🔀 | #315 |
+| S3 | Veintiún recuerdos | 🔀 | #313, #315 |
+| S4 | Corrientes para subir a las islas | 🔀 | #315 |
+| S5 | Guaridas de Tizne, Numa y Nana | 🔀 | #313, #315 |
+| S6 | Beyra y la decisión | 🔀 | #315 |
+| S7 | El cuarto renacer | 🔀 | #315 |
 
 ### Bloque 17 — El Creador y las Calamidades
 
@@ -263,6 +263,7 @@ Diseño en [`DISENO-SEGUNDA-MURALLA.md`](DISENO-SEGUNDA-MURALLA.md).
 | CH2 | Lo que puede dar un Hatsu creado sube con las Calamidades | 🔀 | #314 |
 | CH3 | El voto del tercer acto: tres Hatsus, los tres tuyos | 🔀 | #314 |
 | CH4 | Cumplir el voto y su premio | 🔀 | #314 |
+| CH5 | Lo que enseñan Tizne, Numa y Nana | 🔀 | #315 |
 
 ### Bloque 18 — La túnica del clan
 
@@ -273,12 +274,13 @@ Diseño en [`DISENO-SEGUNDA-MURALLA.md`](DISENO-SEGUNDA-MURALLA.md).
 | V3 | El taller: pintar, motivos y deshacer | 🔀 | #314 |
 | V4 | Diecisiete pegatinas, tres por túnica | 🔀 | #314 |
 | V5 | Esconder lo que se lleva puesto | 🔀 | #314 |
+| V6 | Que la lleve también la gente de tu clan | 🔀 | #315 |
 
 ### Bloque 19 — La forma híbrida
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| Y1–Y3 | Fundirte con una bestia de Nen | ⛔ Falta Blockbench | |
+| Y1–Y3 | Fundirte con una bestia de Nen ([diseño](DISENO-FORMA-HIBRIDA.md)) | 🎨 Diseñado. ⛔ Falta Blockbench | |
 
 ### Bloque 20 — Bloque extra, modular
 
@@ -470,12 +472,36 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T157 | Que la vean los demás | #314 | 🔀 | Con otra persona: que vea tu diseño, y los cambios al momento |
 | T158 | Las pegatinas | #314 | 🔀 | Que salgan las hazañas de antes, y colocarlas arrastrando |
 | T159 | Esconder la armadura | #314 | 🔀 | Con y sin túnica. La protección tiene que ser la misma |
+| T160 | La Llamada | #315 | 🔀 | `/hxh expedicion fraguas puerta`. ¿Da tiempo a ver la serie y a contestarla? Fallar a propósito también |
+| T161 | La presión de las Fraguas | #315 | 🔀 | Cambiar de postura antes de la costra. ¿Se entiende sin leer nada? |
+| T162 | La presión del Mar Colgante | #315 | 🔀 | Aguantar con el En puesto: mientras tanto no recuperas aura. ¿Agobia? |
+| T163 | La presión de la Tierra Viva | #315 | 🔀 | Quieto en cada latido. ¿Se oye venir? |
+| T164 | Buscar recuerdos | #315 | 🔀 | Con el mapa y el sonido. Cinco de siete por distrito: ¿se hace largo? |
+| T165 | Las corrientes | #315 | 🔀 | **Lo que menos seguro tengo.** Entrar desde el agua, subir y caer en la isla |
+| T166 | Tizne, Numa y Nana | #315 | 🔀 | `/hxh expedicion <distrito> guarida`. ¿Difíciles o injustas? |
+| T167 | Despertar a las tres | #315 | 🔀 | Con su Aliento en la mano, en su altar |
+| T168 | La cuerda de nudos | #315 | 🔀 | Llevarla encima, abrir el mapa y viajar desde cualquier sitio del Continente |
+| T169 | Beyra y el cuarto renacer | #315 | 🔀 | `/hxh expedicion tierra_viva fin`, la Boca, la pregunta y el Palacio. Y volver luego a la Boca |
+| T170 | Brasa, Reflejo y Compás | #315 | 🔀 | Las tres en el Creador. ¿El Compás se oye? |
+| T171 | El clan con tu túnica | #315 | 🔀 | Vestuario → Qué se ve → La gente de tu clan. Trabajando, sentados y durmiendo |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-25 — Los que se quedaron (#315)
+
+- **Hecho:** S1–S7, CH5 y V6. El cuarto acto entero, desde que se renace por tercera vez hasta que se puede hacer por cuarta.
+- **Encontrado de paso:** con los recuerdos donde estaban, juntar cinco eran más de nueve mil bloques andando. Ahora son unos tres mil quinientos por distrito.
+- **Decidido por mí:** Tizne, Numa y Nana también enseñan algo al Creador, pero son maneras de usar un Hatsu. No suben el tope de daño: ese lo dan las cinco de dentro.
+- **Cambia:** el cuarto renacer pide el nombre del Primero en vez de una pieza de caza. A quien ya hubiera renacido cuatro veces no se le pide nada.
+- **Añadido por mi cuenta:** la gente de tu clan puede llevar tu túnica, sin tus pegatinas. Era para representar al clan, y solo la llevaba quien juega.
+- **Comprobado en la CI:** juega el acto entero, de la puerta de las Fraguas al cuarto renacer. Así salió que la mirada de Numa no se podía esquivar desde el
+  borde: arreglado, y ahora la CI falla si una guarida da golpes inevitables. Los números, en `BALANCE.md` §24.
+- **Diseñado, sin código:** la forma híbrida con una bestia Nen (bloque 19), en [`DISENO-FORMA-HIBRIDA.md`](DISENO-FORMA-HIBRIDA.md). Espera a los modelos y a D28 y D30.
+- **Sin probar en juego:** T160–T171.
 
 ### 2026-12-25 — Tu túnica (#314)
 

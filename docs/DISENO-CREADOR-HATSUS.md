@@ -47,7 +47,13 @@ se sabe sale con un candado y dice quién lo enseña. Quien todavía no va hacia
 
 Además, cada una da **3 puntos** gratis y sube **2** el tope de daño, que sin ninguna es 40.
 
-Para el cuarto acto quedan apuntadas tres más: **Brasa** (Tizne), **Reflejo** (Numa) y **Compás** (Nana).
+Las tres de detrás de la Segunda Muralla enseñan maneras de usar un Hatsu. También dan 3 puntos cada una, pero **no suben el tope de daño**:
+
+| Calamidad | Enseña | Qué es | Por qué ella |
+|---|---|---|---|
+| Tizne | **Brasa** (ajuste) | Si le vuelves a dar al mismo con la misma técnica, entre 2 y 12 s después, le quita hasta un 20 % más | Tizna lo que se repite |
+| Numa | **Reflejo** (ajuste) | Los proyectiles y los rayos salen también hacia atrás, igual de fuertes. A nadie le dan los dos | El golpe cae al otro lado |
+| Nana | **Compás** (contraparte) | Solo sale entera en los 2 s después de recargarse, cuando suena la campanilla. Si no, a la mitad | Canta, y hay que entrar a tiempo |
 
 ## Cuánto pega un Hatsu creado
 

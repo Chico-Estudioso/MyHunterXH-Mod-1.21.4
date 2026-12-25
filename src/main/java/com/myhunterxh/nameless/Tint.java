@@ -14,6 +14,9 @@ public enum Tint {
     AI(0x2FA06E, 0, ""),
     PAP(0xA06CD0, 0, ""),
     ZOBAE(0xF4FAFF, 0, ""),
+    TIZNE(0xD9A441, 0, ""),
+    NUMA(0x2F9FC8, 0, ""),
+    NANA(0xC2607A, 0, ""),
 
     CENIZA(0xB8B0A4, 150, ""),
     HUESO(0xF2EAD0, 250, ""),
