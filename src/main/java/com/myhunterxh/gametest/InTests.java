@@ -1,9 +1,15 @@
 package com.myhunterxh.gametest;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.boss.BossMode;
+import com.myhunterxh.boss.fight.ArenaPlan;
+import com.myhunterxh.boss.fight.BossBrain;
+import com.myhunterxh.boss.fight.BossKit;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModEffects;
+import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.common.registry.ModWorldNpcs;
+import com.myhunterxh.entity.MentorEntity;
 import com.myhunterxh.entity.NenProjectile;
 import com.myhunterxh.entity.SmokeSoldierEntity;
 import com.myhunterxh.entity.WorldNpcEntity;
@@ -255,6 +261,57 @@ public final class InTests {
         helper.runAfterDelay(late, () -> {
             GyoHandler.activate(y.p, y.cap);
             y.check(!y.b.hasEffect(ModEffects.EXPOSED), "Mirar tarde también lo deja abierto");
+            y.done();
+        });
+    }
+
+    /**
+     * Pouf suelta el polen cuando al jugador se le acaba el Gyo: la nube que cae después sigue a la vista. Y si al soltarlo ya no tiene con qué
+     * mirar, va todo a la vista y sin punzada.
+     */
+    @GameTest(template = FLOOR, batch = "in_visto", timeoutTicks = 300)
+    public static void whatYouSawStaysInSight(GameTestHelper helper) {
+        Yard y = new Yard(helper, NenType.ENHANCER);
+        y.clear();
+        MentorEntity pouf = Objects.requireNonNull(ModEntities.POUF.get().spawn(y.level, BlockPos.containing(y.spot.add(0, 0, 5)), MobSpawnType.EVENT));
+        pouf.setNoAi(true);
+        BossBrain brain = new BossBrain("pouf", pouf, y.p, BossKit.of("pouf"), BossMode.NORMAL, ArenaPlan.bare(BlockPos.containing(y.spot).below()));
+        int[] clock = {0}, struck = {-1};
+        boolean[] again = {false};
+        Runnable round = () -> {
+            clock[0] = 0;
+            struck[0] = -1;
+            y.p.setPos(y.spot);
+            y.check(brain.force("hidden_pollen"), "Pouf no tiene polen escondido");
+        };
+        y.cap.setGyoCooldownTicks(0);
+        y.cap.setGyoActiveTicks(brain.ticks(14) + 6);
+        round.run();
+        helper.onEachTick(() -> {
+            y.p.setHealth(y.p.getMaxHealth());
+            y.p.doTick();
+            y.p.setPos(y.spot);
+            y.p.setDeltaMovement(Vec3.ZERO);
+            brain.tick(y.p);
+            clock[0]++;
+            boolean inSight = brain.threats().stream().anyMatch(t -> t.area().contains(y.p.position()));
+            if (struck[0] < 0) {
+                if (brain.state() == BossBrain.State.ACTIVE) struck[0] = clock[0];
+                return;
+            }
+            y.check(inSight, (again[0] ? "Sin tener con qué mirar" : "Con el Gyo recién apagado") + " no ve el polen a los " + (clock[0] - struck[0]) + " ticks");
+            y.check(Prick.felt(y.p) < 0, "Nota una punzada que no puede contestar");
+            if (clock[0] < struck[0] + Prick.delay(y.p) + 10) return;
+            y.check(!Unseen.looks(y.p), "Sigue mirando, y así no se prueba nada");
+            if (!again[0]) {
+                again[0] = true;
+                y.cap.setHunterXP(NenProgression.xpForLevel(SkillTree.EN.getRequiredLevel() - 1));
+                NenProgression.recalculate(y.cap);
+                y.check(!Prick.canAnswer(y.p), "Con el Gyo recargando y sin En aún podría mirar");
+                round.run();
+                return;
+            }
+            brain.close();
             y.done();
         });
     }

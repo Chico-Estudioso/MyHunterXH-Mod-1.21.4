@@ -596,7 +596,11 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Al viajar lejos se espera quieto a que aparezca el terreno** (`client/GroundWait`), que es lo que hacen las versiones de después.
 - **Lo que ha salido al comprobarlo:** los 87 mensajes llegan bien, y dos personas en un servidor se ven, se pegan, pelean con un jefe, viajan y vuelven sin perder nada. Los nombres largos del Continente
   salían cortados por los lados (`client/hud/TitleFit`), y el viaje al despertar en el Palacio no esperaba al terreno.
-- **Dos fallos eran del jugador de prueba:** al polen de Pouf entraba porque tomaba por nueva una zona ya marcada, y luego se quedaba parado delante en vez de rodearla. Los límites siguen iguales.
+- **El polen escondido de Pouf podía caerte encima sin avisar:** si al soltarlo te quedaba un poco de Gyo, no había punzada, el Gyo se apagaba y la nube ya no se veía. Ahora lo que has visto lo sigues viendo, y si
+  no puedes mirar va a la vista (`InTests.whatYouSawStaysInSight`). Vale también para Hisoka, Illumi y los enemigos corrientes.
+- **Dos fallos eran del jugador de prueba:** tomaba por nueva una zona ya marcada, y luego se quedaba parado delante en vez de rodearla. Los límites siguen iguales.
+- **Con otros mods:** Sodium pide NeoForge 21.1.262. El mod se compila con esa, y el `.jar` se sigue probando en la 21.1.213.
+- **Abierto:** un servidor se quedó una vez en «Saving worlds» al cerrar. Abrir y cerrar 220 veces, la mitad sin el mod, no lo repite.
 - **Sin explicar:** Pap le dio cinco veces a quien esquiva en una partida larga, y en las siguientes, ninguna. Si vuelve a pasar, la línea `ALIENTO … golpes` dice con qué y desde dónde.
 - **Sin probar en juego:** T198–T205.
 

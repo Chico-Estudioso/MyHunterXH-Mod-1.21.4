@@ -96,6 +96,8 @@ public final class BossBrain {
     private final List<Later> later = new ArrayList<>();
     private final List<Hazard> hazards = new ArrayList<>();
     private int veiledHits;
+    /** Al soltar lo que iba a esconder, el jugador ya no tenía con qué mirar: esta vez va a la vista. */
+    private boolean bare;
     private final List<Entity> spawned = new ArrayList<>();
     private final List<Threat> threats = new ArrayList<>();
     /** Las que ha escondido con In y el jugador aún no ha visto. */
@@ -419,7 +421,8 @@ public final class BossBrain {
 
     /** Le esconde algo: el jugador nota la punzada. Devuelve en cuántos ticks cae, que no los cambia ni el modo ni la fase. */
     public int prick() {
-        Prick.warn(player, boss);
+        bare = !Prick.canAnswer(player);
+        if (!bare) Prick.warn(player, boss);
         return Prick.delay(player);
     }
 
@@ -428,7 +431,7 @@ public final class BossBrain {
         cue(area, delay, Prick.VEIL, false);
         later(delay, () -> {
             if (!area.contains(player.position()) || !hit(mult, heavy)) return;
-            veiledHits++;
+            if (!bare) veiledHits++;
             if (then != null) then.run();
         });
     }
@@ -465,8 +468,16 @@ public final class BossBrain {
         return age;
     }
 
+    /**
+     * Avisa de una zona. Lo escondido que ya ha visto lo sigue viendo, aunque se le apague el Gyo: si no, la nube que deja el polen caía
+     * encima de quien acababa de mirar, sin avisar.
+     */
     public void cue(CueArea area, int ticks, int color, boolean steady) {
-        if (color == DANGER || color == POISON) threats.add(new Threat(area, seenSince(area), age + ticks));
+        if (color == Prick.VEIL) {
+            if (bare) color = steady ? POISON : DANGER;
+            else if (revealed() || threats.stream().anyMatch(t -> t.area.equals(area))) color = Prick.SEEN;
+        }
+        if (color == DANGER || color == POISON || color == Prick.SEEN) threats.add(new Threat(area, seenSince(area), age + ticks));
         else if (color == Prick.VEIL) veiled.add(new Threat(area, age, age + ticks));
         PacketDistributor.sendToPlayer(player, new BossCuePacket(area, ticks, color, steady));
     }
@@ -523,7 +534,7 @@ public final class BossBrain {
     public void hazard(CueArea area, int ticks, double mult) { hazard(area, ticks, mult, POISON); }
 
     public void hazard(CueArea area, int ticks, double mult, int color) {
-        hazards.add(new Hazard(area, age + ticks, mult, color == Prick.VEIL));
+        hazards.add(new Hazard(area, age + ticks, mult, color == Prick.VEIL && !bare));
         cue(area, ticks, color, true);
     }
 

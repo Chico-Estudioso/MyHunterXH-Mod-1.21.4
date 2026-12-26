@@ -112,11 +112,14 @@ public class NenCombatGoal extends Goal {
         float damage = (float) (mob.getAttributeValue(Attributes.ATTACK_DAMAGE) * NenConfig.COMMON.inFoeHit.get());
         MauEffects.add(new MauEffects.Active() {
             private int age;
+            /** Lo que ya ha visto lo sigue viendo, aunque se le apague el Gyo. */
+            private boolean seen = Unseen.looks(p);
 
             @Override
             public boolean tick() {
                 if (!mob.isAlive() || NenControl.isSilenced(mob)) return false;
-                if (++age % 4 == 1) Unseen.by(mob, () -> ring(level, at));
+                seen |= Unseen.looks(p);
+                if (++age % 4 == 1) Unseen.by(seen ? null : mob, () -> ring(level, at));
                 if (age < fall) return true;
                 level.sendParticles(new WaveParticleOptions(Prick.VEIL, (float) AMBUSH, true), at.x, at.y + 0.1, at.z, 1, 0, 0, 0, 0);
                 sound(level, "entity.evoker_fangs.attack", 0.9F, 0.8F);

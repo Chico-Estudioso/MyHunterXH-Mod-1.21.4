@@ -54,6 +54,7 @@ Aquí es donde el Gyo pasa a salvarte la vida.
 
 - **No se usa si no puedes responder.** Con el Gyo recargándose y sin En, ese ataque no sale. A quien aún no tiene Gyo no se le hace nunca.
 - **Pega menos** que los ataques que se ven del mismo jefe.
+- **Lo que ya has visto lo sigues viendo**, aunque se te apague el Gyo. Y si cuando lo sueltan ya no puedes mirar, esa vez va a la vista.
 - También se esquiva sin mirar: cae donde estabas al notar la punzada. Con moverte vale. El Gyo te deja hacerlo **sin parar de atacar**.
 - La primera vez, el juego te lo explica.
 

@@ -94,6 +94,8 @@ final class BossCheck {
     private static int spent;
     /** Veces que ha encendido el Gyo al notar que le escondían algo. */
     private static int looks;
+    /** Golpes escondidos que lleva, y los que le han dado sin nada a la vista donde estaba. */
+    private static int veils, blind;
     /** Ticks que lleva con el En, que enciende cuando el Gyo está recargando. */
     private static int open;
     /** Último tick propio del jefe y cuántos lleva peleando sin que Minecraft lo mueva: sus golpes no contarían. */
@@ -208,7 +210,7 @@ final class BossCheck {
         tally.clear();
         blows.clear();
         lastSeen = null;
-        spent = frozen = looks = 0;
+        spent = frozen = looks = veils = blind = 0;
         bossTick = -1;
         before = State.INTRO;
         BossBrain brain = brain();
@@ -375,9 +377,9 @@ final class BossCheck {
             tally.forEach((id, n) -> each.append(' ').append(id).append(' ').append(n[0]).append('/').append(n[1]).append('/').append(n[2]));
             // Los golpes son los que caen mientras dura el ataque, vengan de él o de lo que quede del anterior. Lo escondido se cuenta aparte.
             int veiled = b == null ? 0 : b.veiledHits();
-            MyHunterXH.LOGGER.info("JEFE {} {} ataques (dentro/sin salida/golpes):{}; {} s sin aura, Gyo {} veces, lo escondido le da {}", def.id(), mode, each, spent / 20,
-                    looks, veiled);
-            expect.that(veiled <= 3, def.id() + " " + mode + ": lo escondido le da " + veiled + " veces a quien enciende el Gyo a tiempo");
+            MyHunterXH.LOGGER.info("JEFE {} {} ataques (dentro/sin salida/golpes):{}; {} s sin aura, Gyo {} veces, lo escondido le da {} ({} sin verlo)", def.id(), mode, each, spent / 20,
+                    looks, veiled, blind);
+            expect.that(veiled <= 3, def.id() + " " + mode + ": lo escondido le da " + veiled + " veces a quien enciende el Gyo a tiempo, " + blind + " sin verlo");
             StringBuilder dealt = new StringBuilder();
             blows.forEach((k, n) -> dealt.append(String.format(Locale.ROOT, " %s %d×%.1f", k, (int) n[0], n[1] / n[0])));
             MyHunterXH.LOGGER.info("JEFE {} {} golpes suyos (guardia y postura, cuántos×daño):{}; ataque {}, cadencia {}; quitado {}",
@@ -394,6 +396,8 @@ final class BossCheck {
         // Gasta muchas vidas en un combate y la armadura no: sin esto acabaría midiendo a alguien desnudo.
         for (EquipmentSlot slot : EquipmentSlot.values()) p.getItemBySlot(slot).setDamageValue(0);
         judge(p, b);
+        if (b.veiledHits() > veils && b.threats().stream().noneMatch(t -> t.area().contains(p.position()))) blind++;
+        veils = b.veiledHits();
         if (bleed() > 0.01F && b.current() != null) tally.computeIfAbsent(b.current().id, k -> new int[3])[2]++;
         if (NenCapabilityProvider.get(p).getCollapseLockout() > 0) spent++;
         if (b.state() == State.STAGGER && before != State.STAGGER) staggers++;
@@ -417,7 +421,10 @@ final class BossCheck {
         walk(p, b);
     }
 
-    /** Nota la punzada y enciende el Gyo, o el En si aún está recargando, con el mismo retraso con el que hace todo lo demás. */
+    /**
+     * Nota la punzada y enciende el Gyo, o el En si aún está recargando, con el mismo retraso con el que hace todo lo demás. La que notó mientras
+     * se medía quieto sigue pendiente: el primer combate lo empieza con el Gyo puesto, y así se prueba también que se le acabe a mitad de un ataque.
+     */
     private static void look(ServerPlayer p) {
         INenCapability cap = NenCapabilityProvider.get(p);
         if (cap.isEnActive() && ++open > 80) EnHandler.deactivate(p, cap);

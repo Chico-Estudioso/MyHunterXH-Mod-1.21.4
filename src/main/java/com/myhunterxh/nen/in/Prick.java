@@ -37,6 +37,8 @@ public final class Prick {
 
     /** Color de lo que se ha escondido. Solo se pinta a quien lo ve. */
     public static final int VEIL = 0xA45CFF;
+    /** El mismo, para lo que ya ha visto: se le pinta aunque se le apague el Gyo. */
+    public static final int SEEN = 0xA45DFF;
 
     private record Felt(LivingEntity from, long at) {}
 
@@ -48,7 +50,7 @@ public final class Prick {
     public static boolean canAnswer(ServerPlayer p) {
         INenCapability cap = NenCapabilityProvider.get(p);
         if (Unseen.looks(p)) return true;
-        return !NenCombat.isLockedOut(cap) && (SkillTree.EN.isUnlocked(cap) || SkillTree.GYO.isUnlocked(cap) && cap.getGyoCooldownTicks() <= 0);
+        return !NenCombat.isLockedOut(cap) && (SkillTree.EN.isUnlocked(cap) && cap.getCurrentAura() > 0 || SkillTree.GYO.isUnlocked(cap) && cap.getGyoCooldownTicks() <= 0);
     }
 
     /** Ticks desde la punzada hasta el golpe. La Percepción la adelanta. */
