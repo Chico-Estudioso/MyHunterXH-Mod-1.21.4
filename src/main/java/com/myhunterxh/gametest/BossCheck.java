@@ -371,11 +371,11 @@ final class BossCheck {
                     b == null ? "PERDIDO" : "le queda " + (int) (b.health() * 100) + " %, fase " + b.phase());
             StringBuilder each = new StringBuilder();
             tally.forEach((id, n) -> each.append(' ').append(id).append(' ').append(n[0]).append('/').append(n[1]).append('/').append(n[2]));
-            MyHunterXH.LOGGER.info("JEFE {} {} ataques (dentro/sin salida/golpes):{}; {} s sin aura, Gyo {} veces", def.id(), mode, each, spent / 20, looks);
-            for (String hidden : new String[] {"hidden_gum", "buried_needles", "hidden_pollen"}) {
-                int[] n = tally.get(hidden);
-                expect.that(n == null || n[2] <= 3, def.id() + " " + mode + ": " + hidden + " le da " + (n == null ? 0 : n[2]) + " veces a quien enciende el Gyo a tiempo");
-            }
+            // Los golpes son los que caen mientras dura el ataque, vengan de él o de lo que quede del anterior. Lo escondido se cuenta aparte.
+            int veiled = b == null ? 0 : b.veiledHits();
+            MyHunterXH.LOGGER.info("JEFE {} {} ataques (dentro/sin salida/golpes):{}; {} s sin aura, Gyo {} veces, lo escondido le da {}", def.id(), mode, each, spent / 20,
+                    looks, veiled);
+            expect.that(veiled <= 3, def.id() + " " + mode + ": lo escondido le da " + veiled + " veces a quien enciende el Gyo a tiempo");
             StringBuilder dealt = new StringBuilder();
             blows.forEach((k, n) -> dealt.append(String.format(Locale.ROOT, " %s %d×%.1f", k, (int) n[0], n[1] / n[0])));
             MyHunterXH.LOGGER.info("JEFE {} {} golpes suyos (guardia y postura, cuántos×daño):{}; ataque {}, cadencia {}; quitado {}",

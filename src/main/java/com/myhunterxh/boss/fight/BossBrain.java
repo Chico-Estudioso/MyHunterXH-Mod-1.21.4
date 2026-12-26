@@ -58,7 +58,7 @@ public final class BossBrain {
     private record Later(int at, Runnable action) {}
 
     /** Zona que se queda haciendo daño a quien la pisa. */
-    private record Hazard(CueArea area, int until, double mult) {}
+    private record Hazard(CueArea area, int until, double mult, boolean veiled) {}
 
     /** Zona marcada que un jugador ve como peligrosa, desde que aparece hasta que cae. */
     public record Threat(CueArea area, int since, int until) {}
@@ -95,6 +95,7 @@ public final class BossBrain {
     private final List<CueArea> marks = new ArrayList<>();
     private final List<Later> later = new ArrayList<>();
     private final List<Hazard> hazards = new ArrayList<>();
+    private int veiledHits;
     private final List<Entity> spawned = new ArrayList<>();
     private final List<Threat> threats = new ArrayList<>();
     /** Las que ha escondido con In y el jugador aún no ha visto. */
@@ -426,9 +427,14 @@ public final class BossBrain {
     public void veil(CueArea area, int delay, double mult, boolean heavy, Runnable then) {
         cue(area, delay, Prick.VEIL, false);
         later(delay, () -> {
-            if (area.contains(player.position()) && hit(mult, heavy) && then != null) then.run();
+            if (!area.contains(player.position()) || !hit(mult, heavy)) return;
+            veiledHits++;
+            if (then != null) then.run();
         });
     }
+
+    /** Cuántas veces le ha dado con algo escondido. */
+    public int veiledHits() { return veiledHits; }
 
     /** Lo escondido pasa a verse en cuanto mira, y desde ahí se le puede pedir que lo esquive. */
     private void unveil() {
@@ -511,7 +517,7 @@ public final class BossBrain {
     public void hazard(CueArea area, int ticks, double mult) { hazard(area, ticks, mult, POISON); }
 
     public void hazard(CueArea area, int ticks, double mult, int color) {
-        hazards.add(new Hazard(area, age + ticks, mult));
+        hazards.add(new Hazard(area, age + ticks, mult, color == Prick.VEIL));
         cue(area, ticks, color, true);
     }
 
@@ -520,7 +526,7 @@ public final class BossBrain {
         if (hazards.isEmpty() || age % 10 != 0) return;
         for (Hazard h : hazards) {
             if (h.area.contains(player.position())) {
-                hit(h.mult, false);
+                if (hit(h.mult, false) && h.veiled) veiledHits++;
                 return;
             }
         }
