@@ -28,6 +28,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.List;
@@ -56,6 +58,9 @@ final class ConnectedCheck {
     private static float before;
     private static int level;
     private static int known;
+    /** La otra persona ya ha dicho quién es. Antes, una orden que le abra otra pantalla le taparía la pregunta. */
+    private static boolean ready;
+    private static final String READY = "ya estoy";
 
     private ConnectedCheck() {}
 
@@ -78,6 +83,7 @@ final class ConnectedCheck {
 
     static void plan(Minecraft mc) {
         entered = true;
+        NeoForge.EVENT_BUS.addListener((ClientChatReceivedEvent e) -> ready |= e.getMessage().getString().contains(READY));
         until("no se le pregunta quién es", 600, () -> mc.screen instanceof CharacterCreationScreen, () -> {
             ClientCheck.photo(mc, "red-" + ClientCheck.PART + "-personaje");
             mc.setScreen(null);
@@ -103,7 +109,7 @@ final class ConnectedCheck {
         until("no le llega su Nen", 200, () -> cap(mc).isNenUnlocked() && cap(mc).getHunterLevel() >= 30 && cap(mc).getNenType() != NenType.UNKNOWN,
                 () -> run(mc, "hxh hatsu all"));
         until("no le llegan sus Hatsus", 200, () -> cap(mc).getLearnedHatsu().size() > 50, () -> { });
-        until("no ve entrar a la otra persona", 3_600, () -> other(mc) != null, () -> {
+        until("no ve entrar a la otra persona", 3_600, () -> ready && other(mc) != null, () -> {
             run(mc, "execute as " + GUEST_NAME + " run hxh debug");
             run(mc, "execute as " + GUEST_NAME + " run hxh tunica");
             run(mc, "gamemode survival " + GUEST_NAME);
@@ -261,7 +267,10 @@ final class ConnectedCheck {
 
     /** Se deja ver y espera. */
     private static void guest(Minecraft mc) {
-        until("no le llega su Nen", 6_000, () -> cap(mc).isNenUnlocked(), () -> send(new NenTechniquePacket(NenTechniquePacket.Action.REN)));
+        until("no le llega su Nen", 6_000, () -> {
+            if (mc.player.tickCount % 60 == 0 && !cap(mc).isNenUnlocked()) mc.player.connection.sendChat(READY);
+            return cap(mc).isNenUnlocked();
+        }, () -> send(new NenTechniquePacket(NenTechniquePacket.Action.REN)));
         until("no le llega su túnica", 600, () -> cap(mc).robe().isOwned(), () -> {
             mc.setScreen(null);
             send(SaveRobePacket.of(cap(mc).robe().design(), true, false, List.of()));
