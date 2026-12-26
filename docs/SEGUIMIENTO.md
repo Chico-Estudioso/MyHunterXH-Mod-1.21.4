@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | **Recién hecho** | [Jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
-| **Siguiente** | Las propuestas 10 y 11 de la [comparativa](COMPARATIVA-NAMHS.md): un mundo que se mueve y alguien del clan que va contigo. La 8, la bestia que habla, espera a que el autor confirme sus textos |
+| **Siguiente** | Las propuestas 10 y 11 de la [comparativa](COMPARATIVA-NAMHS.md): un mundo que se mueve y alguien del clan que va contigo. La 8, la bestia que habla, tiene [borrador](GUION-BESTIAS.md) y espera a que el autor lo confirme |
 | **Después** | El creador de personaje y las razas, que el autor se está pensando: no empezar hasta que lo diga · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
 | **Esperando al autor** | **Publicar la primera versión de la 1.21.1.** Recomendada, la [0.7.1](versiones/0.7.1.md), con la etiqueta `v0.7.1` y desde el merge de #322: lleva todo lo de la [0.7.0](versiones/0.7.0.md) y es la que se ha comprobado a fondo. Al publicarla, el `.jar` se compila y se cuelga solo. La 0.64.4 ya está publicada · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T218 |
 
@@ -632,7 +632,7 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 ### 2026-12-26 — Jugar con amigos (#324)
 
 - **Hecho:** JA1 a JA4. Va en el mismo PR que los elementos.
-- **Se adelanta a la 8:** los textos de la bestia que habla son historia y los confirma el autor. Se le deja un borrador aparte.
+- **Se adelanta a la 8:** los textos de la bestia que habla son historia y los confirma el autor. Queda el [borrador](GUION-BESTIAS.md), con cinco preguntas (B1–B5).
 - **Decidido:** ir en grupo da para más, pero nadie pega más fuerte. Los jefes, el Coliseo, el examen y las guaridas siguen siendo de una sola persona: ahí se sube de estrella.
 - **Decidido:** quien acompaña en la historia y va por otro capítulo ayuda, pero no se le adelanta nada.
 - **Quitado:** `/guild`. No se guardaba y no hacía nada más que apuntar nombres.
