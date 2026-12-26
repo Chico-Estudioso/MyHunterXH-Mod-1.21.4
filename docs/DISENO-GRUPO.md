@@ -6,6 +6,10 @@ Propuesta 9 de la [comparativa](COMPARATIVA-NAMHS.md).
 
 **Lo que había:** `/guild` se olvidaba de todo al cerrar el mundo y no hacía nada más que apuntar nombres. `/nenduel` anunciaba un duelo que no empezaba. Los dos se rehacen.
 
+![Dos personas en grupo, un duelo, quién va contigo y la pestaña del Teléfono](img/grupo.jpg)
+
+*Fotos del juego, hechas por las pruebas automáticas.*
+
 ## Formar un grupo
 
 - **Desde el Teléfono**, pestaña *Jugadores*: eliges a alguien y pulsas *Invitar*. Le sale un aviso en el chat con un botón para aceptar, y también en su Teléfono. La invitación dura dos minutos.
