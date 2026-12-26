@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| **Recién hecho** | In y Gyo, versión **0.7.1** (#322). Antes, el mod entero en Minecraft **1.21.1**, versión **0.7.0** (#321) |
-| **Siguiente** | Las propuestas 6 a 11 de la [comparativa](COMPARATIVA-NAMHS.md), cuando el autor elija |
-| **Después** | La trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
-| **Esperando al autor** | **Publicar la primera versión de la 1.21.1.** Recomendada, la [0.7.1](versiones/0.7.1.md), con la etiqueta `v0.7.1` y desde el merge de #322: lleva todo lo de la [0.7.0](versiones/0.7.0.md) y es la que se ha comprobado a fondo. Al publicarla, el `.jar` se compila y se cuelga solo. La 0.64.4 ya está publicada · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T205 |
+| **Recién hecho** | El [choque de Hatsus](DISENO-CHOQUE.md) (#323). Antes, el In y el Gyo, versión **0.7.1** (#322) |
+| **Siguiente** | Las propuestas 7 a 11 de la [comparativa](COMPARATIVA-NAMHS.md), en ese orden. Los textos de la 8, la bestia que habla, los confirma el autor |
+| **Después** | El creador de personaje y las razas, que el autor se está pensando: no empezar hasta que lo diga · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
+| **Esperando al autor** | **Publicar la primera versión de la 1.21.1.** Recomendada, la [0.7.1](versiones/0.7.1.md), con la etiqueta `v0.7.1` y desde el merge de #322: lleva todo lo de la [0.7.0](versiones/0.7.0.md) y es la que se ha comprobado a fondo. Al publicarla, el `.jar` se compila y se cuelga solo. La 0.64.4 ya está publicada · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T211 |
 
 ## Cómo se lee
 
@@ -345,6 +345,18 @@ La propuesta 5 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-IN-G
 | O4 | Engaños: la barra de Hisoka, los pasos de Illumi, tres enemigos corrientes y tu doble | 🔀 | #322 |
 | O5 | La lección de Hisoka | 🔀 | #322 |
 
+### Bloque 25 — El choque de Hatsus
+
+La propuesta 6 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-CHOQUE.md`](DISENO-CHOQUE.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| Q1 | El choque: compás, esfera, ganar, perder y empatar | 🔀 | #323 |
+| Q2 | Los siete jefes, en nueve ataques | 🔀 | #323 |
+| Q3 | Instructores enfadados y rivales del Coliseo que cargan un Hatsu | 🔀 | #323 |
+| Q4 | Entre dos personas | 🔀 | #323 |
+| Q5 | Un rival del Coliseo siempre llega a pegar | 🔀 | #323 |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -576,12 +588,29 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T203 | El doble | #322 | 🔀 | Con Manipulador o Especialista, lanzar con In mientras te persiguen |
 | T204 | *Lo que no ves* | #322 | 🔀 | La lección de Hisoka |
 | T205 | In entre jugadores | #322 | 🔀 | Con otra persona: que no vea tu Hatsu sin Gyo y que su barrera no lo devuelva |
+| T206 | El choque contra un jefe | #323 | 🔀 | `/hxh choque` en mitad del combate, con un Hatsu cargándose. ¿Da tiempo a soltar? ¿El compás es cómodo? |
+| T207 | Perder y empatar | #323 | 🔀 | Dejar pasar los aros, y acertar tres. ¿Duele lo justo? |
+| T208 | Los rivales que cargan | #323 | 🔀 | Un instructor enfadado o el Coliseo a partir del piso 200. Salir del círculo a tiempo, y chocar |
+| T209 | El choque entre jugadores | #323 | 🔀 | Con otra persona, los dos cargando y mirándoos |
+| T210 | Los sonidos del choque | #323 | 🔀 | Soltar, empezar, cada compás y el final |
+| T211 | Encadenar golpes en el Coliseo | #323 | 🔀 | Que el rival se plante y entre si no le dejas pegar |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-26 — Dos que se cruzan (#323)
+
+- **Pedido por el autor:** el choque de Hatsus, y al acabar, las propuestas 7 a 11. Las razas y el creador de personaje se los está pensando.
+- **Hecho:** Q1 a Q5.
+- **Cambiado sobre la idea:** no choca con una bola que ya va volando: no se entendería cuándo toca soltar. Choca cuando los dos sueltan a la vez.
+- **Encontrado de paso:** la CI de `main` falló una vez porque en el piso 5 del Coliseo el rival no llegaba a pegar. Era del juego: encadenando golpes, el empujón no lo dejaba acercarse. Ahora, si pasa dos segundos y
+  medio sin acertar, aguanta los empujones hasta que acierta.
+- **Y otro:** al acabar un choque, también el de la forma híbrida, lo que el jefe tenía a punto de caer caía sin avisar. Ahora vuelve a avisar.
+- **Pruebas:** `ClashTests` (el compás, dos personas, un rival y cuándo no se choca), `ClashCheck` (los nueve ataques de jefe: ganar, perder y empatar) y un choque entre dos clientes de verdad en `ConnectedCheck`.
+- **Sin probar en juego:** T206–T211.
 
 ### 2026-12-26 — Lo que ves puede ser mentira (#322)
 

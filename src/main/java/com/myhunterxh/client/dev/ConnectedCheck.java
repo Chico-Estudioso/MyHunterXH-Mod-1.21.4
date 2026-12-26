@@ -1,7 +1,9 @@
 package com.myhunterxh.client.dev;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.client.clash.ClientClash;
 import com.myhunterxh.client.screen.CharacterCreationScreen;
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.entity.MentorEntity;
 import com.myhunterxh.entity.NenProjectile;
 import com.myhunterxh.nen.HunterClan;
@@ -10,9 +12,11 @@ import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.network.ChargedHatsuPacket;
+import com.myhunterxh.network.ClashPacket;
 import com.myhunterxh.network.NenTechniquePacket;
 import com.myhunterxh.network.SaveRobePacket;
 import com.myhunterxh.network.SetLoadoutPacket;
+import com.myhunterxh.network.StartChargePacket;
 import com.myhunterxh.network.SubmitCharacterPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConnectScreen;
@@ -60,7 +64,9 @@ final class ConnectedCheck {
     private static int known;
     /** La otra persona ya ha dicho quién es. Antes, una orden que le abra otra pantalla le taparía la pregunta. */
     private static boolean ready;
-    private static final String READY = "ya estoy";
+    private static final String READY = "ya estoy", CLASH = "a cargar", CLASHING = "blood_lance";
+    /** Ticks que lleva la compañía con lo del choque, o -1 si aún no se lo han pedido. */
+    private static int asking = -1;
 
     private ConnectedCheck() {}
 
@@ -83,7 +89,10 @@ final class ConnectedCheck {
 
     static void plan(Minecraft mc) {
         entered = true;
-        NeoForge.EVENT_BUS.addListener((ClientChatReceivedEvent e) -> ready |= e.getMessage().getString().contains(READY));
+        NeoForge.EVENT_BUS.addListener((ClientChatReceivedEvent e) -> {
+            ready |= e.getMessage().getString().contains(READY);
+            if (e.getMessage().getString().contains(CLASH)) asking = 0;
+        });
         until("no se le pregunta quién es", 600, () -> mc.screen instanceof CharacterCreationScreen, () -> {
             ClientCheck.photo(mc, "red-" + ClientCheck.PART + "-personaje");
             mc.setScreen(null);
@@ -149,6 +158,7 @@ final class ConnectedCheck {
             ClientCheck.photo(mc, "red-hatsu");
         }, 0);
         until("lanzar un Hatsu no gasta aura", 60, () -> cap(mc).getCurrentAura() < before - 1, () -> { });
+        clash(mc);
         // El duelo entre dos personas, de principio a fin de la pregunta.
         ClientCheck.then(10, () -> run(mc, "nenduel " + GUEST_NAME));
         ClientCheck.then(20, () -> run(mc, "execute as " + GUEST_NAME + " run nenduel accept"));
@@ -161,6 +171,36 @@ final class ConnectedCheck {
         ClientCheck.then(220, () -> ClientCheck.photo(mc, "red-jefe"));
         ClientCheck.then(1, () -> run(mc, "kill @e[type=myhunterxh:hisoka]"));
         until("al vencer a un jefe no se vuelve a casa", 1_200, () -> dimension(mc).equals("overworld"), () -> mc.setScreen(null));
+    }
+
+    /** Un choque entre las dos personas, cada una en su ordenador: sueltan, llevan el compás y a quien pierde le llega lo de la otra. */
+    private static void clash(Minecraft mc) {
+        ClientCheck.then(20, () -> {
+            run(mc, "execute as " + GUEST_NAME + " run hxh hatsu all");
+            // Una bola cargada tumba de un golpe, y a quien ha caído ya no se le ve la vida.
+            run(mc, "attribute " + GUEST_NAME + " minecraft:generic.max_health base set 1000");
+            run(mc, "effect give " + GUEST_NAME + " minecraft:instant_health 1 10");
+            beside(mc);
+            mc.player.connection.sendChat(CLASH);
+        });
+        ClientCheck.then(30, () -> {
+            before = other(mc) == null ? 0 : other(mc).getHealth();
+            send(new StartChargePacket(CLASHING));
+        });
+        until("no puede chocar con quien está cargando enfrente", 160, () -> ClientClash.readyFor() >= 0, () -> send(new ChargedHatsuPacket(CLASHING, 40)));
+        // Sin esperar de más: el primer compás llega antes de un segundo.
+        ClientCheck.when(ClientClash::isOn, 60, () -> { if (!ClientClash.isOn()) ClientCheck.error("sueltan los dos y no chocan"); }, 0);
+        for (int i = 1; i <= NenConfig.COMMON.clashBeats.get(); i++) {
+            int beat = i;
+            ClientCheck.when(() -> ClientClash.isAt(beat), 40, () -> {
+                if (ClientClash.isAt(beat)) ClientClash.press();
+                // En el último: hacer la foto para un momento el juego y descuadraría el siguiente.
+                if (beat == NenConfig.COMMON.clashBeats.get()) ClientCheck.photo(mc, "red-choque");
+            }, 0);
+        }
+        until("lleva bien el compás y no gana", 80, () -> ClientClash.state() == ClashPacket.State.WON, () -> { });
+        until("a quien pierde un choque no le llega nada", 60, () -> other(mc) != null && other(mc).getHealth() < before, () -> { });
+        ClientCheck.then(1, () -> run(mc, "attribute " + GUEST_NAME + " minecraft:generic.max_health base set 20"));
     }
 
     // ── Pantallas que abre el servidor ────────────────────────────────────────
@@ -280,8 +320,19 @@ final class ConnectedCheck {
         ClientCheck.when(() -> {
             if (mc.screen != null) mc.setScreen(null);
             if (mc.player.tickCount % 100 == 0 && !lit(cap(mc))) send(new NenTechniquePacket(NenTechniquePacket.Action.TEN));
+            if (asking >= 0) charge(mc);
             return false;
         }, Integer.MAX_VALUE, () -> { });
+    }
+
+    /** Se lo han pedido: carga mirando a la otra persona, y tiene que verse trabada sin haber soltado ella. */
+    private static void charge(Minecraft mc) {
+        if (++asking == 20) send(new StartChargePacket(CLASHING));
+        boolean on = ClientClash.isOn();
+        if (on || asking > 400) {
+            if (!on) ClientCheck.error("la otra persona suelta y ella no se entera del choque");
+            asking = -1;
+        }
     }
 
     // ── Herramientas ──────────────────────────────────────────────────────────

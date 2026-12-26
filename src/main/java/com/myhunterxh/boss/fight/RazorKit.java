@@ -23,7 +23,7 @@ final class RazorKit extends BossKit {
                 });
         serve("serve", 1).weight(18);
         serve("double_serve", 2).from(2).weight(14);
-        move("spike", 18, 20, 110).range(0, 24).back(5).pose(Pose.SLAM)
+        move("spike", 18, 20, 110).range(0, 24).back(5).pose(Pose.SLAM).clash(1.7)
                 .cue(b -> {
                     b.mark(CueArea.circle(b.feet(), 3.0));
                     b.boss.setDeltaMovement(0, 0.62, 0);

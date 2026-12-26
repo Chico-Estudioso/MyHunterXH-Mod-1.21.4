@@ -144,6 +144,7 @@ public final class IslandCheck {
         addPalace(island);
         BossCheck.plan(STEPS, () -> player, IslandCheck::expect);
         FusionCheck.plan(STEPS, () -> player, IslandCheck::expect);
+        ClashCheck.plan(STEPS, () -> player, IslandCheck::expect);
         ExpeditionCheck.plan(STEPS, () -> player, IslandCheck::expect, IslandCheck::place);
         EcoCheck.plan(STEPS, () -> player, IslandCheck::expect);
         STEPS.add(once(() -> checkLeave(server)));

@@ -54,6 +54,10 @@ public final class NenClientModEvents {
         // La punzada: el ojo del lado del que te esconden algo.
         event.registerAbove(MyHunterXH.id("aura_eye"),
                 MyHunterXH.id("prick"), new com.myhunterxh.client.hud.PrickOverlay());
+        // El choque de Hatsus: cuándo soltar, el compás y cómo va.
+        // Por encima del chat: un mensaje no puede tapar el aro.
+        event.registerAbove(VanillaGuiLayers.CHAT,
+                MyHunterXH.id("clash"), new com.myhunterxh.client.clash.ClashOverlay());
         // Habilidad nata: recarga y, con el Pulso, el aro de la mira.
         event.registerAbove(MyHunterXH.id("aura_eye"),
                 MyHunterXH.id("innate"), new com.myhunterxh.client.hud.InnateOverlay());

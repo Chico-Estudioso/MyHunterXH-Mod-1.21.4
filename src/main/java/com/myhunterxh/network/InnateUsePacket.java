@@ -19,7 +19,7 @@ public record InnateUsePacket() implements CustomPacketPayload {
 
     public static void handleServer(InnateUsePacket payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer p)) return;
+            if (!(context.player() instanceof ServerPlayer p) || com.myhunterxh.hatsu.clash.Clashes.holds(p)) return;
             if (NenCapabilityProvider.get(p).fusion().pair() != null) Fusions.toggle(p);
             else Innate.use(p);
         });

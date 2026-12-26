@@ -346,6 +346,36 @@ def heavy_hit(r):
     return room(r, np.tanh(1.7 * (1.4 * thump(t, 0, 190, 40, 0.8) + 1.6 * breath(r, t, curve(t, (0, 1700), (0.15, 420), (0.9, 150)), 1.2) * np.exp(-t * 8))), 0.5, 0.25)
 
 
+# ── Choque de Hatsus ──
+
+def clash_ready(r):
+    """Aviso corto y claro: toca soltar."""
+    t = time(0.45)
+    return room(r, 0.8 * bell(t, 0, 880, 0.25) + 0.9 * bell(t, 0.07, 1318, 0.3), 0.2, 0.15)
+
+
+def clash_start(r):
+    """Dos auras que se dan de frente: un golpe seco y un zumbido de dos notas que no casan."""
+    t = time(1.3)
+    hum = tone(curve(t, (0, 150), (1.3, 185)), "saw") + tone(curve(t, (0, 226), (1.3, 262)), "saw")
+    crack = breath(r, t, curve(t, (0, 4200), (0.2, 1500), (1.3, 700)), 1.0) * np.exp(-t * 6)
+    return room(r, np.tanh(1.4 * thump(t, 0, 170, 46, 0.5) + 1.0 * crack + 0.35 * hum * curve(t, (0, 0), (0.06, 1), (1.2, 0), (1.3, 0))), 0.5, 0.25)
+
+
+def clash_beat(r):
+    """Un compás acertado: metal limpio con un empujón debajo."""
+    t = time(0.4)
+    return room(r, 0.9 * bell(t, 0, 988, 0.25) + 0.4 * bell(t, 0, 1976, 0.15) + 0.8 * thump(t, 0, 150, 70, 0.15), 0.2, 0.12)
+
+
+def clash_break(r):
+    """Uno de los dos cede: revienta y se abre."""
+    t = time(1.4)
+    burst = breath(r, t, curve(t, (0, 900), (0.12, 2600), (1.4, 260)), 1.3) * np.exp(-t * 4.5)
+    glass = sum(bell(t, 0.02 + 0.03 * i, f, 0.5) for i, f in enumerate((1046, 1568, 2093)))
+    return room(r, np.tanh(1.5 * (1.5 * thump(t, 0, 200, 38, 0.8) + 1.5 * burst)) + 0.2 * glass, 0.7, 0.3)
+
+
 # Ruta del archivo: (función, semilla, volumen). El volumen es el de la media del sonido, en decibelios: así
 # unos no tapan a otros, y lo que suena a menudo va más bajo.
 SOUNDS = {
@@ -360,6 +390,8 @@ SOUNDS = {
     "hatsu/conjurer": (cast_conjurer, 24, -21), "hatsu/manipulator": (cast_manipulator, 25, -20), "hatsu/specialist": (cast_specialist, 26, -20),
     "fusion/enter": (fusion_in, 31, -15), "fusion/leave": (fusion_out, 32, -19),
     "fusion/strike1": (strike, 33, -19), "fusion/strike2": (strike, 34, -19), "fusion/strike3": (strike, 35, -19),
+    "hatsu/clash_ready": (clash_ready, 41, -21), "hatsu/clash_start": (clash_start, 42, -16),
+    "hatsu/clash_beat": (clash_beat, 43, -20), "hatsu/clash_break": (clash_break, 44, -15),
     "fusion/heavy_ready": (heavy_ready, 36, -21), "fusion/heavy_hit": (heavy_hit, 37, -15),
 }
 

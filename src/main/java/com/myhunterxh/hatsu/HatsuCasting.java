@@ -12,6 +12,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.function.BooleanSupplier;
+
 /**
  * Maquina de estados de casteo en servidor (adaptacion de la logica de "casting" de Iron's
  * Spells &amp; Spellbooks al sistema de Nen). Procesa, tick a tick, las tecnicas CANALIZADAS y
@@ -101,23 +103,26 @@ public final class HatsuCasting {
         int mastery = HatsuMastery.level(cap, tech.id());
         var innate = com.myhunterxh.nen.innate.Innate.boost(player, cap, tech);
         float cost = tech.realCost(cap) * innate.cost();
-        boolean executed = false, hidden = false;
+        boolean executed = false, clashed = false, hidden = cap.getCurrentAura() >= cost && InHandler.hides(player, cap, tech, cost);
 
         if (cap.getCurrentAura() >= cost) {
-            hidden = InHandler.hides(player, cap, tech, cost);
-            HatsuTechnique.beginCast(HatsuMastery.damageMult(mastery)
-                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, tech.id())
-                    * HatsuTechnique.auraScale(cap.getMaxAura()) * innate.damage(), tech.id());
-            HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, tech.id()));
-            try {
-                executed = Unseen.during(hidden ? player : null, () -> tech.execute(player, cap));
-            } finally {
-                HatsuTechnique.endCast();
-            }
+            BooleanSupplier land = () -> {
+                HatsuTechnique.beginCast(HatsuMastery.damageMult(mastery)
+                        * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, tech.id())
+                        * HatsuTechnique.auraScale(cap.getMaxAura()) * innate.damage(), tech.id());
+                HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, tech.id()));
+                try {
+                    return Unseen.during(hidden ? player : null, () -> tech.execute(player, cap));
+                } finally {
+                    HatsuTechnique.endCast();
+                }
+            };
+            clashed = !hidden && com.myhunterxh.hatsu.clash.Clashes.begin(player, tech, 1.0F, land);
+            executed = clashed || land.getAsBoolean();
             if (executed) {
                 cap.consumeAura(cost, false);
                 // Técnicas en dos tiempos ("en espera"): el toque de armado no aplica cooldown todavía.
-                boolean primed = HatsuTechnique.consumePrimed() || tech.isPrimedAfterCast(player, cap);
+                boolean primed = !clashed && (HatsuTechnique.consumePrimed() || tech.isPrimedAfterCast(player, cap));
                 if (primed) {
                     TwoStep.arm(player, cap, tech, HatsuTechnique.consumePrimedTarget());
                 } else {
@@ -131,7 +136,8 @@ public final class HatsuCasting {
                 payOaths(player, cap, tech);
             }
         }
-        if (executed) {
+        if (clashed) { /* la postura y la voz son cosa del choque */
+        } else if (executed) {
             Unseen.by(hidden ? player : null, () -> {
                 CastAnim.release(player, tech);
                 CastAnim.voice(player, tech);

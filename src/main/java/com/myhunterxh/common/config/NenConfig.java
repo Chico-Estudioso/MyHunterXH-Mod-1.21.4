@@ -181,6 +181,9 @@ public final class NenConfig {
     // --- Gyo (revelar auras ocultas) ---
     public final ModConfigSpec.IntValue gyoDurationTicks;
     public final ModConfigSpec.IntValue gyoCooldownTicks;
+    public final ModConfigSpec.IntValue clashBeats, clashEvery, clashFast, clashWindow, clashBoss, clashStagger, clashRivalEvery, clashRivalWindup;
+    public final ModConfigSpec.DoubleValue clashCharge, clashRest, clashLoss, clashRivalMult;
+    public final ModConfigSpec.BooleanValue clashPlayers;
     public final ModConfigSpec.IntValue inWindowTicks, inRestTicks, inLostTicks, inPierceLevels, inPrickTicks, inPrickEarly, inTimelyTicks, inOpenTicks, inDoubleTicks;
     public final ModConfigSpec.DoubleValue inCost, inFoeChance, inFoeHit, inDoubleHealth;
 
@@ -384,6 +387,7 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue masteryFree;
     public final ModConfigSpec.DoubleValue trialYield;
     public final ModConfigSpec.DoubleValue arenaHpBase, arenaDmgBase, arenaKnockback;
+    public final ModConfigSpec.IntValue arenaPatience;
     public final ModConfigSpec.DoubleValue arenaHpPerFloor;
     public final ModConfigSpec.DoubleValue arenaDmgPerFloor;
     public final ModConfigSpec.IntValue arenaJennyBase;
@@ -917,6 +921,22 @@ public final class NenConfig {
         inDoubleTicks = b.comment("Ticks que dura el doble").defineInRange("double_ticks", 80, 1, 72000);
         b.pop();
 
+        b.comment("Choque: dos Hatsus cargados que se cruzan se traban y se decide a ritmo").push("clash");
+        clashCharge = b.comment("Carga minima para chocar (0.5 = la mitad)").defineInRange("charge", 0.5, 0.0, 1.0);
+        clashWindow = b.comment("Ticks antes de que caiga un ataque de jefe en los que se le puede chocar").defineInRange("window_ticks", 16, 1, 200);
+        clashBeats = b.comment("Compases de un choque").defineInRange("beats", 5, 1, 12);
+        clashEvery = b.comment("Ticks entre dos compases").defineInRange("beat_ticks", 12, 7, 60);
+        clashFast = b.comment("Ticks entre dos compases contra quien va deprisa: un jefe herido o a maximo poder, o un maestro").defineInRange("fast_beat_ticks", 10, 7, 60);
+        clashBoss = b.comment("Compases que acierta un jefe. En su ultima fase o a maximo poder, uno mas").defineInRange("boss_beats", 3, 0, 12);
+        clashStagger = b.comment("Ticks que se queda abierto quien pierde contra un jugador").defineInRange("stagger_ticks", 45, 0, 1200);
+        clashLoss = b.comment("Parte del dano del ataque que se lleva el jugador si pierde").defineInRange("loss", 0.5, 0.0, 10.0);
+        clashRest = b.comment("Segundos entre dos choques del mismo jugador").defineInRange("rest_seconds", 20.0, 0.0, 3600.0);
+        clashRivalEvery = b.comment("Uno de cada cuantos Hatsus lo carga un instructor enfadado o un rival del Coliseo").defineInRange("rival_every", 3, 1, 1000);
+        clashRivalWindup = b.comment("Ticks que lo carga").defineInRange("rival_windup_ticks", 36, 7, 1200);
+        clashRivalMult = b.comment("Lo que pega el que carga, en partes del normal").defineInRange("rival_mult", 1.5, 0.0, 100.0);
+        clashPlayers = b.comment("Si dos jugadores que se miran pueden chocar, donde se pueda pelear entre jugadores").define("players", true);
+        b.pop();
+
         b.push("mau");
         mauAuraCost = b.comment("Coste de aura base (común) de una Mau (debe ser menor que cualquier Hatsu)")
                 .defineInRange("aura_cost", 4.0, 0.0, 1000.0);
@@ -1037,6 +1057,7 @@ public final class NenConfig {
                 .defineInRange("dmg_base", 0.3, 0.0, 100.0);
         arenaKnockback = b.comment("Cuanto aguanta los empujones un rival del Coliseo (0-1). Sin esto, con la espada no llega ni a acercarse")
                 .defineInRange("knockback_resist", 0.7, 0.0, 1.0);
+        arenaPatience = b.comment("Ticks sin acertar un golpe tras los que un rival del Coliseo aguanta los empujones y entra").defineInRange("patience_ticks", 50, 1, 72000);
         arenaHpPerFloor = b.comment("Multiplicador extra de vida del retador por piso (0.04 = +4%/piso)")
                 .defineInRange("hp_per_floor", 0.04, 0.0, 1.0);
         arenaDmgPerFloor = b.comment("Multiplicador extra de dano del retador por piso (0.03 = +3%/piso)")

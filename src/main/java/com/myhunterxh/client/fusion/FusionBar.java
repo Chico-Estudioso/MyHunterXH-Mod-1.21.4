@@ -106,8 +106,7 @@ public final class FusionBar {
         int every = NenConfig.COMMON.fusionClashBeat.get(), cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
         float t = mc.level.getGameTime() - ClientFusion.clash() + mc.getTimer().getGameTimeDeltaPartialTick(false), phase = Mth.positiveModulo(t, every) / every;
         boolean now = phase > 0.75F || phase < 0.25F;
-        NenUI.ring(g, cx, cy, 12, 2, now ? 0xFFFFFFFF : color);
-        NenUI.ring(g, cx, cy, 12 + Math.round(30 * (1 - phase)), 1, NenUI.withAlpha(color, 80 + Math.round(170 * phase)));
+        com.myhunterxh.client.clash.ClashOverlay.ring(g, cx, cy, 1 - phase, now, color & 0xFFFFFF);
         g.drawCenteredString(font, Component.translatable("fusion.myhunterxh.clash"), cx, cy + 22, now ? 0xFFFFFFFF : color);
     }
 

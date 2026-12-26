@@ -21,7 +21,7 @@ final class NeferpitouKit extends BossKit {
         move("pitou_claw", 11, 10, 25).range(0, 4)
                 .cue(b -> b.mark(CueArea.cone(b.self(), b.aim(), 3.8, 110)))
                 .strike(b -> b.hitMarks(0.9, false));
-        move("pounce", 13, 20, 60).range(0, 24).back(7).pose(Pose.CROUCH).weight(18)
+        move("pounce", 13, 20, 60).range(0, 24).back(7).pose(Pose.CROUCH).weight(18).clash(1.6)
                 .cue(b -> {
                     aimJump(b);
                     b.mark(CueArea.circle(to, 2.7));

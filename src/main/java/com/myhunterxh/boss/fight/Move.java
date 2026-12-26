@@ -35,6 +35,9 @@ public final class Move {
     double back;
     int weight = 10;
     boolean flurry;
+    /** Lo que pega si pierde un choque, y si choca también después de caer. */
+    double clash;
+    boolean clashesOn;
     Pose pose = Pose.JAB;
     Consumer<BossBrain> cue = b -> {};
     Consumer<BossBrain> during = b -> {};
@@ -77,6 +80,18 @@ public final class Move {
     public Move flurry() {
         this.flurry = true;
         return this;
+    }
+
+    /** Se le puede chocar con un Hatsu, al final del aviso. {@code stake}: lo que pega este ataque, que es de lo que te llevas una parte si pierdes. */
+    public Move clash(double stake) {
+        this.clash = stake;
+        return this;
+    }
+
+    /** Y también mientras dura, no solo en el aviso. */
+    public Move clashOn(double stake) {
+        this.clashesOn = true;
+        return clash(stake);
     }
 
     public Move pose(Pose pose) {

@@ -36,7 +36,7 @@ final class MeruemKit extends BossKit {
                     b.sparks(b.boss.position().add(0, 1, 0), 2, 0.3);
                     return t * 1.6 < b.marks().getFirst().a() && b.dash(BossBrain.forward(b.aim()), 1.6);
                 });
-        move("aura_beam", 28, 26, 150).range(0, 32).back(8).pose(Pose.AIM).weight(14)
+        move("aura_beam", 28, 26, 150).range(0, 32).back(8).pose(Pose.AIM).weight(14).clash(2.3)
                 .cue(b -> b.mark(CueArea.line(b.self(), b.aim(), 30, 2.6)))
                 .during(b -> b.burst(b.boss.position().add(BossBrain.forward(b.aim()).scale(0.9)).add(0, 1.3, 0), 2, 0.12))
                 .strike(b -> b.sound("entity.warden.sonic_boom", 1.2F, 1.2F))
@@ -84,7 +84,7 @@ final class MeruemKit extends BossKit {
                     });
                 })
                 .active((b, t) -> t < b.ticks(19) + 1);
-        move("supernova", 42, 40, 340).from(3).range(0, 40).pose(Pose.GATHER).weight(24)
+        move("supernova", 42, 40, 340).from(3).range(0, 40).pose(Pose.GATHER).weight(24).clash(2.4)
                 .cue(b -> {
                     b.mark(CueArea.ring(b.self(), 4.2, 26));
                     b.sound("block.beacon.power_select", 1.5F, 0.6F);

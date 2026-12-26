@@ -27,7 +27,7 @@ public record StartChargePacket(String techniqueId) implements CustomPacketPaylo
 
     public static void handleServer(StartChargePacket payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player)) return;
+            if (!(context.player() instanceof ServerPlayer player) || com.myhunterxh.hatsu.clash.Clashes.holds(player)) return;
             INenCapability cap = NenCapabilityProvider.get(player);
             if (!cap.isNenUnlocked() || NenCombat.isLockedOut(cap)) return;
             HatsuTechnique tech = HatsuLookup.resolve(cap, payload.techniqueId);
