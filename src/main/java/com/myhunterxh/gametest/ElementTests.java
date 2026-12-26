@@ -38,7 +38,7 @@ import java.util.Objects;
 @PrefixGameTestTemplate(false)
 public final class ElementTests {
 
-    private static final String FLOOR = "floor";
+    private static final String FLOOR = "test_floor";
     private static final int LEVEL = 40;
 
     private ElementTests() {}
