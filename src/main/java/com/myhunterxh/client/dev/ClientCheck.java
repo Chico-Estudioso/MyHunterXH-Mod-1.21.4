@@ -8,6 +8,7 @@ import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.client.GroundWait;
 import com.myhunterxh.client.clash.ClientClash;
 import com.myhunterxh.client.hud.TitleFit;
+import com.myhunterxh.client.happening.ClientHappening;
 import com.myhunterxh.client.party.ClientParty;
 import com.myhunterxh.client.pose.CastPoses;
 import com.myhunterxh.client.render.HeraldText;
@@ -28,6 +29,10 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.config.Pace;
 import com.myhunterxh.company.Building;
 import com.myhunterxh.gametest.ClosingWatch;
+import com.myhunterxh.happening.HappeningKind;
+import com.myhunterxh.happening.Happenings;
+import com.myhunterxh.happening.Talk;
+import com.myhunterxh.network.PhoneActionPacket;
 import com.myhunterxh.hatsu.CastAnim;
 import com.myhunterxh.hunt.Trick;
 import com.myhunterxh.nameless.Row;
@@ -383,6 +388,7 @@ public final class ClientCheck {
             fusion(mc);
             elements(mc);
             group(mc);
+            living(mc);
             expedition(mc);
             trials(mc);
             wall(mc);
@@ -679,7 +685,7 @@ public final class ClientCheck {
         screen(mc, "libro-recarga", () -> new CardBookScreen(0, "mirror"));
         screen(mc, "libro-jefe", () -> new CardBookScreen(1, "boss_hisoka"));
         screen(mc, "libro-falta", () -> new CardBookScreen(3, "beast_guardian"));
-        for (String page : List.of("you", "types", "techniques", "keys", "elements", "bosses", "hunt", "minerals", "nen_ball")) {
+        for (String page : List.of("you", "types", "techniques", "keys", "elements", "living", "bosses", "hunt", "minerals", "nen_ball")) {
             screen(mc, "guia-" + page, () -> new NenGuideScreen(NenType.ENHANCER).page(page));
         }
         screen(mc, "guia-buscar", () -> new NenGuideScreen(NenType.ENHANCER).find("talism"));
@@ -1932,6 +1938,48 @@ public final class ClientCheck {
         then(1, () -> ClientParty.receive(new PartyPacket("Marea", false, List.of())));
         screen(mc, "telefono-invitacion", () -> phone().tab(4));
         then(1, () -> ClientParty.receive(new PartyPacket("", false, List.of())));
+    }
+
+    /** Los cuatro sucesos recién llegados, y cómo se ven en el Teléfono, en la caravana y en el tablón. */
+    private static void living(Minecraft mc) {
+        for (HappeningKind kind : HappeningKind.values()) {
+            then(4, () -> {
+                inside(mc);
+                server(p -> {
+                    p.server.setDifficulty(Difficulty.NORMAL, true);
+                    Happenings.open(p, kind, p.blockPosition().south(kind == HappeningKind.CARAVAN ? 6 : 8), true);
+                });
+            });
+            then(6, () -> server(p -> p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(24)).forEach(m -> {
+                m.setNoAi(true);
+                m.moveTo(m.getX(), m.getY(), m.getZ(), 180, 0);
+                m.setYHeadRot(180);
+                m.setYBodyRot(180);
+            })));
+            then(20, () -> {
+                if (ClientHappening.kind() != kind) error("el cliente no sabe que pasa " + kind.id);
+                photo(mc, "suceso-" + kind.id);
+            });
+            if (kind == HappeningKind.WANTED) {
+                then(1, () -> PacketDistributor.sendToServer(new PhoneActionPacket("gps:happening")));
+                then(8, () -> { if (ClientNenData.gpsTarget() == null) error("el Teléfono no marca el suceso"); });
+                screen(mc, "telefono-suceso", () -> phone().tab(1));
+            }
+            then(2, () -> server(Happenings::drop));
+            then(6, () -> { if (ClientHappening.kind() != null || ClientNenData.gpsTarget() != null) error("el suceso se queda apuntado"); });
+        }
+        then(1, () -> server(p -> Happenings.say(p, Talk.Word.GOOD)));
+        then(6, () -> { });
+        screen(mc, "tienda-caravana", () -> new ShopScreen("caravana"));
+        then(1, () -> server(p -> Happenings.say(p, Talk.Word.BAD)));
+        then(6, () -> { });
+        screen(mc, "tienda-mala-fama", () -> new ShopScreen("comerciante"));
+        screen(mc, "contratos-mala-fama", MissionBoardScreen::new);
+        then(1, () -> server(p -> {
+            Happenings.say(p, Talk.Word.NONE);
+            p.server.setDifficulty(Difficulty.PEACEFUL, true);
+        }));
+        then(10, () -> { });
     }
 
     private static List<Vindicator> vindicators(ServerPlayer p) { return p.serverLevel().getEntitiesOfClass(Vindicator.class, p.getBoundingBox().inflate(24)); }
