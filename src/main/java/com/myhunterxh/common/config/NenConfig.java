@@ -184,6 +184,11 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue clashBeats, clashEvery, clashFast, clashWindow, clashBoss, clashStagger, clashRivalEvery, clashRivalWindup;
     public final ModConfigSpec.DoubleValue clashCharge, clashRest, clashLoss, clashRivalMult;
     public final ModConfigSpec.BooleanValue clashPlayers;
+    public final ModConfigSpec.IntValue partySize, partyInviteSeconds, duelMaxSeconds;
+    public final ModConfigSpec.DoubleValue partyReach, partyXpShare, partyJobMore, partyStoryReach, partyStoryTough, duelRadius;
+    // Elementos
+    public final ModConfigSpec.IntValue reactTicks, reactRest, reactShockTicks, reactFreezeTicks, reactSteamTicks, reactPlagueTicks;
+    public final ModConfigSpec.DoubleValue reactRadius, reactBottle, reactShock, reactShockSelf, reactFreeze, reactSteam, reactFlare, reactShatter, reactBlast;
     public final ModConfigSpec.IntValue inWindowTicks, inRestTicks, inLostTicks, inPierceLevels, inPrickTicks, inPrickEarly, inTimelyTicks, inOpenTicks, inDoubleTicks;
     public final ModConfigSpec.DoubleValue inCost, inFoeChance, inFoeHit, inDoubleHealth;
 
@@ -921,6 +926,18 @@ public final class NenConfig {
         inDoubleTicks = b.comment("Ticks que dura el doble").defineInRange("double_ticks", 80, 1, 72000);
         b.pop();
 
+        b.comment("Grupo: jugar con amigos, y el duelo entre dos personas").push("party");
+        partySize = b.comment("Personas en un grupo, como mucho").defineInRange("size", 4, 2, 16);
+        partyInviteSeconds = b.comment("Segundos que dura una invitacion a un grupo o a un duelo").defineInRange("invite_seconds", 120, 5, 3600);
+        partyReach = b.comment("Bloques hasta los que se reparten la experiencia y los encargos").defineInRange("reach", 48.0, 0.0, 1000.0);
+        partyXpShare = b.comment("Parte de la experiencia de quien vence que les toca a los demas que esten cerca (0 = nada)").defineInRange("xp_share", 0.35, 0.0, 1.0);
+        partyJobMore = b.comment("Al compartir un encargo, lo que pide de mas por cada persona que lo recibe").defineInRange("job_more", 0.5, 0.0, 10.0);
+        partyStoryReach = b.comment("Bloques a los que hay que estar para entrar en el combate de historia de alguien del grupo").defineInRange("story_reach", 32.0, 0.0, 200.0);
+        partyStoryTough = b.comment("Lo que aguantan de mas los enemigos de la historia por cada persona que acompana").defineInRange("story_toughness", 0.6, 0.0, 10.0);
+        duelRadius = b.comment("Radio del circulo de un duelo, en bloques").defineInRange("duel_radius", 24.0, 4.0, 200.0);
+        duelMaxSeconds = b.comment("Segundos que dura un duelo antes de quedar en tablas").defineInRange("duel_max_seconds", 300, 10, 3600);
+        b.pop();
+
         b.comment("Choque: dos Hatsus cargados que se cruzan se traban y se decide a ritmo").push("clash");
         clashCharge = b.comment("Carga minima para chocar (0.5 = la mitad)").defineInRange("charge", 0.5, 0.0, 1.0);
         clashWindow = b.comment("Ticks antes de que caiga un ataque de jefe en los que se le puede chocar").defineInRange("window_ticks", 16, 1, 200);
@@ -935,6 +952,24 @@ public final class NenConfig {
         clashRivalWindup = b.comment("Ticks que lo carga").defineInRange("rival_windup_ticks", 36, 7, 1200);
         clashRivalMult = b.comment("Lo que pega el que carga, en partes del normal").defineInRange("rival_mult", 1.5, 0.0, 100.0);
         clashPlayers = b.comment("Si dos jugadores que se miran pueden chocar, donde se pueda pelear entre jugadores").define("players", true);
+        b.pop();
+
+        b.comment("Elementos: dos que casan sobre el mismo enemigo saltan juntos. Los danos son como el dano base de un Hatsu").push("elements");
+        reactTicks = b.comment("Ticks que alguien se queda mojado, ardiendo, helado o envenenado").defineInRange("state_ticks", 120, 1, 72000);
+        reactRest = b.comment("Ticks entre dos combinaciones sobre el mismo enemigo").defineInRange("rest_ticks", 80, 0, 72000);
+        reactRadius = b.comment("Hasta donde llegan las que alcanzan a los de alrededor").defineInRange("radius", 5.0, 0.0, 32.0);
+        reactBottle = b.comment("Hasta donde moja una botella de agua arrojadiza").defineInRange("bottle_radius", 3.0, 0.0, 16.0);
+        reactShock = b.comment("Descarga: dano a los de alrededor").defineInRange("shock", 5.0, 0.0, 1000.0);
+        reactShockSelf = b.comment("Descarga: parte que se lleva quien estaba mojado").defineInRange("shock_self", 0.5, 0.0, 10.0);
+        reactShockTicks = b.comment("Descarga: ticks clavado").defineInRange("shock_ticks", 20, 0, 1200);
+        reactFreeze = b.comment("Tempano: dano").defineInRange("freeze", 2.0, 0.0, 1000.0);
+        reactFreezeTicks = b.comment("Tempano: ticks clavado").defineInRange("freeze_ticks", 50, 0, 1200);
+        reactSteam = b.comment("Vapor: dano").defineInRange("steam", 2.0, 0.0, 1000.0);
+        reactSteamTicks = b.comment("Vapor: ticks ciegos").defineInRange("steam_ticks", 60, 0, 1200);
+        reactFlare = b.comment("Llamarada: dano a cada uno").defineInRange("flare", 3.0, 0.0, 1000.0);
+        reactShatter = b.comment("Quiebra: dano").defineInRange("shatter", 7.0, 0.0, 1000.0);
+        reactBlast = b.comment("Estallido: dano a cada uno").defineInRange("blast", 5.0, 0.0, 1000.0);
+        reactPlagueTicks = b.comment("Contagio: ticks de veneno II").defineInRange("plague_ticks", 100, 0, 72000);
         b.pop();
 
         b.push("mau");

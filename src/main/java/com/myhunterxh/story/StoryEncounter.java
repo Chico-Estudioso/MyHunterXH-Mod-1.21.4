@@ -2,6 +2,7 @@ package com.myhunterxh.story;
 
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.entity.WorldNpcEntity;
+import com.myhunterxh.party.Parties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
@@ -16,7 +17,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -25,6 +28,9 @@ import java.util.UUID;
  *
  * <p>Se pierde al morir, desconectarse, cambiar de dimensión, alejarse demasiado o agotar el tiempo. Perder nunca
  * cierra la historia: se puede repetir.</p>
+ *
+ * <p>Los de su grupo que estén cerca al empezar entran también, como compañía ({@link #takesCompany}): los enemigos aguantan
+ * más y van a por cualquiera, y que caiga la compañía no lo pierde.</p>
  */
 public abstract class StoryEncounter {
 
@@ -42,6 +48,8 @@ public abstract class StoryEncounter {
     private final ServerBossEvent bar;
     private final List<WorldNpcEntity> foes = new ArrayList<>();
     private final List<Mob> allies = new ArrayList<>();
+    /** Quienes acompañan, sin contar a quien lo empezó. */
+    private final Set<UUID> company = new LinkedHashSet<>();
     private int ticks;
     private int awayTicks;
     private boolean over;
@@ -85,8 +93,14 @@ public abstract class StoryEncounter {
     /** ¿El guion salva al jugador de un golpe mortal? Si devuelve true, se queda con un hilo de vida. */
     protected boolean savesPlayer(ServerPlayer p) { return false; }
 
-    /** A quién debe atacar este enemigo. Por defecto, al jugador. */
+    /** A quién debe atacar este enemigo. Por defecto, a {@code p}: quien lo empezó, o la compañía que le acabe de pegar. */
     protected LivingEntity targetFor(ServerPlayer p, WorldNpcEntity foe) { return p; }
+
+    /** ¿Entra también su grupo? */
+    protected boolean takesCompany() { return true; }
+
+    /** ¿También lo gana quien acompaña? Si no, ayuda y ya está. */
+    protected boolean shares(ServerPlayer guest) { return false; }
 
     /** Progreso de la barra, de 0 a 1. Por defecto, la vida que les queda a los enemigos. */
     protected float progress() {
@@ -112,7 +126,24 @@ public abstract class StoryEncounter {
 
     /** Dice unas líneas y después sigue, salvo que el combate haya terminado mientras tanto. */
     protected final void scene(ServerPlayer p, List<String> lines, Runnable then) {
+        for (ServerPlayer guest : company()) StoryDialogue.play(guest, lines);
         StoryDialogue.play(p, lines, pl -> { if (!over) then.run(); });
+    }
+
+    /** Quien lo empezó y quienes le acompañan. */
+    protected final List<ServerPlayer> everyone(ServerPlayer p) {
+        List<ServerPlayer> out = company();
+        out.add(0, p);
+        return out;
+    }
+
+    private List<ServerPlayer> company() {
+        List<ServerPlayer> out = new ArrayList<>();
+        for (UUID id : company) {
+            ServerPlayer guest = level.getServer().getPlayerList().getPlayer(id);
+            if (guest != null) out.add(guest);
+        }
+        return out;
     }
 
     /** Quieto e intocable mientras se habla; suelto cuando empieza la pelea. */
@@ -188,12 +219,22 @@ public abstract class StoryEncounter {
 
     protected final void win(ServerPlayer p) {
         if (over) return;
+        List<ServerPlayer> guests = company();
         StoryEncounters.end(this);
         onWin(p);
+        for (ServerPlayer guest : guests) {
+            if (shares(guest)) onWin(guest);
+            else guest.sendSystemMessage(Parties.tr("story.helped", p.getName()));
+        }
     }
 
     protected final void lose(ServerPlayer p, String why) {
         if (over) return;
+        for (ServerPlayer guest : company()) {
+            StoryDialogue.clear(guest);
+            StoryEncounters.rememberLoss(guest);
+            guest.sendSystemMessage(Parties.tr("story.lost"));
+        }
         StoryEncounters.end(this);
         StoryEncounters.rememberLoss(p);
         StoryDialogue.clear(p);
@@ -207,7 +248,27 @@ public abstract class StoryEncounter {
 
     final void start(ServerPlayer p) {
         bar.addPlayer(p);
+        if (takesCompany()) for (ServerPlayer guest : Parties.near(p, NenConfig.COMMON.partyStoryReach.get())) {
+            if (!StoryEncounters.follow(guest, this)) continue;
+            company.add(guest.getUUID());
+            bar.addPlayer(guest);
+            guest.sendSystemMessage(Parties.tr("story.joined", p.getName()));
+        }
         begin(p);
+    }
+
+    /** Quien acompaña se va o cae: la pelea sigue sin esa persona. */
+    final void leaves(ServerPlayer guest) {
+        company.remove(guest.getUUID());
+        bar.removePlayer(guest);
+        StoryEncounters.unfollow(guest);
+        StoryEncounters.rememberLoss(guest); // que no empiece la suya nada más irse
+    }
+
+    /** A por quién va: la compañía que le acabe de pegar, o quien lo empezó. */
+    final LivingEntity aim(ServerPlayer p, WorldNpcEntity foe) {
+        for (ServerPlayer guest : company()) if (guest.isAlive() && provokedBy(foe, guest)) return targetFor(guest, foe);
+        return targetFor(p, foe);
     }
 
     final void update(ServerPlayer p) {
@@ -221,6 +282,12 @@ public abstract class StoryEncounter {
             return;
         }
         if (tooFar(p)) return;
+        double far = radius() + 8;
+        for (ServerPlayer guest : company()) {
+            if (guest.level() == level && guest.blockPosition().distSqr(center) <= far * far) continue;
+            leaves(guest);
+            guest.sendSystemMessage(Parties.tr("story.left"));
+        }
 
         for (WorldNpcEntity foe : List.copyOf(foes)) {
             if (foe.isRemoved() && foe.getHealth() > 0) { // no ha muerto: su zona se ha descargado o lo han quitado
@@ -232,7 +299,7 @@ public abstract class StoryEncounter {
                 onFoeDown(p, foe);
                 if (over) return;
             } else if (foe.isAlive() && ticks % AIM_INTERVAL == 0) {
-                LivingEntity wanted = targetFor(p, foe);
+                LivingEntity wanted = aim(p, foe);
                 if (wanted != null && foe.getTarget() != wanted) foe.setTarget(wanted);
             }
         }
@@ -260,6 +327,7 @@ public abstract class StoryEncounter {
         if (over) return;
         over = true;
         bar.removeAllPlayers();
+        for (ServerPlayer guest : company()) StoryEncounters.unfollow(guest);
         for (WorldNpcEntity foe : foes) if (foe.isAlive()) foe.discard();
         for (Mob ally : allies) if (ally.isAlive()) ally.discard();
         cleanup();
@@ -271,7 +339,9 @@ public abstract class StoryEncounter {
             return source.getEntity() instanceof WorldNpcEntity foe && foes.contains(foe)
                     ? damageToPlayer(p, foe, amount) : amount;
         }
-        if (victim instanceof WorldNpcEntity foe && foes.contains(foe)) return damageToFoe(foe, source, amount);
+        if (victim instanceof WorldNpcEntity foe && foes.contains(foe)) {
+            return (float) (damageToFoe(foe, source, amount) / (1 + company.size() * NenConfig.COMMON.partyStoryTough.get()));
+        }
         return victim instanceof Mob ally && allies.contains(ally) ? damageToAlly(ally, source, amount) : amount;
     }
 }

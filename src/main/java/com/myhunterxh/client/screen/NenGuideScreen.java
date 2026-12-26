@@ -7,6 +7,9 @@ import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
+import com.myhunterxh.hatsu.element.Element;
+import com.myhunterxh.hatsu.element.Elements;
+import com.myhunterxh.hatsu.element.Reaction;
 import com.myhunterxh.hatsu.umbrella.HatsuUmbrellas;
 import com.myhunterxh.hatsu.umbrella.HatsuUmbrellas.Umbrella;
 import com.myhunterxh.items.Origins;
@@ -78,11 +81,13 @@ public class NenGuideScreen extends PickScreen {
         chapter("training", () -> new ItemStack(Items.TARGET));
         chapter("attributes", () -> new ItemStack(Items.IRON_CHESTPLATE));
         chapter("hatsu", () -> new ItemStack(ModItems.NEN_BOOK.get()));
+        chapter("elements", () -> new ItemStack(Items.WIND_CHARGE));
         chapter("mau_shu", () -> new ItemStack(Items.DIAMOND_PICKAXE));
         chapter("creator", () -> new ItemStack(Items.BRUSH));
         chapter("jobs", () -> new ItemStack(Items.PAPER));
         chapter("money", () -> new ItemStack(Items.GOLD_INGOT));
         chapter("phone", () -> new ItemStack(ModItems.HUNTER_PHONE.get()));
+        chapter("friends", () -> new ItemStack(Items.PLAYER_HEAD));
         chapter("island", () -> new ItemStack(Items.FILLED_MAP));
         chapter("bosses", () -> new ItemStack(Items.NETHERITE_SWORD));
         chapter("hunt", () -> new ItemStack(ModItems.HUNTING_KNIFE.get()));
@@ -239,6 +244,8 @@ public class NenGuideScreen extends PickScreen {
             String key = "hatsu.myhunterxh." + c.id();
             MutableComponent out = tr("tech", name(c.tech().type()), Component.translatable(c.tech().rank().getTranslationKey()),
                     Math.round(c.tech().baseNenCost()), c.tech().cooldownTicks() / 20).copy().withStyle(ChatFormatting.GRAY);
+            Element element = Elements.of(c.id(), ClientNenData.localPlayer());
+            if (element != null) out.append("\n").append(tr("tech.element", element.title().copy().withColor(element.color)).copy().withStyle(ChatFormatting.GRAY));
             for (String part : new String[] {".desc", ".use", ".howto"}) {
                 if (net.minecraft.client.resources.language.I18n.exists(key + part)) out.append("\n\n").append(white(Component.translatable(key + part)));
             }
@@ -276,6 +283,13 @@ public class NenGuideScreen extends PickScreen {
                     out.append("\n\n").append(Component.translatable(id).withStyle(ChatFormatting.GOLD))
                             .append(tr("techniques.level", s.getRequiredLevel(), key.getTranslatedKeyMessage()).copy().withStyle(ChatFormatting.GRAY))
                             .append("\n").append(sentence(id + ".what"));
+                }
+            }
+            case "elements" -> {
+                out.append(tr("elements.text"));
+                for (Reaction r : Reaction.values()) {
+                    out.append("\n\n").append(r.title().copy().withColor(r.color)).append(" ")
+                            .append(tr("elements.pair", r.on.title(), r.by.title()).copy().withStyle(ChatFormatting.GRAY)).append("\n").append(r.desc());
                 }
             }
             case "attributes" -> {

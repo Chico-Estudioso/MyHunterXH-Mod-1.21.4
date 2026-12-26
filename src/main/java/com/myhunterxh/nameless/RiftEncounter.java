@@ -54,6 +54,9 @@ final class RiftEncounter extends StoryEncounter {
     @Override protected int maxSeconds() { return 300; }
 
     @Override
+    protected boolean takesCompany() { return false; } // es cosa de una sola persona
+
+    @Override
     protected void begin(ServerPlayer p) {
         NamelessTrip.title(p, trial.label().copy().withColor(COLOR), trial.text());
         level.playSound(null, center, ModSounds.vanilla("block.end_portal.spawn"), SoundSource.HOSTILE, 0.5F, 1.4F);

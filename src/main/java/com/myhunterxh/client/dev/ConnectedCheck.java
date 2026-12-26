@@ -2,6 +2,7 @@ package com.myhunterxh.client.dev;
 
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.clash.ClientClash;
+import com.myhunterxh.client.party.ClientParty;
 import com.myhunterxh.client.screen.CharacterCreationScreen;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.entity.MentorEntity;
@@ -142,9 +143,7 @@ final class ConnectedCheck {
     private static void fight(Minecraft mc) {
         ClientCheck.then(20, () -> {
             before = other(mc) == null ? 0 : other(mc).getHealth();
-            if (other(mc) == null) return;
-            mc.gameMode.attack(mc.player, other(mc));
-            mc.player.swing(InteractionHand.MAIN_HAND);
+            hit(mc);
         });
         until("un golpe a otra persona no le quita vida", 60, () -> other(mc) != null && other(mc).getHealth() < before, () -> { });
         ClientCheck.then(20, () -> send(new SetLoadoutPacket(List.of("nen_ball", "nen_wave", "aura_burst"))));
@@ -159,9 +158,7 @@ final class ConnectedCheck {
         }, 0);
         until("lanzar un Hatsu no gasta aura", 60, () -> cap(mc).getCurrentAura() < before - 1, () -> { });
         clash(mc);
-        // El duelo entre dos personas, de principio a fin de la pregunta.
-        ClientCheck.then(10, () -> run(mc, "nenduel " + GUEST_NAME));
-        ClientCheck.then(20, () -> run(mc, "execute as " + GUEST_NAME + " run nenduel accept"));
+        together(mc);
         // Un jefe: la arena, sus avisos en el suelo y la vuelta a casa.
         ClientCheck.then(20, () -> {
             run(mc, "gamemode creative");
@@ -171,6 +168,42 @@ final class ConnectedCheck {
         ClientCheck.then(220, () -> ClientCheck.photo(mc, "red-jefe"));
         ClientCheck.then(1, () -> run(mc, "kill @e[type=myhunterxh:hisoka]"));
         until("al vencer a un jefe no se vuelve a casa", 1_200, () -> dimension(mc).equals("overworld"), () -> mc.setScreen(null));
+    }
+
+    /** En el mismo grupo: se ven, no se hacen daño, el Teléfono lo enseña y un duelo deja pelearse sin que muera nadie. */
+    private static void together(Minecraft mc) {
+        ClientCheck.then(20, () -> {
+            run(mc, "effect give " + GUEST_NAME + " minecraft:instant_health 1 10");
+            beside(mc);
+            run(mc, "grupo invitar " + GUEST_NAME);
+        });
+        ClientCheck.then(20, () -> run(mc, "execute as " + GUEST_NAME + " run grupo aceptar"));
+        until("no ve a quien va en su grupo", 200, () -> ClientParty.others().size() == 1 && ClientParty.others().getFirst().health() > 0, () -> { });
+        ClientCheck.then(20, () -> {
+            ClientCheck.photo(mc, "red-grupo");
+            before = other(mc) == null ? 0 : other(mc).getHealth();
+            hit(mc);
+        });
+        ClientCheck.then(20, () -> {
+            if (other(mc) != null && other(mc).getHealth() < before) ClientCheck.error("yendo en el mismo grupo se hacen daño");
+            run(mc, "nenduel " + GUEST_NAME);
+        });
+        ClientCheck.then(20, () -> run(mc, "execute as " + GUEST_NAME + " run nenduel accept"));
+        ClientCheck.then(90, () -> {
+            ClientCheck.photo(mc, "red-duelo");
+            before = other(mc) == null ? 0 : other(mc).getHealth();
+            hit(mc);
+        });
+        until("en un duelo no se pueden hacer daño", 60, () -> other(mc) != null && other(mc).getHealth() < before, () -> run(mc, "execute at @s run tp " + GUEST_NAME + " ~40 ~ ~"));
+        until("al salir del círculo no recupera la vida", 60, () -> ClientParty.others().stream().anyMatch(m -> m.health() >= before), () -> beside(mc));
+        ClientCheck.then(1, () -> run(mc, "grupo salir"));
+        until("al salir del grupo se sigue viendo", 100, () -> !ClientParty.isIn(), () -> { });
+    }
+
+    private static void hit(Minecraft mc) {
+        if (other(mc) == null) return;
+        mc.gameMode.attack(mc.player, other(mc));
+        mc.player.swing(InteractionHand.MAIN_HAND);
     }
 
     /** Un choque entre las dos personas, cada una en su ordenador: sueltan, llevan el compás y a quien pierde le llega lo de la otra. */

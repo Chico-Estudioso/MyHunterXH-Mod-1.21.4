@@ -148,6 +148,13 @@ public final class NenCommand {
                 .then(Commands.literal("choque")
                         .requires(s -> s.hasPermission(2))
                         .executes(ctx -> clash(ctx.getSource())))
+                // /hxh elemento <cuál>  → a quien miras le llega ese elemento, como si le hubieras dado con un Hatsu
+                .then(Commands.literal("elemento")
+                        .requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("cual", StringArgumentType.word())
+                                .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        java.util.Arrays.stream(com.myhunterxh.hatsu.element.Element.values()).map(e -> e.id), b))
+                                .executes(ctx -> element(ctx.getSource(), StringArgumentType.getString(ctx, "cual")))))
                 // /hxh tunica  → la túnica y todas las pegatinas, para probar el taller
                 .then(Commands.literal("tunica")
                         .requires(s -> s.hasPermission(2))
@@ -421,6 +428,18 @@ public final class NenCommand {
         com.myhunterxh.hatsu.clash.Clashes.rested(player);
         boss.clashSoon(60);
         return 1;
+    }
+
+    private static int element(CommandSourceStack source, String id) {
+        ServerPlayer player = source.getPlayer();
+        var target = player == null ? null : com.myhunterxh.hatsu.Aim.target(player, 32);
+        for (var e : com.myhunterxh.hatsu.element.Element.values()) {
+            if (target == null || !e.id.equals(id)) continue;
+            com.myhunterxh.hatsu.element.Elements.touch(player, target, e);
+            return 1;
+        }
+        source.sendFailure(Component.translatable(player == null ? "cmd.myhunterxh.players_only" : target == null ? "cmd.myhunterxh.element_nobody" : "cmd.myhunterxh.element_none", id));
+        return 0;
     }
 
     private static int robe(CommandSourceStack source) {

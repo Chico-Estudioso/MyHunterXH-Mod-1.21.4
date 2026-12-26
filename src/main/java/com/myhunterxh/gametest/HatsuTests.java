@@ -19,6 +19,8 @@ import com.myhunterxh.hatsu.custom.HatsuDial;
 import com.myhunterxh.hatsu.custom.HatsuDraft;
 import com.myhunterxh.hatsu.custom.HatsuLookup;
 import com.myhunterxh.hatsu.custom.Teaching;
+import com.myhunterxh.hatsu.element.Element;
+import com.myhunterxh.hatsu.element.Elements;
 import com.myhunterxh.items.ConjuredCopy;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
@@ -106,6 +108,8 @@ public final class HatsuTests {
         Mob a, b;
         float lostA, lostB, spent, healed, hurt, fastest, pulled;
         private float lastA, lastB, lastAura, lastHealth;
+        /** Los elementos que se han llegado a quedar en alguno de los dos. */
+        final EnumSet<Element> worn = EnumSet.noneOf(Element.class);
         final Map<String, Integer> onFoe = new TreeMap<>(), onOther = new TreeMap<>(), onSelf = new TreeMap<>();
         /** Cosas sueltas que se han llegado a ver: «ko», «perdido», «señuelo», «peleados», «soldados», «muro», «recarga». */
         final TreeSet<String> saw = new TreeSet<>();
@@ -157,6 +161,7 @@ public final class HatsuTests {
             clear();
             tech = next;
             lostA = lostB = spent = healed = hurt = fastest = pulled = 0;
+            worn.clear();
             onFoe.clear();
             onOther.clear();
             onSelf.clear();
@@ -197,6 +202,7 @@ public final class HatsuTests {
         }
 
         void observe() {
+            for (Element e : Element.values()) if (e.isOn(a) || e.isOn(b)) worn.add(e);
             lostA += Math.max(0, lastA - life(a));
             lostB += Math.max(0, lastB - life(b));
             float aura = cap.getCurrentAura() - lastAura, health = p.getHealth() - lastHealth;
@@ -444,6 +450,8 @@ public final class HatsuTests {
             String missing = trial.after.apply(s);
             if (s.spent <= 0) missing += " no gasta aura;";
             if (tech.cooldownTicks() > 0) missing += s.sees("recarga");
+            // El loadout no miente: el elemento que enseña es el que deja. El veneno no le hace nada a un muerto viviente.
+            for (Element e : Elements.of(tech, s.cap)) if (e.stays && e != Element.VENENO && !s.worn.contains(e)) missing += " enseña " + e + " y no lo deja;";
             // Esconder con In uno que no toca a nadie sería gastarlo en nada.
             boolean touches = s.lostA + s.lostB > 0 || !s.onFoe.isEmpty() || !s.onOther.isEmpty();
             if (!touches && s.pulled <= 0.5 && !InHandler.PLAIN.contains(tech.id())) missing += " no toca a nadie y no está en InHandler.PLAIN;";

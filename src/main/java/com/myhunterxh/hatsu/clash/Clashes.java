@@ -14,6 +14,7 @@ import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.in.InHandler;
 import com.myhunterxh.network.ChargedHatsuPacket;
 import com.myhunterxh.network.ClashPacket;
+import com.myhunterxh.party.Parties;
 import com.myhunterxh.story.Tutorial;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -123,7 +124,7 @@ public final class Clashes {
     /** ¿Está él soltando algo contra {@code p}? */
     private static boolean answers(LivingEntity e, ServerPlayer p) {
         if (e instanceof NenMentor m) return m.isCharging() && m.getTarget() == p && !holds(m);
-        if (!(e instanceof ServerPlayer o) || !NenConfig.COMMON.clashPlayers.get() || !isFree(o) || !p.canHarmPlayer(o) || !o.canHarmPlayer(p)
+        if (!(e instanceof ServerPlayer o) || !NenConfig.COMMON.clashPlayers.get() || !isFree(o) || !Parties.canFight(p, o) || !p.canHarmPlayer(o) || !o.canHarmPlayer(p)
                 || o.isSpectator() || o.getAbilities().invulnerable || p.getAbilities().invulnerable) return false;
         HatsuTechnique his = charging(o);
         return his != null && chargeOf(o, his) >= NenConfig.COMMON.clashCharge.get() && faces(o, p, Clashing.reach(his));

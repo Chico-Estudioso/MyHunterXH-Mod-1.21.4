@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| **Recién hecho** | El [choque de Hatsus](DISENO-CHOQUE.md) (#323). Antes, el In y el Gyo, versión **0.7.1** (#322) |
-| **Siguiente** | Las propuestas 7 a 11 de la [comparativa](COMPARATIVA-NAMHS.md), en ese orden. Los textos de la 8, la bestia que habla, los confirma el autor |
+| **Recién hecho** | [Jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
+| **Siguiente** | Las propuestas 10 y 11 de la [comparativa](COMPARATIVA-NAMHS.md): un mundo que se mueve y alguien del clan que va contigo. La 8, la bestia que habla, tiene [borrador](GUION-BESTIAS.md) y espera a que el autor lo confirme |
 | **Después** | El creador de personaje y las razas, que el autor se está pensando: no empezar hasta que lo diga · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
-| **Esperando al autor** | **Publicar la primera versión de la 1.21.1.** Recomendada, la [0.7.1](versiones/0.7.1.md), con la etiqueta `v0.7.1` y desde el merge de #322: lleva todo lo de la [0.7.0](versiones/0.7.0.md) y es la que se ha comprobado a fondo. Al publicarla, el `.jar` se compila y se cuelga solo. La 0.64.4 ya está publicada · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T211 |
+| **Esperando al autor** | **Publicar la primera versión de la 1.21.1.** Recomendada, la [0.7.1](versiones/0.7.1.md), con la etiqueta `v0.7.1` y desde el merge de #322: lleva todo lo de la [0.7.0](versiones/0.7.0.md) y es la que se ha comprobado a fondo. Al publicarla, el `.jar` se compila y se cuelga solo. La 0.64.4 ya está publicada · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T218 |
 
 ## Cómo se lee
 
@@ -351,11 +351,32 @@ La propuesta 6 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-CHOQ
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| Q1 | El choque: compás, esfera, ganar, perder y empatar | 🔀 | #323 |
-| Q2 | Los siete jefes, en nueve ataques | 🔀 | #323 |
-| Q3 | Instructores enfadados y rivales del Coliseo que cargan un Hatsu | 🔀 | #323 |
-| Q4 | Entre dos personas | 🔀 | #323 |
-| Q5 | Un rival del Coliseo siempre llega a pegar | 🔀 | #323 |
+| KH1 | El choque: compás, esfera, ganar, perder y empatar | 🔀 | #323 |
+| KH2 | Los siete jefes, en nueve ataques | 🔀 | #323 |
+| KH3 | Instructores enfadados y rivales del Coliseo que cargan un Hatsu | 🔀 | #323 |
+| KH4 | Entre dos personas | 🔀 | #323 |
+| KH5 | Un rival del Coliseo siempre llega a pegar | 🔀 | #323 |
+
+### Bloque 26 — Los elementos
+
+La propuesta 7 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-ELEMENTOS.md`](DISENO-ELEMENTOS.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| EL1 | Qué elemento lleva cada Hatsu, y mojar, quemar, helar y envenenar | 🔀 | #324 |
+| EL2 | Las siete combinaciones | 🔀 | #324 |
+| EL3 | Que se vea: loadout, Libro de Nen y letrero | 🔀 | #324 |
+
+### Bloque 27 — Jugar con amigos
+
+La propuesta 9 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-GRUPO.md`](DISENO-GRUPO.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| JA1 | El grupo: formarlo, guardarlo, verse y no hacerse daño | 🔀 | #324 |
+| JA2 | Repartir la experiencia y compartir encargos | 🔀 | #324 |
+| JA3 | Los combates de historia en compañía | 🔀 | #324 |
+| JA4 | El duelo entre dos personas | 🔀 | #324 |
 
 ### En paralelo
 
@@ -594,6 +615,13 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T209 | El choque entre jugadores | #323 | 🔀 | Con otra persona, los dos cargando y mirándoos |
 | T210 | Los sonidos del choque | #323 | 🔀 | Soltar, empezar, cada compás y el final |
 | T211 | Encadenar golpes en el Coliseo | #323 | 🔀 | Que el rival se plante y entre si no le dejas pegar |
+| T212 | Las siete combinaciones | #324 | 🔀 | Con Hatsus de verdad: Nova de Escarcha y un golpe, Bola de Nen y Onda de Nen, lluvia y Palma del Rayo. ¿Se entiende qué ha pasado? |
+| T213 | Combinar contra un jefe | #324 | 🔀 | Que ayude sin ser obligatorio |
+| T214 | El elemento de cada Hatsu | #324 | 🔀 | En el loadout (H) y en el Libro de Nen, capítulo «Elementos» |
+| T215 | Ir en grupo | #324 | 🔀 | Con otra persona: invitar desde el Teléfono, veros a la izquierda y probar a pegaros |
+| T216 | Un encargo entre dos | #324 | 🔀 | Compartirlo desde el Teléfono y que os cuente a los dos |
+| T217 | Un capítulo en compañía | #324 | 🔀 | «El cuerpo vacío» o «La caravana» entre dos. ¿Aguantan lo justo? |
+| T218 | Un duelo | #324 | 🔀 | `/nenduel`: que nadie muera y que el círculo se vea |
 
 ---
 
@@ -601,10 +629,28 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
 
+### 2026-12-26 — Jugar con amigos (#324)
+
+- **Hecho:** JA1 a JA4. Va en el mismo PR que los elementos.
+- **Se adelanta a la 8:** los textos de la bestia que habla son historia y los confirma el autor. Queda el [borrador](GUION-BESTIAS.md), con cinco preguntas (B1–B5).
+- **Decidido:** ir en grupo da para más, pero nadie pega más fuerte. Los jefes, el Coliseo, el examen y las guaridas siguen siendo de una sola persona: ahí se sube de estrella.
+- **Decidido:** quien acompaña en la historia y va por otro capítulo ayuda, pero no se le adelanta nada.
+- **Quitado:** `/guild`. No se guardaba y no hacía nada más que apuntar nombres.
+- **Pruebas:** `PartyTests` (formarlo, no hacerse daño, repartir y el duelo), `StoryGameTests.companyFightsToo` (un capítulo entre cuatro) y grupo y duelo entre dos clientes de verdad en `ConnectedCheck`.
+- **Sin probar en juego:** T215–T218.
+
+### 2026-12-26 — Lo que llevas encima (#324)
+
+- **Hecho:** EL1 a EL3. Veinticinco Hatsus llevan elemento, y los del Creador.
+- **Decidido:** una combinación hace un daño fijo que crece con el aura, y cada enemigo aguanta una cada cuatro segundos. Así acompaña a los Hatsus y no los sustituye.
+- **Decidido:** ni la forma híbrida combina ni los enemigos lo hacen contra ti. Entre jugadores, sí.
+- **Pruebas:** `ElementTests` (la tabla, las siete y que los Hatsus lo lleven de verdad) y `HatsuTests` (lo que un Hatsu dice que deja, lo deja).
+- **Sin probar en juego:** T212–T214.
+
 ### 2026-12-26 — Dos que se cruzan (#323)
 
 - **Pedido por el autor:** el choque de Hatsus, y al acabar, las propuestas 7 a 11. Las razas y el creador de personaje se los está pensando.
-- **Hecho:** Q1 a Q5.
+- **Hecho:** KH1 a KH5.
 - **Cambiado sobre la idea:** no choca con una bola que ya va volando: no se entendería cuándo toca soltar. Choca cuando los dos sueltan a la vez.
 - **Encontrado de paso:** la CI de `main` falló una vez porque en el piso 5 del Coliseo el rival no llegaba a pegar. Era del juego: encadenando golpes, el empujón no lo dejaba acercarse. Ahora, si pasa dos segundos y
   medio sin acertar, aguanta los empujones hasta que acierta.

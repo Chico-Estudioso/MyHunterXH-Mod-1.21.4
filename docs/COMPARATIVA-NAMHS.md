@@ -35,7 +35,7 @@ otro mod las recargas del Hiraishin, las tres etapas del Modo Sabio, el muñeco 
 | **Bestia interior** | Hablas con ella, ganas su confianza | Armonía que abre ataques. Aún no habla | NAMHS |
 | **Ilusiones** | Ves y oyes cosas que no están | Ceguera, confusión y señuelos | NAMHS |
 | **Mundo vivo** | Rumores que duran tres días, civiles que huyen, reputación que se arregla | Reputación con tres bandos | NAMHS |
-| **Con amigos** | Con su expansión: misiones y premios de equipo | Un `/guild` que se borra al reiniciar | NAMHS |
+| **Con amigos** | Con su expansión: misiones y premios de equipo | Un `/guild` que se borra al reiniciar. *Desde #324, grupos de cuatro, encargos y capítulos compartidos* | NAMHS |
 | **Guía dentro del juego** | 30 capítulos y buscador | 18 capítulos, hasta 21 según avanzas. Sin buscador | NAMHS |
 | **Idiomas** | Quejas de textos a medias | Español e inglés completos, 4.103 textos | Nosotros |
 | **Comprobación** | Arregla lo que avisa su gente | 133 pruebas automáticas, **pero casi sin jugar** | Cada uno en lo suyo |
@@ -70,7 +70,7 @@ sí nos falta son razones para **volver** al terminar: eso lo dan los amigos y u
 
 ## Lo que propongo
 
-> **Hecho:** las propuestas 1, 2, 3 y 4, y que nadie aparezca dentro de tu casa (#320); bajar a la 1.21.1 (#321); el [In y el Gyo](DISENO-IN-GYO.md), la 5 (#322); y el [choque de Hatsus](DISENO-CHOQUE.md), la 6 (#323). Las siguientes son la 7 a la 11.
+> **Hecho:** las propuestas 1, 2, 3 y 4, y que nadie aparezca dentro de tu casa (#320); bajar a la 1.21.1 (#321); el [In y el Gyo](DISENO-IN-GYO.md), la 5 (#322); el [choque de Hatsus](DISENO-CHOQUE.md), la 6 (#323); y los [elementos](DISENO-ELEMENTOS.md), la 7 (#324). Las siguientes son la 8 a la 11.
 
 Ordenado por lo que da a cambio de lo que cuesta. **Pequeño** cabe en un PR con otras cosas; **mediano** es un PR; **grande** pide diseño antes y uno o dos PR.
 

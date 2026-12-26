@@ -3,7 +3,6 @@ package com.myhunterxh.story.underworld;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.WorldNpcEntity;
-import com.myhunterxh.story.StoryEncounter;
 import com.myhunterxh.story.StoryPlaces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -19,7 +18,7 @@ import net.minecraft.world.entity.animal.horse.Llama;
 import java.util.List;
 
 /** Capítulo 5: aguantar tres oleadas sin que maten al carretero. La barra es su vida. */
-final class CaravanEncounter extends StoryEncounter {
+final class CaravanEncounter extends UnderworldEncounter {
 
     private static final int WAVES = 3;
     private static final double SPAWN_DISTANCE = 14.0;
@@ -31,7 +30,7 @@ final class CaravanEncounter extends StoryEncounter {
     private boolean talking = true;
 
     CaravanEncounter(ServerPlayer p, BlockPos center) {
-        super(p, center, "La caravana", BossEvent.BossBarColor.GREEN);
+        super(p, center, UnderworldChapter.CARAVANA, "La caravana", BossEvent.BossBarColor.GREEN);
     }
 
     @Override

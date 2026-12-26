@@ -1,6 +1,8 @@
 package com.myhunterxh.hatsu;
 
 import com.myhunterxh.hatsu.Dust;
+import com.myhunterxh.hatsu.element.Element;
+import com.myhunterxh.hatsu.element.Elements;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.mau.MauEffects;
 import net.minecraft.core.particles.ParticleOptions;
@@ -25,7 +27,16 @@ import java.util.UUID;
  */
 public final class NenZone implements MauEffects.Active {
 
-    public enum Kind { FIRE, FROST, POISON, VOID }
+    public enum Kind {
+        FIRE(Element.FUEGO), FROST(Element.HIELO), POISON(Element.VENENO), VOID(null);
+
+        private final Element element;
+
+        Kind(Element element) { this.element = element; }
+
+        /** De qué está hecha, o null. */
+        public Element element() { return element; }
+    }
 
     private final ServerLevel level;
     private final Vec3 center;
@@ -85,7 +96,10 @@ public final class NenZone implements MauEffects.Active {
         Player ownerP = ownerId != null ? level.getPlayerByUUID(ownerId) : null;
         DamageSource src = ownerP != null
                 ? ownerP.damageSources().playerAttack(ownerP) : level.damageSources().magic();
-        HatsuTechnique.asHatsu(technique, () -> Aim.near(level, center, radius, ownerP).forEach(t -> touch(t, src)));
+        HatsuTechnique.asHatsu(technique, () -> Aim.near(level, center, radius, ownerP).forEach(t -> {
+            touch(t, src);
+            if (Elements.of(technique, null) == null && ownerP instanceof ServerPlayer p) Elements.touch(p, t, kind.element); // las del Creador
+        }));
     }
 
     private void touch(LivingEntity t, DamageSource src) {

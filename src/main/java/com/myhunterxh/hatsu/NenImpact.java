@@ -1,8 +1,11 @@
 package com.myhunterxh.hatsu;
 
 import com.myhunterxh.hatsu.Dust;
+import com.myhunterxh.hatsu.element.Element;
+import com.myhunterxh.hatsu.element.Elements;
 import com.myhunterxh.nen.ElementAffinity;
 import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -61,6 +64,11 @@ public final class NenImpact {
                 pos.x, pos.y, pos.z, 1, 0.0, 0.0, 0.0, 0.0);
 
         List<LivingEntity> targets = Aim.near(level, pos, radius, source);
+        if (source != null) {
+            INenCapability cap = NenCapabilityProvider.get(source);
+            Element own = Elements.of(HatsuTechnique.casting(), cap), element = own != null ? own : Elements.of(type, cap);
+            for (LivingEntity t : targets) Elements.touch(source, t, element);
+        }
 
         switch (type) {
             case ENHANCER -> {

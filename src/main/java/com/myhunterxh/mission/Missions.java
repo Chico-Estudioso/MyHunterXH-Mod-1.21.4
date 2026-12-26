@@ -129,6 +129,17 @@ public final class Missions {
         };
     }
 
+    /** Los de caza se pueden compartir con el grupo; los de llevar algo o ir a un sitio son de cada cual. */
+    public static boolean isShareable(String type) { return "caza".equals(type) || "caza_elite".equals(type) || "exterminio".equals(type); }
+
+    /** ¿Podría recibir ahora un encargo así? */
+    public static boolean canTake(INenCapability cap, String type) {
+        return cap.isNenUnlocked() && !cap.hasMission() && (!"caza_elite".equals(type) || eliteUnlocked(cap));
+    }
+
+    /** ¿Le daría un fragmento de estrella un encargo así? */
+    public static boolean givesFragment(INenCapability cap, String type) { return "caza_elite".equals(type) || tier(cap) >= 2; }
+
     /** Lo que se cobra al terminar un encargo. */
     public record Pay(int xp, int jenny, int reputation, List<ItemStack> items) {}
 

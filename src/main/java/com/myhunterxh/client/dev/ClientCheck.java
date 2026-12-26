@@ -8,6 +8,7 @@ import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.client.GroundWait;
 import com.myhunterxh.client.clash.ClientClash;
 import com.myhunterxh.client.hud.TitleFit;
+import com.myhunterxh.client.party.ClientParty;
 import com.myhunterxh.client.pose.CastPoses;
 import com.myhunterxh.client.render.HeraldText;
 import com.myhunterxh.client.render.Trails;
@@ -72,6 +73,7 @@ import com.myhunterxh.expedition.ExpeditionState;
 import com.myhunterxh.expedition.WallCall;
 import com.myhunterxh.network.ExpeditionSyncPacket;
 import com.myhunterxh.network.OpenContinentMapPacket;
+import com.myhunterxh.network.PartyPacket;
 import com.myhunterxh.story.StoryDialogue;
 import com.myhunterxh.story.StoryEncounters;
 import com.myhunterxh.entity.NenMentor;
@@ -170,6 +172,8 @@ import com.myhunterxh.robe.RobeZone;
 import com.myhunterxh.robe.Robes;
 import com.myhunterxh.robe.Sticker;
 import com.myhunterxh.client.screen.RobeScreen;
+import com.myhunterxh.hatsu.element.Elements;
+import com.myhunterxh.hatsu.element.Reaction;
 import com.myhunterxh.network.CastPosePacket;
 import com.myhunterxh.network.ChargedHatsuPacket;
 import com.myhunterxh.network.ClashPacket;
@@ -245,6 +249,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.imageio.ImageIO;
+import net.minecraft.world.entity.monster.Vindicator;
 
 /**
  * Arranca el cliente de verdad en la CI y le hace fotos ({@code -Dmyhunterxh.clientCheck=<parte>}): las posturas de cada
@@ -376,6 +381,8 @@ public final class ClientCheck {
         }
         if (does("guaridas")) {
             fusion(mc);
+            elements(mc);
+            group(mc);
             expedition(mc);
             trials(mc);
             wall(mc);
@@ -672,7 +679,7 @@ public final class ClientCheck {
         screen(mc, "libro-recarga", () -> new CardBookScreen(0, "mirror"));
         screen(mc, "libro-jefe", () -> new CardBookScreen(1, "boss_hisoka"));
         screen(mc, "libro-falta", () -> new CardBookScreen(3, "beast_guardian"));
-        for (String page : List.of("you", "types", "techniques", "keys", "bosses", "hunt", "minerals", "nen_ball")) {
+        for (String page : List.of("you", "types", "techniques", "keys", "elements", "bosses", "hunt", "minerals", "nen_ball")) {
             screen(mc, "guia-" + page, () -> new NenGuideScreen(NenType.ENHANCER).page(page));
         }
         screen(mc, "guia-buscar", () -> new NenGuideScreen(NenType.ENHANCER).find("talism"));
@@ -1875,6 +1882,59 @@ public final class ClientCheck {
         }));
         then(20, () -> { });
     }
+
+    /** Las siete combinaciones: uno que lleva el elemento, otro al lado, y lo que se ve al llegarle el segundo. */
+    private static void elements(Minecraft mc) {
+        for (Reaction r : Reaction.values()) {
+            then(4, () -> {
+                inside(mc);
+                server(p -> {
+                    p.server.setDifficulty(Difficulty.NORMAL, true);
+                    for (int i = 0; i < 2; i++) {
+                        var foe = EntityType.VINDICATOR.create(p.serverLevel());
+                        foe.moveTo(p.getX() + 1.2 - 2.6 * i, p.getY(), p.getZ() + 5, 180, 0);
+                        foe.setYHeadRot(180);
+                        foe.setYBodyRot(180);
+                        foe.setNoAi(true);
+                        foe.setPersistenceRequired();
+                        p.serverLevel().addFreshEntity(foe);
+                        if (i == 0) Elements.touch(p, foe, r.on);
+                    }
+                });
+            });
+            then(14, () -> server(p -> vindicators(p).stream().filter(r.on::isOn).findFirst().ifPresentOrElse(
+                    foe -> { if (Elements.touch(p, foe, r.by) != r) error("elementos: no sale " + r.id); }, () -> error("elementos: no se queda " + r.on.id))));
+            then(6, () -> photo(mc, "combo-" + r.id));
+            then(8, () -> server(p -> vindicators(p).forEach(Vindicator::discard)));
+        }
+        then(1, () -> server(p -> {
+            p.removeAllEffects();
+            p.server.setDifficulty(Difficulty.PEACEFUL, true);
+        }));
+        then(10, () -> { });
+    }
+
+    /** Tres personas de mentira en el grupo: una cerca, otra herida y lejos, y la tercera sin conexión. Las de verdad las mira {@link ConnectedCheck}. */
+    private static void group(Minecraft mc) {
+        then(2, () -> {
+            inside(mc);
+            ClientParty.receive(new PartyPacket("", true, List.of(
+                    new PartyPacket.Member(mc.player.getGameProfile().getName(), true, true, 20, 20, 100, 100, 0xFFFFD700, 0, "overworld"),
+                    new PartyPacket.Member("Marea", true, false, 31, 38, 210, 340, 0xFF1E90FF, 6, "overworld"),
+                    new PartyPacket.Member("Brasa", true, false, 7, 34, 60, 290, 0xFFFF2020, 41, "overworld"),
+                    new PartyPacket.Member("Ceniza", false, false, 0, 1, 0, 1, 0xFF808080, -1, ""))));
+        });
+        then(10, () -> {
+            if (ClientParty.others().size() != 3 || !ClientParty.iLead()) error("el grupo no se cuenta bien");
+            photo(mc, "grupo");
+        });
+        screen(mc, "telefono-grupo", () -> phone().tab(4));
+        then(1, () -> ClientParty.receive(new PartyPacket("Marea", false, List.of())));
+        screen(mc, "telefono-invitacion", () -> phone().tab(4));
+        then(1, () -> ClientParty.receive(new PartyPacket("", false, List.of())));
+    }
+
+    private static List<Vindicator> vindicators(ServerPlayer p) { return p.serverLevel().getEntitiesOfClass(Vindicator.class, p.getBoundingBox().inflate(24)); }
 
     private static void pair(ServerPlayer p, Pair pair, int harmony) {
         INenCapability cap = NenCapabilityProvider.get(p);

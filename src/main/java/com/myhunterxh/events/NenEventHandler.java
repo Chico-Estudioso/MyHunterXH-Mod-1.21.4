@@ -2,9 +2,9 @@ package com.myhunterxh.events;
 
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.commands.ArenaCommand;
-import com.myhunterxh.commands.GuildCommand;
 import com.myhunterxh.commands.NenCommand;
 import com.myhunterxh.commands.NenDuelCommand;
+import com.myhunterxh.commands.PartyCommand;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -22,7 +22,7 @@ public final class NenEventHandler {
     @SubscribeEvent
     public static void onRegisterCommands(final RegisterCommandsEvent event) {
         NenCommand.register(event.getDispatcher());
-        GuildCommand.register(event.getDispatcher());
+        PartyCommand.register(event.getDispatcher());
         NenDuelCommand.register(event.getDispatcher());
         ArenaCommand.register(event.getDispatcher());
         com.myhunterxh.commands.ContactCommand.register(event.getDispatcher());

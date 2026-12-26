@@ -12,6 +12,7 @@ import com.myhunterxh.nen.capability.NenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.AuraEye;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.party.Parties;
 import com.myhunterxh.story.underworld.UnderworldChapter;
 import com.myhunterxh.story.underworld.UnderworldEnding;
 import com.myhunterxh.story.underworld.UnderworldStory;
@@ -134,6 +135,54 @@ public final class StoryGameTests {
             p.setPos(home);
             remove(p);
             helper.succeed();
+        });
+    }
+
+    /** Quien va en el grupo entra también: los enemigos aguantan más y se giran, y solo avanza quien iba por el mismo capítulo. */
+    @GameTest(template = FLOOR, timeoutTicks = 3000)
+    public static void companyFightsToo(GameTestHelper helper) {
+        ServerPlayer p = player(helper), same = player(helper), other = player(helper), falls = player(helper);
+        Parties parties = Parties.of(p.server);
+        for (ServerPlayer guest : List.of(same, other, falls)) {
+            parties.invite(p, guest);
+            parties.accept(guest);
+        }
+        at(NenCapabilityProvider.get(p), UnderworldChapter.CUERPO_VACIO);
+        at(NenCapabilityProvider.get(same), UnderworldChapter.CUERPO_VACIO);
+        UnderworldStory.call(p);
+        StoryEncounter fight = StoryEncounters.current(p);
+        if (fight == null || StoryEncounters.current(same) != fight || StoryEncounters.current(other) != fight || StoryEncounters.current(falls) != fight) {
+            helper.fail("Quien va en el grupo no entra en el combate");
+            return;
+        }
+        WorldNpcEntity foe = fight.foes().getFirst();
+        double tough = NenConfig.COMMON.partyStoryTough.get();
+        float three = StoryEncounters.filterDamage(foe, p.damageSources().playerAttack(p), 100);
+        StoryEncounters.onPlayerDeath(falls);
+        float two = StoryEncounters.filterDamage(foe, p.damageSources().playerAttack(p), 100);
+        if (Math.abs(three - 100 / (1 + 3 * tough)) > 0.1 || Math.abs(two - 100 / (1 + 2 * tough)) > 0.1) helper.fail("Con tres de compañía pasan " + three + " de 100, y con dos, " + two);
+        if (StoryEncounters.isFighting(falls) || StoryEncounters.current(p) != fight) helper.fail("Que caiga la compañía pierde el combate, o no la saca de él");
+        if (fight.aim(p, foe) != p) helper.fail("Sin que nadie le pegue, no va a por quien empezó el combate");
+        foe.setLastHurtByMob(other);
+        if (fight.aim(p, foe) != other) helper.fail("No se gira hacia la compañía que le pega");
+        helper.onEachTick(() -> {
+            if (StoryEncounters.current(p) != fight || helper.getTick() % 10 != 0) return;
+            for (WorldNpcEntity each : List.copyOf(fight.foes())) {
+                each.invulnerableTime = 0;
+                if (each.isAlive()) each.hurt(same.damageSources().playerAttack(same), 5000.0F);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(!StoryEncounters.isFighting(p), "El combate no acaba");
+            for (ServerPlayer each : List.of(p, same)) {
+                helper.assertTrue(UnderworldChapter.of(NenCapabilityProvider.get(each)) != UnderworldChapter.CUERPO_VACIO, "Quien iba por el capítulo no lo termina");
+            }
+            helper.assertTrue(UnderworldChapter.of(NenCapabilityProvider.get(other)) == null, "Se le adelanta la historia a quien solo ayudaba");
+            helper.assertTrue(!StoryEncounters.isFighting(same) && !StoryEncounters.isFighting(other), "La compañía se queda dentro");
+            for (ServerPlayer each : List.of(p, same, other, falls)) {
+                parties.leave(each);
+                remove(each);
+            }
         });
     }
 

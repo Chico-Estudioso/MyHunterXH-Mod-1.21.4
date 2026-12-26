@@ -6,6 +6,7 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.mentor.Teacher;
 import com.myhunterxh.nen.system.HeavensArena;
 import com.myhunterxh.network.GpsTargetPacket;
+import com.myhunterxh.party.Parties;
 import com.myhunterxh.story.underworld.UnderworldStory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -53,6 +54,7 @@ public final class PhoneLogic {
                 if (t != null) Visits.call(sp, t);
             }
             case "gps" -> locate(sp, parts[1]);
+            case "party" -> Parties.handle(sp, parts[1]);
             case "coliseum" -> {
                 if (parts[1].equals("fight")) HeavensArena.requestBout(sp);
                 else ColiseumTravel.handle(sp, parts[1]);

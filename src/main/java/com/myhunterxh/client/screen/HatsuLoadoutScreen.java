@@ -8,6 +8,8 @@ import com.myhunterxh.hatsu.HatsuCategory;
 import com.myhunterxh.hatsu.HatsuMastery;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
+import com.myhunterxh.hatsu.element.Element;
+import com.myhunterxh.hatsu.element.Elements;
 import com.myhunterxh.hatsu.custom.HatsuLookup;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.SetLoadoutPacket;
@@ -193,8 +195,10 @@ public class HatsuLoadoutScreen extends PickScreen {
         stage(g, x, y, 48, 48, color);
         HatsuIcons.draw(g, t, x + 8, y + 8, 32);
         lines(g, Component.translatable(t.nameKey()), x + 56, y + 1, w - 56, 2, color);
-        g.drawString(this.font, Component.translatable("screen.myhunterxh.hatsu_loadout.mode." + t.castMode().name().toLowerCase(Locale.ROOT)),
-                x + 56, y + 24, DIM, false);
+        Component mode = Component.translatable("screen.myhunterxh.hatsu_loadout.mode." + t.castMode().name().toLowerCase(Locale.ROOT));
+        g.drawString(this.font, mode, x + 56, y + 24, DIM, false);
+        int at = x + 62 + this.font.width(mode);
+        for (Element e : Elements.of(t, cap)) at = g.drawString(this.font, Component.literal("● ").append(e.title()), at, y + 24, 0xFF000000 | e.color, false) + 5;
         if (cap != null) {
             Component cost = Component.translatable("screen.myhunterxh.hatsu_loadout.cost", Math.round(t.usualCost(cap)), t.cooldownTicks() / 20);
             NenUI.fitText(g, this.font, cost, x + 56, y + 36, w - 56, GOLD);

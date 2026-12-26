@@ -6,7 +6,6 @@ import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.story.StoryChoices;
-import com.myhunterxh.story.StoryEncounter;
 import com.myhunterxh.story.StoryPlaces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -23,7 +22,7 @@ import java.util.List;
  * Capítulo 8: la subasta del Ojo de Aura. Lo que haces cuando sale la pieza decide cómo empieza la pelea contra la
  * Arteria Carmesí: con guardias de tu parte, sin que te sorprendan o pegando tú primero.
  */
-final class AuctionEncounter extends StoryEncounter {
+final class AuctionEncounter extends UnderworldEncounter {
 
     private static final double ROOM = 6.0;
     private static final int DARK_TICKS = 80;
@@ -33,7 +32,7 @@ final class AuctionEncounter extends StoryEncounter {
     private boolean fighting;
 
     AuctionEncounter(ServerPlayer p, BlockPos center) {
-        super(p, center, "La subasta", BossEvent.BossBarColor.YELLOW);
+        super(p, center, UnderworldChapter.SUBASTA, "La subasta", BossEvent.BossBarColor.YELLOW);
     }
 
     @Override

@@ -356,6 +356,9 @@ public final class CombatNenEvents {
             killer.displayClientMessage(net.minecraft.network.chat.Component.translatable("notice.myhunterxh.token"), true);
         }
 
+        // A los del grupo que esten cerca les toca una parte. Un jefe es cosa de quien lo reta.
+        if (boss == null && !(event.getEntity() instanceof Player)) com.myhunterxh.party.Parties.share(killer, xp);
+
         // Clan Pariston (mente astuta): aprende mas rapido, XP de Cazador extra al matar.
         xp = Math.round(xp * com.myhunterxh.nen.system.ClanPassives.killXpMultiplier(cap));
         cap.addHunterXP(com.myhunterxh.card.CardEvents.lesson(killer, xp));
@@ -383,7 +386,7 @@ public final class CombatNenEvents {
         }
 
         // Progreso de misiones de caza.
-        com.myhunterxh.mission.Missions.onKill(killer,
+        com.myhunterxh.party.Parties.countKill(killer,
                 net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
                         .getKey(event.getEntity().getType()).getPath());
         // Devorador: absorbe a quien vence.

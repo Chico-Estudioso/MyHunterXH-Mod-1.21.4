@@ -1,6 +1,8 @@
 package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.client.party.ClientParty;
+import com.myhunterxh.client.party.PartyOverlay;
 import com.myhunterxh.client.ui.GuiActor;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.config.NenConfig;
@@ -16,7 +18,9 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.nen.system.StarTrials;
 import com.myhunterxh.network.ClanActionPacket;
+import com.myhunterxh.network.PartyPacket;
 import com.myhunterxh.network.PhoneActionPacket;
+import com.myhunterxh.party.Parties;
 import com.myhunterxh.phone.Bestiary;
 import com.myhunterxh.phone.PhoneContacts;
 import com.myhunterxh.phone.Visits;
@@ -33,6 +37,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -60,7 +65,8 @@ public class HunterPhoneScreen extends PickScreen {
             new Place("post", Items.LECTERN), new Place("mafia", Items.GOLD_INGOT), new Place("special", Items.ENDER_EYE));
 
     private final List<Person> people = new ArrayList<>();
-    private final List<String> players = new ArrayList<>();
+    /** Los jugadores de tu agenda. */
+    private final List<String> agenda = new ArrayList<>();
     private final Set<String> known = new HashSet<>();
     /** Por dónde vas en la historia; null si el servidor no lo ha dicho. */
     private final StoryGuide.Step story;
@@ -82,7 +88,7 @@ public class HunterPhoneScreen extends PickScreen {
         }
         // Arriba a quien se puede llamar; de los demás, primero los instructores: son los que se pueden ir a buscar.
         people.sort(Comparator.comparing((Person p) -> !p.open()).thenComparing(p -> !p.open() && p.teacher() == null));
-        players.addAll(split(playerCsv));
+        agenda.addAll(split(playerCsv));
         known.addAll(split(bestiaryCsv));
     }
 
@@ -122,7 +128,7 @@ public class HunterPhoneScreen extends PickScreen {
         return switch (tab) {
             case CONTACTS -> people.size();
             case GPS -> PLACES.size();
-            case PLAYERS -> players.size();
+            case PLAYERS -> players().size();
             case INTEL -> Bestiary.all().size();
             default -> 0;
         };
@@ -161,8 +167,9 @@ public class HunterPhoneScreen extends PickScreen {
                     x + ColiseumPanel.STAGE_W + 12, ty, w - ColiseumPanel.STAGE_W - 12, 4, been && wait == 0 ? GOOD : DIM);
         }
         if (tab == Tab.PLAYERS) {
-            if (players.isEmpty()) g.drawCenteredString(this.font, tr("players.none"), l + W / 2, t + 104, TEXT);
-            g.drawCenteredString(this.font, tr("players.how"), l + W / 2, t + H - (players.isEmpty() ? 122 : 18), DIM);
+            boolean nobody = players().isEmpty();
+            if (nobody) g.drawCenteredString(this.font, tr("players.none"), l + W / 2, t + 104, TEXT);
+            g.drawCenteredString(this.font, tr("players.how"), l + W / 2, t + H - (nobody ? 122 : 18), DIM);
         }
         if (tab == Tab.CONTACTS && story != null) {
             int sy = t + H - 46;
@@ -225,11 +232,14 @@ public class HunterPhoneScreen extends PickScreen {
                 NenUI.fitText(g, this.font, tr("gps." + p.key()), x + 27, ty, w - 31, on ? GOLD : TEXT);
             }
             case PLAYERS -> {
-                String name = players.get(i);
+                String name = players().get(i);
                 PlayerInfo info = info(name);
-                cell(g, x, y, w, h, on, hover, info == null ? OFF : GOOD);
+                PartyPacket.Member mate = ClientParty.member(name);
+                boolean asks = name.equals(ClientParty.invitedBy());
+                cell(g, x, y, w, h, on, hover, mate != null ? mate.color() : info == null ? OFF : GOOD);
                 if (info != null) PlayerFaceRenderer.draw(g, info.getSkin(), x + 6, y + 4, 12);
-                NenUI.fitText(g, this.font, Component.literal(name), x + 23, ty, w - 27, info == null ? DIM : on ? GOLD : TEXT);
+                NenUI.fitText(g, this.font, Component.literal(name), x + 23, ty, w - (mate != null || asks ? 73 : 27), info == null ? DIM : on ? GOLD : TEXT);
+                if (mate != null || asks) NenUI.fitText(g, this.font, Parties.tr(asks ? "tag.asks" : mate.leads() ? "tag.leads" : "tag.in"), x + w - 46, ty, 42, asks ? GOLD : CYAN);
             }
             case INTEL -> {
                 Bestiary.Entry e = Bestiary.all().get(i);
@@ -240,6 +250,20 @@ public class HunterPhoneScreen extends PickScreen {
             default -> { }
         }
     }
+
+    /** Primero tu grupo, luego la agenda y al final quien más esté conectado. */
+    private List<String> players() {
+        Set<String> out = new LinkedHashSet<>();
+        if (!ClientParty.invitedBy().isEmpty()) out.add(ClientParty.invitedBy());
+        for (PartyPacket.Member m : ClientParty.others()) out.add(m.name());
+        out.addAll(agenda);
+        var net = this.minecraft == null ? null : this.minecraft.getConnection();
+        if (net != null) for (PlayerInfo each : net.getOnlinePlayers()) if (!each.getProfile().getId().equals(net.getLocalGameProfile().getId())) out.add(each.getProfile().getName());
+        return List.copyOf(out);
+    }
+
+    /** Lo del grupo deja la pantalla abierta: enseguida se ve cómo queda. */
+    private void party(String action) { PacketDistributor.sendToServer(new PhoneActionPacket("party:" + action)); }
 
     private PlayerInfo info(String name) {
         var net = this.minecraft.getConnection();
@@ -272,12 +296,23 @@ public class HunterPhoneScreen extends PickScreen {
             }
             case GPS -> gps(g, PLACES.get(i), x, y, w);
             case PLAYERS -> {
-                String name = players.get(i);
+                String name = players().get(i);
                 PlayerInfo info = info(name);
-                stage(g, x, y, w, 110, info == null ? OFF : GOOD);
-                if (info != null) PlayerFaceRenderer.draw(g, info.getSkin(), x + w / 2 - 32, y + 23, 64);
-                g.drawCenteredString(this.font, name, x + w / 2, y + 118, TEXT);
-                g.drawCenteredString(this.font, tr(info == null ? "players.offline" : "players.online"), x + w / 2, y + 130, info == null ? DIM : GOOD);
+                PartyPacket.Member mate = ClientParty.member(name);
+                stage(g, x, y, w, 84, mate != null ? mate.color() : info == null ? OFF : GOOD);
+                if (info != null) PlayerFaceRenderer.draw(g, info.getSkin(), x + w / 2 - 28, y + 14, 56);
+                g.drawCenteredString(this.font, name, x + w / 2, y + 90, TEXT);
+                if (mate == null || !mate.online()) {
+                    boolean asks = name.equals(ClientParty.invitedBy());
+                    g.drawCenteredString(this.font, asks ? Parties.tr("asks", name) : tr(info == null ? "players.offline" : "players.online"), x + w / 2, y + 102, asks ? GOLD : info == null ? DIM : GOOD);
+                    return;
+                }
+                g.drawCenteredString(this.font, PartyOverlay.where(mate), x + w / 2, y + 102, DIM);
+                int half = (w - 8) / 2;
+                bar(g, x, y + 126, half, 6, mate.health() / Math.max(1, mate.maxHealth()), BAD);
+                bar(g, x + half + 8, y + 126, half, 6, mate.aura() / Math.max(1, mate.maxAura()), mate.color());
+                NenUI.fitText(g, this.font, Parties.tr("health", Math.round(mate.health()), Math.round(mate.maxHealth())), x, y + 116, half, TEXT);
+                NenUI.fitText(g, this.font, Parties.tr("aura", Math.round(mate.aura()), Math.round(mate.maxAura())), x + half + 8, y + 116, half, TEXT);
             }
             case INTEL -> {
                 Bestiary.Entry e = Bestiary.all().get(i);
@@ -468,10 +503,26 @@ public class HunterPhoneScreen extends PickScreen {
                 if (clan) out.add(new Act(tr("card.own_clan"), cx + half + 4, top() + H - 26, half, 18, true, () -> PacketDistributor.sendToServer(new ClanActionPacket("open"))));
             }
             case PLAYERS -> {
+                List<String> players = players();
                 if (players.isEmpty()) return out;
                 String name = players.get(Math.min(sel, players.size() - 1));
-                out.add(new Act(tr("players.write"), x, y - 14, w, 18, info(name) != null, () ->
+                PartyPacket.Member mate = ClientParty.member(name);
+                boolean here = info(name) != null, in = ClientParty.isIn();
+                int half = (w - 4) / 2, third = (w - 8) / 3;
+                // Arriba, lo que se hace con esa persona; abajo, lo del grupo.
+                if (name.equals(ClientParty.invitedBy())) out.add(new Act(Parties.tr("button.accept"), x, y - 36, w, 18, true, () -> party("accept")));
+                else if (mate == null) out.add(new Act(Parties.tr("button.invite"), x, y - 36, w, 18, here, () -> party("invite:" + name)));
+                else {
+                    boolean lead = ClientParty.iLead();
+                    out.add(new Act(Parties.tr("button.find"), x, y - 36, lead ? half : w, 18, mate.distance() >= 0, () -> party("gps:" + name)));
+                    if (lead) out.add(new Act(Parties.tr("button.kick"), x + half + 4, y - 36, half, 18, true, () -> party("kick:" + name)));
+                }
+                out.add(new Act(tr("players.write"), x, y - 14, in ? third : w, 18, here, () ->
                         this.minecraft.setScreen(new net.minecraft.client.gui.screens.ChatScreen("/msg " + name + " "))));
+                if (in) {
+                    out.add(new Act(Parties.tr("button.job"), x + third + 4, y - 14, third, 18, ClientParty.canShare(), () -> party("job")));
+                    out.add(new Act(Parties.tr("button.leave"), x + 2 * third + 8, y - 14, third, 18, true, () -> party("leave")));
+                }
             }
             case COLISEUM -> {
                 INenCapability cap = ClientNenData.localPlayer();

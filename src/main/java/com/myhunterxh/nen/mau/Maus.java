@@ -124,6 +124,7 @@ public final class Maus {
                 }
                 BlockPos at = BlockPos.containing(impact);
                 List<LivingEntity> near = livingAround(p, impact, 4.0);
+                touch(p, near, ea);
                 switch (cap.getElementAffinity()) {
                     case FUEGO  -> elementFire(p, level, at, near, impact);
                     case AGUA   -> elementWater(p, level, at, near, impact);
@@ -140,6 +141,11 @@ public final class Maus {
                 return true;
             }
         });
+    }
+
+    /** Combina su elemento con el que lleve encima cada uno. */
+    private static void touch(ServerPlayer p, List<LivingEntity> near, com.myhunterxh.nen.ElementAffinity ea) {
+        for (LivingEntity e : near) com.myhunterxh.hatsu.element.Elements.touch(p, e, com.myhunterxh.hatsu.element.Element.of(ea));
     }
 
     /** Partícula de estela del Mau según el elemento del Transmutador. */
@@ -685,6 +691,7 @@ public final class Maus {
         BlockPos at = BlockPos.containing(impact);
         List<LivingEntity> near = MauTechnique.livingAround(p, impact, nearRadius);
         if (ea == null) ea = com.myhunterxh.nen.ElementAffinity.NONE;
+        touch(p, near, ea);
         switch (ea) {
             case FUEGO  -> elementFire(p, level, at, near, impact);
             case AGUA   -> elementWater(p, level, at, near, impact);

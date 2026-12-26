@@ -205,6 +205,16 @@ def off_balance(c): c.spiral(16, 16, 13, 2.2, 3, GOLD); c.E(16, 16, 2.6, WHITE)
 def melting(c): c.R(3, 4, 29, 14, HIDRA, 5); [c.L([(x, 12), (x, y)], 5, HIDRA) for x, y in ((7, 24), (14, 18), (21, 27), (26, 17))]; c.E(9, 8, 2.4, WHITE)
 @effect
 def exposed(c): c.P([(4, 4), (16, 1.6), (28, 4), (26, 20), (16, 30), (6, 20)], dk((255, 106, 74), .3)); c.P([(6.6, 6), (16, 4), (25.4, 6), (23.6, 19), (16, 27), (8.4, 19)], (255, 106, 74)); c.L([(17, 3), (13, 12), (20, 17), (15, 29)], 3, DARK)
+# Los dos que dejan los elementos (hatsu/element).
+@effect
+def soaked(c): drop(c, 12, 19, 7.6, (46, 139, 255)); drop(c, 24, 25, 4.4, (120, 190, 255)); drop(c, 25, 9, 3, (120, 190, 255))
+@effect
+def chilled(c):
+    for i in range(6):
+        a = i * pi / 3; x, y = 16 + cos(a) * 13, 16 + sin(a) * 13
+        c.L([(16, 16), (x, y)], 2.6, (159, 232, 255))
+        for s in (-1, 1): c.L([(16 + cos(a) * 8, 16 + sin(a) * 8), (16 + cos(a) * 8 + cos(a + s * .9) * 5, 16 + sin(a) * 8 + sin(a + s * .9) * 5)], 2, WHITE)
+    c.E(16, 16, 2.6, WHITE)
 
 out = os.path.join(here, '..', '..', 'src/main/resources/assets/myhunterxh/textures')
 for name, f in I.items():
