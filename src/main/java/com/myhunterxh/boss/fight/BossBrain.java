@@ -54,11 +54,16 @@ public final class BossBrain {
     public static final int DANGER = 0xFF4A2A, POISON = 0xC05CFF, HEAL = 0x4CE07A, FAKE = 0x9AA0AA;
 
     private static final int INTRO = 45, SHIFT = 40, NEVER = -100_000;
+    /** Ticks de más que se da a lo pendiente después de un choque. */
+    private static final int RESUME = 14;
 
     private record Later(int at, Runnable action) {}
 
     /** Zona que se queda haciendo daño a quien la pisa. */
     private record Hazard(CueArea area, int until, double mult, boolean veiled) {}
+
+    /** Un aviso que el jugador tiene pintado en el suelo. */
+    private record Shown(CueArea area, int until, int color, boolean steady) {}
 
     /** Zona marcada que un jugador ve como peligrosa, desde que aparece hasta que cae. */
     public record Threat(CueArea area, int since, int until) {}
@@ -85,7 +90,7 @@ public final class BossBrain {
     private double haste = 1.0;
     /** Lo deprisa que va en este combate, aparte de lo que diga su kit. */
     private double tempo = 1.0;
-    /** Trabado en un choque de ráfagas, y ticks que le quedan sin sostener bien su aura. */
+    /** Trabado en un choque, y ticks que le quedan sin sostener bien su aura. */
     private boolean locked;
     private int hushed;
     private double damageTaken;
@@ -99,6 +104,7 @@ public final class BossBrain {
     /** Al soltar lo que iba a esconder, el jugador ya no tenía con qué mirar: esta vez va a la vista. */
     private boolean bare;
     private final List<Entity> spawned = new ArrayList<>();
+    private final List<Shown> shown = new ArrayList<>();
     private final List<Threat> threats = new ArrayList<>();
     /** Las que ha escondido con In y el jugador aún no ha visto. */
     private final List<Threat> veiled = new ArrayList<>();
@@ -130,6 +136,7 @@ public final class BossBrain {
         tickHazards();
         spawned.removeIf(Entity::isRemoved);
         threats.removeIf(t -> t.until < age);
+        shown.removeIf(s -> s.until <= age);
         unveil();
         if (!arena.contains(player.position())) {
             // Un teletransporte lo ha sacado: dentro otra vez, que fuera solo hay vacío.
@@ -325,9 +332,56 @@ public final class BossBrain {
 
     /** Trabado en un choque: ni sigue ni acaba lo que estaba haciendo. Al soltarlo, queda abierto. */
     public void lock(boolean on) {
-        if (locked && !on && state != State.STAGGER) recover();
+        if (locked == on) return;
         locked = on;
+        if (on) {
+            boss.setDeltaMovement(Vec3.ZERO);
+            PacketDistributor.sendToPlayer(player, BossCuePacket.CLEAR); // para lo demás no pasa el tiempo, y en su pantalla sí
+            return;
+        }
+        if (state == State.WINDUP) {
+            shown.removeIf(s -> marks.contains(s.area));
+            threats.removeIf(t -> marks.contains(t.area));
+        }
+        if (state != State.STAGGER) recover();
+        // Lo que estaba a punto de caer vuelve a avisar, con tiempo para verlo.
+        age -= RESUME;
+        for (Shown s : shown) {
+            int color = s.color == Prick.VEIL && threats.stream().anyMatch(t -> t.area.equals(s.area)) ? Prick.SEEN : s.color;
+            PacketDistributor.sendToPlayer(player, new BossCuePacket(s.area, s.until - age, color, s.steady));
+        }
     }
+
+    // ── El choque con un Hatsu ────────────────────────────────────────────────
+
+    /** ¿Está soltando algo que se puede chocar? Al final del aviso, o mientras dura si es de los que siguen. */
+    public boolean canMeet() {
+        if (locked || move == null || move.clash <= 0 || com.myhunterxh.fusion.Stillness.holds(boss)) return false;
+        return state == State.WINDUP ? ticks(move.windup) - time <= NenConfig.COMMON.clashWindow.get() : state == State.ACTIVE && move.clashesOn;
+    }
+
+    /** Se traba: este ataque ya no sale. Devuelve lo que pegaba. */
+    public double meet() {
+        readyAt.put(move, age + move.cooldown);
+        last = move;
+        lock(true);
+        return move.clash;
+    }
+
+    /** Para probar: dentro de {@code ticks}, uno de los que chocan. */
+    public void clashSoon(int ticks) {
+        List<String> ids = kit.clashes();
+        if (!ids.isEmpty()) later(ticks, () -> force(ids.get(random().nextInt(ids.size()))));
+    }
+
+    /** Ha ganado el choque: suelta el gesto del ataque. */
+    public void letGo() { boss.triggerAnim(move.pose.hit); }
+
+    /** Ya va en serio, y ya va con todo. */
+    public boolean isPressing() { return phase > 1 || mode == BossMode.EMPOWERED; }
+    public boolean isRelentless() { return phase > 2 || mode == BossMode.EMPOWERED; }
+
+    public int color() { return kit.color; }
 
     /** Sin sonido no sostiene bien su aura: durante esos ticks se queda como después de fallar. */
     public void hush(int ticks) {
@@ -479,6 +533,7 @@ public final class BossBrain {
         }
         if (color == DANGER || color == POISON || color == Prick.SEEN) threats.add(new Threat(area, seenSince(area), age + ticks));
         else if (color == Prick.VEIL) veiled.add(new Threat(area, age, age + ticks));
+        shown.add(new Shown(area, age + ticks, color, steady));
         PacketDistributor.sendToPlayer(player, new BossCuePacket(area, ticks, color, steady));
     }
 
@@ -564,6 +619,7 @@ public final class BossBrain {
         later.clear();
         hazards.clear();
         marks.clear();
+        shown.clear();
         threats.clear();
         veiled.clear();
         boss.setNoGravity(false);
@@ -649,7 +705,8 @@ public final class BossBrain {
     /** Lo que pone la barra: su nombre y, mientras avisa o ataca, el nombre del ataque. */
     public Component title() {
         boolean busy = move != null && (state == State.WINDUP || state == State.ACTIVE);
-        return busy ? Component.translatable("boss.myhunterxh.title", boss.getDisplayName(),
+        boolean meets = busy && move.clash > 0 && (state == State.WINDUP || move.clashesOn);
+        return busy ? Component.translatable(meets ? "boss.myhunterxh.title_clash" : "boss.myhunterxh.title", boss.getDisplayName(),
                 Component.translatable("boss.myhunterxh.move." + move.id)) : boss.getDisplayName();
     }
 

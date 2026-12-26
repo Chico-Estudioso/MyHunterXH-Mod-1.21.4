@@ -52,6 +52,12 @@ public final class CastAnim {
         return c == null ? "" : c.techniqueId;
     }
 
+    /** Ticks que lleva cargando, o 0. */
+    public static int chargedFor(ServerPlayer player) {
+        Charge c = CHARGING.get(player.getUUID());
+        return c == null ? 0 : (int) (player.serverLevel().getGameTime() - c.since);
+    }
+
     /** Deja la carga sin lanzar nada. */
     public static void cancelCharge(ServerPlayer player) {
         if (CHARGING.remove(player.getUUID()) != null) stop(player);

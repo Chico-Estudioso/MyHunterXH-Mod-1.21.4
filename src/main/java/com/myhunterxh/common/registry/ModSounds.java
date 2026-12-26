@@ -54,6 +54,13 @@ public final class ModSounds {
         for (NenType type : NenType.values()) if (type != NenType.UNKNOWN) CASTS.put(type, register("hatsu.cast." + type.getSerialName()));
     }
 
+    // ── Choque de Hatsus ──
+    /** Toca soltar, se traban, un compás acertado y se rompe. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> CLASH_READY = register("hatsu.clash.ready");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CLASH_START = register("hatsu.clash.start");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CLASH_BEAT = register("hatsu.clash.beat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CLASH_BREAK = register("hatsu.clash.break");
+
     // ── Forma híbrida ──
     public static final DeferredHolder<SoundEvent, SoundEvent> FUSION_ENTER = register("fusion.enter");
     public static final DeferredHolder<SoundEvent, SoundEvent> FUSION_LEAVE = register("fusion.leave");

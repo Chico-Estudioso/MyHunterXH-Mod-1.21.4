@@ -39,6 +39,9 @@ public abstract class BossKit {
         return moves;
     }
 
+    /** Los que se pueden chocar con un Hatsu. */
+    public final List<String> clashes() { return moves.stream().filter(m -> m.clash > 0).map(m -> m.id).toList(); }
+
     /** Partes de vida a las que cambia de fase, de mayor a menor. */
     public float[] phases() {
         return new float[]{0.5F};

@@ -6,6 +6,7 @@ import com.myhunterxh.boss.BossMode;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.client.GroundWait;
+import com.myhunterxh.client.clash.ClientClash;
 import com.myhunterxh.client.hud.TitleFit;
 import com.myhunterxh.client.pose.CastPoses;
 import com.myhunterxh.client.render.HeraldText;
@@ -22,9 +23,11 @@ import com.myhunterxh.client.screen.HuntmasterScreen;
 import com.myhunterxh.client.screen.StarTrialScreen;
 import com.myhunterxh.coliseum.Coliseum;
 import com.myhunterxh.coliseum.ColiseumTravel;
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.config.Pace;
 import com.myhunterxh.company.Building;
 import com.myhunterxh.gametest.ClosingWatch;
+import com.myhunterxh.hatsu.CastAnim;
 import com.myhunterxh.hunt.Trick;
 import com.myhunterxh.nameless.Row;
 import com.myhunterxh.nameless.NamelessTrip;
@@ -129,6 +132,7 @@ import com.myhunterxh.exam.QuestionBank;
 import com.myhunterxh.hatsu.CastFocus;
 import com.myhunterxh.hatsu.HatsuCastMode;
 import com.myhunterxh.hatsu.HatsuRegistry;
+import com.myhunterxh.hatsu.clash.Clashes;
 import com.myhunterxh.hatsu.custom.Counterpart;
 import com.myhunterxh.hatsu.custom.CustomEffect;
 import com.myhunterxh.hatsu.custom.HatsuDial;
@@ -168,6 +172,7 @@ import com.myhunterxh.robe.Sticker;
 import com.myhunterxh.client.screen.RobeScreen;
 import com.myhunterxh.network.CastPosePacket;
 import com.myhunterxh.network.ChargedHatsuPacket;
+import com.myhunterxh.network.ClashPacket;
 import com.myhunterxh.network.HeraldPacket;
 import com.myhunterxh.network.InnateUsePacket;
 import com.myhunterxh.network.OpenIslandMapPacket;
@@ -194,6 +199,7 @@ import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -709,6 +715,7 @@ public final class ClientCheck {
         // Lo escondido, primero sin mirar y luego con el Gyo.
         hidden(mc, "illumi", "buried_needles");
         hidden(mc, "pouf", "hidden_pollen");
+        clash(mc);
         then(5, () -> server(p -> {
             if (BossArena.isInFight(p.getUUID())) BossArena.forfeit(p);
         }));
@@ -1296,6 +1303,57 @@ public final class ClientCheck {
         }
         then(1, () -> server(p -> NenCapabilityProvider.get(p).setGyoActiveTicks(0)));
     }
+
+    /** Un choque de principio a fin: el aviso de que toca soltar, trabados desde los ojos y desde fuera, y cómo acaba. */
+    private static void clash(Minecraft mc) {
+        int window = NenConfig.COMMON.clashWindow.get();
+        then(5, () -> {
+            inside(mc);
+            server(p -> { if (BossArena.isInFight(p.getUUID())) BossArena.forfeit(p); });
+        });
+        then(25, () -> server(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            NenConfig.COMMON.clashWindow.set(200); // aquí el juego va a tirones: que dé tiempo a la foto
+            if (!BossArena.start(p, Bosses.byId("uvogin"), BossMode.NORMAL)) error("choque: el combate no empieza");
+        }));
+        then(70, () -> server(p -> {
+            INenCapability cap = NenCapabilityProvider.get(p);
+            cap.learnHatsu("nen_ball");
+            cap.setHatsuCooldown("nen_ball", 0);
+            cap.setCurrentAura(cap.getMaxAura());
+            NenCapabilityProvider.sync(p);
+            Clashes.rested(p);
+            BossBrain b = BossArena.brainOf(p.getUUID());
+            if (b != null) b.stagger(80);
+            CastAnim.beginCharge(p, HatsuRegistry.get("nen_ball"));
+        }));
+        then(50, () -> server(p -> {
+            BossBrain b = BossArena.brainOf(p.getUUID());
+            if (b == null || !b.force("big_bang")) error("choque: no se puede forzar el ataque");
+            else p.lookAt(EntityAnchorArgument.Anchor.EYES, b.boss.getEyePosition());
+        }));
+        when(() -> ClientClash.readyFor() >= 3, 60, () -> {
+            if (ClientClash.readyFor() < 0) error("choque: no avisa de que se puede soltar");
+            photo(mc, "choque-suelta");
+            PacketDistributor.sendToServer(new ChargedHatsuPacket("nen_ball", 40));
+        }, 0);
+        beat(mc, 1);
+        beat(mc, 2);
+        then(4, () -> photo(mc, "choque"));
+        then(1, () -> above(mc));
+        then(2, () -> photo(mc, "choque-arriba"));
+        then(0, () -> inside(mc));
+        beat(mc, 4);
+        beat(mc, 5);
+        when(() -> ClientClash.state() == ClashPacket.State.WON, 60, () -> {
+            if (ClientClash.state() != ClashPacket.State.WON) error("choque: acaba en " + ClientClash.state());
+        }, 0);
+        then(4, () -> photo(mc, "choque-gana"));
+        then(1, () -> NenConfig.COMMON.clashWindow.set(window));
+    }
+
+    /** Pulsa en ese compás. */
+    private static void beat(Minecraft mc, int beat) { when(() -> ClientClash.isAt(beat), 60, ClientClash::press, 0); }
 
     /** Los que se entienden mejor cuando ya han empezado. */
     private static final Map<String, Integer> LATE = Map.of("shadow_needle", 30, "decoys", 40, "doctor_blythe", 45, "serve", 28,

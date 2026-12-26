@@ -258,7 +258,7 @@ public final class NenHudRenderer implements LayeredDraw.Layer {
     // ── utilidades ─────────────────────────────────────────────────────────────
 
     /** Viñeta de color en los cuatro bordes de la pantalla. */
-    static void edgeVignette(GuiGraphics g, int color, int band) {
+    public static void edgeVignette(GuiGraphics g, int color, int band) {
         int w = g.guiWidth(), h = g.guiHeight();
         int fade = color & 0x00FFFFFF;
         g.fillGradient(0, 0, w, band, color, fade);

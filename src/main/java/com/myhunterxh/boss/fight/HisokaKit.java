@@ -33,7 +33,7 @@ final class HisokaKit extends BossKit {
                     }
                     return t < 26;
                 });
-        move("bungee_gum", 17, 24, 140).range(0, 17).back(7).pose(Pose.AIM).weight(14)
+        move("bungee_gum", 17, 24, 140).range(0, 17).back(7).pose(Pose.AIM).weight(14).clash(1.8)
                 .cue(b -> b.mark(CueArea.line(b.self(), b.aim(), 17, 1.8)))
                 .strike(this::pull)
                 .active((b, t) -> {

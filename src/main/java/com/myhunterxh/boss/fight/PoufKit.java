@@ -57,7 +57,7 @@ final class PoufKit extends BossKit {
                     }
                 })
                 .active((b, t) -> t < settles + 14);
-        move("scales", 14, 18, 80).range(0, 22).back(7).pose(Pose.THROW).weight(13)
+        move("scales", 14, 18, 80).range(0, 22).back(7).pose(Pose.THROW).weight(13).clash(1.6)
                 .cue(b -> b.mark(CueArea.cone(b.self(), b.aim(), 16, 22)))
                 .active((b, t) -> {
                     int last = b.phase() > 1 ? 31 : 13;

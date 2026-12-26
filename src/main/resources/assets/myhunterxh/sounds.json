@@ -183,6 +183,34 @@
       "myhunterxh:hatsu/specialist"
     ]
   },
+  "hatsu.clash.ready": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.hatsu.clash.ready",
+    "sounds": [
+      "myhunterxh:hatsu/clash_ready"
+    ]
+  },
+  "hatsu.clash.start": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.hatsu.clash.start",
+    "sounds": [
+      "myhunterxh:hatsu/clash_start"
+    ]
+  },
+  "hatsu.clash.beat": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.hatsu.clash.beat",
+    "sounds": [
+      "myhunterxh:hatsu/clash_beat"
+    ]
+  },
+  "hatsu.clash.break": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.hatsu.clash.break",
+    "sounds": [
+      "myhunterxh:hatsu/clash_break"
+    ]
+  },
   "fusion.enter": {
     "category": "player",
     "subtitle": "subtitles.myhunterxh.fusion.enter",

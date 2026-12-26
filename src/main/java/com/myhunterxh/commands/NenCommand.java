@@ -144,6 +144,10 @@ public final class NenCommand {
                         .requires(s -> s.hasPermission(2))
                         .executes(ctx -> coliseum(ctx.getSource(), -1))
                         .then(Commands.argument("piso", IntegerArgumentType.integer(0, 250)).executes(ctx -> coliseum(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "piso")))))
+                // /hxh choque  → en mitad de un combate de jefe: descansas y en tres segundos suelta uno de los ataques que chocan
+                .then(Commands.literal("choque")
+                        .requires(s -> s.hasPermission(2))
+                        .executes(ctx -> clash(ctx.getSource())))
                 // /hxh tunica  → la túnica y todas las pegatinas, para probar el taller
                 .then(Commands.literal("tunica")
                         .requires(s -> s.hasPermission(2))
@@ -404,6 +408,18 @@ public final class NenCommand {
         com.myhunterxh.coliseum.Coliseum.of(player.server).want();
         boolean there = com.myhunterxh.coliseum.ColiseumTravel.bring(player);
         source.sendSuccess(() -> Component.translatable(there ? "coliseum.myhunterxh.name" : "coliseum.myhunterxh.not_yet"), false);
+        return 1;
+    }
+
+    private static int clash(CommandSourceStack source) {
+        ServerPlayer player = source.getPlayer();
+        com.myhunterxh.boss.fight.BossBrain boss = player == null ? null : com.myhunterxh.boss.BossArena.brainOf(player.getUUID());
+        if (boss == null) {
+            source.sendFailure(Component.translatable(player == null ? "cmd.myhunterxh.players_only" : "cmd.myhunterxh.clash_none"));
+            return 0;
+        }
+        com.myhunterxh.hatsu.clash.Clashes.rested(player);
+        boss.clashSoon(60);
         return 1;
     }
 

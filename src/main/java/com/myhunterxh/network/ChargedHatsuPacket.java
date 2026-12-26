@@ -4,6 +4,7 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
+import com.myhunterxh.hatsu.clash.Clashes;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -15,6 +16,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+import java.util.function.BooleanSupplier;
 
 /**
  * Cliente -> servidor: lanza una tecnica Hatsu CARGADA. {@code chargeTicks} es cuanto tiempo
@@ -35,12 +38,19 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
             INenCapability cap = NenCapabilityProvider.get(player);
-            if (!cap.isNenUnlocked()) return;
+            if (!cap.isNenUnlocked() || Clashes.holds(player)) return;
 
             // Se cierra la carga pase lo que pase: si algo de lo de abajo la rechaza, el cuerpo vuelve a su sitio.
             int charged = com.myhunterxh.hatsu.CastAnim.endCharge(player, payload.techniqueId, payload.chargeTicks);
             if (!launch(player, cap, payload.techniqueId, charged)) com.myhunterxh.hatsu.CastAnim.stop(player);
         });
+    }
+
+    /** Suelta ya lo que esté cargando: otra persona ha soltado lo suyo y van a chocar. */
+    public static void release(ServerPlayer player) {
+        String id = com.myhunterxh.hatsu.CastAnim.charging(player);
+        int charged = com.myhunterxh.hatsu.CastAnim.endCharge(player, id, Integer.MAX_VALUE);
+        if (!launch(player, NenCapabilityProvider.get(player), id, charged)) com.myhunterxh.hatsu.CastAnim.stop(player);
     }
 
     /** True si se intentó: false cuando algo impide siquiera lanzarla. */
@@ -95,21 +105,26 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
         }
 
         com.myhunterxh.nen.technique.Stances.wake(player, cap);
-        boolean executed, hidden = com.myhunterxh.nen.in.InHandler.hides(player, cap, tech, cost);
+        boolean hidden = com.myhunterxh.nen.in.InHandler.hides(player, cap, tech, cost);
         float power = pct;
-        HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
-                * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, techniqueId)
-                * HatsuTechnique.auraScale(cap.getMaxAura()) * innate.damage(), techniqueId);
-        HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, techniqueId));
-        try {
-            executed = Unseen.during(hidden ? player : null, () -> tech.executeCharged(player, cap, power));
-        } finally {
-            HatsuTechnique.endCast();
-        }
-        if (executed) {
+        // Lo que hace la técnica. Si choca con otra espera a ganar, así que lleva consigo todo lo que hace falta para salir más tarde.
+        BooleanSupplier land = () -> {
+            HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
+                    * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, techniqueId)
+                    * HatsuTechnique.auraScale(cap.getMaxAura()) * innate.damage(), techniqueId);
+            HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, techniqueId));
+            try {
+                return Unseen.during(hidden ? player : null, () -> tech.executeCharged(player, cap, power));
+            } finally {
+                HatsuTechnique.endCast();
+            }
+        };
+        // Lo escondido no choca: no lo han visto venir.
+        boolean clashed = !hidden && Clashes.begin(player, tech, power, land);
+        if (clashed || land.getAsBoolean()) {
             cap.consumeAura(cost, false);
             // Técnicas en dos tiempos ("en espera"): el toque de armado no aplica cooldown todavía.
-            boolean primed = HatsuTechnique.consumePrimed() || tech.isPrimedAfterCast(player, cap);
+            boolean primed = !clashed && (HatsuTechnique.consumePrimed() || tech.isPrimedAfterCast(player, cap));
             if (primed) {
                 com.myhunterxh.hatsu.TwoStep.arm(player, cap, tech, HatsuTechnique.consumePrimedTarget());
             } else {
@@ -131,6 +146,7 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
                 com.myhunterxh.hatsu.custom.CustomHatsuCast.onCast(player, cap, cht2);
             }
             NenCapabilityProvider.sync(player);
+            if (clashed) return true; // la postura y la voz son cosa del choque
             Unseen.by(hidden ? player : null, () -> com.myhunterxh.hatsu.CastAnim.voice(player, tech));
         }
         // Al aire también se ve el gesto: sin objetivo no cuesta aura, pero no se queda en nada.

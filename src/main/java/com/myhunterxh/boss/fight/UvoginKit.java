@@ -21,7 +21,7 @@ final class UvoginKit extends BossKit {
                 .strike(b -> {
                     if (b.hitMarks(1.1, false)) b.push(0.9, 0.3);
                 });
-        move("big_bang", 32, 36, 170).range(0, 8).pose(Pose.SLAM).weight(16)
+        move("big_bang", 32, 36, 170).range(0, 8).pose(Pose.SLAM).weight(16).clash(2.5)
                 .cue(b -> b.mark(CueArea.circle(b.arena.clamp(b.self().add(BossBrain.forward(b.aim()).scale(2.5)), 1), 5.6)))
                 .during(b -> b.sparks(b.boss.position().add(0, 2.6, 0), 2, 0.4))
                 .strike(b -> {
@@ -29,7 +29,7 @@ final class UvoginKit extends BossKit {
                     quake(b, new Vec3(a.x(), a.y(), a.z()), 6.5F);
                     if (b.hitMarks(2.5, true)) b.push(1.7, 0.6);
                 });
-        move("bull_charge", 22, 24, 150).range(0, 28).back(8).pose(Pose.CROUCH).weight(16)
+        move("bull_charge", 22, 24, 150).range(0, 28).back(8).pose(Pose.CROUCH).weight(16).clashOn(1.9)
                 .cue(b -> {
                     ran = false;
                     b.mark(CueArea.line(b.self(), b.aim(), 28, 3.2));
