@@ -5,6 +5,8 @@ import com.myhunterxh.boss.BossArena;
 import com.myhunterxh.boss.BossMode;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.boss.fight.BossBrain;
+import com.myhunterxh.client.GroundWait;
+import com.myhunterxh.client.hud.TitleFit;
 import com.myhunterxh.client.pose.CastPoses;
 import com.myhunterxh.client.render.HeraldText;
 import com.myhunterxh.client.render.Trails;
@@ -144,6 +146,7 @@ import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.HunterAttributes;
+import com.myhunterxh.nen.in.InHandler;
 import com.myhunterxh.nen.innate.InnateAbility;
 import com.myhunterxh.nen.innate.InnateBuild;
 import com.myhunterxh.nen.innate.InnateOath;
@@ -173,6 +176,7 @@ import com.myhunterxh.network.PrestigeActionPacket;
 import com.myhunterxh.network.PrestigeSyncPacket;
 import com.myhunterxh.network.RebornPacket;
 import com.myhunterxh.network.StartChargePacket;
+import com.myhunterxh.network.Wire;
 import com.myhunterxh.prestige.Keepsake;
 import com.myhunterxh.prestige.Keepsakes;
 import com.myhunterxh.prestige.Mineral;
@@ -218,6 +222,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.awt.Color;
@@ -241,12 +246,13 @@ import javax.imageio.ImageIO;
  * ({@code CLIENTE_JPG}) y «CLIENTE OK» si nada ha fallado. En una partida normal no hace nada.
  *
  * <p>El recorrido va en cuatro partes, y la CI las hace a la vez: {@code pantallas}, {@code mundo}, {@code guaridas} y {@code cierre}. Con
- * {@code todo} van seguidas. Cada una tiene que valer por sí sola, sin contar con lo que haya hecho otra.
+ * {@code todo} van seguidas. Cada una tiene que valer por sí sola, sin contar con lo que haya hecho otra. Las que se conectan a un servidor
+ * están en {@link ConnectedCheck}.
  */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID, value = Dist.CLIENT)
 public final class ClientCheck {
 
-    private static final String PART = System.getProperty("myhunterxh.clientCheck", "");
+    static final String PART = System.getProperty("myhunterxh.clientCheck", "");
     private static final boolean ON = !PART.isEmpty(), ALL = PART.equals("todo");
     private static final int MAX_TICKS = 20 * 60 * (ALL ? 60 : 20);
 
@@ -266,7 +272,7 @@ public final class ClientCheck {
 
     private ClientCheck() {}
 
-    private static void error(String text) {
+    static void error(String text) {
         ERRORS.add(text);
         MyHunterXH.LOGGER.error("CLIENTE ERROR: {}", text);
     }
@@ -281,7 +287,8 @@ public final class ClientCheck {
             return;
         }
         if (mc.level == null || mc.player == null) {
-            if (!creating && mc.getOverlay() == null && mc.screen != null && total > 40) {
+            if (ConnectedCheck.isOn()) ConnectedCheck.outside(mc);
+            else if (!creating && mc.getOverlay() == null && mc.screen != null && total > 40) {
                 creating = true;
                 createWorld(mc);
             }
@@ -323,9 +330,11 @@ public final class ClientCheck {
                 Optional.of(HolderSet.empty()), flat.getBiome())));
     }
 
-    private static void then(int delay, Runnable action) { STEPS.add(new Step(delay, () -> true, 0, action)); }
+    static void then(int delay, Runnable action) { STEPS.add(new Step(delay, () -> true, 0, action)); }
 
-    private static void when(BooleanSupplier ready, int most, Runnable action) { STEPS.add(new Step(20, ready, most, action)); }
+    static void when(BooleanSupplier ready, int most, Runnable action) { when(ready, most, action, 20); }
+
+    static void when(BooleanSupplier ready, int most, Runnable action, int delay) { STEPS.add(new Step(delay, ready, most, action)); }
 
     private static void server(Consumer<ServerPlayer> action) {
         Minecraft mc = Minecraft.getInstance();
@@ -338,6 +347,10 @@ public final class ClientCheck {
     }
 
     private static void plan(Minecraft mc) {
+        if (ConnectedCheck.isOn()) {
+            ConnectedCheck.plan(mc);
+            return;
+        }
         settle(mc);
         then(60, () -> {
             mc.setScreen(null);
@@ -491,6 +504,17 @@ public final class ClientCheck {
         }
         then(1, () -> { inside(mc); server(p -> Stances.rest(p, NenCapabilityProvider.get(p))); });
         then(10, () -> photo(mc, "hud"));
+        // El cartel grande con el nombre más largo del Continente: entero, no cortado por los lados.
+        then(1, () -> {
+            mc.gui.setTimes(0, 14, 0);
+            mc.gui.setSubtitle(Component.translatable("site.myhunterxh.guarida_dunas_hueso"));
+            mc.gui.setTitle(Component.translatable("site.myhunterxh.sello_dunas_hueso_2"));
+        });
+        then(8, () -> {
+            photo(mc, "hud-cartel");
+            if (TitleFit.last() >= 1.0F) error("un cartel largo no se encoge");
+        });
+        then(10, () -> { });
         then(1, () -> server(p -> { // gastando, con dos cosas a la vez y un mensaje en el chat
             INenCapability cap = NenCapabilityProvider.get(p);
             cap.setRenCooldownTicks(0);
@@ -592,6 +616,24 @@ public final class ClientCheck {
         then(10, () -> { inside(mc); mc.player.setXRot(-20.0F); });
         then(9, () -> photo(mc, "hud-pulso"));
         then(1, () -> mc.player.setXRot(0.0F));
+        // El In preparado: el ojo sobre quien lo descubriría, y nada sobre quien no.
+        then(1, () -> server(p -> {
+            NenMentor guard = ModEntities.NEFERPITOU.get().create(p.serverLevel());
+            guard.moveTo(p.getX() - 1.2, p.getY(), p.getZ() + 4.5, 180, 0);
+            guard.setNoAi(true);
+            p.serverLevel().addFreshEntity(guard);
+            npc(p, ModWorldNpcs.MATON.get(), 1.2, 4.5, 180.0F, AbstractNenNpc.Posture.NONE);
+            INenCapability cap = NenCapabilityProvider.get(p);
+            cap.getHatsuCooldowns().clear();
+            if (!InHandler.toggle(p, cap)) error("El In no se prepara");
+            NenCapabilityProvider.sync(p);
+        }));
+        then(24, () -> photo(mc, "in-preparado"));
+        then(1, () -> server(p -> {
+            InHandler.toggle(p, NenCapabilityProvider.get(p));
+            NenCapabilityProvider.sync(p);
+            p.serverLevel().getEntitiesOfClass(AbstractNenNpc.class, p.getBoundingBox().inflate(12)).forEach(net.minecraft.world.entity.Entity::discard);
+        }));
         // El Primero sentado y dos Guardianes de rodillas, de frente y de lado.
         then(1, () -> server(p -> {
             npc(p, ModWorldNpcs.EL_PRIMERO.get(), 0.0, 4.0, 180.0F, AbstractNenNpc.Posture.SIT);
@@ -664,6 +706,9 @@ public final class ClientCheck {
                 {"meruem", "aura_beam"}, {"meruem", "gungi"}, {"meruem", "supernova"}};
         for (String[] shot : shots) boss(mc, shot[0], shot[1], BossMode.NORMAL);
         boss(mc, "razor", "ball_rain", BossMode.EMPOWERED);
+        // Lo escondido, primero sin mirar y luego con el Gyo.
+        hidden(mc, "illumi", "buried_needles");
+        hidden(mc, "pouf", "hidden_pollen");
         then(5, () -> server(p -> {
             if (BossArena.isInFight(p.getUUID())) BossArena.forfeit(p);
         }));
@@ -969,8 +1014,10 @@ public final class ClientCheck {
         trial(mc, Realm.FRAGUAS, 90);
         trial(mc, Realm.MAR_COLGANTE, 90);
         trial(mc, Realm.TIERRA_VIVA, 90);
+        then(1, () -> see(mc, 10)); // para que quepa el terreno que pide la foto
         place(mc, Districts.seals(Realm.FRAGUAS).getFirst().id, new Vec3(-5, 4, 9), new Vec3(0, 2, 0));
         place(mc, Districts.seals(Realm.MAR_COLGANTE).getFirst().id, new Vec3(-34, -16, 38), new Vec3(4, -8, 0));
+        then(1, () -> see(mc, 4));
         screen(mc, "pregunta-beyra", () -> new StoryChoiceScreen(new OpenStoryChoicePacket(1, "", "Beyra", "¿Qué hago con la cuenta?",
                 List.of(Component.literal("Dámela. Los cuento yo"), Component.literal("Déjalos descansar"), Component.literal("Sigue tú. Vendré a verte")),
                 List.of(Component.literal("Beyra descansa. La cuenta la llevas tú."), Component.literal("Nadie vuelve a contar. Ya se sabe quiénes eran."),
@@ -1018,7 +1065,7 @@ public final class ClientCheck {
         then(5, () -> server(p -> {
             if (BossArena.isInFight(p.getUUID())) BossArena.forfeit(p);
         }));
-        then(40, () -> see(mc, 8));
+        then(40, () -> see(mc, 12));
         place(mc, "puertas", new Vec3(-52, 34, -84), new Vec3(4, 34, 40));
         place(mc, "campamento", new Vec3(-30, 26, 44), new Vec3(2, 6, -6));
         place(mc, "maravilla_tierra_roja", new Vec3(-74, 40, 40), new Vec3(0, 40, -70));
@@ -1149,9 +1196,10 @@ public final class ClientCheck {
         return site.distance(mc.player.getX(), mc.player.getZ()) <= AWAY && isGroundLoaded(mc);
     }
 
-    /** ¿Ha llegado el terreno de alrededor y también el del sitio, que puede quedar en el borde de lo que se ve? */
+    /** ¿Ha llegado el terreno que sale en la foto, el de alrededor y el del sitio? Se ve hasta más lejos, pero solo para que la niebla no lo tape. */
     private static boolean hasGround(Minecraft mc, ContinentSite site) {
-        return isGroundLoaded(mc, site) && isGroundLoaded(mc, site.x >> 4, site.z >> 4, mc.options.renderDistance().get() / 2);
+        return site.distance(mc.player.getX(), mc.player.getZ()) <= AWAY && isGroundLoaded(mc, mc.player.chunkPosition().x, mc.player.chunkPosition().z, 6)
+                && isGroundLoaded(mc, site.x >> 4, site.z >> 4, 5);
     }
 
     private static boolean isGroundLoaded(Minecraft mc, int cx, int cz, int r) {
@@ -1228,6 +1276,27 @@ public final class ClientCheck {
         then(1, () -> inside(mc));
     }
 
+    /** Un ataque escondido, con el aviso de la punzada, y otra vez el mismo visto con el Gyo desde dentro y desde arriba. */
+    private static void hidden(Minecraft mc, String id, String move) {
+        boss(mc, id, move, BossMode.NORMAL);
+        for (boolean gyo : new boolean[] {false, true}) {
+            String name = "in-" + id + (gyo ? "-gyo" : "");
+            then(60, () -> server(p -> {
+                INenCapability cap = NenCapabilityProvider.get(p);
+                cap.setGyoCooldownTicks(0);
+                cap.setGyoActiveTicks(gyo ? 600 : 0);
+                NenCapabilityProvider.sync(p);
+                BossBrain b = BossArena.brainOf(p.getUUID());
+                if (b == null || !b.force(move)) error(id + ": no se puede forzar " + move);
+            }));
+            then(26, () -> photo(mc, name));
+            then(1, () -> above(mc));
+            then(2, () -> photo(mc, name + "-arriba"));
+            then(1, () -> inside(mc));
+        }
+        then(1, () -> server(p -> NenCapabilityProvider.get(p).setGyoActiveTicks(0)));
+    }
+
     /** Los que se entienden mejor cuando ya han empezado. */
     private static final Map<String, Integer> LATE = Map.of("shadow_needle", 30, "decoys", 40, "doctor_blythe", 45, "serve", 28,
             "bull_charge", 16, "ball_rain", 34, "supernova", 28, "gungi", 20, "big_bang", 22);
@@ -1299,9 +1368,14 @@ public final class ClientCheck {
             screen(mc, "agenda-" + t.id, () -> phone().show(t));
         }
         clan(mc);
+        trips(mc);
         stars(mc);
         lesson(mc, Teacher.PAIRO, "sombras");
         lesson(mc, Teacher.ILLUMI, "aguante");
+        // Las bolas escondidas de Hisoka, que solo se ven con el Gyo.
+        then(1, () -> server(p -> NenCapabilityProvider.get(p).setGyoActiveTicks(600)));
+        lesson(mc, Teacher.HISOKA, "oculto");
+        then(1, () -> server(p -> NenCapabilityProvider.get(p).setGyoActiveTicks(0)));
     }
 
     /** Un clan ya hecho: sus seis pestañas, colocar un edificio y el pueblo de día. */
@@ -1415,6 +1489,50 @@ public final class ClientCheck {
         then(20, () -> photo(mc, "clan-colocar"));
         then(1, PlotPlacer::end);
         then(1, () -> see(mc, 4));
+    }
+
+    /** Llegar lejos antes que el terreno, que en la 1.21.1 puede pasar siempre. Se le quita a propósito: por su cuenta solo falta algunas veces. */
+    private static void trips(Minecraft mc) {
+        // Mirando desde un soporte, el cliente no le dice al servidor dónde está y nadie puede corregirlo. Tiene que bastar con GroundWait.
+        then(1, () -> look(mc, new Vec3(0, 3, -6), new Vec3(0, 1, 0)));
+        trip(mc, "desde fuera", true);
+        // Y como se juega, pero sin GroundWait: ahí es el servidor quien no le deja bajar.
+        then(1, () -> {
+            inside(mc);
+            NeoForge.EVENT_BUS.unregister(GroundWait.class);
+        });
+        trip(mc, "solo el servidor", false);
+        then(1, () -> NeoForge.EVENT_BUS.register(GroundWait.class));
+    }
+
+    /** Tres segundos sin el trozo que se pisa, y otro viaje a donde sí llega. Con {@code waits}, ni el cliente baja; sin ella, no baja donde cuenta, que es el servidor. */
+    private static void trip(Minecraft mc, String how, boolean waits) {
+        Vec3[] from = {Vec3.ZERO};
+        double[] seen = {0}, real = {0}; // lo más que baja en el cliente y en el servidor
+        int[] ticks = {0};
+        then(1, () -> {
+            from[0] = mc.player.position();
+            server(p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                Landing.to(p, p.serverLevel(), from[0].x + 300, from[0].y, from[0].z, 0, 0);
+            });
+        });
+        STEPS.add(new Step(0, () -> {
+            if (mc.player.getX() < from[0].x + 200) return false;
+            mc.level.getChunkSource().drop(mc.player.chunkPosition());
+            seen[0] = Math.max(seen[0], from[0].y - mc.player.getY());
+            server(p -> real[0] = Math.max(real[0], from[0].y - p.getY()));
+            return ++ticks[0] >= 60;
+        }, 20 * 30, () -> {
+            MyHunterXH.LOGGER.info("VIAJE {} | {} ticks sin suelo | baja {} en el cliente y {} en el servidor", how, ticks[0], seen[0], real[0]);
+            if (ticks[0] < 60) error("Viaje " + how + ": no se llega");
+            if (waits ? seen[0] > 0.01 : real[0] > 1) error("Viaje " + how + ": se cae " + Math.max(seen[0], real[0]) + " bloques");
+            server(p -> Landing.to(p, p.serverLevel(), from[0].x + 600, from[0].y, from[0].z, 0, 0));
+        }));
+        when(() -> mc.player.getX() > from[0].x + 500 && isGroundLoaded(mc, mc.player.chunkPosition().x, mc.player.chunkPosition().z, 1), SITE_WAIT, () -> {
+            if (mc.player.getX() < from[0].x + 500 || Math.abs(mc.player.getY() - from[0].y) > 0.01) error("Viaje " + how + ": acaba en " + mc.player.position() + " y salía de " + from[0]);
+            server(p -> p.setGameMode(GameType.CREATIVE));
+        });
     }
 
     /** Pone algo en los datos que ve la pantalla, sin tocar los del servidor, y le hace la foto. */
@@ -1821,7 +1939,7 @@ public final class ClientCheck {
 
     // ── Fotos ─────────────────────────────────────────────────────────────────
 
-    private static void photo(Minecraft mc, String name) {
+    static void photo(Minecraft mc, String name) {
         File file = new File(mc.gameDirectory, "foto.png");
         try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
             image.writeToFile(file);
@@ -1868,7 +1986,19 @@ public final class ClientCheck {
         return found;
     }
 
-    private static void finish(Minecraft mc) {
+    /** Sale de un servidor y se queda en el título. */
+    static void quit(Minecraft mc) {
+        leaving = true;
+        mc.level.disconnect();
+        mc.disconnect();
+        mc.setScreen(new TitleScreen());
+        leaving = false;
+    }
+
+    static void finish(Minecraft mc) {
+        Wire.problems().forEach(ClientCheck::error);
+        MyHunterXH.LOGGER.info("RED en {}: {}", PART, Wire.summary());
+        leaving = true; // lo que quede de este tick ya no cuenta
         if (ERRORS.isEmpty()) MyHunterXH.LOGGER.info("CLIENTE OK");
         else MyHunterXH.LOGGER.error("CLIENTE con {} fallos", ERRORS.size());
         STEPS.clear();

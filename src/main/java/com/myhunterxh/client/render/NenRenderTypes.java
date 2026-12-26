@@ -1,5 +1,6 @@
 package com.myhunterxh.client.render;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderType;
@@ -55,7 +56,8 @@ public final class NenRenderTypes extends RenderType {
             RenderType.CompositeState.builder()
                     .setShaderState(RENDERTYPE_LINES_SHADER)
                     .setLineState(new LineStateShard(OptionalDouble.of(3.0)))
-                    .setLayeringState(VIEW_OFFSET_Z_LAYERING)
+                    // NO_DEPTH_TEST no apaga la profundidad: solo da por hecho que lo está.
+                    .setLayeringState(new LayeringStateShard("myhunterxh_through_rock", RenderSystem::disableDepthTest, RenderSystem::enableDepthTest))
                     .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                     .setOutputState(ITEM_ENTITY_TARGET)
                     .setWriteMaskState(COLOR_WRITE)

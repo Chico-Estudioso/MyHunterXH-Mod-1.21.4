@@ -5,6 +5,7 @@ import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.in.Unseen;
 import com.myhunterxh.nen.system.NenCombat;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -63,13 +64,13 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
 
             // Lanzar con el aura apagada o en Zetsu la enciende.
             com.myhunterxh.nen.technique.Stances.wake(player, cap);
-            boolean executed;
+            boolean executed, hidden = com.myhunterxh.nen.in.InHandler.hides(player, cap, tech, cost);
             HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
                     * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, payload.techniqueId)
                     * HatsuTechnique.auraScale(cap.getMaxAura()) * innate.damage(), payload.techniqueId);
             HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, payload.techniqueId));
             try {
-                executed = tech.execute(player, cap);
+                executed = Unseen.during(hidden ? player : null, () -> tech.execute(player, cap));
             } finally {
                 HatsuTechnique.endCast();
             }
@@ -82,6 +83,7 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
                     // Preparada: ventana limitada para el 2º toque (ver TwoStep).
                     com.myhunterxh.hatsu.TwoStep.arm(player, cap, tech, HatsuTechnique.consumePrimedTarget());
                 } else {
+                    if (hidden) com.myhunterxh.nen.in.InHandler.spent(player, cap, tech);
                     // 2º toque (o técnica de un solo tiempo): se libera la espera y entra en cooldown.
                     if (payload.techniqueId.equals(cap.getPrimedHatsu())) com.myhunterxh.hatsu.TwoStep.disarm(player, cap);
                     if (tech.cooldownTicks() > 0) {
@@ -100,8 +102,10 @@ public record ActivateHatsuPacket(String techniqueId) implements CustomPacketPay
                     com.myhunterxh.hatsu.custom.CustomHatsuCast.onCast(player, cap, cht2);
                 }
                 NenCapabilityProvider.sync(player);
-                com.myhunterxh.hatsu.CastAnim.release(player, tech);
-                com.myhunterxh.hatsu.CastAnim.voice(player, tech);
+                Unseen.by(hidden ? player : null, () -> {
+                    com.myhunterxh.hatsu.CastAnim.release(player, tech);
+                    com.myhunterxh.hatsu.CastAnim.voice(player, tech);
+                });
             }
         });
     }

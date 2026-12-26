@@ -14,7 +14,7 @@ public final class SkillNews {
 
     /** Las que tienen tecla, en el orden en que se abren. */
     private static final List<SkillTree> TAUGHT = List.of(SkillTree.TEN, SkillTree.REN, SkillTree.GYO, SkillTree.ZETSU,
-            SkillTree.KEN, SkillTree.KO, SkillTree.EN, SkillTree.RYU);
+            SkillTree.IN, SkillTree.KEN, SkillTree.KO, SkillTree.EN, SkillTree.RYU);
     private static final String SEEN = "myhunterxh_skill_level";
 
     private SkillNews() {}

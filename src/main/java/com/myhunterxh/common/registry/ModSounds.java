@@ -38,6 +38,9 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> KO_READY = register("nen.ko.ready");
     public static final DeferredHolder<SoundEvent, SoundEvent> KO_HIT = register("nen.ko.hit");
     public static final DeferredHolder<SoundEvent, SoundEvent> GYO = register("nen.gyo");
+    public static final DeferredHolder<SoundEvent, SoundEvent> IN_READY = register("nen.in.ready");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRICK = register("nen.prick");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VEIL_BREAK = register("nen.veil.break");
     public static final DeferredHolder<SoundEvent, SoundEvent> EN = register("nen.en");
     public static final DeferredHolder<SoundEvent, SoundEvent> COLLAPSE = register("nen.collapse");
     public static final DeferredHolder<SoundEvent, SoundEvent> EXAM_CORRECT = register("nen.exam.correct");

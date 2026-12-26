@@ -21,13 +21,16 @@ import com.myhunterxh.mentor.lesson.Lesson;
 import com.myhunterxh.mentor.lesson.LessonKind;
 import com.myhunterxh.mentor.lesson.Lessons;
 import com.myhunterxh.mentor.lesson.StanceLesson;
+import com.myhunterxh.mentor.lesson.VeiledLesson;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.in.Unseen;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.nen.technique.RenHandler;
 import com.myhunterxh.nen.technique.Stances;
 import com.myhunterxh.nen.technique.ZetsuHandler;
@@ -348,6 +351,23 @@ public final class MentorTests {
                     walk(middle, 0.2);
                 }
                 case PILLA -> walk(teacher.position(), RUN);
+                case OCULTO -> {
+                    if (!Unseen.looks(p) && cap.getGyoCooldownTicks() <= 0) GyoHandler.activate(p, cap);
+                    // La que ve más cerca y viene hacia él: se quita por el lado que le pilla más a mano. Sin ver nada, da vueltas.
+                    VeiledLesson.Shot next = null;
+                    for (VeiledLesson.Shot s : ((VeiledLesson) lesson).visible()) {
+                        Vec3 to = p.position().subtract(s.at()).multiply(1, 0, 1);
+                        if (to.length() < 6 && to.dot(s.way()) > 0 && (next == null || to.length() < p.position().subtract(next.at()).horizontalDistance())) next = s;
+                    }
+                    if (next != null) {
+                        Vec3 side = new Vec3(-next.way().z, 0, next.way().x).normalize();
+                        double off = p.position().subtract(next.at()).dot(side);
+                        if (Math.abs(off) < 1.6) walk(p.position().add(side.scale(off >= 0 ? 2 : -2)), RUN);
+                    } else if (!Unseen.looks(p)) {
+                        double turn = clock * 0.05;
+                        walk(middle.add(Math.cos(turn) * 3, 0, Math.sin(turn) * 3), RUN);
+                    }
+                }
                 case POSTURAS -> {
                     Districts.Answer asked = ((StanceLesson) lesson).asking();
                     since = asked != last ? 0 : since + 1;
@@ -400,7 +420,7 @@ public final class MentorTests {
         };
     }
 
-    /** Las seis lecciones quieto y jugadas, los golpes de más, un duelo y una visita. */
+    /** Las lecciones quieto y jugadas, los golpes de más, un duelo y una visita. */
     @GameTest(template = FLOOR, batch = "instructores", timeoutTicks = 20_000)
     public static void lessonsAndVisits(GameTestHelper helper) {
         Yard y = new Yard(helper);

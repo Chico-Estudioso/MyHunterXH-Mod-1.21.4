@@ -19,6 +19,7 @@ public final class NenKeyMappings {
     public static final KeyMapping EN = make("en", GLFW.GLFW_KEY_N);
     public static final KeyMapping GYO = make("gyo", GLFW.GLFW_KEY_C);
     public static final KeyMapping RYU = make("ryu", GLFW.GLFW_KEY_Y);
+    public static final KeyMapping IN = make("in", GLFW.GLFW_KEY_I);
     // Barra de combate de Hatsu (modo Nen): alterna la hotbar entre objetos y la barra de
     // Hatsus equipados (por defecto LALT). En modo Nen, las teclas 1-8 lanzan el hatsu de la
     // ranura. Las tecnicas base (Ten/Ren/...) tienen su propia tecla, no van en la barra.

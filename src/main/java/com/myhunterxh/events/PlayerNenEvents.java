@@ -52,6 +52,9 @@ public final class PlayerNenEvents {
         // Ojo de Aura: latido y cierre de los nodos (antes de que bajen las recargas).
         changed |= com.myhunterxh.nen.system.AuraEye.tick(serverPlayer, cap);
 
+        // In preparado: la cuenta atrás para lanzar algo escondido.
+        changed |= com.myhunterxh.nen.in.InHandler.tick(serverPlayer, cap);
+
         // Cooldowns de tecnicas Hatsu (el sync periodico actualiza el HUD/rueda).
         if (!cap.getHatsuCooldowns().isEmpty()) {
             cap.getHatsuCooldowns().replaceAll((id, t) -> t - 1);

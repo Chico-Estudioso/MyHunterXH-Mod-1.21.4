@@ -1,6 +1,5 @@
 package com.myhunterxh.nen.skills;
 
-import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 
 /**
@@ -46,8 +45,6 @@ public enum SkillTree {
     public boolean isUnlocked(INenCapability cap) {
         if (!cap.isNenUnlocked()) return false;
         if (cap.getHunterLevel() < requiredLevel) return false;
-        // In: solo Specialists (al maximo dominio) pueden ocultar aura de objetos.
-        if (this == IN && cap.getNenType() != NenType.SPECIALIST) return false;
         return true;
     }
 }

@@ -3,6 +3,7 @@ package com.myhunterxh.nen.technique;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.in.Prick;
 import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.system.NenCombat;
 import net.minecraft.world.entity.LivingEntity;
@@ -33,6 +34,7 @@ public final class GyoHandler {
                 * com.myhunterxh.nen.system.HunterAttributes.perceptionMult(cap)));
 
         ModSounds.play(entity, ModSounds.GYO, 0.7F, 1.0F);
+        Prick.looked(entity);
         return true;
     }
 

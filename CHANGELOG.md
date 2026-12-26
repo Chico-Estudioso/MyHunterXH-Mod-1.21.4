@@ -9,10 +9,29 @@ implementación definido en el mega-prompt del Sistema de Nen.
 |---|---|---|
 | **0.64.4** | 1.21.4 | Todo, hasta el apartado 0.87.0. Es la última para la 1.21.4 |
 | **0.7.0** | 1.21.1 | El mod pasa a la 1.21.1. Desde el apartado 0.88.0 |
+| **0.7.1** | 1.21.1 | El In y el Gyo. Desde el apartado 0.90.0 |
 
 ## [Próximo] — En preparación
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
+
+## [0.90.0] — 2026-12-26 — Lo que ves puede ser mentira
+
+**El In esconde un Hatsu. El Gyo lo enseña. Quien no mira, se lo come.**
+
+- **In, con la tecla I**, desde el nivel 25 y para todos los tipos. Tu próximo Hatsu sale escondido: quien no te había visto no sabe de dónde le viene, un jefe no llega a cubrirse y la barrera de otro
+  jugador no lo devuelve. Cuesta un 30 % más de aura. Si no fuera a servir de nada, no se gasta.
+- **Si eres Manipulador o Especialista**, además dejas un doble donde estabas, y los que iban a por ti le pegan a él.
+- **También te lo hacen a ti.** Hisoka esconde goma en el suelo; Illumi, agujas; Pouf, polen; y tres enemigos corrientes, uno de cada tres Hatsus. Antes de cada uno notas una **punzada**: suena y se abre un
+  ojo por el lado del que viene. Tienes dos segundos para mirar o moverte. A quien aún no tiene Gyo no se le hace.
+- **El Gyo dura 8 segundos y se recarga en 10.** Antes eran 15 y 30. Encenderlo **justo al notar la punzada** deja al descubierto a quien te engañaba.
+- **La barra de vida de Hisoka miente** desde la mitad del combate, y los pasos de Illumi suenan donde no está. Con Gyo o En se acaba el engaño.
+- **Hisoka da otra lección:** *Lo que no ves*. Esquivar bolas escondidas con el Gyo encendido.
+- **Arreglado:** los sellos de la Selva Muda pedían más Gyo del que dura. Ahora esperan a que se recargue.
+- **Arreglado:** con Sodium, Iris y otros mods de rendimiento puestos, el Gyo y el En no enseñaban la mena a través de la roca.
+- **Arreglado:** si se te acababa el Gyo a mitad de un ataque escondido, dejabas de verlo y no te avisaba nada. Lo que ya has visto lo sigues viendo.
+- **Al llegar lejos, esperas quieto a que aparezca el terreno.**
+- **Los nombres largos ya caben en pantalla.** «Campamento de la expedición» y otros treinta salían cortados por los lados al llegar.
 
 ## [0.89.0] — 2026-12-26 — A la 1.21.1
 

@@ -189,6 +189,29 @@ def gyo(r):
     return room(r, 0.45 * lens * curve(t, (0, 0), (0.14, 1), (0.22, 0.5), (0.65, 0)) ** 1.5 + 0.35 * breath(r, t, 4200, 0.35) * curve(t, (0, 0), (0.12, 1), (0.4, 0)), 0.4, 0.3)
 
 
+def in_ready(r):
+    """El aura se va para dentro: un soplo que se encoge y se queda en nada."""
+    t = time(0.9)
+    air = breath(r, t, curve(t, (0, 2400), (0.55, 420), (0.9, 260)), curve(t, (0, 0.9), (0.6, 0.25), (0.9, 0.2))) * curve(t, (0, 0), (0.1, 1), (0.55, 0.35), (0.9, 0))
+    veil = tone(curve(t, (0, 520), (0.6, 208), (0.9, 208))) * curve(t, (0, 0), (0.15, 0.6), (0.6, 0.5), (0.9, 0)) ** 1.5
+    return room(r, air + 0.45 * veil, 0.5, 0.35)
+
+
+def prick(r):
+    """Un pinchazo en la nuca: dos notas que chocan, secas, y un latido debajo."""
+    t = time(0.8)
+    pin = (tone(np.full_like(t, 1975)) + 0.8 * tone(np.full_like(t, 2093))) * np.exp(-t * 13)
+    again = np.where(t > 0.13, np.exp(-(t - 0.13) * 11), 0) * tone(np.full_like(t, 2093))
+    return room(r, 0.5 * pin + 0.35 * again + 1.1 * thump(t, 0.02, 120, 48, 0.35) + 0.8 * thump(t, 0.3, 105, 44, 0.35), 0.35, 0.25)
+
+
+def veil_break(r):
+    """Se rompe el engaño: un cristal fino y el aire que sale de golpe."""
+    t = time(1.1)
+    glass = sum(bell(t, 0.01 + 0.035 * i, f, 0.55) for i, f in enumerate((1318, 1760, 2349, 3136)))
+    return room(r, 0.32 * glass + 1.1 * breath(r, t, curve(t, (0, 3600), (0.3, 1200), (1.1, 500)), 0.9) * np.exp(-t * 7) + 0.7 * thump(t, 0, 210, 70, 0.3), 0.5, 0.3)
+
+
 def en(r):
     """Una onda que se aleja y vuelve más floja."""
     t = time(1.5)
@@ -330,6 +353,7 @@ SOUNDS = {
     "nen/ten_activate": (ten, 3, -20), "nen/ren_activate": (ren, 4, -16), "nen/zetsu_activate": (zetsu, 5, -20),
     "nen/ken_activate": (ken, 6, -18), "nen/ryu_activate": (ryu, 7, -19), "nen/stance_off": (stance_off, 8, -23),
     "nen/ko_ready": (ko_ready, 9, -18), "nen/ko_hit": (ko_hit, 10, -14), "nen/gyo": (gyo, 11, -22), "nen/en": (en, 12, -20),
+    "nen/in_ready": (in_ready, 17, -23), "nen/prick": (prick, 18, -17), "nen/veil_break": (veil_break, 19, -18),
     "nen/collapse": (collapse, 13, -17),
     "nen/exam_correct": (correct, 14, -20), "nen/exam_wrong": (wrong, 15, -20), "nen/reveal_type": (reveal, 16, -19),
     "hatsu/enhancer": (cast_enhancer, 21, -18), "hatsu/transmuter": (cast_transmuter, 22, -20), "hatsu/emitter": (cast_emitter, 23, -19),

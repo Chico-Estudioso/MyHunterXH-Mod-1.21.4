@@ -84,6 +84,7 @@ Medio minuto con el instructor delante. Cada uno enseña lo suyo; lo que ya hab�
 | **Posturas** | Control | Poner la que pide antes de que se acabe el tiempo |
 | **Descarga** | Aura | Mirar cada marca con el aura encendida hasta que estalle |
 | **Sombras** | Percepción | Cuatro siluetas y una es él. Con Gyo o En se ve cuál |
+| **Lo que no ves** (Hisoka, #322) | Percepción | Esquivar bolas escondidas con [In](DISENO-IN-GYO.md). Con Gyo o En se ven venir |
 
 Bronce, plata u oro. Da esfuerzo a ese atributo y, las dos primeras del día, un 3, 5 u 8 % de la experiencia que pide tu nivel. Como es una
 parte de tu nivel, vale igual al principio que al final y no se puede exprimir.

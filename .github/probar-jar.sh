@@ -4,48 +4,13 @@
 # generar y que en el Puesto esté quien da el Examen. Se cierra con «stop», como haría cualquiera.
 #   probar-jar.sh <el .jar> <el .jar de GeckoLib> <versión de NeoForge> <carpeta vacía>
 set -euo pipefail
-trap '' PIPE # si el servidor se cae, que se diga por qué
-jar=$(realpath "$1"); gecko=$(realpath "$2"); neo=$3; dir=$4
-datos=$(realpath "$(dirname "$0")/../src/main/resources/data/myhunterxh/worldgen/structure")
+aqui=$(realpath "$(dirname "$0")")
+source "$aqui/servidor.sh"
+datos=$aqui/../src/main/resources/data/myhunterxh/worldgen/structure
 
-mkdir -p "$dir/mods"
-cp "$jar" "$gecko" "$dir/mods/"
-cd "$dir"
-if [ ! -f run.sh ]; then
-  curl -fsSL --retry 3 -o instalador.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$neo/neoforge-$neo-installer.jar"
-  java -jar instalador.jar --installServer . > instalar.log 2>&1 || { tail -40 instalar.log; echo "::error::NeoForge no se instala"; exit 1; }
-fi
-echo "eula=true" > eula.txt
+instala "$@"
 printf 'online-mode=false\nmax-tick-time=-1\nlevel-seed=287\nview-distance=6\n' > server.properties
-
-rm -f ordenes; mkfifo ordenes
-bash run.sh nogui < ordenes > servidor.log 2>&1 &
-pid=$!
-exec 3> ordenes
-
-fallos=0
-falla() { echo "::error::$1"; fallos=$((fallos + 1)); }
-vivo() { kill -0 "$pid" 2>/dev/null; }
-# espera <segundos> <expresión>: a que salga en el registro a partir de donde se mandó la última orden
-desde=0
-espera() {
-  for _ in $(seq 1 "$1"); do
-    if [ -n "$(ultima "$2")" ]; then return 0; fi
-    vivo || return 1
-    sleep 1
-  done
-  return 1
-}
-manda() { desde=$(wc -l < servidor.log); echo "$1" >&3 || true; }
-ultima() { tail -n +"$((desde + 1))" servidor.log | grep -E "$1" | tail -1 || true; }
-
-if ! espera 300 'Done \('; then
-  tail -60 servidor.log
-  echo "::error::El .jar instalado no arranca"
-  vivo && kill "$pid"
-  exit 1
-fi
-echo "ARRANCA: $(ultima 'Done \(' | sed 's/.*Done/Done/')"
+arranca
 
 # Las de los biomas de Minecraft. Las de la Pórpora y el Continente las recorre entera la prueba de la isla.
 for f in "$datos"/*.json; do
@@ -73,14 +38,6 @@ for f in "$datos"/*.json; do
   espera 10 'force loaded' || true
 done
 
-manda "stop"
-espera 120 'All dimensions are saved' || falla "La partida no se cierra"
-exec 3>&-
-for _ in $(seq 1 30); do vivo || break; sleep 1; done
-vivo && { falla "El servidor se queda abierto después de guardar"; kill "$pid"; }
-
-# Un fallo del mod, aunque el servidor siga en pie.
-if grep -nE '/(ERROR|FATAL)\]' servidor.log | grep -iE 'myhunterxh' | head -20 | grep .; then falla "El registro del servidor trae errores del mod"; fi
-grep -E '/(ERROR|FATAL)\]' servidor.log | sort | uniq -c | sort -rn | head -10 || true
+cierra
 if [ "$fallos" -gt 0 ]; then tail -30 servidor.log; exit 1; fi
 echo "JAR OK"

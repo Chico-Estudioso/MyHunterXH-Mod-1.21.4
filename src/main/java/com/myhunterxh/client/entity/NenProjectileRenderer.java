@@ -23,6 +23,7 @@ public class NenProjectileRenderer extends GeoEntityRenderer<NenProjectile> {
                                 double camX, double camY, double camZ) {
         // Modo purista: si los efectos 3D están desactivados, no se dibuja el modelo (solo las partículas).
         if (!com.myhunterxh.common.config.NenConfig.COMMON.enable3dModels.get()) return false;
+        if (entity.isHiddenAura() && !com.myhunterxh.client.InSight.sees(entity.getOwner())) return false;
         return super.shouldRender(entity, frustum, camX, camY, camZ);
     }
 

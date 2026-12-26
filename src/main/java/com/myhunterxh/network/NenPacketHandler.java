@@ -2,7 +2,6 @@ package com.myhunterxh.network;
 
 import com.myhunterxh.MyHunterXH;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** Registro de todos los payloads de red del mod. */
 public final class NenPacketHandler {
@@ -12,8 +11,7 @@ public final class NenPacketHandler {
     private NenPacketHandler() {}
 
     public static void register(final RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(MyHunterXH.MOD_ID)
-                .versioned(PROTOCOL_VERSION);
+        Wire registrar = new Wire(event.registrar(MyHunterXH.MOD_ID).versioned(PROTOCOL_VERSION));
 
         registrar.playToClient(
                 SyncNenDataPacket.TYPE,
@@ -46,6 +44,8 @@ public final class NenPacketHandler {
         registrar.playToServer(HuntActionPacket.TYPE, HuntActionPacket.CODEC, HuntActionPacket::handleServer);
         registrar.playToClient(HeraldPacket.TYPE, HeraldPacket.CODEC, HeraldPacket::handleClient);
         registrar.playToClient(BossCuePacket.TYPE, BossCuePacket.CODEC, BossCuePacket::handleClient);
+        registrar.playToClient(PrickPacket.TYPE, PrickPacket.CODEC, PrickPacket::handleClient);
+        registrar.playToClient(WatchersPacket.TYPE, WatchersPacket.CODEC, WatchersPacket::handleClient);
         registrar.playToClient(WindPacket.TYPE, WindPacket.CODEC, WindPacket::handleClient);
         registrar.playToClient(RebornPacket.TYPE, RebornPacket.CODEC, RebornPacket::handleClient);
         registrar.playToServer(InnateChoicePacket.TYPE, InnateChoicePacket.CODEC, InnateChoicePacket::handleServer);

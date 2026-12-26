@@ -78,7 +78,7 @@ public final class BossArena {
     }
 
     /** El cerebro de un jefe concreto, o de quien creó esta copia o marioneta. */
-    static BossBrain brainOf(Entity entity) {
+    public static BossBrain brainOf(Entity entity) {
         for (BossFight fight : ACTIVE.values()) {
             if (fight.boss == entity || fight.brain.spawned().contains(entity)) return fight.brain;
         }
@@ -180,7 +180,7 @@ public final class BossArena {
                 fight.ticks++;
                 fight.brain.tick(player);
                 if (fight.terms != null) fight.terms.tick(player);
-                fight.bar.setProgress(Mth.clamp(fight.boss.getHealth() / fight.boss.getMaxHealth(), 0F, 1F));
+                fight.bar.setProgress(Mth.clamp(fight.brain.shownHealth(), 0F, 1F));
                 fight.bar.setName(fight.brain.title());
                 if (fight.boss.getTarget() != player) fight.boss.setTarget(player);
             }

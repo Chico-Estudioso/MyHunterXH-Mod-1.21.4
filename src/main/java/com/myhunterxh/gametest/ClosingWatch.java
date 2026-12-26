@@ -3,21 +3,35 @@ package com.myhunterxh.gametest;
 import com.myhunterxh.MyHunterXH;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 
 /**
  * Vigila que la partida se cierre. Un servidor que se queda guardando para siempre deja a quien juega mirando «Guardando mundo», y a la CI
  * esperando sin decir nada: aquí se cuenta en qué está parado y se corta.
  */
+@EventBusSubscriber(modid = MyHunterXH.MOD_ID)
 public final class ClosingWatch {
 
     /** Segundos que se le dan. Cerrar tarda uno o dos; en la máquina más lenta, diez. */
     private static final int PATIENCE = 90;
 
     private ClosingWatch() {}
+
+    /** En el servidor con el {@code .jar}, solo si se lo piden los guiones de la CI ({@code .github/servidor.sh}). */
+    @SubscribeEvent
+    public static void onStopping(final ServerStoppingEvent event) {
+        if (Boolean.getBoolean("myhunterxh.cierre")) start(event.getServer(), "SERVIDOR");
+    }
 
     /** @param tag con qué palabra empieza el error que busca la CI: «CLIENTE» o «ISLA». */
     public static void start(MinecraftServer server, String tag) {
@@ -52,15 +66,39 @@ public final class ClosingWatch {
 
     /** Lo que le queda por soltar a una dimensión, que es lo que Minecraft espera para cerrar. */
     private static void pending(ServerLevel level) {
-        Object cache = level.getChunkSource(), map = read(cache, "chunkMap"), tickets = read(read(cache, "distanceManager"), "tickets");
+        Object cache = level.getChunkSource(), map = read(cache, "chunkMap"), distances = read(cache, "distanceManager"), tickets = read(distances, "tickets");
         StringBuilder b = new StringBuilder();
         for (String f : new String[]{"pendingUnloads", "updatingChunkMap", "toDrop", "unloadQueue", "pendingGenerationTasks"}) b.append(' ').append(f).append('=').append(size(read(map, f)));
-        MyHunterXH.LOGGER.error("CIERRE {}:{} tickets={}", level.dimension().location(), b, size(tickets));
+        MyHunterXH.LOGGER.error("CIERRE {}:{} tickets={} luz={} puntos={} cola={}", level.dimension().location(), b, size(tickets),
+                call(read(map, "lightEngine"), "hasLightWork"), call(read(map, "poiManager"), "hasWork"), call(read(map, "queueSorter"), "hasWork"));
         if (read(map, "updatingChunkMap") instanceof Map<?, ?> holders) {
-            holders.values().stream().limit(6).forEach(h -> MyHunterXH.LOGGER.error("CIERRE   trozo {} nivel {} estado {} usos {}",
-                    call(h, "getPos"), call(h, "getTicketLevel"), call(h, "getPersistedStatus"), read(h, "generationRefCount")));
+            // Primero los que alguien tiene cogidos: son los que no dejan cerrar.
+            holders.values().stream().sorted(Comparator.comparing(h -> "0".equals(String.valueOf(read(h, "generationRefCount"))))).limit(12).forEach(h -> {
+                MyHunterXH.LOGGER.error("CIERRE   trozo {} nivel {} estado {} usos {} empezado {} permitido {} pasos {}", call(h, "getPos"), call(h, "getTicketLevel"),
+                        call(h, "getPersistedStatus"), read(h, "generationRefCount"), read(h, "startedWork"), read(h, "highestAllowedStatus"), steps(read(h, "futures")));
+                Object task = call(read(h, "task"), "get");
+                if (task != null && !"?".equals(task)) MyHunterXH.LOGGER.error("CIERRE     tarea{}", fields(task));
+            });
         }
         if (tickets instanceof Map<?, ?> all) all.entrySet().stream().limit(6).forEach(e -> MyHunterXH.LOGGER.error("CIERRE   ticket {}", e.getValue()));
+    }
+
+    /** Por dónde va la generación de un trozo: un signo por paso. */
+    private static String steps(Object futures) {
+        if (!(futures instanceof AtomicReferenceArray<?> all)) return "?";
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < all.length(); i++) b.append(!(all.get(i) instanceof CompletableFuture<?> f) ? '.' : f.isCompletedExceptionally() ? '!' : f.isDone() ? '+' : '-');
+        return b.toString();
+    }
+
+    private static String fields(Object of) {
+        StringBuilder b = new StringBuilder();
+        for (Field f : of.getClass().getDeclaredFields()) {
+            if (Modifier.isStatic(f.getModifiers())) continue;
+            String text = String.valueOf(read(of, f.getName()));
+            b.append(' ').append(f.getName()).append('=').append(text, 0, Math.min(160, text.length()));
+        }
+        return b.toString();
     }
 
     /** Dónde está cada hilo del servidor: el principal siempre, y los que generan terreno la primera vez. */
@@ -93,6 +131,7 @@ public final class ClosingWatch {
     }
 
     private static Object call(Object on, String name) {
+        if (on == null) return "?";
         try {
             return on.getClass().getMethod(name).invoke(on);
         } catch (ReflectiveOperationException | RuntimeException e) {

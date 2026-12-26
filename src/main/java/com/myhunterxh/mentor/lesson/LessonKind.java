@@ -9,14 +9,15 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.function.BiFunction;
 
-/** Las seis lecciones, una por atributo. Cada instructor da una. */
+/** Las lecciones, al menos una por atributo. Cada instructor da una. */
 public enum LessonKind {
     GOLPES(HunterAttribute.FUERZA, BlowsLesson::new),
     AGUANTE(HunterAttribute.RESISTENCIA, StandLesson::new),
     PILLA(HunterAttribute.AGILIDAD, TagLesson::new),
     POSTURAS(HunterAttribute.CONTROL, StanceLesson::new),
     DESCARGA(HunterAttribute.AURA, FocusLesson::new),
-    SOMBRAS(HunterAttribute.PERCEPCION, ShadesLesson::new);
+    SOMBRAS(HunterAttribute.PERCEPCION, ShadesLesson::new),
+    OCULTO(HunterAttribute.PERCEPCION, VeiledLesson::new);
 
     public final String id = name().toLowerCase(java.util.Locale.ROOT);
     public final HunterAttribute attribute;

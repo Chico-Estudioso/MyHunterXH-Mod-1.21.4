@@ -4,7 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.boss.fight.CueArea;
+import com.myhunterxh.client.InSight;
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.nen.in.Prick;
 import com.myhunterxh.network.BossCuePacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -29,7 +31,18 @@ public final class BossCueRenderer {
     private static final int STEPS = 48;
     private static final float EDGE = 0.13F;
 
-    private record Live(BossCuePacket cue, long start) {}
+    private static final class Live {
+        final BossCuePacket cue;
+        final long start;
+        /** Escondido con In: solo cuenta desde que lo ve, y desde ahí no se le vuelve a esconder. */
+        boolean seen;
+
+        Live(BossCuePacket cue, long start) {
+            this.cue = cue;
+            this.start = start;
+            seen = cue.color() != Prick.VEIL;
+        }
+    }
 
     private static final List<Live> LIVE = new ArrayList<>();
 
@@ -59,8 +72,11 @@ public final class BossCueRenderer {
         VertexConsumer vc = buffers.getBuffer(RenderType.debugQuads());
         pose.pushPose();
         pose.translate(-cam.x, -cam.y, -cam.z);
+        boolean looks = InSight.looks();
         for (int i = 0; i < LIVE.size(); i++) {
             Live l = LIVE.get(i);
+            l.seen |= looks;
+            if (!l.seen) continue;
             draw(new Pen(vc, pose.last(), l.cue, 0.05F + 0.006F * (i % 16)), l.cue, now - l.start);
         }
         pose.popPose();

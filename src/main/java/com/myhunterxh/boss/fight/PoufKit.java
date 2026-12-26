@@ -5,6 +5,7 @@ import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.entity.MentorEntity;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.in.Prick;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -16,7 +17,7 @@ import java.util.List;
 
 /**
  * Pouf: juega con tu cabeza. Lee la postura que llevas y aguanta los golpes que ya conoce, así que hay que cambiar; se
- * esconde entre copias, y con En o Gyo la de verdad brilla.
+ * esconde entre copias, y con En o Gyo la de verdad brilla. También deja polen que solo se ve así.
  */
 final class PoufKit extends BossKit {
 
@@ -24,6 +25,8 @@ final class PoufKit extends BossKit {
     private NenTechnique read = NenTechnique.NONE;
     private int readUntil;
     private boolean hiding;
+    /** Tick en el que empieza a hacer daño el polen escondido, desde que lo suelta. */
+    private int settles;
 
     PoufKit() {
         super(6, 11, 0.31, 0xF2D25A);
@@ -45,6 +48,15 @@ final class PoufKit extends BossKit {
                     for (CueArea a : b.marks()) b.hazard(a, 120, 0.45);
                     b.sound("block.azalea_leaves.break", 1.4F, 0.7F);
                 });
+        move("hidden_pollen", 14, 24, 300).range(0, 26).pose(Pose.GATHER).when(BossBrain::canVeil)
+                .strike(b -> {
+                    settles = b.prick();
+                    for (CueArea a : List.of(CueArea.circle(b.feet(), 2.6), CueArea.circle(b.around(6), 2.6))) {
+                        b.cue(a, settles, Prick.VEIL, false);
+                        b.later(settles, () -> b.hazard(a, 100, 0.45, Prick.VEIL));
+                    }
+                })
+                .active((b, t) -> t < settles + 14);
         move("scales", 14, 18, 80).range(0, 22).back(7).pose(Pose.THROW).weight(13)
                 .cue(b -> b.mark(CueArea.cone(b.self(), b.aim(), 16, 22)))
                 .active((b, t) -> {

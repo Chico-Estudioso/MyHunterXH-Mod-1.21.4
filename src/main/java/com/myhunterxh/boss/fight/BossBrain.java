@@ -8,6 +8,7 @@ import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.entity.NenProjectile;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.in.Prick;
 import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.network.BossCuePacket;
 import com.myhunterxh.particle.GlowParticleOptions;
@@ -57,7 +58,7 @@ public final class BossBrain {
     private record Later(int at, Runnable action) {}
 
     /** Zona que se queda haciendo daño a quien la pisa. */
-    private record Hazard(CueArea area, int until, double mult) {}
+    private record Hazard(CueArea area, int until, double mult, boolean veiled) {}
 
     /** Zona marcada que un jugador ve como peligrosa, desde que aparece hasta que cae. */
     public record Threat(CueArea area, int since, int until) {}
@@ -94,8 +95,13 @@ public final class BossBrain {
     private final List<CueArea> marks = new ArrayList<>();
     private final List<Later> later = new ArrayList<>();
     private final List<Hazard> hazards = new ArrayList<>();
+    private int veiledHits;
+    /** Al soltar lo que iba a esconder, el jugador ya no tenía con qué mirar: esta vez va a la vista. */
+    private boolean bare;
     private final List<Entity> spawned = new ArrayList<>();
     private final List<Threat> threats = new ArrayList<>();
+    /** Las que ha escondido con In y el jugador aún no ha visto. */
+    private final List<Threat> veiled = new ArrayList<>();
 
     public BossBrain(String id, NenMentor boss, ServerPlayer player, BossKit kit, BossMode mode, ArenaPlan arena) {
         this.id = id;
@@ -124,6 +130,7 @@ public final class BossBrain {
         tickHazards();
         spawned.removeIf(Entity::isRemoved);
         threats.removeIf(t -> t.until < age);
+        unveil();
         if (!arena.contains(player.position())) {
             // Un teletransporte lo ha sacado: dentro otra vez, que fuera solo hay vacío.
             Vec3 in = free(player.position());
@@ -407,6 +414,39 @@ public final class BossBrain {
         return cap.isEnActive() || GyoHandler.isActive(cap);
     }
 
+    // ── Lo que esconde con In ─────────────────────────────────────────────────
+
+    /** ¿Tendría el jugador cómo destaparlo? Si no, no se le esconde nada. */
+    public boolean canVeil() { return Prick.canAnswer(player); }
+
+    /** Le esconde algo: el jugador nota la punzada. Devuelve en cuántos ticks cae, que no los cambia ni el modo ni la fase. */
+    public int prick() {
+        bare = !Prick.canAnswer(player);
+        if (!bare) Prick.warn(player, boss);
+        return Prick.delay(player);
+    }
+
+    /** Una zona que solo se ve con Gyo o con En, y que cae dentro de {@code delay} ticks. */
+    public void veil(CueArea area, int delay, double mult, boolean heavy, Runnable then) {
+        cue(area, delay, Prick.VEIL, false);
+        later(delay, () -> {
+            if (!area.contains(player.position()) || !hit(mult, heavy)) return;
+            if (!bare) veiledHits++;
+            if (then != null) then.run();
+        });
+    }
+
+    /** Cuántas veces le ha dado con algo escondido. */
+    public int veiledHits() { return veiledHits; }
+
+    /** Lo escondido pasa a verse en cuanto mira, y desde ahí se le puede pedir que lo esquive. */
+    private void unveil() {
+        veiled.removeIf(t -> t.until < age);
+        if (veiled.isEmpty() || !revealed()) return;
+        for (Threat t : veiled) threats.add(new Threat(t.area, seenSince(t.area), t.until));
+        veiled.clear();
+    }
+
     /** Marca una zona que caerá al acabar el aviso del ataque actual. */
     public void mark(CueArea area) {
         marks.add(area);
@@ -422,8 +462,23 @@ public final class BossBrain {
         });
     }
 
+    /** Desde cuándo se ve una zona. Un charco sigue donde ya estaba marcado: a la vista es la misma, no una nueva. */
+    private int seenSince(CueArea area) {
+        for (Threat t : threats) if (t.area.equals(area)) return t.since;
+        return age;
+    }
+
+    /**
+     * Avisa de una zona. Lo escondido que ya ha visto lo sigue viendo, aunque se le apague el Gyo: si no, la nube que deja el polen caía
+     * encima de quien acababa de mirar, sin avisar.
+     */
     public void cue(CueArea area, int ticks, int color, boolean steady) {
-        if (color == DANGER || color == POISON) threats.add(new Threat(area, age, age + ticks));
+        if (color == Prick.VEIL) {
+            if (bare) color = steady ? POISON : DANGER;
+            else if (revealed() || threats.stream().anyMatch(t -> t.area.equals(area))) color = Prick.SEEN;
+        }
+        if (color == DANGER || color == POISON || color == Prick.SEEN) threats.add(new Threat(area, seenSince(area), age + ticks));
+        else if (color == Prick.VEIL) veiled.add(new Threat(area, age, age + ticks));
         PacketDistributor.sendToPlayer(player, new BossCuePacket(area, ticks, color, steady));
     }
 
@@ -476,9 +531,11 @@ public final class BossBrain {
     }
 
     /** Deja una zona que hace daño cada medio segundo a quien la pisa. */
-    public void hazard(CueArea area, int ticks, double mult) {
-        hazards.add(new Hazard(area, age + ticks, mult));
-        cue(area, ticks, POISON, true);
+    public void hazard(CueArea area, int ticks, double mult) { hazard(area, ticks, mult, POISON); }
+
+    public void hazard(CueArea area, int ticks, double mult, int color) {
+        hazards.add(new Hazard(area, age + ticks, mult, color == Prick.VEIL && !bare));
+        cue(area, ticks, color, true);
     }
 
     private void tickHazards() {
@@ -486,7 +543,7 @@ public final class BossBrain {
         if (hazards.isEmpty() || age % 10 != 0) return;
         for (Hazard h : hazards) {
             if (h.area.contains(player.position())) {
-                hit(h.mult, false);
+                if (hit(h.mult, false) && h.veiled) veiledHits++;
                 return;
             }
         }
@@ -508,6 +565,7 @@ public final class BossBrain {
         hazards.clear();
         marks.clear();
         threats.clear();
+        veiled.clear();
         boss.setNoGravity(false);
         PacketDistributor.sendToPlayer(player, BossCuePacket.CLEAR);
     }
@@ -599,6 +657,9 @@ public final class BossBrain {
 
     /** Va más deprisa (por debajo de 1) o más despacio en todo el combate. */
     public void hurry(double tempo) { this.tempo = tempo; }
+
+    /** Lo que enseña su barra. Hay quien disimula las heridas. */
+    public float shownHealth() { return kit.shownHealth(this); }
 
     /** Lo que le entra de un golpe, con su aguante y sus trucos. */
     public float filterDamage(float amount) {

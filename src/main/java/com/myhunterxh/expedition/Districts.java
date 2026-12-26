@@ -55,6 +55,9 @@ public final class Districts {
             if (this == ZETSU && noZetsu(cap)) return !cap.isNenActivated();
             return cap.getActiveTechnique() == NenTechnique.valueOf(name());
         }
+
+        /** Se ha apagado sola y aún no se puede volver a encender: solo le pasa al Gyo. */
+        public boolean rests(INenCapability cap) { return this == GYO && cap.getGyoActiveTicks() <= 0 && cap.getGyoCooldownTicks() > 0; }
     }
 
     private Districts() {}

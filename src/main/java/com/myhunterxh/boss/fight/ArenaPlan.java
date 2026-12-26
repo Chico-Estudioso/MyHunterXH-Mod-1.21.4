@@ -29,6 +29,9 @@ public final class ArenaPlan {
         this.center = center;
     }
 
+    /** Solo el sitio, sin construir nada (pruebas). */
+    public static ArenaPlan bare(BlockPos center) { return new ArenaPlan(center); }
+
     /** Centro del suelo, a la altura de los pies. */
     public Vec3 center() {
         return new Vec3(center.getX() + 0.5, floor(), center.getZ() + 0.5);

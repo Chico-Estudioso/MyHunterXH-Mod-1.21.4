@@ -35,6 +35,8 @@ import com.myhunterxh.story.StoryEncounters;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.Blocks;
@@ -70,6 +72,8 @@ final class ExpeditionCheck {
     static Place place;
     private static int ticks, hits;
     private static float low, last;
+    /** Qué le ha dado a quien esquiva: cuándo, cuánto, quién y dónde estaba. */
+    private static final StringBuilder BLOWS = new StringBuilder();
 
     private ExpeditionCheck() {}
 
@@ -299,6 +303,7 @@ final class ExpeditionCheck {
         steps.add(() -> play(realm, site, true));
         steps.add(once(() -> {
             awake = false;
+            if (!cap().nameless().owns(tint)) StoryEncounters.forget(p()); // que un fallo no arrastre a los siguientes
             expect.accept(cap().nameless().owns(tint), "Expedición: no se puede con " + realm.calamity + " despierta, o no da su color");
             expect.accept(p().getInventory().countItem(Mineral.ECOLITA.item()) > 0, "Expedición: " + realm.calamity + " despierta no da minerales");
             hold(false);
@@ -314,6 +319,7 @@ final class ExpeditionCheck {
         expect.accept(trial() != null, "Expedición: el altar de " + realm.id + " no responde");
         ticks = hits = 0;
         low = last = p().getMaxHealth();
+        BLOWS.setLength(0);
     }
 
     private static boolean play(Realm realm, ContinentSite site, boolean good) {
@@ -326,19 +332,33 @@ final class ExpeditionCheck {
             boolean won = awake ? cap().nameless().owns(Offering.tint(realm).id) : state().hasBreath(realm);
             MyHunterXH.LOGGER.info("ALIENTO {} {}: {} en {} s, {} golpes, llega a tener {} % de vida", realm.calamity, awake ? "despierta" : good ? "jugando" : "quieto",
                     won ? "gana" : "pierde", ticks / 20, hits, percent(low));
+            if (good && hits > 0) MyHunterXH.LOGGER.info("ALIENTO {} golpes:{}", realm.calamity, BLOWS);
             expect.accept(good || hits > 0, "Expedición: " + realm.calamity + " no le da a quien se queda quieto");
             expect.accept(!good || hits <= DODGED, "Expedición: " + realm.calamity + (awake ? " despierta" : "") + " da " + hits + " golpes a quien los esquiva todos");
             return true;
         }
         p.getFoodData().setFoodLevel(18);
         float now = p.getHealth();
-        if (now < last - 0.5F) hits++;
+        if (now < last - 0.5F) {
+            hits++;
+            if (good) BLOWS.append(blow(p, site, last - now));
+        }
         last = now;
         low = Math.min(low, now);
         if (!b.hasBegun() || !good) return false;
         hold(b);
         move(b, realm, site);
         return false;
+    }
+
+    private static String blow(ServerPlayer p, ContinentSite site, float amount) {
+        INenCapability cap = cap();
+        DamageSource by = p.getLastDamageSource();
+        return String.format(Locale.ROOT, " [t%d: %s %% de %s, a %.1f del centro y %.1f del suelo, %s, aura %.0f, cerca %s]", ticks, percent(amount),
+                by == null ? "?" : by.getMsgId() + (by.getEntity() == null ? "" : " (" + by.getEntity().getType().toShortString() + ")"),
+                Math.hypot(p.getX() - site.x - 0.5, p.getZ() - site.z - 0.5), p.getY() - site.floor,
+                cap.isNenActivated() ? cap.getActiveTechnique() : "sin aura", cap.getCurrentAura(),
+                p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(24)).stream().map(m -> m.getType().toShortString()).toList());
     }
 
     private static int asked;

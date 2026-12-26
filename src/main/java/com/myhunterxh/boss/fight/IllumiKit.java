@@ -15,12 +15,14 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Illumi: pelea de lejos y con agujas. Se esconde en Zetsu para salir por la espalda, y ahí es cuando más vulnerable está:
- * con En o Gyo se le ve, y un golpe lo descubre.
+ * con En o Gyo se le ve, y un golpe lo descubre. Las agujas que entierra con In solo se ven así.
  */
 final class IllumiKit extends BossKit {
 
     private static final int HIDDEN = 50;
     private boolean hidden;
+    /** Tick en el que saltan las agujas enterradas, desde que las pone. */
+    private int spring;
 
     IllumiKit() {
         super(6, 12, 0.30, 0x9B30FF);
@@ -42,10 +44,24 @@ final class IllumiKit extends BossKit {
             }
             return t < 42;
         });
+        move("buried_needles", 12, 22, 280).range(0, 24).pose(Pose.CROUCH).when(BossBrain::canVeil)
+                .strike(b -> {
+                    spring = b.prick();
+                    double turn = b.random().nextDouble() * 360;
+                    needles(b, b.feet(), spring);
+                    for (int i = 0; i < 4; i++) needles(b, b.arena.clamp(b.feet().add(BossBrain.forward((float) (turn + i * 90)).scale(3.6)), 1.0), spring);
+                    b.later(spring, () -> b.sound("block.chain.place", 1.2F, 0.6F));
+                })
+                .active((b, t) -> t <= spring + 1);
         move("vanish", 12, 24, 260).range(0, 24).pose(Pose.CROUCH).active(this::hide);
         move("puppets", 22, 20, 520).from(2).range(0, 30).pose(Pose.GATHER).weight(30)
                 .when(b -> b.spawned().stream().noneMatch(e -> e instanceof WorldNpcEntity))
                 .strike(this::summon);
+    }
+
+    private static void needles(BossBrain b, Vec3 at, int fall) {
+        b.veil(CueArea.circle(at, 1.6), fall, 0.9, false, () -> b.player().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 5)));
+        b.later(fall, () -> b.sparks(at.add(0, 0.4, 0), 8, 0.4));
     }
 
     private boolean hide(BossBrain b, int t) {
@@ -60,6 +76,11 @@ final class IllumiKit extends BossKit {
             boolean seen = b.revealed();
             b.boss.setInvisible(!seen);
             b.boss.setGlowingTag(seen);
+            if (!seen && t % 9 == 4) {
+                // Sus pasos suenan donde él no está.
+                Vec3 elsewhere = b.around(6);
+                b.level.playSound(null, elsewhere.x, elsewhere.y, elsewhere.z, net.minecraft.sounds.SoundEvents.STONE_STEP, net.minecraft.sounds.SoundSource.HOSTILE, 0.9F, 0.9F);
+            }
             if (t % 8 == 1) {
                 Vec3 behind = b.arena.clamp(b.feet().subtract(BossBrain.forward(b.player().getYRot()).scale(3)), 1.5);
                 b.boss.getNavigation().moveTo(behind.x, behind.y, behind.z, 1.25);

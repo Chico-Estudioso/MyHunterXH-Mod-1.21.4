@@ -262,7 +262,9 @@ public final class ClanActions {
         if (pupil == null) return Clan.tr("dojo.come");
         pupil.moveTo(yard.getX() + 0.5, yard.getY(), yard.getZ() + 0.5, pupil.getYRot(), 0);
         for (LessonKind kind : LessonKind.values()) {
-            if (kind.attribute == attribute && Lessons.teach(p, pupil, kind)) ClanViewPacket.shut(p);
+            if (kind.attribute != attribute) continue;
+            if (Lessons.teach(p, pupil, kind)) ClanViewPacket.shut(p);
+            break; // la Percepción tiene dos: aquí se da la primera
         }
         return null;
     }

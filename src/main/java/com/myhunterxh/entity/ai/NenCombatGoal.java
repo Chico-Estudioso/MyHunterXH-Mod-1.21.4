@@ -3,21 +3,30 @@ package com.myhunterxh.entity.ai;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.common.registry.ModEffects;
+import com.myhunterxh.common.registry.ModWorldNpcs;
+import com.myhunterxh.hatsu.Dust;
 import com.myhunterxh.hatsu.NenControl;
 import com.myhunterxh.nameless.Echoes;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.in.Prick;
+import com.myhunterxh.nen.in.Unseen;
+import com.myhunterxh.nen.mau.MauEffects;
+import com.myhunterxh.particle.WaveParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -33,6 +42,8 @@ import java.util.List;
  *  CONJURER    – Nen Shield: Resistance + Absorption en sí mismo
  *  MANIPULATOR – Aura Bind: Slowness + Weakness en el objetivo
  *  SPECIALIST  – Combo: pega más, corre más y frena al objetivo
+ *
+ * Tres de ellos esconden de vez en cuando el golpe con In: se nota la punzada y hay dos segundos para mirar o quitarse.
  *
  * La llevan todos los que pelean, pero solo la usa quien tiene Nen: los de la calle lo despiertan más tarde (FoeGrowth).
  */
@@ -77,8 +88,52 @@ public class NenCombatGoal extends Goal {
                 Math.max(0, cap.getHunterLevel() / 5 - 1));
         int dur   = 60 + power * 20;
 
-        activate(cap.getNenType(), power, dur, target, level);
+        if (target instanceof ServerPlayer p && hides() && Prick.canAnswer(p)) ambush(p, level);
+        else activate(cap.getNenType(), power, dur, target, level);
         cooldown = MIN_COOLDOWN + mob.getRandom().nextInt(COOLDOWN_JITTER);
+    }
+
+    // ── golpe escondido ───────────────────────────────────────────────────────
+
+    /** Bloques alrededor de donde estaba el jugador. */
+    private static final double AMBUSH = 2.6;
+
+    private boolean hides() {
+        EntityType<?> type = mob.getType();
+        return (type == ModWorldNpcs.CAZADOR_RENEGADO.get() || type == ModWorldNpcs.ASESINO_SUELDO.get() || type == ModWorldNpcs.PORPORA_VIDENTE.get())
+                && mob.getRandom().nextDouble() < NenConfig.COMMON.inFoeChance.get();
+    }
+
+    /** Deja su aura escondida donde está el jugador y la revienta al rato. */
+    private void ambush(ServerPlayer p, ServerLevel level) {
+        Prick.warn(p, mob);
+        Vec3 at = p.position();
+        int fall = Prick.delay(p);
+        float damage = (float) (mob.getAttributeValue(Attributes.ATTACK_DAMAGE) * NenConfig.COMMON.inFoeHit.get());
+        MauEffects.add(new MauEffects.Active() {
+            private int age;
+            /** Lo que ya ha visto lo sigue viendo, aunque se le apague el Gyo. */
+            private boolean seen = Unseen.looks(p);
+
+            @Override
+            public boolean tick() {
+                if (!mob.isAlive() || NenControl.isSilenced(mob)) return false;
+                seen |= Unseen.looks(p);
+                if (++age % 4 == 1) Unseen.by(seen ? null : mob, () -> ring(level, at));
+                if (age < fall) return true;
+                level.sendParticles(new WaveParticleOptions(Prick.VEIL, (float) AMBUSH, true), at.x, at.y + 0.1, at.z, 1, 0, 0, 0, 0);
+                sound(level, "entity.evoker_fangs.attack", 0.9F, 0.8F);
+                if (p.level() == level && p.position().distanceTo(at) <= AMBUSH) p.hurt(mob.damageSources().mobAttack(mob), damage);
+                return false;
+            }
+        });
+    }
+
+    private static void ring(ServerLevel level, Vec3 at) {
+        for (int i = 0; i < 20; i++) {
+            double a = Math.PI / 10 * i;
+            level.sendParticles(Dust.of(Prick.VEIL, 1.0F), at.x + Math.cos(a) * AMBUSH, at.y + 0.15, at.z + Math.sin(a) * AMBUSH, 1, 0, 0, 0, 0);
+        }
     }
 
     // ── técnicas ──────────────────────────────────────────────────────────────

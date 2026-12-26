@@ -16,8 +16,12 @@ import com.myhunterxh.hatsu.HatsuImpact;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.in.Prick;
+import com.myhunterxh.nen.in.Unseen;
 import com.myhunterxh.nen.system.HunterAttributes;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.nen.technique.EnHandler;
+import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.nen.technique.Stances;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -71,6 +75,10 @@ final class BossCheck {
     private static Vec3 knock = Vec3.ZERO;
     /** Por qué lado rodea los obstáculos: 1 o -1. */
     private static int hand = 1;
+    /** Lado por el que bordea lo marcado, aparte del de los pilares: si fuera el mismo, uno le daría la vuelta al otro. */
+    private static int bend = 1;
+    /** Por dónde ha decidido salir de una zona marcada. */
+    private static Vec3 exit;
     private static int ticks, moveAt, moveTicks, tries;
     private static float lost, worst, total;
     private static int hits, swings, staggers, cards, book, knownFor;
@@ -86,6 +94,12 @@ final class BossCheck {
     private static final Map<String, Double> SWORD = new HashMap<>();
     private static BossBrain.Threat lastSeen;
     private static int spent;
+    /** Veces que ha encendido el Gyo al notar que le escondían algo. */
+    private static int looks;
+    /** Golpes escondidos que lleva, y los que le han dado sin nada a la vista donde estaba. */
+    private static int veils, blind;
+    /** Ticks que lleva con el En, que enciende cuando el Gyo está recargando. */
+    private static int open;
     /** Último tick propio del jefe y cuántos lleva peleando sin que Minecraft lo mueva: sus golpes no contarían. */
     private static int bossTick, frozen;
 
@@ -193,12 +207,13 @@ final class BossCheck {
         settle();
         p.serverLevel().getChunkSource().move(p);
         knock = Vec3.ZERO;
+        exit = null;
         ticks = moveAt = moveTicks = tries = hits = swings = staggers = knownFor = 0;
         lost = worst = total = 0;
         tally.clear();
         blows.clear();
         lastSeen = null;
-        spent = frozen = 0;
+        spent = frozen = looks = veils = blind = 0;
         bossTick = -1;
         before = State.INTRO;
         BossBrain brain = brain();
@@ -244,6 +259,15 @@ final class BossCheck {
         ServerPlayer p = p();
         p.setDeltaMovement(Vec3.ZERO);
         p.getFoodData().setFoodLevel(20);
+        if (ticks == 0) {
+            // De lo que no ve venir se cubre peor. A Neferpitou no se le esconde nada.
+            INenCapability his = NenCapabilityProvider.get(b.boss);
+            float open = Stances.defense(b.boss, his);
+            float[] hidden = {0};
+            Unseen.by(p, () -> hidden[0] = Stances.defense(b.boss, his));
+            boolean sees = def.id().equals("neferpitou");
+            expect.that(sees ? hidden[0] == open : hidden[0] < open, def.id() + ": a la vista aguanta " + open + " y de lo escondido " + hidden[0]);
+        }
         if (ticks++ < 3 || moveAt >= moves.size()) return moveAt >= moves.size();
         Move m = moves.get(moveAt);
         if (moveTicks == 0) {
@@ -354,7 +378,11 @@ final class BossCheck {
                     b == null ? "PERDIDO" : "le queda " + (int) (b.health() * 100) + " %, fase " + b.phase());
             StringBuilder each = new StringBuilder();
             tally.forEach((id, n) -> each.append(' ').append(id).append(' ').append(n[0]).append('/').append(n[1]).append('/').append(n[2]));
-            MyHunterXH.LOGGER.info("JEFE {} {} ataques (dentro/sin salida/golpes):{}; {} s sin aura", def.id(), mode, each, spent / 20);
+            // Los golpes son los que caen mientras dura el ataque, vengan de él o de lo que quede del anterior. Lo escondido se cuenta aparte.
+            int veiled = b == null ? 0 : b.veiledHits();
+            MyHunterXH.LOGGER.info("JEFE {} {} ataques (dentro/sin salida/golpes):{}; {} s sin aura, Gyo {} veces, lo escondido le da {} ({} sin verlo)", def.id(), mode, each, spent / 20,
+                    looks, veiled, blind);
+            expect.that(veiled <= 3, def.id() + " " + mode + ": lo escondido le da " + veiled + " veces a quien enciende el Gyo a tiempo, " + blind + " sin verlo");
             StringBuilder dealt = new StringBuilder();
             blows.forEach((k, n) -> dealt.append(String.format(Locale.ROOT, " %s %d×%.1f", k, (int) n[0], n[1] / n[0])));
             MyHunterXH.LOGGER.info("JEFE {} {} golpes suyos (guardia y postura, cuántos×daño):{}; ataque {}, cadencia {}; quitado {}",
@@ -371,10 +399,13 @@ final class BossCheck {
         // Gasta muchas vidas en un combate y la armadura no: sin esto acabaría midiendo a alguien desnudo.
         for (EquipmentSlot slot : EquipmentSlot.values()) p.getItemBySlot(slot).setDamageValue(0);
         judge(p, b);
+        if (b.veiledHits() > veils && b.threats().stream().noneMatch(t -> t.area().contains(p.position()))) blind++;
+        veils = b.veiledHits();
         if (bleed() > 0.01F && b.current() != null) tally.computeIfAbsent(b.current().id, k -> new int[3])[2]++;
         if (NenCapabilityProvider.get(p).getCollapseLockout() > 0) spent++;
         if (b.state() == State.STAGGER && before != State.STAGGER) staggers++;
         before = b.state();
+        look(p);
         change(p, b);
         walk(p, b);
         strike(p, b);
@@ -388,8 +419,22 @@ final class BossCheck {
         for (EquipmentSlot slot : EquipmentSlot.values()) p.getItemBySlot(slot).setDamageValue(0);
         judge(p, b);
         bleed();
+        look(p);
         change(p, b);
         walk(p, b);
+    }
+
+    /**
+     * Nota la punzada y enciende el Gyo, o el En si aún está recargando, con el mismo retraso con el que hace todo lo demás. La que notó mientras
+     * se medía quieto sigue pendiente: el primer combate lo empieza con el Gyo puesto, y así se prueba también que se le acabe a mitad de un ataque.
+     */
+    private static void look(ServerPlayer p) {
+        INenCapability cap = NenCapabilityProvider.get(p);
+        if (cap.isEnActive() && ++open > 80) EnHandler.deactivate(p, cap);
+        long felt = Prick.felt(p);
+        if (felt < 0 || p.level().getGameTime() - felt < REACT || Unseen.looks(p)) return;
+        open = 0;
+        if (GyoHandler.activate(p, cap) || EnHandler.activate(p, cap)) looks++;
     }
 
     /** Pouf se aprende la postura: a los dos segundos de verlo escrito, cambia; cuando se le olvida, vuelve a Ten. */
@@ -512,24 +557,40 @@ final class BossCheck {
         Vec3 at = p.position(), step = Vec3.ZERO;
         double run = RUN * p.getSpeed() / 0.1F;
         if (danger(b, at)) {
-            Vec3 best = null;
+            // Elegida una salida, va a por ella: si la volviera a pensar a cada paso, entre un seto y la nube iría y vendría sin salir.
+            Vec3 best = exit != null && !danger(b, exit) && clear(p, at, exit) ? exit : null;
             for (double r = 0.5; r <= 9 && best == null; r += 0.5) {
                 for (int i = 0; i < 16; i++) {
                     double a = Math.PI / 8 * i;
                     Vec3 to = at.add(Math.cos(a) * r, 0, Math.sin(a) * r);
-                    if (b.arena.clamp(to, 0.8).distanceTo(to) < 0.01 && !danger(b, to) && fits(p, to)) { best = to; break; }
+                    if (b.arena.clamp(to, 0.8).distanceTo(to) < 0.01 && !danger(b, to) && clear(p, at, to)) { best = to; break; }
                 }
             }
+            exit = best;
             if (best != null) step = best.subtract(at);
         } else {
+            exit = null;
             Vec3 to = b.boss.position().subtract(at).multiply(1, 0, 1);
             if (to.length() > 2.4) step = to.subtract(to.normalize().scale(2.2));
-            if (danger(b, at.add(cut(step, run * 3)))) step = Vec3.ZERO;
+            if (danger(b, at.add(cut(step, run * 3)))) step = skirt(b, at, cut(step, run * 3));
         }
         Vec3 next = b.arena.clamp(at.add(cut(step, run)).add(knock), 0.8);
         knock = knock.length() < 0.05 ? Vec3.ZERO : knock.scale(0.8);
         if (!fits(p, next)) next = around(p, b, cut(step, run));
         p.setPos(next.x, b.arena.floor(), next.z);
+    }
+
+    /** Una zona marcada en el camino: la bordea por fuera, por el lado que ya llevaba, y solo se para si no hay por dónde. */
+    private static Vec3 skirt(BossBrain b, Vec3 at, Vec3 ahead) {
+        for (int side : new int[] {bend, -bend}) {
+            for (int turn = 20; turn <= 100; turn += 20) {
+                Vec3 step = ahead.yRot((float) Math.toRadians(turn * side)), to = at.add(step);
+                if (danger(b, to) || b.arena.clamp(to, 0.8).distanceTo(to) > 0.01) continue;
+                bend = side;
+                return step;
+            }
+        }
+        return Vec3.ZERO;
     }
 
     /** Rodea lo que haya en medio, siempre por el mismo lado mientras se pueda: si no, se queda yendo y viniendo tras un pilar pegado al muro. */
@@ -553,6 +614,13 @@ final class BossCheck {
 
     private static boolean fits(ServerPlayer p, Vec3 at) {
         return p.serverLevel().noCollision(p, p.getDimensions(p.getPose()).makeBoundingBox(at.x, p.getY(), at.z).deflate(0.05));
+    }
+
+    /** ¿Puede ir derecho hasta ahí, sin nada en medio? */
+    private static boolean clear(ServerPlayer p, Vec3 at, Vec3 to) {
+        int steps = (int) Math.ceil(at.distanceTo(to) / 0.25);
+        for (int i = 1; i <= steps; i++) if (!fits(p, at.lerp(to, (double) i / steps))) return false;
+        return true;
     }
 
     /** ¿Ve ya ahí una zona marcada? Con un pie de margen, como quien no se fía. */

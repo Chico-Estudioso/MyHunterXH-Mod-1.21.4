@@ -15,8 +15,8 @@ import java.util.Set;
  * Llevar a alguien lejos. La 1.21.1 no espera a que llegue el terreno, como sí hacen las versiones de después: quien aparece donde todavía
  * no hay suelo se cae del mundo. Aquí se carga primero lo que va a pisar, y con eso el servidor ya no le deja bajar.
  *
- * <p>Y se sostiene un rato: Minecraft lo suelta a los cinco ticks, y si aún está generando el sitio del que se viene, el jugador tarda más en
- * sostenerlo por su cuenta. Sin esto el suelo se descargaba bajo sus pies.
+ * <p>Y se sostiene un rato: Minecraft lo suelta a los cinco ticks, y si aún está generando el sitio del que se viene, el jugador puede tardar más
+ * en sostenerlo por su cuenta. Mientras el terreno no llega a su pantalla, quien espera es el cliente ({@code client/GroundWait}).
  */
 public final class Landing {
 

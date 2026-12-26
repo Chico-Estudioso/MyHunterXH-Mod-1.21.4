@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| **Recién hecho** | El mod entero en Minecraft **1.21.1**, versión **0.7.0** (#321). Antes, menos peajes (#320) |
-| **Siguiente** | In y Gyo, la propuesta 5 de la [comparativa](COMPARATIVA-NAMHS.md) |
+| **Recién hecho** | In y Gyo, versión **0.7.1** (#322). Antes, el mod entero en Minecraft **1.21.1**, versión **0.7.0** (#321) |
+| **Siguiente** | Las propuestas 6 a 11 de la [comparativa](COMPARATIVA-NAMHS.md), cuando el autor elija |
 | **Después** | La trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
-| **Esperando al autor** | **Publicar las dos versiones** en GitHub: la [0.64.4](versiones/0.64.4.md), con la etiqueta `v0.64.4` y desde el commit `9e72dcc`, y la [0.7.0](versiones/0.7.0.md), con la etiqueta `v0.7.0` y desde el merge de #321. Al publicarlas, el `.jar` se compila y se cuelga solo · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T197 |
+| **Esperando al autor** | **Publicar la primera versión de la 1.21.1.** Recomendada, la [0.7.1](versiones/0.7.1.md), con la etiqueta `v0.7.1` y desde el merge de #322: lleva todo lo de la [0.7.0](versiones/0.7.0.md) y es la que se ha comprobado a fondo. Al publicarla, el `.jar` se compila y se cuelga solo. La 0.64.4 ya está publicada · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T205 |
 
 ## Cómo se lee
 
@@ -330,6 +330,20 @@ Pedido por el autor: bajar de la 1.21.4 a la 1.21.1, que es donde están los mod
 | V2 | Objetos, armaduras, huevos y recetas | 🔀 | #321 |
 | V3 | Lo que se dibuja: jugador, túnica, bestias, pantallas y efecto de la fusión | 🔀 | #321 |
 | V4 | Las mismas pruebas y las mismas fotos que en la 1.21.4 | 🔀 | #321 |
+| V5 | Jugar en red de verdad: dos personas en un servidor con el `.jar` | 🔀 | #322 |
+| V6 | Llevarse bien con los mods más usados de la 1.21.1 | 🔀 | #322 |
+
+### Bloque 24 — In y Gyo
+
+La propuesta 5 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-IN-GYO.md`](DISENO-IN-GYO.md). Versión **0.7.1**.
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| O1 | El In: esconder el próximo Hatsu, y quién te descubre | 🔀 | #322 |
+| O2 | La punzada, y Hisoka, Illumi y Pouf escondiendo ataques | 🔀 | #322 |
+| O3 | El Gyo, más corto y más a mano, y premiar que se encienda a tiempo | 🔀 | #322 |
+| O4 | Engaños: la barra de Hisoka, los pasos de Illumi, tres enemigos corrientes y tu doble | 🔀 | #322 |
+| O5 | La lección de Hisoka | 🔀 | #322 |
 
 ### En paralelo
 
@@ -554,12 +568,43 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T195 | El buscador del Libro | #320 | 🔀 | Escribir «talisman», «cadena» o «coliseo». Las teclas y la cruz de borrar |
 | T196 | Una casa tranquila | #320 | 🔀 | Varias noches en casa y en la aldea del clan sin que salga nadie dentro |
 | T197 | La 0.7.0 en la 1.21.1 | #321 | 🔀 | Mundo nuevo, con GeckoLib para la 1.21.1. Vale lo pendiente de arriba: no hay que probarlo dos veces |
+| T198 | El In | #322 | 🔀 | Con la I, contra alguien que no te haya visto: que se quede buscando. Contra quien ya va a por ti: que diga que no se gasta |
+| T199 | La punzada | #322 | 🔀 | Hisoka, Illumi y Pouf. Si da tiempo a encender el Gyo, y si se nota de qué lado viene |
+| T200 | El Gyo a tiempo | #322 | 🔀 | Encenderlo nada más notar la punzada: el jefe se queda abierto |
+| T201 | El Gyo de 8 y 10 segundos | #322 | 🔀 | En general, y los sellos de la Selva Muda: esperan mientras se recarga |
+| T202 | Enemigos que esconden | #322 | 🔀 | Cazador Renegado, Asesino a Sueldo y Vidente de Pórpora. Que no cansen |
+| T203 | El doble | #322 | 🔀 | Con Manipulador o Especialista, lanzar con In mientras te persiguen |
+| T204 | *Lo que no ves* | #322 | 🔀 | La lección de Hisoka |
+| T205 | In entre jugadores | #322 | 🔀 | Con otra persona: que no vea tu Hatsu sin Gyo y que su barrera no lo devuelva |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-26 — Lo que ves puede ser mentira (#322)
+
+- **Pedido por el autor:** el In y el Gyo, la propuesta 5 de la comparativa.
+- **Hecho:** O1 a O5.
+- **Decidido por mi cuenta, por confirmar:** I1 a I4 del [diseño](DISENO-IN-GYO.md#lo-que-decides-tú).
+- **Encontrado de paso:** los sellos de la Selva Muda pedían 16 segundos de Gyo y duraba 15, así que sin Percepción no se encendían nunca. Ahora esperan mientras se recarga.
+- **Pruebas:** `InTests` y `ExpeditionTests.aSealWaitsForTheGyo`. `BossCheck` enciende el Gyo al notar la punzada, y falla si aun así se come lo escondido.
+- **Pedido por el autor:** comprobarlo todo antes de publicar, para que la 1.21.1 quede igual o mejor que la 1.21.4 (V5).
+- **El hueco que quedaba:** en una partida de un jugador Minecraft no escribe los mensajes entre el juego y el servidor, así que los 87 del mod no los había probado nadie, tampoco en la 1.21.4. Ahora cada
+  uno se escribe y se vuelve a leer con datos inventados (`WireTests`) y también en las pruebas del cliente (`network/Wire`), y la CI mete a dos clientes de verdad en un servidor con el `.jar` (`client/dev/ConnectedCheck`).
+- **Al viajar lejos se espera quieto a que aparezca el terreno** (`client/GroundWait`), que es lo que hacen las versiones de después.
+- **Lo que ha salido al comprobarlo:** los 87 mensajes llegan bien, y dos personas en un servidor se ven, se pegan, pelean con un jefe, viajan y vuelven sin perder nada. Los nombres largos del Continente
+  salían cortados por los lados (`client/hud/TitleFit`), y el viaje al despertar en el Palacio no esperaba al terreno.
+- **El polen escondido de Pouf podía caerte encima sin avisar:** si al soltarlo te quedaba un poco de Gyo, no había punzada, el Gyo se apagaba y la nube ya no se veía. Ahora lo que has visto lo sigues viendo, y si
+  no puedes mirar va a la vista (`InTests.whatYouSawStaysInSight`). Vale también para Hisoka, Illumi y los enemigos corrientes.
+- **Tres fallos eran del jugador de prueba:** tomaba por nueva una zona ya marcada, se quedaba parado delante en vez de rodearla, y entre un seto y la nube cambiaba de salida a cada paso y no salía. Los límites siguen iguales.
+- **Con otros mods:** Sodium pide NeoForge 21.1.262. El mod se compila con esa, y el `.jar` se sigue probando en la 21.1.213.
+  Con ellos puestos, la mena no se veía a través de la roca: pintan más tarde lo que va al búfer compartido. Ahora lleva el suyo. El resto de las fotos sale igual.
+- **El cuelgue al cerrar no es del mod:** un servidor y un cliente se quedaron en «Saving worlds». Se abrieron y cerraron 563 mundos, la mitad sin el mod ni GeckoLib, y el único que se colgó fue uno sin ellos (1 de 178, generando
+  terreno justo antes de cerrar). Minecraft espera para siempre a soltar un trozo de terreno que se quedó a medias (`ChunkMap.scheduleUnload`). Si vuelve a pasar en la CI, `ClosingWatch` dice dónde.
+- **Sin explicar:** Pap le dio cinco veces a quien esquiva en una partida larga, y en las siguientes, ninguna. Si vuelve a pasar, la línea `ALIENTO … golpes` dice con qué y desde dónde.
+- **Sin probar en juego:** T198–T205.
 
 ### 2026-12-26 — A la 1.21.1 (#321)
 
@@ -570,8 +615,8 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Encontrado al comparar las fotos:** en un mundo plano, el Coliseo se levantaba en lo alto de un cerro de cien bloques. La 1.21.1 dice siempre que el mar está a 63, sea como sea el mundo. Arreglado, y la prueba lo mira.
 - **Encontrado al comparar los números:** contra Numa, el jugador de prueba perdía en 5 segundos sin recibir un golpe. Venía de la corriente que sube a las islas, y la 1.21.1 conserva la velocidad al viajar:
   seguía subiendo hasta salirse de la guarida. Ahora se llega quieto a cualquier sitio, como en la 1.21.4.
-- **Buscándolo salió otro, este sí de quien juega:** las versiones de después esperan a que tu cliente tenga el terreno; la 1.21.1 no. Entrar en Pórpora, volver de un jefe o usar una baliza podía dejarte caer del mundo si ese
-  sitio no estaba cargado. Todos los viajes largos pasan ahora por `dimension/Landing`, que carga antes lo que se va a pisar y lo sostiene diez segundos, y hay una prueba de ello.
+- **Buscándolo salió otro:** las versiones de después esperan a que tu cliente tenga el terreno; la 1.21.1 no. Todos los viajes largos pasan ahora por `dimension/Landing`, que carga antes lo que se va a pisar y lo
+  sostiene diez segundos, y hay una prueba de ello. *(Corregido en #322: la caída del mundo solo le pasaba a la cámara de las fotos de la CI. A quien juega, el servidor lo devuelve a su sitio.)*
 - **En estudio:** una pasada de la CI se quedó diez minutos en «Guardando mundo» al salir recién llegado a Tierra Viva. No se ha repetido. La CI entra y sale ahora seis veces del Continente
   con el terreno a medias y, si vuelve a pasar, dice en qué está parado.
 - **Repaso final:** los 188 registros, los 4.169 textos de cada idioma, las 50 recetas, el botín, las estructuras y los 594 ajustes son los mismos en las dos versiones. Faltaba probar el `.jar` que se descarga

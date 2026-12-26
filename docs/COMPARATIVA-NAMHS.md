@@ -70,7 +70,7 @@ sí nos falta son razones para **volver** al terminar: eso lo dan los amigos y u
 
 ## Lo que propongo
 
-> **Hecho (#320):** las propuestas 1, 2, 3 y 4, y que nadie aparezca dentro de tu casa. **Aprobadas:** el In y el Gyo (5) y bajar a la 1.21.1.
+> **Hecho:** las propuestas 1, 2, 3 y 4, y que nadie aparezca dentro de tu casa (#320); bajar a la 1.21.1 (#321); y el [In y el Gyo](DISENO-IN-GYO.md), la 5 (#322).
 
 Ordenado por lo que da a cambio de lo que cuesta. **Pequeño** cabe en un PR con otras cosas; **mediano** es un PR; **grande** pide diseño antes y uno o dos PR.
 
