@@ -134,11 +134,17 @@ public final class ClashTests {
                 Stances.enter(p, cap, NenTechnique.TEN);
                 p.setDeltaMovement(Vec3.ZERO);
                 p.setHealth(p.getMaxHealth());
+                p.getFoodData().setFoodLevel(10); // con hambre no se cura solo
                 p.invulnerableTime = 0;
                 p.lookAt(EntityAnchorArgument.Anchor.EYES, (p == a ? b : a).getEyePosition());
                 Clashes.rested(p);
             }
         }
+
+        /** Sin conexión real nadie les hace avanzar. */
+        void tick() { for (ServerPlayer p : List.of(a, b)) if (isIn(p)) p.doTick(); }
+
+        private static boolean isIn(ServerPlayer p) { return p.server.getPlayerList().getPlayers().contains(p); }
 
         void charge() {
             CastAnim.beginCharge(a, tech);
@@ -154,7 +160,7 @@ public final class ClashTests {
 
         void done() {
             balls().forEach(NenProjectile::discard);
-            for (ServerPlayer p : List.of(a, b)) if (p.server.getPlayerList().getPlayers().contains(p)) p.server.getPlayerList().remove(p);
+            for (ServerPlayer p : List.of(a, b)) if (isIn(p)) p.server.getPlayerList().remove(p);
             helper.succeed();
         }
     }
@@ -172,6 +178,7 @@ public final class ClashTests {
         int max = d.tech.maxChargeTicks(), last = pace.end() + 60, round = max + 4 + last;
         int[] clock = {0};
         helper.onEachTick(() -> {
+            d.tick();
             int at = clock[0] % round, n = clock[0] / round, t = at - max - 4;
             clock[0]++;
             if (at == 0) {
@@ -222,6 +229,7 @@ public final class ClashTests {
         int max = d.tech.maxChargeTicks(), round = max + 24;
         int[] clock = {0};
         helper.onEachTick(() -> {
+            d.tick();
             int at = clock[0] % round, n = clock[0] / round;
             clock[0]++;
             if (at == 0) {
@@ -262,13 +270,14 @@ public final class ClashTests {
         int often = NenConfig.COMMON.clashRivalEvery.get(), charge = d.tech.maxChargeTicks();
         NenConfig.COMMON.clashRivalEvery.set(1);
         MentorEntity rival = Objects.requireNonNull(ModEntities.GON.get().spawn(d.level, BlockPos.containing(d.spot.add(0, 0, 4)), MobSpawnType.EVENT));
-        d.check(rival.startArenaBout(d.a, 1, 1, true), "No empieza el combate");
+        d.check(rival.startArenaBout(d.a, 2, 0.3, true), "No empieza el combate");
         Rhythm pace = pace();
         // Fuera, dentro, gana, pierde.
         int[] n = {0}, t = {-1}, clock = {0};
         boolean[] was = {false};
         float[] had = {0};
         helper.onEachTick(() -> {
+            d.tick();
             clock[0]++;
             boolean out = n[0] == 0;
             if (!was[0]) d.a.setHealth(d.a.getMaxHealth());
