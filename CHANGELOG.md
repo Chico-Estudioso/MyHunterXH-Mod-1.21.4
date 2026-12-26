@@ -28,6 +28,7 @@ Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la 
 - **La barra de vida de Hisoka miente** desde la mitad del combate, y los pasos de Illumi suenan donde no está. Con Gyo o En se acaba el engaño.
 - **Hisoka da otra lección:** *Lo que no ves*. Esquivar bolas escondidas con el Gyo encendido.
 - **Arreglado:** los sellos de la Selva Muda pedían más Gyo del que dura. Ahora esperan a que se recargue.
+- **Al llegar lejos, esperas quieto a que aparezca el terreno.** Antes te hundías en lo que aún no se veía.
 
 ## [0.89.0] — 2026-12-26 — A la 1.21.1
 
