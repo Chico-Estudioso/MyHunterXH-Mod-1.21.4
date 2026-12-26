@@ -36,6 +36,7 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 15. **Postura al cargar**: cada `HatsuTechnique` nueva se añade a `hatsu/CastFocus` o la CI falla.
 16. **Pantallas**: `renderBackground` al principio, `super.render` al final, y todo dentro de 480×270. Una pantalla nueva se añade
     a `client/dev/ClientCheck`, que la fotografía en la CI (trabajo `cliente`, en cuatro partes a la vez). Mirar la foto antes de darla por buena.
+    Lo que cambie el estado del dibujo (ver a través de la roca) lleva su propio búfer: Iris y otros pintan el compartido más tarde (`NenOreRevealHandler`).
 17. **Bloques de quita y pon** (salas, arenas): con `story/BlockKeeper`, que devuelve también lo que guardaran los cofres.
 18. **Qué toca ahora**: `story/StoryGuide` es la única fuente. Un arco nuevo añade ahí sus pasos.
 

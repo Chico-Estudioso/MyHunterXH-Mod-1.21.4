@@ -600,6 +600,7 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
   no puedes mirar va a la vista (`InTests.whatYouSawStaysInSight`). Vale también para Hisoka, Illumi y los enemigos corrientes.
 - **Dos fallos eran del jugador de prueba:** tomaba por nueva una zona ya marcada, y luego se quedaba parado delante en vez de rodearla. Los límites siguen iguales.
 - **Con otros mods:** Sodium pide NeoForge 21.1.262. El mod se compila con esa, y el `.jar` se sigue probando en la 21.1.213.
+  Con ellos puestos, la mena no se veía a través de la roca: pintan más tarde lo que va al búfer compartido. Ahora lleva el suyo. El resto de las fotos sale igual.
 - **Abierto:** un servidor se quedó una vez en «Saving worlds» al cerrar. Abrir y cerrar 220 veces, la mitad sin el mod, no lo repite.
 - **Sin explicar:** Pap le dio cinco veces a quien esquiva en una partida larga, y en las siguientes, ninguna. Si vuelve a pasar, la línea `ALIENTO … golpes` dice con qué y desde dónde.
 - **Sin probar en juego:** T198–T205.

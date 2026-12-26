@@ -101,6 +101,7 @@ jobs:
         include:
           - { parte: pantallas, mods: con mods }
           - { parte: guaridas, mods: con mods }
+          - { parte: mundo, mods: con mods }
     steps:
       - name: Checkout
         uses: actions/checkout@v4

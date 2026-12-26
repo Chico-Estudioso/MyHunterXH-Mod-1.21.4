@@ -1,8 +1,9 @@
 package com.myhunterxh.client.render;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.Tesselator;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.block.MineralOreBlock;
 import com.myhunterxh.common.config.NenConfig;
@@ -12,7 +13,6 @@ import com.myhunterxh.common.registry.ModEffects;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.technique.GyoHandler;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -79,8 +79,8 @@ public final class NenOreRevealHandler {
 
         Vec3 camPos = event.getCamera().getPosition();
         PoseStack pose = event.getPoseStack();
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        VertexConsumer vc = buffers.getBuffer(NenRenderTypes.ORE_REVEAL_LINES);
+        // Con un búfer propio y en el momento: el compartido lo cambian otros mods, que lo pintan más tarde y ya detrás de la roca.
+        BufferBuilder vc = Tesselator.getInstance().begin(NenRenderTypes.ORE_REVEAL_LINES.mode(), NenRenderTypes.ORE_REVEAL_LINES.format());
 
         pose.pushPose();
         pose.translate(-camPos.x, -camPos.y, -camPos.z);
@@ -95,10 +95,8 @@ public final class NenOreRevealHandler {
                     r, g, b, 0.85F);
         }
         pose.popPose();
-        // En este momento la profundidad sigue encendida, y NO_DEPTH_TEST no la apaga: solo da por hecho que lo está.
-        RenderSystem.disableDepthTest();
-        buffers.endBatch(NenRenderTypes.ORE_REVEAL_LINES);
-        RenderSystem.enableDepthTest();
+        MeshData mesh = vc.build();
+        if (mesh != null) NenRenderTypes.ORE_REVEAL_LINES.draw(mesh);
     }
 
     private static int mineral(BlockState s) {
