@@ -185,12 +185,14 @@ final class ConnectedCheck {
             send(new StartChargePacket(CLASHING));
         });
         until("no puede chocar con quien está cargando enfrente", 160, () -> ClientClash.readyFor() >= 0, () -> send(new ChargedHatsuPacket(CLASHING, 40)));
-        until("sueltan los dos y no chocan", 60, ClientClash::isOn, () -> { });
+        // Sin esperar de más: el primer compás llega antes de un segundo.
+        ClientCheck.when(ClientClash::isOn, 60, () -> { if (!ClientClash.isOn()) ClientCheck.error("sueltan los dos y no chocan"); }, 0);
         for (int i = 1; i <= NenConfig.COMMON.clashBeats.get(); i++) {
             int beat = i;
             ClientCheck.when(() -> ClientClash.isAt(beat), 40, () -> {
-                ClientClash.press();
-                if (beat == 3) ClientCheck.photo(mc, "red-choque");
+                if (ClientClash.isAt(beat)) ClientClash.press();
+                // En el último: hacer la foto para un momento el juego y descuadraría el siguiente.
+                if (beat == NenConfig.COMMON.clashBeats.get()) ClientCheck.photo(mc, "red-choque");
             }, 0);
         }
         until("lleva bien el compás y no gana", 80, () -> ClientClash.state() == ClashPacket.State.WON, () -> { });

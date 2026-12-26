@@ -1337,14 +1337,11 @@ public final class ClientCheck {
             photo(mc, "choque-suelta");
             PacketDistributor.sendToServer(new ChargedHatsuPacket("nen_ball", 40));
         }, 0);
-        beat(mc, 1);
-        beat(mc, 2);
+        for (int i = 1; i <= 4; i++) beat(mc, i); // y el quinto se deja pasar: las fotos paran un momento el juego
         then(4, () -> photo(mc, "choque"));
         then(1, () -> above(mc));
         then(2, () -> photo(mc, "choque-arriba"));
         then(0, () -> inside(mc));
-        beat(mc, 4);
-        beat(mc, 5);
         when(() -> ClientClash.state() == ClashPacket.State.WON, 60, () -> {
             if (ClientClash.state() != ClashPacket.State.WON) error("choque: acaba en " + ClientClash.state());
         }, 0);
@@ -1353,7 +1350,7 @@ public final class ClientCheck {
     }
 
     /** Pulsa en ese compás. */
-    private static void beat(Minecraft mc, int beat) { when(() -> ClientClash.isAt(beat), 60, ClientClash::press, 0); }
+    private static void beat(Minecraft mc, int beat) { when(() -> ClientClash.isAt(beat), 60, () -> { if (ClientClash.isAt(beat)) ClientClash.press(); }, 0); }
 
     /** Los que se entienden mejor cuando ya han empezado. */
     private static final Map<String, Integer> LATE = Map.of("shadow_needle", 30, "decoys", 40, "doctor_blythe", 45, "serve", 28,
