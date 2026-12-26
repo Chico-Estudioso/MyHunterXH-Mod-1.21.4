@@ -45,3 +45,5 @@ Esta carpeta **NO se empaqueta en el mod** (está fuera de `src/`); es solo mate
 
 - **`fusion_icons/`** — iconos de la forma híbrida.
 - **`sounds/`** — los sonidos del mod. `python3 art_templates/sounds/generar.py` los escribe en su sitio; `--lista` dice cuánto dura y cuánto suena cada uno.
+- **`player_animations/`** — los gestos y posturas del jugador, en primera y en tercera persona. Se abren con Blockbench.
+- **`hud/`** — los corazones que se tiñen según la vida.

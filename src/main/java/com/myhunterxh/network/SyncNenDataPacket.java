@@ -443,7 +443,8 @@ public record SyncNenDataPacket(
                 buf.readUtf(),
                 buf.readNbt(),
                 buf.readNbt(),
-                buf.readNbt());
+                buf.readNbt(),
+                buf.readVarInt());
     }
 
     private static List<Integer> readIntList(RegistryFriendlyByteBuf buf) {

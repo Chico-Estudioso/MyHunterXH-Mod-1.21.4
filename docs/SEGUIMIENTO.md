@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| **Recién hecho** | La [marca de caza](DISENO-CAZA-Y-PRESTIGIO.md#la-marca-de-caza): eliges a qué presa vas (#326). Antes, [alguien de tu clan va contigo](DISENO-ACOMPANANTE.md) y [un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
-| **Siguiente** | De la [comparativa](COMPARATIVA-NAMHS.md) solo queda la 8, la bestia que habla: tiene [borrador](GUION-BESTIAS.md) y espera a que el autor lo confirme |
-| **Después** | Razas, tu origen y un mundo con más cosas: bloque del autor del 2026-12-26, ya [estructurado](PROPUESTA-RAZAS-Y-MUNDO.md). **No empezar nada hasta que lo confirme** · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench |
-| **Esperando al autor** | Nueve de las [doce decisiones](PROPUESTA-RAZAS-Y-MUNDO.md#lo-que-necesito-que-decidas) de razas y mundo · que avise para preparar el próximo ejecutable: hasta entonces se sigue en la 1.21.1 sin publicar (2026-12-26) · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T234 |
+| **Recién hecho** | Fase 1 del bloque de razas y mundo: [interruptores, gestos, corazones y estandarte del clan](DISENO-AJUSTES.md) (#327). Antes, la [marca de caza](DISENO-CAZA-Y-PRESTIGIO.md#la-marca-de-caza): eliges a qué presa vas (#326). Antes, [alguien de tu clan va contigo](DISENO-ACOMPANANTE.md) y [un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
+| **Siguiente** | La [fase 2](PROPUESTA-RAZAS-Y-MUNDO.md#en-qué-orden): llamadas del Teléfono en 3D. Después, estructuras y texturas viejas (3), escuadrones (4) y el mundo entre Pórpora y el Continente (5). Ninguna toca la historia |
+| **Después** | Fases 6 a 11: razas, tu origen y lo demás. **No empezar lo que dependa de una decisión sin confirmar** · la escena de la R2, en cuanto confirme L2–L5 · la bestia que habla ([borrador](GUION-BESTIAS.md)) · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench |
+| **Esperando al autor** | Siete de las [doce decisiones](PROPUESTA-RAZAS-Y-MUNDO.md#lo-que-necesito-que-decidas) de razas y mundo: R4 y R6–R11. **Recordarle la R7** al acabar un bloque grande, como pidió · L2–L6 del [primer renacer](GUION-PRIMER-RENACER.md) · que avise para preparar el próximo ejecutable: hasta entonces se sigue en la 1.21.1 sin publicar (2026-12-26) · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T240 |
 
 ## Cómo se lee
 
@@ -410,6 +410,17 @@ Idea del autor. Diseño: [`DISENO-CAZA-Y-PRESTIGIO.md`](DISENO-CAZA-Y-PRESTIGIO.
 | MA2 | El cuchillo marca mientras no haya Gyo, y así solo da para cuatro presas | 🔀 | #326 |
 | MA3 | Marca de manada, truco de Mauro | 🔀 | #326 |
 
+### Bloque 31 — Interruptores, gestos, corazones y estandarte
+
+Fase 1 del bloque de [razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md). Diseño: [`DISENO-AJUSTES.md`](DISENO-AJUSTES.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| AJ1 | Apagar la Mau y el Shu, sin saltarse la recarga | 🔀 | #327 |
+| AJ2 | Un gesto para cada Mau y otro para el Shu, en primera y en tercera persona | 🔀 | #327 |
+| AJ3 | Los corazones en una fila que cambia de color | 🔀 | #327 |
+| AJ4 | El estandarte del clan, hecho en el telar y colgado en todos sus edificios | 🔀 | #327 |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -670,12 +681,29 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T232 | Marcar con el Gyo | #326 | 🔀 | Encenderlo y aguantarle la mirada a un animal hasta que se cierre el círculo. ¿Se ve bien? ¿Dos segundos es mucho o poco? ¿Se marca algo sin querer? |
 | T233 | Marcar y atacar por sorpresa | #326 | 🔀 | Marcarla, pasar a Zetsu y atacar: el cuerpo dice que no te vio venir |
 | T234 | Marca de manada | #326 | 🔀 | Aprenderla con Mauro y mirar a una vaca de un rebaño. Agachándote, solo esa |
+| T235 | Apagar la Mau y el Shu | #327 | 🔀 | En sus pantallas, arriba a la derecha. Apagados, usar agachado un cofre o algo de otro mod. ¿Hace lo suyo? |
+| T236 | Shu solo en armas | #327 | 🔀 | Agachado: comer, disparar un arco y abrir un cofre con la espada ya recubierta |
+| T237 | Los gestos de la Mau | #327 | 🔀 | Con F5 y en primera persona. ¿Se nota cuál es cuál? ¿Alguno estorba al pelear? |
+| T238 | El gesto del Shu | #327 | 🔀 | Recubrir una espada y atacar a medias: el golpe no espera |
+| T239 | Muchos corazones | #327 | 🔀 | Con más de diez, y luego con más de veinte. ¿Se entiende el color? ¿Se lee el número? |
+| T240 | El estandarte del clan | #327 | 🔀 | Hacer uno en el telar y elegirlo en la Sede. Mirar las fachadas y dentro de una casa. En un clan que ya existía, también |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-26 — Interruptores, gestos, corazones y estandarte (#327)
+
+- **Hecho:** AJ1 a AJ4, la primera de las once fases del bloque de razas y mundo.
+- **Confirmado por el autor:** el orden (R12) y que un personaje de la aventura vea al jugador renacer (R2, que es la L1). Falta que confirme L2–L5 para construir esa escena.
+- **Decidido:** la recarga de la Mau la sigue llevando el servidor, así que apagarla y encenderla no la acorta. Era lo que preocupaba al autor.
+- **Decidido:** el gesto del Shu se corta si atacas. Una animación que frena un golpe es un castigo por usar el Shu.
+- **Decidido:** el estandarte sale del telar de Minecraft, sin editor propio. Ya hay uno muy bueno, y quien lo hizo antes ya lo tiene. Elegirlo no lo gasta.
+- **Arreglado:** la Mau también abría el cofre, el clic se perdía con la Mau recargando, el Shu no dejaba comer ni disparar agachado, y recubrir un arma con el Sello le quitaba lo permanente.
+- **Pruebas:** `AdjustTests` (interruptores, qué admite Shu, corazones, de dónde cuelga cada estandarte) y `ClanTests.village`, que lo cambia en un pueblo entero.
+- **Sin probar en juego:** T235–T240.
 
 ### 2026-12-26 — La marca de caza (#326)
 

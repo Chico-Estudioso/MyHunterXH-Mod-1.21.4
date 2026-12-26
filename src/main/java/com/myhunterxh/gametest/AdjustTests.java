@@ -82,7 +82,7 @@ public final class AdjustTests {
         NenCapability copy = new NenCapability();
         copy.copyFrom(cap);
         if (!QuickUse.SHU.isOff(copy)) helper.fail("Se pierde al morir");
-        CompoundTag saved = cap.serializeNBT(p.registryAccess());
+        CompoundTag saved = ((NenCapability) cap).serializeNBT(p.registryAccess());
         NenCapability loaded = new NenCapability();
         loaded.deserializeNBT(p.registryAccess(), saved);
         if (!QuickUse.SHU.isOff(loaded) || QuickUse.MAU.isOff(loaded)) helper.fail("Se pierde al guardar la partida");

@@ -12,7 +12,7 @@ Agachado y clic derecho es un gesto que usan muchos mods. Ahora cada uno decide 
 - Un arma con el [Sello de Shu](DISENO-SHU-APLICACIONES.md) sigue con su aura puesta: eso no es un gesto.
 - Se guardan con la partida y no se pierden ni al morir ni al renacer.
 
-De paso, tres cosas que molestaban sin apagar nada:
+De paso, cuatro cosas que molestaban sin apagar nada:
 
 | Antes | Ahora |
 |---|---|
@@ -43,7 +43,7 @@ Las animaciones se abren con Blockbench. Salen de `art_templates/player_animatio
 Con más de diez corazones, en vez de amontonar filas, **hay una sola que cambia de color**: rojo, naranja, dorado, verde, cian, azul, violeta y rosa. Cada color son diez corazones más, y dentro de la fila uno se funde con el siguiente.
 
 - Al perder vida, debajo de un color asoma el anterior.
-- El número va a la izquierda, con el máximo.
+- El número va en pequeño entre los corazones y la comida, con el máximo: `38/50`.
 - El veneno, el marchitamiento, el frío, el parpadeo al recibir un golpe y la ola de regeneración se ven como siempre.
 - La absorción tiene su propia fila, encima.
 - Con diez corazones o menos no cambia nada. Se quita en la configuración: `single_row_hearts`.

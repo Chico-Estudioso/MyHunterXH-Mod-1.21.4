@@ -140,6 +140,9 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     `BlockKeeper.fade`. **Ignorarlo no cuesta nada.** Lo que se dice de alguien, `Happenings.say`; lo que cuesta algo en una tienda, solo `ShopCatalog.price`: comprar para vender no puede dar dinero (`HappeningTests` lo mira). Quien no pelea es `WorldNpcEntity.isCivilian`. Mirar las líneas `SUCESO`. Para probar: `/hxh suceso <cuál>` y `/hxh rumor bien|mal|nada`.
 50. **Alguien de tu clan va contigo** (`company/Escort`, `docs/DISENO-ACOMPANANTE.md`): lo que hace en el mundo está ahí y solo ahí; quién es, en `Member`, con `away == Member.ESCORT`. **No remata, no pega más del 25 % y no muere.** Donde pelear sea cosa de quien juega,
     se aparta: un sitio nuevo así se añade a `stepsAside`. La mochila es de quien fundó el clan (`Clans.pack`). Mirar las líneas `ESCOLTA`. Para probar: `/hxh clan contigo <tipo>`.
+51. **Gestos rápidos, corazones y estandarte** (`docs/DISENO-AJUSTES.md`): algo que salte agachado y con clic derecho se pregunta antes a `nen/QuickUse`, que es donde se apaga, y no se come el clic si no hace nada. Una Mau nueva se apunta en
+    `CastFocus.BY_MAU`; un gesto nuevo, en `CastFocus`, en `art_templates/player_animations/generar.py` y en la foto `quick` de `ClientCheck`. Un gesto nunca frena un golpe. Cómo se pinta la vida lo dice solo `HeartRow`. El estandarte del clan es
+    `company/Flag` y lo cuelga `Works.hang`: un edificio nuevo dice en su plano de dónde, con `flag(x, y, z, cara)`, o `AdjustTests` falla.
 
 ## Estado del proyecto (traspaso de sesión)
 
