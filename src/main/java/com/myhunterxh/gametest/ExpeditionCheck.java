@@ -254,18 +254,15 @@ final class ExpeditionCheck {
             BossCheck.dress(LEVEL, true);
             StoryDialogue.clear(p());
             expect.accept(ExpeditionAccess.refusal(p(), site.x, site.z) == null, "Expedición: no se puede entrar en " + realm.id);
+            load(site);
             stand(site, 0, 9);
             ExpeditionEvents.challenge(p(), site);
             expect.accept(trial() == null, "Expedición: la guarida de " + realm.id + " se abre sin sellos");
             Districts.seals(realm).forEach(state()::light);
         }));
-        // También el suelo que pisa: si aún no está, se cae mientras espera y pierde por alejarse.
         steps.add(until("no se genera la guarida de " + realm.id, 2_000, () -> p().serverLevel().getBlockState(new BlockPos(site.x, site.floor + LairPlan.ALTAR_Y, site.z))
-                .is(ContinentBlocks.CALAMITY_ALTAR.get()) && p().serverLevel().getChunk(site.x >> 4, site.z + 9 >> 4) != null));
-        steps.add(once(() -> {
-            stand(site, 0, 9);
-            start(realm, site);
-        }));
+                .is(ContinentBlocks.CALAMITY_ALTAR.get())));
+        steps.add(once(() -> start(realm, site)));
         steps.add(() -> play(realm, site, false));
         steps.add(once(() -> {
             expect.accept(!state().hasBreath(realm), "Expedición: a " + realm.calamity + " se le gana sin moverse");
@@ -303,6 +300,7 @@ final class ExpeditionCheck {
             awake = false;
             expect.accept(cap().nameless().owns(tint), "Expedición: no se puede con " + realm.calamity + " despierta, o no da su color");
             expect.accept(p().getInventory().countItem(Mineral.ECOLITA.item()) > 0, "Expedición: " + realm.calamity + " despierta no da minerales");
+            hold(false);
         }));
     }
 
@@ -322,6 +320,8 @@ final class ExpeditionCheck {
         ServerPlayer p = p();
         ticks++;
         if (b == null || ticks > 5_000) {
+            if (!good && hits == 0) MyHunterXH.LOGGER.error("ISLA: se queda quieto en {}, a {} bloques del altar", p.blockPosition().toShortString(),
+                    (int) Math.sqrt(p.blockPosition().distSqr(new BlockPos(site.x, site.floor, site.z))));
             boolean won = awake ? cap().nameless().owns(Offering.tint(realm).id) : state().hasBreath(realm);
             MyHunterXH.LOGGER.info("ALIENTO {} {}: {} en {} s, {} golpes, llega a tener {} % de vida", realm.calamity, awake ? "despierta" : good ? "jugando" : "quieto",
                     won ? "gana" : "pierde", ticks / 20, hits, percent(low));

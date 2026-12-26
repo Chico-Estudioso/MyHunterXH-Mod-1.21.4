@@ -13,6 +13,7 @@ import com.myhunterxh.client.render.PlotPlacer;
 import com.myhunterxh.client.screen.ClanNameScreen;
 import com.myhunterxh.client.screen.ClanScreen;
 import com.myhunterxh.dimension.Landing;
+import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import com.myhunterxh.client.screen.ColiseumScreen;
 import com.myhunterxh.client.screen.HuntmasterScreen;
@@ -185,7 +186,9 @@ import com.myhunterxh.shu.ShuCategory;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -254,6 +257,8 @@ public final class ClientCheck {
     private static final List<String> ERRORS = new ArrayList<>();
     private static boolean creating;
     private static boolean planned;
+    private static boolean leaving;
+    private static int worlds;
     private static int step;
     private static int waited;
     private static int total;
@@ -268,7 +273,7 @@ public final class ClientCheck {
 
     @SubscribeEvent
     public static void onTick(final ClientTickEvent.Post event) {
-        if (!ON) return;
+        if (!ON || leaving) return;
         Minecraft mc = Minecraft.getInstance();
         if (++total > MAX_TICKS) {
             error("No ha terminado a tiempo (paso " + step + " de " + STEPS.size() + ")");
@@ -301,9 +306,10 @@ public final class ClientCheck {
 
     private static void createWorld(Minecraft mc) {
         WorldDataConfiguration data = WorldDataConfiguration.DEFAULT;
-        LevelSettings settings = new LevelSettings("prueba", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
+        String name = worlds++ == 0 ? "prueba" : "prueba" + worlds;
+        LevelSettings settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
                 new GameRules(), data);
-        mc.createWorldOpenFlows().createFreshLevel("prueba", settings, new WorldOptions(287L, true, false),
+        mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(287L, true, false),
                 ClientCheck::dimensions, mc.screen);
     }
 
@@ -332,33 +338,7 @@ public final class ClientCheck {
     }
 
     private static void plan(Minecraft mc) {
-        then(40, () -> {
-            mc.setScreen(null);
-            server(p -> {
-                p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSuppressedOutput(),
-                        "time set 4000");
-                p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSuppressedOutput(),
-                        "gamerule doDaylightCycle false");
-                INenCapability cap = NenCapabilityProvider.get(p);
-                cap.stars().setEnrolled(false); // las pruebas de estrella tienen sus fotos: el resto, con el rango de su nivel
-                cap.setCharacterCreated(true);
-                cap.setNenUnlocked(true);
-                cap.setExamCompleted(true);
-                cap.setNenType(NenType.ENHANCER);
-                cap.setHunterXP(NenProgression.xpForLevel(60));
-                cap.setJenny(25_000);
-                NenProgression.recalculate(cap);
-                cap.setCurrentAura(cap.getMaxAura());
-                List<String> known = new ArrayList<>();
-                HatsuRegistry.all().forEach(t -> known.add(t.id()));
-                known.forEach(cap::learnHatsu);
-                cap.setEquippedHatsus(known.subList(0, 8));
-                cap.markBossDefeated("illumi"); // abre el Creador
-                int n = 0;
-                for (CardDef c : Cards.all()) if (n++ % 3 != 2) cap.addCard(c.id(), 1 + n % 3); // un álbum con huecos
-                NenCapabilityProvider.sync(p);
-            });
-        });
+        settle(mc);
         then(60, () -> {
             mc.setScreen(null);
             Vec3 at = mc.player.position();
@@ -386,18 +366,68 @@ public final class ClientCheck {
         then(10, () -> finish(mc));
     }
 
+    /** Recién llegado a un mundo: con el personaje hecho, nivel 60 y todos los Hatsus. */
+    private static void settle(Minecraft mc) {
+        then(40, () -> {
+            mc.setScreen(null);
+            server(p -> {
+                p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSuppressedOutput(),
+                        "time set 4000");
+                p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSuppressedOutput(),
+                        "gamerule doDaylightCycle false");
+                INenCapability cap = NenCapabilityProvider.get(p);
+                cap.stars().setEnrolled(false); // las pruebas de estrella tienen sus fotos: el resto, con el rango de su nivel
+                cap.setCharacterCreated(true);
+                cap.setNenUnlocked(true);
+                cap.setExamCompleted(true);
+                cap.setNenType(NenType.ENHANCER);
+                cap.setHunterXP(NenProgression.xpForLevel(60));
+                cap.setJenny(25_000);
+                NenProgression.recalculate(cap);
+                cap.setCurrentAura(cap.getMaxAura());
+                List<String> known = new ArrayList<>();
+                HatsuRegistry.all().forEach(t -> known.add(t.id()));
+                known.forEach(cap::learnHatsu);
+                cap.setEquippedHatsus(known.subList(0, 8));
+                cap.markBossDefeated("illumi"); // abre el Creador
+                int n = 0;
+                for (CardDef c : Cards.all()) if (n++ % 3 != 2) cap.addCard(c.id(), 1 + n % 3); // un álbum con huecos
+                NenCapabilityProvider.sync(p);
+            });
+        });
+    }
+
     private static boolean does(String part) { return ALL || PART.equals(part); }
 
-    /** Llegar a un sitio nuevo del Continente y cerrar la partida con el terreno a medio hacer. Tiene que cerrarse igual: lo mira {@link ClosingWatch}. */
+    /** Segundos entre llegar a un sitio nuevo y cerrar la partida, una vuelta con cada uno: cambia lo que queda a medio generar. */
+    private static final int[] LEAVE_AFTER = {1, 3, 6, 10, 14, 18};
+
+    /** Llegar a un sitio nuevo del Continente y cerrar la partida con el terreno a medias. Tiene que cerrarse igual: lo mira {@link ClosingWatch}. */
     private static void closing(Minecraft mc) {
-        then(40, () -> see(mc, 12));
-        for (String id : List.of("maravilla_mar_colgante", "maravilla_tierra_viva")) {
-            then(60, () -> server(p -> {
-                p.setGameMode(GameType.CREATIVE);
-                if (!ExpeditionAccess.visit(p, ContinentSite.byId(id))) error("No se puede ir a " + id);
-            }));
+        for (int seconds : LEAVE_AFTER) {
+            if (seconds != LEAVE_AFTER[0]) settle(mc);
+            then(40, () -> see(mc, 12));
+            for (String id : List.of("maravilla_mar_colgante", "maravilla_tierra_viva")) {
+                then(60, () -> server(p -> {
+                    p.setGameMode(GameType.CREATIVE);
+                    if (!ExpeditionAccess.visit(p, ContinentSite.byId(id))) error("No se puede ir a " + id);
+                }));
+            }
+            then(seconds * 20, () -> leave(mc, seconds));
         }
-        then(40, () -> { });
+    }
+
+    /** Lo mismo que «Guardar y salir al título», y otra partida nueva a continuación. */
+    private static void leave(Minecraft mc, int seconds) {
+        long from = Util.getMillis();
+        ClosingWatch.start(mc.getSingleplayerServer(), "CLIENTE");
+        leaving = true;
+        mc.level.disconnect();
+        mc.disconnect(new GenericMessageScreen(Component.translatable("menu.savingLevel"))); // no vuelve hasta que el servidor ha acabado
+        mc.setScreen(new TitleScreen());
+        leaving = false;
+        creating = false;
+        MyHunterXH.LOGGER.info("CIERRE a los {} s de llegar: {} ms", seconds, Util.getMillis() - from);
     }
 
     /** Las posturas, las pantallas, la túnica y los jefes en su arena. */

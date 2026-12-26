@@ -192,7 +192,13 @@ public final class ComfortTests {
             if (level.getChunkSource().getChunkNow(x, z) == null) helper.fail("Se llega antes que el terreno de " + x + ", " + z);
         }
         if (p.chunkPosition().x != cx || p.chunkPosition().z != cz) helper.fail("No se llega: " + p.position());
+        // Sin nadie que lo sostenga, el suelo tiene que seguir ahí mientras el jugador tarda en hacerlo. Minecraft lo soltaría en cinco ticks.
         p.server.getPlayerList().remove(p);
-        helper.succeed();
+        helper.runAfterDelay(60, () -> {
+            for (int x = cx - 1; x <= cx; x++) for (int z = cz - 1; z <= cz; z++) {
+                if (level.getChunkSource().getChunkNow(x, z) == null) helper.fail("El suelo se suelta antes de tiempo en " + x + ", " + z);
+            }
+            helper.succeed();
+        });
     }
 }
