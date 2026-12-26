@@ -78,7 +78,7 @@ public final class BossArena {
     }
 
     /** El cerebro de un jefe concreto, o de quien creó esta copia o marioneta. */
-    static BossBrain brainOf(Entity entity) {
+    public static BossBrain brainOf(Entity entity) {
         for (BossFight fight : ACTIVE.values()) {
             if (fight.boss == entity || fight.brain.spawned().contains(entity)) return fight.brain;
         }
