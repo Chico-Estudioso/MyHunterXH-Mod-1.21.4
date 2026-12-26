@@ -52,7 +52,7 @@ public record Speaker(String name, int color, String face, Kind kind, boolean ph
         person("Subastador", "", false);
         for (String voice : new String[] {"Voz", "Voz de la isla", "La grieta", "Rhoe", "Beyra"}) KNOWN.put(voice, new Known("", Kind.VOICE, false));
         for (String note : new String[] {"Cuaderno de Dorn", "Dorn's notebook", "Hoja de Beyra", "Beyra's page"}) KNOWN.put(note, new Known("", Kind.NOTE, false));
-        for (String next : new String[] {"Objetivo", "Objective"}) KNOWN.put(next, new Known("", Kind.NEXT, false));
+        for (String next : new String[] {"Objetivo", "Goal", "Objective"}) KNOWN.put(next, new Known("", Kind.NEXT, false));
         for (String tip : new String[] {"Consejo", "Tip", "Historia", "Story"}) KNOWN.put(tip, new Known("", Kind.TIP, false));
     }
 
