@@ -445,8 +445,9 @@ public final class HatsuTests {
             if (s.spent <= 0) missing += " no gasta aura;";
             if (tech.cooldownTicks() > 0) missing += s.sees("recarga");
             // Esconder con In uno que no toca a nadie sería gastarlo en nada.
-            boolean touches = s.lostA + s.lostB > 0 || !s.onFoe.isEmpty() || !s.onOther.isEmpty() || s.pulled > 0.5;
-            if (!touches && !InHandler.PLAIN.contains(tech.id())) missing += " no toca a nadie y no está en InHandler.PLAIN;";
+            boolean touches = s.lostA + s.lostB > 0 || !s.onFoe.isEmpty() || !s.onOther.isEmpty();
+            if (!touches && s.pulled <= 0.5 && !InHandler.PLAIN.contains(tech.id())) missing += " no toca a nadie y no está en InHandler.PLAIN;";
+            // Que se mueva no cuenta aquí: un doble que pasea también empuja al que se cruza.
             if (touches && InHandler.PLAIN.contains(tech.id())) missing += " toca a alguien y está en InHandler.PLAIN;";
             s.saw.remove("recarga");
             // Entre los dos: una salva teledirigida puede irse entera al de al lado, que está igual de cerca.

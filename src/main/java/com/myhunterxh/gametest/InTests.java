@@ -42,7 +42,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.util.List;
 import java.util.Objects;
 
-/** El In y el Gyo: lo escondido no se ve ni se sabe de quién es, no se gasta para nada, y mirar a tiempo se premia. */
+/**
+ * El In y el Gyo: lo escondido no se ve ni se sabe de quién es, no se gasta para nada, y mirar a tiempo se premia. Cada prueba va sola: las
+ * salas están a doce bloques y se verían unas a otras.
+ */
 @GameTestHolder(MyHunterXH.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class InTests {
@@ -131,7 +134,7 @@ public final class InTests {
     }
 
     /** Un golpe a la vista le dice a quién mirar. Escondido, no: ni quién ha sido ni a por quién ir durante tres segundos. */
-    @GameTest(template = FLOOR, batch = "in", timeoutTicks = 400)
+    @GameTest(template = FLOOR, batch = "in_quien", timeoutTicks = 400)
     public static void theyDoNotKnowWhoItWas(GameTestHelper helper) {
         Yard y = new Yard(helper, NenType.EMITTER);
         int lost = NenConfig.COMMON.inLostTicks.get();
@@ -175,7 +178,7 @@ public final class InTests {
     }
 
     /** Las partículas de lo escondido solo le llegan a quien lo lanza y a quien mira con Gyo. */
-    @GameTest(template = FLOOR, batch = "in", timeoutTicks = 100)
+    @GameTest(template = FLOOR, batch = "in_verlo", timeoutTicks = 100)
     public static void onlyGyoSeesIt(GameTestHelper helper) {
         Yard y = new Yard(helper, NenType.EMITTER);
         ServerPlayer other = y.join(y.spot.add(1, 0, 1));
@@ -195,7 +198,7 @@ public final class InTests {
     }
 
     /** No se gasta para nada: ni al soltarlo, ni si ya van a por ti, ni con lo que solo te toca a ti, ni con el primer toque de dos. */
-    @GameTest(template = FLOOR, batch = "in", timeoutTicks = 100)
+    @GameTest(template = FLOOR, batch = "in_gasto", timeoutTicks = 100)
     public static void itIsNeverWasted(GameTestHelper helper) {
         Yard y = new Yard(helper, NenType.ENHANCER);
         HatsuTechnique self = y.ready("muscle_reinforce");
@@ -223,7 +226,7 @@ public final class InTests {
     }
 
     /** Quien manipula deja un doble suyo, y quien iba a por él va a por el doble. */
-    @GameTest(template = FLOOR, batch = "in", timeoutTicks = 100)
+    @GameTest(template = FLOOR, batch = "in_doble", timeoutTicks = 100)
     public static void aDoubleStaysBehind(GameTestHelper helper) {
         Yard y = new Yard(helper, NenType.MANIPULATOR);
         HatsuTechnique ball = y.ready("nen_ball");
@@ -236,7 +239,7 @@ public final class InTests {
     }
 
     /** Encender el Gyo nada más notar la punzada deja abierto a quien engaña. Tarde, solo sirve para ver. */
-    @GameTest(template = FLOOR, batch = "in", timeoutTicks = 200)
+    @GameTest(template = FLOOR, batch = "in_gyo", timeoutTicks = 200)
     public static void lookingInTimePays(GameTestHelper helper) {
         Yard y = new Yard(helper, NenType.ENHANCER);
         int late = NenConfig.COMMON.inTimelyTicks.get() + 5;
@@ -257,7 +260,7 @@ public final class InTests {
     }
 
     /** Un cazador renegado esconde el golpe, avisa con la punzada y da en el sitio. A quien aún no tiene Gyo no se le hace. */
-    @GameTest(template = FLOOR, batch = "in", timeoutTicks = 600)
+    @GameTest(template = FLOOR, batch = "in_enemigos", timeoutTicks = 600)
     public static void someFoesHideTheirs(GameTestHelper helper) {
         Yard y = new Yard(helper, NenType.ENHANCER);
         double chance = NenConfig.COMMON.inFoeChance.get();
@@ -265,8 +268,10 @@ public final class InTests {
         y.check(Prick.canAnswer(y.p), "A nivel " + LEVEL + " no podría destaparlo");
         INenCapability young = NenCapabilityProvider.get(y.p);
         young.setHunterXP(NenProgression.xpForLevel(SkillTree.GYO.getRequiredLevel() - 1));
+        NenProgression.recalculate(young);
         y.check(!Prick.canAnswer(y.p), "Se le esconden cosas a quien no tiene Gyo");
         young.setHunterXP(NenProgression.xpForLevel(LEVEL));
+        NenProgression.recalculate(young);
         WorldNpcEntity foe = Objects.requireNonNull(ModWorldNpcs.CAZADOR_RENEGADO.get().spawn(y.level, BlockPos.containing(y.spot.add(0, 0, 5)), MobSpawnType.EVENT));
         Objects.requireNonNull(foe.getAttribute(Attributes.MOVEMENT_SPEED)).setBaseValue(0); // que no llegue a pegar con la mano
         int[] clock = {0}, felt = {-1};
