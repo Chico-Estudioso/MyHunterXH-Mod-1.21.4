@@ -351,11 +351,11 @@ La propuesta 6 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-CHOQ
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| Q1 | El choque: compás, esfera, ganar, perder y empatar | 🔀 | #323 |
-| Q2 | Los siete jefes, en nueve ataques | 🔀 | #323 |
-| Q3 | Instructores enfadados y rivales del Coliseo que cargan un Hatsu | 🔀 | #323 |
-| Q4 | Entre dos personas | 🔀 | #323 |
-| Q5 | Un rival del Coliseo siempre llega a pegar | 🔀 | #323 |
+| KH1 | El choque: compás, esfera, ganar, perder y empatar | 🔀 | #323 |
+| KH2 | Los siete jefes, en nueve ataques | 🔀 | #323 |
+| KH3 | Instructores enfadados y rivales del Coliseo que cargan un Hatsu | 🔀 | #323 |
+| KH4 | Entre dos personas | 🔀 | #323 |
+| KH5 | Un rival del Coliseo siempre llega a pegar | 🔀 | #323 |
 
 ### Bloque 26 — Los elementos
 
@@ -650,7 +650,7 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 ### 2026-12-26 — Dos que se cruzan (#323)
 
 - **Pedido por el autor:** el choque de Hatsus, y al acabar, las propuestas 7 a 11. Las razas y el creador de personaje se los está pensando.
-- **Hecho:** Q1 a Q5.
+- **Hecho:** KH1 a KH5.
 - **Cambiado sobre la idea:** no choca con una bola que ya va volando: no se entendería cuándo toca soltar. Choca cuando los dos sueltan a la vez.
 - **Encontrado de paso:** la CI de `main` falló una vez porque en el piso 5 del Coliseo el rival no llegaba a pegar. Era del juego: encadenando golpes, el empujón no lo dejaba acercarse. Ahora, si pasa dos segundos y
   medio sin acertar, aguanta los empujones hasta que acierta.
