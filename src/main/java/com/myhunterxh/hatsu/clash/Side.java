@@ -14,6 +14,8 @@ import com.myhunterxh.network.ClashPacket;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -87,7 +89,12 @@ abstract class Side {
             CastAnim.cast(p, tech, clash.length());
         }
 
-        private void face(Side other) { p.lookAt(EntityAnchorArgument.Anchor.EYES, other.body.getBoundingBox().getCenter()); }
+        /** Al cuerpo; y si lo tapa el borde de un cráter, a los ojos: quien gana no puede darle al suelo. */
+        private void face(Side other) {
+            Vec3 hand = p.getEyePosition().add(0, -0.25, 0), chest = other.body.getBoundingBox().getCenter();
+            boolean clear = p.level().clip(new ClipContext(hand, chest, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
+            p.lookAt(EntityAnchorArgument.Anchor.EYES, clear ? chest : other.body.getEyePosition());
+        }
 
         @Override
         void tell(Clash clash, ClashPacket.State what) {

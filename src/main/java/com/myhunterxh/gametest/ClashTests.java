@@ -98,9 +98,12 @@ public final class ClashTests {
         final HatsuTechnique tech = Objects.requireNonNull(HatsuRegistry.get(BALL));
         final ServerPlayer a, b;
         final Vec3 spot;
+        /** Los cráteres dejarían a uno en un agujero, y desde ahí ni se ven. */
+        private final boolean breaks = NenConfig.COMMON.impactBlockDamage.get();
 
         Duel(GameTestHelper helper) {
             this.helper = helper;
+            NenConfig.COMMON.impactBlockDamage.set(false);
             level = helper.getLevel();
             level.getServer().setDifficulty(Difficulty.NORMAL, true);
             level.getServer().setPvpAllowed(true);
@@ -160,7 +163,11 @@ public final class ClashTests {
         }
 
         List<NenProjectile> balls() { return level.getEntitiesOfClass(NenProjectile.class, a.getBoundingBox().inflate(24)); }
-        void check(boolean ok, String text) { if (!ok) helper.fail(text); }
+        void check(boolean ok, String text) {
+            if (ok) return;
+            NenConfig.COMMON.impactBlockDamage.set(breaks);
+            helper.fail(text);
+        }
 
         void free(ServerPlayer p, String who) {
             check(!Clashes.holds(p) && !p.hasEffect(ModEffects.BOUND), who + " se queda trabado");
@@ -168,6 +175,7 @@ public final class ClashTests {
 
         void done() {
             balls().forEach(NenProjectile::discard);
+            NenConfig.COMMON.impactBlockDamage.set(breaks);
             for (ServerPlayer p : List.of(a, b)) if (isIn(p)) p.server.getPlayerList().remove(p);
             helper.succeed();
         }
