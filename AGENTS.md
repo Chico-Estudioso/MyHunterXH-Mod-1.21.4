@@ -147,6 +147,8 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     esté en `story/Speaker` hace fallar a `SpeechTests`. Sin nombre es una acotación. Si después de hablar se abre una pantalla, va en el `after` de `play`: con una abierta, lo dicho espera. Los gritos de un jefe en combate siguen en el chat.
 53. **Edificios del mundo** (`docs/DISENO-ESTRUCTURAS.md`): uno nuevo es una línea en `worldgen/site/Site`, su plano en `*Plans` (la puerta hacia −z, el suelo en `y = 0` y con `Kit` para lo que se repite) y su JSON con `"type": "myhunterxh:site"`. `SiteTests` recorre el plano a pie y
     falla si alguien no cabe o no se llega. Donde pase un capítulo, la sala se apunta en `hall`: de ahí la saca `StoryPlaces`. Lo que se gira, siempre con `SitePiece.at`. Mirar las fotos `edificio-*` de la CI. Las texturas de los bloques salen de `art_templates/world_blocks/generar.py`.
+54. **Campamentos** (`squad/`, `docs/DISENO-ESCUADRONES.md`): un tamaño es una entrada en `SquadKind` y su plano en `CampPlans`, donde cada cosa va suelta: antes de dibujarla se dice con `Ground` en qué suelo se apoya. Quién pega y quién espera lo dice solo `Camp.waits`. **A más gente,
+    pelea más larga, no más golpes a la vez.** Lo que guarde un cofre ganado peleando sale de `Spoils`, con su `Spoil`. Lo peligroso que es un grupo, de `RivalSheets.group`; quién va con quién para el Gyo, de `GroupAuras`. Mirar las líneas `ESCUADRON`. Para probar: `/hxh escuadron <tamaño>`.
 
 ## Estado del proyecto (traspaso de sesión)
 

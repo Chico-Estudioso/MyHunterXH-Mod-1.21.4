@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| **Recién hecho** | Fase 3 del bloque de razas y mundo: [los edificios y los bloques de antes](DISENO-ESTRUCTURAS.md), rehechos (#328). Antes, la fase 2: [las llamadas](DISENO-LLAMADAS.md), la historia en 3D y fuera del chat. Antes, la fase 1: [interruptores, gestos, corazones y estandarte del clan](DISENO-AJUSTES.md) (las dos, #327). Antes, la [marca de caza](DISENO-CAZA-Y-PRESTIGIO.md#la-marca-de-caza): eliges a qué presa vas (#326). Antes, [alguien de tu clan va contigo](DISENO-ACOMPANANTE.md) y [un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
-| **Siguiente** | La [fase 4](PROPUESTA-RAZAS-Y-MUNDO.md#en-qué-orden): escuadrones, aura de grupo y botín. Después, el mundo entre Pórpora y el Continente (5). Ninguna toca la historia |
+| **Recién hecho** | Fase 4 del bloque de razas y mundo: [campamentos, aura de un grupo y botín](DISENO-ESCUADRONES.md) (#PRN). Antes, la fase 3 del bloque de razas y mundo: [los edificios y los bloques de antes](DISENO-ESTRUCTURAS.md), rehechos (#328). Antes, la fase 2: [las llamadas](DISENO-LLAMADAS.md), la historia en 3D y fuera del chat. Antes, la fase 1: [interruptores, gestos, corazones y estandarte del clan](DISENO-AJUSTES.md) (las dos, #327). Antes, la [marca de caza](DISENO-CAZA-Y-PRESTIGIO.md#la-marca-de-caza): eliges a qué presa vas (#326). Antes, [alguien de tu clan va contigo](DISENO-ACOMPANANTE.md) y [un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
+| **Siguiente** | La [fase 5](PROPUESTA-RAZAS-Y-MUNDO.md#en-qué-orden): el mundo entre Pórpora y el Continente. No toca la historia |
 | **Después** | Fases 6 a 11: razas, tu origen y lo demás. **No empezar lo que dependa de una decisión sin confirmar** · la escena de la R2, en cuanto confirme L2–L5 · la bestia que habla ([borrador](GUION-BESTIAS.md)) · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench |
-| **Esperando al autor** | Siete de las [doce decisiones](PROPUESTA-RAZAS-Y-MUNDO.md#lo-que-necesito-que-decidas) de razas y mundo: R4 y R6–R11. **Recordarle la R7** al acabar un bloque grande, como pidió · L2–L6 del [primer renacer](GUION-PRIMER-RENACER.md) · que avise para preparar el próximo ejecutable: hasta entonces se sigue en la 1.21.1 sin publicar (2026-12-26) · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T251 |
+| **Esperando al autor** | Siete de las [doce decisiones](PROPUESTA-RAZAS-Y-MUNDO.md#lo-que-necesito-que-decidas) de razas y mundo: R4 y R6–R11. **Recordarle la R7** al acabar un bloque grande, como pidió · L2–L6 del [primer renacer](GUION-PRIMER-RENACER.md) · que avise para preparar el próximo ejecutable: hasta entonces se sigue en la 1.21.1 sin publicar (2026-12-26) · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T258 |
 
 ## Cómo se lee
 
@@ -446,6 +446,18 @@ Fase 3 del bloque de [razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md). Diseño: [`DIS
 | ES4 | Dieciocho bloques con textura nueva | 🔀 | #328 |
 | ES5 | La CI recorre los planos a pie y fotografía los edificios en un mundo normal | 🔀 | #328 |
 
+### Bloque 34 — Los campamentos
+
+Fase 4 del bloque de [razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md). Diseño: [`DISENO-ESCUADRONES.md`](DISENO-ESCUADRONES.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| CA1 | Tres tamaños de campamento que se montan sobre el terreno y se recogen sin dejar rastro | 🔀 | #PRN |
+| CA2 | Pelean por turnos, se dan la voz y, sin quien los mande, se rinden | 🔀 | #PRN |
+| CA3 | Entrar sin que te vean y vaciar el cofre a escondidas | 🔀 | #PRN |
+| CA4 | El aura de un grupo, con el Gyo | 🔀 | #PRN |
+| CA5 | Un botín que va con lo difícil que era | 🔀 | #PRN |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -723,12 +735,28 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T249 | La historia en la guarida, el taller y la subasta | #328 | 🔀 | `/hxh capitulo 3`, `7` y `8`: tiene que empezar al entrar en la sala y caber la pelea |
 | T250 | Una partida de antes | #328 | 🔀 | Abrir una que ya tuviera edificios: se quedan como estaban y el GPS los encuentra |
 | T251 | Los bloques | #328 | 🔀 | ¿Gustan? ¿Alguno estaba mejor antes? Pórpora entera cambia de cara |
+| T252 | El humo | #PRN | 🔀 | Andar por el mundo hasta ver uno. ¿Se ve de lejos? ¿Salen muchos, pocos? |
+| T253 | Un campamento | #PRN | 🔀 | ¿Queda bien en el terreno? Al irse, ¿vuelve todo a como estaba? |
+| T254 | Pelear contra diez | #PRN | 🔀 | ¿Se nota que van por turnos? ¿Es difícil o es lioso? |
+| T255 | Entrar a escondidas | #PRN | 🔀 | En Zetsu, hasta el cofre y salir |
+| T256 | Quien manda | #PRN | 🔀 | Tumbar primero a quien manda la compañía: los heridos se rinden |
+| T257 | El aura de un grupo | #PRN | 🔀 | Con el Gyo, de lejos y con un monte en medio. ¿Se entiende el color? |
+| T258 | El botín | #PRN | 🔀 | ¿Compensa? ¿Es demasiado? |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-26 — Los campamentos (#PRN)
+
+- **Hecho:** CA1 a CA5, la cuarta fase del bloque.
+- **Decidido:** por turnos. Doce pegando a la vez, o matan a cualquiera o hay que dejarlos en nada.
+- **Decidido:** el color de un grupo sale de las mismas cuentas que el de una persona. Dos sistemas distintos acabarían diciendo cosas distintas.
+- **Decidido:** el botín va con lo difícil que era para quien lo abre, y no con el tamaño del campamento. Volver con nivel 100 a por matones no es un negocio.
+- **Decidido:** solo en el mundo normal. Que haya gente en el Continente es la R10, sin confirmar.
+- **Sin probar en juego:** T252–T258.
 
 ### 2026-12-26 — Los edificios y los bloques de antes (#328)
 

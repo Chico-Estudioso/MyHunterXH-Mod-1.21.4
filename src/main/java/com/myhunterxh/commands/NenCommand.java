@@ -166,6 +166,13 @@ public final class NenCommand {
                         .then(Commands.argument("cual", StringArgumentType.word())
                                 .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(java.util.Arrays.stream(HappeningKind.values()).map(k -> k.id), b))
                                 .executes(ctx -> happening(ctx.getSource(), StringArgumentType.getString(ctx, "cual")))))
+                // /hxh escuadron <tamaño>|fuera  → un campamento ahí delante; fuera → recoge los que haya cerca
+                .then(Commands.literal("escuadron")
+                        .requires(s -> s.hasPermission(2))
+                        .then(Commands.literal("fuera").executes(ctx -> squad(ctx.getSource(), null)))
+                        .then(Commands.argument("cual", StringArgumentType.word())
+                                .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(java.util.Arrays.stream(com.myhunterxh.squad.SquadKind.values()).map(k -> k.id), b))
+                                .executes(ctx -> squad(ctx.getSource(), StringArgumentType.getString(ctx, "cual")))))
                 // /hxh rumor bien|mal|nada  → lo que se dice de ti estos días
                 .then(Commands.literal("rumor")
                         .requires(s -> s.hasPermission(2))
@@ -351,6 +358,18 @@ public final class NenCommand {
             return 0;
         }
         Happenings.summon(player, kind);
+        return 1;
+    }
+
+    private static int squad(CommandSourceStack source, @org.jetbrains.annotations.Nullable String size) {
+        ServerPlayer player = source.getPlayer();
+        com.myhunterxh.squad.SquadKind kind = size == null ? null : com.myhunterxh.squad.SquadKind.byId(size);
+        if (player == null || size != null && kind == null) {
+            source.sendFailure(Component.translatable(player == null ? "cmd.myhunterxh.players_only" : "cmd.myhunterxh.unknown_squad"));
+            return 0;
+        }
+        if (kind == null) com.myhunterxh.squad.Camps.drop(player);
+        else com.myhunterxh.squad.Camps.summon(player, kind);
         return 1;
     }
 

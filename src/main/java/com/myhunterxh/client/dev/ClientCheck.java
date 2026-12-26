@@ -11,6 +11,7 @@ import com.myhunterxh.client.hud.TitleFit;
 import com.myhunterxh.client.happening.ClientHappening;
 import com.myhunterxh.client.party.ClientParty;
 import com.myhunterxh.client.pose.CastPoses;
+import com.myhunterxh.client.render.GroupAuraRenderer;
 import com.myhunterxh.client.render.HeraldText;
 import com.myhunterxh.client.render.Trails;
 import com.myhunterxh.client.render.Pixels;
@@ -81,6 +82,8 @@ import com.myhunterxh.expedition.WallCall;
 import com.myhunterxh.network.ExpeditionSyncPacket;
 import com.myhunterxh.network.OpenContinentMapPacket;
 import com.myhunterxh.network.PartyPacket;
+import com.myhunterxh.squad.Camps;
+import com.myhunterxh.squad.SquadKind;
 import com.myhunterxh.story.Speech;
 import com.myhunterxh.story.StoryDialogue;
 import com.myhunterxh.story.StoryEncounters;
@@ -229,6 +232,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.GameRules;
@@ -390,6 +394,7 @@ public final class ClientCheck {
             camera = new ArmorStand(mc.level, at.x, at.y, at.z);
         });
 
+        NenConfig.COMMON.squadOn.set(false); // que ninguno salga en la foto de otra cosa
         int before = STEPS.size();
         if (does("pantallas")) screens(mc);
         if (does("mundo")) {
@@ -402,6 +407,7 @@ public final class ClientCheck {
             elements(mc);
             group(mc);
             living(mc);
+            camps(mc);
             expedition(mc);
             trials(mc);
             wall(mc);
@@ -2095,6 +2101,56 @@ public final class ClientCheck {
             Happenings.say(p, Talk.Word.NONE);
             p.server.setDifficulty(Difficulty.PEACEFUL, true);
         }));
+        then(10, () -> { });
+    }
+
+    /** Los tres campamentos, y el aura del grupo vista con el Gyo, de día y de noche. */
+    private static void camps(Minecraft mc) {
+        then(4, () -> {
+            see(mc, 7);
+            server(p -> {
+                p.server.setDifficulty(Difficulty.NORMAL, true);
+                p.setGameMode(GameType.CREATIVE); // que nadie se mueva por él
+                p.serverLevel().setDayTime(3_000);
+            });
+        });
+        for (SquadKind kind : SquadKind.values()) {
+            int far = kind.reach + 12;
+            then(10, () -> server(p -> Camps.summon(p, kind, p.blockPosition().south(far).below(), Rotation.NONE)));
+            when(() -> !mc.level.getEntitiesOfClass(WorldNpcEntity.class, mc.player.getBoundingBox().inflate(64)).isEmpty(), SITE_WAIT, () -> {
+                standIn(mc);
+                look(mc, new Vec3(-0.9 * kind.reach, 0.75 * kind.reach + 1, far - 1.15 * kind.reach), new Vec3(0, 0.5, far));
+            }, 40);
+            when(drawn(mc), DRAW_WAIT, () -> photo(mc, "campamento-" + kind.id));
+            if (kind == SquadKind.COMPANY) {
+                then(1, () -> server(p -> {
+                    NenCapabilityProvider.get(p).setGyoActiveTicks(4000);
+                    NenCapabilityProvider.sync(p);
+                }));
+                when(() -> GroupAuraRenderer.seen().size() == 1, 400, () -> {
+                    if (GroupAuraRenderer.seen().size() != 1) error("con el Gyo se ven " + GroupAuraRenderer.seen().size() + " grupos y hay uno");
+                    look(mc, new Vec3(-7, 6, -16), new Vec3(0, 4, far));
+                });
+                then(40, () -> photo(mc, "aura-grupo"));
+                then(1, () -> server(p -> p.serverLevel().setDayTime(15_000)));
+                then(40, () -> photo(mc, "aura-grupo-noche"));
+                then(1, () -> server(p -> {
+                    NenCapabilityProvider.get(p).setGyoActiveTicks(0);
+                    NenCapabilityProvider.sync(p);
+                    p.serverLevel().setDayTime(3_000);
+                }));
+            }
+            then(4, () -> server(Camps::drop));
+            then(20, () -> { if (!mc.level.getEntitiesOfClass(WorldNpcEntity.class, mc.player.getBoundingBox().inflate(64)).isEmpty()) error("al recoger " + kind.id + " queda gente"); });
+        }
+        then(1, () -> {
+            see(mc, 4);
+            inside(mc);
+            server(p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                p.server.setDifficulty(Difficulty.PEACEFUL, true);
+            });
+        });
         then(10, () -> { });
     }
 

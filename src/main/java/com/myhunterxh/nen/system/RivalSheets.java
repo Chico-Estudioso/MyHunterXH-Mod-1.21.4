@@ -65,7 +65,11 @@ public final class RivalSheets {
      * @param senses    parte de Percepción que no depende de la distancia, 0-100
      */
     private record Stats(double health, double maxHealth, double attack, double speed, double follow,
-                         int level, boolean aura, double maxAura, double hatsu, int castTicks, int senses) {}
+                         int level, boolean aura, double maxAura, double hatsu, int castTicks, int senses) {
+
+        /** Como antes de que nadie le tocara. */
+        Stats fresh() { return new Stats(maxHealth, maxHealth, attack, speed, follow, level, aura, maxAura, hatsu, castTicks, senses); }
+    }
 
     // ── De dónde salen los números ────────────────────────────────────────────
 
@@ -169,6 +173,13 @@ public final class RivalSheets {
 
     /** Segundos en matarlo partido por segundos en que te mata. Menos de 1 = ganas tú. */
     private static double ratio(Player me, INenCapability cap, Stats foe, float foeDefense) {
+        return toKill(me, cap, foe, foeDefense, true) * Math.max(0.01, danger(me, cap, foe)) / health(me);
+    }
+
+    private static double health(Player me) { return me.getMaxHealth() + me.getAbsorptionAmount(); }
+
+    /** Segundos en matarlo. {@code opens}: tienes el Ko listo para abrir. */
+    private static double toKill(Player me, INenCapability cap, Stats foe, float foeDefense, boolean opens) {
         NenConfig cfg = NenConfig.COMMON;
         NenTier myTier = NenTier.fromLevel(cap.getHunterLevel());
         double tenOut = cfg.tenOffenseMultiplier.get();
@@ -184,16 +195,47 @@ public final class RivalSheets {
                 * NenImbuedItem.channelingFactor(me.getMainHandItem(), me.level().getGameTime())) * myMult;
         double koEvery = Math.max(1.0, cfg.koCooldownTicks.get() / 20.0);
         double myDps = weapon * myMult * cfg.cmpMyHits.get() + ko / koEvery;
-        double toKill = Math.max(0.5, (foe.health - ko) / Math.max(0.01, myDps));
+        return Math.max(0.5, (foe.health - (opens ? ko : 0)) / Math.max(0.01, myDps));
+    }
 
-        // Lo que te hace él: golpe con tu Ten y tu armadura; el Hatsu de los mentores es magia y la ignora.
-        double myResist = myTier.tenResistance() * HunterAttributes.auraDefense(me, cap);
+    /** Lo que te quita por segundo: golpe con tu Ten y tu armadura; el Hatsu de los mentores es magia y la ignora. */
+    private static double danger(Player me, INenCapability cap, Stats foe) {
+        NenConfig cfg = NenConfig.COMMON;
+        double tenOut = cfg.tenOffenseMultiplier.get();
+        double myResist = NenTier.fromLevel(cap.getHunterLevel()).tenResistance() * HunterAttributes.auraDefense(me, cap);
         double hit = foe.attack * (foe.aura
                 ? tenOut * cfg.combatDamageTen.get() * NenProgression.nenDamageScale(foe.level) : 1.0);
         double foeDps = afterArmor(me, hit * (1.0 - myResist)) * cfg.cmpFoeHits.get();
         if (foe.hatsu > 0 && foe.castTicks > 0) foeDps += foe.hatsu * (1.0 - myResist) * 20.0 / foe.castTicks;
-        double toDie = (me.getMaxHealth() + me.getAbsorptionAmount()) / Math.max(0.01, foeDps);
-        return toKill / toDie;
+        return foeDps;
+    }
+
+    /**
+     * El veredicto de un grupo entero, con las mismas cuentas: tardas lo que tardes en vencerlos uno detrás de otro, y mientras te pegan los
+     * que sigan en pie, hasta los que caben a la vez. Por muchos que sean, tampoco entran más de dos golpes por segundo.
+     */
+    public static Verdict group(Player me, java.util.Collection<? extends LivingEntity> foes) { return verdictFor(groupRatio(me, foes, false)); }
+
+    /** Cuántas veces te matarían en lo que tardas en vencerlos a todos, sin esquivar ni curarte. {@code fresh}: como si nadie los hubiera tocado. */
+    public static double groupRatio(Player me, java.util.Collection<? extends LivingEntity> foes, boolean fresh) {
+        NenConfig cfg = NenConfig.COMMON;
+        INenCapability cap = NenCapabilityProvider.get(me);
+        List<double[]> each = new ArrayList<>(); // segundos en vencerlo y lo que quita por segundo
+        for (LivingEntity e : foes) {
+            Stats s = fresh ? ofEntity(e).fresh() : ofEntity(e);
+            each.add(new double[] {toKill(me, cap, s, 1.0F, each.isEmpty()), danger(me, cap, s)});
+        }
+        each.sort(java.util.Comparator.comparingDouble(e -> e[0] / Math.max(0.001, e[1]))); // primero, el que más quita por lo que cuesta
+        double lost = 0;
+        int most = cfg.squadClose.get() + cfg.squadRanged.get();
+        for (int i = 0; i < each.size(); i++) {
+            double[] left = each.subList(i, each.size()).stream().mapToDouble(e -> e[1]).sorted().toArray();
+            double all = 0, top = left[left.length - 1];
+            for (int j = left.length - 1; j >= Math.max(0, left.length - most); j--) all += left[j];
+            if (cfg.cmpFoeHits.get() > 0) all = Math.min(all, top * Math.max(1.0, 2.0 / cfg.cmpFoeHits.get()));
+            lost += each.get(i)[0] * all;
+        }
+        return lost / health(me);
     }
 
     /** Fórmula de armadura de Minecraft. */

@@ -5,6 +5,7 @@ import com.myhunterxh.entity.ai.FleeGoal;
 import com.myhunterxh.entity.ai.HeedGoal;
 import com.myhunterxh.entity.ai.NenCombatGoal;
 import com.myhunterxh.entity.ai.ReputationAllyGoal;
+import com.myhunterxh.entity.ai.SquadGoal;
 import com.myhunterxh.happening.HappeningKind;
 import com.myhunterxh.happening.Happenings;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -13,6 +14,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import com.myhunterxh.network.OpenShopPacket;
+import com.myhunterxh.squad.Camp;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -50,6 +52,8 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
     private static final int ALARM_TICKS = 100;
     private Vec3 alarmedFrom = Vec3.ZERO;
     private int alarmedUntil;
+    /** El grupo con el que va, si va con alguno. No se guarda: al cerrar se recogen. */
+    private Camp squad;
 
     public WorldNpcEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -81,6 +85,15 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
         ModWorldNpcs.NpcDef def = def();
         return def != null && def.hostile();
     }
+
+    /** Pelea de lejos. */
+    public boolean shoots() {
+        ModWorldNpcs.NpcDef def = def();
+        return def != null && def.ranged();
+    }
+
+    public Camp squad() { return squad; }
+    public void setSquad(Camp squad) { this.squad = squad; }
 
     /** No pelea nunca, ni aunque le peguen: gente corriente y quien vende. */
     public boolean isCivilian() {
@@ -135,6 +148,7 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
         // Técnicas de combate por tipo cada 4-7 segundos. Quien no tiene Nen no las usa hasta que lo despierta.
         if (def.hostile() || def.retaliates()) {
             this.goalSelector.addGoal(2, new NenCombatGoal(this));
+            this.goalSelector.addGoal(1, new SquadGoal(this));
         }
         // Cazadores de Élite con rep > 100: aliados activos que atacan amenazas cercanas.
         ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(getType());

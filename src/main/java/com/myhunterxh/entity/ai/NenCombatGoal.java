@@ -4,6 +4,7 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.common.registry.ModEffects;
 import com.myhunterxh.common.registry.ModWorldNpcs;
+import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.hatsu.Dust;
 import com.myhunterxh.hatsu.NenControl;
 import com.myhunterxh.nameless.Echoes;
@@ -67,6 +68,7 @@ public class NenCombatGoal extends Goal {
     public boolean canUse() {
         if (mob.level().isClientSide()) return false;
         if (cooldown-- > 0) return false;
+        if (mob instanceof WorldNpcEntity npc && npc.squad() != null && npc.squad().waits(npc)) return false; // aún no le toca
         INenCapability cap = mob.getData(ModCapabilities.NEN);
         if (!cap.isNenUnlocked() || !cap.isNenActivated() || NenControl.isSilenced(mob)) return false;
         LivingEntity target = mob.getTarget();
