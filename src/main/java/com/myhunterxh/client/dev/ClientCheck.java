@@ -229,8 +229,10 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -968,7 +970,7 @@ public final class ClientCheck {
             PrestigeSyncPacket.send(p);
             if (EntityType.COW.create(p.serverLevel()) instanceof LivingEntity cow) {
                 cow.moveTo(p.getX() + 3, p.getY(), p.getZ() + 4, 90, 0);
-                ((net.minecraft.world.entity.Mob) cow).setNoAi(true);
+                ((Mob) cow).setNoAi(true);
                 p.serverLevel().addFreshEntity(cow);
                 cow.hurt(p.damageSources().playerAttack(p), 3);
                 p.setLastHurtMob(cow);
@@ -2078,7 +2080,7 @@ public final class ClientCheck {
                     Happenings.open(p, kind, p.blockPosition().south(kind == HappeningKind.CARAVAN ? 6 : 8), true);
                 });
             });
-            then(6, () -> server(p -> p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(24)).forEach(m -> {
+            then(6, () -> server(p -> p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(24)).forEach(m -> {
                 m.setNoAi(true);
                 m.moveTo(m.getX(), m.getY(), m.getZ(), 180, 0);
                 m.setYHeadRot(180);
@@ -2119,6 +2121,9 @@ public final class ClientCheck {
                 p.server.setDifficulty(Difficulty.NORMAL, true);
                 p.setGameMode(GameType.CREATIVE); // que nadie se mueva por él
                 p.serverLevel().setDayTime(3_000);
+                // Solo ellos: en un mundo plano sale gente por todas partes, y tres juntos ya son un grupo.
+                p.server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, p.server);
+                p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(200)).forEach(Entity::discard);
             });
         });
         for (SquadKind kind : SquadKind.values()) {
@@ -2156,6 +2161,7 @@ public final class ClientCheck {
             server(p -> {
                 p.setGameMode(GameType.SURVIVAL);
                 p.server.setDifficulty(Difficulty.PEACEFUL, true);
+                p.server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(true, p.server);
             });
         });
         then(10, () -> { });

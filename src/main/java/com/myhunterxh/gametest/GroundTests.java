@@ -5,6 +5,7 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.capability.NenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.technique.Stances;
 import com.myhunterxh.squad.Garrison;
@@ -16,6 +17,7 @@ import com.myhunterxh.squad.Layout;
 import com.myhunterxh.squad.Place;
 import com.myhunterxh.squad.SquadEvents;
 import com.myhunterxh.squad.Stance;
+import com.myhunterxh.story.underworld.UnderworldStory;
 import com.myhunterxh.worldgen.SitePiece;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -142,6 +144,35 @@ public final class GroundTests {
 
     private static void check(GameTestHelper helper, boolean right, String wrong) { if (!right) helper.fail(wrong); }
 
+    // ── Lo que piensan de ti ──────────────────────────────────────────────────
+
+    /** Recién llegado, la Asociación no te conoce y las familias van a por ti; con el aval del Corredor, te abren la puerta. */
+    @GameTest(template = FLOOR)
+    public static void reputationOpensDoors(GameTestHelper helper) {
+        INenCapability cap = new NenCapability();
+        int friend = NenConfig.COMMON.groundFriend.get(), foe = NenConfig.COMMON.groundFoe.get();
+        think(helper, cap, Faction.ASSOCIATION, Stance.STRANGER);
+        think(helper, cap, Faction.SOLDIERS, Stance.STRANGER);
+        think(helper, cap, Faction.FAMILY, Stance.FOE);
+        cap.setStoryStage(UnderworldStory.START_STAGE);
+        think(helper, cap, Faction.FAMILY, Stance.FRIEND);
+        cap.setStoryStage(0);
+        cap.setReputationMafia(foe + 1);
+        think(helper, cap, Faction.FAMILY, Stance.STRANGER);
+        cap.setReputationMafia(friend);
+        cap.setReputationAssociation(friend);
+        for (Faction f : List.of(Faction.FAMILY, Faction.ASSOCIATION, Faction.SOLDIERS)) think(helper, cap, f, Stance.FRIEND);
+        think(helper, cap, Faction.BANDITS, Stance.FOE);
+        cap.setReputationAssociation(foe);
+        think(helper, cap, Faction.ASSOCIATION, Stance.FOE);
+        helper.succeed();
+    }
+
+    private static void think(GameTestHelper helper, INenCapability cap, Faction holder, Stance right) {
+        Stance got = Garrison.opinion(holder, cap);
+        check(helper, got == right, holder.id() + " piensa " + got + " y tocaba " + right);
+    }
+
     // ── Pagar, o no ───────────────────────────────────────────────────────────
 
     /** Fuera no le hacen nada. Dentro sin pagar le avisan, y si se queda van a por él y se sabe. */
@@ -233,7 +264,7 @@ public final class GroundTests {
         helper.startSequence().thenWaitUntil(() -> f.ready(f.layout.posts().size())).thenExecute(() -> {
             f.log(f.people().standing().size() + " en pie, " + f.people().verdict(f.p));
             f.freeze();
-            f.cap().addReputationMafia(NenConfig.COMMON.groundFriend.get());
+            f.cap().setReputationMafia(NenConfig.COMMON.groundFriend.get());
         }).thenExecuteAfter(12, () -> {
             hit[0] = f.people().standing().getFirst();
             hit[0].hurt(f.p.damageSources().playerAttack(f.p), 0.5F);

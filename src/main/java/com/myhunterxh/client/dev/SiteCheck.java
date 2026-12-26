@@ -10,6 +10,7 @@ import com.myhunterxh.squad.Ground;
 import com.myhunterxh.squad.Grounds;
 import com.myhunterxh.squad.Layout;
 import com.myhunterxh.worldgen.SitePiece;
+import com.myhunterxh.worldgen.site.BridgePlan;
 import com.myhunterxh.worldgen.site.Site;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -116,7 +117,8 @@ final class SiteCheck {
             lost = true;
             return;
         }
-        BlockPos center = piece.at(0, site.buried ? 1 : 2, 0);
+        // Con la cabeza dentro de un bloque la foto sale negra: en el puente, encima del paso.
+        BlockPos center = piece.at(0, site.buried ? 1 : piece.half() > 0 ? BridgePlan.crest(piece.half()) + 2 : 2, 0);
         MyHunterXH.LOGGER.info("EDIFICIO {}: en {}, a {} bloques, {} ms en encontrarlo", site.id, center.toShortString(), (int) Math.sqrt(from.distSqr(center.atY(from.getY()))), took);
         Landing.to(p, level, center.getX() + 0.5, center.getY(), center.getZ() + 0.5, 0.0F, 0.0F);
         ground = null;
@@ -137,7 +139,7 @@ final class SiteCheck {
                 case BRIDGE -> aim(mc, new Vec3(0, 7, -found.half() - 20), new Vec3(0, 2, 0));
                 case FORTRESS -> aim(mc, new Vec3(-20, 14, -20), new Vec3(2, 2, 4));
                 case BARRACKS -> aim(mc, new Vec3(-18, 12, -20), new Vec3(2, 1, 4));
-                default -> aim(mc, new Vec3(0, 9, -30), new Vec3(0, 3, 0));
+                default -> den(mc);
             }
         });
         ClientCheck.when(ClientCheck.drawn(mc), ClientCheck.DRAW_WAIT, () -> { if (found != null) ClientCheck.photo(mc, "edificio-" + site.id + "-dentro"); });
@@ -146,6 +148,27 @@ final class SiteCheck {
             p.setGameMode(GameType.SPECTATOR);
             ground = null;
         }));
+    }
+
+    /** La madriguera, desde donde no la tapen los árboles. */
+    private static void den(Minecraft mc) {
+        Vec3 to = new Vec3(0, 2, 0), best = null;
+        int bestSeen = -1;
+        for (double far : new double[] {22, 16, 11}) for (double up : new double[] {5, 9}) for (int turn = 0; turn < 360; turn += 30) {
+            double a = Math.toRadians(turn);
+            Vec3 from = new Vec3(Math.sin(a) * far, up, -Math.cos(a) * far);
+            int seen = 0;
+            for (double y : new double[] {1.5, 4}) for (double side : new double[] {-4, 0, 4}) {
+                Vec3 end = world(new Vec3(Math.cos(a) * side, y, Math.sin(a) * side));
+                HitResult hit = mc.level.clip(new ClipContext(world(from), end, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
+                if (hit.getType() == HitResult.Type.MISS || hit.getLocation().distanceTo(world(to)) < 8) seen++;
+            }
+            if (seen > bestSeen) {
+                bestSeen = seen;
+                best = from;
+            }
+        }
+        aim(mc, best, to);
     }
 
     /** ¿Están los suyos? */

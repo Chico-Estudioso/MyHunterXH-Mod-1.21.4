@@ -137,14 +137,14 @@ public final class GroupAuraRenderer {
         Vec3 at = new Vec3(g.x(), g.y() + tall(g) + 1.5, g.z()).subtract(cam);
         float far = (float) at.length();
         if (far < 6) return;
-        float size = 0.0032F * Math.min(far, 120);
+        float size = 0.0046F * Math.min(far, 120);
         Component what = Component.translatable(g.verdict().key());
         Component text = g.level() > 0 ? Component.translatable("squad.myhunterxh.reading_level", what, g.count(), g.level()) : Component.translatable("squad.myhunterxh.reading", what, g.count());
         pose.pushPose();
         pose.translate(at.x, at.y, at.z);
         pose.mulPose(camera.rotation());
         pose.scale(size, -size, size);
-        mc.font.drawInBatch(text, -mc.font.width(text) / 2.0F, 0, g.verdict().getColor(), false, pose.last().pose(), buffers, Font.DisplayMode.SEE_THROUGH, 0x70000000, LightTexture.FULL_BRIGHT);
+        mc.font.drawInBatch(text, -mc.font.width(text) / 2.0F, 0, g.verdict().getColor(), false, pose.last().pose(), buffers, Font.DisplayMode.SEE_THROUGH, 0xA0000000, LightTexture.FULL_BRIGHT);
         pose.popPose();
     }
 }

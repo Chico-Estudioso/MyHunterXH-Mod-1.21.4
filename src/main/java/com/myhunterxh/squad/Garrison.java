@@ -84,13 +84,17 @@ public final class Garrison extends Band implements Ground {
     }
 
     private Stance own(ServerPlayer p) {
-        Faction holder = memory.holder;
-        if (!holder.listens() || memory.foes.contains(p.getUUID())) return Stance.FOE;
-        INenCapability cap = NenCapabilityProvider.get(p);
+        if (memory.foes.contains(p.getUUID())) return Stance.FOE;
+        Stance known = opinion(memory.holder, NenCapabilityProvider.get(p));
+        return known == Stance.STRANGER && memory.paid.contains(p.getUUID()) ? Stance.PAID : known;
+    }
+
+    /** Lo que piensan de alguien antes de que haya hecho nada aquí. El aval del Corredor cuenta más que la mala fama con la que se empieza. */
+    public static Stance opinion(Faction holder, INenCapability cap) {
+        if (!holder.listens()) return Stance.FOE;
         int known = holder.reputation(cap);
-        if (known <= NenConfig.COMMON.groundFoe.get()) return Stance.FOE;
         if (known >= NenConfig.COMMON.groundFriend.get() || holder.vouches(cap)) return Stance.FRIEND;
-        return memory.paid.contains(p.getUUID()) ? Stance.PAID : Stance.STRANGER;
+        return known <= NenConfig.COMMON.groundFoe.get() ? Stance.FOE : Stance.STRANGER;
     }
 
     /** Lo que piden por pasar: parte de lo que te pagan a ti por un encargo. */

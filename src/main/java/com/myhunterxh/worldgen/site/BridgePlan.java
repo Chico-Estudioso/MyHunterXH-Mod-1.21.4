@@ -38,13 +38,16 @@ public final class BridgePlan {
         this.p = p;
         this.half = half;
         this.water = water;
-        rise = Math.min(5, half / 4);
+        rise = crest(half);
         low = Math.min(2 - water, rise - 4); // que quepa el cuarto entre la pasarela y el paso
         bed = -depth(water);
     }
 
     /** Lo que baja desde la orilla: hasta el fondo del río y un poco más. */
     public static int depth(int water) { return water + 12; }
+
+    /** Lo que sube el paso hasta el centro. */
+    public static int crest(int half) { return Math.min(5, half / 4); }
 
     public static void draw(SitePen p, int half, int water) { new BridgePlan(p, half, water).draw(); }
 

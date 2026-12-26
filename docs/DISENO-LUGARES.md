@@ -30,6 +30,7 @@ Son estructuras, no biomas: no piden más ordenador ni chocan con otros mods. Sa
 | **Eres su enemigo** | −20 o menos, o los salteadores, que no son amigos de nadie | Atacan en cuanto te vean |
 
 - Familia: reputación de la mafia. Asociación y soldados: reputación de la Asociación.
+- **Las familias no se fían de quien empieza** (−50 de reputación): van a por ti, igual que sus matones por la calle. Desde que el Corredor te avala, en el arco 2, eres de los suyos.
 - Un golpe suelto se perdona: con un Hatsu es fácil dar a quien no quieres. El segundo, no.
 - Si vas a por su cofre con alguien mirando, la primera vez te avisan. Si insistes, van a por ti.
 - Ponerlos en tu contra te cuesta 10 de reputación con ellos y dura hasta el siguiente turno. Echarlos te da 10 con los de enfrente.

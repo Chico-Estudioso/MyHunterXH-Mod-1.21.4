@@ -185,6 +185,9 @@ public final class Camp extends Band {
             }
         }), (x, z) -> base[0] = floors.get(BlockPos.asLong(x, 0, z)), cloth);
 
+        // Un camino con algo encima se vuelve tierra él solo, y entonces ya no se sabría que lo hemos puesto nosotros.
+        plan.replaceAll((p, state) -> state.is(Blocks.DIRT_PATH) && plan.containsKey(p.above()) ? Blocks.COARSE_DIRT.defaultBlockState() : state);
+
         lawn.clear();
         for (BlockPos p : plan.keySet()) if (!plan.containsKey(p.below()) && level.getBlockState(p.below()).is(Blocks.GRASS_BLOCK)) lawn.add(p.below());
         keeper = new BlockKeeper(level);

@@ -878,6 +878,19 @@ Diseño: [`docs/DISENO-ESCUADRONES.md`](docs/DISENO-ESCUADRONES.md). Los número
 
 **El botín va con lo difícil que era para ti:** de 0,4 veces (pan comido) a 1,6 (huye). La base es lo que te pagan por un encargo de caza: la mitad en un destacamento, entera en un escuadrón y el doble en una compañía. A escondidas, la mitad de todo.
 
+**Medido en la CI** (líneas `ESCUADRON`, dos pasadas). Quien pelea va a puño y va a por el más cercano, sin esquivar, sin Hatsus y sin curarse, así que es lo peor que puede pasar:
+
+| | Nivel | Son | Veredicto | Dura | Vida que quitan en total |
+|---|---|---|---|---|---|
+| Destacamento | 12 | 3 o 4 | Pan comido | 4 o 5 s | 7 a 9 % |
+| Destacamento | 30 | 4 | Favorable | 8 o 9 s | 45 a 47 % |
+| Escuadrón | 23 | 8 | Entre favorable y reñido | 17 o 18 s | 37 a 70 % |
+| Escuadrón | 45 | 6 o 7 | Reñido | 36 s | 183 a 193 % |
+| Compañía | 39 | 10 | Reñido | 30 a 36 s | 106 a 146 % |
+| Compañía | 80 | 10 a 12 | Peligroso | 49 a 51 s | 214 a 310 % |
+
+El color dice la verdad: en «pan comido» y «favorable» se gana hasta sin esquivar, y desde «reñido» hay que pelear bien, tumbarlos de uno en uno o curarse.
+
 ## 32. Los sitios con guardia
 
 Diseño: [`docs/DISENO-LUGARES.md`](docs/DISENO-LUGARES.md). Los números, en `grounds`; la pelea y el botín, en `squads`.
@@ -885,7 +898,7 @@ Diseño: [`docs/DISENO-LUGARES.md`](docs/DISENO-LUGARES.md). Los números, en `g
 | | |
 |---|---|
 | Eres de los suyos | Desde 50 de reputación con quien manda |
-| Van a por ti nada más verte | Desde −20 |
+| Van a por ti nada más verte | Desde −20. Con las familias se empieza en −50: van a por ti hasta que el Corredor te avale (arco 2) o te ganes la reputación |
 | Peaje | 0,3 veces lo que te pagan por un encargo de caza |
 | Dentro sin pagar | 6 segundos para salir |
 | Ponerlos en tu contra | −10 con ellos |
