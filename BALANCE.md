@@ -835,6 +835,27 @@ La mitad de precio de la caravana es de lo que vale el objeto, y no se suma a la
 
 SUCESO_AQUI
 
+## 30. Alguien de tu clan va contigo
+
+Diseño: [`docs/DISENO-ACOMPANANTE.md`](docs/DISENO-ACOMPANANTE.md). Los números, en `own_clan` de la configuración (`escort_*`).
+
+| | Sin entrenar | Los seis atributos a 100 |
+|---|---|---|
+| Pega, de lo que pegas tú | 10 % | 25 % |
+| Golpes que aguanta | 8 | 20 |
+
+A eso se suma la misma parte de tu ataque a mano en cada golpe suyo, uno por segundo. No baja a nadie de 1 de vida.
+
+| | |
+|---|---|
+| Lo suyo | Cada 12 segundos |
+| Especialista | Devuelve un 5 % del aura máxima |
+| Recuperarse | Un golpe cada 2 segundos sin pelear |
+| Descanso si no puede más | Un día del clan, la mitad con enfermería |
+| Aprender | Un punto cada 12 enemigos, 3 al día como mucho |
+
+ESCOLTA_AQUI
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

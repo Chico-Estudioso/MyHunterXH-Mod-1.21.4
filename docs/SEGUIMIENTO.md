@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| **Recién hecho** | [Un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
-| **Siguiente** | La propuesta 11 de la [comparativa](COMPARATIVA-NAMHS.md): alguien del clan que va contigo. La 8, la bestia que habla, tiene [borrador](GUION-BESTIAS.md) y espera a que el autor lo confirme |
+| **Recién hecho** | [Alguien de tu clan va contigo](DISENO-ACOMPANANTE.md) y [un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
+| **Siguiente** | De la [comparativa](COMPARATIVA-NAMHS.md) solo queda la 8, la bestia que habla: tiene [borrador](GUION-BESTIAS.md) y espera a que el autor lo confirme |
 | **Después** | El creador de personaje y las razas, que el autor se está pensando: no empezar hasta que lo diga · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
-| **Esperando al autor** | **Publicar la primera versión de la 1.21.1.** Recomendada, la [0.7.1](versiones/0.7.1.md), con la etiqueta `v0.7.1` y desde el merge de #322: lleva todo lo de la [0.7.0](versiones/0.7.0.md) y es la que se ha comprobado a fondo. Al publicarla, el `.jar` se compila y se cuelga solo. La 0.64.4 ya está publicada · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T225 |
+| **Esperando al autor** | **Publicar la primera versión de la 1.21.1.** Recomendada, la [0.7.1](versiones/0.7.1.md), con la etiqueta `v0.7.1` y desde el merge de #322: lleva todo lo de la [0.7.0](versiones/0.7.0.md) y es la que se ha comprobado a fondo. Al publicarla, el `.jar` se compila y se cuelga solo. La 0.64.4 ya está publicada · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T230 |
 
 ## Cómo se lee
 
@@ -389,6 +389,17 @@ La propuesta 10 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-MUN
 | MV3 | Lo que se dice de ti: precios, tablón y saludos | 🔀 | #325 |
 | MV4 | La gente que no pelea huye, y ningún Hatsu le apunta | 🔀 | #325 |
 
+### Bloque 29 — Alguien de tu clan va contigo
+
+La propuesta 11 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-ACOMPANANTE.md`](DISENO-ACOMPANANTE.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| AC1 | Pedírselo, que te siga, espere y vuelva a casa | 🔀 | #325 |
+| AC2 | Que pelee a tu lado sin rematar, y lo suyo según su tipo | 🔀 | #325 |
+| AC3 | Que nadie muera, y que aprenda | 🔀 | #325 |
+| AC4 | La mochila | 🔀 | #325 |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -640,12 +651,28 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T223 | La roca del cielo | #325 | 🔀 | `/hxh suceso rock`. Picarla y ver que al irse no deja agujero |
 | T224 | Lo que se dice de ti | #325 | 🔀 | `/hxh rumor mal` y `bien`: precios, tablón y cómo reacciona la gente |
 | T225 | La gente huye | #325 | 🔀 | Pelear en una aldea con gente cerca, y lanzar Hatsus: que no les den |
+| T226 | Alguien va contigo | #325 | 🔀 | `/hxh clan contigo emitter`, o desde su ficha. Andar, correr, nadar y subir montañas: ¿estorba o se pierde? |
+| T227 | Pelear a su lado | #325 | 🔀 | ¿Se nota que ayuda, sin quitarte la pelea? El último golpe es siempre tuyo |
+| T228 | Lo suyo | #325 | 🔀 | Probar los seis tipos. Con alguien Transmutador, combinar con tu rayo |
+| T229 | Que no pueda más | #325 | 🔀 | Dejar que le peguen hasta que se vaya a casa, y ver que la mochila sigue |
+| T230 | Entrar donde no puede | #325 | 🔀 | Un jefe, el Coliseo y la isla: que se aparte y vuelva al salir |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-26 — Alguien de tu clan va contigo (#325)
+
+- **Hecho:** AC1 a AC4. Va en el mismo PR que el mundo que se mueve.
+- **Decidido:** pega una parte de lo que pegas tú y no remata nunca. Así ayuda a cualquier nivel, no hace falta equiparla y no se puede dejar cazando sola.
+- **Decidido:** pide licencia de Cazador. Le da un motivo a presentar a tu gente al examen.
+- **Decidido:** otra persona cubre su puesto. Si no, llevarse a quien construye dejaría el clan parado.
+- **Decidido:** no entra donde pelear es cosa tuya: jefes, Coliseo, examen y combates de la historia.
+- **Pruebas:** `EscortTests` (cuánto pega, que no remate, que no muera, los seis tipos, lo que aprende, la mochila y el puesto), y tres fotos.
+- **Arreglado en la caza,** a raíz de una pregunta del autor: el tope de doce cuerpos juntos no contaba para las personas con Nen, y al llegar a él se perdía el cuerpo nuevo. `HuntTests.theGroundDoesNotFillUp` lo vigila.
+- **Sin probar en juego:** T226–T230.
 
 ### 2026-12-26 — Un mundo que se mueve (#325)
 

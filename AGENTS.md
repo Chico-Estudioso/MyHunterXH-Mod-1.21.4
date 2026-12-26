@@ -136,6 +136,8 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     pase a quien juega se le hace a `everyone(p)`; si es cosa de una sola persona, `takesCompany()` devuelve false. Quien acompaña solo avanza si `shares` lo dice. Lo que se ve entre dos se prueba en `ConnectedCheck`.
 49. **Un mundo que se mueve** (`happening/`, `docs/DISENO-MUNDO-VIVO.md`): un suceso nuevo es una entrada en `HappeningKind`, su clase (hereda de `Happening`), su línea en `Happenings.make` y sus textos. Lo que ponga en el mundo sale de `place`, que lo marca y lo recoge; los bloques, con
     `BlockKeeper.fade`. **Ignorarlo no cuesta nada.** Lo que se dice de alguien, `Happenings.say`; lo que cuesta algo en una tienda, solo `ShopCatalog.price`: comprar para vender no puede dar dinero (`HappeningTests` lo mira). Quien no pelea es `WorldNpcEntity.isCivilian`. Mirar las líneas `SUCESO`. Para probar: `/hxh suceso <cuál>` y `/hxh rumor bien|mal|nada`.
+50. **Alguien de tu clan va contigo** (`company/Escort`, `docs/DISENO-ACOMPANANTE.md`): lo que hace en el mundo está ahí y solo ahí; quién es, en `Member`, con `away == Member.ESCORT`. **No remata, no pega más del 25 % y no muere.** Donde pelear sea cosa de quien juega,
+    se aparta: un sitio nuevo así se añade a `stepsAside`. La mochila es de quien fundó el clan (`Clans.pack`). Mirar las líneas `ESCOLTA`. Para probar: `/hxh clan contigo <tipo>`.
 
 ## Estado del proyecto (traspaso de sesión)
 
