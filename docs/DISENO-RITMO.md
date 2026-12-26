@@ -75,7 +75,7 @@ Llega a la hoguera en cuanto plantas el estandarte. **Para quedarse solo pide qu
 
 | Qué hace | Cómo |
 |---|---|
-| **Te enseña** | Ocho trucos. Cada uno es una lección: te dice qué hacer, lo haces y lo aprendes. Se quedan al renacer |
+| **Te enseña** | Nueve trucos. Cada uno es una lección: te dice qué hacer, lo haces y lo aprendes. Se quedan al renacer |
 | **Te compra las piezas** | De 8 Jenny una **D** a 1.200 una **SS**. Un 15 % más por cada nivel de su pabellón. Hasta 20 al día |
 | **Te ayuda con la alquimia** | Dos recetas suyas para la Mesa: el **Cebo** y un **vial de aura** hecho con piezas |
 | **Mejora con el clan** | El **Pabellón de Caza**, un edificio nuevo de tres niveles. Cada nivel abre trucos |
@@ -83,11 +83,12 @@ Llega a la hoguera en cuanto plantas el estandarte. **Para quedarse solo pide qu
 | Truco | Qué hay que hacer | Qué da | Pabellón |
 |---|---|---|---|
 | Pulso firme | 2 piezas **C** o mejores | Al despiezar, las zonas buenas son un 10 % más anchas | — |
-| Rastro | 3 especies | Agachándote y usando el cuchillo se marcan las presas que te faltan | — |
+| Rastro | 3 especies | Agachándote y usando el cuchillo se iluminan las presas que te faltan | — |
 | Paso de sombra | Vencer a 2 presas por sorpresa | La sorpresa de salir del Zetsu dura 5 segundos, no 2 | 1 |
 | Corte limpio | 3 cuerpos sin perder ninguna parte | Lo que estropean tus golpes, un 30 % menos | 1 |
 | Cebo | 6 especies | La receta del Cebo: atrae a una presa que te falte | 1 |
 | Aprovecharlo todo | 10 especies | La primera parte que pierdas en cada cuerpo sale como **D** | 2 |
+| Marca de manada | 15 piezas **C** o mejores | Al marcar con el Gyo, también las de su especie que haya cerca, hasta seis ([la marca](DISENO-CAZA-Y-PRESTIGIO.md#la-marca-de-caza)) | 2 |
 | Destilar | 5 piezas **B** o mejores | La receta del vial | 2 |
 | Mano doble | Despiezar a una alfa | Una pieza de cada cuatro sale doble | 3 |
 

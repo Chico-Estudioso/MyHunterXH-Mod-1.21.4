@@ -4,6 +4,10 @@ Propuesta 11 de la [comparativa](COMPARATIVA-NAMHS.md), y la última de esa list
 
 **La idea en tres frases.** Eliges a una persona de tu clan y te acompaña por el mundo. Pelea a tu lado, te lleva cosas y aprende. Nunca pega por ti: ayuda, y el último golpe es tuyo.
 
+![Pelea a tu lado, y su ficha en el clan](img/acompanante.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 ## Pedírselo
 
 - En el clan, pestaña *Gente*, en su ficha: **«Que venga conmigo»**. Una persona cada vez.

@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Recién hecho** | [Alguien de tu clan va contigo](DISENO-ACOMPANANTE.md) y [un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
+| **Recién hecho** | La [marca de caza](DISENO-CAZA-Y-PRESTIGIO.md#la-marca-de-caza): eliges a qué presa vas (#326). Antes, [alguien de tu clan va contigo](DISENO-ACOMPANANTE.md) y [un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
 | **Siguiente** | De la [comparativa](COMPARATIVA-NAMHS.md) solo queda la 8, la bestia que habla: tiene [borrador](GUION-BESTIAS.md) y espera a que el autor lo confirme |
-| **Después** | El creador de personaje y las razas, que el autor se está pensando: no empezar hasta que lo diga · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
+| **Después** | Razas, tu origen y un mundo con más cosas: bloque del autor del 2026-12-26, ya [estructurado](PROPUESTA-RAZAS-Y-MUNDO.md). **No empezar nada hasta que lo confirme** · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
 | **Esperando al autor** | **Publicar la primera versión de la 1.21.1.** Recomendada, la [0.7.1](versiones/0.7.1.md), con la etiqueta `v0.7.1` y desde el merge de #322: lleva todo lo de la [0.7.0](versiones/0.7.0.md) y es la que se ha comprobado a fondo. Al publicarla, el `.jar` se compila y se cuelga solo. La 0.64.4 ya está publicada · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T230 |
 
 ## Cómo se lee
@@ -400,6 +400,16 @@ La propuesta 11 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-ACO
 | AC3 | Que nadie muera, y que aprenda | 🔀 | #325 |
 | AC4 | La mochila | 🔀 | #325 |
 
+### Bloque 30 — La marca de caza
+
+Idea del autor. Diseño: [`DISENO-CAZA-Y-PRESTIGIO.md`](DISENO-CAZA-Y-PRESTIGIO.md#la-marca-de-caza).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| MA1 | Marcar con el Gyo aguantando la mirada hasta que se cierra un círculo, y que solo lo marcado deje cuerpo | 🔀 | #326 |
+| MA2 | El cuchillo marca mientras no haya Gyo, y así solo da para cuatro presas | 🔀 | #326 |
+| MA3 | Marca de manada, truco de Mauro | 🔀 | #326 |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -502,7 +512,7 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T74 | Desaparecer | #304 | 🔀 | Clon de Humo, Doble Falso y Texture Surprise. ¿Te dejan en paz de verdad? ¿Demasiado? |
 | T75 | Copias | #304 | 🔀 | Copiar Objeto y Gallery Fake. ¿De 3 a 6 minutos es poco? ¿Echas de menos algo que no deje copiar? |
 | T76 | El Cristal y la Lectura de Aura | #304 | 🔀 | Déjalo en un pasillo y espera. Y lee a un jefe antes de pegarle |
-| T77 | Despiezar una vaca | #305 | 🔀 | Hierro, pedernal y palo: el cuchillo. Con él encima, mata una vaca y haz clic derecho en el cuerpo. ¿Se entiende sin explicarlo? |
+| T77 | Despiezar una vaca | #305 | 🔀 | Hierro, pedernal y palo: el cuchillo. Clic derecho en una vaca para marcarla, mátala y haz clic derecho en el cuerpo. ¿Se entiende sin explicarlo? |
 | T78 | Los cinco minijuegos | #305 | 🔀 | **Lo más importante.** ¿Divierten a la décima vez? ¿Alguno es demasiado fácil o injusto? |
 | T79 | Con qué matas | #305 | 🔀 | La misma presa a espada, a puño y con fuego. ¿Se nota y se entiende en la pantalla qué has estropeado? |
 | T80 | Las seis alfas | #305 | 🔀 | Una por zona de Pórpora; o `/summon myhunterxh:alpha_tiger`. ¿Duran lo justo? ¿Da tiempo a ver venir los golpes? |
@@ -656,12 +666,27 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T228 | Lo suyo | #325 | 🔀 | Probar los seis tipos. Con alguien Transmutador, combinar con tu rayo |
 | T229 | Que no pueda más | #325 | 🔀 | Dejar que le peguen hasta que se vaya a casa, y ver que la mochila sigue |
 | T230 | Entrar donde no puede | #325 | 🔀 | Un jefe, el Coliseo y la isla: que se aparte y vuelva al salir |
+| T231 | Marcar con el cuchillo | #326 | 🔀 | Partida nueva: clic derecho en una vaca, cazarla y despiezarla, cuatro veces. ¿Se entiende, y dan ganas de tener el Gyo? |
+| T232 | Marcar con el Gyo | #326 | 🔀 | Encenderlo y aguantarle la mirada a un animal hasta que se cierre el círculo. ¿Se ve bien? ¿Dos segundos es mucho o poco? ¿Se marca algo sin querer? |
+| T233 | Marcar y atacar por sorpresa | #326 | 🔀 | Marcarla, pasar a Zetsu y atacar: el cuerpo dice que no te vio venir |
+| T234 | Marca de manada | #326 | 🔀 | Aprenderla con Mauro y mirar a una vaca de un rebaño. Agachándote, solo esa |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-26 — La marca de caza (#326)
+
+- **Hecho:** MA1 a MA3, a partir de una idea del autor: marcar con el Gyo a la presa que se quiere, y más adelante en área. También es suyo el círculo que se va cerrando, para no marcar sin querer.
+- **Decidido por el autor:** mientras no se tenga el Gyo se marca con el cuchillo, y el cuchillo solo da para cuatro presas. Así dan ganas de llegar al Gyo.
+- **Decidido:** el gasto va en el despiece y no en la marca. Marcar y que se te escape no cuesta nada, y el cuchillo no se rompe con el cuarto cuerpo a medias.
+- **Decidido:** las alfas, los colosos, las personas con Nen y las presas enormes dejan cuerpo sin marca. Perder un Warden por un olvido no enseña nada.
+- **Decidido:** la marca de manada solo coge a la misma especie, y nadie pasa de seis marcas. Si cogiera todo, volvería la saturación que se quería evitar.
+- **Cambia:** ya no basta con llevar el cuchillo encima, y el cuerpo es de quien marca, no de quien da el primer golpe.
+- **Pruebas:** `HuntTests.gyoMarksWhatYouLookAt` y `aKnifeLastsFourPreys`, y la foto `caza-marca`.
+- **Sin probar en juego:** T231–T234.
 
 ### 2026-12-26 — Alguien de tu clan va contigo (#325)
 

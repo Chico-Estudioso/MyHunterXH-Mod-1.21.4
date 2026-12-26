@@ -57,7 +57,8 @@ public final class NenConfig {
 
     // --- Caza (paquete hunt) ---
     public final ModConfigSpec.BooleanValue huntGames;
-    public final ModConfigSpec.BooleanValue huntNeedsKnife;
+    public final ModConfigSpec.BooleanValue huntNeedsMark;
+    public final ModConfigSpec.IntValue huntMarkLook, huntMarkSeconds, huntMarkMax, huntMarkHerd, huntKnifePreys;
     public final ModConfigSpec.IntValue huntBodySeconds;
     public final ModConfigSpec.IntValue huntMaxBodies;
     public final ModConfigSpec.IntValue huntStudiesPerReward;
@@ -1997,8 +1998,14 @@ public final class NenConfig {
         b.comment("La caza: el cuerpo de la presa, los minijuegos y lo que se gana").push("hunt");
         huntGames = b.comment("Minijuegos para sacar cada parte. Con false, cada parte sale a media nota sin jugar")
                 .define("minigames", true);
-        huntNeedsKnife = b.comment("Los animales y monstruos corrientes solo dejan su cuerpo si llevas un cuchillo de caza encima")
-                .define("common_prey_needs_knife", true);
+        huntNeedsMark = b.comment("Los animales y monstruos corrientes solo dejan su cuerpo si alguien los ha marcado antes")
+                .define("common_prey_needs_mark", true);
+        huntMarkLook = b.comment("Marca de caza: ticks que hay que mirar a la presa con Gyo hasta que se cierra el circulo").defineInRange("mark_look_ticks", 40, 1, 200);
+        huntMarkSeconds = b.comment("Marca de caza: segundos que dura").defineInRange("mark_seconds", 600, 10, 86400);
+        huntMarkMax = b.comment("Marca de caza: cuantas presas puede tener marcadas alguien a la vez").defineInRange("mark_max", 6, 1, 64);
+        huntMarkHerd = b.comment("Marca de manada: a cuantos bloques de la primera se marcan las de su especie").defineInRange("mark_herd_radius", 16, 1, 64);
+        huntKnifePreys = b.comment("Presas que aguanta un cuchillo de caza mientras no se tiene el Gyo. Con el, se gasta un uso por parte")
+                .defineInRange("knife_preys_without_gyo", 4, 1, 100);
         huntBodySeconds = b.comment("Segundos que dura el cuerpo de una presa").defineInRange("body_seconds", 240, 10, 3600);
         huntMaxBodies = b.comment("Cuerpos que puede haber juntos (a 24 bloques). Con el sitio lleno se va el que menos vale").defineInRange("max_bodies", 12, 1, 200);
         huntSpoil = b.comment("Cuanta nota se pierde si toda la vida se le ha quitado de la forma que estropea esa parte")

@@ -90,21 +90,26 @@ public final class HuntEvents {
         LivingEntity dead = event.getEntity();
         if (!(dead.level() instanceof ServerLevel world) || !Wounds.isOpen(dead)) return;
         Prey prey = PreyBook.of(dead);
-        UUID who = Wounds.hunter(dead);
-        if (prey == null || who == null || !(world.getPlayerByUUID(who) instanceof ServerPlayer hunter)) return;
-        leaveBody(world, dead, prey, hunter);
+        if (prey == null || leavesNothing(dead)) return;
+        // Es de quien la marcó, la remate quien la remate. Si no está por aquí, como si no estuviera marcada.
+        UUID by = Marks.owner(dead), first = Wounds.hunter(dead);
+        if (by != null && world.getPlayerByUUID(by) instanceof ServerPlayer hunter) leaveBody(world, dead, prey, hunter);
+        else if (first != null && world.getPlayerByUUID(first) instanceof ServerPlayer hunter) {
+            if (!Marks.needsMark(dead, prey)) leaveBody(world, dead, prey, hunter);
+            else if (Marks.hasGyo(hunter)) Tutorial.once(hunter, "hunt_mark_gyo", "tutorial.myhunterxh.hunt_mark_gyo");
+            else Tutorial.once(hunter, "hunt_mark", "tutorial.myhunterxh.hunt_mark");
+        }
+    }
+
+    /** Lo que nunca deja cuerpo: las crías, la gente sin Nen, lo que es de la historia y lo que cae en una arena. */
+    public static boolean leavesNothing(LivingEntity e) {
+        Prey prey = PreyBook.of(e);
+        return prey == null || e.isBaby() || StoryEncounters.belongsToStory(e)
+                || e.level() instanceof ServerLevel world && ArenaGuard.inRoom(world, e.getX(), e.getY(), e.getZ())
+                || prey.kind() == Prey.Kind.PERSON && !NenCapabilityProvider.get(e).isNenUnlocked();
     }
 
     private static void leaveBody(ServerLevel world, LivingEntity dead, Prey prey, ServerPlayer hunter) {
-        if (dead.isBaby() || StoryEncounters.belongsToStory(dead) || ArenaGuard.inRoom(world, dead.getX(), dead.getY(), dead.getZ())) return;
-        if (prey.kind() == Prey.Kind.PERSON && !NenCapabilityProvider.get(dead).isNenUnlocked()) return;
-        if (prey.kind() == Prey.Kind.MINOR) {
-            if (NenConfig.COMMON.huntNeedsKnife.get() && !Harvest.carriesKnife(hunter)) {
-                Tutorial.once(hunter, "hunt_knife", "§a[Gon] §fDe esa presa se puede sacar algo más que carne. Hazte un §eCuchillo de Caza"
-                        + "§f (hierro, palo y pedernal) y llévalo encima: los cuerpos se quedarán en el suelo.");
-                return;
-            }
-        }
         if (!makeRoom(world, dead, prey)) return;
         Vec3 at = dead.position();
         int wait = 20;
@@ -114,7 +119,7 @@ public final class HuntEvents {
             wait = 220;
         }
         CarcassEntity.leave(world, dead, prey, levelOf(dead, prey), hunter, at, wait);
-        Tutorial.once(hunter, "hunt_body", "§a[Gon] §f¡Buena caza! Acércate con el cuchillo y haz clic derecho en el cuerpo. Cada parte se intenta "
+        Tutorial.once(hunter, "hunt_body", "§a[Gon] §f¡Buena caza! Acércate con un §eCuchillo de Caza§f y haz clic derecho en el cuerpo. Cada parte se intenta "
                 + "§euna sola vez§f, y cómo hayas vencido a la presa cuenta.");
     }
 

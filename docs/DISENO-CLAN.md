@@ -62,7 +62,7 @@ Lo que **no** puede pasar:
 ### Mauro, el maestro de bestias
 
 Llega a la hoguera **en cuanto plantas el estandarte**. Para quedarse pide una sola cosa: que le enseñes algo que hayas cazado tú. No ocupa cama, no cobra y no se le puede
-despedir. Enseña ocho trucos para cazar, compra las piezas y mejora con el **Pabellón de Caza**. Todo está en [`DISENO-RITMO.md`](DISENO-RITMO.md#mauro-el-maestro-de-bestias-w3).
+despedir. Enseña nueve trucos para cazar, compra las piezas y mejora con el **Pabellón de Caza**. Todo está en [`DISENO-RITMO.md`](DISENO-RITMO.md#mauro-el-maestro-de-bestias-w3).
 
 ### Cómo es la gente
 

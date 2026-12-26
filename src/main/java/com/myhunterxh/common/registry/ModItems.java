@@ -534,7 +534,7 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, com.myhunterxh.items.HuntKnifeItem> HUNTING_KNIFE = ITEMS.registerItem("hunting_knife",
             props -> new com.myhunterxh.items.HuntKnifeItem(0, () -> Ingredient.of(net.minecraft.world.item.Items.IRON_INGOT), props),
-            new Item.Properties().durability(200));
+            new Item.Properties().durability(com.myhunterxh.items.HuntKnifeItem.PLAIN_USES));
     public static final DeferredHolder<Item, com.myhunterxh.items.HuntKnifeItem> NEN_KNIFE = ITEMS.registerItem("nen_knife",
             props -> new com.myhunterxh.items.HuntKnifeItem(0.2, () -> Ingredient.of(repairTag("knife")), props),
             new Item.Properties().durability(900).rarity(net.minecraft.world.item.Rarity.RARE));

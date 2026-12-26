@@ -15,9 +15,11 @@ import com.myhunterxh.hunt.HuntForge;
 import com.myhunterxh.hunt.HuntSet;
 import com.myhunterxh.hunt.HuntState;
 import com.myhunterxh.hunt.Instinct;
+import com.myhunterxh.hunt.Marks;
 import com.myhunterxh.hunt.PartKind;
 import com.myhunterxh.hunt.Prey;
 import com.myhunterxh.hunt.PreyBook;
+import com.myhunterxh.hunt.Trick;
 import com.myhunterxh.hunt.Wound;
 import com.myhunterxh.hunt.Wounds;
 import com.myhunterxh.hunt.alpha.AlphaEntity;
@@ -26,6 +28,7 @@ import com.myhunterxh.hunt.game.HarvestGame;
 import com.myhunterxh.hunt.game.MiniGame;
 import com.myhunterxh.hunt.game.Recording;
 import com.myhunterxh.items.HuntGrade;
+import com.myhunterxh.items.HuntKnifeItem;
 import com.myhunterxh.items.HuntPartItem;
 import com.myhunterxh.nen.HunterAttribute;
 import com.myhunterxh.nen.HunterRank;
@@ -37,20 +40,24 @@ import com.myhunterxh.nen.capability.NenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.innate.GearLimit;
 import com.myhunterxh.nen.innate.Rebirth;
+import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.system.HunterAttributes;
 import com.myhunterxh.nen.system.NenAttributes;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.nen.system.RivalSheets;
+import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.nen.technique.Stances;
 import com.myhunterxh.phone.Bestiary;
 import com.myhunterxh.shop.ShopCatalog;
 import com.myhunterxh.shop.ShopEntry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -195,11 +202,10 @@ public final class HuntTests {
         p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
         Cow bare = cow(helper);
         slay(p, bare);
-        if (!bodies(helper).isEmpty()) helper.fail("Sin cuchillo deja cuerpo una presa común");
+        if (!bodies(helper).isEmpty()) helper.fail("Sin marcar deja cuerpo una presa común");
 
-        p.getInventory().add(new ItemStack(ModItems.HUNTING_KNIFE.get()));
-        slay(p, cow(helper));
-        if (bodies(helper).size() != 1) helper.fail("Con cuchillo hay " + bodies(helper).size() + " cuerpos");
+        slay(p, marked(p, helper));
+        if (bodies(helper).size() != 1) helper.fail("Marcada deja " + bodies(helper).size() + " cuerpos");
         CarcassEntity body = bodies(helper).getFirst();
         if (body.wounds()[Wound.BLADE.ordinal()] <= 0 || body.wounds()[Wound.BLUNT.ordinal()] > 0) helper.fail("No apunta que cayó a espada");
 
@@ -215,7 +221,8 @@ public final class HuntTests {
             Harvest.take(p, body.getId(), 1, good);
             ItemStack horn = find(p, PartKind.HORN);
             if (horn.getCount() != 1 || HuntGrade.of(horn) != Grade.D || !HuntPartItem.preyOf(horn).equals("minecraft:cow")) helper.fail("El cuerno sale mal: " + horn);
-            if (p.getMainHandItem().getDamageValue() != 1) helper.fail("El cuchillo no se gasta, o se gasta de más");
+            int wear = HuntKnifeItem.PLAIN_USES / NenConfig.COMMON.huntKnifePreys.get() / body.results().length;
+            if (p.getMainHandItem().getDamageValue() != wear) helper.fail("Sin el Gyo, el cuchillo se gasta " + p.getMainHandItem().getDamageValue());
             Harvest.take(p, body.getId(), 2, new int[0]); // sin jugar, se pierde
             if (body.results()[2] != CarcassEntity.LOST || !find(p, PartKind.BONE).isEmpty()) helper.fail("Una partida en blanco da pieza");
             if (NenCapabilityProvider.get(p).hunt().best("minecraft:cow", PartKind.HORN) != Grade.D) helper.fail("No queda en el cuaderno");
@@ -228,19 +235,128 @@ public final class HuntTests {
     @GameTest(template = FLOOR, batch = "cuerpos")
     public static void theGroundDoesNotFillUp(GameTestHelper helper) {
         ServerPlayer p = player(helper);
-        p.getInventory().add(new ItemStack(ModItems.HUNTING_KNIFE.get()));
         int most = NenConfig.COMMON.huntMaxBodies.get();
-        for (int i = 0; i < most * 2; i++) cow(helper).kill(); // lo que hace /kill
+        for (int i = 0; i < most * 2; i++) marked(p, helper).kill(); // lo que hace /kill
         if (!crowd(helper).isEmpty()) helper.fail("Con /kill se quedan " + crowd(helper).size() + " cuerpos");
-        for (int i = 0; i < most * 2; i++) slay(p, cow(helper));
+        for (int i = 0; i < most * 2; i++) slay(p, marked(p, helper));
         if (crowd(helper).size() != most) helper.fail("Cazando sin parar se quedan " + crowd(helper).size() + " cuerpos");
         // Con todo lleno, una presa grande tiene sitio y una vaca no se lo quita.
-        slay(p, helper.spawn(net.minecraft.world.entity.EntityType.ELDER_GUARDIAN, new BlockPos(3, 2, 3)));
-        slay(p, cow(helper));
+        slay(p, helper.spawn(net.minecraft.world.entity.EntityType.ELDER_GUARDIAN, new BlockPos(3, 2, 3))); // no hace falta marcarla
+        slay(p, marked(p, helper));
         long big = crowd(helper).stream().filter(b -> b.prey().kind() == Prey.Kind.COLOSSUS).count();
         if (crowd(helper).size() != most || big != 1) helper.fail("Quedan " + crowd(helper).size() + " cuerpos, y grandes " + big);
         crowd(helper).forEach(Entity::discard);
         bye(helper, p);
+    }
+
+    /**
+     * Con el Gyo se marca aguantando la mirada, y si se aparta vuelve a empezar. El cuerpo es de quien marcó aunque la remate otra persona. La marca de manada se la pone
+     * también a las de su especie, hasta donde caben.
+     */
+    @GameTest(template = FLOOR, batch = "marcas", timeoutTicks = 260)
+    public static void gyoMarksWhatYouLookAt(GameTestHelper helper) {
+        ServerPlayer p = player(helper), other = player(helper);
+        INenCapability cap = NenCapabilityProvider.get(p);
+        at(p, SkillTree.GYO.getRequiredLevel() + 1);
+        Cow first = cow(helper);
+        LivingEntity pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(5, 2, 1));
+        List<Cow> herd = new ArrayList<>();
+        int most = NenConfig.COMMON.huntMarkMax.get(), look = NenConfig.COMMON.huntMarkLook.get() + 2;
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, first.getBoundingBox().getCenter());
+        Marks.look(p);
+        helper.runAfterDelay(look, () -> {
+            Marks.look(p);
+            if (Marks.isMine(p, first)) helper.fail("Se marca sin encender el Gyo");
+            if (!GyoHandler.activate(p, cap)) helper.fail("No se enciende el Gyo");
+            Marks.look(p);
+            Marks.look(p);
+            if (Marks.isMine(p, first)) helper.fail("Se marca sin aguantar la mirada");
+        });
+        helper.runAfterDelay(look + look / 2, () -> {
+            p.lookAt(EntityAnchorArgument.Anchor.EYES, p.getEyePosition().add(0, 5, 0));
+            Marks.look(p);
+            p.lookAt(EntityAnchorArgument.Anchor.EYES, first.getBoundingBox().getCenter());
+            Marks.look(p);
+        });
+        helper.runAfterDelay(look * 2, () -> {
+            Marks.look(p);
+            if (Marks.isMine(p, first)) helper.fail("Apartar la vista no vuelve a empezar la cuenta");
+        });
+        helper.runAfterDelay(look * 3, () -> {
+            Marks.look(p);
+            if (!Marks.isMine(p, first) || Marks.isMine(other, first) || Marks.of(p).size() != 1) helper.fail("No se marca al mirarla, o se marca de más");
+            slay(other, first);
+            if (bodies(helper).size() != 1 || !bodies(helper).getFirst().belongsTo(p)) helper.fail("El cuerpo no es de quien la marcó");
+            bodies(helper).forEach(Entity::discard);
+
+            cap.hunt().learn(Trick.MANADA);
+            for (int i = 0; i < most + 2; i++) herd.add(cow(helper));
+            Marks.look(p);
+        });
+        helper.runAfterDelay(look * 4, () -> {
+            Marks.look(p);
+            long now = herd.stream().filter(c -> Marks.isMine(p, c)).count();
+            if (now != most || Marks.of(p).size() != most) helper.fail("La marca de manada llega a " + now + " de " + most);
+            if (Marks.isMine(p, pig)) helper.fail("La marca de manada salta de especie");
+            // Una más por encima del tope se lleva la más vieja, y nadie marca lo que ya es de otra persona.
+            LivingEntity oldest = Marks.of(p).getFirst();
+            Marks.mark(p, pig);
+            if (Marks.isMine(p, oldest) || !Marks.isMine(p, pig) || Marks.of(p).size() != most) helper.fail("El tope de marcas no se respeta");
+            ItemStack knife = new ItemStack(ModItems.HUNTING_KNIFE.get());
+            other.setItemSlot(EquipmentSlot.MAINHAND, knife);
+            knife.interactLivingEntity(other, pig, InteractionHand.MAIN_HAND);
+            if (Marks.isMine(other, pig)) helper.fail("Se puede quitar la marca de otra persona");
+            herd.forEach(Entity::discard);
+            pig.discard();
+            other.server.getPlayerList().remove(other);
+            bye(helper, p);
+        });
+    }
+
+    /** Mientras no se tiene el Gyo, el cuchillo marca y da justo para cuatro presas. Con él ya no marca, y apenas se gasta. */
+    @GameTest(template = FLOOR, batch = "cuchillo", timeoutTicks = 200)
+    public static void aKnifeLastsFourPreys(GameTestHelper helper) {
+        ServerPlayer p = player(helper);
+        int preys = NenConfig.COMMON.huntKnifePreys.get();
+        p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.HUNTING_KNIFE.get()));
+        for (int i = 0; i < preys; i++) slay(p, stab(p, cow(helper), true, helper));
+        List<CarcassEntity> four = bodies(helper);
+        if (four.size() != preys) helper.fail("Marcando con el cuchillo quedan " + four.size() + " cuerpos");
+        helper.runAfterDelay(30, () -> {
+            for (int i = 0; i < preys; i++) {
+                if (p.getMainHandItem().isEmpty()) helper.fail("El cuchillo solo ha dado para " + i + " presas");
+                CarcassEntity body = four.get(i);
+                for (int part = 0; part < body.results().length; part++) Harvest.take(p, body.getId(), part, new int[0]);
+                if (!body.isStarted()) helper.fail("No se puede despiezar la número " + (i + 1));
+            }
+            if (!p.getMainHandItem().isEmpty()) helper.fail("El cuchillo da para más: le quedan " + (p.getMainHandItem().getMaxDamage() - p.getMainHandItem().getDamageValue()));
+            four.forEach(Entity::discard);
+
+            at(p, SkillTree.GYO.getRequiredLevel() + 1);
+            p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.HUNTING_KNIFE.get()));
+            stab(p, cow(helper), false, helper).discard();
+            slay(p, marked(p, helper));
+        });
+        helper.runAfterDelay(60, () -> {
+            CarcassEntity body = bodies(helper).getFirst();
+            Harvest.take(p, body.getId(), 0, new int[0]);
+            if (p.getMainHandItem().getDamageValue() != 1) helper.fail("Con el Gyo, el cuchillo se gasta " + p.getMainHandItem().getDamageValue());
+            body.discard();
+            bye(helper, p);
+        });
+    }
+
+    /** Clic derecho con el cuchillo: tiene que marcarla, o no. */
+    private static Cow stab(ServerPlayer p, Cow cow, boolean marks, GameTestHelper helper) {
+        p.getMainHandItem().interactLivingEntity(p, cow, InteractionHand.MAIN_HAND);
+        if (Marks.isMine(p, cow) != marks) helper.fail("El cuchillo " + (marks ? "no marca" : "sigue marcando con el Gyo"));
+        return cow;
+    }
+
+    private static Cow marked(ServerPlayer p, GameTestHelper helper) {
+        Cow cow = cow(helper);
+        Marks.mark(p, cow);
+        return cow;
     }
 
     private static List<CarcassEntity> crowd(GameTestHelper helper) {
@@ -446,7 +562,9 @@ public final class HuntTests {
     /** Cada parte, arma, armadura, alfa, herida, minijuego e instinto tiene su dibujo y sus textos en los dos idiomas. */
     @GameTest(template = FLOOR)
     public static void nothingIsMissing(GameTestHelper helper) {
-        List<String> keys = new ArrayList<>(), art = new ArrayList<>(List.of("textures/item/hunting_knife.png", "textures/item/nen_knife.png")), missing = new ArrayList<>();
+        List<String> keys = new ArrayList<>(), art = new ArrayList<>(List.of("textures/gui/nen/hunt_mark.png", "textures/item/hunting_knife.png", "textures/item/nen_knife.png")), missing = new ArrayList<>();
+        for (String why : List.of("done", "done_herd", "already", "baby", "pet", "no_need", "taken", "use_gyo")) keys.add("hunt.myhunterxh.mark." + why);
+        keys.addAll(List.of("hunt.myhunterxh.knife_mark", "hunt.myhunterxh.knife_wear", "tutorial.myhunterxh.hunt_mark", "tutorial.myhunterxh.hunt_mark_gyo"));
         for (PartKind part : PartKind.values()) {
             keys.add(part.key());
             if (part == PartKind.POUCH) continue;
