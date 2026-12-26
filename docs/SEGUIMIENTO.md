@@ -592,7 +592,7 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Pruebas:** `InTests` y `ExpeditionTests.aSealWaitsForTheGyo`. `BossCheck` enciende el Gyo al notar la punzada, y falla si aun así se come lo escondido.
 - **Pedido por el autor:** comprobarlo todo antes de publicar, para que la 1.21.1 quede igual o mejor que la 1.21.4 (V5).
 - **El hueco que quedaba:** en una partida de un jugador Minecraft no escribe los mensajes entre el juego y el servidor, así que los 87 del mod no los había probado nadie, tampoco en la 1.21.4. Ahora cada
-  uno se escribe y se vuelve a leer en las pruebas del cliente (`network/Wire`), y la CI mete a dos clientes de verdad en un servidor con el `.jar` (`client/dev/ConnectedCheck`).
+  uno se escribe y se vuelve a leer con datos inventados (`WireTests`) y también en las pruebas del cliente (`network/Wire`), y la CI mete a dos clientes de verdad en un servidor con el `.jar` (`client/dev/ConnectedCheck`).
 - **Al viajar lejos se espera quieto a que aparezca el terreno** (`client/GroundWait`), que es lo que hacen las versiones de después.
 - **Sin probar en juego:** T198–T205.
 

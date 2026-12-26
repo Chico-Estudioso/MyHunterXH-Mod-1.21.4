@@ -13,7 +13,9 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
@@ -27,7 +29,9 @@ public final class Wire {
     /** Lo más que deja mandar Minecraft de una vez al cliente y al servidor, en bytes. */
     private static final int TO_CLIENT = 1_048_576, TO_SERVER = 32_767;
 
-    private static final Set<String> KNOWN = Collections.synchronizedSet(new TreeSet<>()), SEEN = Collections.synchronizedSet(new TreeSet<>());
+    /** Todos los del mod y cómo se escribe cada uno. */
+    private static final Map<String, StreamCodec<? super RegistryFriendlyByteBuf, ? extends CustomPacketPayload>> KNOWN = Collections.synchronizedMap(new TreeMap<>());
+    private static final Set<String> SEEN = Collections.synchronizedSet(new TreeSet<>());
     private static final List<String> PROBLEMS = Collections.synchronizedList(new ArrayList<>());
 
     private final PayloadRegistrar to;
@@ -44,9 +48,9 @@ public final class Wire {
 
     private static <T extends CustomPacketPayload> IPayloadHandler<T> through(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
                                                                                IPayloadHandler<T> handler, int most) {
-        if (!ON) return handler;
         String name = type.id().getPath();
-        KNOWN.add(name);
+        KNOWN.put(name, codec);
+        if (!ON) return handler;
         return (payload, context) -> handler.handle(again(name, codec, payload, context.player().registryAccess(), most), context);
     }
 
@@ -72,12 +76,15 @@ public final class Wire {
 
     private static void problem(String text) { if (!PROBLEMS.contains(text)) PROBLEMS.add(text); }
 
+    /** Todos los mensajes del mod, por su nombre. */
+    public static Map<String, StreamCodec<? super RegistryFriendlyByteBuf, ? extends CustomPacketPayload>> known() { return Map.copyOf(KNOWN); }
+
     /** Lo que ha ido mal hasta ahora. */
     public static List<String> problems() { return List.copyOf(PROBLEMS); }
 
     /** Cuántos han pasado y cuáles no han salido. */
     public static String summary() {
-        Set<String> missing = new TreeSet<>(KNOWN);
+        Set<String> missing = new TreeSet<>(KNOWN.keySet());
         missing.removeAll(SEEN);
         return SEEN.size() + " de " + KNOWN.size() + " mensajes" + (missing.isEmpty() ? "" : ", no han salido " + missing);
     }

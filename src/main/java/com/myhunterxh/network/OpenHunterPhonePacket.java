@@ -20,13 +20,13 @@ public record OpenHunterPhonePacket(String unlockedContacts, String playerContac
 
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenHunterPhonePacket> CODEC = StreamCodec.of(
             (buf, p) -> {
-                buf.writeUtf(p.unlockedContacts, 256);
-                buf.writeUtf(p.playerContacts, 2048);
-                buf.writeUtf(p.bestiary, 8192);
-                buf.writeUtf(p.story, 1024);
+                buf.writeUtf(p.unlockedContacts);
+                buf.writeUtf(p.playerContacts);
+                buf.writeUtf(p.bestiary);
+                buf.writeUtf(p.story);
             },
-            buf -> new OpenHunterPhonePacket(buf.readUtf(256), buf.readUtf(2048),
-                    buf.readUtf(8192), buf.readUtf(1024)));
+            buf -> new OpenHunterPhonePacket(buf.readUtf(), buf.readUtf(),
+                    buf.readUtf(), buf.readUtf()));
 
     public static void handleClient(OpenHunterPhonePacket payload, IPayloadContext context) {
         context.enqueueWork(() ->

@@ -126,7 +126,7 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     cómo se cubre un jefe. Un ataque escondido de un jefe es un `veil(...)` con lo que devuelve `prick()`, y lleva siempre `.when(BossBrain::canVeil)`: **a quien no puede destaparlo no se le esconde nada**. Un Hatsu nuevo que no
     toque a nadie se apunta en `InHandler.PLAIN`. Algo que pida mantener el Gyo tiene que contar con que se apaga solo (`Districts.Answer.rests`).
 45. **Mensajes entre el juego y el servidor**: se registran con el `Wire` de `NenPacketHandler`, que en la CI los escribe y los vuelve a leer. En una partida de un jugador Minecraft no lo hace, así que un mensaje mal escrito
-    solo falla en un servidor. Lo que solo pasa entre dos personas se prueba en `client/dev/ConnectedCheck` (trabajo `red` de la CI, `.github/probar-conectados.sh`): lo lleva `conectado` con órdenes de operador, y `compania` solo está.
+    solo falla en un servidor. `WireTests` inventa datos para los campos de cada uno y mira que llegue igual: el `record` se llama como su id más `Packet`. Lo que solo pasa entre dos personas se prueba en `client/dev/ConnectedCheck` (trabajo `red` de la CI, `.github/probar-conectados.sh`): lo lleva `conectado` con órdenes de operador, y `compania` solo está.
 
 ## Estado del proyecto (traspaso de sesión)
 
