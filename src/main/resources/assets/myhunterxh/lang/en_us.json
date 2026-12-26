@@ -4332,7 +4332,7 @@
   "happening.myhunterxh.caravan.lost": "§cThe trader did not survive.",
   "happening.myhunterxh.caravan.busy": "§cThey cannot serve you now. Get those people off them.",
   "happening.myhunterxh.wanted": "Wanted",
-  "happening.myhunterxh.wanted.desc": "Someone with a price on their head. They hit a little harder and last twice as long. The Association pays a job and a half.",
+  "happening.myhunterxh.wanted.desc": "There is a price on their head. Hits harder and lasts twice as long. Pays a job and a half.",
   "happening.myhunterxh.wanted.news": "§6Someone with a price on their head was seen to the %s, about %s blocks away.",
   "happening.myhunterxh.wanted.won": "§aJob done. The Association pays.",
   "happening.myhunterxh.wanted.lost": "§7They got away.",

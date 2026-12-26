@@ -2001,7 +2001,8 @@ public final class ClientCheck {
                 m.setYHeadRot(180);
                 m.setYBodyRot(180);
             })));
-            then(20, () -> {
+            then(20, () -> mc.gui.getChat().clearMessages(false)); // el aviso taparía a quien sale en la foto
+            then(2, () -> {
                 if (ClientHappening.kind() != kind) error("el cliente no sabe que pasa " + kind.id);
                 photo(mc, "suceso-" + kind.id);
             });
