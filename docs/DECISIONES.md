@@ -14,8 +14,8 @@ Sin esto no se construye la fase 6, que es lo siguiente. Todo está en **[`DISEN
 |---|---|---|
 | **R6** | ¿El linaje pasa a ser la ventaja de los humanos? | Sí. Quien ya tenga uno lo conserva |
 | **R7** | ¿Vale la tabla de las seis razas, con las sesenta piezas y sus pegas? | Sí |
-| **R8** | ¿Nombres nuestros: Huésped, zarcillos y Gran Hambre? | Sí |
-| **R13** | ¿Cuatro formas de viaje y dos de pelea? | Sí |
+| **R8** | ¿Nombres nuestros: Huésped, zarcillos y Gran Hambre? | Huésped , Mollogones y Rampage|
+| **R13** | ¿Cuatro formas de viaje y dos de pelea? | Sí, y las de pelea nerfear el tiempo de uso un ñoco |
 | **R14** | ¿El Hatsu de nacimiento se despierta a nivel 20 y no se pierde al renacer? | Sí |
 | **R15** | ¿Se adelantan las piezas para que salgan con el carnet? | Sí |
 | **R16** | ¿Solo los autómatas guardan lo que se quitan y lo cambian donde quieran? | Sí |
