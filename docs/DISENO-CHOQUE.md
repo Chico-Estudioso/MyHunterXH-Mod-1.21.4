@@ -4,18 +4,22 @@ Propuesta 6 de la [comparativa](COMPARATIVA-NAMHS.md). **Está en el juego**, si
 
 **La idea en tres frases.** Cargas un Hatsu. El otro suelta el suyo a la vez. Se traban en el aire y gana quien lleve mejor el compás.
 
+![El aviso de soltar, el choque desde los ojos, el choque desde arriba y cómo acaba](img/choque.jpg)
+
+*Fotos del juego, de la CI, contra el Big Bang Impact de Uvogin.*
+
 ## Cómo se entra
 
 1. **Carga un Hatsu de los que chocan**, por lo menos hasta la mitad, y mantenlo.
 2. **Mira al rival.** Tiene que estar a tu alcance y sin nada en medio.
-3. Cuando él vaya a soltar el suyo, alrededor de la mira sale un aro y la palabra **¡SUELTA!** Si sueltas mientras se ve, chocáis.
+3. Cuando él vaya a soltar el suyo, alrededor de la mira sale un aro y la palabra **¡Suelta!** Si sueltas mientras se ve, chocáis.
 
 Fuera de ese momento, tu Hatsu sale como siempre. **El aura se gasta igual**, choques o no.
 
 | Con quién | Cuándo |
 |---|---|
 | **Los siete jefes** | En sus ataques grandes, al final del aviso. La barra del jefe lo dice: «se puede chocar» |
-| **Los instructores enfadados y los rivales con Nen del Coliseo** | Uno de cada tres Hatsus lo **cargan**: se paran un segundo y pega más. Ese choca. También se puede esquivar, saliendo de su alcance |
+| **Los instructores enfadados y los rivales con Nen del Coliseo** | Uno de cada tres Hatsus lo **cargan**: se paran casi dos segundos, marcan el suelo y pega la mitad más. Ese choca. También se puede esquivar, saliendo del círculo |
 | **Otra persona** | Si los dos estáis cargando y os miráis, choca en cuanto uno suelta |
 
 Los enemigos corrientes no chocan: caen antes. Las bestias del Continente tampoco, y quien va fundido ya tiene su propio choque.
@@ -25,7 +29,7 @@ Los enemigos corrientes no chocan: caen antes. Las bestias del Continente tampoc
 | Jefe | Ataque |
 |---|---|
 | Uvogin | Big Bang Impact y la embestida, también mientras corre |
-| Razor | El mate. Sus balones se siguen devolviendo de un golpe |
+| Razor | El remate. Sus balones se siguen devolviendo de un golpe |
 | Hisoka | Bungee Gum |
 | Illumi | El abanico de agujas |
 | Neferpitou | El salto |
@@ -34,7 +38,7 @@ Los enemigos corrientes no chocan: caen antes. Las bestias del Continente tampoc
 
 ### Los Hatsus que chocan
 
-**Los que se cargan y pegan**: Jajanken: Roca, Estallido de Aura, Puño a Distancia, Onda de Vacío, Bola de Nen, Lanza de Sangre, Tormenta de Golpeos, Ráfaga de Nen, Ciclotrón, Bomba Rosa, Big Bang Impact, Quiebra Montañas, Doble Orbe y Radiación de Aura.
+**Los que se cargan y pegan**: Jajanken: Piedra, Estallido de Aura, Puño de Nen a distancia, Onda de Vacío, Bola de Nen, Lanza de Sangre, Tormenta de Golpeos, Volea de Nen, Ripper Cyclotron, Bomba Rosa, Big Bang Impact, Quiebra Montañas, Doble Orbe y Radiación de Aura.
 También **los tuyos del Creador**, si se cargan o se conjuran y hacen daño. Cada uno choca hasta donde llega: un puñetazo, de cerca; una bola, de lejos.
 
 Los que curan, los que mejoran, los que invocan y los que dejan una zona no chocan.

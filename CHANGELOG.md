@@ -15,6 +15,18 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
 
+## [0.91.0] — 2026-12-26 — Dos que se cruzan
+
+**Si sueltas un Hatsu cargado justo cuando el otro suelta el suyo, se traban en el aire. Gana quien lleve mejor el compás.**
+
+- **Contra los siete jefes**, en nueve de sus ataques grandes: la barra dice «se puede chocar». Carga un Hatsu, suéltalo cuando salga **¡Suelta!** y haz clic cada vez que se cierre el aro.
+- **Si ganas**, tu Hatsu le da de lleno y el jefe se queda abierto. **Si pierdes**, te llevas la mitad de lo que quitaba el suyo. **Si empatáis**, salís despedidos los dos.
+- **Chocan catorce Hatsus**, los que se cargan y pegan, y los tuyos del Creador. Nadie te obliga: si no sueltas, te apartas como siempre.
+- **Los instructores enfadados y los rivales con Nen del Coliseo cargan uno de cada tres Hatsus.** Pega más, pero lo ves venir: sal del círculo o chócalo.
+- **También entre dos personas**, si os miráis las dos mientras cargáis.
+- **Arreglado:** en el Coliseo se podía tener a un rival todo el combate sin que llegara a pegarte, encadenando golpes.
+- **Arreglado:** después de un choque, también en la forma híbrida, el ataque que un jefe tenía a medias caía sin avisar.
+
 ## [0.90.0] — 2026-12-26 — Lo que ves puede ser mentira
 
 **El In esconde un Hatsu. El Gyo lo enseña. Quien no mira, se lo come.**

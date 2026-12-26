@@ -773,6 +773,22 @@ propios están para lo que hacen, no para pegar más.
 | Al descubierto | Todo duele un 15 % más por nivel |
 | Si te tumban fundido | Os separáis y sigues con un 25 % de la vida |
 
+## 26. El choque de Hatsus (`hatsu/clash/`, sección `clash` en `NenConfig`)
+
+| | |
+|---|---|
+| Compases | 5, uno cada 12 ticks. Contra un jefe herido o a máximo poder, o un maestro, cada 10 |
+| Lo que acierta un jefe | 3. Meruem en su última fase y los jefes a máximo poder, 4 |
+| Lo que acierta un rival | 3. Un principiante, 2 |
+| Carga mínima | La mitad. Con la carga entera se empieza con 1 |
+| Ganar | Tu Hatsu, con su daño de siempre, y el jefe abierto 45 ticks |
+| Perder | La mitad del ataque, y tu postura y tu defensa cuentan como siempre |
+| Descanso | 20 s |
+
+**Los Hatsus cargados de los rivales** salen uno de cada tres, tardan 36 ticks y pegan ×1,5. Como se pueden esquivar, quien se aparte recibe menos que antes.
+
+**La paciencia del rival del Coliseo** (`arena.patience_ticks`, 50): si pasa ese tiempo sin acertar, aguanta todos los empujones hasta que acierta.
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).
