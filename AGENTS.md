@@ -132,6 +132,8 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     vale también mientras dura. Quien esté en un choque no hace nada más: lo pregunta `Clashes.holds`. Los siete jefes los juega `ClashCheck`: mirar sus líneas `CHOQUE`. Para probar: `/hxh choque` en mitad de un combate de jefe.
 47. **Elementos** (`hatsu/element/`, `docs/DISENO-ELEMENTOS.md`): un Hatsu nuevo que moje, queme, hiele, envenene, sople, electrocute o golpee se apunta en `Elements`, y tiene que dejar de verdad lo que dice (`HatsuTests` lo mira). El elemento lo pone el daño que va dentro de
     `asHatsu`; quien no hace daño llama a `Elements.touch`. Una combinación es una entrada en `Reaction`, su rama en `strike`, sus números en `elements` y sus textos. **Acompaña, no sustituye:** mirar las líneas `COMBO`. Para probar: `/hxh elemento <cuál>` mirando a alguien.
+48. **Jugar con amigos** (`party/`, `docs/DISENO-GRUPO.md`): quién va con quién lo dice solo `Parties`, y si dos personas pueden hacerse daño, `Parties.canFight`. **Ir en grupo no pega más fuerte.** Lo que dé experiencia por vencer a alguien llama a `Parties.share`. En un combate de historia, lo que
+    pase a quien juega se le hace a `everyone(p)`; si es cosa de una sola persona, `takesCompany()` devuelve false. Quien acompaña solo avanza si `shares` lo dice. Lo que se ve entre dos se prueba en `ConnectedCheck`.
 
 ## Estado del proyecto (traspaso de sesión)
 

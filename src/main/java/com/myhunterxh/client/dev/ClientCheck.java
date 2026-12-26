@@ -8,6 +8,7 @@ import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.client.GroundWait;
 import com.myhunterxh.client.clash.ClientClash;
 import com.myhunterxh.client.hud.TitleFit;
+import com.myhunterxh.client.party.ClientParty;
 import com.myhunterxh.client.pose.CastPoses;
 import com.myhunterxh.client.render.HeraldText;
 import com.myhunterxh.client.render.Trails;
@@ -72,6 +73,7 @@ import com.myhunterxh.expedition.ExpeditionState;
 import com.myhunterxh.expedition.WallCall;
 import com.myhunterxh.network.ExpeditionSyncPacket;
 import com.myhunterxh.network.OpenContinentMapPacket;
+import com.myhunterxh.network.PartyPacket;
 import com.myhunterxh.story.StoryDialogue;
 import com.myhunterxh.story.StoryEncounters;
 import com.myhunterxh.entity.NenMentor;
@@ -380,6 +382,7 @@ public final class ClientCheck {
         if (does("guaridas")) {
             fusion(mc);
             elements(mc);
+            group(mc);
             expedition(mc);
             trials(mc);
             wall(mc);
@@ -1909,6 +1912,26 @@ public final class ClientCheck {
             p.server.setDifficulty(Difficulty.PEACEFUL, true);
         }));
         then(10, () -> { });
+    }
+
+    /** Tres personas de mentira en el grupo: una cerca, otra herida y lejos, y la tercera sin conexión. Las de verdad las mira {@link ConnectedCheck}. */
+    private static void group(Minecraft mc) {
+        then(2, () -> {
+            inside(mc);
+            ClientParty.receive(new PartyPacket("", true, List.of(
+                    new PartyPacket.Member(mc.player.getGameProfile().getName(), true, true, 20, 20, 100, 100, 0xFFFFD700, 0, "overworld"),
+                    new PartyPacket.Member("Marea", true, false, 31, 38, 210, 340, 0xFF1E90FF, 6, "overworld"),
+                    new PartyPacket.Member("Brasa", true, false, 7, 34, 60, 290, 0xFFFF2020, 41, "overworld"),
+                    new PartyPacket.Member("Ceniza", false, false, 0, 1, 0, 1, 0xFF808080, -1, ""))));
+        });
+        then(10, () -> {
+            if (ClientParty.others().size() != 3 || !ClientParty.iLead()) error("el grupo no se cuenta bien");
+            photo(mc, "grupo");
+        });
+        screen(mc, "telefono-grupo", () -> phone().tab(4));
+        then(1, () -> ClientParty.receive(new PartyPacket("Marea", false, List.of())));
+        screen(mc, "telefono-invitacion", () -> phone().tab(4));
+        then(1, () -> ClientParty.receive(new PartyPacket("", false, List.of())));
     }
 
     private static List<Vindicator> vindicators(ServerPlayer p) { return p.serverLevel().getEntitiesOfClass(Vindicator.class, p.getBoundingBox().inflate(24)); }

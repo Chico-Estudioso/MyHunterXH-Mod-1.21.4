@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| **Recién hecho** | Los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
-| **Siguiente** | Las propuestas 8 a 11 de la [comparativa](COMPARATIVA-NAMHS.md), en ese orden. Los textos de la 8, la bestia que habla, los confirma el autor |
+| **Recién hecho** | [Jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
+| **Siguiente** | Las propuestas 10 y 11 de la [comparativa](COMPARATIVA-NAMHS.md): un mundo que se mueve y alguien del clan que va contigo. La 8, la bestia que habla, espera a que el autor confirme sus textos |
 | **Después** | El creador de personaje y las razas, que el autor se está pensando: no empezar hasta que lo diga · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
-| **Esperando al autor** | **Publicar la primera versión de la 1.21.1.** Recomendada, la [0.7.1](versiones/0.7.1.md), con la etiqueta `v0.7.1` y desde el merge de #322: lleva todo lo de la [0.7.0](versiones/0.7.0.md) y es la que se ha comprobado a fondo. Al publicarla, el `.jar` se compila y se cuelga solo. La 0.64.4 ya está publicada · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T211 |
+| **Esperando al autor** | **Publicar la primera versión de la 1.21.1.** Recomendada, la [0.7.1](versiones/0.7.1.md), con la etiqueta `v0.7.1` y desde el merge de #322: lleva todo lo de la [0.7.0](versiones/0.7.0.md) y es la que se ha comprobado a fondo. Al publicarla, el `.jar` se compila y se cuelga solo. La 0.64.4 ya está publicada · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T218 |
 
 ## Cómo se lee
 
@@ -367,6 +367,17 @@ La propuesta 7 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-ELEM
 | EL2 | Las siete combinaciones | 🔀 | #324 |
 | EL3 | Que se vea: loadout, Libro de Nen y letrero | 🔀 | #324 |
 
+### Bloque 27 — Jugar con amigos
+
+La propuesta 9 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-GRUPO.md`](DISENO-GRUPO.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| JA1 | El grupo: formarlo, guardarlo, verse y no hacerse daño | 🔀 | #324 |
+| JA2 | Repartir la experiencia y compartir encargos | 🔀 | #324 |
+| JA3 | Los combates de historia en compañía | 🔀 | #324 |
+| JA4 | El duelo entre dos personas | 🔀 | #324 |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -607,12 +618,26 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T212 | Las siete combinaciones | #324 | 🔀 | Con Hatsus de verdad: Nova de Escarcha y un golpe, Bola de Nen y Onda de Nen, lluvia y Palma del Rayo. ¿Se entiende qué ha pasado? |
 | T213 | Combinar contra un jefe | #324 | 🔀 | Que ayude sin ser obligatorio |
 | T214 | El elemento de cada Hatsu | #324 | 🔀 | En el loadout (H) y en el Libro de Nen, capítulo «Elementos» |
+| T215 | Ir en grupo | #324 | 🔀 | Con otra persona: invitar desde el Teléfono, veros a la izquierda y probar a pegaros |
+| T216 | Un encargo entre dos | #324 | 🔀 | Compartirlo desde el Teléfono y que os cuente a los dos |
+| T217 | Un capítulo en compañía | #324 | 🔀 | «El cuerpo vacío» o «La caravana» entre dos. ¿Aguantan lo justo? |
+| T218 | Un duelo | #324 | 🔀 | `/nenduel`: que nadie muera y que el círculo se vea |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-26 — Jugar con amigos (#324)
+
+- **Hecho:** JA1 a JA4. Va en el mismo PR que los elementos.
+- **Se adelanta a la 8:** los textos de la bestia que habla son historia y los confirma el autor. Se le deja un borrador aparte.
+- **Decidido:** ir en grupo da para más, pero nadie pega más fuerte. Los jefes, el Coliseo, el examen y las guaridas siguen siendo de una sola persona: ahí se sube de estrella.
+- **Decidido:** quien acompaña en la historia y va por otro capítulo ayuda, pero no se le adelanta nada.
+- **Quitado:** `/guild`. No se guardaba y no hacía nada más que apuntar nombres.
+- **Pruebas:** `PartyTests` (formarlo, no hacerse daño, repartir y el duelo), `StoryGameTests.companyFightsToo` (un capítulo entre cuatro) y grupo y duelo entre dos clientes de verdad en `ConnectedCheck`.
+- **Sin probar en juego:** T215–T218.
 
 ### 2026-12-26 — Lo que llevas encima (#324)
 

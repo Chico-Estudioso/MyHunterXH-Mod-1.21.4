@@ -6,7 +6,6 @@ import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
-import com.myhunterxh.story.StoryEncounter;
 import com.myhunterxh.story.StoryPlaces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -24,7 +23,7 @@ import java.util.List;
  * Capítulo 7: el taller donde se saca el aura. Mientras quede una máquina en pie, El Sangrador se cura y casi no
  * recibe daño; si se acaba el tiempo con alguna funcionando, se pierde. Cada máquina rota te devuelve aura.
  */
-final class WorkshopEncounter extends StoryEncounter {
+final class WorkshopEncounter extends UnderworldEncounter {
 
     private static final double MACHINE_DISTANCE = 4.3;
     /** Parte del aura máxima que recuperas al romper una máquina. */
@@ -35,7 +34,7 @@ final class WorkshopEncounter extends StoryEncounter {
     private int fightTicks = -1;
 
     WorkshopEncounter(ServerPlayer p, BlockPos center) {
-        super(p, center, "El taller", BossEvent.BossBarColor.RED);
+        super(p, center, UnderworldChapter.TALLER, "El taller", BossEvent.BossBarColor.RED);
     }
 
     @Override
@@ -91,14 +90,16 @@ final class WorkshopEncounter extends StoryEncounter {
         for (BlockPos m : List.copyOf(machines)) {
             if (level.getBlockState(m).is(ModBlocks.AURA_EXTRACTOR.get())) continue;
             machines.remove(m);
-            INenCapability cap = NenCapabilityProvider.get(p);
-            cap.addAura(cap.getMaxAura() * AURA_BACK);
-            NenCapabilityProvider.sync(p);
             Vec3 at = Vec3.atCenterOf(m);
             level.sendParticles(ParticleTypes.SOUL, at.x, at.y, at.z, 25, 0.3, 0.4, 0.3, 0.08);
-            p.displayClientMessage(Component.literal(machines.isEmpty()
-                    ? "§a¡Todas rotas! El Sangrador se ha quedado sin ayuda"
-                    : "§bEl aura robada vuelve a ti §7· quedan " + machines.size()), true);
+            for (ServerPlayer each : everyone(p)) {
+                INenCapability cap = NenCapabilityProvider.get(each);
+                cap.addAura(cap.getMaxAura() * AURA_BACK);
+                NenCapabilityProvider.sync(each);
+                each.displayClientMessage(Component.literal(machines.isEmpty()
+                        ? "§a¡Todas rotas! El Sangrador se ha quedado sin ayuda"
+                        : "§bEl aura robada vuelve a ti §7· quedan " + machines.size()), true);
+            }
         }
     }
 

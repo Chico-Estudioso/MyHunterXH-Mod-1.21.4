@@ -184,6 +184,8 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue clashBeats, clashEvery, clashFast, clashWindow, clashBoss, clashStagger, clashRivalEvery, clashRivalWindup;
     public final ModConfigSpec.DoubleValue clashCharge, clashRest, clashLoss, clashRivalMult;
     public final ModConfigSpec.BooleanValue clashPlayers;
+    public final ModConfigSpec.IntValue partySize, partyInviteSeconds, duelMaxSeconds;
+    public final ModConfigSpec.DoubleValue partyReach, partyXpShare, partyJobMore, partyStoryReach, partyStoryTough, duelRadius;
     // Elementos
     public final ModConfigSpec.IntValue reactTicks, reactRest, reactShockTicks, reactFreezeTicks, reactSteamTicks, reactPlagueTicks;
     public final ModConfigSpec.DoubleValue reactRadius, reactBottle, reactShock, reactShockSelf, reactFreeze, reactSteam, reactFlare, reactShatter, reactBlast;
@@ -922,6 +924,18 @@ public final class NenConfig {
         inFoeHit = b.comment("Dano de su golpe escondido, en partes de su ataque").defineInRange("foe_hit", 1.0, 0.0, 10.0);
         inDoubleHealth = b.comment("Vida del doble que dejan Manipulador y Especialista al lanzar escondido").defineInRange("double_health", 20.0, 1.0, 100000.0);
         inDoubleTicks = b.comment("Ticks que dura el doble").defineInRange("double_ticks", 80, 1, 72000);
+        b.pop();
+
+        b.comment("Grupo: jugar con amigos, y el duelo entre dos personas").push("party");
+        partySize = b.comment("Personas en un grupo, como mucho").defineInRange("size", 4, 2, 16);
+        partyInviteSeconds = b.comment("Segundos que dura una invitacion a un grupo o a un duelo").defineInRange("invite_seconds", 120, 5, 3600);
+        partyReach = b.comment("Bloques hasta los que se reparten la experiencia y los encargos").defineInRange("reach", 48.0, 0.0, 1000.0);
+        partyXpShare = b.comment("Parte de la experiencia de quien vence que les toca a los demas que esten cerca (0 = nada)").defineInRange("xp_share", 0.35, 0.0, 1.0);
+        partyJobMore = b.comment("Al compartir un encargo, lo que pide de mas por cada persona que lo recibe").defineInRange("job_more", 0.5, 0.0, 10.0);
+        partyStoryReach = b.comment("Bloques a los que hay que estar para entrar en el combate de historia de alguien del grupo").defineInRange("story_reach", 32.0, 0.0, 200.0);
+        partyStoryTough = b.comment("Lo que aguantan de mas los enemigos de la historia por cada persona que acompana").defineInRange("story_toughness", 0.6, 0.0, 10.0);
+        duelRadius = b.comment("Radio del circulo de un duelo, en bloques").defineInRange("duel_radius", 24.0, 4.0, 200.0);
+        duelMaxSeconds = b.comment("Segundos que dura un duelo antes de quedar en tablas").defineInRange("duel_max_seconds", 300, 10, 3600);
         b.pop();
 
         b.comment("Choque: dos Hatsus cargados que se cruzan se traban y se decide a ritmo").push("clash");

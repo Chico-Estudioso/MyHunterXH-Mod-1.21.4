@@ -2,7 +2,6 @@ package com.myhunterxh.story.underworld;
 
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.WorldNpcEntity;
-import com.myhunterxh.story.StoryEncounter;
 import com.myhunterxh.story.StoryPlaces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,13 +10,13 @@ import net.minecraft.world.BossEvent;
 import java.util.List;
 
 /** Capítulo 3: un hombre vaciado de aura y el primer Forzado, con dos rasos que venían a recogerlo. */
-final class EmptyBodyEncounter extends StoryEncounter {
+final class EmptyBodyEncounter extends UnderworldEncounter {
 
     private static final double ROOM = 4.5;
     private boolean fighting;
 
     EmptyBodyEncounter(ServerPlayer p, BlockPos center) {
-        super(p, center, "El cuerpo vacío", BossEvent.BossBarColor.PURPLE);
+        super(p, center, UnderworldChapter.CUERPO_VACIO, "El cuerpo vacío", BossEvent.BossBarColor.PURPLE);
     }
 
     @Override

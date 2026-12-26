@@ -62,6 +62,9 @@ final class PrimeroEncounter extends StoryEncounter {
     }
 
     @Override
+    protected boolean takesCompany() { return false; } // es cosa de una sola persona
+
+    @Override
     protected void begin(ServerPlayer p) {
         IslandSite site = IslandSite.PALACIO;
         BlockPos seat = new BlockPos(site.x, site.floor + PalacePlan.SEAT_Y, site.z + PalacePlan.SEAT_Z);

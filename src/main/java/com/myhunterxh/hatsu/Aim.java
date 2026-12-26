@@ -5,6 +5,7 @@ import com.myhunterxh.entity.NenBeastEntity;
 import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.entity.SmokeSoldierEntity;
 import com.myhunterxh.entity.WorldNpcEntity;
+import com.myhunterxh.party.Parties;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -32,9 +33,15 @@ public final class Aim {
 
     private Aim() {}
 
-    /** Está de tu lado: tú, tu montura, tus mascotas, tu bestia de Nen y lo que hayas invocado. */
+    /** Está de tu lado: tú, tu montura, tus mascotas, tu bestia de Nen, lo que hayas invocado y todo lo mismo de quien vaya en tu grupo. */
     public static boolean friend(@Nullable Entity caster, Entity e) {
         if (caster == null) return false;
+        if (mine(caster, e)) return true;
+        if (caster instanceof ServerPlayer p) for (ServerPlayer o : Parties.friendsOf(p)) if (mine(o, e)) return true;
+        return false;
+    }
+
+    private static boolean mine(Entity caster, Entity e) {
         if (e == caster || e == caster.getVehicle() || e.getVehicle() == caster) return true;
         if (e instanceof OwnableEntity pet) return caster.getUUID().equals(pet.getOwnerUUID());
         if (e instanceof NenBeastEntity beast) return beast.getOwner() == caster;

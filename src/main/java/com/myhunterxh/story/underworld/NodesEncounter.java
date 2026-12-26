@@ -6,7 +6,6 @@ import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.AuraEye;
 import com.myhunterxh.story.StoryDialogue;
-import com.myhunterxh.story.StoryEncounter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -22,7 +21,7 @@ import java.util.List;
  * Capítulo 9: una oleada que no se puede ganar sin el talismán. Hasta que abres los nodos casi no les haces daño, y
  * el golpe que te mataría te deja con un hilo de vida. Enseña a usar el Ojo de Aura usándolo.
  */
-final class NodesEncounter extends StoryEncounter {
+final class NodesEncounter extends UnderworldEncounter {
 
     private static final double SPAWN_DISTANCE = 9.0;
     /** Si no se le ocurre usarlo, se lo dicen al cabo de este tiempo o al bajar de media vida. */
@@ -33,7 +32,7 @@ final class NodesEncounter extends StoryEncounter {
     private int fightTicks = -1;
 
     NodesEncounter(ServerPlayer p, BlockPos center) {
-        super(p, center, "Nodos abiertos", BossEvent.BossBarColor.WHITE);
+        super(p, center, UnderworldChapter.NODOS, "Nodos abiertos", BossEvent.BossBarColor.WHITE);
     }
 
     @Override

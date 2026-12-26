@@ -8,7 +8,6 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.nen.system.AuraEye;
-import com.myhunterxh.story.StoryEncounter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -26,7 +25,7 @@ import java.util.List;
  * Capítulo 10: el Corazón Escarlata en dos fases. En la segunda usa el Ojo de Aura como lo usa el jugador: un rato
  * con los nodos abiertos (pega más y casi no recibe) y otro con ellos cerrados (lento y vulnerable).
  */
-final class HeartEncounter extends StoryEncounter {
+final class HeartEncounter extends UnderworldEncounter {
 
     private static final double ROOM = 6.0;
 
@@ -40,7 +39,7 @@ final class HeartEncounter extends StoryEncounter {
     private int rootAt;
 
     HeartEncounter(ServerPlayer p, BlockPos center) {
-        super(p, center, "§4Corazón Escarlata", BossEvent.BossBarColor.RED);
+        super(p, center, UnderworldChapter.CORAZON, "§4Corazón Escarlata", BossEvent.BossBarColor.RED);
     }
 
     @Override
@@ -95,15 +94,18 @@ final class HeartEncounter extends StoryEncounter {
         if (rooted != null && ticks() >= rootAt) {
             level.sendParticles(ParticleTypes.CRIMSON_SPORE, rooted.x(), rooted.y() + 0.5, rooted.z(), 60, 1.2, 0.8, 1.2, 0.1);
             level.playSound(null, BlockPos.containing(rooted.x(), rooted.y(), rooted.z()), SoundEvents.MANGROVE_ROOTS_BREAK, SoundSource.HOSTILE, 2.0F, 0.6F);
-            if (rooted.contains(p.position())) {
-                p.hurt(level.damageSources().mobAttack(heart), p.getMaxHealth() * c.rootDamage.get().floatValue());
-                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3, false, false));
+            for (ServerPlayer each : everyone(p)) {
+                if (!rooted.contains(each.position())) continue;
+                each.hurt(level.damageSources().mobAttack(heart), each.getMaxHealth() * c.rootDamage.get().floatValue());
+                each.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3, false, false));
             }
             rooted = null;
         } else if (rooted == null && ticks() % c.rootEvery.get() == 0) {
-            rooted = CueArea.circle(new Vec3(p.getX(), Math.floor(p.getY() + 0.01), p.getZ()), 2.6);
+            List<ServerPlayer> all = everyone(p);
+            ServerPlayer at = all.get(level.random.nextInt(all.size()));
+            rooted = CueArea.circle(new Vec3(at.getX(), Math.floor(at.getY() + 0.01), at.getZ()), 2.6);
             rootAt = ticks() + 26;
-            PacketDistributor.sendToPlayer(p, new BossCuePacket(rooted, 26, 0xFF3FBF6A, false));
+            for (ServerPlayer each : all) PacketDistributor.sendToPlayer(each, new BossCuePacket(rooted, 26, 0xFF3FBF6A, false));
         }
     }
 
@@ -118,13 +120,13 @@ final class HeartEncounter extends StoryEncounter {
             heart.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
             level.playSound(null, heart.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 3.0F, 0.7F);
             level.sendParticles(ParticleTypes.SONIC_BOOM, heart.getX(), heart.getY(0.5), heart.getZ(), 1, 0, 0, 0, 0);
-            p.displayClientMessage(Component.literal("§cNodos abiertos: aguanta y esquiva"), true);
+            for (ServerPlayer each : everyone(p)) each.displayClientMessage(Component.literal("§cNodos abiertos: aguanta y esquiva"), true);
         } else {
             title("§4Corazón Escarlata §7· NODOS CERRADOS");
             color(BossEvent.BossBarColor.WHITE);
             heart.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, seconds * 20, 1, false, false));
             level.playSound(null, heart.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 1.5F, 0.6F);
-            p.displayClientMessage(Component.literal("§aNodos cerrados: ¡ahora!"), true);
+            for (ServerPlayer each : everyone(p)) each.displayClientMessage(Component.literal("§aNodos cerrados: ¡ahora!"), true);
         }
     }
 

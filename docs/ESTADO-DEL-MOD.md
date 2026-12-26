@@ -30,6 +30,8 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
   jefe o rival. Cliente: `client/clash/`. Doc: `DISENO-CHOQUE.md`.
 - **Elementos** ✅ (`hatsu/element/`, sin confirmar en juego): `Elements` dice de qué está hecho cada Hatsu y qué pasa al tocar a alguien; `Reaction`, qué casa con qué; `ElementEvents`, de dónde más sale un
   elemento. Se ve en el loadout y en el Libro de Nen. Doc: `DISENO-ELEMENTOS.md`.
+- **Jugar con amigos** ✅ (`party/`, sin confirmar en juego): `Parties` guarda los grupos con el mundo y reparte experiencia y encargos; `Duels` lleva los duelos. `Aim.friend` cuenta al grupo como de los tuyos.
+  En la historia, `StoryEncounter` admite compañía. Cliente: `client/party/` y la pestaña *Jugadores* del Teléfono. Doc: `DISENO-GRUPO.md`.
 - **Progresión** ✅: `NenProgression` (nivel 1-100, curva √), `NenXp`, `HunterRank` (→ ★5 Élite), `SkillTree`.
   Cuánto da cada cosa y sus topes: `BALANCE.md` §14. A qué ritmo se juega: `common/config/Pace`.
 - **Pruebas de estrella** ✅ (sin confirmar en juego): `nen/system/StarTrials` es el único sitio que dice qué pide cada estrella; `nen/StarState` guarda lo hecho en esta vida. Solo para personas.

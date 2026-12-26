@@ -35,7 +35,7 @@ otro mod las recargas del Hiraishin, las tres etapas del Modo Sabio, el muñeco 
 | **Bestia interior** | Hablas con ella, ganas su confianza | Armonía que abre ataques. Aún no habla | NAMHS |
 | **Ilusiones** | Ves y oyes cosas que no están | Ceguera, confusión y señuelos | NAMHS |
 | **Mundo vivo** | Rumores que duran tres días, civiles que huyen, reputación que se arregla | Reputación con tres bandos | NAMHS |
-| **Con amigos** | Con su expansión: misiones y premios de equipo | Un `/guild` que se borra al reiniciar | NAMHS |
+| **Con amigos** | Con su expansión: misiones y premios de equipo | Un `/guild` que se borra al reiniciar. *Desde #324, grupos de cuatro, encargos y capítulos compartidos* | NAMHS |
 | **Guía dentro del juego** | 30 capítulos y buscador | 18 capítulos, hasta 21 según avanzas. Sin buscador | NAMHS |
 | **Idiomas** | Quejas de textos a medias | Español e inglés completos, 4.103 textos | Nosotros |
 | **Comprobación** | Arregla lo que avisa su gente | 133 pruebas automáticas, **pero casi sin jugar** | Cada uno en lo suyo |

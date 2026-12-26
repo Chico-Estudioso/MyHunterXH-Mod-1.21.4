@@ -805,6 +805,20 @@ El daño es el de un Hatsu que pegara esa base: crece con el aura, y cuentan la 
 
 Radio de 5 bloques. Lo que alguien lleva encima dura 120 ticks. Cada enemigo combina una vez cada 80. A un jefe le dura un tercio lo que clava, ciega o envenena.
 
+## 28. Jugar con amigos (`party/`, sección `party` en `NenConfig`)
+
+Ir en grupo no da vida, daño ni aura.
+
+| | |
+|---|---|
+| Experiencia a quien está a menos de 48 bloques | 35 % de lo que da el enemigo, antes de los extras de quien lo vence. Nada por un jefe ni por otra persona |
+| Encargo compartido | Lo que pedía × (1 + 0,5 por cada persona que lo recibe), hacia arriba. Cada cual cobra lo suyo, según su estrella |
+| Aguante de los enemigos de la historia | El daño que reciben se divide entre 1 + 0,6 por cada persona de compañía que siga en pie |
+| Daño de los enemigos de la historia | El mismo |
+| Duelo | Círculo de 24 bloques de radio, 3 s de cuenta atrás y tablas a los 5 minutos |
+
+Entre dos tardan un 20 % menos que en solitario, si los dos pegan igual (1,6 de aguante entre 2). Entre cuatro, un 30 % menos (2,8 entre 4).
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

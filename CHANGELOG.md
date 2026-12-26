@@ -15,6 +15,20 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
 
+## [0.93.0] — 2026-12-26 — Jugar con amigos
+
+**Un grupo de hasta cuatro que no se borra, y la historia en compañía.**
+
+- **Se invita desde el Teléfono**, en *Jugadores*, o con `/grupo invitar`. Ahí también se acepta, se sale y se echa a alguien.
+- **Os veis** a la izquierda: la vida, el aura y a cuántos bloques está cada cual. El GPS lleva hasta cualquiera.
+- **No os hacéis daño**, ni con golpes ni con Hatsus. Los que curan y protegen a los tuyos les llegan.
+- **Lo que vence uno les cuenta a los que están cerca:** un 35 % de la experiencia, y el encargo si es el mismo. El tuyo se puede compartir, y entonces pide la mitad más por cada persona.
+- **En los combates de la historia entra quien esté cerca.** Los enemigos aguantan un 60 % más por cada persona de más y se giran hacia quien les pega. Quien vaya por el mismo capítulo también lo termina.
+- **`/nenduel` ahora es un duelo de verdad:** cuenta atrás, un círculo y nadie muere.
+- **Los jefes, el Coliseo, el examen y las guaridas siguen siendo cosa de una sola persona.**
+- **Quitado:** `/guild`, que se olvidaba de todo al cerrar el mundo y no servía para nada.
+- **Capítulo nuevo en el Libro de Nen:** «Jugar con amigos».
+
 ## [0.92.0] — 2026-12-26 — Lo que llevas encima
 
 **Mojar, quemar, helar y envenenar ya no son solo un efecto: si después llega otro elemento que case, saltan juntos.**

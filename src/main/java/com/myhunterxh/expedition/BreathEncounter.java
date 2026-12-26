@@ -117,6 +117,9 @@ public final class BreathEncounter extends StoryEncounter {
     // ── Empezar y acabar ──────────────────────────────────────────────────────
 
     @Override
+    protected boolean takesCompany() { return false; } // es cosa de una sola persona
+
+    @Override
     protected void begin(ServerPlayer p) {
         barName(name());
         // La tarima se hunde y el altar, que no se rompe, se queda flotando encima.

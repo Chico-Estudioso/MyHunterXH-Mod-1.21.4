@@ -2,7 +2,6 @@ package com.myhunterxh.story.underworld;
 
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.WorldNpcEntity;
-import com.myhunterxh.story.StoryEncounter;
 import com.myhunterxh.story.StoryPlaces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -15,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 /** Capítulo 6: duelo contra La Vena. Cada pocos segundos chisporrotea y aparece a tu espalda. */
-final class VeinDuel extends StoryEncounter {
+final class VeinDuel extends UnderworldEncounter {
 
     private static final int DASH_EVERY = 110;
     private static final int DASH_WARNING = 25;
@@ -24,8 +23,11 @@ final class VeinDuel extends StoryEncounter {
     private int fightTicks = -1;
 
     VeinDuel(ServerPlayer p, BlockPos center) {
-        super(p, center, "§5La Vena", BossEvent.BossBarColor.BLUE);
+        super(p, center, UnderworldChapter.VENA, "§5La Vena", BossEvent.BossBarColor.BLUE);
     }
+
+    @Override
+    protected boolean takesCompany() { return false; } // es cosa de una sola persona
 
     @Override
     protected void begin(ServerPlayer p) {
