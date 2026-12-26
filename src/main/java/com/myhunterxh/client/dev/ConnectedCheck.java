@@ -177,6 +177,9 @@ final class ConnectedCheck {
     private static void clash(Minecraft mc) {
         ClientCheck.then(20, () -> {
             run(mc, "execute as " + GUEST_NAME + " run hxh hatsu all");
+            // Una bola cargada tumba de un golpe, y a quien ha caído ya no se le ve la vida.
+            run(mc, "attribute " + GUEST_NAME + " minecraft:generic.max_health base set 1000");
+            run(mc, "effect give " + GUEST_NAME + " minecraft:instant_health 1 10");
             beside(mc);
             mc.player.connection.sendChat(CLASH);
         });
@@ -197,6 +200,7 @@ final class ConnectedCheck {
         }
         until("lleva bien el compás y no gana", 80, () -> ClientClash.state() == ClashPacket.State.WON, () -> { });
         until("a quien pierde un choque no le llega nada", 60, () -> other(mc) != null && other(mc).getHealth() < before, () -> { });
+        ClientCheck.then(1, () -> run(mc, "attribute " + GUEST_NAME + " minecraft:generic.max_health base set 20"));
     }
 
     // ── Pantallas que abre el servidor ────────────────────────────────────────
