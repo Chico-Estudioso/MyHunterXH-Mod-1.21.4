@@ -594,6 +594,10 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **El hueco que quedaba:** en una partida de un jugador Minecraft no escribe los mensajes entre el juego y el servidor, así que los 87 del mod no los había probado nadie, tampoco en la 1.21.4. Ahora cada
   uno se escribe y se vuelve a leer con datos inventados (`WireTests`) y también en las pruebas del cliente (`network/Wire`), y la CI mete a dos clientes de verdad en un servidor con el `.jar` (`client/dev/ConnectedCheck`).
 - **Al viajar lejos se espera quieto a que aparezca el terreno** (`client/GroundWait`), que es lo que hacen las versiones de después.
+- **Lo que ha salido al comprobarlo:** los 87 mensajes llegan bien, y dos personas en un servidor se ven, se pegan, pelean con un jefe, viajan y vuelven sin perder nada. Los nombres largos del Continente
+  salían cortados por los lados (`client/hud/TitleFit`), y el viaje al despertar en el Palacio no esperaba al terreno.
+- **Dos fallos eran del jugador de prueba:** al polen de Pouf entraba porque tomaba por nueva una zona ya marcada, y luego se quedaba parado delante en vez de rodearla. Los límites siguen iguales.
+- **Sin explicar:** Pap le dio cinco veces a quien esquiva en una partida larga, y en las siguientes, ninguna. Si vuelve a pasar, la línea `ALIENTO … golpes` dice con qué y desde dónde.
 - **Sin probar en juego:** T198–T205.
 
 ### 2026-12-26 — A la 1.21.1 (#321)
