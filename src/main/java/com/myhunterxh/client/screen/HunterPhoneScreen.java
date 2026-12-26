@@ -1,6 +1,7 @@
 package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.client.happening.ClientHappening;
 import com.myhunterxh.client.party.ClientParty;
 import com.myhunterxh.client.party.PartyOverlay;
 import com.myhunterxh.client.ui.GuiActor;
@@ -8,6 +9,7 @@ import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.company.Clans;
+import com.myhunterxh.happening.HappeningKind;
 import com.myhunterxh.mentor.BondState;
 import com.myhunterxh.mentor.Bonds;
 import com.myhunterxh.mentor.Teacher;
@@ -39,6 +41,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -59,10 +62,28 @@ public class HunterPhoneScreen extends PickScreen {
         boolean open() { return calls || known; }
     }
 
-    /** Un destino del GPS. */
-    private record Place(String key, net.minecraft.world.item.Item icon) {}
-    private static final List<Place> PLACES = List.of(new Place("village", Items.BELL), new Place("home", Items.RED_BED),
-            new Place("post", Items.LECTERN), new Place("mafia", Items.GOLD_INGOT), new Place("special", Items.ENDER_EYE));
+    /** Un destino del GPS. El de un suceso ya se sabe dónde está: ni se busca ni se espera. */
+    private record Place(String key, ItemStack icon, Component name, Component desc, int color, boolean known) {
+        static Place of(String key, net.minecraft.world.item.Item icon) {
+            return new Place(key, new ItemStack(icon), tr("gps." + key), tr("gps." + key + ".desc"), CYAN, key.equals("home"));
+        }
+    }
+    private static final List<Place> PLACES = List.of(Place.of("village", Items.BELL), Place.of("home", Items.RED_BED),
+            Place.of("post", Items.LECTERN), Place.of("mafia", Items.GOLD_INGOT), Place.of("special", Items.ENDER_EYE));
+
+    /** Lo que pasa cerca va lo primero, mientras dure. */
+    private static List<Place> places() {
+        HappeningKind now = ClientHappening.kind();
+        if (now == null) return PLACES;
+        List<Place> all = new ArrayList<>(PLACES);
+        all.addFirst(new Place("happening", now.icon(), now.title(), now.desc(), now.color, true));
+        return all;
+    }
+
+    private static Place place(int i) {
+        List<Place> all = places();
+        return all.get(Math.min(i, all.size() - 1)); // puede acabarse con la pantalla abierta
+    }
 
     private final List<Person> people = new ArrayList<>();
     /** Los jugadores de tu agenda. */
@@ -127,7 +148,7 @@ public class HunterPhoneScreen extends PickScreen {
     protected int count() {
         return switch (tab) {
             case CONTACTS -> people.size();
-            case GPS -> PLACES.size();
+            case GPS -> places().size();
             case PLAYERS -> players().size();
             case INTEL -> Bestiary.all().size();
             default -> 0;
@@ -226,10 +247,10 @@ public class HunterPhoneScreen extends PickScreen {
                 g.drawString(this.font, note, x + w - 5 - this.font.width(note), ty, LOVE, false);
             }
             case GPS -> {
-                Place p = PLACES.get(i);
-                cell(g, x, y, w, h, on, hover, CYAN);
-                item(g, new ItemStack(p.icon()), x + 6, y + 2, 16);
-                NenUI.fitText(g, this.font, tr("gps." + p.key()), x + 27, ty, w - 31, on ? GOLD : TEXT);
+                Place p = place(i);
+                cell(g, x, y, w, h, on, hover, p.color());
+                item(g, p.icon(), x + 6, y + 2, 16);
+                NenUI.fitText(g, this.font, p.name(), x + 27, ty, w - 31, on ? GOLD : TEXT);
             }
             case PLAYERS -> {
                 String name = players().get(i);
@@ -294,7 +315,7 @@ public class HunterPhoneScreen extends PickScreen {
             case CONTACTS -> {
                 contact(g, people.get(i), x, y, w, h, mouseX, mouseY);
             }
-            case GPS -> gps(g, PLACES.get(i), x, y, w);
+            case GPS -> gps(g, place(i), x, y, w);
             case PLAYERS -> {
                 String name = players().get(i);
                 PlayerInfo info = info(name);
@@ -405,10 +426,15 @@ public class HunterPhoneScreen extends PickScreen {
             g.drawString(this.font, tr("gps.distance", Math.round(Math.hypot(dx, dz))), tx, y + 90, TEXT, false);
         }
         NenUI.disc(g, cx, cy, 14, 0xFF16263A);
-        item(g, new ItemStack(p.icon()), cx - 10, cy - 10, 20);
-        lines(g, tr("gps." + p.key()), tx, y + 4, tw, 2, CYAN);
-        lines(g, tr("gps." + p.key() + ".desc"), tx, y + 26, tw, 4, TEXT);
-        lines(g, !hasSignal() ? tr("gps.no_signal") : p.key().equals("home") ? tr("gps.nowait") : tr("gps.wait", NenConfig.COMMON.gpsWaitSeconds.get()), x, y + 120, w, 3, hasSignal() ? DIM : BAD);
+        item(g, p.icon(), cx - 10, cy - 10, 20);
+        lines(g, p.name(), tx, y + 4, tw, 2, p.color());
+        lines(g, p.desc(), tx, y + 26, tw, 4, TEXT);
+        if (p.key().equals("happening")) {
+            int s = ClientHappening.seconds();
+            lines(g, tr(ClientHappening.isSettled() ? "gps.happening.done" : "gps.happening.left", String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60)), x, y + 120, w, 3, p.color());
+            return;
+        }
+        lines(g, !hasSignal() ? tr("gps.no_signal") : p.known() ? tr("gps.nowait") : tr("gps.wait", NenConfig.COMMON.gpsWaitSeconds.get()), x, y + 120, w, 3, hasSignal() ? DIM : BAD);
     }
 
     /** El encargo que llevas, esté de donde esté. */
@@ -487,10 +513,10 @@ public class HunterPhoneScreen extends PickScreen {
                 }
             }
             case GPS -> {
-                Place p = PLACES.get(Math.min(sel, PLACES.size() - 1));
+                Place p = place(sel);
                 boolean going = ClientNenData.gpsTarget() != null;
                 int half = going ? (w - 4) / 2 : w;
-                out.add(new Act(tr("gps.go"), x, y, half, 18, hasSignal() || p.key().equals("home"), () -> send("gps:" + p.key())));
+                out.add(new Act(tr("gps.go"), x, y, half, 18, hasSignal() || p.known(), () -> send("gps:" + p.key())));
                 if (going) out.add(new Act(tr("gps.stop"), x + half + 4, y, half, 18, true, ClientNenData::clearGpsTarget));
             }
             case CARD -> {

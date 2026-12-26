@@ -29,7 +29,7 @@ import java.util.stream.Stream;
 /** Comprar y vender a un comerciante: el género en estantes y, a la derecha, el objeto en grande con lo que hace y su precio. */
 public class ShopScreen extends PickScreen {
 
-    private static final Set<String> NAMED = Set.of("tematico", "mercado_negro", "naipe");
+    private static final Set<String> NAMED = Set.of("tematico", "mercado_negro", "naipe", "caravana");
 
     private final String vendor;
     private boolean selling;
@@ -48,9 +48,14 @@ public class ShopScreen extends PickScreen {
         return p == null ? 0 : p.getInventory().countItem(e.stack().getItem());
     }
 
+    private static long now() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level == null ? 0 : mc.level.getGameTime();
+    }
+
     private int price(ShopEntry e) {
         INenCapability cap = ClientNenData.localPlayer();
-        return selling || cap == null ? e.basePriceJenny() : e.finalPrice(cap.getReputationAssociation());
+        return selling || cap == null ? e.basePriceJenny() : ShopCatalog.price(vendor, e, cap, now());
     }
 
     private boolean open(ShopEntry e) {
@@ -153,7 +158,7 @@ public class ShopScreen extends PickScreen {
         else if (!selling && price(e) < e.basePriceJenny()) {
             note = Component.translatable("screen.myhunterxh.shop.discount", e.basePriceJenny() - price(e));
             color = GOOD;
-        }
+        } else if (!selling && price(e) > e.basePriceJenny()) note = Component.translatable("screen.myhunterxh.shop.dearer", price(e) - e.basePriceJenny());
         if (note != null) NenUI.fitText(g, this.font, note, x, by + 11, w, color);
     }
 

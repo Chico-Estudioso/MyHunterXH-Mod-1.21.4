@@ -1,8 +1,12 @@
 package com.myhunterxh.entity;
 
 import com.myhunterxh.common.registry.ModWorldNpcs;
+import com.myhunterxh.entity.ai.FleeGoal;
+import com.myhunterxh.entity.ai.HeedGoal;
 import com.myhunterxh.entity.ai.NenCombatGoal;
 import com.myhunterxh.entity.ai.ReputationAllyGoal;
+import com.myhunterxh.happening.HappeningKind;
+import com.myhunterxh.happening.Happenings;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -28,6 +32,7 @@ import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * NPC generico del mundo (civiles y mafiosos sin Nen), data-driven via
@@ -40,6 +45,11 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
 
     /** 0 = es quien parece; 1 = un eco del Sin Nombre; 2 = un eco mayor. */
     private static final EntityDataAccessor<Byte> ECHO = SynchedEntityData.defineId(WorldNpcEntity.class, EntityDataSerializers.BYTE);
+
+    /** Lo que tarda en volver a lo suyo quien ha huido de una pelea. */
+    private static final int ALARM_TICKS = 100;
+    private Vec3 alarmedFrom = Vec3.ZERO;
+    private int alarmedUntil;
 
     public WorldNpcEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -72,6 +82,31 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
         return def != null && def.hostile();
     }
 
+    /** No pelea nunca, ni aunque le peguen: gente corriente y quien vende. */
+    public boolean isCivilian() {
+        ModWorldNpcs.NpcDef def = def();
+        return def != null && !def.hostile() && !def.retaliates();
+    }
+
+    /** Lo que vende, o null si no vende nada. */
+    private String vendor() {
+        return switch (BuiltInRegistries.ENTITY_TYPE.getKey(getType()).getPath()) {
+            case "comerciante_ambulante" -> "comerciante";
+            case "mercader_tematico" -> "tematico";
+            case "mercado_negro" -> "mercado_negro";
+            default -> null;
+        };
+    }
+
+    /** Hay golpes cerca: se aparta de ahí. */
+    public void alarm(Vec3 from) {
+        alarmedFrom = from;
+        alarmedUntil = tickCount + ALARM_TICKS;
+    }
+
+    public boolean isAlarmed() { return tickCount < alarmedUntil; }
+    public Vec3 alarmedFrom() { return alarmedFrom; }
+
     protected ModWorldNpcs.NpcDef def() {
         ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(getType());
         return ModWorldNpcs.npcDef(key.getPath());
@@ -82,6 +117,10 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
         super.registerGoals();
         ModWorldNpcs.NpcDef def = def();
         if (def == null) return;
+        if (isCivilian()) {
+            this.goalSelector.addGoal(1, new FleeGoal(this));
+            this.goalSelector.addGoal(5, new HeedGoal(this, vendor() != null));
+        }
         if (def.hostile() || def.retaliates()) {
             this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
             if (def.ranged()) {
@@ -156,12 +195,14 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
         // Los figurantes de un combate de historia no atienden la tienda.
         if (com.myhunterxh.story.StoryEncounters.belongsToStory(this)) return InteractionResult.PASS;
         ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(getType());
-        String vendor = switch (key.getPath()) {
-            case "comerciante_ambulante" -> "comerciante";
-            case "mercader_tematico" -> "tematico";
-            case "mercado_negro" -> "mercado_negro";
-            default -> null;
-        };
+        String vendor = vendor();
+        if (vendor != null && !level().isClientSide() && Happenings.isMerchant(this)) {
+            if (!Happenings.isSaved(this)) {
+                player.displayClientMessage(HappeningKind.tr("caravan.busy"), true);
+                return InteractionResult.SUCCESS;
+            }
+            vendor = "caravana";
+        }
         if (vendor != null && !level().isClientSide() && player instanceof ServerPlayer sp) {
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new OpenShopPacket(vendor));
             return InteractionResult.SUCCESS;

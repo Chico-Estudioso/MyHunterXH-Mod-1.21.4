@@ -5,6 +5,7 @@ import com.myhunterxh.boss.fight.ArenaGuard;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModEffects;
 import com.myhunterxh.entity.CarcassEntity;
+import com.myhunterxh.happening.Happenings;
 import com.myhunterxh.hunt.alpha.AlphaEntity;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -119,6 +120,6 @@ public final class HuntEvents {
     public static int levelOf(LivingEntity dead, Prey prey) {
         if (dead instanceof AlphaEntity alpha) return alpha.alphaLevel();
         if (prey.kind() == Prey.Kind.PERSON) return Math.max(prey.level(), FoeGrowth.level(dead));
-        return prey.level();
+        return Math.max(prey.level(), Happenings.giantLevel(dead));
     }
 }

@@ -45,7 +45,7 @@ public final class Aim {
         if (e == caster || e == caster.getVehicle() || e.getVehicle() == caster) return true;
         if (e instanceof OwnableEntity pet) return caster.getUUID().equals(pet.getOwnerUUID());
         if (e instanceof NenBeastEntity beast) return beast.getOwner() == caster;
-        if (e instanceof ClanMemberEntity) return true; // de quien sea el clan, a la gente que trabaja no se le apunta
+        if (e instanceof ClanMemberEntity || e instanceof WorldNpcEntity npc && npc.isCivilian()) return true; // a la gente que no pelea no se le apunta, sea de quien sea
         return e instanceof SmokeSoldierEntity smoke && smoke.belongsTo(caster);
     }
 
