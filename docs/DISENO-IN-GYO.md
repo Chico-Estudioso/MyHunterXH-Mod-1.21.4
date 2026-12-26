@@ -4,7 +4,10 @@ Propuesta 5 de la [comparativa](COMPARATIVA-NAMHS.md). **Está en el juego**, si
 
 **La idea en tres frases.** El **In** esconde un Hatsu. El **Gyo** lo enseña. Quien no mira, se lo come.
 
-<!-- FOTO -->
+![Arriba, el In preparado y el polen de Pouf sin Gyo y con Gyo. Abajo, las agujas de Illumi sin Gyo, con Gyo y desde arriba](img/in-gyo.jpg)
+
+*Fotos del juego, de la CI. Arriba: el In preparado, con el ojo sobre quien te descubriría, y el polen de Pouf, primero sin Gyo y luego con él. Abajo, lo mismo con las agujas de Illumi: el camino morado está a la vista;
+los círculos, no.*
 
 ## Cómo estaba
 

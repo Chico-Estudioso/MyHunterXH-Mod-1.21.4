@@ -506,8 +506,9 @@ forma de subir. Matar a un instructor ya no existe: hinca la rodilla y no da nad
 | Posturas | 6, 8, 10 | 10 | 0 |
 | Descarga | 9, 14, 20 | 26 | 0 |
 | Sombras | 4, 6, 8 | 7 | 0 |
+| Lo que no ves | 8, 12, 16 | 18 a 21 | 0 |
 
-Quedarse quieto no da nada en ninguna. El oro se alcanza en cinco; en Sombras, quien prueba se queda en plata. Falta ver cómo le sale a una persona (T110).
+Quedarse quieto no da nada en ninguna. El oro se alcanza en seis; en Sombras, quien prueba se queda en plata. Falta ver cómo le sale a una persona (T110).
 
 ## 19. Tu clan (`company/`, sección `own_clan` en `NenConfig`)
 
