@@ -779,6 +779,7 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 
 ### 2026-12-26 — Los sitios con guardia (#329)
 
+- **Arreglado de paso:** las alfas de Pórpora podían salir en el Continente y en las arenas de los jefes. Es de antes y dependía de la suerte: lo cazó el recorrido largo de la CI, donde una mató al jugador de prueba en la Tierra Viva. Lo vigila `HuntTests.alphasStayOnTheIsland`.
 - **Hecho:** LU1 a LU6, la quinta fase del bloque. Con esta se acaba lo que no necesitaba decisiones.
 - **Decidido:** son estructuras y no biomas. Un bioma nuevo pide más ordenador y choca con otros mods de terreno.
 - **Decidido:** la gente no la pone el edificio, sino quien se acerca. Si no, el puente tendría siempre a los mismos.

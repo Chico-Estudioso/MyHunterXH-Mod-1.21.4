@@ -5,10 +5,10 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.dimension.Porpora;
+import com.myhunterxh.dimension.island.IslandShape;
 import com.myhunterxh.dimension.island.IslandSite;
 import com.myhunterxh.dimension.island.IslandZone;
 import com.myhunterxh.island.IslandAccess;
-import com.myhunterxh.island.IslandFoes;
 import com.myhunterxh.island.training.Trainings;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
@@ -71,10 +71,20 @@ public final class AlphaDen extends SavedData {
         for (ServerPlayer p : List.copyOf(island.players())) of(island).visit(island, p);
     }
 
+    /**
+     * La alfa de un punto. Null fuera de la isla: las zonas se reparten por ángulo y no se acaban nunca, así que sin mirar la distancia también saldrían en
+     * el Continente y en las arenas de los jefes, que están en la misma dimensión.
+     */
+    public static AlphaKind at(double x, double z) {
+        if (!IslandShape.isNear(x, z)) return null;
+        IslandZone zone = IslandShape.zoneAt(x, z);
+        return AlphaKind.of(zone == IslandZone.CENTRO ? IslandZone.ALTIPLANO : zone);
+    }
+
     private void visit(ServerLevel island, ServerPlayer p) {
-        IslandZone zone = IslandFoes.zoneOf(p);
-        AlphaKind kind = AlphaKind.of(zone);
+        AlphaKind kind = at(p.getX(), p.getZ());
         if (kind == null || p.isSpectator() || p.isCreative() || p.getY() > 190 || island.random.nextInt(ODDS) != 0) return;
+        IslandZone zone = kind.zone;
         if (!IslandAccess.isOpen(NenCapabilityProvider.get(p), zone) || Trainings.isTraining(p) || StoryEncounters.isFighting(p)) return;
         if (island.getGameTime() < back.getOrDefault(zone, 0L)) return;
         UUID there = alive.get(zone);
@@ -90,7 +100,7 @@ public final class AlphaDen extends SavedData {
             int x = (int) Math.floor(p.getX() + Math.cos(turn) * far), z = (int) Math.floor(p.getZ() + Math.sin(turn) * far);
             if (!island.isLoaded(new BlockPos(x, 64, z)) || IslandSite.near(x, z, SITE_MARGIN) != null) continue;
             BlockPos at = island.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 64, z));
-            if (com.myhunterxh.dimension.island.IslandShape.zoneAt(x, z) != zone || !island.getFluidState(at.below()).isEmpty()) continue;
+            if (!IslandShape.isNear(x, z) || IslandShape.zoneAt(x, z) != zone || !island.getFluidState(at.below()).isEmpty()) continue;
             return at;
         }
         return null;

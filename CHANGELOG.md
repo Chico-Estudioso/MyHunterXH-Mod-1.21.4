@@ -27,6 +27,7 @@ Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la 
 - **Siempre hay otra entrada** para quien no quiera hablar ni pelear, y un cofre escondido con In.
 - El GPS del Teléfono los busca: «Sitio con guardia».
 - La gente de un campamento ya no deja de atacarte por tener buena reputación.
+- **Arreglado:** las bestias alfa de Pórpora podían salir también en el Continente Oscuro y en las arenas de los jefes. Ahora solo salen en la isla.
 
 ## [0.100.0] — 2026-12-26 — Los campamentos
 
