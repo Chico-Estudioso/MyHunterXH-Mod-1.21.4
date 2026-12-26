@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import java.util.Comparator;
 import java.util.List;
 
-/** Seguir el rastro, que enseña Mauro: marca un momento las presas de alrededor que faltan en el cuaderno. */
+/** Seguir el rastro, que enseña Mauro: ilumina un momento las presas de alrededor que faltan en el cuaderno. */
 public final class Trails {
 
     private static final int REACH = 48, MOST = 8, SHOWN_TICKS = 200;
@@ -29,7 +29,7 @@ public final class Trails {
         return StarTrials.next(cap) != null ? !cap.stars().prey().containsKey(prey.id()) : !cap.hunt().isStudied(prey);
     }
 
-    /** Las marca. Devuelve cuántas. */
+    /** Las ilumina. Devuelve cuántas. */
     public static int follow(ServerPlayer p) {
         List<LivingEntity> near = p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(REACH), e -> {
             Prey prey = e == p || !e.isAlive() ? null : PreyBook.of(e);

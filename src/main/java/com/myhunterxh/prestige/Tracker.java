@@ -9,9 +9,7 @@ import com.myhunterxh.hunt.PreyBook;
 import com.myhunterxh.hunt.Trick;
 import com.myhunterxh.hunt.Wounds;
 import com.myhunterxh.nen.capability.INenCapability;
-import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.network.TrackerPacket;
-import com.myhunterxh.story.StoryEncounters;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -52,9 +50,7 @@ public final class Tracker {
     }
 
     private static boolean isPrey(LivingEntity e) {
-        Prey prey = e instanceof Player || !e.isAlive() || e.isBaby() ? null : PreyBook.of(e);
-        return prey != null && !StoryEncounters.belongsToStory(e)
-                && (prey.kind() != Prey.Kind.PERSON || NenCapabilityProvider.get(e).isNenUnlocked());
+        return !(e instanceof Player) && e.isAlive() && !HuntEvents.leavesNothing(e);
     }
 
     /** La letra que daría cada parte con un pulso perfecto si cayera ahora mismo; -1 si se perdería. */

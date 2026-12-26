@@ -106,7 +106,8 @@ public final class HappeningTests {
     private static INenCapability cap(ServerPlayer p) { return NenCapabilityProvider.get(p); }
     private static Talk.Word word(ServerPlayer p) { return cap(p).talk().word(p.level().getGameTime()); }
 
-    private static AABB room(GameTestHelper helper) { return new AABB(helper.absolutePos(new BlockPos(3, 2, 3))).inflate(12); }
+    /** Solo esta sala: un poco más allá está la de al lado, con su gente. */
+    private static AABB room(GameTestHelper helper) { return helper.getBounds().inflate(2); }
 
     private static List<Mob> mobs(GameTestHelper helper) { return helper.getLevel().getEntitiesOfClass(Mob.class, room(helper), Mob::isAlive); }
 

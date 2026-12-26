@@ -35,14 +35,40 @@ Desde #306 se puede renacer cinco veces: el Primero vuelve a su sitio cuando te 
 Al caer una presa, su cuerpo se queda cuatro minutos. Clic derecho con un cuchillo y se abre el despiece. Cada parte es un minijuego y
 **solo se intenta una vez**. El botín normal de Minecraft sigue cayendo igual: esto se añade, no quita nada.
 
-- **Los animales y monstruos corrientes solo dejan cuerpo si llevas un cuchillo encima.** Si no, cualquier granja se llenaría. Gon te lo cuenta la
-  primera vez.
-- **Solo despieza quien cazó.** Es su presa.
+- **Los animales y monstruos corrientes solo dejan cuerpo si los has marcado antes** (abajo). Si no, cualquier granja se llenaría. Gon te lo cuenta
+  la primera vez.
+- **Solo despieza quien la marcó**, la remate quien la remate. Si no hacía falta marca, quien dio el primer golpe.
 - **No cae cualquier cosa.** Tiene que estar en la lista (`hunt/PreyBook`) y haberla herido un jugador. Lo que muere con `/kill`, de una caída o a
   manos de otro monstruo no deja cuerpo.
 - **Doce cuerpos juntos como mucho**, a 24 bloques. Con el sitio lleno se va el que menos vale y, entre iguales, el más viejo. Cuerpos y duración se
   cambian en la configuración (`max_bodies` y `body_seconds`).
 - No dejan cuerpo las crías, los enemigos de un capítulo ni los jefes de Greed Island, porque su arena se cierra.
+
+### La marca de caza
+
+![Dos vacas marcadas, una a medio marcar y otra sin marcar](img/marca-de-caza.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
+Idea del autor: en vez de que deje cuerpo todo lo que muere, se elige la presa. **No es un efecto.** Es un símbolo sobre ella, del color de tu
+aura, que solo ves tú.
+
+| Cómo se marca | Cuándo | Cuánto cuesta |
+|---|---|---|
+| **Con el Gyo** | Desde el nivel 15 | Aguantarle la mirada con el Gyo encendido. Un círculo se va cerrando a su alrededor y, a los dos segundos, queda marcada. Si se aparta la vista antes, vuelve a empezar, así que no se marca nada sin querer |
+| **Con el cuchillo** | Mientras no tengas el Gyo | Clic derecho en el animal vivo. Sin el Gyo cortas a ciegas: **un cuchillo da para cuatro presas** |
+| **Marca de manada** | Truco de Mauro, con el Pabellón a nivel 2 y 15 piezas **C** o mejores | Se marcan también las de su especie a 16 bloques. Agachándote, solo la que miras |
+
+- **Dura diez minutos**, aunque se apague el Gyo. Da tiempo a marcarla, esconderse en Zetsu y pillarla por sorpresa. En ese orden: encender el Gyo te
+  saca del Zetsu.
+- **Seis a la vez como mucho.** Con una más, se va la marca más vieja.
+- **No hace falta marcar** a las alfas, los colosos, las personas con Nen ni la presa enorme de los sucesos. Dejan su cuerpo siempre: sería muy
+  injusto perder un Warden por un olvido.
+- **No se marca** a las crías, a los animales de alguien, ni a la presa que otra persona ya ha marcado o está cazando.
+- **Con el Gyo, el cuchillo dura mucho más**: un uso por cada parte, como antes. Es el motivo para querer el Gyo cuanto antes. El Cuchillo de Nen
+  aguanta más también sin él: 18 presas.
+- Todo se cambia en la configuración: `common_prey_needs_mark`, `mark_look_ticks`, `mark_seconds`, `mark_max`, `mark_herd_radius` y
+  `knife_preys_without_gyo`.
 
 ### Los minijuegos
 

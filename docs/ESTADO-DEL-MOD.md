@@ -149,6 +149,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   - `WallCheck` lo juega entero en la CI; líneas `MURALLA` y `ALIENTO`.
 - **La caza** 🟡 (`hunt/`), **sin confirmar en juego**. Diseño: `DISENO-CAZA-Y-PRESTIGIO.md`; cifras: `BALANCE.md` §15.
   - `PreyBook` lista las presas (una línea cada una) y `PartKind` qué se saca, con qué minijuego y qué lo estropea.
+  - `Marks`: la marca de caza. Una presa corriente solo deja cuerpo si alguien la ha marcado, con el Gyo o, mientras no lo tenga, con el cuchillo. La dibuja `client/render/HuntMarks`.
   - `Wounds` apunta en la propia presa con qué se le va quitando la vida; al morir, `HuntEvents` deja un `CarcassEntity`.
   - `hunt/game/`: los cinco minijuegos, sin clases de Minecraft. El cliente graba el ratón (`Recording`) y `Harvest` los repite en el servidor.
   - `HuntState` (en la capability, se conserva al renacer): la mejor letra de cada parte, los estudios y los instintos puestos.

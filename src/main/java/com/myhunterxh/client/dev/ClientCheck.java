@@ -89,6 +89,7 @@ import com.myhunterxh.hunt.Grade;
 import com.myhunterxh.hunt.HuntForge;
 import com.myhunterxh.hunt.HuntSet;
 import com.myhunterxh.hunt.HuntState;
+import com.myhunterxh.hunt.Marks;
 import com.myhunterxh.hunt.PartKind;
 import com.myhunterxh.hunt.Prey;
 import com.myhunterxh.hunt.PreyBook;
@@ -188,6 +189,7 @@ import com.myhunterxh.network.InnateUsePacket;
 import com.myhunterxh.network.OpenIslandMapPacket;
 import com.myhunterxh.network.OpenStoryChoicePacket;
 import com.myhunterxh.network.PrestigeActionPacket;
+import com.myhunterxh.network.PreyMarkPacket;
 import com.myhunterxh.network.PrestigeSyncPacket;
 import com.myhunterxh.network.RebornPacket;
 import com.myhunterxh.network.StartChargePacket;
@@ -764,11 +766,25 @@ public final class ClientCheck {
         then(20, () -> photo(mc, "caza-alfas"));
         then(1, () -> look(mc, new Vec3(9.4, 3.8, -1), new Vec3(9.4, 0.2, 5)));
         then(20, () -> photo(mc, "caza-cuerpos"));
+        // La marca de caza: dos marcadas, una a medio mirar y una sin marcar.
+        then(1, () -> server(p -> {
+            for (int i = 0; i < 4; i++) {
+                net.minecraft.world.entity.animal.Cow cow = net.minecraft.world.entity.EntityType.COW.create(p.serverLevel());
+                cow.setNoAi(true);
+                cow.moveTo(p.getX() - 3.6 + i * 2.4, p.getY(), p.getZ() - 8 - i % 2, 20, 0);
+                cow.yBodyRot = cow.yHeadRot = 20;
+                p.serverLevel().addFreshEntity(cow);
+                if (i < 2) Marks.mark(p, cow);
+                if (i == 2) PacketDistributor.sendToPlayer(p, new PreyMarkPacket(cow.getId(), 80, false));
+            }
+        }));
+        then(20, () -> look(mc, new Vec3(0, 2.2, -2), new Vec3(0, 1.4, -8)));
+        then(25, () -> photo(mc, "caza-marca"));
         then(1, () -> {
             inside(mc);
             server(p -> {
                 p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, p.getBoundingBox().inflate(40),
-                        e -> e instanceof AlphaEntity || e instanceof CarcassEntity).forEach(net.minecraft.world.entity.Entity::discard);
+                        e -> e instanceof LivingEntity && !(e instanceof ServerPlayer) || e instanceof CarcassEntity).forEach(net.minecraft.world.entity.Entity::discard);
                 p.server.setDifficulty(Difficulty.PEACEFUL, true);
                 p.getInventory().clearContent();
                 p.setGameMode(GameType.SURVIVAL);
@@ -1985,7 +2001,8 @@ public final class ClientCheck {
                 m.setYHeadRot(180);
                 m.setYBodyRot(180);
             })));
-            then(20, () -> {
+            then(20, () -> mc.gui.getChat().clearMessages(false)); // el aviso taparía a quien sale en la foto
+            then(2, () -> {
                 if (ClientHappening.kind() != kind) error("el cliente no sabe que pasa " + kind.id);
                 photo(mc, "suceso-" + kind.id);
             });
