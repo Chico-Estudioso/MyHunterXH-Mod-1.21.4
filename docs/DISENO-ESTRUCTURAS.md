@@ -21,6 +21,8 @@ La fase 3 del [bloque de razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md#en-qué-orden
 | **Campamento de Pórpora** | Tiendas moradas | Un fortín de cristal con su altar |
 | **Mina de Pórpora** | Un agujero | Una cantera en espiral, con su grúa y sus vagonetas |
 
+![Los diecisiete, más el sótano de la guarida, en un mundo cualquiera. Fotos del juego](img/estructuras.jpg)
+
 ## Cómo se colocan
 
 - **Buscan el sitio más llano y seco** de su trozo de terreno. Si no hay ninguno que valga, ahí no salen: antes quedaban colgando de un monte o metidos en un lago.
