@@ -2000,7 +2000,7 @@ public final class NenConfig {
                 .define("minigames", true);
         huntNeedsMark = b.comment("Los animales y monstruos corrientes solo dejan su cuerpo si alguien los ha marcado antes")
                 .define("common_prey_needs_mark", true);
-        huntMarkLook = b.comment("Marca de caza: ticks que hay que mirar a la presa con Gyo").defineInRange("mark_look_ticks", 20, 1, 200);
+        huntMarkLook = b.comment("Marca de caza: ticks que hay que mirar a la presa con Gyo hasta que se cierra el circulo").defineInRange("mark_look_ticks", 40, 1, 200);
         huntMarkSeconds = b.comment("Marca de caza: segundos que dura").defineInRange("mark_seconds", 600, 10, 86400);
         huntMarkMax = b.comment("Marca de caza: cuantas presas puede tener marcadas alguien a la vez").defineInRange("mark_max", 6, 1, 64);
         huntMarkHerd = b.comment("Marca de manada: a cuantos bloques de la primera se marcan las de su especie").defineInRange("mark_herd_radius", 16, 1, 64);

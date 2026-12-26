@@ -51,7 +51,7 @@ aura, que solo ves tú.
 
 | Cómo se marca | Cuándo | Cuánto cuesta |
 |---|---|---|
-| **Con el Gyo** | Desde el nivel 15 | Mirarla un segundo con el Gyo encendido. Nada más |
+| **Con el Gyo** | Desde el nivel 15 | Aguantarle la mirada con el Gyo encendido. Un círculo se va cerrando a su alrededor y, a los dos segundos, queda marcada. Si se aparta la vista antes, vuelve a empezar, así que no se marca nada sin querer |
 | **Con el cuchillo** | Mientras no tengas el Gyo | Clic derecho en el animal vivo. Sin el Gyo cortas a ciegas: **un cuchillo da para cuatro presas** |
 | **Marca de manada** | Truco de Mauro, con el Pabellón a nivel 2 y 15 piezas **C** o mejores | Se marcan también las de su especie a 16 bloques. Agachándote, solo la que miras |
 

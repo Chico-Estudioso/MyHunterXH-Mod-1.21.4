@@ -36,7 +36,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
 
 /**
  * Hexágono y veredicto de un rival, sacados de <b>los mismos números con los que pelea</b>: sus atributos de
@@ -297,26 +296,22 @@ public final class RivalSheets {
 
     /** Con Gyo activo: manda al HUD la ficha del rival que tiene en la mira, si hay uno. */
     public static void sendReading(ServerPlayer me, INenCapability cap) {
-        LivingEntity best = inSight(me, cap, RivalSheets::isRival);
-        if (best != null) PacketDistributor.sendToPlayer(me, new RivalSheetsPacket(best.getId(), List.of(read(me, best))));
-    }
-
-    /** Lo que se tiene delante al mirar con Gyo: de lo que valga, lo que esté más cerca de la mira. Null si no hay nada. */
-    public static LivingEntity inSight(ServerPlayer me, INenCapability cap, Predicate<LivingEntity> which) {
         Vec3 eye = me.getEyePosition();
         Vec3 look = me.getLookAngle();
         double range = READ_RANGE * HunterAttributes.perceptionMult(cap);
         LivingEntity best = null;
         double bestAim = READ_AIM;
         for (LivingEntity e : me.serverLevel().getEntitiesOfClass(LivingEntity.class,
-                me.getBoundingBox().inflate(range), e -> e != me && e.isAlive() && which.test(e))) {
+                me.getBoundingBox().inflate(range), e -> e != me && e.isAlive() && isRival(e))) {
             double aim = e.getBoundingBox().getCenter().subtract(eye).normalize().dot(look);
             if (aim > bestAim && me.hasLineOfSight(e)) {
                 bestAim = aim;
                 best = e;
             }
         }
-        return best;
+        if (best != null) {
+            PacketDistributor.sendToPlayer(me, new RivalSheetsPacket(best.getId(), List.of(read(me, best))));
+        }
     }
 
     private static boolean isRival(LivingEntity e) {

@@ -406,7 +406,7 @@ Idea del autor. Diseño: [`DISENO-CAZA-Y-PRESTIGIO.md`](DISENO-CAZA-Y-PRESTIGIO.
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| MA1 | Marcar mirando con el Gyo, y que solo lo marcado deje cuerpo | 🔀 | #326 |
+| MA1 | Marcar con el Gyo aguantando la mirada hasta que se cierra un círculo, y que solo lo marcado deje cuerpo | 🔀 | #326 |
 | MA2 | El cuchillo marca mientras no haya Gyo, y así solo da para cuatro presas | 🔀 | #326 |
 | MA3 | Marca de manada, truco de Mauro | 🔀 | #326 |
 
@@ -667,7 +667,7 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T229 | Que no pueda más | #325 | 🔀 | Dejar que le peguen hasta que se vaya a casa, y ver que la mochila sigue |
 | T230 | Entrar donde no puede | #325 | 🔀 | Un jefe, el Coliseo y la isla: que se aparte y vuelva al salir |
 | T231 | Marcar con el cuchillo | #326 | 🔀 | Partida nueva: clic derecho en una vaca, cazarla y despiezarla, cuatro veces. ¿Se entiende, y dan ganas de tener el Gyo? |
-| T232 | Marcar con el Gyo | #326 | 🔀 | Encenderlo y mirar a un animal un segundo. ¿Se ve bien el símbolo? ¿Un segundo es mucho o poco? |
+| T232 | Marcar con el Gyo | #326 | 🔀 | Encenderlo y aguantarle la mirada a un animal hasta que se cierre el círculo. ¿Se ve bien? ¿Dos segundos es mucho o poco? ¿Se marca algo sin querer? |
 | T233 | Marcar y atacar por sorpresa | #326 | 🔀 | Marcarla, pasar a Zetsu y atacar: el cuerpo dice que no te vio venir |
 | T234 | Marca de manada | #326 | 🔀 | Aprenderla con Mauro y mirar a una vaca de un rebaño. Agachándote, solo esa |
 
@@ -679,7 +679,7 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 
 ### 2026-12-26 — La marca de caza (#326)
 
-- **Hecho:** MA1 a MA3, a partir de una idea del autor: marcar con el Gyo a la presa que se quiere, y más adelante en área.
+- **Hecho:** MA1 a MA3, a partir de una idea del autor: marcar con el Gyo a la presa que se quiere, y más adelante en área. También es suyo el círculo que se va cerrando, para no marcar sin querer.
 - **Decidido por el autor:** mientras no se tenga el Gyo se marca con el cuchillo, y el cuchillo solo da para cuatro presas. Así dan ganas de llegar al Gyo.
 - **Decidido:** el gasto va en el despiece y no en la marca. Marcar y que se te escape no cuesta nada, y el cuchillo no se rompe con el cuarto cuerpo a medias.
 - **Decidido:** las alfas, los colosos, las personas con Nen y las presas enormes dejan cuerpo sin marca. Perder un Warden por un olvido no enseña nada.

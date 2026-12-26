@@ -7,7 +7,7 @@ import com.myhunterxh.items.HuntKnifeItem;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.skills.SkillTree;
-import com.myhunterxh.nen.system.RivalSheets;
+import com.myhunterxh.nen.system.HunterAttributes;
 import com.myhunterxh.network.PreyMarkPacket;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -17,6 +17,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -31,10 +33,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
- * La marca de caza: un animal o un monstruo corriente solo deja su cuerpo si alguien lo ha marcado antes. Se marca mirándolo un segundo con
- * Gyo y, mientras no se tiene, con el cuchillo. No es un efecto: va apuntada en la propia criatura y solo la ve quien la puso.
+ * La marca de caza: un animal o un monstruo corriente solo deja su cuerpo si alguien lo ha marcado antes. Se marca aguantándole la
+ * mirada con Gyo hasta que se cierra el círculo y, mientras no se tiene, con el cuchillo. No es un efecto: va apuntada en la propia criatura y
+ * solo la ve quien la puso.
  */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID)
 public final class Marks {
@@ -42,6 +46,8 @@ public final class Marks {
     private static final String KEY = "HuntMark";
     /** Cada cuánto se mira a quién tiene delante. */
     private static final int EVERY = 4;
+    /** Hasta dónde se marca, y lo que se puede fallar con la mira: para empezar hay que apuntarle; para seguir, basta con no perderla. */
+    private static final double RANGE = 24, STRICT = 0.15, LOOSE = 0.7;
 
     private record Look(LivingEntity at, long since) {}
 
@@ -86,15 +92,15 @@ public final class Marks {
         if (event.getEntity() instanceof ServerPlayer p && p.tickCount % EVERY == 0) look(p);
     }
 
-    /** Con el Gyo encendido, mira a quién tiene delante; si lleva un segundo con la misma presa, la marca. */
+    /** Con el Gyo encendido, mira a quién tiene en la mira. Si se le aguanta la mirada, se cierra el círculo y queda marcada; si se aparta, vuelta a empezar. */
     public static void look(ServerPlayer p) {
         INenCapability cap = NenCapabilityProvider.getOrNull(p);
         Look was = LOOKING.get(p.getUUID());
         LivingEntity at = null;
         if (cap != null && cap.getGyoActiveTicks() > 0) {
             // Mientras siga delante, no se cambia de presa: en un rebaño, si no, no se acabaría de marcar ninguna.
-            if (was != null) at = RivalSheets.inSight(p, cap, e -> e == was.at && refusal(p, e) == null);
-            if (at == null) at = RivalSheets.inSight(p, cap, e -> refusal(p, e) == null);
+            if (was != null) at = aimed(p, cap, e -> e == was.at && refusal(p, e) == null, LOOSE);
+            if (at == null) at = aimed(p, cap, e -> refusal(p, e) == null, STRICT);
         }
         long now = p.level().getGameTime();
         int ticks = NenConfig.COMMON.huntMarkLook.get();
@@ -112,6 +118,15 @@ public final class Marks {
             mark(p, at);
             say(p, at, 1 + herd);
         }
+    }
+
+    /** La que está justo en la mira, o a esa distancia de ella. Null si no hay ninguna. */
+    private static @Nullable LivingEntity aimed(ServerPlayer p, INenCapability cap, Predicate<LivingEntity> which, double miss) {
+        double range = RANGE * HunterAttributes.perceptionMult(cap);
+        Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(range));
+        return p.serverLevel().getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(2),
+                        e -> e != p && which.test(e) && (e.getBoundingBox().inflate(miss).contains(eye) || e.getBoundingBox().inflate(miss).clip(eye, end).isPresent()))
+                .stream().filter(p::hasLineOfSight).min(Comparator.comparingDouble(p::distanceToSqr)).orElse(null);
     }
 
     /** Marca de manada: también las de su especie que tenga cerca, si caben. Agachándose, solo la que se mira. Devuelve cuántas. */

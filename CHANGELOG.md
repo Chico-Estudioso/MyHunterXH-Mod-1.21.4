@@ -19,7 +19,7 @@ Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la 
 
 **Ahora eliges a qué presa vas: un animal o un monstruo corriente solo deja su cuerpo si lo has marcado antes.**
 
-- **Con el Gyo encendido, mírala un segundo.** Le sale un símbolo del color de tu aura que solo ves tú, y dura diez minutos. Da tiempo a esconderte en Zetsu y pillarla por sorpresa.
+- **Con el Gyo encendido, aguántale la mirada.** Un círculo se va cerrando a su alrededor y, al completarse, queda marcada. Si apartas la vista antes, vuelve a empezar: no marcas nada sin querer. Le sale un símbolo del color de tu aura que solo ves tú, y dura diez minutos. Da tiempo a esconderte en Zetsu y pillarla por sorpresa.
 - **Mientras no tengas el Gyo**, clic derecho con el Cuchillo de Caza. Pero así cortas a ciegas, y **un cuchillo solo da para cuatro presas**. Con el Gyo dura como antes.
 - **Marca de manada:** un truco nuevo de Mauro. Al marcar a una, se marcan las de su especie que tenga cerca, hasta seis.
 - **Las alfas, los colosos, las personas con Nen y las presas enormes** dejan su cuerpo siempre, sin marcarlas.

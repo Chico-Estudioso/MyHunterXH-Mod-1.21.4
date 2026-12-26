@@ -250,16 +250,16 @@ public final class HuntTests {
     }
 
     /**
-     * Con el Gyo se marca mirando un segundo, y el cuerpo es de quien marcó aunque la remate otra persona. La marca de manada se la pone
+     * Con el Gyo se marca aguantando la mirada, y si se aparta vuelve a empezar. El cuerpo es de quien marcó aunque la remate otra persona. La marca de manada se la pone
      * también a las de su especie, hasta donde caben.
      */
-    @GameTest(template = FLOOR, batch = "marcas", timeoutTicks = 120)
+    @GameTest(template = FLOOR, batch = "marcas", timeoutTicks = 260)
     public static void gyoMarksWhatYouLookAt(GameTestHelper helper) {
         ServerPlayer p = player(helper), other = player(helper);
         INenCapability cap = NenCapabilityProvider.get(p);
         at(p, SkillTree.GYO.getRequiredLevel() + 1);
         Cow first = cow(helper);
-        LivingEntity pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(5, 2, 4));
+        LivingEntity pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(5, 2, 1));
         List<Cow> herd = new ArrayList<>();
         int most = NenConfig.COMMON.huntMarkMax.get(), look = NenConfig.COMMON.huntMarkLook.get() + 2;
         p.lookAt(EntityAnchorArgument.Anchor.EYES, first.getBoundingBox().getCenter());
@@ -272,7 +272,17 @@ public final class HuntTests {
             Marks.look(p);
             if (Marks.isMine(p, first)) helper.fail("Se marca sin aguantar la mirada");
         });
+        helper.runAfterDelay(look + look / 2, () -> {
+            p.lookAt(EntityAnchorArgument.Anchor.EYES, p.getEyePosition().add(0, 5, 0));
+            Marks.look(p);
+            p.lookAt(EntityAnchorArgument.Anchor.EYES, first.getBoundingBox().getCenter());
+            Marks.look(p);
+        });
         helper.runAfterDelay(look * 2, () -> {
+            Marks.look(p);
+            if (Marks.isMine(p, first)) helper.fail("Apartar la vista no vuelve a empezar la cuenta");
+        });
+        helper.runAfterDelay(look * 3, () -> {
             Marks.look(p);
             if (!Marks.isMine(p, first) || Marks.isMine(other, first) || Marks.of(p).size() != 1) helper.fail("No se marca al mirarla, o se marca de más");
             slay(other, first);
@@ -283,7 +293,7 @@ public final class HuntTests {
             for (int i = 0; i < most + 2; i++) herd.add(cow(helper));
             Marks.look(p);
         });
-        helper.runAfterDelay(look * 3, () -> {
+        helper.runAfterDelay(look * 4, () -> {
             Marks.look(p);
             long now = herd.stream().filter(c -> Marks.isMine(p, c)).count();
             if (now != most || Marks.of(p).size() != most) helper.fail("La marca de manada llega a " + now + " de " + most);
