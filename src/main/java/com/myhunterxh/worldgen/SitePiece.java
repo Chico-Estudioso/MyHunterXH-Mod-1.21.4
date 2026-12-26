@@ -186,6 +186,7 @@ public class SitePiece extends StructurePiece implements PieceBeardifierModifier
                 put(chest, 13, ModItems.RAW_NEN_CRYSTAL.get(), 4 + random.nextInt(6));
                 if (random.nextBoolean()) put(chest, 11, ModItems.NEN_GEM.get(), 1 + random.nextInt(2));
             }
+            case CAMP, VEILED -> { } // los llena quien monta el campamento
         }
     }
 

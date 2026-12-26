@@ -48,6 +48,7 @@ public final class NenPacketHandler {
         registrar.playToClient(ClashPacket.TYPE, ClashPacket.CODEC, ClashPacket::handleClient);
         registrar.playToClient(PreyMarkPacket.TYPE, PreyMarkPacket.CODEC, PreyMarkPacket::handleClient);
         registrar.playToClient(HappeningPacket.TYPE, HappeningPacket.CODEC, HappeningPacket::handleClient);
+        registrar.playToClient(GroupAuraPacket.TYPE, GroupAuraPacket.CODEC, GroupAuraPacket::handleClient);
         registrar.playToClient(PartyPacket.TYPE, PartyPacket.CODEC, PartyPacket::handleClient);
         registrar.playToServer(ClashBeatPacket.TYPE, ClashBeatPacket.CODEC, ClashBeatPacket::handleServer);
         registrar.playToClient(PrickPacket.TYPE, PrickPacket.CODEC, PrickPacket::handleClient);

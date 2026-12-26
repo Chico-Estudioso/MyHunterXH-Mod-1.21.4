@@ -71,11 +71,11 @@ public final class Happenings {
     // ── Quién sale ────────────────────────────────────────────────────────────
 
     /** El tramo de alguien según su rango: 1 con la licencia recién sacada, 4 desde las tres estrellas. */
-    static int tier(INenCapability cap) {
+    public static int tier(INenCapability cap) {
         return Math.clamp(cap.getHunterRank().ordinal() - HunterRank.HUNTER.ordinal() + 1, 1, FOES.size() - 1);
     }
 
-    static EntityType<WorldNpcEntity> foe(int tier, RandomSource random) {
+    public static EntityType<WorldNpcEntity> foe(int tier, RandomSource random) {
         List<Supplier<EntityType<WorldNpcEntity>>> of = FOES.get(tier);
         return of.get(random.nextInt(of.size())).get();
     }

@@ -39,6 +39,20 @@ public final class BlockKeeper {
         place(pos, state);
     }
 
+    /** Vallas, muros y escaleras se unen con lo que tengan al lado, ya con todo puesto. */
+    public void settle() {
+        for (int i = 0; i < kept.size(); i++) {
+            Kept k = kept.get(i);
+            BlockState joined = Block.updateFromNeighbourShapes(k.put, level, k.pos);
+            if (joined == k.put || joined.isAir() || level.getBlockState(k.pos) != k.put) continue;
+            level.setBlock(k.pos, joined, QUIET);
+            kept.set(i, new Kept(k.pos, k.state, joined, k.contents));
+        }
+    }
+
+    /** Lo de ese sitio se queda para siempre como esté. */
+    public void forget(BlockPos pos) { kept.removeIf(k -> k.pos.equals(pos)); }
+
     /** Lo deja todo como estaba. Llamarlo dos veces no hace nada. */
     public void restore() {
         for (int i = kept.size() - 1; i >= 0; i--) {

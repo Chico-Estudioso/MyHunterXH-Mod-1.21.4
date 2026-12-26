@@ -15,6 +15,18 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
 
+## [0.100.0] — 2026-12-26 — Los campamentos
+
+**Hay gente acampada por el mundo. Y con el Gyo ves de un vistazo si te conviene acercarte.**
+
+- **Tres tamaños:** un destacamento de tres o cuatro, un escuadrón con barricadas y vigía, y una compañía entera en un campamento cerrado, con quien la manda. Se encuentran por el humo.
+- **Pelean por turnos:** tres de cerca y dos de lejos como mucho. Los demás te rodean y esperan su hueco.
+- **Si cae primero quien manda**, los heridos se rinden.
+- **Se puede entrar sin que te vean:** agachado o en Zetsu. Quien te ve tarda dos segundos en dar la voz.
+- **El aura de un grupo:** con el Gyo, varios enemigos juntos levantan una sola aura, del color de lo que te espera. Se ve a través de la piedra y vale para cualquier grupo del mod.
+- **El botín va con lo difícil que sea para ti.** Vaciar el cofre a escondidas da la mitad.
+- Se montan sobre el terreno que haya y no dejan rastro. Nunca junto a tu casa ni a tu clan.
+
 ## [0.99.0] — 2026-12-26 — Los edificios y los bloques de antes
 
 **Los diecisiete edificios más viejos del mod, hechos otra vez. Y dieciocho bloques.**

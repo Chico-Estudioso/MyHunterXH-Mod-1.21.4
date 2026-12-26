@@ -187,6 +187,9 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue clashCharge, clashRest, clashLoss, clashRivalMult;
     public final ModConfigSpec.BooleanValue clashPlayers;
     // Un mundo que se mueve
+    public final ModConfigSpec.BooleanValue squadOn;
+    public final ModConfigSpec.IntValue squadCell, squadDays, squadSee, squadSlope, squadSight, squadSightZetsu, squadLeash, squadShout, squadClose, squadRanged, squadStay, auraGroupSee, auraGroupLeast;
+    public final ModConfigSpec.DoubleValue squadChance, squadChiefHealth, squadChiefDamage, squadLedDamage, squadYield, squadWorthLow, squadWorthHigh, squadStolen;
     public final ModConfigSpec.BooleanValue happenOn;
     public final ModConfigSpec.IntValue happenEvery, happenLast, happenFrom, happenTo, happenSee, happenCaravanFoes, happenCaravanBlows, happenCaravanStay, happenRockOre;
     public final ModConfigSpec.DoubleValue happenPreyHealth, happenPreyDamage, happenWantedHealth, happenWantedDamage, happenWantedPay, happenCaravanPrice, talkDays, talkGood, talkBad, fleeRadius;
@@ -947,6 +950,31 @@ public final class NenConfig {
         partyStoryTough = b.comment("Lo que aguantan de mas los enemigos de la historia por cada persona que acompana").defineInRange("story_toughness", 0.6, 0.0, 10.0);
         duelRadius = b.comment("Radio del circulo de un duelo, en bloques").defineInRange("duel_radius", 24.0, 4.0, 200.0);
         duelMaxSeconds = b.comment("Segundos que dura un duelo antes de quedar en tablas").defineInRange("duel_max_seconds", 300, 10, 3600);
+        b.pop();
+
+        b.comment("Campamentos: grupos de enemigos acampados por el mundo, y el aura de un grupo que se ve con el Gyo").push("squads");
+        squadOn = b.comment("Si hay campamentos. Apagado, todavia se pueden poner con /hxh escuadron").define("enabled", true);
+        squadCell = b.comment("El mundo va en cuadros de estos bloques: en cada uno puede haber un campamento").defineInRange("cell_blocks", 320, 128, 4096);
+        squadChance = b.comment("De cuantos cuadros hay uno (0.55 = algo mas de la mitad)").defineInRange("chance", 0.55, 0.0, 1.0);
+        squadDays = b.comment("Dias de Minecraft que tardan en moverse a otro sitio").defineInRange("move_days", 3, 1, 1000);
+        squadSee = b.comment("Bloques a los que hay que acercarse para que se monte").defineInRange("appear_blocks", 96, 32, 192);
+        squadSlope = b.comment("Desnivel que aguanta el sitio, en bloques").defineInRange("slope", 3, 0, 16);
+        squadSight = b.comment("Bloques a los que te ven si te tienen delante. Con la alarma dada, el doble").defineInRange("sight", 20, 1, 64);
+        squadSightZetsu = b.comment("Lo mismo si vas en Zetsu").defineInRange("sight_zetsu", 6, 0, 64);
+        squadLeash = b.comment("Bloques a los que dejan de perseguirte, contando desde su hoguera").defineInRange("leash", 56, 8, 128);
+        squadShout = b.comment("Ticks que tarda en avisar a los demas quien te ve").defineInRange("shout_ticks", 40, 0, 1200);
+        squadClose = b.comment("Cuantos te atacan de cerca a la vez. Los demas rodean y esperan").defineInRange("close_at_once", 3, 1, 32);
+        squadRanged = b.comment("Cuantos te atacan de lejos a la vez").defineInRange("ranged_at_once", 2, 0, 32);
+        squadChiefHealth = b.comment("Quien manda una compania: vida, en veces la de uno corriente").defineInRange("chief_health", 2.0, 0.01, 100.0);
+        squadChiefDamage = b.comment("Quien manda: golpe, en veces el de uno corriente").defineInRange("chief_damage", 1.2, 0.0, 100.0);
+        squadLedDamage = b.comment("Lo que pegan los suyos mientras siga en pie").defineInRange("led_damage", 1.15, 0.0, 100.0);
+        squadYield = b.comment("Sin quien los mande, se rinde quien tenga menos vida que esto (0.5 = la mitad)").defineInRange("yield_below", 0.5, 0.0, 1.0);
+        squadStay = b.comment("Segundos que se queda el campamento despues de ganarlo").defineInRange("stay_seconds", 600, 10, 7200);
+        squadWorthLow = b.comment("Botin si el grupo era Pan comido, en veces el de uno Renido").defineInRange("spoils_easy", 0.4, 0.0, 100.0);
+        squadWorthHigh = b.comment("Botin si era Huye").defineInRange("spoils_deadly", 1.6, 0.0, 100.0);
+        squadStolen = b.comment("Parte del botin si vacias el cofre sin haberlos vencido").defineInRange("spoils_stolen", 0.5, 0.0, 1.0);
+        auraGroupSee = b.comment("Gyo: bloques a los que se ve el aura de un grupo").defineInRange("group_aura_blocks", 96, 0, 192);
+        auraGroupLeast = b.comment("Gyo: cuantos tienen que estar juntos para que cuenten como un grupo").defineInRange("group_aura_least", 3, 2, 64);
         b.pop();
 
         b.comment("Un mundo que se mueve: sucesos cerca de ti, lo que se dice de ti y la gente que huye de las peleas").push("happenings");
