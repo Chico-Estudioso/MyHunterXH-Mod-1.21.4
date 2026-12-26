@@ -331,7 +331,7 @@ Pedido por el autor: bajar de la 1.21.4 a la 1.21.1, que es donde están los mod
 | V3 | Lo que se dibuja: jugador, túnica, bestias, pantallas y efecto de la fusión | 🔀 | #321 |
 | V4 | Las mismas pruebas y las mismas fotos que en la 1.21.4 | 🔀 | #321 |
 | V5 | Jugar en red de verdad: dos personas en un servidor con el `.jar` | 🔀 | #322 |
-| V6 | Llevarse bien con los mods más usados de la 1.21.1 | 🔨 | #322 |
+| V6 | Llevarse bien con los mods más usados de la 1.21.1 | 🔀 | #322 |
 
 ### Bloque 24 — In y Gyo
 
@@ -598,10 +598,11 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
   salían cortados por los lados (`client/hud/TitleFit`), y el viaje al despertar en el Palacio no esperaba al terreno.
 - **El polen escondido de Pouf podía caerte encima sin avisar:** si al soltarlo te quedaba un poco de Gyo, no había punzada, el Gyo se apagaba y la nube ya no se veía. Ahora lo que has visto lo sigues viendo, y si
   no puedes mirar va a la vista (`InTests.whatYouSawStaysInSight`). Vale también para Hisoka, Illumi y los enemigos corrientes.
-- **Dos fallos eran del jugador de prueba:** tomaba por nueva una zona ya marcada, y luego se quedaba parado delante en vez de rodearla. Los límites siguen iguales.
+- **Tres fallos eran del jugador de prueba:** tomaba por nueva una zona ya marcada, se quedaba parado delante en vez de rodearla, y entre un seto y la nube cambiaba de salida a cada paso y no salía. Los límites siguen iguales.
 - **Con otros mods:** Sodium pide NeoForge 21.1.262. El mod se compila con esa, y el `.jar` se sigue probando en la 21.1.213.
   Con ellos puestos, la mena no se veía a través de la roca: pintan más tarde lo que va al búfer compartido. Ahora lleva el suyo. El resto de las fotos sale igual.
-- **Abierto:** un servidor se quedó una vez en «Saving worlds» al cerrar. Abrir y cerrar 220 veces, la mitad sin el mod, no lo repite.
+- **El cuelgue al cerrar no es del mod:** un servidor y un cliente se quedaron en «Saving worlds». Se abrieron y cerraron 563 mundos, la mitad sin el mod ni GeckoLib, y el único que se colgó fue uno sin ellos (1 de 178, generando
+  terreno justo antes de cerrar). Minecraft espera para siempre a soltar un trozo de terreno que se quedó a medias (`ChunkMap.scheduleUnload`). Si vuelve a pasar en la CI, `ClosingWatch` dice dónde.
 - **Sin explicar:** Pap le dio cinco veces a quien esquiva en una partida larga, y en las siguientes, ninguna. Si vuelve a pasar, la línea `ALIENTO … golpes` dice con qué y desde dónde.
 - **Sin probar en juego:** T198–T205.
 

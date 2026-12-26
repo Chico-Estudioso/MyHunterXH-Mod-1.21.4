@@ -77,6 +77,8 @@ final class BossCheck {
     private static int hand = 1;
     /** Lado por el que bordea lo marcado, aparte del de los pilares: si fuera el mismo, uno le daría la vuelta al otro. */
     private static int bend = 1;
+    /** Por dónde ha decidido salir de una zona marcada. */
+    private static Vec3 exit;
     private static int ticks, moveAt, moveTicks, tries;
     private static float lost, worst, total;
     private static int hits, swings, staggers, cards, book, knownFor;
@@ -205,6 +207,7 @@ final class BossCheck {
         settle();
         p.serverLevel().getChunkSource().move(p);
         knock = Vec3.ZERO;
+        exit = null;
         ticks = moveAt = moveTicks = tries = hits = swings = staggers = knownFor = 0;
         lost = worst = total = 0;
         tally.clear();
@@ -554,16 +557,19 @@ final class BossCheck {
         Vec3 at = p.position(), step = Vec3.ZERO;
         double run = RUN * p.getSpeed() / 0.1F;
         if (danger(b, at)) {
-            Vec3 best = null;
+            // Elegida una salida, va a por ella: si la volviera a pensar a cada paso, entre un seto y la nube iría y vendría sin salir.
+            Vec3 best = exit != null && !danger(b, exit) && clear(p, at, exit) ? exit : null;
             for (double r = 0.5; r <= 9 && best == null; r += 0.5) {
                 for (int i = 0; i < 16; i++) {
                     double a = Math.PI / 8 * i;
                     Vec3 to = at.add(Math.cos(a) * r, 0, Math.sin(a) * r);
-                    if (b.arena.clamp(to, 0.8).distanceTo(to) < 0.01 && !danger(b, to) && fits(p, to)) { best = to; break; }
+                    if (b.arena.clamp(to, 0.8).distanceTo(to) < 0.01 && !danger(b, to) && clear(p, at, to)) { best = to; break; }
                 }
             }
+            exit = best;
             if (best != null) step = best.subtract(at);
         } else {
+            exit = null;
             Vec3 to = b.boss.position().subtract(at).multiply(1, 0, 1);
             if (to.length() > 2.4) step = to.subtract(to.normalize().scale(2.2));
             if (danger(b, at.add(cut(step, run * 3)))) step = skirt(b, at, cut(step, run * 3));
@@ -608,6 +614,13 @@ final class BossCheck {
 
     private static boolean fits(ServerPlayer p, Vec3 at) {
         return p.serverLevel().noCollision(p, p.getDimensions(p.getPose()).makeBoundingBox(at.x, p.getY(), at.z).deflate(0.05));
+    }
+
+    /** ¿Puede ir derecho hasta ahí, sin nada en medio? */
+    private static boolean clear(ServerPlayer p, Vec3 at, Vec3 to) {
+        int steps = (int) Math.ceil(at.distanceTo(to) / 0.25);
+        for (int i = 1; i <= steps; i++) if (!fits(p, at.lerp(to, (double) i / steps))) return false;
+        return true;
     }
 
     /** ¿Ve ya ahí una zona marcada? Con un pie de margen, como quien no se fía. */
