@@ -8,6 +8,10 @@ La fase 4 del [bloque de razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md#en-qué-orden
 
 *Los planos, dibujados fuera del juego. De izquierda a derecha: destacamento, escuadrón y compañía.*
 
+![Los tres campamentos en el juego, y el aura de un grupo vista con el Gyo](img/campamentos.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 ## Los campamentos
 
 | | Cuánta gente | Desde | Dónde están | Guardan |
