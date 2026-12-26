@@ -29,6 +29,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -141,6 +142,13 @@ public final class ClashTests {
             }
         }
 
+        /** Con vida de sobra: una bola cargada mata de un golpe a quien no la tenga, y con quien se muere no se choca otra vez. */
+        Duel tough() {
+            for (ServerPlayer p : List.of(a, b)) Objects.requireNonNull(p.getAttribute(Attributes.MAX_HEALTH)).setBaseValue(1_000);
+            face();
+            return this;
+        }
+
         /** Sin conexión real nadie les hace avanzar. */
         void tick() { for (ServerPlayer p : List.of(a, b)) if (isIn(p)) p.doTick(); }
 
@@ -173,7 +181,7 @@ public final class ClashTests {
      */
     @GameTest(template = FLOOR, batch = "choque_personas", timeoutTicks = 900)
     public static void twoPeopleClash(GameTestHelper helper) {
-        Duel d = new Duel(helper);
+        Duel d = new Duel(helper).tough();
         Rhythm pace = pace();
         int max = d.tech.maxChargeTicks(), last = pace.end() + 60, round = max + 4 + last;
         int[] clock = {0};
@@ -223,7 +231,7 @@ public final class ClashTests {
     /** Cuándo no se choca: a media carga, de espaldas, descansando, escondido con In, con quien no carga y si se apaga en los ajustes. */
     @GameTest(template = FLOOR, batch = "choque_no", timeoutTicks = 900)
     public static void itOnlyHappensWhenItShould(GameTestHelper helper) {
-        Duel d = new Duel(helper);
+        Duel d = new Duel(helper).tough();
         INenCapability cap = NenCapabilityProvider.get(d.a);
         String[] why = {"poca carga", "de espaldas", "sin descansar", "escondido", "el otro no carga", "apagado", "y ahora sí"};
         int max = d.tech.maxChargeTicks(), round = max + 24;
@@ -270,7 +278,8 @@ public final class ClashTests {
         int often = NenConfig.COMMON.clashRivalEvery.get(), charge = d.tech.maxChargeTicks();
         NenConfig.COMMON.clashRivalEvery.set(1);
         MentorEntity rival = Objects.requireNonNull(ModEntities.GON.get().spawn(d.level, BlockPos.containing(d.spot.add(0, 0, 4)), MobSpawnType.EVENT));
-        d.check(rival.startArenaBout(d.a, 2, 0.3, true), "No empieza el combate");
+        // Con aguante: si cae de un golpe se acaba el combate y se cura, y no se ve lo que ha perdido.
+        d.check(rival.startArenaBout(d.a, 12, 0.3, true), "No empieza el combate");
         Rhythm pace = pace();
         // Fuera, dentro, gana, pierde.
         int[] n = {0}, t = {-1}, clock = {0};
@@ -315,6 +324,7 @@ public final class ClashTests {
                 if (beat < pace.end() + (n[0] == 2 ? 40 : 14)) return;
                 float lost = had[0] - d.a.getHealth(), his = rival.getMaxHealth() - rival.getHealth();
                 MyHunterXH.LOGGER.info("CHOQUE con un rival, {}: quien juega pierde {} de {} y el rival {} de {}", n[0] == 2 ? "gana" : "pierde", lost, d.a.getMaxHealth(), his, rival.getMaxHealth());
+                d.check(rival.isAlive() && rival.isSparring(), "Se acaba el combate a medias");
                 d.check(n[0] == 2 ? his > 0 : lost > 0 && lost < d.a.getMaxHealth() * 0.6F, "Al chocar pierden " + lost + " y " + his);
                 d.free(d.a, "Quien choca con un rival");
                 d.check(!Clashes.holds(rival), "El rival se queda trabado");
