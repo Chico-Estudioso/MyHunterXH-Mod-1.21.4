@@ -9,7 +9,7 @@ implementación definido en el mega-prompt del Sistema de Nen.
 |---|---|---|
 | **0.64.4** | 1.21.4 | Todo, hasta el apartado 0.87.0. Es la última para la 1.21.4 |
 | **0.7.0** | 1.21.1 | El mod pasa a la 1.21.1. Desde el apartado 0.88.0 |
-| 0.7.1 | 1.21.1 | En preparación. Desde el apartado 0.90.0 |
+| **0.7.1** | 1.21.1 | El In y el Gyo. Desde el apartado 0.90.0 |
 
 ## [Próximo] — En preparación
 
@@ -28,7 +28,7 @@ Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la 
 - **La barra de vida de Hisoka miente** desde la mitad del combate, y los pasos de Illumi suenan donde no está. Con Gyo o En se acaba el engaño.
 - **Hisoka da otra lección:** *Lo que no ves*. Esquivar bolas escondidas con el Gyo encendido.
 - **Arreglado:** los sellos de la Selva Muda pedían más Gyo del que dura. Ahora esperan a que se recargue.
-- **Al llegar lejos, esperas quieto a que aparezca el terreno.** Antes te hundías en lo que aún no se veía.
+- **Al llegar lejos, esperas quieto a que aparezca el terreno.**
 
 ## [0.89.0] — 2026-12-26 — A la 1.21.1
 

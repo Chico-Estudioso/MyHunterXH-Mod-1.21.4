@@ -11,7 +11,7 @@
 | **Recién hecho** | In y Gyo, versión **0.7.1** (#322). Antes, el mod entero en Minecraft **1.21.1**, versión **0.7.0** (#321) |
 | **Siguiente** | Las propuestas 6 a 11 de la [comparativa](COMPARATIVA-NAMHS.md), cuando el autor elija |
 | **Después** | La trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
-| **Esperando al autor** | **Publicar las dos versiones** en GitHub: la [0.64.4](versiones/0.64.4.md), con la etiqueta `v0.64.4` y desde el commit `9e72dcc`, y la [0.7.0](versiones/0.7.0.md), con la etiqueta `v0.7.0` y desde el merge de #321. Al publicarlas, el `.jar` se compila y se cuelga solo · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T205 |
+| **Esperando al autor** | **Publicar la primera versión de la 1.21.1.** Recomendada, la [0.7.1](versiones/0.7.1.md), con la etiqueta `v0.7.1` y desde el merge de #322: lleva todo lo de la [0.7.0](versiones/0.7.0.md) y es la que se ha comprobado a fondo. Al publicarla, el `.jar` se compila y se cuelga solo. La 0.64.4 ya está publicada · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T205 |
 
 ## Cómo se lee
 
@@ -330,6 +330,8 @@ Pedido por el autor: bajar de la 1.21.4 a la 1.21.1, que es donde están los mod
 | V2 | Objetos, armaduras, huevos y recetas | 🔀 | #321 |
 | V3 | Lo que se dibuja: jugador, túnica, bestias, pantallas y efecto de la fusión | 🔀 | #321 |
 | V4 | Las mismas pruebas y las mismas fotos que en la 1.21.4 | 🔀 | #321 |
+| V5 | Jugar en red de verdad: dos personas en un servidor con el `.jar` | 🔀 | #322 |
+| V6 | Llevarse bien con los mods más usados de la 1.21.1 | 🔨 | #322 |
 
 ### Bloque 24 — In y Gyo
 
@@ -588,6 +590,10 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Decidido por mi cuenta, por confirmar:** I1 a I4 del [diseño](DISENO-IN-GYO.md#lo-que-decides-tú).
 - **Encontrado de paso:** los sellos de la Selva Muda pedían 16 segundos de Gyo y duraba 15, así que sin Percepción no se encendían nunca. Ahora esperan mientras se recarga.
 - **Pruebas:** `InTests` y `ExpeditionTests.aSealWaitsForTheGyo`. `BossCheck` enciende el Gyo al notar la punzada, y falla si aun así se come lo escondido.
+- **Pedido por el autor:** comprobarlo todo antes de publicar, para que la 1.21.1 quede igual o mejor que la 1.21.4 (V5).
+- **El hueco que quedaba:** en una partida de un jugador Minecraft no escribe los mensajes entre el juego y el servidor, así que los 87 del mod no los había probado nadie, tampoco en la 1.21.4. Ahora cada
+  uno se escribe y se vuelve a leer en las pruebas del cliente (`network/Wire`), y la CI mete a dos clientes de verdad en un servidor con el `.jar` (`client/dev/ConnectedCheck`).
+- **Al viajar lejos se espera quieto a que aparezca el terreno** (`client/GroundWait`), que es lo que hacen las versiones de después.
 - **Sin probar en juego:** T198–T205.
 
 ### 2026-12-26 — A la 1.21.1 (#321)
@@ -599,8 +605,8 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Encontrado al comparar las fotos:** en un mundo plano, el Coliseo se levantaba en lo alto de un cerro de cien bloques. La 1.21.1 dice siempre que el mar está a 63, sea como sea el mundo. Arreglado, y la prueba lo mira.
 - **Encontrado al comparar los números:** contra Numa, el jugador de prueba perdía en 5 segundos sin recibir un golpe. Venía de la corriente que sube a las islas, y la 1.21.1 conserva la velocidad al viajar:
   seguía subiendo hasta salirse de la guarida. Ahora se llega quieto a cualquier sitio, como en la 1.21.4.
-- **Buscándolo salió otro, este sí de quien juega:** las versiones de después esperan a que tu cliente tenga el terreno; la 1.21.1 no. Entrar en Pórpora, volver de un jefe o usar una baliza podía dejarte caer del mundo si ese
-  sitio no estaba cargado. Todos los viajes largos pasan ahora por `dimension/Landing`, que carga antes lo que se va a pisar y lo sostiene diez segundos, y hay una prueba de ello.
+- **Buscándolo salió otro:** las versiones de después esperan a que tu cliente tenga el terreno; la 1.21.1 no. Todos los viajes largos pasan ahora por `dimension/Landing`, que carga antes lo que se va a pisar y lo
+  sostiene diez segundos, y hay una prueba de ello. *(Corregido en #322: la caída del mundo solo le pasaba a la cámara de las fotos de la CI. A quien juega, el servidor lo devuelve a su sitio.)*
 - **En estudio:** una pasada de la CI se quedó diez minutos en «Guardando mundo» al salir recién llegado a Tierra Viva. No se ha repetido. La CI entra y sale ahora seis veces del Continente
   con el terreno a medias y, si vuelve a pasar, dice en qué está parado.
 - **Repaso final:** los 188 registros, los 4.169 textos de cada idioma, las 50 recetas, el botín, las estructuras y los 594 ajustes son los mismos en las dos versiones. Faltaba probar el `.jar` que se descarga

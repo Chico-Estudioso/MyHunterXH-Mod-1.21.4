@@ -1,6 +1,7 @@
 package com.myhunterxh.story.palace;
 
 import com.myhunterxh.common.registry.ModWorldNpcs;
+import com.myhunterxh.dimension.Landing;
 import com.myhunterxh.dimension.Porpora;
 import com.myhunterxh.dimension.island.IslandSite;
 import com.myhunterxh.dimension.island.PalacePlan;
@@ -253,7 +254,10 @@ public final class PalaceStory {
         if (!Porpora.isInside(p)) return;
         DimensionTransition home = p.findRespawnPositionAndUseSpawnBlock(false, DimensionTransition.DO_NOTHING);
         if (home.newLevel().dimension() == Porpora.DIM) Porpora.leave(p);
-        else p.changeDimension(home);
+        else {
+            Landing.prepare(p, home.newLevel(), home.pos().x, home.pos().z);
+            p.changeDimension(home);
+        }
         p.resetFallDistance();
     }
 }

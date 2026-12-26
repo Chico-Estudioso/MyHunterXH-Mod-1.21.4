@@ -1,0 +1,9 @@
+# nombre en Modrinth, dirección y sha512
+sodium
+iris
+lithium
+ferrite-core
+modernfix
+entityculling
+immediatelyfast
+jade

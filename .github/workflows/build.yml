@@ -88,6 +88,7 @@ jobs:
   # El cliente de verdad en una pantalla virtual: comprueba que arranca, que las posturas y las pantallas se dibujan
   # (com.myhunterxh.client.dev.ClientCheck) y deja las fotos en el registro. Va en cuatro partes a la vez: seguidas son más de 20 minutos.
   cliente:
+    name: cliente (${{ matrix.parte }}${{ matrix.mods && ', ' }}${{ matrix.mods }})
     if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -95,6 +96,11 @@ jobs:
       fail-fast: false
       matrix:
         parte: [pantallas, mundo, guaridas, cierre]
+        mods: ['']
+        # Otra vez, con los mods más usados de la 1.21.1 puestos (.github/mods-populares.txt).
+        include:
+          - { parte: pantallas, mods: con mods }
+          - { parte: guaridas, mods: con mods }
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -122,6 +128,10 @@ jobs:
           mkdir -p run-client/config
           printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:4\nsimulationDistance:5\nguiScale:2\nlang:es_es\nsoundCategory_master:0.0\nenableVsync:false\nmaxFps:60\ngraphicsMode:1\nnarrator:0\n' > run-client/options.txt
           printf 'earlyWindowControl = false\n' > run-client/config/fml.toml
+          if [ -n "${{ matrix.mods }}" ]; then
+            .github/mods-populares.sh run-client/mods
+            printf '{"notifications":{"has_cleared_donation_button":true,"has_seen_donation_prompt":true}}' > run-client/config/sodium-options.json
+          fi
           LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe xvfb-run -a -s "-screen 0 1280x720x24" \
             ./gradlew runClientCheck -Pfotos=${{ matrix.parte }} --no-daemon --stacktrace 2>&1 | tee cliente.log | grep --line-buffered -v "CLIENTE_JPG" || true
           grep -a -o "CLIENTE_JPG:.*" cliente.log || true
