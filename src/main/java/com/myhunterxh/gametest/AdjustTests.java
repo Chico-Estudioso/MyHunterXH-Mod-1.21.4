@@ -94,10 +94,11 @@ public final class AdjustTests {
     /** El Shu recubre lo que se empuña y nada más; y el clic vuelve a ser del objeto en cuanto ya lo lleva. */
     @GameTest(template = FLOOR)
     public static void shuOnlyTakesWeapons(GameTestHelper helper) {
-        for (Item item : new Item[] {Items.IRON_SWORD, Items.DIAMOND_PICKAXE, Items.TRIDENT, Items.BOW, Items.FISHING_ROD, Items.MACE, ModItems.HUNTING_KNIFE.get()}) {
+        for (Item item : new Item[] {Items.IRON_SWORD, Items.DIAMOND_PICKAXE, Items.TRIDENT, Items.BOW, Items.FISHING_ROD, Items.MACE}) {
             if (!ShuTouch.suits(new ItemStack(item))) helper.fail("El Shu no recubre " + item);
         }
-        for (Item item : new Item[] {Items.BREAD, Items.DIRT, Items.ENDER_PEARL, Items.WATER_BUCKET, ModItems.HUNTER_PHONE.get(), ModItems.NEN_PISTOL.get()}) {
+        // El cuchillo tampoco: agachado, con él se sigue un rastro.
+        for (Item item : new Item[] {ModItems.HUNTING_KNIFE.get(), Items.BREAD, Items.DIRT, Items.ENDER_PEARL, Items.WATER_BUCKET, ModItems.HUNTER_PHONE.get(), ModItems.NEN_PISTOL.get()}) {
             if (ShuTouch.suits(new ItemStack(item))) helper.fail("El Shu recubre " + item);
         }
         ServerPlayer p = hunter(helper);
