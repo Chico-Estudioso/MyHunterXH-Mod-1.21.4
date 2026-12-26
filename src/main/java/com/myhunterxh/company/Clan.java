@@ -155,6 +155,12 @@ public final class Clan {
         return null;
     }
 
+    /** Quien va contigo, o null. */
+    public Member escort() {
+        for (Member m : members) if (m.away == Member.ESCORT) return m;
+        return null;
+    }
+
     public Mission mission(int id) {
         for (Mission m : offers) if (m.id == id) return m;
         for (Mission m : running) if (m.id == id) return m;
@@ -176,7 +182,8 @@ public final class Clan {
         };
     }
 
-    public int taken(Job job) { return (int) members.stream().filter(m -> m.job == job).count(); }
+    /** Quien va contigo no ocupa el puesto: podría tardar en volver. */
+    public int taken(Job job) { return (int) members.stream().filter(m -> m.job == job && m.away != Member.ESCORT).count(); }
 
     public int openPlaces() {
         int open = 0;
@@ -193,6 +200,17 @@ public final class Clan {
         m.chosen = true;
         settle();
         return null;
+    }
+
+    /** Vuelve quien iba contigo: a su puesto o, si ya lo ha cubierto alguien, a lo que haga falta. */
+    void comeBack(Member m) {
+        m.away = 0;
+        m.waits = false;
+        if (m.job != Job.NINGUNO && taken(m.job) > places(m.job)) {
+            m.job = Job.NINGUNO;
+            m.chosen = false;
+        }
+        Staff.place(this);
     }
 
     /** Que vuelva a ponerse a lo que haga falta. */
@@ -308,7 +326,7 @@ public final class Clan {
             report(0, "paid");
         }
         for (Member m : members) {
-            if (m.away != 0 && mission(m.away) == null) m.away = 0; // que nadie se pierda por el camino
+            if (m.away != 0 && m.away != Member.ESCORT && mission(m.away) == null) m.away = 0; // que nadie se pierda por el camino
             if (m.hurt > 0 && (m.hurt -= healer ? 2 : 1) <= 0) report(0, "healed", m.name);
             work(m);
         }

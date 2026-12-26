@@ -1,13 +1,16 @@
 package com.myhunterxh.company;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.entity.ClanMemberEntity;
+import com.myhunterxh.nen.NenType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -16,6 +19,7 @@ import net.minecraft.util.RandomSource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.BiConsumer;
 
 /** Atajos para probar el clan sin esperar: {@code /hxh clan ...}. Los usan también las pruebas de la CI. */
@@ -29,6 +33,7 @@ public final class ClanDebug {
 
     /**
      * {@code fundar}: aquí, gratis y sin haber renacido. {@code pueblo <nivel>}: con todo levantado y gente en cada puesto.
+     * {@code contigo <tipo>}: alguien con licencia y de ese tipo se va contigo.
      * {@code dia|fama|jenny <n>}, {@code obras}: que pasen días, que suba, y que se acabe lo que haya a medias. {@code borrar}: como si nada.
      */
     public static LiteralArgumentBuilder<CommandSourceStack> command() {
@@ -47,6 +52,13 @@ public final class ClanDebug {
                     for (Building b : clan.buildings) if (b.works) Works.rush(c.getSource().getServer().overworld(), clan, b);
                 })))
                 .then(number("pueblo", BuildingKind.LEVELS, (c, n) -> with(c, n, (clan, level) -> town(c.getSource().getServer().overworld(), clan, level))))
+                .then(Commands.literal("contigo").then(Commands.argument("tipo", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(NenType.hexagon().stream().map(t -> t.name().toLowerCase(Locale.ROOT)), b))
+                        .executes(c -> {
+                            ServerPlayer p = c.getSource().getPlayerOrException();
+                            String name = StringArgumentType.getString(c, "tipo");
+                            return with(c, 0, (clan, n) -> NenType.hexagon().stream().filter(t -> t.name().equalsIgnoreCase(name)).findFirst().ifPresent(t -> company(p, clan, t)));
+                        })))
                 .then(number("dia", 200, (c, n) -> with(c, n, (clan, days) -> pass(clan, days, c.getSource().getLevel().random))))
                 .then(number("fama", 10_000, (c, n) -> with(c, n, Clan::addFame)))
                 .then(number("jenny", 1_000_000, (c, n) -> with(c, n, (clan, jenny) -> clan.jenny += jenny)));
@@ -79,6 +91,21 @@ public final class ClanDebug {
         forget(p);
         p.server.overworld().setBlockAndUpdate(at, ModBlocks.CLAN_BANNER.get().defaultBlockState());
         return Clans.of(p.server).create(p, at, "");
+    }
+
+    /** Lo que quedaría de los clanes al volver a abrir el mundo. */
+    public static Clans reopened(Clans clans, net.minecraft.core.HolderLookup.Provider registries) {
+        return Clans.load(clans.save(new net.minecraft.nbt.CompoundTag(), registries), registries);
+    }
+
+    /** Alguien del clan, con licencia y de ese tipo, que se va contigo. */
+    public static Member company(ServerPlayer p, Clan clan, NenType type) {
+        Member m = clan.members.get(0);
+        m.stars = Math.max(0, m.stars);
+        m.type = type;
+        m.hurt = 0;
+        if (m.away != Member.ESCORT) Escort.ask(p, clan, m);
+        return m;
     }
 
     public static void forget(ServerPlayer p) { Clans.of(p.server).forget(p); }

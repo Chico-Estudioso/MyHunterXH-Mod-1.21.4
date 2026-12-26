@@ -4,6 +4,7 @@ import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.NenKeyMappings;
 import com.myhunterxh.client.ui.HatsuIcons;
 import com.myhunterxh.client.ui.NenUI;
+import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
@@ -97,6 +98,7 @@ public class NenGuideScreen extends PickScreen {
             return;
         }
         // Quien aún no ha llegado no se entera por el libro.
+        if (com.myhunterxh.company.Clans.canFound(cap)) chapter("clan", () -> new ItemStack(ModBlocks.CLAN_BANNER.get()));
         if (cap.innate().isReborn()) {
             chapter("rebirth", () -> new ItemStack(Items.TOTEM_OF_UNDYING));
             chapter("minerals", () -> new ItemStack(Mineral.ECOLITA.item()));

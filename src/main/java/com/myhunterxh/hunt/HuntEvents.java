@@ -30,6 +30,8 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -42,8 +44,8 @@ public final class HuntEvents {
     private static final int HIDDEN_TICKS = 40;
     /** Lo mismo, con Paso de sombra. */
     private static final int SHADOW_TICKS = 100;
-    /** Más cuerpos juntos que esto y los nuevos no se quedan: una granja de monstruos no puede llenar el mundo. */
-    private static final int MAX_BODIES = 12;
+    /** A esta distancia se cuentan los cuerpos que hay juntos. */
+    private static final double CROWD = 24;
 
     private static final Map<Player, Long> HIDDEN = new WeakHashMap<>();
 
@@ -102,8 +104,8 @@ public final class HuntEvents {
                         + "§f (hierro, palo y pedernal) y llévalo encima: los cuerpos se quedarán en el suelo.");
                 return;
             }
-            if (world.getEntitiesOfClass(CarcassEntity.class, dead.getBoundingBox().inflate(24)).size() >= MAX_BODIES) return;
         }
+        if (!makeRoom(world, dead, prey)) return;
         Vec3 at = dead.position();
         int wait = 20;
         if (dead instanceof EnderDragon) { // cae deshaciéndose en el aire: su cuerpo aparece junto al portal
@@ -114,6 +116,20 @@ public final class HuntEvents {
         CarcassEntity.leave(world, dead, prey, levelOf(dead, prey), hunter, at, wait);
         Tutorial.once(hunter, "hunt_body", "§a[Gon] §f¡Buena caza! Acércate con el cuchillo y haz clic derecho en el cuerpo. Cada parte se intenta "
                 + "§euna sola vez§f, y cómo hayas vencido a la presa cuenta.");
+    }
+
+    /**
+     * Una granja de monstruos no puede llenar el mundo: con el sitio lleno se va el cuerpo que menos vale y, entre iguales, el más viejo.
+     * Los que ya se están despiezando no se tocan. False si el que menos vale es el nuevo: ese no se queda.
+     */
+    private static boolean makeRoom(ServerLevel world, LivingEntity dead, Prey prey) {
+        List<CarcassEntity> bodies = world.getEntitiesOfClass(CarcassEntity.class, dead.getBoundingBox().inflate(CROWD));
+        if (bodies.size() < NenConfig.COMMON.huntMaxBodies.get()) return true;
+        CarcassEntity least = bodies.stream().filter(b -> !b.isStarted() && b.prey() != null)
+                .min(Comparator.comparing((CarcassEntity b) -> b.prey().kind()).thenComparingInt(CarcassEntity::secondsLeft)).orElse(null);
+        if (least == null || least.prey().kind().compareTo(prey.kind()) > 0) return false;
+        least.discard();
+        return true;
     }
 
     /** El nivel con el que ha peleado: decide el techo de sus piezas. */

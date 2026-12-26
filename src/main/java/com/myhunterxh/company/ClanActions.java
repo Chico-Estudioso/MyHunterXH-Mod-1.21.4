@@ -97,6 +97,13 @@ public final class ClanActions {
             case "build" -> { return build(p, clan, BuildingKind.valueOf(arg(a, 1)), Rotation.valueOf(arg(a, 2)), at); }
             case "raise" -> { return raise(p, clan, BuildingKind.valueOf(arg(a, 1))); }
             case "upgrade" -> { return upgrade(p, clan, clan.building(Integer.parseInt(arg(a, 1)))); }
+            case "escort" -> {
+                Member m = clan.member(UUID.fromString(arg(a, 1)));
+                return m == null ? null : Escort.ask(p, clan, m);
+            }
+            case "stay" -> { return Escort.stay(p); }
+            case "home" -> { return Escort.home(p, clan); }
+            case "pack" -> Escort.openPack(p);
             case "send" -> {
                 Mission m = clan.mission(Integer.parseInt(arg(a, 1)));
                 if (m == null || !clan.offers.contains(m)) return null;
