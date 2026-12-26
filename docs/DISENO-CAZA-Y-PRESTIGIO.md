@@ -46,6 +46,10 @@ Al caer una presa, su cuerpo se queda cuatro minutos. Clic derecho con un cuchil
 
 ### La marca de caza
 
+![Dos vacas marcadas, una a medio marcar y otra sin marcar](img/marca-de-caza.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 Idea del autor: en vez de que deje cuerpo todo lo que muere, se elige la presa. **No es un efecto.** Es un símbolo sobre ella, del color de tu
 aura, que solo ves tú.
 

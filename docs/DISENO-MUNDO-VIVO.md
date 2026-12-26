@@ -4,6 +4,10 @@ Propuesta 10 de la [comparativa](COMPARATIVA-NAMHS.md). Lo de que nadie aparezca
 
 **La idea en tres frases.** Cada cierto rato pasa algo cerca de ti y el Teléfono te dice hacia dónde. La gente corriente huye de las peleas. Y de lo que haces se habla unos días, para bien o para mal.
 
+![Los cuatro sucesos, el GPS y la caravana agradecida](img/mundo-vivo.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 ## Los sucesos
 
 Cada 40 minutos de juego, si estás en la superficie y sin nada entre manos, pasa **uno** de estos cuatro. Te avisa el Teléfono: qué es, hacia dónde y a cuántos bloques. **Dura 15 minutos y se puede ignorar sin perder nada.**
