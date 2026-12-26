@@ -50,6 +50,15 @@ neoForge {
             gameDirectory = project.file('run-client')
             programArguments.addAll '--width', '960', '--height', '540', '--username', 'Prueba'
             systemProperty 'myhunterxh.clientCheck', project.findProperty('fotos') ?: 'todo'
+            systemProperty 'myhunterxh.wire', 'true' // cada mensaje se escribe y se vuelve a leer, como en red
+        }
+        // Solo para la CI: la segunda persona de la prueba en red (.github/probar-conectados.sh).
+        clientCheckOtra {
+            client()
+            gameDirectory = project.file('run-client-otra')
+            programArguments.addAll '--width', '640', '--height', '360', '--username', 'Otra'
+            systemProperty 'myhunterxh.clientCheck', 'compania'
+            systemProperty 'myhunterxh.wire', 'true'
         }
         data {
             data()

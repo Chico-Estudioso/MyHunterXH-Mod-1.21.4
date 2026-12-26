@@ -175,6 +175,7 @@ import com.myhunterxh.network.PrestigeActionPacket;
 import com.myhunterxh.network.PrestigeSyncPacket;
 import com.myhunterxh.network.RebornPacket;
 import com.myhunterxh.network.StartChargePacket;
+import com.myhunterxh.network.Wire;
 import com.myhunterxh.prestige.Keepsake;
 import com.myhunterxh.prestige.Keepsakes;
 import com.myhunterxh.prestige.Mineral;
@@ -244,12 +245,13 @@ import javax.imageio.ImageIO;
  * ({@code CLIENTE_JPG}) y «CLIENTE OK» si nada ha fallado. En una partida normal no hace nada.
  *
  * <p>El recorrido va en cuatro partes, y la CI las hace a la vez: {@code pantallas}, {@code mundo}, {@code guaridas} y {@code cierre}. Con
- * {@code todo} van seguidas. Cada una tiene que valer por sí sola, sin contar con lo que haya hecho otra.
+ * {@code todo} van seguidas. Cada una tiene que valer por sí sola, sin contar con lo que haya hecho otra. Las que se conectan a un servidor
+ * están en {@link ConnectedCheck}.
  */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID, value = Dist.CLIENT)
 public final class ClientCheck {
 
-    private static final String PART = System.getProperty("myhunterxh.clientCheck", "");
+    static final String PART = System.getProperty("myhunterxh.clientCheck", "");
     private static final boolean ON = !PART.isEmpty(), ALL = PART.equals("todo");
     private static final int MAX_TICKS = 20 * 60 * (ALL ? 60 : 20);
 
@@ -269,7 +271,7 @@ public final class ClientCheck {
 
     private ClientCheck() {}
 
-    private static void error(String text) {
+    static void error(String text) {
         ERRORS.add(text);
         MyHunterXH.LOGGER.error("CLIENTE ERROR: {}", text);
     }
@@ -284,7 +286,8 @@ public final class ClientCheck {
             return;
         }
         if (mc.level == null || mc.player == null) {
-            if (!creating && mc.getOverlay() == null && mc.screen != null && total > 40) {
+            if (ConnectedCheck.isOn()) ConnectedCheck.outside(mc);
+            else if (!creating && mc.getOverlay() == null && mc.screen != null && total > 40) {
                 creating = true;
                 createWorld(mc);
             }
@@ -326,9 +329,11 @@ public final class ClientCheck {
                 Optional.of(HolderSet.empty()), flat.getBiome())));
     }
 
-    private static void then(int delay, Runnable action) { STEPS.add(new Step(delay, () -> true, 0, action)); }
+    static void then(int delay, Runnable action) { STEPS.add(new Step(delay, () -> true, 0, action)); }
 
-    private static void when(BooleanSupplier ready, int most, Runnable action) { STEPS.add(new Step(20, ready, most, action)); }
+    static void when(BooleanSupplier ready, int most, Runnable action) { when(ready, most, action, 20); }
+
+    static void when(BooleanSupplier ready, int most, Runnable action, int delay) { STEPS.add(new Step(delay, ready, most, action)); }
 
     private static void server(Consumer<ServerPlayer> action) {
         Minecraft mc = Minecraft.getInstance();
@@ -341,6 +346,10 @@ public final class ClientCheck {
     }
 
     private static void plan(Minecraft mc) {
+        if (ConnectedCheck.isOn()) {
+            ConnectedCheck.plan(mc);
+            return;
+        }
         settle(mc);
         then(60, () -> {
             mc.setScreen(null);
@@ -1918,7 +1927,7 @@ public final class ClientCheck {
 
     // ── Fotos ─────────────────────────────────────────────────────────────────
 
-    private static void photo(Minecraft mc, String name) {
+    static void photo(Minecraft mc, String name) {
         File file = new File(mc.gameDirectory, "foto.png");
         try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
             image.writeToFile(file);
@@ -1965,7 +1974,19 @@ public final class ClientCheck {
         return found;
     }
 
-    private static void finish(Minecraft mc) {
+    /** Sale de un servidor y se queda en el título. */
+    static void quit(Minecraft mc) {
+        leaving = true;
+        mc.level.disconnect();
+        mc.disconnect();
+        mc.setScreen(new TitleScreen());
+        leaving = false;
+    }
+
+    static void finish(Minecraft mc) {
+        Wire.problems().forEach(ClientCheck::error);
+        MyHunterXH.LOGGER.info("RED en {}: {}", PART, Wire.summary());
+        leaving = true; // lo que quede de este tick ya no cuenta
         if (ERRORS.isEmpty()) MyHunterXH.LOGGER.info("CLIENTE OK");
         else MyHunterXH.LOGGER.error("CLIENTE con {} fallos", ERRORS.size());
         STEPS.clear();

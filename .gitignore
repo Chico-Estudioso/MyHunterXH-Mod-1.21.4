@@ -9,6 +9,8 @@ runs/
 run-data/
 run-island/
 run-client/
+run-client-otra/
+servidor-instalado/
 src/generated/
 
 # IDE
