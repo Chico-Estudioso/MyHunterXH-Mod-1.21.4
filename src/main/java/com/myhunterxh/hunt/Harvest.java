@@ -63,10 +63,6 @@ public final class Harvest {
 
     private static double trained(Player p) { return Trick.has(p, Trick.PULSO) ? Trick.STEADY : 0; }
 
-    public static boolean carriesKnife(Player p) {
-        return tool(p) != null || p.getInventory().hasAnyMatching(s -> s.getItem() instanceof HuntKnifeItem);
-    }
-
     public static void open(ServerPlayer p, CarcassEntity body) {
         Prey prey = body.prey();
         if (prey == null) return;
@@ -102,7 +98,7 @@ public final class Harvest {
         Grade grade = Grade.ceiling(body.preyLevel()).with(note(kind, score, body.wounds(), body.unseen(), Trick.spoil(p, NenConfig.COMMON.huntSpoil.get())));
         if (grade == null && Trick.has(p, Trick.TODO) && body.salvage()) grade = Grade.D;
         body.settle(part, grade);
-        if (tool.stack().getItem() instanceof HuntKnifeItem) tool.stack().hurtAndBreak(1, p, tool.slot());
+        if (tool.stack().getItem() instanceof HuntKnifeItem) tool.stack().hurtAndBreak(Marks.wear(p, body.triedParts(), prey.parts().size()), p, tool.slot());
         else ShuMastery.record(p, ShuCategory.AXE);
 
         int jenny = 0;

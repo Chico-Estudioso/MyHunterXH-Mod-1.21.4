@@ -14,7 +14,7 @@ import java.util.Locale;
 public enum Trick {
     /** Zonas buenas más anchas al despiezar. */
     PULSO(0, Feat.GOOD, 2),
-    /** Agachándote y usando el cuchillo se marcan las presas que te faltan. */
+    /** Agachándote y usando el cuchillo se iluminan las presas que te faltan. */
     RASTRO(0, Feat.SPECIES, 3),
     /** La sorpresa de salir del Zetsu dura más. */
     SOMBRA(1, Feat.SURPRISE, 2),
@@ -24,6 +24,8 @@ public enum Trick {
     CEBO(1, Feat.SPECIES, 6),
     /** La primera parte que pierdas de cada cuerpo sale como D. */
     TODO(2, Feat.SPECIES, 10),
+    /** La marca de caza se pone también a las de su especie que haya cerca. */
+    MANADA(2, Feat.GOOD, 15),
     /** La receta de un vial de aura hecho con piezas. */
     DESTILAR(2, Feat.FINE, 5),
     /** A veces, dos piezas por una. */

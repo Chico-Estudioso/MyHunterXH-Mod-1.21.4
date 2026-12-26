@@ -15,6 +15,17 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
 
+## [0.96.0] — 2026-12-26 — La marca de caza
+
+**Ahora eliges a qué presa vas: un animal o un monstruo corriente solo deja su cuerpo si lo has marcado antes.**
+
+- **Con el Gyo encendido, mírala un segundo.** Le sale un símbolo del color de tu aura que solo ves tú, y dura diez minutos. Da tiempo a esconderte en Zetsu y pillarla por sorpresa.
+- **Mientras no tengas el Gyo**, clic derecho con el Cuchillo de Caza. Pero así cortas a ciegas, y **un cuchillo solo da para cuatro presas**. Con el Gyo dura como antes.
+- **Marca de manada:** un truco nuevo de Mauro. Al marcar a una, se marcan las de su especie que tenga cerca, hasta seis.
+- **Las alfas, los colosos, las personas con Nen y las presas enormes** dejan su cuerpo siempre, sin marcarlas.
+- **El cuerpo es de quien puso la marca**, la remate quien la remate.
+- **Ya no hace falta llevar el cuchillo al cazar**, solo para despiezar.
+
 ## [0.95.0] — 2026-12-26 — Alguien de tu clan va contigo
 
 **Elige a una persona de tu clan y llévatela.**

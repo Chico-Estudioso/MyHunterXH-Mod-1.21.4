@@ -72,6 +72,7 @@ public class HuntmasterScreen extends PickScreen {
             case LIMPIO -> Items.SHEARS;
             case CEBO -> ModItems.BEAST_BAIT.get();
             case TODO -> Items.BUNDLE;
+            case MANADA -> Items.WHEAT;
             case DESTILAR -> ModItems.AURA_VIAL.get();
             case DOBLE -> Items.LEATHER;
         });
