@@ -29,6 +29,7 @@ Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la 
 - **Hisoka da otra lección:** *Lo que no ves*. Esquivar bolas escondidas con el Gyo encendido.
 - **Arreglado:** los sellos de la Selva Muda pedían más Gyo del que dura. Ahora esperan a que se recargue.
 - **Al llegar lejos, esperas quieto a que aparezca el terreno.**
+- **Los nombres largos ya caben en pantalla.** «Campamento de la expedición» y otros treinta salían cortados por los lados al llegar.
 
 ## [0.89.0] — 2026-12-26 — A la 1.21.1
 

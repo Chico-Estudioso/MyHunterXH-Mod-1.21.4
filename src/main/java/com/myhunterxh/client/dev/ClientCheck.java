@@ -6,6 +6,7 @@ import com.myhunterxh.boss.BossMode;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.client.GroundWait;
+import com.myhunterxh.client.hud.TitleFit;
 import com.myhunterxh.client.pose.CastPoses;
 import com.myhunterxh.client.render.HeraldText;
 import com.myhunterxh.client.render.Trails;
@@ -503,6 +504,17 @@ public final class ClientCheck {
         }
         then(1, () -> { inside(mc); server(p -> Stances.rest(p, NenCapabilityProvider.get(p))); });
         then(10, () -> photo(mc, "hud"));
+        // El cartel grande con el nombre más largo del Continente: entero, no cortado por los lados.
+        then(1, () -> {
+            mc.gui.setTimes(0, 14, 0);
+            mc.gui.setSubtitle(Component.translatable("site.myhunterxh.guarida_dunas_hueso"));
+            mc.gui.setTitle(Component.translatable("site.myhunterxh.sello_dunas_hueso_2"));
+        });
+        then(8, () -> {
+            photo(mc, "hud-cartel");
+            if (TitleFit.last() >= 1.0F) error("un cartel largo no se encoge");
+        });
+        then(10, () -> { });
         then(1, () -> server(p -> { // gastando, con dos cosas a la vez y un mensaje en el chat
             INenCapability cap = NenCapabilityProvider.get(p);
             cap.setRenCooldownTicks(0);

@@ -9,7 +9,8 @@
   ],
   "client": [
     "PlayerLooksMixin",
-    "PlayerModelMixin"
+    "PlayerModelMixin",
+    "TitleAccess"
   ],
   "injectors": {
     "defaultRequire": 1
