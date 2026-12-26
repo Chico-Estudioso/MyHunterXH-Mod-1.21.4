@@ -75,6 +75,8 @@ final class BossCheck {
     private static Vec3 knock = Vec3.ZERO;
     /** Por qué lado rodea los obstáculos: 1 o -1. */
     private static int hand = 1;
+    /** Lado por el que bordea lo marcado, aparte del de los pilares: si fuera el mismo, uno le daría la vuelta al otro. */
+    private static int bend = 1;
     private static int ticks, moveAt, moveTicks, tries;
     private static float lost, worst, total;
     private static int hits, swings, staggers, cards, book, knownFor;
@@ -557,12 +559,25 @@ final class BossCheck {
         } else {
             Vec3 to = b.boss.position().subtract(at).multiply(1, 0, 1);
             if (to.length() > 2.4) step = to.subtract(to.normalize().scale(2.2));
-            if (danger(b, at.add(cut(step, run * 3)))) step = Vec3.ZERO;
+            if (danger(b, at.add(cut(step, run * 3)))) step = skirt(b, at, cut(step, run * 3));
         }
         Vec3 next = b.arena.clamp(at.add(cut(step, run)).add(knock), 0.8);
         knock = knock.length() < 0.05 ? Vec3.ZERO : knock.scale(0.8);
         if (!fits(p, next)) next = around(p, b, cut(step, run));
         p.setPos(next.x, b.arena.floor(), next.z);
+    }
+
+    /** Una zona marcada en el camino: la bordea por fuera, por el lado que ya llevaba, y solo se para si no hay por dónde. */
+    private static Vec3 skirt(BossBrain b, Vec3 at, Vec3 ahead) {
+        for (int side : new int[] {bend, -bend}) {
+            for (int turn = 20; turn <= 100; turn += 20) {
+                Vec3 step = ahead.yRot((float) Math.toRadians(turn * side)), to = at.add(step);
+                if (danger(b, to) || b.arena.clamp(to, 0.8).distanceTo(to) > 0.01) continue;
+                bend = side;
+                return step;
+            }
+        }
+        return Vec3.ZERO;
     }
 
     /** Rodea lo que haya en medio, siempre por el mismo lado mientras se pueda: si no, se queda yendo y viniendo tras un pilar pegado al muro. */
