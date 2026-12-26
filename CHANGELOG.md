@@ -15,6 +15,19 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
 
+## [0.94.0] — 2026-12-26 — Un mundo que se mueve
+
+**De vez en cuando pasa algo cerca de ti, y de lo que haces se habla.**
+
+- **Un suceso cada 40 minutos**, en la superficie y con la licencia sacada: una **presa enorme**, una **caravana asaltada**, alguien a quien **se busca** o una **roca del cielo** con mena de Nen. Dura un cuarto de hora, y si no vas no pierdes nada.
+- **El chat dice hacia dónde cae.** Púlsalo, escribe `/suceso` o míralo en el GPS del Teléfono, y la brújula te lleva. En grupo, es para todos.
+- **La presa enorme** cuenta con tu nivel, así que sus piezas valen más. Escarba antes de embestir: apártate.
+- **La caravana** no la empiezan a asaltar hasta que llegas. Si la salvas, te vende a mitad de precio tres minutos.
+- **Se habla de ti** tres días. Vencer a un jefe, salvar una caravana o cobrar un «Se busca»: un 10 % de rebaja y la gente te saluda. Matar a quien no pelea: un 25 % más caro y la gente se aparta. Cuenta lo último que hagas.
+- **La gente que no pelea huye** de los golpes, y tus Hatsus ya no le dan.
+- **Capítulo nuevo en el Libro de Nen:** «Un mundo que se mueve».
+- **Para probar:** `/hxh suceso <prey|caravan|wanted|rock>` y `/hxh rumor bien|mal|nada`.
+
 ## [0.93.0] — 2026-12-26 — Jugar con amigos
 
 **Un grupo de hasta cuatro que no se borra, y la historia en compañía.**

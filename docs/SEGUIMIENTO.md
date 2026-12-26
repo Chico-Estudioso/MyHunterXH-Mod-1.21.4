@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| **Recién hecho** | [Jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
-| **Siguiente** | Las propuestas 10 y 11 de la [comparativa](COMPARATIVA-NAMHS.md): un mundo que se mueve y alguien del clan que va contigo. La 8, la bestia que habla, tiene [borrador](GUION-BESTIAS.md) y espera a que el autor lo confirme |
+| **Recién hecho** | [Un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
+| **Siguiente** | La propuesta 11 de la [comparativa](COMPARATIVA-NAMHS.md): alguien del clan que va contigo. La 8, la bestia que habla, tiene [borrador](GUION-BESTIAS.md) y espera a que el autor lo confirme |
 | **Después** | El creador de personaje y las razas, que el autor se está pensando: no empezar hasta que lo diga · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
-| **Esperando al autor** | **Publicar la primera versión de la 1.21.1.** Recomendada, la [0.7.1](versiones/0.7.1.md), con la etiqueta `v0.7.1` y desde el merge de #322: lleva todo lo de la [0.7.0](versiones/0.7.0.md) y es la que se ha comprobado a fondo. Al publicarla, el `.jar` se compila y se cuelga solo. La 0.64.4 ya está publicada · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T218 |
+| **Esperando al autor** | **Publicar la primera versión de la 1.21.1.** Recomendada, la [0.7.1](versiones/0.7.1.md), con la etiqueta `v0.7.1` y desde el merge de #322: lleva todo lo de la [0.7.0](versiones/0.7.0.md) y es la que se ha comprobado a fondo. Al publicarla, el `.jar` se compila y se cuelga solo. La 0.64.4 ya está publicada · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T225 |
 
 ## Cómo se lee
 
@@ -378,6 +378,17 @@ La propuesta 9 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-GRUP
 | JA3 | Los combates de historia en compañía | 🔀 | #324 |
 | JA4 | El duelo entre dos personas | 🔀 | #324 |
 
+### Bloque 28 — Un mundo que se mueve
+
+La propuesta 10 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-MUNDO-VIVO.md`](DISENO-MUNDO-VIVO.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| MV1 | Los sucesos: cuándo, dónde, aviso, GPS del Teléfono y `/suceso` | 🔀 | #325 |
+| MV2 | Los cuatro: presa enorme, caravana, «Se busca» y roca del cielo | 🔀 | #325 |
+| MV3 | Lo que se dice de ti: precios, tablón y saludos | 🔀 | #325 |
+| MV4 | La gente que no pelea huye, y ningún Hatsu le apunta | 🔀 | #325 |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -622,12 +633,29 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T216 | Un encargo entre dos | #324 | 🔀 | Compartirlo desde el Teléfono y que os cuente a los dos |
 | T217 | Un capítulo en compañía | #324 | 🔀 | «El cuerpo vacío» o «La caravana» entre dos. ¿Aguantan lo justo? |
 | T218 | Un duelo | #324 | 🔀 | `/nenduel`: que nadie muera y que el círculo se vea |
+| T219 | Un suceso, sin buscarlo | #325 | 🔀 | Jugar normal hasta que salga uno. ¿El aviso molesta o apetece? ¿Queda muy lejos? |
+| T220 | La presa enorme | #325 | 🔀 | `/hxh suceso prey`. Que se vea venir la embestida, y despiezarla después |
+| T221 | La caravana | #325 | 🔀 | `/hxh suceso caravan`. ¿Da tiempo a salvarla? Comprarle luego a mitad de precio |
+| T222 | Se busca | #325 | 🔀 | `/hxh suceso wanted`. ¿Más duro que los de siempre, pero sin pasarse? |
+| T223 | La roca del cielo | #325 | 🔀 | `/hxh suceso rock`. Picarla y ver que al irse no deja agujero |
+| T224 | Lo que se dice de ti | #325 | 🔀 | `/hxh rumor mal` y `bien`: precios, tablón y cómo reacciona la gente |
+| T225 | La gente huye | #325 | 🔀 | Pelear en una aldea con gente cerca, y lanzar Hatsus: que no les den |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-26 — Un mundo que se mueve (#325)
+
+- **Hecho:** MV1 a MV4.
+- **Decidido:** un suceso no existe hasta que alguien se acerca, y se recoge al irse. No deja a nadie suelto por el mundo ni se guarda en el disco.
+- **Decidido:** el asalto a la caravana empieza al llegar, y lo que aguanta quien vende se cuenta en golpes. Así siempre se llega a tiempo, a cualquier nivel.
+- **Decidido:** la roca se posa encima del suelo, sin cráter. Al deshacerse se lleva solo sus bloques.
+- **Decidido:** ningún Hatsu apunta a quien no pelea. Con lo que se dice de ti en juego, darles sin querer sería injusto.
+- **Pruebas:** `HappeningTests` (los cuatro de principio a fin, que no quede nada, los precios y la gente), y ocho fotos.
+- **Sin probar en juego:** T219–T225.
 
 ### 2026-12-26 — Jugar con amigos (#324)
 
