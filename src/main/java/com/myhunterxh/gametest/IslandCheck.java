@@ -188,6 +188,7 @@ public final class IslandCheck {
     private static void finish(MinecraftServer server) {
         if (ERRORS.isEmpty()) MyHunterXH.LOGGER.info("ISLA OK");
         else MyHunterXH.LOGGER.error("ISLA: {} fallos", ERRORS.size());
+        ClosingWatch.start(server, "ISLA");
         server.halt(false);
     }
 

@@ -59,7 +59,7 @@ jobs:
           echo "eula=true" > run-island/eula.txt
           printf 'online-mode=false\nmax-tick-time=-1\nlevel-type=minecraft\\:flat\nlevel-seed=287\nview-distance=8\n' > run-island/server.properties
           ./gradlew runIslandCheck --no-daemon --stacktrace 2>&1 | tee isla.log | grep --line-buffered -v "ISLA_PNG" || true
-          if ! grep -q "ISLA OK" isla.log; then
+          if ! grep -q "ISLA OK" isla.log || grep -q "ISLA ERROR" isla.log; then
             echo "::error::La isla no pasa la comprobación. Busca «ISLA ERROR» en el registro de este paso."
             exit 1
           fi
@@ -77,7 +77,7 @@ jobs:
           if-no-files-found: ignore
 
   # El cliente de verdad en una pantalla virtual: comprueba que arranca, que las posturas y las pantallas se dibujan
-  # (com.myhunterxh.client.dev.ClientCheck) y deja las fotos en el registro. Va en tres partes a la vez: seguidas son más de 20 minutos.
+  # (com.myhunterxh.client.dev.ClientCheck) y deja las fotos en el registro. Va en cuatro partes a la vez: seguidas son más de 20 minutos.
   cliente:
     if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -85,7 +85,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pantallas, mundo, guaridas]
+        parte: [pantallas, mundo, guaridas, cierre]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -116,7 +116,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe xvfb-run -a -s "-screen 0 1280x720x24" \
             ./gradlew runClientCheck -Pfotos=${{ matrix.parte }} --no-daemon --stacktrace 2>&1 | tee cliente.log | grep --line-buffered -v "CLIENTE_JPG" || true
           grep -a -o "CLIENTE_JPG:.*" cliente.log || true
-          if ! grep -q "CLIENTE OK" cliente.log; then
+          if ! grep -q "CLIENTE OK" cliente.log || grep -q "CLIENTE ERROR" cliente.log; then
             echo "::error::El cliente no pasa la comprobación. Busca «CLIENTE ERROR» en el registro de este paso."
             exit 1
           fi

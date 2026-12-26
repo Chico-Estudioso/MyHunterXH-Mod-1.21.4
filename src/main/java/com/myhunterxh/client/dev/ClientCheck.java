@@ -21,6 +21,7 @@ import com.myhunterxh.coliseum.Coliseum;
 import com.myhunterxh.coliseum.ColiseumTravel;
 import com.myhunterxh.common.config.Pace;
 import com.myhunterxh.company.Building;
+import com.myhunterxh.gametest.ClosingWatch;
 import com.myhunterxh.hunt.Trick;
 import com.myhunterxh.nameless.Row;
 import com.myhunterxh.nameless.NamelessTrip;
@@ -236,7 +237,7 @@ import javax.imageio.ImageIO;
  * técnica en tercera y primera persona, las pantallas del mod y los sitios del Continente. Escribe las fotos en el registro
  * ({@code CLIENTE_JPG}) y «CLIENTE OK» si nada ha fallado. En una partida normal no hace nada.
  *
- * <p>El recorrido va en tres partes, y la CI las hace a la vez: {@code pantallas}, {@code mundo} y {@code guaridas}. Con
+ * <p>El recorrido va en cuatro partes, y la CI las hace a la vez: {@code pantallas}, {@code mundo}, {@code guaridas} y {@code cierre}. Con
  * {@code todo} van seguidas. Cada una tiene que valer por sí sola, sin contar con lo que haya hecho otra.
  */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID, value = Dist.CLIENT)
@@ -380,11 +381,24 @@ public final class ClientCheck {
             trials(mc);
             wall(mc);
         }
+        if (does("cierre")) closing(mc);
         if (STEPS.size() == before) error("No hay ninguna parte que se llame «" + PART + "»");
         then(10, () -> finish(mc));
     }
 
     private static boolean does(String part) { return ALL || PART.equals(part); }
+
+    /** Llegar a un sitio nuevo del Continente y cerrar la partida con el terreno a medio hacer. Tiene que cerrarse igual: lo mira {@link ClosingWatch}. */
+    private static void closing(Minecraft mc) {
+        then(40, () -> see(mc, 12));
+        for (String id : List.of("maravilla_mar_colgante", "maravilla_tierra_viva")) {
+            then(60, () -> server(p -> {
+                p.setGameMode(GameType.CREATIVE);
+                if (!ExpeditionAccess.visit(p, ContinentSite.byId(id))) error("No se puede ir a " + id);
+            }));
+        }
+        then(40, () -> { });
+    }
 
     /** Las posturas, las pantallas, la túnica y los jefes en su arena. */
     private static void screens(Minecraft mc) {
@@ -1828,6 +1842,7 @@ public final class ClientCheck {
         if (ERRORS.isEmpty()) MyHunterXH.LOGGER.info("CLIENTE OK");
         else MyHunterXH.LOGGER.error("CLIENTE con {} fallos", ERRORS.size());
         STEPS.clear();
+        if (mc.getSingleplayerServer() != null) ClosingWatch.start(mc.getSingleplayerServer(), "CLIENTE");
         mc.stop();
     }
 }
