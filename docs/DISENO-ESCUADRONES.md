@@ -37,7 +37,7 @@ Si te alejas 56 bloques de su hoguera, te dejan ir: vuelven a su sitio y se cura
 
 ## El aura de un grupo
 
-Con el Gyo encendido, cada grupo de tres o más a menos de 96 bloques levanta una corona de aura que se ve a través del terreno. Encima, el veredicto y cuántos son. El color es el mismo que ya sale al leer a una sola persona:
+Con el Gyo encendido, cada grupo de tres o más a menos de 96 bloques levanta una corona de aura que se ve a través del terreno. Encima, el veredicto, cuántos son y el nivel de quien más tiene. El color es el mismo que ya sale al leer a una sola persona:
 
 | Color | Qué quiere decir |
 |---|---|

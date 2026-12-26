@@ -98,6 +98,9 @@ public final class RivalSheets {
                 nen && cap.isNenActivated(), nen ? cap.getMaxAura() : 0, 0, cast, nen ? cap.getHunterLevel() : 0);
     }
 
+    /** Su nivel de Nen, o 0 si no lo usa. */
+    public static int levelOf(LivingEntity e) { return ofEntity(e).level; }
+
     /** Un rival del Bestiario que no está delante, como sería hoy para quien lo mira. Los mentores, ya enfadados. */
     @SuppressWarnings("unchecked")
     private static Stats ofEntry(INenCapability me, Bestiary.Entry entry) {

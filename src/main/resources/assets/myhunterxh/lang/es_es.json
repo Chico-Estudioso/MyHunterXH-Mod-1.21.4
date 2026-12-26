@@ -4404,6 +4404,7 @@
   "squad.myhunterxh.stolen": "§eHas cogido lo que había a mano. Con ellos vencidos habría sido el doble.",
   "squad.myhunterxh.veiled": "§dHabía algo escondido con In.",
   "squad.myhunterxh.reading": "%s · %s",
+  "squad.myhunterxh.reading_level": "%s · %s · nivel %s",
   "screen.myhunterxh.phone.gps.happening.left": "Se acaba en %s. Si no vas, no pierdes nada.",
   "screen.myhunterxh.phone.gps.happening.done": "Ya está resuelto. Se va en %s.",
   "screen.myhunterxh.shop.caravana": "Caravana agradecida",

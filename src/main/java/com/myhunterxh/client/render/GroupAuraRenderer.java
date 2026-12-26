@@ -132,13 +132,14 @@ public final class GroupAuraRenderer {
         return out;
     }
 
-    /** Encima, el veredicto y cuántos son. Del mismo tamaño en pantalla esté donde esté. */
+    /** Encima, el veredicto, cuántos son y el nivel de quien más tiene. Del mismo tamaño en pantalla esté donde esté. */
     private static void label(Minecraft mc, MultiBufferSource buffers, PoseStack pose, Camera camera, Group g, Vec3 cam) {
         Vec3 at = new Vec3(g.x(), g.y() + tall(g) + 1.5, g.z()).subtract(cam);
         float far = (float) at.length();
         if (far < 6) return;
         float size = 0.0032F * Math.min(far, 120);
-        Component text = Component.translatable("squad.myhunterxh.reading", Component.translatable(g.verdict().key()), g.count());
+        Component what = Component.translatable(g.verdict().key());
+        Component text = g.level() > 0 ? Component.translatable("squad.myhunterxh.reading_level", what, g.count(), g.level()) : Component.translatable("squad.myhunterxh.reading", what, g.count());
         pose.pushPose();
         pose.translate(at.x, at.y, at.z);
         pose.mulPose(camera.rotation());

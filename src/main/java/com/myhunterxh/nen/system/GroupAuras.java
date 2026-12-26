@@ -59,7 +59,8 @@ public final class GroupAuras {
             low = Math.min(low, e.getY());
         }
         for (WorldNpcEntity e : group) wide = Math.max(wide, Math.hypot(e.getX() - mid.x, e.getZ() - mid.z));
-        return new Group((float) mid.x, (float) low, (float) mid.z, (float) Math.max(2.5, wide + 1), group.size(), RivalSheets.group(me, group));
+        return new Group((float) mid.x, (float) low, (float) mid.z, (float) Math.max(2.5, wide + 1), group.size(),
+                group.stream().mapToInt(RivalSheets::levelOf).max().orElse(0), RivalSheets.group(me, group));
     }
 
     /** Con el Gyo encendido, una vez por segundo. */

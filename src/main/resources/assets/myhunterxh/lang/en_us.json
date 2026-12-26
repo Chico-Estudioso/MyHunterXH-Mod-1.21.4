@@ -4404,6 +4404,7 @@
   "squad.myhunterxh.stolen": "§eYou grabbed what was at hand. With them beaten it would have been double.",
   "squad.myhunterxh.veiled": "§dSomething was hidden with In.",
   "squad.myhunterxh.reading": "%s · %s",
+  "squad.myhunterxh.reading_level": "%s · %s · level %s",
   "screen.myhunterxh.phone.gps.happening.left": "Ends in %s. If you do not go, you lose nothing.",
   "screen.myhunterxh.phone.gps.happening.done": "Already settled. Gone in %s.",
   "screen.myhunterxh.shop.caravana": "Grateful caravan",
