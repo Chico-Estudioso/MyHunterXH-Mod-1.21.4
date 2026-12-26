@@ -833,7 +833,15 @@ Entre dos tardan un 20 % menos que en solitario, si los dos pegan igual (1,6 de 
 
 La mitad de precio de la caravana es de lo que vale el objeto, y no se suma a las otras.
 
-SUCESO_AQUI
+Medido en la CI (`HappeningTests`, líneas `SUCESO`), con el equipo que se lleva a ese nivel y en Ten:
+
+| Nivel | Presa enorme: golpes para vencerla | Quita, de tu vida | «Se busca»: golpes | Quita |
+|---|---|---|---|---|
+| 1 | 4 | 21,6 % | 7 | 12 % |
+| 12 | 6 | 18,1 % | 7 | 8,7 % |
+| 23 | 9 | 7,4 % | 6 o 7 | 4,4 a 5 % |
+| 62 | 20 | 6,6 % | 22 | 5,7 % |
+| 100 | 20 | 6,8 % | 17 | 4,1 % |
 
 ## 30. Alguien de tu clan va contigo
 
@@ -844,7 +852,7 @@ Diseño: [`docs/DISENO-ACOMPANANTE.md`](docs/DISENO-ACOMPANANTE.md). Los número
 | Pega, de lo que pegas tú | 10 % | 25 % |
 | Golpes que aguanta | 8 | 20 |
 
-A eso se suma la misma parte de tu ataque a mano en cada golpe suyo, uno por segundo. No baja a nadie de 1 de vida.
+Un golpe por segundo. Si no has pegado desde el anterior, la misma parte de lo que pegas a mano. No baja a nadie de 1 de vida.
 
 | | |
 |---|---|
@@ -854,7 +862,7 @@ A eso se suma la misma parte de tu ataque a mano en cada golpe suyo, uno por seg
 | Descanso si no puede más | Un día del clan, la mitad con enfermería |
 | Aprender | Un punto cada 12 enemigos, 3 al día como mucho |
 
-ESCOLTA_AQUI
+Medido en la CI (`EscortTests`, líneas `ESCOLTA`): a nivel 40 pegas 210 y pega 53, un 25 %. Alguien recién llegado aguanta 10 golpes: ya trae algo entrenado.
 
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).

@@ -3,6 +3,7 @@ package com.myhunterxh.gametest;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModBlocks;
+import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.CarcassEntity;
 import com.myhunterxh.entity.WorldNpcEntity;
@@ -134,6 +135,7 @@ public final class HappeningTests {
     @GameTest(template = FLOOR)
     public static void giantPreyIsButcheredAtItsLevel(GameTestHelper helper) {
         ServerPlayer p = join(helper, 40);
+        p.getInventory().add(new ItemStack(ModItems.HUNTING_KNIFE.get()));
         open(helper, p, HappeningKind.PREY);
         helper.startSequence().thenExecuteAfter(BEAT, () -> {
             List<Mob> all = mobs(helper);
@@ -241,12 +243,13 @@ public final class HappeningTests {
             List<BlockPos> ore = blocks(helper, ModBlocks.NEN_ORE.get());
             check(helper, ore.size() == NenConfig.COMMON.happenRockOre.get(), "Mena: " + ore.size());
             check(helper, !level.getBlockState(built).isAir(), "La roca no llega hasta ahí");
-            level.setBlockAndUpdate(built, Blocks.OAK_PLANKS.defaultBlockState()); // alguien la pica y construye en su sitio
             ore.forEach(at -> level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState()));
+            level.setBlockAndUpdate(built, Blocks.OAK_PLANKS.defaultBlockState()); // alguien la pica y construye en su sitio
         }).thenExecuteAfter(24, () -> {
             check(helper, Happenings.of(p) == null, "No se acaba al quedarse sin mena");
             check(helper, blocks(helper, Blocks.BLACKSTONE).isEmpty() && blocks(helper, Blocks.MAGMA_BLOCK).isEmpty(), "Quedan restos");
-            check(helper, level.getBlockState(chest).is(Blocks.CHEST) && level.getBlockState(built).is(Blocks.OAK_PLANKS), "Se lleva lo que no es suyo");
+            check(helper, level.getBlockState(chest).is(Blocks.CHEST), "Se lleva el cofre: " + level.getBlockState(chest));
+            check(helper, level.getBlockState(built).is(Blocks.OAK_PLANKS), "Se lleva lo construido: " + level.getBlockState(built));
             level.removeBlock(chest, false);
             level.removeBlock(built, false);
             bye(helper, p);
