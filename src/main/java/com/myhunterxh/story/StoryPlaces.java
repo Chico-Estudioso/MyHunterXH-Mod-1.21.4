@@ -3,6 +3,7 @@ package com.myhunterxh.story;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.network.GpsTargetPacket;
+import com.myhunterxh.worldgen.SitePiece;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -30,7 +31,7 @@ public final class StoryPlaces {
     /** Casas de subastas (capítulos 8 y 10). */
     public static final TagKey<Structure> AUCTION = tag("auction_house");
 
-    /** Altura habitable desde la base de la estructura: por encima ya es el tejado. */
+    /** Altura habitable desde el suelo de la sala: por encima ya es el tejado. */
     private static final int INDOOR_HEIGHT = 7;
 
     /** Último sitio encontrado por jugador y etiqueta, para no repetir la búsqueda en cada llamada. */
@@ -77,13 +78,18 @@ public final class StoryPlaces {
         BlockPos pos = p.blockPosition();
         StructureStart start = p.serverLevel().structureManager().getStructureWithPieceAt(pos, tag);
         // La caja de la pieza, no la de la estructura: esa va hinchada para adaptar el terreno.
-        BoundingBox box = start.getPieces().stream().map(StructurePiece::getBoundingBox)
-                .filter(b -> b.isInside(pos)).findFirst().orElse(null);
+        BoundingBox box = start.getPieces().stream().map(StoryPlaces::room)
+                .filter(b -> b != null && b.isInside(pos)).findFirst().orElse(null);
         if (box == null) return null;
         boolean indoors = pos.getX() > box.minX() && pos.getX() < box.maxX()
                 && pos.getZ() > box.minZ() && pos.getZ() < box.maxZ()
                 && pos.getY() <= box.minY() + INDOOR_HEIGHT;
         return indoors ? box : null;
+    }
+
+    /** La sala de un edificio. En los de antes de rehacerlos, todo el edificio. */
+    private static BoundingBox room(StructurePiece piece) {
+        return piece instanceof SitePiece site ? site.hall() : piece.getBoundingBox();
     }
 
     /** Centro de una sala, a la altura del suelo que pisa el jugador. */

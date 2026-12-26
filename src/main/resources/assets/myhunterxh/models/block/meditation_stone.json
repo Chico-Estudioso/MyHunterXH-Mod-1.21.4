@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "myhunterxh:block/meditation_stone"
+    "end": "myhunterxh:block/meditation_stone",
+    "side": "myhunterxh:block/meditation_stone_side"
   }
 }

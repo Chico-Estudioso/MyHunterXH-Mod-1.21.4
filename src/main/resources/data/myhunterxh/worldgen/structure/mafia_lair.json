@@ -1,7 +1,12 @@
 {
-    "type": "myhunterxh:mafia_lair",
-    "biomes": ["minecraft:plains", "minecraft:savanna", "minecraft:meadow"],
-    "step": "surface_structures",
-    "spawn_overrides": {},
-    "terrain_adaptation": "beard_thin"
+  "type": "myhunterxh:site",
+  "site": "mafia_lair",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:savanna",
+    "minecraft:meadow"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
 }

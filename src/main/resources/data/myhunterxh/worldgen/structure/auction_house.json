@@ -1,5 +1,6 @@
 {
-  "type": "myhunterxh:auction_house",
+  "type": "myhunterxh:site",
+  "site": "auction_house",
   "biomes": [
     "minecraft:plains",
     "minecraft:sunflower_plains",

@@ -1,6 +1,7 @@
 {
-    "parent": "minecraft:block/cube_all",
-    "textures": {
-        "all": "myhunterxh:block/mission_board"
-    }
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "myhunterxh:block/mission_board_top",
+    "side": "myhunterxh:block/mission_board"
+  }
 }

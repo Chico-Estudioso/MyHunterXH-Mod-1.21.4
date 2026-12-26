@@ -273,8 +273,8 @@ import net.minecraft.world.entity.monster.Vindicator;
  * técnica en tercera y primera persona, las pantallas del mod y los sitios del Continente. Escribe las fotos en el registro
  * ({@code CLIENTE_JPG}) y «CLIENTE OK» si nada ha fallado. En una partida normal no hace nada.
  *
- * <p>El recorrido va en cuatro partes, y la CI las hace a la vez: {@code pantallas}, {@code mundo}, {@code guaridas} y {@code cierre}. Con
- * {@code todo} van seguidas. Cada una tiene que valer por sí sola, sin contar con lo que haya hecho otra. Las que se conectan a un servidor
+ * <p>El recorrido va en cinco partes, y la CI las hace a la vez: {@code pantallas}, {@code mundo}, {@code edificios}, {@code guaridas} y
+ * {@code cierre}. Con {@code todo} van seguidas. Cada una tiene que valer por sí sola, sin contar con lo que haya hecho otra. Las que se conectan a un servidor
  * están en {@link ConnectedCheck}.
  */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID, value = Dist.CLIENT)
@@ -350,8 +350,9 @@ public final class ClientCheck {
 
     // ── Guion ─────────────────────────────────────────────────────────────────
 
-    /** El mundo plano sin aldeas, que se colarían en las fotos; las demás dimensiones, con todo lo construido. */
+    /** El mundo plano sin aldeas, que se colarían en las fotos (para los edificios, uno normal); las demás dimensiones, con todo lo construido. */
     private static WorldDimensions dimensions(RegistryAccess registries) {
+        if (PART.equals("edificios")) return registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL).value().createWorldDimensions();
         WorldDimensions all = registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions();
         FlatLevelGeneratorSettings flat = ((FlatLevelSource) all.overworld()).settings();
         return all.replaceOverworldGenerator(registries, new FlatLevelSource(flat.withBiomeAndLayers(flat.getLayersInfo(),
@@ -364,7 +365,7 @@ public final class ClientCheck {
 
     static void when(BooleanSupplier ready, int most, Runnable action, int delay) { STEPS.add(new Step(delay, ready, most, action)); }
 
-    private static void server(Consumer<ServerPlayer> action) {
+    static void server(Consumer<ServerPlayer> action) {
         Minecraft mc = Minecraft.getInstance();
         var server = mc.getSingleplayerServer();
         if (server == null || mc.player == null) return;
@@ -405,6 +406,7 @@ public final class ClientCheck {
             trials(mc);
             wall(mc);
         }
+        if (does("edificios")) SiteCheck.plan(mc);
         if (does("cierre")) closing(mc);
         if (STEPS.size() == before) error("No hay ninguna parte que se llame «" + PART + "»");
         then(10, () -> finish(mc));
@@ -1253,7 +1255,7 @@ public final class ClientCheck {
      * Hasta dónde se ve. Cambiar el ajuste no basta, porque el menú de opciones además avisa: sin eso, el servidor sigue mandando el
      * terreno de antes y lo que falta no llega nunca.
      */
-    private static void see(Minecraft mc, int chunks) {
+    static void see(Minecraft mc, int chunks) {
         mc.options.renderDistance().set(chunks);
         mc.options.broadcastOptions();
     }
@@ -1262,13 +1264,13 @@ public final class ClientCheck {
     private static final int GROUND_WAIT = 20 * 40;
 
     /** Cuánto se espera, como mucho, al suelo del propio sitio. Una máquina lenta de la CI tarda más que lo de arriba. */
-    private static final int SITE_WAIT = 20 * 120;
+    static final int SITE_WAIT = 20 * 120;
 
     /** Tiempo que se le da a dibujar todo lo que se ve: aquí no hay tarjeta gráfica. */
-    private static final int DRAW_WAIT = 20 * 45;
+    static final int DRAW_WAIT = 20 * 45;
 
     /** ¿Lleva un segundo sin tener nada pendiente de dibujar? A veces se queda sin trabajo un instante antes de acabar. */
-    private static BooleanSupplier drawn(Minecraft mc) {
+    static BooleanSupplier drawn(Minecraft mc) {
         int[] calm = {0};
         return () -> {
             calm[0] = mc.levelRenderer.hasRenderedAllSections() ? calm[0] + 1 : 0;
@@ -1295,7 +1297,7 @@ public final class ClientCheck {
     }
 
     /** ¿Ha llegado todo el terreno que se manda alrededor del jugador? Se manda en círculo: aquí se mira el cuadrado que cabe dentro. */
-    private static boolean isGroundLoaded(Minecraft mc) {
+    static boolean isGroundLoaded(Minecraft mc) {
         return isGroundLoaded(mc, mc.player.chunkPosition().x, mc.player.chunkPosition().z, (int) Math.ceil(mc.options.renderDistance().get() / Math.sqrt(2)));
     }
 
@@ -1322,8 +1324,14 @@ public final class ClientCheck {
         then(1, () -> inside(mc));
     }
 
+    /** La cámara, donde esté el jugador. */
+    static void standIn(Minecraft mc) {
+        Vec3 at = mc.player.position();
+        camera = new ArmorStand(mc.level, at.x, at.y, at.z);
+    }
+
     /** La cámara en un punto y mirando a otro, los dos contados desde el jugador. */
-    private static void look(Minecraft mc, Vec3 from, Vec3 to) {
+    static void look(Minecraft mc, Vec3 from, Vec3 to) {
         mc.setScreen(null);
         mc.options.hideGui = true;
         mc.getToasts().clear();

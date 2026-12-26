@@ -2,7 +2,7 @@
   "parent": "minecraft:block/cube_bottom_top",
   "textures": {
     "top": "myhunterxh:block/porpora_grass_top",
-    "side": "myhunterxh:block/porpora_stone",
-    "bottom": "myhunterxh:block/porpora_stone"
+    "side": "myhunterxh:block/porpora_grass_side",
+    "bottom": "myhunterxh:block/porpora_soil"
   }
 }

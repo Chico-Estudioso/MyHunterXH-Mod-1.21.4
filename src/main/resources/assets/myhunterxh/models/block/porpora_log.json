@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/cube_column",
   "textures": {
-    "end": "myhunterxh:block/porpora_log",
+    "end": "myhunterxh:block/porpora_log_top",
     "side": "myhunterxh:block/porpora_log"
   }
 }

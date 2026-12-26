@@ -1,7 +1,8 @@
 {
-    "type": "myhunterxh:military_camp",
-    "biomes": "#minecraft:is_mountain",
-    "step": "surface_structures",
-    "spawn_overrides": {},
-    "terrain_adaptation": "beard_thin"
+  "type": "myhunterxh:site",
+  "site": "military_camp",
+  "biomes": "#minecraft:is_mountain",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
 }

@@ -1,7 +1,8 @@
 {
-    "type": "myhunterxh:nen_deposit",
-    "biomes": "#minecraft:is_overworld",
-    "step": "underground_ores",
-    "spawn_overrides": {},
-    "terrain_adaptation": "none"
+  "type": "myhunterxh:site",
+  "site": "nen_deposit",
+  "biomes": "#minecraft:is_overworld",
+  "step": "underground_ores",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
 }

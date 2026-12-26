@@ -1,9 +1,8 @@
 {
-    "type": "myhunterxh:mentor",
-    "biomes": "#minecraft:is_mountain",
-    "step": "surface_structures",
-    "spawn_overrides": {},
-    "terrain_adaptation": "beard_thin",
-    "mentor": "silva",
-    "style": "mountain"
+  "type": "myhunterxh:site",
+  "site": "kukuroo",
+  "biomes": "#minecraft:is_mountain",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
 }

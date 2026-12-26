@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "myhunterxh:block/nen_forge"
+    "end": "myhunterxh:block/nen_forge_top",
+    "side": "myhunterxh:block/nen_forge"
   }
 }

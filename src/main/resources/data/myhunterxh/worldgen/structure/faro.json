@@ -1,9 +1,8 @@
 {
-    "type": "myhunterxh:mentor",
-    "biomes": "#minecraft:is_beach",
-    "step": "surface_structures",
-    "spawn_overrides": {},
-    "terrain_adaptation": "beard_thin",
-    "mentor": "morel",
-    "style": "lighthouse"
+  "type": "myhunterxh:site",
+  "site": "faro",
+  "biomes": "#minecraft:is_beach",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
 }

@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| **Recién hecho** | Fase 2 del bloque de razas y mundo: [las llamadas](DISENO-LLAMADAS.md), la historia en 3D y fuera del chat. Antes, la fase 1: [interruptores, gestos, corazones y estandarte del clan](DISENO-AJUSTES.md) (las dos, #327). Antes, la [marca de caza](DISENO-CAZA-Y-PRESTIGIO.md#la-marca-de-caza): eliges a qué presa vas (#326). Antes, [alguien de tu clan va contigo](DISENO-ACOMPANANTE.md) y [un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
-| **Siguiente** | La [fase 3](PROPUESTA-RAZAS-Y-MUNDO.md#en-qué-orden): estructuras y texturas viejas. Después, escuadrones (4) y el mundo entre Pórpora y el Continente (5). Ninguna toca la historia |
+| **Recién hecho** | Fase 3 del bloque de razas y mundo: [los edificios y los bloques de antes](DISENO-ESTRUCTURAS.md), rehechos (#PRN). Antes, la fase 2: [las llamadas](DISENO-LLAMADAS.md), la historia en 3D y fuera del chat. Antes, la fase 1: [interruptores, gestos, corazones y estandarte del clan](DISENO-AJUSTES.md) (las dos, #327). Antes, la [marca de caza](DISENO-CAZA-Y-PRESTIGIO.md#la-marca-de-caza): eliges a qué presa vas (#326). Antes, [alguien de tu clan va contigo](DISENO-ACOMPANANTE.md) y [un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
+| **Siguiente** | La [fase 4](PROPUESTA-RAZAS-Y-MUNDO.md#en-qué-orden): escuadrones, aura de grupo y botín. Después, el mundo entre Pórpora y el Continente (5). Ninguna toca la historia |
 | **Después** | Fases 6 a 11: razas, tu origen y lo demás. **No empezar lo que dependa de una decisión sin confirmar** · la escena de la R2, en cuanto confirme L2–L5 · la bestia que habla ([borrador](GUION-BESTIAS.md)) · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench |
-| **Esperando al autor** | Siete de las [doce decisiones](PROPUESTA-RAZAS-Y-MUNDO.md#lo-que-necesito-que-decidas) de razas y mundo: R4 y R6–R11. **Recordarle la R7** al acabar un bloque grande, como pidió · L2–L6 del [primer renacer](GUION-PRIMER-RENACER.md) · que avise para preparar el próximo ejecutable: hasta entonces se sigue en la 1.21.1 sin publicar (2026-12-26) · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T246 |
+| **Esperando al autor** | Siete de las [doce decisiones](PROPUESTA-RAZAS-Y-MUNDO.md#lo-que-necesito-que-decidas) de razas y mundo: R4 y R6–R11. **Recordarle la R7** al acabar un bloque grande, como pidió · L2–L6 del [primer renacer](GUION-PRIMER-RENACER.md) · que avise para preparar el próximo ejecutable: hasta entonces se sigue en la 1.21.1 sin publicar (2026-12-26) · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T251 |
 
 ## Cómo se lee
 
@@ -434,6 +434,18 @@ Fase 2 del bloque de [razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md). Diseño: [`DIS
 | LL5 | Timbre, descolgar, colgar y una voz con su tono para cada persona | 🔀 | #327 |
 | LL6 | Que cerrar la partida no se quede en «Guardando mundo» (fallo de Minecraft) | 🔀 | #327 |
 
+### Bloque 33 — Los edificios y los bloques de antes
+
+Fase 3 del bloque de [razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md). Diseño: [`DISENO-ESTRUCTURAS.md`](DISENO-ESTRUCTURAS.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| ES1 | Los diecisiete edificios más viejos, con plano nuevo | 🔀 | #PRN |
+| ES2 | Buscan un sitio llano y seco, y miran hacia cualquier lado | 🔀 | #PRN |
+| ES3 | Los que ya estaban en una partida se conservan y la historia los sigue encontrando | 🔀 | #PRN |
+| ES4 | Dieciocho bloques con textura nueva | 🔀 | #PRN |
+| ES5 | La CI recorre los planos a pie y fotografía los edificios en un mundo normal | 🔀 | #PRN |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -706,12 +718,26 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T244 | Hablar en mitad de algo | #327 | 🔀 | Con el inventario abierto cuando te hablan: al cerrarlo, sigue donde iba |
 | T245 | Pestaña Mensajes | #327 | 🔀 | Volver a leer una conversación. También después de renacer |
 | T246 | Las voces | #327 | 🔀 | ¿Gusta el soniquete al escribirse el texto, o cansa? ¿Y el timbre? |
+| T247 | Un edificio en el mundo | #PRN | 🔀 | `/locate structure myhunterxh:association_hq` y los demás, en una partida nueva. ¿Queda bien puesto? ¿Desentona alguno? |
+| T248 | Entrar en todos | #PRN | 🔀 | Subir al faro, a la torre del viento y a la Sede. ¿Se atasca alguien por el camino? |
+| T249 | La historia en la guarida, el taller y la subasta | #PRN | 🔀 | `/hxh capitulo 3`, `7` y `8`: tiene que empezar al entrar en la sala y caber la pelea |
+| T250 | Una partida de antes | #PRN | 🔀 | Abrir una que ya tuviera edificios: se quedan como estaban y el GPS los encuentra |
+| T251 | Los bloques | #PRN | 🔀 | ¿Gustan? ¿Alguno estaba mejor antes? Pórpora entera cambia de cara |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-26 — Los edificios y los bloques de antes (#PRN)
+
+- **Hecho:** ES1 a ES5, la tercera fase del bloque y la primera grande. Doce estructuras con doce piezas pasan a ser una de cada: el edificio lo dice su JSON y el plano no tiene nada de Minecraft.
+- **No cambia lo que hacen:** misma gente, mismos bloques útiles, mismos biomas y la misma distancia entre ellos.
+- **Decidido:** en una partida empezada no se toca lo que ya había salido. Derribar una guarida con alguien dentro no es una mejora.
+- **Decidido:** si no hay sitio llano, no sale. Buscarlo puede hacer que el más cercano quede algo más lejos.
+- **Encontrado:** los cofres de la guarida llevaban vacíos desde el principio.
+- **Sin probar en juego:** T247–T251.
 
 ### 2026-12-26 — Las llamadas (#327)
 

@@ -98,7 +98,7 @@ public class IslandSitePiece extends StructurePiece {
     }
 
     /** Vallas, muros y cristales se unen a sus vecinos cuando el chunk termina de generarse. */
-    private static BlockState connect(WorldGenLevel level, BlockPos pos, BlockState state) {
+    public static BlockState connect(WorldGenLevel level, BlockPos pos, BlockState state) {
         Block block = state.getBlock();
         if (block instanceof net.minecraft.world.level.block.CrossCollisionBlock
                 || block instanceof net.minecraft.world.level.block.WallBlock
