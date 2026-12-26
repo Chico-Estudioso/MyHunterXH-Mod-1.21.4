@@ -178,9 +178,7 @@ final class MentorPlans {
         // Casa del farero.
         p.box(5, -1, -2, 12, 2, 6, of("cobblestone", "stone_bricks", "cobblestone"));
         p.box(6, 2, -1, 11, 2, 5, "spruce_planks");
-        Kit.shell(p, new Kit.Look("cobblestone", "spruce_log", "white_terracotta", "stripped_spruce_log", "light_blue_stained_glass_pane", "red_terracotta", null), 5, 3, -2, 12, 6, 6, 4);
-        for (int x = 5; x <= 12; x++) for (int z = -3; z <= 7; z += 10) p.set(x, 4, z, SitePen.AIR);
-        for (int z = -2; z <= 6; z++) p.set(13, 4, z, SitePen.AIR);
+        Kit.shell(p, new Kit.Look("cobblestone", "spruce_log", "white_terracotta", "stripped_spruce_log", "light_blue_stained_glass_pane", null, null), 5, 3, -2, 12, 6, 6, 4);
         p.gable(4, -3, 13, 7, 6, 1, true, "red_nether_brick_stairs", "spruce_stairs", "red_nether_brick_slab", of("white_terracotta"));
         p.clear(7, 3, -4, 9, 5, -2);
         p.door(8, 3, -2, "spruce_door", "south", "left");
