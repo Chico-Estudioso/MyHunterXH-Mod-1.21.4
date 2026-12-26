@@ -16,6 +16,8 @@ instala() {
     java -jar instalador.jar --installServer . > instalar.log 2>&1 || { tail -40 instalar.log; echo "::error::NeoForge no se instala"; exit 1; }
   fi
   echo "eula=true" > eula.txt
+  # Si no se cierra, el mod dice en qué se ha quedado parado (gametest/ClosingWatch) y lo corta a los 90 segundos.
+  echo "-Dmyhunterxh.cierre=true" > user_jvm_args.txt
 }
 
 # arranca: hasta que se puede entrar. Las órdenes se le mandan con «manda»
@@ -27,13 +29,15 @@ arranca() {
   if ! espera 300 'Done \('; then
     tail -60 servidor.log
     echo "::error::El .jar instalado no arranca"
-    vivo && kill "$pid"
+    mata
     exit 1
   fi
   echo "ARRANCA: $(ultima 'Done \(' | sed 's/.*Done/Done/')"
 }
 
 vivo() { kill -0 "$pid" 2>/dev/null; }
+# El que se guarda es el del guion de NeoForge; Java va dentro.
+mata() { pkill -9 -P "$pid" 2>/dev/null || true; kill -9 "$pid" 2>/dev/null || true; }
 # espera <segundos> <expresión>: a que salga en el registro a partir de donde se mandó la última orden
 desde=0
 espera() {
@@ -50,10 +54,13 @@ ultima() { tail -n +"$((desde + 1))" servidor.log | grep -E "$1" | tail -1 || tr
 # cierra: como haría cualquiera, con «stop», y mira que se guarde todo y que no queden errores del mod
 cierra() {
   manda "stop"
-  espera 120 'All dimensions are saved' || falla "La partida no se cierra"
+  if ! espera 150 'All dimensions are saved'; then
+    falla "La partida no se cierra"
+    grep -a -A 45 -E 'SERVIDOR ERROR|CIERRE' servidor.log | cut -c1-900 | head -400 || true
+  fi
   exec 3>&-
   for _ in $(seq 1 30); do vivo || break; sleep 1; done
-  vivo && { falla "El servidor se queda abierto después de guardar"; kill "$pid"; }
+  vivo && { falla "El servidor se queda abierto después de guardar"; mata; }
   # Un fallo del mod, aunque el servidor siga en pie.
   if grep -nE '/(ERROR|FATAL)\]' servidor.log | grep -iE 'myhunterxh' | head -20 | grep .; then falla "El registro del servidor trae errores del mod"; fi
   grep -E '/(ERROR|FATAL)\]' servidor.log | sort | uniq -c | sort -rn | head -10 || true
