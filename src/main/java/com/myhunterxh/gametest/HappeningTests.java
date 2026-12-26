@@ -334,10 +334,11 @@ public final class HappeningTests {
         check(helper, word(p) == Talk.Word.GOOD && ShopCatalog.price("comerciante", entry, cap(p), now) < normal, "Lo último no es lo que cuenta");
 
         var registries = p.registryAccess();
-        INenCapability back = new NenCapability(), after = new NenCapability();
-        back.deserializeNBT(registries, cap(p).serializeNBT(registries));
+        NenCapability back = new NenCapability(), after = new NenCapability();
+        var saved = ((NenCapability) cap(p)).serializeNBT(registries);
+        back.deserializeNBT(registries, saved);
         check(helper, back.talk().word(now) == Talk.Word.GOOD, "No se guarda");
-        after.deserializeNBT(registries, Rebirth.reborn(cap(p).serializeNBT(registries), Rebirth.survivor(cap(p), ""), 0.5, registries));
+        after.deserializeNBT(registries, Rebirth.reborn(saved, Rebirth.survivor(cap(p), ""), 0.5, registries));
         check(helper, after.talk().word(now) == Talk.Word.NONE, "Se acuerdan de alguien que ha renacido");
         helper.getLevel().getEntitiesOfClass(CarcassEntity.class, room(helper)).forEach(b -> b.discard());
         bye(helper, p);
