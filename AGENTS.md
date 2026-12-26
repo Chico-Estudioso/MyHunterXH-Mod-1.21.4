@@ -119,7 +119,8 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     lo que se hace en la mesa de trabajo, su línea en `CRAFTED`. `ComfortTests` falla si falta. Lo de más adelante se esconde en `isKnown`.
 43. **Minecraft 1.21.1** (desde la 0.7.0): casi todos los ejemplos de internet son de versiones más nuevas y no valen. Se dibuja con la entidad delante, sin *render states*. Un objeto no tiene
     `assets/myhunterxh/items/`: su modelo es `models/item/<id>.json` y su color, `RegisterColorHandlersEvent`. Las recetas llevan `{"item": …}` o `{"tag": …}`. Una imagen de pantalla, con `NenUI.image`;
-    los píxeles, con `client/render/Pixels`; el polvo de color, con `hatsu/Dust`. Lo que un jugador lleva y no se enseña, en `client/robe/Veil`. Los bloques y criaturas de la 1.21.2 en adelante (roble pálido, crepitante, resina) no existen. En las pruebas, el suelo de la sala es la altura 1: a quien se coloque ahí, en la 2.
+    los píxeles, con `client/render/Pixels`; el polvo de color, con `hatsu/Dust`. Lo que un jugador lleva y no se enseña, en `client/robe/Veil`. Los bloques y criaturas de la 1.21.2 en adelante (roble pálido, crepitante, resina) no existen. En las pruebas, el suelo de la sala es la altura 1: a quien se coloque ahí, en la 2. **Llevar a alguien lejos se hace con `dimension/Landing.to`**,
+    nunca con `teleportTo` directo: esta versión no espera al terreno y quien llega antes se cae del mundo.
 
 ## Estado del proyecto (traspaso de sesión)
 

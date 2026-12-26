@@ -2,6 +2,7 @@ package com.myhunterxh.fusion.kit;
 
 import com.myhunterxh.boss.BossArena;
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.dimension.Landing;
 import com.myhunterxh.fusion.Fusion;
 import com.myhunterxh.fusion.Job;
 import com.myhunterxh.fusion.Pair;
@@ -174,7 +175,7 @@ public final class Pegasus extends PairKit {
         if (then == null) return false;
         f.line(p.position().add(0, 1, 0), then.at.add(0, 1, 0), 0.3F);
         if (p.isPassenger()) p.stopRiding();
-        p.teleportTo(level(), then.at.x, then.at.y, then.at.z, java.util.Set.of(), then.yaw, then.pitch);
+        Landing.to(p, level(), then.at, then.yaw, then.pitch);
         p.setDeltaMovement(Vec3.ZERO);
         p.resetFallDistance();
         if (then.health > p.getHealth()) p.setHealth(Math.min(p.getMaxHealth(), then.health));

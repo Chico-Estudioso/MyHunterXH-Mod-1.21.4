@@ -3,6 +3,7 @@ package com.myhunterxh.island;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.boss.BossArena;
 import com.myhunterxh.dimension.ArenaProtection;
+import com.myhunterxh.dimension.Landing;
 import com.myhunterxh.dimension.Porpora;
 import com.myhunterxh.dimension.continent.ContinentSite;
 import com.myhunterxh.dimension.island.IslandSite;
@@ -105,6 +106,7 @@ public final class IslandEvents {
         if (island == null || event.getDimensionTransition().newLevel() == island) return;
         ContinentSite beacon = ExpeditionAccess.shelter(p);
         Vec3 at = beacon == null ? Porpora.arrival(IslandSite.SANTUARIO) : ExpeditionAccess.spot(island, beacon);
+        Landing.prepare(p, island, at.x, at.z);
         event.setDimensionTransition(new DimensionTransition(island, at, Vec3.ZERO,
                 180.0F, 0.0F, DimensionTransition.DO_NOTHING));
     }

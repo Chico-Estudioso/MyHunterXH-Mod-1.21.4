@@ -12,6 +12,7 @@ import com.myhunterxh.client.render.Pixels;
 import com.myhunterxh.client.render.PlotPlacer;
 import com.myhunterxh.client.screen.ClanNameScreen;
 import com.myhunterxh.client.screen.ClanScreen;
+import com.myhunterxh.dimension.Landing;
 import net.minecraft.nbt.CompoundTag;
 import com.myhunterxh.client.screen.ColiseumScreen;
 import com.myhunterxh.client.screen.HuntmasterScreen;
@@ -869,7 +870,7 @@ public final class ClientCheck {
             NenCapabilityProvider.get(p).expedition().setGuest(false);
             p.setGameMode(GameType.SURVIVAL);
             p.setInvulnerable(true);
-            p.teleportTo(p.serverLevel(), seal.x + 0.5, seal.floor, seal.z + 5, java.util.Set.of(), 180, -12);
+            Landing.to(p, p.serverLevel(), seal.x + 0.5, seal.floor, seal.z + 5, 180, -12);
         }));
         // Primero sin Gyo, para que la presión suba un poco; luego, con él, se va encendiendo el sello.
         when(drawn(mc), DRAW_WAIT, () -> server(p -> {
@@ -901,7 +902,7 @@ public final class ClientCheck {
             NenCapabilityProvider.get(p).expedition().setGuest(false);
             p.setGameMode(GameType.SURVIVAL);
             p.setInvulnerable(true);
-            p.teleportTo(p.serverLevel(), door.x + 0.5 + dx * 20, door.floor, door.z + 0.5 + dz * 20, java.util.Set.of(), (float) Math.toDegrees(Math.atan2(dx, -dz)), -14);
+            Landing.to(p, p.serverLevel(), door.x + 0.5 + dx * 20, door.floor, door.z + 0.5 + dz * 20, (float) Math.toDegrees(Math.atan2(dx, -dz)), -14);
         }));
         when(drawn(mc), DRAW_WAIT, () -> {
             inside(mc);
@@ -973,7 +974,7 @@ public final class ClientCheck {
         then(5, () -> server(p -> {
             if (BossArena.isInFight(p.getUUID())) BossArena.forfeit(p);
         }));
-        then(40, () -> mc.options.renderDistance().set(12));
+        then(40, () -> see(mc, 8));
         place(mc, "puertas", new Vec3(-52, 34, -84), new Vec3(4, 34, 40));
         place(mc, "campamento", new Vec3(-30, 26, 44), new Vec3(2, 6, -6));
         place(mc, "maravilla_tierra_roja", new Vec3(-74, 40, 40), new Vec3(0, 40, -70));
@@ -984,14 +985,14 @@ public final class ClientCheck {
         place(mc, "maravilla_fraguas", new Vec3(-60, 30, 40), new Vec3(0, 30, -70));
         place(mc, "maravilla_mar_colgante", new Vec3(-66, -34, 78), new Vec3(4, -14, 0));
         place(mc, "maravilla_tierra_viva", new Vec3(-60, 50, 30), new Vec3(0, 0, -70));
-        then(1, () -> mc.options.renderDistance().set(4));
+        then(1, () -> see(mc, 4));
     }
 
     // ── El Sin Nombre ─────────────────────────────────────────────────────────
 
     /** El sitio, los ecos y la grieta más cercana, y después sus pantallas con algo ya ganado. */
     private static void nameless(Minecraft mc) {
-        then(1, () -> mc.options.renderDistance().set(12));
+        then(1, () -> see(mc, 8));
         spot(mc, "llegada", p -> NamelessDebug.go(p, 0), new Vec3(-24, 17, 26), new Vec3(2, 3, -12));
         spot(mc, "honda", p -> NamelessDebug.go(p, 6), new Vec3(-26, 24, 26), new Vec3(20, 0, -30));
         spot(mc, "grieta", p -> NamelessDebug.rift(p, ""), new Vec3(-15, 9, 13), new Vec3(1, 4, -6));
@@ -1009,7 +1010,7 @@ public final class ClientCheck {
             }
         }));
         then(5, () -> {
-            mc.options.renderDistance().set(6);
+            see(mc, 6);
             look(mc, new Vec3(0, 2.4, -1.5), new Vec3(0, 1.2, 7));
         });
         then(30, () -> photo(mc, "sin-nombre-ecos"));
@@ -1046,7 +1047,7 @@ public final class ClientCheck {
         then(4, () -> inside(mc));
         then(10, () -> photo(mc, "sin-nombre-fila-hud"));
         then(1, () -> server(p -> NamelessTrip.handle(p, "leave")));
-        then(20, () -> mc.options.renderDistance().set(4));
+        then(20, () -> see(mc, 4));
     }
 
     /** Una vista de allí, contada desde donde se queda el jugador. */
@@ -1070,14 +1071,23 @@ public final class ClientCheck {
         then(1, () -> inside(mc));
     }
 
-    /** Cuánto se espera a que llegue todo el terreno que se ve. En la CI, a doce chunks no suele dar tiempo a que llegue entero: la foto se hace con lo que haya. */
+    /**
+     * Hasta dónde se ve. Cambiar el ajuste no basta, porque el menú de opciones además avisa: sin eso, el servidor sigue mandando el
+     * terreno de antes y lo que falta no llega nunca.
+     */
+    private static void see(Minecraft mc, int chunks) {
+        mc.options.renderDistance().set(chunks);
+        mc.options.broadcastOptions();
+    }
+
+    /** Cuánto se espera a que llegue todo el terreno que se ve. */
     private static final int GROUND_WAIT = 20 * 40;
 
     /** Cuánto se espera, como mucho, al suelo del propio sitio. Una máquina lenta de la CI tarda más que lo de arriba. */
     private static final int SITE_WAIT = 20 * 120;
 
     /** Tiempo que se le da a dibujar todo lo que se ve: aquí no hay tarjeta gráfica. */
-    private static final int DRAW_WAIT = 20 * 20;
+    private static final int DRAW_WAIT = 20 * 45;
 
     /** ¿Lleva un segundo sin tener nada pendiente de dibujar? A veces se queda sin trabajo un instante antes de acabar. */
     private static BooleanSupplier drawn(Minecraft mc) {
@@ -1095,14 +1105,9 @@ public final class ClientCheck {
         return site.distance(mc.player.getX(), mc.player.getZ()) <= AWAY && isGroundLoaded(mc);
     }
 
-    /**
-     * Todo el terreno o, pasado su tiempo, al menos el del sitio y el de la cámara, con lo de alrededor: al primero le faltarían trozos, y
-     * sin el segundo Minecraft no sabe el bioma y pinta el cielo de cualquier color.
-     */
-    private static BooleanSupplier hasGround(Minecraft mc, ContinentSite site, Vec3 from) {
-        int[] waited = {0};
-        return () -> isGroundLoaded(mc, site) || ++waited[0] >= GROUND_WAIT && site.distance(mc.player.getX(), mc.player.getZ()) <= AWAY
-                && isGroundLoaded(mc, site.x >> 4, site.z >> 4, 4) && isGroundLoaded(mc, (int) (mc.player.getX() + from.x) >> 4, (int) (mc.player.getZ() + from.z) >> 4, 1);
+    /** ¿Ha llegado el terreno de alrededor y también el del sitio, que puede quedar en el borde de lo que se ve? */
+    private static boolean hasGround(Minecraft mc, ContinentSite site) {
+        return isGroundLoaded(mc, site) && isGroundLoaded(mc, site.x >> 4, site.z >> 4, mc.options.renderDistance().get() / 2);
     }
 
     private static boolean isGroundLoaded(Minecraft mc, int cx, int cz, int r) {
@@ -1123,12 +1128,12 @@ public final class ClientCheck {
             p.getAbilities().flying = true;
             p.onUpdateAbilities();
         }));
-        when(hasGround(mc, site, from), SITE_WAIT, () -> {
+        when(() -> hasGround(mc, site), SITE_WAIT, () -> {
             // Sin esto, la foto de otro sitio pasaba por buena.
             double away = site.distance(mc.player.getX(), mc.player.getZ());
             if (mc.player.isInWall()) error(id + ": se aparece dentro de un bloque");
             if (away > AWAY) error(id + ": la foto no es de ahí (a " + (int) away + " bloques)");
-            else if (!mc.level.getChunkSource().hasChunk(site.x >> 4, site.z >> 4)) error(id + ": no llega el terreno");
+            else if (!hasGround(mc, site)) error(id + ": no llega todo el terreno");
             mc.setScreen(null);
             Vec3 at = mc.player.position();
             camera = new ArmorStand(mc.level, at.x, at.y, at.z);
@@ -1258,7 +1263,7 @@ public final class ClientCheck {
     /** Un clan ya hecho: sus seis pestañas, colocar un edificio y el pueblo de día. */
     private static void clan(Minecraft mc) {
         then(1, () -> {
-            mc.options.renderDistance().set(8);
+            see(mc, 8);
             server(p -> {
                 INenCapability cap = NenCapabilityProvider.get(p);
                 cap.innate().setRebirths(2);
@@ -1267,7 +1272,7 @@ public final class ClientCheck {
                 cap.expedition().light(ContinentSite.all().stream().filter(s -> s.realm == Realm.UMBRAL).findFirst().orElseThrow());
                 HunterAttributes.addEffort(cap, com.myhunterxh.nen.HunterAttribute.FUERZA, HunterAttributes.effortFor(40));
                 NenCapabilityProvider.sync(p);
-                p.teleportTo(p.getX() + 400, p.getY(), p.getZ());
+                Landing.to(p, p.serverLevel(), p.getX() + 400, p.getY(), p.getZ(), p.getYRot(), p.getXRot());
             });
         });
         // Recién fundado: la hoguera, quien ha venido a ver y lo primero que aconseja la guía.
@@ -1353,7 +1358,7 @@ public final class ClientCheck {
         // Colocar un edificio: se ve entero antes de pagarlo.
         then(1, () -> server(p -> {
             ClanDebug.forget(p);
-            p.teleportTo(p.getX() + 300, p.getY(), p.getZ());
+            Landing.to(p, p.serverLevel(), p.getX() + 300, p.getY(), p.getZ(), p.getYRot(), p.getXRot());
         }));
         then(60, () -> {
             Clan clan = new Clan(mc.player.getUUID(), "");
@@ -1365,7 +1370,7 @@ public final class ClientCheck {
         });
         then(20, () -> photo(mc, "clan-colocar"));
         then(1, PlotPlacer::end);
-        then(1, () -> mc.options.renderDistance().set(4));
+        then(1, () -> see(mc, 4));
     }
 
     /** Pone algo en los datos que ve la pantalla, sin tocar los del servidor, y le hace la foto. */
@@ -1463,7 +1468,7 @@ public final class ClientCheck {
             return arena != null;
         }, SITE_WAIT, () -> {
             if (arena == null) error("El Coliseo no se levanta");
-            mc.options.renderDistance().set(9);
+            see(mc, 9);
             server(p -> {
                 p.setGameMode(GameType.CREATIVE);
                 ColiseumTravel.bring(p);
@@ -1498,7 +1503,7 @@ public final class ClientCheck {
         when(drawn(mc), DRAW_WAIT, () -> photo(mc, "coliseo-pista"));
         then(1, () -> {
             inside(mc);
-            mc.options.renderDistance().set(4);
+            see(mc, 4);
             server(p -> {
                 p.serverLevel().getEntitiesOfClass(com.myhunterxh.entity.MentorEntity.class, p.getBoundingBox().inflate(30)).forEach(net.minecraft.world.entity.Entity::discard);
                 com.myhunterxh.nen.system.Sparring.remove(p.getUUID());

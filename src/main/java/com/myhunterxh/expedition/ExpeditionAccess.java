@@ -1,6 +1,7 @@
 package com.myhunterxh.expedition;
 
 import com.myhunterxh.boss.BossArena;
+import com.myhunterxh.dimension.Landing;
 import com.myhunterxh.dimension.Porpora;
 import com.myhunterxh.dimension.continent.ContinentShape;
 import com.myhunterxh.dimension.continent.ContinentSite;
@@ -16,7 +17,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.Set;
 
 /** Hasta dónde se puede llegar fuera de la isla de Pórpora. */
 public final class ExpeditionAccess {
@@ -69,7 +69,7 @@ public final class ExpeditionAccess {
         if (level == null) return;
         Vec3 at = spot(level, site);
         p.stopRiding();
-        p.teleportTo(level, at.x, at.y, at.z, Set.of(), 180.0F, 0.0F);
+        Landing.to(p, level, at, 180.0F, 0.0F);
         p.resetFallDistance();
     }
 

@@ -568,8 +568,10 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Lo que cambia para quien juega:** nada de reglas ni de números. Un árbol del Continente cambia de madera, porque el roble pálido no existe en la 1.21.1.
 - **Mundos:** uno de la 1.21.4 no se abre en la 1.21.1.
 - **Encontrado al comparar las fotos:** en un mundo plano, el Coliseo se levantaba en lo alto de un cerro de cien bloques. La 1.21.1 dice siempre que el mar está a 63, sea como sea el mundo. Arreglado, y la prueba lo mira.
-- **Encontrado al comparar los números:** contra Numa, el jugador de prueba perdía en 5 segundos sin recibir un golpe. Empezaba antes de que existiera el suelo y caía de la isla flotante. Era la prueba,
-  no el combate: en el juego se espera al terreno. Ahora la prueba también espera, y falla si a quien se queda quieto no le da nadie.
+- **Encontrado al comparar los números:** contra Numa, el jugador de prueba perdía en 5 segundos sin recibir un golpe: empezaba antes de que existiera el suelo y caía de la isla flotante.
+- **Y no era solo la prueba:** las versiones de después esperan a que tu cliente tenga el terreno; la 1.21.1 no. Entrar en Pórpora, volver de un jefe o usar una baliza podía dejarte caer del mundo si ese
+  sitio no estaba cargado. Todos los viajes largos pasan ahora por `dimension/Landing`, que carga antes lo que se va a pisar, y hay una prueba de ello.
+- **Las fotos del Continente** pedían ver a 12 chunks sin avisar al servidor, que mandaba 4: siempre habían salido recortadas. Ahora avisan, y fallan si falta terreno.
 - **Pedido por el autor:** publicar también la 0.7.0. El [texto](versiones/0.7.0.md) está listo; publicarla solo lo puede hacer su cuenta.
 - **Sin probar en juego:** T197.
 

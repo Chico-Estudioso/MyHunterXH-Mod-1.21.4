@@ -4,6 +4,7 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.boss.BossArena;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModSounds;
+import com.myhunterxh.dimension.Landing;
 import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.hatsu.custom.CustomHatsuCast;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -31,7 +32,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -156,7 +156,7 @@ public final class ColiseumTravel {
 
     private static void move(ServerPlayer p, ServerLevel to, Vec3 at, float yaw) {
         p.stopRiding();
-        p.teleportTo(to, at.x, at.y, at.z, Set.of(), yaw, 0);
+        Landing.to(p, to, at, yaw, 0);
         p.resetFallDistance();
         to.playSound(null, p.blockPosition(), ModSounds.vanilla("entity.player.teleport"), SoundSource.PLAYERS, 0.6F, 1.0F);
     }

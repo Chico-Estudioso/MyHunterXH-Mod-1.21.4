@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.company.Clans;
+import com.myhunterxh.dimension.Landing;
 import com.myhunterxh.events.ModSpawns;
 import com.myhunterxh.events.NenSpawnGate;
 import com.myhunterxh.events.PlayerNenEvents;
@@ -43,7 +44,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
-/** Lo que hace el juego más cómodo: dominar un Hatsu, el buscador del Libro y que nadie aparezca en tu casa. */
+/** Lo que hace el juego más cómodo: dominar un Hatsu, el buscador del Libro, que nadie aparezca en tu casa y viajar sin caerse. */
 @GameTestHolder(MyHunterXH.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class ComfortTests {
@@ -175,6 +176,22 @@ public final class ComfortTests {
         // Las pruebas del clan plantan estandartes en este mismo mundo: si hay uno al lado, manda él.
         boolean village = Clans.of(level.getServer()).isNear(at, NenConfig.COMMON.spawnClanRadius.get());
         if (NenSpawnGate.isHome(foe) != village) helper.fail("Lejos de la cama tampoco aparece nadie");
+        p.server.getPlayerList().remove(p);
+        helper.succeed();
+    }
+
+    /** Quien viaja a un sitio que aún no existe encuentra suelo al llegar, también si cae en la esquina de cuatro trozos. */
+    @GameTest(template = FLOOR)
+    public static void theGroundIsThereFirst(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer p = MockPlayers.connect(level);
+        int cx = 1_250, cz = -1_250;
+        if (level.getChunkSource().getChunkNow(cx, cz) != null) helper.fail("Ese terreno ya estaba: la prueba no mira nada");
+        Landing.to(p, level, cx << 4, level.getMinBuildHeight() + 4, cz << 4, 0, 0);
+        for (int x = cx - 1; x <= cx; x++) for (int z = cz - 1; z <= cz; z++) {
+            if (level.getChunkSource().getChunkNow(x, z) == null) helper.fail("Se llega antes que el terreno de " + x + ", " + z);
+        }
+        if (p.chunkPosition().x != cx || p.chunkPosition().z != cz) helper.fail("No se llega: " + p.position());
         p.server.getPlayerList().remove(p);
         helper.succeed();
     }

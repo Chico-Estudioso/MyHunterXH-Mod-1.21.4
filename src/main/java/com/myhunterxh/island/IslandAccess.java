@@ -3,6 +3,7 @@ package com.myhunterxh.island;
 import com.myhunterxh.boss.BossArena;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.dimension.Landing;
 import com.myhunterxh.dimension.Porpora;
 import com.myhunterxh.dimension.continent.ContinentSite;
 import com.myhunterxh.dimension.island.IslandShape;
@@ -24,7 +25,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /** Quién entra en Pórpora y hasta dónde puede llegar: cada zona se abre al vencer a un jefe. */
@@ -87,7 +87,7 @@ public final class IslandAccess {
         if (back == null) {
             goHome(p);
         } else {
-            p.teleportTo(p.serverLevel(), back.x, back.y, back.z, Set.of(), p.getYRot(), p.getXRot());
+            Landing.to(p, p.serverLevel(), back, p.getYRot(), p.getXRot());
             p.resetFallDistance();
         }
         p.displayClientMessage(why, true);

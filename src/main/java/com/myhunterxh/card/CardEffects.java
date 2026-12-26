@@ -3,6 +3,7 @@ package com.myhunterxh.card;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.common.registry.ModSounds;
+import com.myhunterxh.dimension.Landing;
 import com.myhunterxh.dimension.Porpora;
 import com.myhunterxh.dimension.island.IslandSite;
 import com.myhunterxh.entity.NenBeastEntity;
@@ -39,7 +40,6 @@ import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
-import java.util.Set;
 
 /** Lo que hace cada carta. Cada método es un {@link CardEffect}: si devuelve false, la carta no se gasta. */
 public final class CardEffects {
@@ -50,7 +50,7 @@ public final class CardEffects {
     public static boolean returnHome(ServerPlayer player) {
         ServerLevel overworld = player.server.overworld();
         BlockPos spawn = overworld.getSharedSpawnPos();
-        player.teleportTo(overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot());
+        Landing.to(player, overworld, Vec3.atBottomCenterOf(spawn), player.getYRot(), player.getXRot());
         player.displayClientMessage(Component.translatable("card.effect.myhunterxh.return"), true);
         return true;
     }
@@ -110,7 +110,7 @@ public final class CardEffects {
         if (!Porpora.isInside(p)) return cannot(p, "island");
         if (Trainings.isTraining(p)) return cannot(p, "busy");
         Vec3 to = Porpora.arrival(IslandSite.SANTUARIO);
-        p.teleportTo(p.serverLevel(), to.x, to.y, to.z, Set.of(), p.getYRot(), 0.0F);
+        Landing.to(p, p.serverLevel(), to, p.getYRot(), 0.0F);
         sound(p, "entity.enderman.teleport", 1.2F);
         return done(p, "sanctuary");
     }

@@ -2,6 +2,7 @@ package com.myhunterxh.nameless;
 
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.dimension.Landing;
 import com.myhunterxh.dimension.Nameless;
 import com.myhunterxh.dimension.continent.ContinentShape;
 import com.myhunterxh.dimension.nameless.NamelessShape;
@@ -16,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.Set;
 
 /** Atajos para probar el Sin Nombre: {@code /hxh sinnombre}. */
 public final class NamelessDebug {
@@ -65,7 +65,7 @@ public final class NamelessDebug {
         }
         int x = spot(depth), z = 0;
         level.getChunk(x >> 4, z >> 4);
-        p.teleportTo(level, x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, Set.of(), 90, 0);
+        Landing.to(p, level, x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 90, 0);
         p.resetFallDistance();
     }
 

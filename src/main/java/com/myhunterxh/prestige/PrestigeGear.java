@@ -5,6 +5,7 @@ import com.myhunterxh.card.CardEffects;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.dimension.GreedIsland;
+import com.myhunterxh.dimension.Landing;
 import com.myhunterxh.dimension.Porpora;
 import com.myhunterxh.dimension.island.IslandShape;
 import com.myhunterxh.dimension.island.IslandZone;
@@ -36,7 +37,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 /** El Equipo del Cazador visto desde el servidor: fabricarlo y todo lo que se le pide desde su pantalla o con una tecla. */
 public final class PrestigeGear {
@@ -148,7 +148,7 @@ public final class PrestigeGear {
         smoke(p);
         Porpora.rememberReturn(p, level);
         p.stopRiding();
-        p.teleportTo(level, at.x, at.y, at.z, Set.of(), to.yaw(), 0.0F);
+        Landing.to(p, level, at, to.yaw(), 0.0F);
         p.resetFallDistance();
         smoke(p);
         cap.setHatsuCooldown(BEACON_REST, NenConfig.COMMON.beaconSeconds.get() * 20);

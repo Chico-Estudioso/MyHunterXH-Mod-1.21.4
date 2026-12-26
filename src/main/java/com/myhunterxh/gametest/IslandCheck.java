@@ -6,6 +6,7 @@ import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.dimension.ArenaProtection;
+import com.myhunterxh.dimension.Landing;
 import com.myhunterxh.dimension.Porpora;
 import com.myhunterxh.dimension.island.IslandShape;
 import com.myhunterxh.dimension.island.IslandSite;
@@ -383,7 +384,7 @@ public final class IslandCheck {
     // ── Jugar ─────────────────────────────────────────────────────────────────
 
     static void place(double x, double y, double z) {
-        player.teleportTo(player.serverLevel(), x, y, z, Set.of(), 0, 0);
+        Landing.to(player, player.serverLevel(), x, y, z, 0, 0);
         player.serverLevel().getChunkSource().move(player);
         expect(player.position().distanceTo(new Vec3(x, y, z)) < 1, "La prueba no consigue mover al jugador");
     }

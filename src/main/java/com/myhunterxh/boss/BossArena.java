@@ -12,6 +12,7 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.dimension.GreedIsland;
+import com.myhunterxh.dimension.Landing;
 import com.myhunterxh.dimension.Porpora;
 import com.myhunterxh.entity.MentorEntity;
 import com.myhunterxh.dimension.island.IslandZone;
@@ -103,7 +104,7 @@ public final class BossArena {
         // En una serie se vuelve a donde se empezó, no a la arena anterior.
         if (terms == null || !BETWEEN.remove(player.getUUID())) BossReturn.save(player);
         Vec3 in = arena.playerSpawn(), at = arena.bossSpawn();
-        player.teleportTo(dim, in.x, in.y, in.z, Set.of(), 180.0F, 0.0F);
+        Landing.to(player, dim, in, 180.0F, 0.0F);
 
         MentorEntity boss = def.type().get().spawn(dim, BlockPos.containing(at), MobSpawnType.EVENT);
         if (boss == null) {
