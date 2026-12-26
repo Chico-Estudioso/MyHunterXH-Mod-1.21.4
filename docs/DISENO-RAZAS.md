@@ -1,7 +1,7 @@
 # Las seis razas: cómo son y cómo se harán
 
-🎨 **Diseño. No hay nada construido, y no se empieza hasta que el autor lo confirme.** Recoge lo que pidió el 2026-12-26: autómatas que se mejoran por piezas, la tribu caníbal, un carnet y una mesa para cada raza, y un Hatsu
-que aprende solo todo el que sea de esa raza. Sale de la [propuesta de razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md).
+🎨 **Diseño. No hay nada construido, y no se empieza hasta que el autor lo confirme.** Recoge lo que pidió el 2026-12-26: autómatas que se mejoran por piezas, la tribu caníbal, un carnet y una mesa para cada raza, un Hatsu
+que aprende solo todo el que sea de esa raza, **piezas con su pega para las seis** y un rayo que cuesta vida para los humanos. Sale de la [propuesta de razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md).
 
 - 🟦 **Tuyo**: lo que has pedido.
 - 🟨 **Mío**: lo que he inventado para completarlo. Se puede cambiar sin romper nada.
@@ -14,9 +14,9 @@ que aprende solo todo el que sea de esa raza. Sale de la [propuesta de razas y m
 
 | Raza | Se le da mejor | Se le da peor | Hatsu de nacimiento | El de la aldea | Su forma |
 |---|---|---|---|---|---|
-| **Humana** | Elige linaje | Nada especial | **Mano abierta** | **Bandada** | 🟦 Cuervo |
+| **Humana** | Elige linaje | Nada suyo | 🟦 **Rayo vital** | **Bandada** | 🟦 Cuervo |
 | **Vampiros** | De noche o bajo techo, pegar cura un poco. Ven a oscuras | Al sol no se curan solos y su aura vuelve despacio | 🟦 **Control de sangre** | **Niebla roja** | 🟦 Murciélago |
-| **Autómatas** | Ni hambre, ni veneno, ni se ahogan. 🟦 **Cambian de piezas** | La vida no vuelve sola: hay que repararse. Las pociones curan la mitad | **Brazo de cable** | **Cañón del núcleo** | 🟦 Armazón, un robot más grande |
+| **Autómatas** | Ni hambre, ni veneno, ni se ahogan. **Guardan sus piezas y las cambian donde quieran** | La vida no vuelve sola: hay que repararse. Las pociones curan la mitad | **Brazo de cable** | **Cañón del núcleo** | 🟦 Armazón, un robot más grande |
 | **Gente del agua** | Respiran y nadan de verdad. Bajo la lluvia, el aura vuelve antes | En sitios secos, el aura vuelve despacio | **Marea** | **Burbuja** | Orca |
 | **Hombres lobo** | Corren más y huelen a sus presas | Lo que no sea carne alimenta la mitad. Con luna llena no esconden su aura | **Aullido** | **Desgarro** | Lobo enorme |
 | **Caníbales** 🟦 | La carne de personas y de monstruos llena y cura un poco | La comida normal casi no alimenta y sienta mal | 🟦 **Zarcillos del hambre** | **Dentellada** | 🟦 Gran Hambre |
@@ -34,14 +34,14 @@ La hormiga quimera sigue [aparte](PROPUESTA-RAZAS-Y-MUNDO.md#la-hormiga-quimera)
 
 🟦 Cada raza tiene el suyo, con su color y su manera de contarte cómo estás. 🟨 Se abre desde la Tarjeta de Cazador.
 
-![Tres carnets y una mesa](img/razas-carnets.png)
+![Cuatro carnets y dos mesas](img/razas-carnets.png)
 
-*Boceto. En el juego el cuerpo es el tuyo, en 3D y girando.*
+*Boceto, con cifras de ejemplo. En el juego el cuerpo es el tuyo, en 3D y girando.*
 
 | Pestaña | Qué enseña |
 |---|---|
-| **Carnet** | Tu cuerpo con las cinco mejoras señaladas, lo que se te da mejor y peor, y tus tres Hatsus |
-| **Mejoras** | Qué hace cada una, qué falta para la siguiente y dónde se consigue |
+| **Carnet** | Tu cuerpo con las cinco piezas señaladas, lo que se te da mejor y peor, y tus tres Hatsus |
+| **Piezas** (injertos, sangre, carne…) | Lo que llevas, con su nota, lo bueno y su pega, y dónde se consigue una mejor |
 | **Hatsus** | Los tres, con lo que hacen. El que aún no tienes dice cómo se llega a él |
 | **Tu gente** | La aldea. Vacía hasta que la encuentres |
 
@@ -49,51 +49,136 @@ Debajo del cuerpo va **lo que solo tiene tu raza**:
 
 | Raza | Qué se ve |
 |---|---|
-| Humana | Tu linaje y tu oficio |
+| Humana | Tu linaje |
 | Vampiros | 🟦 La reserva de sangre, vial a vial, y si ahora mismo te da el sol |
-| Autómatas | 🟦 Los componentes puestos y cuánto falta por reparar |
+| Autómatas | Cuánto falta por reparar y las piezas que llevas guardadas |
 | Gente del agua | Lo mojado que estás |
 | Hombres lobo | La luna de esta noche y cuánto falta para la llena |
 | Caníbales | El hambre, y a cuántas criaturas distintas has probado |
 
-## La mesa
+## Las piezas
 
-🟦 Como la de alquimia, pero para tu cuerpo. 🟨 **Por dentro es una sola**, con seis aspectos. Cada una se fabrica y solo sirve a los de su raza.
+🟦 **Las seis razas se mejoran igual: poniéndose algo en el cuerpo, y todo tiene su pega.** Cinco sitios: cabeza, brazos, pecho, piernas y corazón. En cada uno cabe una pieza de dos.
 
-| Raza | La mesa | Qué se le pone |
-|---|---|---|
-| Humana | Mesa de elixires | Partes y Ciencia Quimera. La gente de tu clan te la abarata |
-| Vampiros | Altar de sangre | 🟦 Viales de sangre. El vial ya existe en el mod |
-| Autómatas | Banco de montaje | 🟦 Colmillos, placas y minerales |
-| Gente del agua | Pila de mareas | Escamas, tinta y conchas |
-| Hombres lobo | Tótem | Huesos, garras y pieles |
-| Caníbales | El tajo | Carne de criaturas distintas |
+| Raza | Qué se pone | De dónde sale | La mesa |
+|---|---|---|---|
+| **Humana** | 🟦 Injertos de bestia: cuero, garras, tendones | De cazar | Mesa de injertos |
+| **Vampiros** | 🟦 Sangre | De a quién venzas: animales, personas, gente con Nen | Altar de sangre |
+| **Autómatas** | 🟦 Componentes | De cazar y de los minerales | Banco de montaje |
+| **Gente del agua** | 🟦 Aguas distintas | De explorar: cada una nace en un sitio | Pila de mareas |
+| **Hombres lobo** | Trofeos: huesos, colmillos, pieles | De las alfas y las presas fuertes | Tótem |
+| **Caníbales** | 🟦 Carne de distintas calidades | De pelear con personas y monstruos | El tajo |
 
-Casi todo sale de **cazar**, así que cuenta la nota de la pieza.
+Así **cada raza sale al mundo a buscar una cosa distinta**, y eso las separa más que cualquier número.
 
-## Mejorar tu cuerpo
+### La nota
 
-Cinco sitios, y cada mejora sube tres grados. Dan comodidad, no golpes más fuertes. **Una de las cinco suaviza siempre lo que se te da peor**, sin quitarlo del todo: es la que va en negrita.
+🟨 Cada pieza lleva la nota de lo que has usado, **de D a SS**, las mismas letras que ya tiene la caza.
 
-| Raza | Las cinco |
-|---|---|
-| Humana | Linaje (el tuyo rinde más) · Oficio (sube antes) · Memoria (la maestría sube antes) · Pulso (los minijuegos de caza perdonan más) · Trato (la reputación sube antes) |
-| Vampiros | **Piel** (aguantas mejor el sol) · Sed (de noche curas más al pegar) · Latido (notas a los heridos a través de una pared) · Alas (planeas al caer) · Reserva (caben más viales) |
-| Gente del agua | **Escamas** (aguantas mejor lo seco) · Aletas (nadas más deprisa) · Voz (tu En llega más lejos bajo el agua) · Corriente (mojarte te limpia) · Perla (picas bajo el agua como en tierra) |
-| Hombres lobo | **Luna** (con luna llena escondes el aura unos segundos) · Hocico (hueles más lejos) · Patas (saltas más y no te haces daño) · Zarpas (cavas a mano) · Pelaje (el frío y las zarzas no te frenan) |
-| Caníbales | **Estómago** (la comida normal te sienta mejor) · Mandíbula (sacas más carne) · Zarcillos (duran más) · Olfato (hueles a los heridos) · Costra (con la barra llena te curas antes) |
+- **La nota sube lo bueno y baja la pega.** Una D casi no compensa. A una SS casi no se le nota lo malo.
+- En la caza, la nota sale de la presa y de lo bien que la cortes. En la sangre y la carne, de quién era. En el agua, de lo raro que sea el sitio.
+- **Un sitio vacío no da ni quita nada.** Nadie está obligado a ponerse nada.
+- **Ninguna sube el daño.**
+- **Una de las diez suaviza lo que se te da peor**, sin quitarlo del todo. Es la que va en negrita.
+- Lo que llevas **se te ve en el cuerpo**.
 
-**Los autómatas van aparte**, y esa es su gracia: 🟦 son los únicos con **dos piezas para elegir en cada sitio**. 🟨 Y los únicos que las cambian en cualquier parte, desde el carnet, mientras no estén peleando.
+### Lo que tienen de especial los autómatas
 
-| Sitio | Una | U otra |
-|---|---|---|
-| Cabeza | **Visor:** ves a oscuras | **Rastreador:** las huellas de las presas duran más |
-| Brazos | **Taladro:** picas y cavas más deprisa | **Cable largo:** el Brazo de cable llega más lejos |
-| Pecho | **Blindaje:** explosiones y caídas duelen menos | **Bodega:** nueve huecos más |
-| Piernas | **Muelles:** saltas dos bloques | **Orugas:** subes bloques sin saltar y no te frena ni la arena ni la nieve |
-| Núcleo | **Dinamo:** quieto, te reparas solo. Es la que suaviza su desventaja | **Pararrayos:** la lluvia te devuelve aura y un rayo no te hace daño |
+Si todas se mejoran igual, a ellos les queda esto: 🟨 **guardan las piezas que se quitan y las cambian donde quieran**, desde el carnet y fuera de combate. Las demás lo hacen en su mesa, y lo que se quitan se pierde. La pantalla avisa antes.
 
-Lo que lleves puesto **se te ve en el cuerpo**.
+### Las sesenta
+
+🟨 Son una primera lista. Salen de unas veinte ventajas y unas quince pegas que se combinan, así que una raza nueva se monta con lo mismo.
+
+**Humana — injertos**
+
+| Sitio | Pieza | Lo bueno | La pega |
+|---|---|---|---|
+| Cabeza | Ojo de rapaz | Ves a oscuras | Tu En llega menos |
+| | Hocico injertado | Las huellas duran más | El hambre baja antes |
+| Brazos | Garras | Cavas y talas a mano | Las herramientas se gastan antes |
+| | Tendones | Pones y rompes bloques desde más lejos | El hambre baja antes al pegar |
+| Pecho | 🟦 Forro de cuero | Explosiones y caídas duelen menos | Corres menos |
+| | Forro de escamas | El fuego te dura menos | Nadas más despacio |
+| Piernas | Corvejones | Saltas más | Las caídas duelen más |
+| | Almohadillas | No haces ruido al andar | Saltas menos |
+| Corazón | Corazón de alfa | Con poca vida, vuelve antes | El hambre baja antes |
+| | Glándula | El veneno te dura menos | Lo bueno de las pociones también |
+
+**Vampiros — sangre**
+
+| Sitio | Pieza | Lo bueno | La pega |
+|---|---|---|---|
+| Cabeza | Latido | Notas a los heridos a través de una pared | El fuego duele más |
+| | Susurro | Tu En llega más lejos | Tu aura se nota desde más lejos |
+| Brazos | Sed | De noche curas más al pegar | El hambre baja antes |
+| | Coágulo | El Control de sangre llega más lejos | Tarda más en volver |
+| Pecho | **Piel** | Aguantas mejor el sol | De noche curas menos al pegar |
+| | Reserva | Caben más viales | Corres menos |
+| Piernas | Alas | Planeas al caer | Saltas menos |
+| | Pie de niebla | No haces ruido al andar | Nadas más despacio |
+| Corazón | Sangre fría | De noche el aura vuelve antes | De día, más despacio |
+| | Sangre espesa | Fuera de pelea la vida vuelve antes | Las pociones duran menos |
+
+**Autómatas — componentes**
+
+| Sitio | Pieza | Lo bueno | La pega |
+|---|---|---|---|
+| Cabeza | Visor | Ves a oscuras | Tu En llega menos |
+| | Rastreador | Las huellas duran más | Tu aura se nota desde más lejos |
+| Brazos | Taladro | Picas y cavas más deprisa | Golpeas más despacio |
+| | Cable largo | El Brazo de cable llega más lejos | Tarda más en volver |
+| Pecho | Blindaje | Explosiones y caídas duelen menos | Corres menos |
+| | Bodega | Nueve huecos más | Las caídas duelen más |
+| Piernas | Muelles | Saltas dos bloques | Nadas más despacio |
+| | Orugas | Subes bloques sin saltar y no te frenan arena ni nieve | Saltas menos |
+| Corazón | **Dinamo** | Quieto, te reparas solo | En movimiento, el aura vuelve más despacio |
+| | Pararrayos | La lluvia te devuelve aura y un rayo no te hace daño | Bajo el agua tu aura no vuelve |
+
+**Gente del agua — aguas**
+
+| Sitio | Pieza | Lo bueno | La pega |
+|---|---|---|---|
+| Cabeza | Agua abisal (fondo del océano) | Ves claro a oscuras y en lo hondo | Tu En llega menos |
+| | Agua de cenote (cuevas frondosas) | Tu En llega más lejos | Tu aura se nota desde más lejos |
+| Brazos | Agua de río | Picas bajo el agua como en tierra | Las herramientas se gastan antes |
+| | Agua de mar | La Marea llega más lejos | Tarda más en volver |
+| Pecho | **Agua de lluvia** | Aguantas mejor lo seco | Te empujan más lejos |
+| | Agua de deshielo (nieve) | El fuego te dura menos | Corres menos |
+| Piernas | Agua de rápidos (ríos de montaña) | Nadas más deprisa | Saltas menos |
+| | Agua de pantano | Ni el barro ni las telarañas te frenan | Tu aura se nota desde más lejos |
+| Corazón | Agua termal | Con el cuerpo mojado, la vida vuelve antes | En seco, el hambre baja antes |
+| | Agua de manantial | El veneno te dura menos | Lo bueno de las pociones también |
+
+**Hombres lobo — trofeos**
+
+| Sitio | Pieza | Lo bueno | La pega |
+|---|---|---|---|
+| Cabeza | Hocico | Hueles las presas desde más lejos | El fuego duele más |
+| | Orejas | Notas a los heridos a través de una pared | Las explosiones duelen más |
+| Brazos | Zarpas | Cavas a mano | Las herramientas se gastan antes |
+| | Colmillo | La carne te alimenta más | Lo demás, todavía menos |
+| Pecho | Pelaje | Ni el frío ni las zarzas te frenan | El fuego duele más |
+| | Cicatrices | Explosiones y caídas duelen menos | Corres menos |
+| Piernas | Patas | Saltas más | Nadas más despacio |
+| | Acecho | No haces ruido al andar | Saltas menos |
+| Corazón | **Luna** | Con luna llena puedes esconder el aura unos segundos | Tu En llega menos |
+| | Manada | Con alguien de tu grupo cerca, el hambre baja más despacio | A solas, antes |
+
+**Caníbales — carne**
+
+| Sitio | Pieza | Lo bueno | La pega |
+|---|---|---|---|
+| Cabeza | Ojo rojo | Ves a oscuras | Tu En llega menos |
+| | Olfato | Hueles a los heridos a través de una pared | Tu aura se nota desde más lejos |
+| Brazos | Brazos largos | Los zarcillos duran más | Gastan más hambre |
+| | Mandíbula | Sacas más carne de cada uno | Golpeas más despacio |
+| Pecho | Costra | Con la barra llena, la vida vuelve antes | Corres menos |
+| | Callo | Explosiones y caídas duelen menos | Nadas más despacio |
+| Piernas | Tendón | Saltas más | Las caídas duelen más |
+| | Paso de caza | No haces ruido al andar | Saltas menos |
+| Corazón | **Estómago** | La comida normal te sienta mejor | La carne te llena menos |
+| | Hiel | El veneno te dura menos | Lo bueno de las pociones también |
 
 ## Los tres Hatsus
 
@@ -103,12 +188,12 @@ Lo que lleves puesto **se te ve en el cuerpo**.
 | **El de la aldea** | Te lo enseñan al encontrarla, en el tercer acto | Quien llegue |
 | **La forma** | Venciendo a quien la guarda | Quien gane el torneo |
 
-De los dos primeros, uno es útil y el otro hace daño, como pediste.
+De los dos primeros, uno es útil y el otro hace daño, como pediste. Todos son nuevos: ninguno sale de un instructor.
 
 | Hatsu | Qué hace | Qué cuesta |
 |---|---|---|
-| **Mano abierta** (humana) | El próximo Hatsu te cuesta como si fuera de tu tipo, sea del que sea | Aura |
-| **Bandada** (humana) | Una bandada de cuervos pica y ciega a quien señales | Aura |
+| **Rayo vital** (humana) | 🟦 Un rayo continuo que pega cada vez más fuerte y más seguido. [Abajo, entero](#el-rayo-vital) | 🟦 Tu vida |
+| **Bandada** (humana) | Una nube de cuervos: quien esté cerca te pierde de vista, y tú ves dónde está cada uno | Aura |
 | **Control de sangre** (vampiros) | Dos toques. El primero arranca la sangre de los heridos de alrededor, les duele y te cura un poco. El segundo la lanza: de pie es una **lanza** contra uno; agachado, un **látigo** contra todos los de delante | Un vial de la reserva. Sin viales, tu propia vida |
 | **Niebla roja** (vampiros) | Dos segundos hecho niebla: nadie te toca y atraviesas a la gente | Aura |
 | **Brazo de cable** (autómatas) | El brazo sale disparado. A un bloque, te lleva; a un enemigo, te lo trae. A un jefe no lo mueve: te lleva a ti | Aura |
@@ -121,6 +206,23 @@ De los dos primeros, uno es útil y el otro hace daño, como pediste.
 | **Dentellada** (caníbales) | Un mordisco que cura más cuanto más herido esté el otro | Aura |
 
 Van en la barra como cualquier otro. Los que hacen daño pegan lo mismo que un Hatsu normal de su nivel, y cuanto más hace uno, más tarda en volver. Las cifras se ponen al construirlos, midiéndolas en la CI.
+
+### El Rayo vital
+
+🟦 Un rayo que te va costando vida y que cada vez pega más, con más cadencia. 🟨 Cómo lo haría:
+
+| | |
+|---|---|
+| **Cómo se lanza** | Se mantiene pulsado y se suelta cuando quieras |
+| **Cómo crece** | Empieza dando un golpe por segundo. Cada segundo que aguantas da más golpes, y cada golpe hace más daño, hasta los seis segundos |
+| **Qué cuesta** | Un trozo de tu vida **por golpe**. Como cada vez da más, la vida se va cada vez más deprisa |
+| **Cuándo se corta** | Al quedarte en un corazón. **Nunca te mata él**, pero te deja a tiro de cualquiera |
+| **Para que no haya truco** | Mientras lo lanzas, y un momento después, no te cura nada: ni Hatsus, ni pociones, ni un amigo |
+| **La espera** | Más larga cuanto más lo hayas aguantado |
+
+La gracia es decidir cuándo parar. Soltarlo pronto es barato y hace poco. Gastando media vida pega como un Hatsu fuerte bien cargado, y pasar de ahí es jugársela. La vida se paga en porcentaje, así que cuesta lo mismo a nivel 20 que a nivel 100.
+
+Casi todo está ya en el mod: hay Hatsus que se mantienen pulsados, y el Pacto de sangre del Creador ya cobra en vida sin matar.
 
 ## Las formas
 
@@ -156,14 +258,14 @@ Me gusta mucho, porque cambia de verdad cómo juegas. Cuatro cosas para que no d
 | Paso | Qué | Blockbench |
 |---|---|---|
 | **1. Quién eres** | El paso nuevo del creador de personaje con las seis en 3D, lo que se le da mejor y peor a cada una, y el carnet | No |
-| **2. Tu cuerpo** | Las seis mesas, las mejoras, las piezas de los autómatas, los viales y la carne | No |
+| **2. Tu cuerpo** | Las seis mesas y las sesenta piezas, con su nota y su pega, y de dónde sale cada una | No |
 | **3. El Hatsu de nacimiento** | Los seis, con sus gestos, iconos y pruebas | No |
 | **4. La aldea** (fase 7) | El segundo Hatsu y el torneo | Solo adornos |
 | **5. La forma** (fase 7) | Primero cómo se usan. El aspecto, cuando tengas los modelos | Sí |
 
 - **Cada paso es un PR y se puede jugar.** Los tres primeros forman la fase 6. 🟨 El paso 2 era la fase 8: lo adelanto, porque sin él el carnet saldría vacío.
-- **Es una plantilla.** Una raza nueva es una ficha con sus números, su mesa, sus mejoras y sus textos. No hay que tocar nada más.
-- **Todas las reglas viven en un solo sitio** (`race/`), y la CI comprueba que ninguna raza pegue más que otra y que ninguna pueda quedarse sin comer.
+- **Es una plantilla.** Una raza nueva es una ficha con sus números, su mesa, sus diez piezas y sus textos. No hay que tocar nada más.
+- **Todas las reglas viven en un solo sitio** (`race/`), y la CI comprueba que ninguna raza pegue más que otra, que toda pieza tenga su pega, que todo se pueda conseguir y que ninguna raza pueda quedarse sin comer.
 
 ## Lo que falta por confirmar
 
@@ -176,4 +278,6 @@ Con un «sí a todo» empiezo por el paso 1.
 | **R8** | ¿Nombres nuestros: Huésped, zarcillos y Gran Hambre? | Sí |
 | **R13** | ¿Cuatro formas de viaje y dos de pelea? | Sí |
 | **R14** | ¿El Hatsu de nacimiento se despierta a nivel 20 y no se pierde al renacer? | Sí |
-| **R15** | ¿Adelanto las mejoras del cuerpo para que salgan con el carnet? | Sí |
+| **R15** | ¿Adelanto las piezas para que salgan con el carnet? | Sí |
+| **R16** | ¿Solo los autómatas guardan lo que se quitan y lo cambian donde quieran? | Sí. Es lo que les queda de especial |
+| **R17** | ¿El Rayo vital como está descrito? | Sí |

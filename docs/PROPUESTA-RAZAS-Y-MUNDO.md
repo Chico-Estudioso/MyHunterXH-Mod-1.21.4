@@ -4,7 +4,7 @@
 
 **Confirmado ya: R1, R2, R3, R5 y R12.** Faltan las otras.
 
-> **Las razas ya tienen su propio documento: [`DISENO-RAZAS.md`](DISENO-RAZAS.md).** El autor añadió la tribu caníbal, los autómatas por piezas, un carnet y una mesa por raza, y un Hatsu que se despierta solo. Donde no
+> **Las razas ya tienen su propio documento: [`DISENO-RAZAS.md`](DISENO-RAZAS.md).** El autor añadió la tribu caníbal, las piezas con su pega para las seis, un carnet y una mesa por raza, y un Hatsu que se despierta solo. Donde no
 > coincidan, manda ese.
 
 - 🟦 **Tuyo**: lo que has pedido, ordenado.
@@ -234,6 +234,7 @@ Las incursiones serían la puerta al Sin Nombre, no otro sistema al lado.
 | **4** | Escuadrones, aura de grupo y botín | No | Mediana |
 | **5** | Puente, fortaleza, bosque y cuartel | No | Grande |
 | **6** | Creador de personaje y las cinco razas, con su ventaja y su desventaja | Solo el aspecto | Grande |
+| **6b** | [La Caldera](DISENO-LA-CALDERA.md): una montaña con una fábrica dentro. Añadida el 2026-12-26 | Solo la máquina | Grande |
 | **7** | Tu origen: visión, pistas y aldea. Primero la humana entera, y con esa plantilla las demás | Las formas | Muy grande |
 | **8** | Mejorar tu cuerpo | No | Mediana |
 | **9** | Último acto e incursiones | Algo | Grande |
@@ -254,7 +255,7 @@ Con un «sí a todo» vale. Si no, dime solo los números que cambiarías.
 | **R4** | ¿Las aldeas están escondidas y solo las ve quien es de esa raza? | Sí |
 | ✅ **R5** | ¿La raza se elige, es para todo el mundo y no se cambia al renacer? | **Confirmado** que se elige. Lo demás, como estaba |
 | **R6** | ¿El linaje pasa a ser la ventaja de los humanos? | Sí. Quien ya tenga uno lo conserva |
-| **R7** | ¿Te vale la tabla de las seis razas? Está en [`DISENO-RAZAS.md`](DISENO-RAZAS.md), con las R13 a R15 | Sí |
+| **R7** | ¿Te vale la tabla de las seis razas? Está en [`DISENO-RAZAS.md`](DISENO-RAZAS.md), con las R13 a R17 | Sí |
 | **R8** | ¿**Huésped** en vez de *Jinchūriki*? | Sí |
 | **R9** | ¿Cada persona consigue su forma, aunque haya varias de la misma raza? | Sí, con ajuste para servidores |
 | **R10** | ¿Pueden vivir personas en el Continente antes de Blockbench? | Sí, solo personas |
