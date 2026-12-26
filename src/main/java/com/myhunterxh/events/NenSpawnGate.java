@@ -104,9 +104,10 @@ public final class NenSpawnGate {
     }
 
     /** ¿Está junto a la cama de alguien conectado, o en la aldea de un clan? */
-    public static boolean isHome(Entity e) {
-        if (!(e.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return false;
-        BlockPos at = e.blockPosition();
+    public static boolean isHome(Entity e) { return e.level() instanceof ServerLevel level && isHome(level, e.blockPosition()); }
+
+    public static boolean isHome(ServerLevel level, BlockPos at) {
+        if (level.dimension() != Level.OVERWORLD) return false;
         int home = NenConfig.COMMON.spawnHomeRadius.get(), clan = NenConfig.COMMON.spawnClanRadius.get();
         for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
             BlockPos bed = p.getRespawnDimension() == Level.OVERWORLD ? p.getRespawnPosition() : null;

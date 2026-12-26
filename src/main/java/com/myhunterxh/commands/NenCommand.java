@@ -6,6 +6,9 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.config.Pace;
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.happening.HappeningKind;
+import com.myhunterxh.happening.Happenings;
+import com.myhunterxh.happening.Talk;
 import com.myhunterxh.hatsu.HatsuRegistry;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.umbrella.HatsuUmbrellas;
@@ -54,6 +57,8 @@ public final class NenCommand {
                         .executes(ctx -> reset(ctx.getSource()))));
 
         // /hxh: utilidades de testeo (op nivel 2). No afectan a los gates de produccion.
+        // /suceso  → la brújula hacia lo que esté pasando cerca. Es lo que pulsa el aviso del chat
+        dispatcher.register(Commands.literal("suceso").executes(ctx -> Happenings.guide(ctx.getSource().getPlayerOrException()) ? 1 : 0));
         dispatcher.register(Commands.literal("hxh")
                 .then(Commands.literal("debug")
                         .requires(s -> s.hasPermission(2))
@@ -155,6 +160,18 @@ public final class NenCommand {
                                 .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
                                         java.util.Arrays.stream(com.myhunterxh.hatsu.element.Element.values()).map(e -> e.id), b))
                                 .executes(ctx -> element(ctx.getSource(), StringArgumentType.getString(ctx, "cual")))))
+                // /hxh suceso <cuál>  → pasa ahí delante, sin esperar
+                .then(Commands.literal("suceso")
+                        .requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("cual", StringArgumentType.word())
+                                .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(java.util.Arrays.stream(HappeningKind.values()).map(k -> k.id), b))
+                                .executes(ctx -> happening(ctx.getSource(), StringArgumentType.getString(ctx, "cual")))))
+                // /hxh rumor bien|mal|nada  → lo que se dice de ti estos días
+                .then(Commands.literal("rumor")
+                        .requires(s -> s.hasPermission(2))
+                        .then(Commands.literal("bien").executes(ctx -> talk(ctx.getSource(), Talk.Word.GOOD)))
+                        .then(Commands.literal("mal").executes(ctx -> talk(ctx.getSource(), Talk.Word.BAD)))
+                        .then(Commands.literal("nada").executes(ctx -> talk(ctx.getSource(), Talk.Word.NONE))))
                 // /hxh tunica  → la túnica y todas las pegatinas, para probar el taller
                 .then(Commands.literal("tunica")
                         .requires(s -> s.hasPermission(2))
@@ -323,6 +340,28 @@ public final class NenCommand {
             return 0;
         }
         source.sendSuccess(() -> Component.translatable("nameless.myhunterxh.name"), true);
+        return 1;
+    }
+
+    private static int happening(CommandSourceStack source, String what) {
+        ServerPlayer player = source.getPlayer();
+        HappeningKind kind = HappeningKind.byId(what);
+        if (player == null || kind == null) {
+            source.sendFailure(Component.translatable(player == null ? "cmd.myhunterxh.players_only" : "cmd.myhunterxh.unknown_happening"));
+            return 0;
+        }
+        Happenings.summon(player, kind);
+        return 1;
+    }
+
+    private static int talk(CommandSourceStack source, Talk.Word word) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.translatable("cmd.myhunterxh.players_only"));
+            return 0;
+        }
+        Happenings.say(player, word);
+        source.sendSuccess(() -> Component.translatable("cmd.myhunterxh.talk." + word.name().toLowerCase(java.util.Locale.ROOT)), true);
         return 1;
     }
 

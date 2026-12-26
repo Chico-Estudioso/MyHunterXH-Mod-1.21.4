@@ -5,6 +5,7 @@ import com.myhunterxh.client.render.PlanView;
 import com.myhunterxh.client.render.PlotPlacer;
 import com.myhunterxh.client.ui.GuiActor;
 import com.myhunterxh.client.ui.NenUI;
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.company.Advice;
 import com.myhunterxh.company.Building;
@@ -240,7 +241,7 @@ public class ClanScreen extends PickScreen {
         } else if (row instanceof Member m) {
             cell(g, x, y, w, h, on, hover, m.job.color);
             String rank = m.stars < 0 ? "" : "★" + m.stars;
-            Component doing = m.away != 0 ? ui("away") : m.hurt > 0 ? ui("hurt") : m.job.label();
+            Component doing = m.away != 0 ? ui(m.away == Member.ESCORT ? "with_you" : "away") : m.hurt > 0 ? ui("hurt") : m.job.label();
             int right = this.font.width(rank) + 6;
             g.drawString(this.font, rank, x + w - right + 2, ty, GOLD, false);
             NenUI.fitText(g, this.font, Component.literal(m.name), x + 7, ty, 56, color);
@@ -357,7 +358,7 @@ public class ClanScreen extends PickScreen {
         face(g, m, x, y, 74, 100, mouseX, mouseY);
         int tx = x + 80, tw = w - 80, ty = about(g, m, tx, y + 1, tw - 78);
         Clan.Doing doing = clan.doing(m);
-        Component state = m.away != 0 ? ui("back_in", clock(clan.mission(m.away) == null ? 0 : clan.mission(m.away).ends - clan.clock))
+        Component state = m.away == Member.ESCORT ? ui(m.waits ? "with_you_waits" : "with_you_now", m.beaten, NenConfig.COMMON.escortLearnFoes.get()) : m.away != 0 ? ui("back_in", clock(clan.mission(m.away) == null ? 0 : clan.mission(m.away).ends - clan.clock))
                 : m.hurt > 0 ? ui("hurt_for", clock(m.hurt)) : doing.text();
         lines(g, state, tx, ty + 2, tw - 78, 4, m.hurt > 0 ? BAD : m.away != 0 ? 0xFF5FC8FF : doing.fine() ? GOOD : GOLD);
         lines(g, ui("record", m.days, m.missions), tx, ty + 46, tw - 78, 2, DIM);
@@ -631,8 +632,16 @@ public class ClanScreen extends PickScreen {
                 out.add(new Act(j == m.job ? Component.literal("• ").append(j.label()) : j.label(), x + i % 5 * each, listY() + 126 + i / 5 * 16, each - 2, 14,
                         free && m.away == 0, () -> ask("job|" + m.id + "|" + j.name())));
             }
-            out.add(new Act(ui(m.chosen ? "free" : "free_on"), x, y + 1, half, 14, m.chosen && m.away == 0, () -> ask("free|" + m.id)));
-            out.add(new Act(ui(m.id.equals(sure) ? "dismiss_sure" : "dismiss"), x + half + 4, y + 1, half, 14, m.away == 0, () -> twice(m.id, "dismiss|" + m.id)));
+            int third = w / 3;
+            if (m.away == Member.ESCORT) {
+                out.add(new Act(ui("pack"), x, y + 1, third - 2, 14, true, () -> ask("pack")));
+                out.add(new Act(ui(m.waits ? "follow" : "wait"), x + third, y + 1, third - 2, 14, true, () -> ask("stay")));
+                out.add(new Act(ui("go_home"), x + 2 * third, y + 1, w - 2 * third, 14, true, () -> ask("home")));
+                return out;
+            }
+            out.add(new Act(ui(m.chosen ? "free" : "free_on"), x, y + 1, third - 2, 14, m.chosen && m.away == 0, () -> ask("free|" + m.id)));
+            out.add(new Act(ui("come"), x + third, y + 1, third - 2, 14, m.ready() && m.knowsType(), () -> ask("escort|" + m.id)));
+            out.add(new Act(ui(m.id.equals(sure) ? "dismiss_sure" : "dismiss"), x + 2 * third, y + 1, w - 2 * third, 14, m.away == 0, () -> twice(m.id, "dismiss|" + m.id)));
         } else if (row instanceof Candidate c) {
             int ad = Recruiting.adPrice(clan), price = Recruiting.price(clan, c);
             out.add(new Act(ad == 0 ? ui("ad_free") : ui("ad", money(ad)), x, y, half, 16, clan.jenny >= ad, () -> ask("ad")));
@@ -664,7 +673,8 @@ public class ClanScreen extends PickScreen {
                 this.team.clear();
             }));
         } else if (row == PURSE) {
-            out.add(new Act(ui("store"), x, y - 36, w, 16, true, () -> ask("store")));
+            out.add(new Act(ui("store"), x, y - 36, half, 16, true, () -> ask("store")));
+            out.add(new Act(ui("pack"), x + half + 4, y - 36, half, 16, true, () -> ask("pack")));
             INenCapability cap = ClientNenData.localPlayer();
             int pocket = cap == null ? 0 : cap.getJenny(), room = Math.max(0, clan.jennyRoom() - clan.jenny), each = w / 3;
             int[] steps = {1_000, 10_000, 0};

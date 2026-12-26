@@ -448,6 +448,9 @@ public interface INenCapability {
     /** Su sitio en el Coliseo: si ya ha estado, a dónde vuelve y cuándo puede ir otra vez. */
     com.myhunterxh.coliseum.ColiseumPass coliseum();
 
+    /** Lo que se dice de él estos días y cuándo le toca el próximo suceso. */
+    com.myhunterxh.happening.Talk talk();
+
     /** El color con el que se ve su aura: el de su tipo o, si se ha puesto otro, ese. */
     default int auraColor() {
         com.myhunterxh.nameless.Tint tint = com.myhunterxh.nameless.Tint.byId(nameless().tint());

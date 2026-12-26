@@ -59,6 +59,7 @@ public final class NenConfig {
     public final ModConfigSpec.BooleanValue huntGames;
     public final ModConfigSpec.BooleanValue huntNeedsKnife;
     public final ModConfigSpec.IntValue huntBodySeconds;
+    public final ModConfigSpec.IntValue huntMaxBodies;
     public final ModConfigSpec.IntValue huntStudiesPerReward;
     public final ModConfigSpec.DoubleValue huntSpoil;
     public final ModConfigSpec.DoubleValue huntWeaponClean;
@@ -184,6 +185,10 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue clashBeats, clashEvery, clashFast, clashWindow, clashBoss, clashStagger, clashRivalEvery, clashRivalWindup;
     public final ModConfigSpec.DoubleValue clashCharge, clashRest, clashLoss, clashRivalMult;
     public final ModConfigSpec.BooleanValue clashPlayers;
+    // Un mundo que se mueve
+    public final ModConfigSpec.BooleanValue happenOn;
+    public final ModConfigSpec.IntValue happenEvery, happenLast, happenFrom, happenTo, happenSee, happenCaravanFoes, happenCaravanBlows, happenCaravanStay, happenRockOre;
+    public final ModConfigSpec.DoubleValue happenPreyHealth, happenPreyDamage, happenWantedHealth, happenWantedDamage, happenWantedPay, happenCaravanPrice, talkDays, talkGood, talkBad, fleeRadius;
     public final ModConfigSpec.IntValue partySize, partyInviteSeconds, duelMaxSeconds;
     public final ModConfigSpec.DoubleValue partyReach, partyXpShare, partyJobMore, partyStoryReach, partyStoryTough, duelRadius;
     // Elementos
@@ -588,6 +593,8 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue trialTricks, trialSpecies2, trialSpecies3, trialHardLevel, trialUses2, trialUses3, trialFloor2, trialFloor3, trialFloorAgain;
     public final ModConfigSpec.IntValue clanCost;
     public final ModConfigSpec.DoubleValue clanGoods;
+    public final ModConfigSpec.DoubleValue escortShareLeast, escortShareMost, escortAura;
+    public final ModConfigSpec.IntValue escortBlowsLeast, escortBlowsMost, escortKnack, escortRest, escortHurtDays, escortLearnFoes, escortLearnDaily;
     public final ModConfigSpec.DoubleValue clanPay;
     public final ModConfigSpec.DoubleValue clanBuildRate;
 
@@ -936,6 +943,29 @@ public final class NenConfig {
         partyStoryTough = b.comment("Lo que aguantan de mas los enemigos de la historia por cada persona que acompana").defineInRange("story_toughness", 0.6, 0.0, 10.0);
         duelRadius = b.comment("Radio del circulo de un duelo, en bloques").defineInRange("duel_radius", 24.0, 4.0, 200.0);
         duelMaxSeconds = b.comment("Segundos que dura un duelo antes de quedar en tablas").defineInRange("duel_max_seconds", 300, 10, 3600);
+        b.pop();
+
+        b.comment("Un mundo que se mueve: sucesos cerca de ti, lo que se dice de ti y la gente que huye de las peleas").push("happenings");
+        happenOn = b.comment("Si pasa algo de vez en cuando. Apagado, todavia se puede con /hxh suceso").define("enabled", true);
+        happenEvery = b.comment("Minutos en la superficie entre dos sucesos").defineInRange("every_minutes", 40, 1, 10000);
+        happenLast = b.comment("Minutos que dura cada uno").defineInRange("last_minutes", 15, 1, 1000);
+        happenFrom = b.comment("Bloques a los que sale, como poco").defineInRange("from_blocks", 120, 16, 2000);
+        happenTo = b.comment("Bloques a los que sale, como mucho").defineInRange("to_blocks", 240, 16, 4000);
+        happenSee = b.comment("Bloques a los que hay que acercarse para que aparezca lo que haya").defineInRange("appear_blocks", 48, 8, 128);
+        happenPreyHealth = b.comment("Presa enorme: vida, en partes de la de una alfa de tu nivel").defineInRange("prey_health", 0.7, 0.01, 100.0);
+        happenPreyDamage = b.comment("Presa enorme: golpe, en partes del de una alfa de tu nivel").defineInRange("prey_damage", 0.6, 0.0, 100.0);
+        happenWantedHealth = b.comment("Se busca: vida, en veces la de uno corriente").defineInRange("wanted_health", 2.0, 0.01, 100.0);
+        happenWantedDamage = b.comment("Se busca: golpe, en veces el de uno corriente").defineInRange("wanted_damage", 1.15, 0.0, 100.0);
+        happenWantedPay = b.comment("Se busca: lo que paga, en encargos de caza").defineInRange("wanted_pay", 1.5, 0.0, 100.0);
+        happenCaravanFoes = b.comment("Caravana: cuantos la asaltan").defineInRange("caravan_foes", 3, 1, 16);
+        happenCaravanBlows = b.comment("Caravana: golpes que aguanta quien la lleva").defineInRange("caravan_blows", 40, 1, 10000);
+        happenCaravanStay = b.comment("Caravana: segundos que se queda despues de salvarla").defineInRange("caravan_stay_seconds", 180, 1, 7200);
+        happenCaravanPrice = b.comment("Caravana: a cuanto te vende si la salvas (0.5 = a mitad de precio)").defineInRange("caravan_price", 0.5, 0.0, 1.0);
+        happenRockOre = b.comment("Roca del cielo: bloques de mena").defineInRange("rock_ore", 10, 1, 60);
+        talkDays = b.comment("Dias de Minecraft que se habla de lo que has hecho").defineInRange("talk_days", 3.0, 0.0, 1000.0);
+        talkGood = b.comment("Rebaja en las tiendas si se habla bien de ti (0.1 = 10%)").defineInRange("good_discount", 0.10, 0.0, 1.0);
+        talkBad = b.comment("Lo que suben los precios si se habla mal").defineInRange("bad_surcharge", 0.25, 0.0, 10.0);
+        fleeRadius = b.comment("Bloques a los que la gente que no pelea huye de los golpes (0 = nunca)").defineInRange("flee_radius", 12.0, 0.0, 64.0);
         b.pop();
 
         b.comment("Choque: dos Hatsus cargados que se cruzan se traban y se decide a ritmo").push("clash");
@@ -1970,6 +2000,7 @@ public final class NenConfig {
         huntNeedsKnife = b.comment("Los animales y monstruos corrientes solo dejan su cuerpo si llevas un cuchillo de caza encima")
                 .define("common_prey_needs_knife", true);
         huntBodySeconds = b.comment("Segundos que dura el cuerpo de una presa").defineInRange("body_seconds", 240, 10, 3600);
+        huntMaxBodies = b.comment("Cuerpos que puede haber juntos (a 24 bloques). Con el sitio lleno se va el que menos vale").defineInRange("max_bodies", 12, 1, 200);
         huntSpoil = b.comment("Cuanta nota se pierde si toda la vida se le ha quitado de la forma que estropea esa parte")
                 .defineInRange("spoil", 0.6, 0.0, 1.0);
         huntWeaponClean = b.comment("Parte del dano de un arma de caza que no estropea nada").defineInRange("weapon_clean", 0.6, 0.0, 1.0);
@@ -2031,6 +2062,16 @@ public final class NenConfig {
         huntmasterPays = ints(b, "huntmaster_pays", "Lo que paga Mauro por una pieza de caza, segun la letra (de D a SS).", 0, 1000000, 8, 25, 70, 200, 500, 1200);
         huntmasterLodge = b.comment("Lo que sube ese precio con cada nivel del Pabellon de Caza.").defineInRange("huntmaster_per_lodge", 0.15, 0.0, 10.0);
         huntmasterDay = b.comment("Piezas que compra Mauro en un dia del clan.").defineInRange("huntmaster_per_day", 20, 0, 10000);
+        escortShareLeast = b.comment("Quien va contigo: parte de lo que pegas tu que pega, sin entrenar.").defineInRange("escort_share_least", 0.10, 0.0, 1.0);
+        escortShareMost = b.comment("La misma parte con los seis atributos a 100.").defineInRange("escort_share_most", 0.25, 0.0, 1.0);
+        escortBlowsLeast = b.comment("Golpes que aguanta sin entrenar.").defineInRange("escort_blows_least", 8, 1, 1000);
+        escortBlowsMost = b.comment("Golpes que aguanta con los seis atributos a 100.").defineInRange("escort_blows_most", 20, 1, 1000);
+        escortKnack = b.comment("Ticks entre una vez y otra que hace lo suyo, segun su tipo.").defineInRange("escort_knack", 240, 20, 72000);
+        escortAura = b.comment("Parte del aura maxima que devuelve alguien Especialista.").defineInRange("escort_aura", 0.05, 0.0, 1.0);
+        escortRest = b.comment("Segundos sin pelear que tarda en recuperarse de un golpe.").defineInRange("escort_rest", 2, 1, 3600);
+        escortHurtDays = b.comment("Dias del clan que descansa si no puede mas.").defineInRange("escort_hurt_days", 1, 0, 100);
+        escortLearnFoes = b.comment("Enemigos que tienen que caer a su lado para que suba un punto.").defineInRange("escort_learn_foes", 12, 1, 100000);
+        escortLearnDaily = b.comment("Puntos que puede subir asi en un dia del clan.").defineInRange("escort_learn_daily", 3, 0, 100);
         clanGoods = b.comment("Multiplica lo que producen los oficios.").defineInRange("goods_mult", 1.0, 0.0, 100.0);
         clanPay = b.comment("Multiplica los Jenny de encargos y expediciones.").defineInRange("pay_mult", 1.0, 0.0, 100.0);
         clanBuildRate = b.comment("Bloques por segundo que pone un constructor normal.").defineInRange("build_rate", 2.0, 0.1, 1000.0);

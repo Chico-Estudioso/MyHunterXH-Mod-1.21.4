@@ -819,6 +819,51 @@ Ir en grupo no da vida, daño ni aura.
 
 Entre dos tardan un 20 % menos que en solitario, si los dos pegan igual (1,6 de aguante entre 2). Entre cuatro, un 30 % menos (2,8 entre 4).
 
+## 29. Un mundo que se mueve (`happening/`, sección `happenings` en `NenConfig`)
+
+| | |
+|---|---|
+| Cada cuánto | 40 minutos en la superficie, desde el examen. Dura 15. A entre 120 y 240 bloques |
+| Presa enorme | 0,7 de la vida y 0,6 del golpe de una alfa de tu nivel (§22). La embestida, 1,6 veces ese golpe |
+| Se busca | Un enemigo de tu tramo, con el doble de vida y 1,15 veces su golpe. Paga encargo y medio de caza |
+| Caravana | 3 asaltantes de un tramo menos. Quien vende aguanta 40 golpes. Paga un encargo de caza sin experiencia, y 3 minutos a mitad de precio |
+| Roca del cielo | 10 bloques de mena |
+| Se habla bien | 0,9 del precio, 3 días de Minecraft. Se suma a la rebaja de reputación (0,6 como mucho): 0,54 |
+| Se habla mal | 1,25 del precio, lo mismo |
+
+La mitad de precio de la caravana es de lo que vale el objeto, y no se suma a las otras.
+
+Medido en la CI (`HappeningTests`, líneas `SUCESO`), con el equipo que se lleva a ese nivel y en Ten:
+
+| Nivel | Presa enorme: golpes para vencerla | Quita, de tu vida | «Se busca»: golpes | Quita |
+|---|---|---|---|---|
+| 1 | 4 | 21,6 % | 7 | 12 % |
+| 12 | 6 | 18,1 % | 7 | 8,7 % |
+| 23 | 9 | 7,4 % | 6 o 7 | 4,4 a 5 % |
+| 62 | 20 | 6,6 % | 22 | 5,7 % |
+| 100 | 20 | 6,8 % | 17 | 4,1 % |
+
+## 30. Alguien de tu clan va contigo
+
+Diseño: [`docs/DISENO-ACOMPANANTE.md`](docs/DISENO-ACOMPANANTE.md). Los números, en `own_clan` de la configuración (`escort_*`).
+
+| | Sin entrenar | Los seis atributos a 100 |
+|---|---|---|
+| Pega, de lo que pegas tú | 10 % | 25 % |
+| Golpes que aguanta | 8 | 20 |
+
+Un golpe por segundo. Si no has pegado desde el anterior, la misma parte de lo que pegas a mano. No baja a nadie de 1 de vida.
+
+| | |
+|---|---|
+| Lo suyo | Cada 12 segundos |
+| Especialista | Devuelve un 5 % del aura máxima |
+| Recuperarse | Un golpe cada 2 segundos sin pelear |
+| Descanso si no puede más | Un día del clan, la mitad con enfermería |
+| Aprender | Un punto cada 12 enemigos, 3 al día como mucho |
+
+Medido en la CI (`EscortTests`, líneas `ESCOLTA`): entrenada al máximo y a nivel 40, pegas 210 y pega casi 52, un 25 %. Alguien recién llegado aguanta 9 o 10 golpes: ya trae algo entrenado.
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

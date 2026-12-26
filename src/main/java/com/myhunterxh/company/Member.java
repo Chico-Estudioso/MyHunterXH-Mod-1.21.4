@@ -17,6 +17,9 @@ public final class Member {
     public static final int MASTERY = 5;
     private static final int[] CAPS = {0, 25, 45, 65, 85, 100};
 
+    /** En {@link #away}: no está de encargo, va contigo. */
+    public static final int ESCORT = -1;
+
     public final UUID id;
     public final String name;
     /** De aquí salen la cara, la forma de ser y nada más: lo demás está escrito. */
@@ -43,6 +46,11 @@ public final class Member {
     /** Último día en que recibió clase tuya. */
     public long classDay = -1;
     public int days, missions;
+    /** Lo que aprende yendo contigo: enemigos desde la última vez, el día en que fue y cuántas lleva ese día. */
+    public int beaten, learnt;
+    /** Le has pedido que espere donde está. */
+    public boolean waits;
+    public long learnDay = -1;
 
     public Member(UUID id, String name, long seed) {
         this.id = id;
@@ -103,6 +111,10 @@ public final class Member {
         tag.putLong("classDay", classDay);
         tag.putInt("days", days);
         tag.putInt("missions", missions);
+        tag.putInt("beaten", beaten);
+        tag.putInt("learnt", learnt);
+        tag.putBoolean("waits", waits);
+        tag.putLong("learnDay", learnDay);
         return tag;
     }
 
@@ -122,6 +134,10 @@ public final class Member {
         m.classDay = tag.getLong("classDay");
         m.days = tag.getInt("days");
         m.missions = tag.getInt("missions");
+        m.beaten = tag.getInt("beaten");
+        m.learnt = tag.getInt("learnt");
+        m.waits = tag.getBoolean("waits");
+        if (tag.contains("learnDay")) m.learnDay = tag.getLong("learnDay");
         return m;
     }
 

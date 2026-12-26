@@ -111,6 +111,9 @@ public class CarcassEntity extends Entity {
     public void setSteady(double value) { steady = value; }
     public boolean belongsTo(Player p) { return p.getUUID().equals(hunter); }
 
+    /** Ya se le ha sacado algo, o se ha intentado. */
+    public boolean isStarted() { return Arrays.stream(results).anyMatch(r -> r != UNTOUCHED); }
+
     /** Una sola vez por cuerpo: la parte perdida que se aprovecha de todos modos. */
     public boolean salvage() {
         boolean can = !salvaged;

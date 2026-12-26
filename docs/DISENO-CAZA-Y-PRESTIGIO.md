@@ -38,6 +38,10 @@ Al caer una presa, su cuerpo se queda cuatro minutos. Clic derecho con un cuchil
 - **Los animales y monstruos corrientes solo dejan cuerpo si llevas un cuchillo encima.** Si no, cualquier granja se llenaría. Gon te lo cuenta la
   primera vez.
 - **Solo despieza quien cazó.** Es su presa.
+- **No cae cualquier cosa.** Tiene que estar en la lista (`hunt/PreyBook`) y haberla herido un jugador. Lo que muere con `/kill`, de una caída o a
+  manos de otro monstruo no deja cuerpo.
+- **Doce cuerpos juntos como mucho**, a 24 bloques. Con el sitio lleno se va el que menos vale y, entre iguales, el más viejo. Cuerpos y duración se
+  cambian en la configuración (`max_bodies` y `body_seconds`).
 - No dejan cuerpo las crías, los enemigos de un capítulo ni los jefes de Greed Island, porque su arena se cierra.
 
 ### Los minijuegos
