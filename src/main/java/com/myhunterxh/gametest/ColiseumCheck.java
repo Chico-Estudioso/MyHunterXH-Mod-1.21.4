@@ -50,13 +50,15 @@ final class ColiseumCheck {
 
     /** Piso y nivel con el que se suele llegar: las dos pruebas de la primera vida y la de la segunda. */
     private static final int[][] BOUTS = {{1, 12}, {5, 18}, {10, 23}, {15, 30}, {20, 39}};
+    /** Las veces que se juega cada piso. El rival da de cero a siete golpes en uno solo, así que con uno no se sabe si llega. */
+    private static final int TIMES = 4;
     private static final double RUN = 0.26;
 
     private static ServerPlayer p;
     private static BlockPos site;
     private static Vec3 home;
     private static BiConsumer<Boolean, String> expect;
-    private static int ticks, swings, taken, landed;
+    private static int ticks, swings, taken, landed, onFloor;
     private static float health, blow, last, worst;
 
     private ColiseumCheck() {}
@@ -118,9 +120,13 @@ final class ColiseumCheck {
             guarded(level);
         }));
         steps.add(once(() -> landed = 0));
-        for (int[] bout : BOUTS) bout(steps, level, bout[0], bout[1]);
-        // Entre los cinco: en uno solo da de uno a siete, y por mala suerte puede quedarse en uno. Lo normal es que sumen de 14 a 24.
-        steps.add(once(() -> expect.accept(landed >= BOUTS.length * 2, "Coliseo: entre " + BOUTS.length + " rivales solo dan " + landed + " golpes")));
+        for (int[] bout : BOUTS) {
+            steps.add(once(() -> onFloor = 0));
+            for (int i = 0; i < TIMES; i++) bout(steps, level, bout[0], bout[1]);
+            steps.add(once(() -> expect.accept(onFloor > 0, "Coliseo: en el piso " + bout[0] + " el rival no llega a pegar en " + TIMES + " combates")));
+        }
+        // Lo normal son entre tres y cuatro por combate.
+        steps.add(once(() -> expect.accept(landed >= BOUTS.length * TIMES * 2, "Coliseo: en " + BOUTS.length * TIMES + " combates los rivales solo dan " + landed + " golpes")));
         lose(steps, level);
         steps.add(once(() -> {
             hold(level, false);
@@ -299,7 +305,7 @@ final class ColiseumCheck {
             expect.accept(won, "Coliseo: a nivel " + at + " no se gana en el piso " + floor);
             expect.accept(ticks > 100 && ticks < 1_200, "Coliseo: el combate del piso " + floor + " dura " + ticks / 20.0 + " s");
             landed += taken;
-            expect.accept(taken > 0, "Coliseo: en el piso " + floor + " el rival no llega a pegar");
+            onFloor += taken;
             expect.accept(worst < 0.25F, "Coliseo: en el piso " + floor + " un golpe quita el " + (int) (worst * 100) + " %");
             expect.accept(!won || cap().getJenny() - jenny[0] == HeavensArena.jenny(floor), "Coliseo: el piso " + floor + " paga " + (cap().getJenny() - jenny[0]));
         }));
