@@ -184,6 +184,9 @@ public final class NenConfig {
     public final ModConfigSpec.IntValue clashBeats, clashEvery, clashFast, clashWindow, clashBoss, clashStagger, clashRivalEvery, clashRivalWindup;
     public final ModConfigSpec.DoubleValue clashCharge, clashRest, clashLoss, clashRivalMult;
     public final ModConfigSpec.BooleanValue clashPlayers;
+    // Elementos
+    public final ModConfigSpec.IntValue reactTicks, reactRest, reactShockTicks, reactFreezeTicks, reactSteamTicks, reactPlagueTicks;
+    public final ModConfigSpec.DoubleValue reactRadius, reactBottle, reactShock, reactShockSelf, reactFreeze, reactSteam, reactFlare, reactShatter, reactBlast;
     public final ModConfigSpec.IntValue inWindowTicks, inRestTicks, inLostTicks, inPierceLevels, inPrickTicks, inPrickEarly, inTimelyTicks, inOpenTicks, inDoubleTicks;
     public final ModConfigSpec.DoubleValue inCost, inFoeChance, inFoeHit, inDoubleHealth;
 
@@ -935,6 +938,24 @@ public final class NenConfig {
         clashRivalWindup = b.comment("Ticks que lo carga").defineInRange("rival_windup_ticks", 36, 7, 1200);
         clashRivalMult = b.comment("Lo que pega el que carga, en partes del normal").defineInRange("rival_mult", 1.5, 0.0, 100.0);
         clashPlayers = b.comment("Si dos jugadores que se miran pueden chocar, donde se pueda pelear entre jugadores").define("players", true);
+        b.pop();
+
+        b.comment("Elementos: dos que casan sobre el mismo enemigo saltan juntos. Los danos son como el dano base de un Hatsu").push("elements");
+        reactTicks = b.comment("Ticks que alguien se queda mojado, ardiendo, helado o envenenado").defineInRange("state_ticks", 120, 1, 72000);
+        reactRest = b.comment("Ticks entre dos combinaciones sobre el mismo enemigo").defineInRange("rest_ticks", 80, 0, 72000);
+        reactRadius = b.comment("Hasta donde llegan las que alcanzan a los de alrededor").defineInRange("radius", 5.0, 0.0, 32.0);
+        reactBottle = b.comment("Hasta donde moja una botella de agua arrojadiza").defineInRange("bottle_radius", 3.0, 0.0, 16.0);
+        reactShock = b.comment("Descarga: dano a los de alrededor").defineInRange("shock", 5.0, 0.0, 1000.0);
+        reactShockSelf = b.comment("Descarga: parte que se lleva quien estaba mojado").defineInRange("shock_self", 0.5, 0.0, 10.0);
+        reactShockTicks = b.comment("Descarga: ticks clavado").defineInRange("shock_ticks", 20, 0, 1200);
+        reactFreeze = b.comment("Tempano: dano").defineInRange("freeze", 2.0, 0.0, 1000.0);
+        reactFreezeTicks = b.comment("Tempano: ticks clavado").defineInRange("freeze_ticks", 50, 0, 1200);
+        reactSteam = b.comment("Vapor: dano").defineInRange("steam", 2.0, 0.0, 1000.0);
+        reactSteamTicks = b.comment("Vapor: ticks ciegos").defineInRange("steam_ticks", 60, 0, 1200);
+        reactFlare = b.comment("Llamarada: dano a cada uno").defineInRange("flare", 3.0, 0.0, 1000.0);
+        reactShatter = b.comment("Quiebra: dano").defineInRange("shatter", 7.0, 0.0, 1000.0);
+        reactBlast = b.comment("Estallido: dano a cada uno").defineInRange("blast", 5.0, 0.0, 1000.0);
+        reactPlagueTicks = b.comment("Contagio: ticks de veneno II").defineInRange("plague_ticks", 100, 0, 72000);
         b.pop();
 
         b.push("mau");

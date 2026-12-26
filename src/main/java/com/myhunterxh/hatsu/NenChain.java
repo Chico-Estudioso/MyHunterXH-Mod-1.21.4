@@ -1,7 +1,10 @@
 package com.myhunterxh.hatsu;
 
+import com.myhunterxh.hatsu.element.Element;
+import com.myhunterxh.hatsu.element.Elements;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -10,7 +13,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
-import com.myhunterxh.hatsu.Dust;
 
 /**
  * <b>Cadena de rayo</b>: a partir de un objetivo inicial, el rayo salta al ser vivo más cercano sin
@@ -34,6 +36,7 @@ public final class NenChain {
         while (current != null && jumps < maxJumps) {
             hit.add(current.getUUID());
             current.hurt(src, damage * (float) Math.pow(0.85, jumps));
+            if (owner instanceof ServerPlayer p) Elements.touch(p, current, Element.RAYO);
             Vec3 mid = current.position().add(0, current.getBbHeight() * 0.5, 0);
             arc(level, prev, mid, color);
             prev = mid;

@@ -789,6 +789,22 @@ propios están para lo que hacen, no para pegar más.
 
 **La paciencia del rival del Coliseo** (`arena.patience_ticks`, 50): si pasa ese tiempo sin acertar, aguanta todos los empujones hasta que acierta.
 
+## 27. Los elementos (`hatsu/element/`, sección `elements` en `NenConfig`)
+
+El daño es el de un Hatsu que pegara esa base: crece con el aura, y cuentan la postura, la armadura y la guardia de un jefe. No depende de lo que pegue el Hatsu que la trae.
+
+| Combinación | Base a quien la lleva | Base a los de cerca | Además |
+|---|---|---|---|
+| Descarga | 2,5 | 5 | 20 ticks clavado |
+| Témpano | 2 | | 50 ticks clavado |
+| Vapor | 2 | | 60 ticks de ceguera a todos |
+| Llamarada | 3 | 3 | Arden todos |
+| Quiebra | 7 | | |
+| Estallido | 5 | 5 | |
+| Contagio | | | 100 ticks de Veneno II a todos |
+
+Radio de 5 bloques. Lo que alguien lleva encima dura 120 ticks. Cada enemigo combina una vez cada 80. A un jefe le dura un tercio lo que clava, ciega o envenena.
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

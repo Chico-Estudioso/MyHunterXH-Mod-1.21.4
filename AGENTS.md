@@ -130,6 +130,8 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     solo falla en un servidor. `WireTests` inventa datos para los campos de cada uno y mira que llegue igual: el `record` se llama como su id más `Packet`. Lo que solo pasa entre dos personas se prueba en `client/dev/ConnectedCheck` (trabajo `red` de la CI, `.github/probar-conectados.sh`): lo lleva `conectado` con órdenes de operador, y `compania` solo está.
 46. **Choque de Hatsus** (`hatsu/clash/`, `docs/DISENO-CHOQUE.md`): una técnica nueva que se cargue o se conjure se apunta en `Clashing`, con hasta dónde choca o entre las que nunca; si no, `ClashTests` falla. Un ataque de jefe que choque lleva `.clash(lo que quita)`, o `.clashOn(…)` si
     vale también mientras dura. Quien esté en un choque no hace nada más: lo pregunta `Clashes.holds`. Los siete jefes los juega `ClashCheck`: mirar sus líneas `CHOQUE`. Para probar: `/hxh choque` en mitad de un combate de jefe.
+47. **Elementos** (`hatsu/element/`, `docs/DISENO-ELEMENTOS.md`): un Hatsu nuevo que moje, queme, hiele, envenene, sople, electrocute o golpee se apunta en `Elements`, y tiene que dejar de verdad lo que dice (`HatsuTests` lo mira). El elemento lo pone el daño que va dentro de
+    `asHatsu`; quien no hace daño llama a `Elements.touch`. Una combinación es una entrada en `Reaction`, su rama en `strike`, sus números en `elements` y sus textos. **Acompaña, no sustituye:** mirar las líneas `COMBO`. Para probar: `/hxh elemento <cuál>` mirando a alguien.
 
 ## Estado del proyecto (traspaso de sesión)
 

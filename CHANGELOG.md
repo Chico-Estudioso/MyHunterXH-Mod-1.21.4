@@ -15,6 +15,17 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
 
+## [0.92.0] — 2026-12-26 — Lo que llevas encima
+
+**Mojar, quemar, helar y envenenar ya no son solo un efecto: si después llega otro elemento que case, saltan juntos.**
+
+- **Siete combinaciones.** Agua y rayo, *Descarga*. Agua y hielo, *Témpano*. Fuego y agua, *Vapor*. Fuego y viento, *Llamarada*. Hielo y un golpe, *Quiebra*. Veneno y fuego, *Estallido*. Veneno y viento, *Contagio*.
+- **Veinticinco Hatsus llevan elemento**, y los tuyos del Creador también. Se ve en el loadout (H), junto a cada uno.
+- **Sirve lo que ya hay en Minecraft:** la lluvia, una botella de agua, una bola de nieve o un golpe con la barra llena.
+- **El Transmutador** usa el elemento que le tocó en la Copa.
+- **Acompañan a tus Hatsus, no los sustituyen:** cada enemigo aguanta una cada cuatro segundos, y a los jefes les duran un tercio.
+- **Capítulo nuevo en el Libro de Nen**, con la tabla.
+
 ## [0.91.0] — 2026-12-26 — Dos que se cruzan
 
 **Si sueltas un Hatsu cargado justo cuando el otro suelta el suyo, se traban en el aire. Gana quien lleve mejor el compás.**

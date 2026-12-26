@@ -28,6 +28,8 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
   Lo usan Hisoka, Illumi, Pouf y tres enemigos corrientes. Cliente: `InSight`, `PrickOverlay` y `WatcherEyes`. Doc: `DISENO-IN-GYO.md`.
 - **Choque de Hatsus** ✅ (`hatsu/clash/`, sin confirmar en juego): `Clashing` dice qué técnicas chocan y hasta dónde, `Clashes` cuándo, `Clash` lo lleva y `Rhythm` es el compás. Cada bando es un `Side`: persona,
   jefe o rival. Cliente: `client/clash/`. Doc: `DISENO-CHOQUE.md`.
+- **Elementos** ✅ (`hatsu/element/`, sin confirmar en juego): `Elements` dice de qué está hecho cada Hatsu y qué pasa al tocar a alguien; `Reaction`, qué casa con qué; `ElementEvents`, de dónde más sale un
+  elemento. Se ve en el loadout y en el Libro de Nen. Doc: `DISENO-ELEMENTOS.md`.
 - **Progresión** ✅: `NenProgression` (nivel 1-100, curva √), `NenXp`, `HunterRank` (→ ★5 Élite), `SkillTree`.
   Cuánto da cada cosa y sus topes: `BALANCE.md` §14. A qué ritmo se juega: `common/config/Pace`.
 - **Pruebas de estrella** ✅ (sin confirmar en juego): `nen/system/StarTrials` es el único sitio que dice qué pide cada estrella; `nen/StarState` guarda lo hecho en esta vida. Solo para personas.

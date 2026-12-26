@@ -170,6 +170,8 @@ import com.myhunterxh.robe.RobeZone;
 import com.myhunterxh.robe.Robes;
 import com.myhunterxh.robe.Sticker;
 import com.myhunterxh.client.screen.RobeScreen;
+import com.myhunterxh.hatsu.element.Elements;
+import com.myhunterxh.hatsu.element.Reaction;
 import com.myhunterxh.network.CastPosePacket;
 import com.myhunterxh.network.ChargedHatsuPacket;
 import com.myhunterxh.network.ClashPacket;
@@ -245,6 +247,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.imageio.ImageIO;
+import net.minecraft.world.entity.monster.Vindicator;
 
 /**
  * Arranca el cliente de verdad en la CI y le hace fotos ({@code -Dmyhunterxh.clientCheck=<parte>}): las posturas de cada
@@ -376,6 +379,7 @@ public final class ClientCheck {
         }
         if (does("guaridas")) {
             fusion(mc);
+            elements(mc);
             expedition(mc);
             trials(mc);
             wall(mc);
@@ -672,7 +676,7 @@ public final class ClientCheck {
         screen(mc, "libro-recarga", () -> new CardBookScreen(0, "mirror"));
         screen(mc, "libro-jefe", () -> new CardBookScreen(1, "boss_hisoka"));
         screen(mc, "libro-falta", () -> new CardBookScreen(3, "beast_guardian"));
-        for (String page : List.of("you", "types", "techniques", "keys", "bosses", "hunt", "minerals", "nen_ball")) {
+        for (String page : List.of("you", "types", "techniques", "keys", "elements", "bosses", "hunt", "minerals", "nen_ball")) {
             screen(mc, "guia-" + page, () -> new NenGuideScreen(NenType.ENHANCER).page(page));
         }
         screen(mc, "guia-buscar", () -> new NenGuideScreen(NenType.ENHANCER).find("talism"));
@@ -1875,6 +1879,39 @@ public final class ClientCheck {
         }));
         then(20, () -> { });
     }
+
+    /** Las siete combinaciones: uno que lleva el elemento, otro al lado, y lo que se ve al llegarle el segundo. */
+    private static void elements(Minecraft mc) {
+        for (Reaction r : Reaction.values()) {
+            then(4, () -> {
+                inside(mc);
+                server(p -> {
+                    p.server.setDifficulty(Difficulty.NORMAL, true);
+                    for (int i = 0; i < 2; i++) {
+                        var foe = EntityType.VINDICATOR.create(p.serverLevel());
+                        foe.moveTo(p.getX() + 1.2 - 2.6 * i, p.getY(), p.getZ() + 5, 180, 0);
+                        foe.setYHeadRot(180);
+                        foe.setYBodyRot(180);
+                        foe.setNoAi(true);
+                        foe.setPersistenceRequired();
+                        p.serverLevel().addFreshEntity(foe);
+                        if (i == 0) Elements.touch(p, foe, r.on);
+                    }
+                });
+            });
+            then(14, () -> server(p -> vindicators(p).stream().filter(r.on::isOn).findFirst().ifPresentOrElse(
+                    foe -> { if (Elements.touch(p, foe, r.by) != r) error("elementos: no sale " + r.id); }, () -> error("elementos: no se queda " + r.on.id))));
+            then(6, () -> photo(mc, "combo-" + r.id));
+            then(8, () -> server(p -> vindicators(p).forEach(Vindicator::discard)));
+        }
+        then(1, () -> server(p -> {
+            p.removeAllEffects();
+            p.server.setDifficulty(Difficulty.PEACEFUL, true);
+        }));
+        then(10, () -> { });
+    }
+
+    private static List<Vindicator> vindicators(ServerPlayer p) { return p.serverLevel().getEntitiesOfClass(Vindicator.class, p.getBoundingBox().inflate(24)); }
 
     private static void pair(ServerPlayer p, Pair pair, int harmony) {
         INenCapability cap = NenCapabilityProvider.get(p);

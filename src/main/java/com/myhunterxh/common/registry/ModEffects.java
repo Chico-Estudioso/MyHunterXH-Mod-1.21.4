@@ -57,6 +57,13 @@ public final class ModEffects {
                     .addAttributeModifier(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, MyHunterXH.id("nen_fury"), 0.1,
                             net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 
+    /** Lo que deja un golpe de agua o de hielo hasta que le llega otro elemento: hatsu/element. */
+    public static final DeferredHolder<MobEffect, MobEffect> SOAKED = ailment("soaked", 0x2E8BFF);
+    public static final DeferredHolder<MobEffect, MobEffect> CHILLED =
+            EFFECTS.register("chilled", () -> new MobEffect(MobEffectCategory.HARMFUL, 0x9FE8FF) {}
+                    .addAttributeModifier(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, MyHunterXH.id("chilled"), -0.15,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+
     // Lo que dejan los ataques de una fusión. Lo que hace cada nivel está en fusion/Ailment.
     public static final DeferredHolder<MobEffect, MobEffect> BLEEDING = ailment("bleeding", 0xB01824);
     public static final DeferredHolder<MobEffect, MobEffect> OFF_BALANCE = ailment("off_balance", 0xE0B04A);

@@ -8,6 +8,8 @@ import com.myhunterxh.hatsu.HatsuMastery;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.MentorRank;
 import com.myhunterxh.hatsu.TwoStep;
+import com.myhunterxh.hatsu.element.Element;
+import com.myhunterxh.hatsu.element.Elements;
 import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.entity.NenProjectile;
 import com.myhunterxh.nen.ElementAffinity;
@@ -147,7 +149,9 @@ public final class Innate {
     public static void onHit(ServerPlayer p, INenCapability cap, LivingEntity target, DamageSource source) {
         if (target == p || !works(p, cap, InnateAbility.ELEMENTO)) return;
         if (!HatsuTechnique.isCasting() && !(source.getDirectEntity() instanceof NenProjectile)) return;
-        mark(p, target, cap.innate().build().element(), (int) Math.round(value(cap, 1) * 20));
+        ElementAffinity element = cap.innate().build().element();
+        mark(p, target, element, (int) Math.round(value(cap, 1) * 20));
+        if (!HatsuTechnique.casting().equals(Elements.SOURCE)) Elements.touch(p, target, Element.of(element));
     }
 
     private static void mark(ServerPlayer p, LivingEntity target, ElementAffinity element, int ticks) {

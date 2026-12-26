@@ -8,8 +8,8 @@
 
 | | |
 |---|---|
-| **Recién hecho** | El [choque de Hatsus](DISENO-CHOQUE.md) (#323). Antes, el In y el Gyo, versión **0.7.1** (#322) |
-| **Siguiente** | Las propuestas 7 a 11 de la [comparativa](COMPARATIVA-NAMHS.md), en ese orden. Los textos de la 8, la bestia que habla, los confirma el autor |
+| **Recién hecho** | Los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
+| **Siguiente** | Las propuestas 8 a 11 de la [comparativa](COMPARATIVA-NAMHS.md), en ese orden. Los textos de la 8, la bestia que habla, los confirma el autor |
 | **Después** | El creador de personaje y las razas, que el autor se está pensando: no empezar hasta que lo diga · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
 | **Esperando al autor** | **Publicar la primera versión de la 1.21.1.** Recomendada, la [0.7.1](versiones/0.7.1.md), con la etiqueta `v0.7.1` y desde el merge de #322: lleva todo lo de la [0.7.0](versiones/0.7.0.md) y es la que se ha comprobado a fondo. Al publicarla, el `.jar` se compila y se cuelga solo. La 0.64.4 ya está publicada · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T211 |
 
@@ -357,6 +357,16 @@ La propuesta 6 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-CHOQ
 | Q4 | Entre dos personas | 🔀 | #323 |
 | Q5 | Un rival del Coliseo siempre llega a pegar | 🔀 | #323 |
 
+### Bloque 26 — Los elementos
+
+La propuesta 7 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-ELEMENTOS.md`](DISENO-ELEMENTOS.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| EL1 | Qué elemento lleva cada Hatsu, y mojar, quemar, helar y envenenar | 🔀 | #324 |
+| EL2 | Las siete combinaciones | 🔀 | #324 |
+| EL3 | Que se vea: loadout, Libro de Nen y letrero | 🔀 | #324 |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -594,12 +604,23 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T209 | El choque entre jugadores | #323 | 🔀 | Con otra persona, los dos cargando y mirándoos |
 | T210 | Los sonidos del choque | #323 | 🔀 | Soltar, empezar, cada compás y el final |
 | T211 | Encadenar golpes en el Coliseo | #323 | 🔀 | Que el rival se plante y entre si no le dejas pegar |
+| T212 | Las siete combinaciones | #324 | 🔀 | Con Hatsus de verdad: Nova de Escarcha y un golpe, Bola de Nen y Onda de Nen, lluvia y Palma del Rayo. ¿Se entiende qué ha pasado? |
+| T213 | Combinar contra un jefe | #324 | 🔀 | Que ayude sin ser obligatorio |
+| T214 | El elemento de cada Hatsu | #324 | 🔀 | En el loadout (H) y en el Libro de Nen, capítulo «Elementos» |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-26 — Lo que llevas encima (#324)
+
+- **Hecho:** EL1 a EL3. Veinticinco Hatsus llevan elemento, y los del Creador.
+- **Decidido:** una combinación hace un daño fijo que crece con el aura, y cada enemigo aguanta una cada cuatro segundos. Así acompaña a los Hatsus y no los sustituye.
+- **Decidido:** ni la forma híbrida combina ni los enemigos lo hacen contra ti. Entre jugadores, sí.
+- **Pruebas:** `ElementTests` (la tabla, las siete y que los Hatsus lo lleven de verdad) y `HatsuTests` (lo que un Hatsu dice que deja, lo deja).
+- **Sin probar en juego:** T212–T214.
 
 ### 2026-12-26 — Dos que se cruzan (#323)
 

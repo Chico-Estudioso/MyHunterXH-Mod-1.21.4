@@ -546,7 +546,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
                     if (hitEntities.add(e.getUUID())) strike(e, splashDamage);
                 }
             }
-            NenImpact.apply(sl, pos, nenType, owner, damage);
+            HatsuTechnique.asHatsu(technique, () -> NenImpact.apply(sl, pos, nenType, owner, damage));
             if (craterRadius > 0) HatsuImpact.crater(sl, net.minecraft.core.BlockPos.containing(pos), craterRadius);
             else if (impactCrater) HatsuImpact.blast(sl, pos);
             if (impactWitherTicks > 0 && impactWitherRadius > 0.0) {

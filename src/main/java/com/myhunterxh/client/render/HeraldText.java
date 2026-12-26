@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.network.HeraldPacket;
+import com.myhunterxh.network.ReactionPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
@@ -19,21 +20,27 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import java.util.HashMap;
 import java.util.Map;
 
-/** El nombre de un Hatsu propio, en grande sobre quien lo acaba de lanzar. */
+/** Lo que se lee en grande sobre alguien: el nombre del Hatsu propio que acaba de lanzar, o los dos elementos que se le acaban de combinar. */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID, value = Dist.CLIENT)
 public final class HeraldText {
 
     private static final float TIME = 44.0F;
 
-    private record Shout(HeraldPacket said, long start) {}
+    private record Shout(Component text, int color, long start) {}
 
     private static final Map<Integer, Shout> LIVE = new HashMap<>();
 
     private HeraldText() {}
 
     public static void receive(HeraldPacket said) {
+        shout(said.entityId(), Component.literal(said.name()), said.color());
+    }
+
+    public static void receive(ReactionPacket what) { shout(what.entityId(), what.reaction().title(), what.reaction().color); }
+
+    private static void shout(int who, Component text, int color) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null) LIVE.put(said.entityId(), new Shout(said, mc.level.getGameTime()));
+        if (mc.level != null) LIVE.put(who, new Shout(text, color, mc.level.getGameTime()));
     }
 
     @SubscribeEvent
@@ -49,20 +56,21 @@ public final class HeraldText {
         Vec3 cam = event.getCamera().getPosition();
         PoseStack pose = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        for (Shout s : LIVE.values()) {
-            Entity who = mc.level.getEntity(s.said.entityId());
+        for (Map.Entry<Integer, Shout> live : LIVE.entrySet()) {
+            Shout s = live.getValue();
+            Entity who = mc.level.getEntity(live.getKey());
             if (who == null || who == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson()) continue;
             float age = now - s.start, in = Math.min(1.0F, age / 5.0F), out = Math.min(1.0F, (TIME - age) / 12.0F);
             // Entra de golpe, un poco pasado de tamaño, y se va subiendo.
             float size = 0.035F * (in < 1.0F ? in * 1.25F : Math.max(1.0F, 1.25F - (age - 5.0F) * 0.05F));
             int alpha = Math.max(8, Math.round(255 * out));
             Vec3 at = who.getPosition(partial).add(0, who.getBbHeight() + 0.75 + 0.01 * age, 0).subtract(cam);
-            Component text = Component.literal(s.said.name());
+            Component text = s.text;
             pose.pushPose();
             pose.translate(at.x, at.y, at.z);
             pose.mulPose(event.getCamera().rotation());
             pose.scale(size, -size, size);
-            mc.font.drawInBatch(text, -mc.font.width(text) / 2.0F, 0.0F, NenUI.withAlpha(NenUI.lerp(0xFF000000 | s.said.color(), 0xFFFFFFFF, 0.3F), alpha),
+            mc.font.drawInBatch(text, -mc.font.width(text) / 2.0F, 0.0F, NenUI.withAlpha(NenUI.lerp(0xFF000000 | s.color, 0xFFFFFFFF, 0.3F), alpha),
                     false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, alpha / 3 << 24, LightTexture.FULL_BRIGHT);
             pose.popPose();
         }
