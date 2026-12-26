@@ -5,6 +5,7 @@ import com.myhunterxh.boss.BossArena;
 import com.myhunterxh.boss.BossMode;
 import com.myhunterxh.boss.Bosses;
 import com.myhunterxh.boss.fight.BossBrain;
+import com.myhunterxh.client.GroundWait;
 import com.myhunterxh.client.pose.CastPoses;
 import com.myhunterxh.client.render.HeraldText;
 import com.myhunterxh.client.render.Trails;
@@ -219,6 +220,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.awt.Color;
@@ -991,8 +993,10 @@ public final class ClientCheck {
         trial(mc, Realm.FRAGUAS, 90);
         trial(mc, Realm.MAR_COLGANTE, 90);
         trial(mc, Realm.TIERRA_VIVA, 90);
+        then(1, () -> see(mc, 10)); // para que quepa el terreno que pide la foto
         place(mc, Districts.seals(Realm.FRAGUAS).getFirst().id, new Vec3(-5, 4, 9), new Vec3(0, 2, 0));
         place(mc, Districts.seals(Realm.MAR_COLGANTE).getFirst().id, new Vec3(-34, -16, 38), new Vec3(4, -8, 0));
+        then(1, () -> see(mc, 4));
         screen(mc, "pregunta-beyra", () -> new StoryChoiceScreen(new OpenStoryChoicePacket(1, "", "Beyra", "¿Qué hago con la cuenta?",
                 List.of(Component.literal("Dámela. Los cuento yo"), Component.literal("Déjalos descansar"), Component.literal("Sigue tú. Vendré a verte")),
                 List.of(Component.literal("Beyra descansa. La cuenta la llevas tú."), Component.literal("Nadie vuelve a contar. Ya se sabe quiénes eran."),
@@ -1343,6 +1347,7 @@ public final class ClientCheck {
             screen(mc, "agenda-" + t.id, () -> phone().show(t));
         }
         clan(mc);
+        trips(mc);
         stars(mc);
         lesson(mc, Teacher.PAIRO, "sombras");
         lesson(mc, Teacher.ILLUMI, "aguante");
@@ -1463,6 +1468,50 @@ public final class ClientCheck {
         then(20, () -> photo(mc, "clan-colocar"));
         then(1, PlotPlacer::end);
         then(1, () -> see(mc, 4));
+    }
+
+    /** Llegar lejos antes que el terreno, que en la 1.21.1 puede pasar siempre. Se le quita a propósito: por su cuenta solo falta algunas veces. */
+    private static void trips(Minecraft mc) {
+        // Mirando desde un soporte, el cliente no le dice al servidor dónde está y nadie puede corregirlo. Tiene que bastar con GroundWait.
+        then(1, () -> look(mc, new Vec3(0, 3, -6), new Vec3(0, 1, 0)));
+        trip(mc, "desde fuera", true);
+        // Y como se juega, pero sin GroundWait: ahí es el servidor quien no le deja bajar.
+        then(1, () -> {
+            inside(mc);
+            NeoForge.EVENT_BUS.unregister(GroundWait.class);
+        });
+        trip(mc, "solo el servidor", false);
+        then(1, () -> NeoForge.EVENT_BUS.register(GroundWait.class));
+    }
+
+    /** Tres segundos sin el trozo que se pisa, y otro viaje a donde sí llega. Con {@code waits}, ni el cliente baja; sin ella, no baja donde cuenta, que es el servidor. */
+    private static void trip(Minecraft mc, String how, boolean waits) {
+        Vec3[] from = {Vec3.ZERO};
+        double[] seen = {0}, real = {0}; // lo más que baja en el cliente y en el servidor
+        int[] ticks = {0};
+        then(1, () -> {
+            from[0] = mc.player.position();
+            server(p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                Landing.to(p, p.serverLevel(), from[0].x + 300, from[0].y, from[0].z, 0, 0);
+            });
+        });
+        STEPS.add(new Step(0, () -> {
+            if (mc.player.getX() < from[0].x + 200) return false;
+            mc.level.getChunkSource().drop(mc.player.chunkPosition());
+            seen[0] = Math.max(seen[0], from[0].y - mc.player.getY());
+            server(p -> real[0] = Math.max(real[0], from[0].y - p.getY()));
+            return ++ticks[0] >= 60;
+        }, 20 * 30, () -> {
+            MyHunterXH.LOGGER.info("VIAJE {} | {} ticks sin suelo | baja {} en el cliente y {} en el servidor", how, ticks[0], seen[0], real[0]);
+            if (ticks[0] < 60) error("Viaje " + how + ": no se llega");
+            if (waits ? seen[0] > 0.01 : real[0] > 1) error("Viaje " + how + ": se cae " + Math.max(seen[0], real[0]) + " bloques");
+            server(p -> Landing.to(p, p.serverLevel(), from[0].x + 600, from[0].y, from[0].z, 0, 0));
+        }));
+        when(() -> mc.player.getX() > from[0].x + 500 && isGroundLoaded(mc, mc.player.chunkPosition().x, mc.player.chunkPosition().z, 1), SITE_WAIT, () -> {
+            if (mc.player.getX() < from[0].x + 500 || Math.abs(mc.player.getY() - from[0].y) > 0.01) error("Viaje " + how + ": acaba en " + mc.player.position() + " y salía de " + from[0]);
+            server(p -> p.setGameMode(GameType.CREATIVE));
+        });
     }
 
     /** Pone algo en los datos que ve la pantalla, sin tocar los del servidor, y le hace la foto. */
