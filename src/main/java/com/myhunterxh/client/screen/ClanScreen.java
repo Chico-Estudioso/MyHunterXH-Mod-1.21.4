@@ -622,7 +622,8 @@ public class ClanScreen extends PickScreen {
                 if (a[0].equals("tab")) go(a[1], a[2]);
                 else ask(todo);
             }));
-            out.add(new Act(ui("flag"), x + w - 66, listY() + 28, 60, 14, true, () -> this.minecraft.setScreen(flags())));
+            // En la cabecera: al lado del día, lo tapaba.
+            out.add(new Act(ui("flag"), left() + W - 72, top() + 4, 64, 14, true, () -> this.minecraft.setScreen(flags())));
             out.add(new Act(ui("rename"), x + 2 * each, y, each - 2, 16, true, () -> this.minecraft.setScreen(new ClanNameScreen(this, clan.name))));
             out.add(new Act(ui(sure == PURSE ? "sure" : "move"), x + 3 * each, y, each, 16, clan.banner != null, () -> {
                 if (sure != PURSE) note = ui("move_sure");

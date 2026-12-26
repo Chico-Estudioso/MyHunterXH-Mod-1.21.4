@@ -545,6 +545,7 @@ public final class ClientCheck {
             float[] h = hearts[k];
             int shot = k + 1;
             then(1, () -> server(p -> {
+                p.setGameMode(GameType.SURVIVAL); // en creativo no se pinta la vida
                 var max = p.getAttribute(Attributes.MAX_HEALTH);
                 max.removeModifier(MyHunterXH.id("photo"));
                 max.addTransientModifier(new AttributeModifier(MyHunterXH.id("photo"), h[0] - max.getValue(), AttributeModifier.Operation.ADD_VALUE));
@@ -559,6 +560,7 @@ public final class ClientCheck {
             p.setAbsorptionAmount(0);
             p.getAttribute(Attributes.MAX_ABSORPTION).setBaseValue(0);
             p.setHealth(p.getMaxHealth());
+            p.setGameMode(GameType.CREATIVE);
         }));
         // Quien te habla en la historia: llamando, en 3D, sin cara, una voz, un cuaderno, una acotación y lo que toca.
         String[][] said = {{"corredor", "§8[Corredor] §fEs el §cCorazón Carmesí§f. El núcleo viste de rojo; su gente, de púrpura. No roban oro: roban §baura§f."},
