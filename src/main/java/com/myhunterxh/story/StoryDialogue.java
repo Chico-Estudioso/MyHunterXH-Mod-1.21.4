@@ -1,10 +1,7 @@
 package com.myhunterxh.story;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -15,15 +12,12 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Diálogos de historia por chat, a ritmo de lectura: cada línea espera según lo que tarda en leerse la anterior.
+ * Diálogos de la historia, a ritmo de lectura: cada línea espera según lo que tarda en leerse la anterior. Cómo se enseñan lo dice {@link Speech}.
  *
  * <p>Lo que cambia la partida (capítulo, premios) se aplica <b>antes</b> de hablar. Si el jugador se desconecta a
  * media conversación solo se pierden las frases.</p>
  */
 public final class StoryDialogue {
-
-    private static final int MIN_DELAY = 30;
-    private static final int MAX_DELAY = 110;
 
     /** Una línea que decir, o algo que hacer al llegarle el turno. */
     private record Step(String line, Consumer<ServerPlayer> action) {}
@@ -60,10 +54,10 @@ public final class StoryDialogue {
         QUEUES.clear();
     }
 
-    /** Ticks que se tarda en leer una línea. */
-    static int readingTicks(String line) {
-        int letters = line.replaceAll("§.", "").length();
-        return Math.max(MIN_DELAY, Math.min(MAX_DELAY, 16 + letters));
+    /** Que venga la siguiente frase ya. */
+    static void hurry(ServerPlayer p) {
+        Queue q = QUEUES.get(p.getUUID());
+        if (q != null) q.wait = Math.min(q.wait, 1);
     }
 
     static void tick(MinecraftServer server) {
@@ -87,9 +81,7 @@ public final class StoryDialogue {
             } else if (step.action != null) {
                 step.action.accept(p);
             } else {
-                p.sendSystemMessage(Component.literal(step.line));
-                p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.5F, 0.9F);
-                q.wait = readingTicks(step.line);
+                q.wait = Speech.tell(p, step.line);
             }
         }
     }

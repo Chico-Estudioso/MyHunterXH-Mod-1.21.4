@@ -17,7 +17,7 @@ public final class Tutorial {
         if (saved.getBoolean(SEEN + key)) return false;
         saved.putBoolean(SEEN + key, true);
         player.getPersistentData().put(ServerPlayer.PERSISTED_NBT_TAG, saved);
-        player.sendSystemMessage(msg.startsWith("tutorial.") ? Component.translatable(msg) : Component.literal(msg));
+        Speech.tell(player, msg.startsWith("tutorial.") ? Component.translatable(msg) : Component.literal(msg));
         return true;
     }
 }

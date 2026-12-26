@@ -376,6 +376,38 @@ def clash_break(r):
     return room(r, np.tanh(1.5 * (1.5 * thump(t, 0, 200, 38, 0.8) + 1.5 * burst)) + 0.2 * glass, 0.7, 0.3)
 
 
+def phone_ring(r):
+    """El Teléfono: dos timbrazos cortos de tres notas, con el zumbido de quien vibra debajo."""
+    t = time(1.2)
+    out = np.zeros_like(t)
+    for start in (0.0, 0.52):
+        for i, f in enumerate((1318, 1760, 1568)):
+            out += 0.5 * bell(t, start + 0.09 * i, f, 0.22, ((1, 1.0), (2, 0.35), (3, 0.12)))
+        buzz = np.where((t > start) & (t < start + 0.34), 1.0, 0.0)
+        out += 0.12 * tone(np.full_like(t, 155), "triangle") * np.convolve(buzz, np.ones(400) / 400, "same")
+    return room(r, out, 0.15, 0.08)
+
+
+def phone_pick(r):
+    """Descuelga: un clic y un soplo de línea."""
+    t = time(0.22)
+    return room(r, 0.7 * bell(t, 0, 1480, 0.06) + 0.5 * bell(t, 0.05, 1976, 0.08) + 0.15 * breath(r, t, 2400, 0.8) * np.exp(-t * 18), 0.1, 0.1)
+
+
+def phone_hang(r):
+    """Cuelga: dos notas que bajan."""
+    t = time(0.4)
+    return room(r, 0.8 * bell(t, 0, 988, 0.12) + 0.8 * bell(t, 0.11, 659, 0.18), 0.12, 0.1)
+
+
+def voice(r):
+    """Una sílaba sin letras: grave, redonda y muy corta. El tono lo pone el juego, distinto para cada persona."""
+    t = time(0.085)
+    f = curve(t, (0, 250), (0.03, 285), (0.085, 235))
+    throat = tone(f, "saw") * 0.55 + tone(f * 2.02) * 0.4 + tone(f * 3.4) * 0.16
+    return throat * curve(t, (0, 0), (0.012, 1), (0.045, 0.75), (0.085, 0))
+
+
 # Ruta del archivo: (función, semilla, volumen). El volumen es el de la media del sonido, en decibelios: así
 # unos no tapan a otros, y lo que suena a menudo va más bajo.
 SOUNDS = {
@@ -392,6 +424,7 @@ SOUNDS = {
     "fusion/strike1": (strike, 33, -19), "fusion/strike2": (strike, 34, -19), "fusion/strike3": (strike, 35, -19),
     "hatsu/clash_ready": (clash_ready, 41, -21), "hatsu/clash_start": (clash_start, 42, -16),
     "hatsu/clash_beat": (clash_beat, 43, -20), "hatsu/clash_break": (clash_break, 44, -15),
+    "phone/ring": (phone_ring, 51, -20), "phone/pick": (phone_pick, 52, -24), "phone/hang": (phone_hang, 53, -23), "speech/voice": (voice, 54, -22),
     "fusion/heavy_ready": (heavy_ready, 36, -21), "fusion/heavy_hit": (heavy_hit, 37, -15),
 }
 

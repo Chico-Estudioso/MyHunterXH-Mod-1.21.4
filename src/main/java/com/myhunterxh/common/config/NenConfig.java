@@ -255,6 +255,7 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue bossStaggerGuard;
 
     public final ModConfigSpec.BooleanValue singleRowHearts;
+    public final ModConfigSpec.BooleanValue storyCalls;
     public final ModConfigSpec.BooleanValue castAnimations;    // postura del cuerpo al cargar y lanzar
 
     // Atributos del Cazador (Ficha)
@@ -2154,6 +2155,8 @@ public final class NenConfig {
                 .define("cast_animations", true);
         singleRowHearts = b.comment("Con mas de diez corazones, una sola fila que cambia de color cada diez.")
                 .define("single_row_hearts", true);
+        storyCalls = b.comment("Quien te habla en la historia sale en 3D a la derecha y, si no esta contigo, te llama. Si no, por el chat.")
+                .define("story_calls", true);
         fusionScreen = b.comment("Efectos de pantalla de la fusion: el mundo en gris con el tiempo parado, la imagen que ondula y el aire que se dobla.")
                 .define("fusion_screen_effects", true);
         b.pop();

@@ -5,10 +5,10 @@ import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.story.Speech;
 import com.myhunterxh.story.StoryChoices;
 import com.myhunterxh.story.StoryPlaces;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -86,10 +86,8 @@ final class AuctionEncounter extends UnderworldEncounter {
             }
         }
         fighting = true;
-        p.sendSystemMessage(Component.literal(
-                Voices.scene("Se apagan las luces. Cuando vuelven, todos los guardias visten de púrpura.")));
-        p.sendSystemMessage(Component.literal(
-                Retold.text(p, "subasta_apagon", Voices.arteria("Que nadie se mueva. El corazón tiene sed."))));
+        Speech.tell(p, Voices.scene("Se apagan las luces. Cuando vuelven, todos los guardias visten de púrpura."));
+        Speech.tell(p, Retold.text(p, "subasta_apagon", Voices.arteria("Que nadie se mueva. El corazón tiene sed.")));
     }
 
     @Override

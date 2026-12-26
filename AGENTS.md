@@ -143,6 +143,8 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 51. **Gestos rápidos, corazones y estandarte** (`docs/DISENO-AJUSTES.md`): algo que salte agachado y con clic derecho se pregunta antes a `nen/QuickUse`, que es donde se apaga, y no se come el clic si no hace nada. Una Mau nueva se apunta en
     `CastFocus.BY_MAU`; un gesto nuevo, en `CastFocus`, en `art_templates/player_animations/generar.py` y en la foto `quick` de `ClientCheck`. Un gesto nunca frena un golpe. Cómo se pinta la vida lo dice solo `HeartRow`. El estandarte del clan es
     `company/Flag` y lo cuelga `Works.hang`: un edificio nuevo dice en su plano de dónde, con `flag(x, y, z, cara)`, o `AdjustTests` falla.
+52. **Quién habla y cómo** (`docs/DISENO-LLAMADAS.md`): una frase de la historia se dice con `story/Speech.tell` o, si son varias, con `StoryDialogue.play`; nunca con `sendSystemMessage`. La línea empieza por su nombre, `§6[Netero] §f…`, y quien no
+    esté en `story/Speaker` hace fallar a `SpeechTests`. Sin nombre es una acotación. Si después de hablar se abre una pantalla, va en el `after` de `play`: con una abierta, lo dicho espera. Los gritos de un jefe en combate siguen en el chat.
 
 ## Estado del proyecto (traspaso de sesión)
 

@@ -35,7 +35,7 @@ import java.util.function.BiConsumer;
 public final class ActFour {
 
     /** Cómo se llamaba el Primero. */
-    private static final String IVEN = "Iven";
+    public static final String IVEN = "Iven";
     /** A cuántos bloques de la Boca habla Beyra. */
     private static final double EDGE = 100;
     /** Ticks que tarda en volver a preguntar si se cierra la pregunta sin contestar. */

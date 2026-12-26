@@ -3,6 +3,7 @@ package com.myhunterxh.items;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.network.OpenHunterPhonePacket;
+import com.myhunterxh.network.SpeechLogPacket;
 import com.myhunterxh.phone.HunterPhone;
 import com.myhunterxh.phone.PhoneContacts;
 import net.minecraft.network.chat.Component;
@@ -41,6 +42,7 @@ public class HunterPhoneItem extends Item {
             INenCapability cap = NenCapabilityProvider.get(sp);
             String contacts = com.myhunterxh.phone.PhonePlayerContacts.namesCsv(sp.getServer(), cap);
             String bestiary = String.join(",", cap.getBestiaryDiscovered());
+            PacketDistributor.sendToPlayer(sp, new SpeechLogPacket(cap.speech().save()));
             PacketDistributor.sendToPlayer(sp, new OpenHunterPhonePacket(
                     PhoneContacts.unlockedCsv(cap), contacts, bestiary,
                     com.myhunterxh.story.StoryGuide.encode(cap)));

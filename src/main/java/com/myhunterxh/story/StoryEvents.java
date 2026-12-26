@@ -81,6 +81,7 @@ public final class StoryEvents {
         if (event.getEntity() instanceof ServerPlayer p) {
             StoryEncounters.forget(p);
             StoryDialogue.clear(p);
+            Speech.forget(p);
             StoryChoices.clear(p);
             StoryPlaces.forget(p);
         }
@@ -91,6 +92,7 @@ public final class StoryEvents {
         IntroSequence.endAll();
         StoryEncounters.endAll();
         StoryDialogue.clearAll();
+        Speech.forgetAll();
         StoryChoices.clearAll();
         StoryPlaces.forgetAll();
     }

@@ -56,7 +56,7 @@ public final class Rebirth {
             "hunterClan", "personalityLeaning", "characterCreated", "hunterRole", "rolePrestige",
             // Lo que ha visto y conseguido
             "bestiaryDiscovered", "completedAchievements", "renRecordTicks", "sparWins", "meditationXpTotal",
-            "arenaFloor", "missionsCompleted", "ownedCards", "phoneContacts", "islandTraining", "hunt", "prestige", "expedition", "nameless", "robe", "fusion", "coliseum",
+            "arenaFloor", "missionsCompleted", "ownedCards", "phoneContacts", "islandTraining", "hunt", "prestige", "expedition", "nameless", "robe", "fusion", "coliseum", "speech",
             // Cómo le gusta jugar
             "quickOff");
 

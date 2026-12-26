@@ -11,6 +11,7 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.AuraEye;
 import com.myhunterxh.particle.WaveParticleOptions;
+import com.myhunterxh.story.Speech;
 import com.myhunterxh.story.StoryEncounter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -168,7 +169,7 @@ final class PrimeroEncounter extends StoryEncounter {
     }
 
     private static void say(ServerPlayer p, String line) {
-        p.sendSystemMessage(Component.literal(PalaceStory.first(line)));
+        Speech.tell(p, PalaceStory.first(line));
         p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.6F, 0.6F);
     }
 

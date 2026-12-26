@@ -25,6 +25,7 @@ import com.myhunterxh.client.screen.HuntmasterScreen;
 import com.myhunterxh.client.screen.StarTrialScreen;
 import com.myhunterxh.coliseum.Coliseum;
 import com.myhunterxh.coliseum.ColiseumTravel;
+import com.myhunterxh.client.speech.ClientSpeech;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.config.Pace;
 import com.myhunterxh.company.Building;
@@ -80,6 +81,7 @@ import com.myhunterxh.expedition.WallCall;
 import com.myhunterxh.network.ExpeditionSyncPacket;
 import com.myhunterxh.network.OpenContinentMapPacket;
 import com.myhunterxh.network.PartyPacket;
+import com.myhunterxh.story.Speech;
 import com.myhunterxh.story.StoryDialogue;
 import com.myhunterxh.story.StoryEncounters;
 import com.myhunterxh.entity.NenMentor;
@@ -558,6 +560,20 @@ public final class ClientCheck {
             p.getAttribute(Attributes.MAX_ABSORPTION).setBaseValue(0);
             p.setHealth(p.getMaxHealth());
         }));
+        // Quien te habla en la historia: llamando, en 3D, sin cara, una voz, un cuaderno, una acotación y lo que toca.
+        String[][] said = {{"corredor", "§8[Corredor] §fEs el §cCorazón Carmesí§f. El núcleo viste de rojo; su gente, de púrpura. No roban oro: roban §baura§f."},
+                {"primero", "§5[El Primero] §fLadrones, reyes, hormigas. Todos lo usaron para ser más. Tú también. No pasa nada."},
+                {"voz", "§7[Voz de la isla] §fHas tardado."}, {"cuaderno", "§e[Cuaderno de Dorn] §rDía 1. Somos ciento cuarenta y nueve. Beyra dice que las Puertas ya estaban abiertas."},
+                {"acotacion", "§8§o(Se apagan las luces. Cuando vuelven, todos los guardias visten de púrpura.)"},
+                {"toca", "§8[Objetivo] §fLlama a Killua Zoldyck para que venga. Pasa su prueba y te enseñará tu primer Hatsu."},
+                {"netero", "§6[Netero] §fHola. No nos conocemos, creo. Pero esa mirada sí la he visto antes. Nadie va a acordarse de ti. Es lo más parecido a la libertad que conozco."}};
+        for (String[] line : said) {
+            then(1, () -> { ClientSpeech.clear(); server(p -> Speech.tell(p, line[1])); });
+            if (line[0].equals("netero")) then(14, () -> photo(mc, "habla-llamada"));
+            then(line[0].equals("netero") ? 62 : 45, () -> photo(mc, "habla-" + line[0]));
+            then(line[0].equals("netero") ? 130 : 0, () -> { if (line[0].equals("netero")) photo(mc, "habla-netero-fin"); });
+        }
+        then(1, ClientSpeech::clear);
         // El cartel grande con el nombre más largo del Continente: entero, no cortado por los lados.
         then(1, () -> {
             mc.gui.setTimes(0, 14, 0);
@@ -624,7 +640,7 @@ public final class ClientCheck {
         screen(mc, "creador-cadena", () -> creator(HatsuCreatorScreen.Tab.EFFECTS, 17, HatsuCastMode.INSTANT,
                 List.of(CustomEffect.CHAIN, CustomEffect.DASH), List.of(Counterpart.NEN_FAST, Counterpart.LOW_HP_ONLY)));
         screen(mc, "logros", AchievementsScreen::new);
-        String[] tabs = {"telefono", "telefono-gps", "telefono-encargo", "telefono-tarjeta", "telefono-jugadores", "telefono-bestiario", "telefono-coliseo"};
+        String[] tabs = {"telefono", "telefono-mensajes", "telefono-gps", "telefono-encargo", "telefono-tarjeta", "telefono-jugadores", "telefono-bestiario", "telefono-coliseo"};
         for (int i = 0; i < tabs.length; i++) {
             int tab = i;
             screen(mc, tabs[i], () -> phone().tab(tab));
@@ -703,7 +719,7 @@ public final class ClientCheck {
         then(1, () -> server(p -> HunterContracts.accept(p, HunterContracts.Category.MASS)));
         then(6, () -> { });
         screen(mc, "contrato-en-curso", MissionBoardScreen::new);
-        screen(mc, "telefono-encargo-activo", () -> phone().tab(2));
+        screen(mc, "telefono-encargo-activo", () -> phone().tab(3));
         screen(mc, "roles", RoleSelectScreen::new);
         screen(mc, "personaje", CharacterCreationScreen::new);
         screen(mc, "personaje-clan", () -> new CharacterCreationScreen().step(1, 1));
@@ -1817,7 +1833,7 @@ public final class ClientCheck {
         }));
         then(10, () -> inside(mc));
         screen(mc, "coliseo", ColiseumScreen::new);
-        screen(mc, "telefono-coliseo-dentro", () -> phone().tab(6));
+        screen(mc, "telefono-coliseo-dentro", () -> phone().tab(7));
         then(5, () -> server(HeavensArena::requestBout));
         then(40, () -> {
             if (mc.player.getY() < arena.getY() + 10) error("En el Coliseo no se sube a la pista");
@@ -2023,9 +2039,9 @@ public final class ClientCheck {
             if (ClientParty.others().size() != 3 || !ClientParty.iLead()) error("el grupo no se cuenta bien");
             photo(mc, "grupo");
         });
-        screen(mc, "telefono-grupo", () -> phone().tab(4));
+        screen(mc, "telefono-grupo", () -> phone().tab(5));
         then(1, () -> ClientParty.receive(new PartyPacket("Marea", false, List.of())));
-        screen(mc, "telefono-invitacion", () -> phone().tab(4));
+        screen(mc, "telefono-invitacion", () -> phone().tab(5));
         then(1, () -> ClientParty.receive(new PartyPacket("", false, List.of())));
     }
 
@@ -2053,7 +2069,7 @@ public final class ClientCheck {
             if (kind == HappeningKind.WANTED) {
                 then(1, () -> PacketDistributor.sendToServer(new PhoneActionPacket("gps:happening")));
                 then(8, () -> { if (ClientNenData.gpsTarget() == null) error("el Teléfono no marca el suceso"); });
-                screen(mc, "telefono-suceso", () -> phone().tab(1));
+                screen(mc, "telefono-suceso", () -> phone().tab(2));
             }
             then(2, () -> server(Happenings::drop));
             then(6, () -> { if (ClientHappening.kind() != null || ClientNenData.gpsTarget() != null) error("el suceso se queda apuntado"); });

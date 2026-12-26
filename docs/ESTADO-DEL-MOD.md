@@ -38,6 +38,8 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
   hacer caso a `Townsfolk`. La mochila la guarda `Clans`. Se pide y se despide en la ficha de `ClanScreen`. Doc: `DISENO-ACOMPANANTE.md`.
 - **Interruptores y corazones** ✅ (sin confirmar en juego): `nen/QuickUse` dice si la Mau y el Shu están apagados y `shu/ShuTouch` qué se puede recubrir. `nen/system/HeartRow` reparte la vida en una fila de colores
   y `client/hud/HeartOverlay` la pinta. Doc: `DISENO-AJUSTES.md`.
+- **Las llamadas** ✅ (sin confirmar en juego): todo lo que se dice en la historia pasa por `story/Speech`, que decide si te llaman o te hablan en persona y lo guarda en `SpeechLog`. Quién es cada voz, en `story/Speaker`. Lo
+  enseña `client/speech/` y se vuelve a leer en la pestaña *Mensajes* del Teléfono. Doc: `DISENO-LLAMADAS.md`.
 - **Progresión** ✅: `NenProgression` (nivel 1-100, curva √), `NenXp`, `HunterRank` (→ ★5 Élite), `SkillTree`.
   Cuánto da cada cosa y sus topes: `BALANCE.md` §14. A qué ritmo se juega: `common/config/Pace`.
 - **Pruebas de estrella** ✅ (sin confirmar en juego): `nen/system/StarTrials` es el único sitio que dice qué pide cada estrella; `nen/StarState` guarda lo hecho en esta vida. Solo para personas.
@@ -271,6 +273,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - `DISENO-FORMA-HIBRIDA.md` — fundirse con una bestia de Nen. Los ataques están hechos; el cuerpo espera a Blockbench.
 - `DISENO-SHU-APLICACIONES.md`, `DISENO-SHU-ORERUTI.md` — Shu.
 - `DISENO-AJUSTES.md` — apagar la Mau y el Shu, sus gestos, los corazones y el estandarte del clan.
+- `DISENO-LLAMADAS.md` — la historia contada en 3D y por Teléfono.
 - `HATSU_MECHANICS.md` — qué hace, cuánto cuesta y cuánto daña cada Hatsu, medido. `HATSU_DESIGN.md` — cómo deberían verse.
 - `PENDIENTE-TESTEO-HATSUS.md` — lo que falta de su aspecto.
 - `TEXTURAS-PENDIENTES.md`, `ART_CHECKLIST.md` — arte pendiente.

@@ -15,6 +15,19 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
 
+## [0.98.0] — 2026-12-26 — Las llamadas
+
+**La historia sale del chat: quien te habla aparece en 3D y, si no está contigo, te llama por Teléfono.**
+
+- **Suena, sale quién es y te habla** mientras sigues a lo tuyo. No para el juego ni hay que descolgar.
+- **El texto se va escribiendo** y cada persona tiene su voz. Con Intro pasas a la siguiente frase; la tecla se cambia en los controles.
+- **Lo que tienes que hacer se apunta en el mismo sitio:** *Qué toca ahora*.
+- **Pestaña Mensajes en el Teléfono:** vuelve a leer lo que te han dicho. Se conserva al renacer.
+- Si te hablan con una pantalla abierta, espera a que la cierres.
+- Quien lo prefiera como antes, en el chat: `story_calls`.
+
+**Arreglado:** el examinador explicaba el examen con el test ya abierto delante.
+
 ## [0.97.0] — 2026-12-26 — Interruptores, gestos, corazones y estandarte
 
 **Cuatro cosas pequeñas que se notan todo el rato.**

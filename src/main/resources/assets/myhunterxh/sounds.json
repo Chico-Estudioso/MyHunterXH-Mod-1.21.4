@@ -197,6 +197,34 @@
       "myhunterxh:hatsu/clash_start"
     ]
   },
+  "phone.ring": {
+    "category": "voice",
+    "subtitle": "subtitles.myhunterxh.phone.ring",
+    "sounds": [
+      "myhunterxh:phone/ring"
+    ]
+  },
+  "phone.pick": {
+    "category": "voice",
+    "subtitle": "subtitles.myhunterxh.phone.pick",
+    "sounds": [
+      "myhunterxh:phone/pick"
+    ]
+  },
+  "phone.hang": {
+    "category": "voice",
+    "subtitle": "subtitles.myhunterxh.phone.hang",
+    "sounds": [
+      "myhunterxh:phone/hang"
+    ]
+  },
+  "speech.voice": {
+    "category": "voice",
+    "subtitle": "subtitles.myhunterxh.speech.voice",
+    "sounds": [
+      "myhunterxh:speech/voice"
+    ]
+  },
   "hatsu.clash.beat": {
     "category": "player",
     "subtitle": "subtitles.myhunterxh.hatsu.clash.beat",

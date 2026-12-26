@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| **Recién hecho** | Fase 1 del bloque de razas y mundo: [interruptores, gestos, corazones y estandarte del clan](DISENO-AJUSTES.md) (#327). Antes, la [marca de caza](DISENO-CAZA-Y-PRESTIGIO.md#la-marca-de-caza): eliges a qué presa vas (#326). Antes, [alguien de tu clan va contigo](DISENO-ACOMPANANTE.md) y [un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
-| **Siguiente** | La [fase 2](PROPUESTA-RAZAS-Y-MUNDO.md#en-qué-orden): llamadas del Teléfono en 3D. Después, estructuras y texturas viejas (3), escuadrones (4) y el mundo entre Pórpora y el Continente (5). Ninguna toca la historia |
+| **Recién hecho** | Fase 2 del bloque de razas y mundo: [las llamadas](DISENO-LLAMADAS.md), la historia en 3D y fuera del chat (#PR2). Antes, la fase 1: [interruptores, gestos, corazones y estandarte del clan](DISENO-AJUSTES.md) (#327). Antes, la [marca de caza](DISENO-CAZA-Y-PRESTIGIO.md#la-marca-de-caza): eliges a qué presa vas (#326). Antes, [alguien de tu clan va contigo](DISENO-ACOMPANANTE.md) y [un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
+| **Siguiente** | La [fase 3](PROPUESTA-RAZAS-Y-MUNDO.md#en-qué-orden): estructuras y texturas viejas. Después, escuadrones (4) y el mundo entre Pórpora y el Continente (5). Ninguna toca la historia |
 | **Después** | Fases 6 a 11: razas, tu origen y lo demás. **No empezar lo que dependa de una decisión sin confirmar** · la escena de la R2, en cuanto confirme L2–L5 · la bestia que habla ([borrador](GUION-BESTIAS.md)) · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench |
-| **Esperando al autor** | Siete de las [doce decisiones](PROPUESTA-RAZAS-Y-MUNDO.md#lo-que-necesito-que-decidas) de razas y mundo: R4 y R6–R11. **Recordarle la R7** al acabar un bloque grande, como pidió · L2–L6 del [primer renacer](GUION-PRIMER-RENACER.md) · que avise para preparar el próximo ejecutable: hasta entonces se sigue en la 1.21.1 sin publicar (2026-12-26) · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T240 |
+| **Esperando al autor** | Siete de las [doce decisiones](PROPUESTA-RAZAS-Y-MUNDO.md#lo-que-necesito-que-decidas) de razas y mundo: R4 y R6–R11. **Recordarle la R7** al acabar un bloque grande, como pidió · L2–L6 del [primer renacer](GUION-PRIMER-RENACER.md) · que avise para preparar el próximo ejecutable: hasta entonces se sigue en la 1.21.1 sin publicar (2026-12-26) · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T246 |
 
 ## Cómo se lee
 
@@ -421,6 +421,18 @@ Fase 1 del bloque de [razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md). Diseño: [`DIS
 | AJ3 | Los corazones en una fila que cambia de color | 🔀 | #327 |
 | AJ4 | El estandarte del clan, hecho en el telar y colgado en todos sus edificios | 🔀 | #327 |
 
+### Bloque 32 — Las llamadas
+
+Fase 2 del bloque de [razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md). Diseño: [`DISENO-LLAMADAS.md`](DISENO-LLAMADAS.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| LL1 | Quien habla en la historia sale en 3D y el texto se va escribiendo, sin parar el juego | 🔀 | #PR2 |
+| LL2 | Si no está delante, suena el Teléfono | 🔀 | #PR2 |
+| LL3 | Intro para pasar de frase, sin saltarse nada | 🔀 | #PR2 |
+| LL4 | Pestaña Mensajes: lo dicho se puede volver a leer | 🔀 | #PR2 |
+| LL5 | Timbre, descolgar, colgar y una voz con su tono para cada persona | 🔀 | #PR2 |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -687,12 +699,29 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T238 | El gesto del Shu | #327 | 🔀 | Recubrir una espada y atacar a medias: el golpe no espera |
 | T239 | Muchos corazones | #327 | 🔀 | Con más de diez, y luego con más de veinte. ¿Se entiende el color? ¿Se lee el número? |
 | T240 | El estandarte del clan | #327 | 🔀 | Hacer uno en el telar y elegirlo en la Sede. Mirar las fachadas y dentro de una casa. En un clan que ya existía, también |
+| T241 | Te llama Gon | #PR2 | 🔀 | En una partida nueva, tras el examen. ¿Se ve bien quién es? ¿Tapa algo? ¿Da tiempo a leer? |
+| T242 | Pasar de frase | #PR2 | 🔀 | Con Intro, en una conversación larga. ¿Estorba esa tecla? |
+| T243 | Hablar en persona | #PR2 | 🔀 | Con alguien de la historia delante: no tiene que sonar el Teléfono |
+| T244 | Hablar en mitad de algo | #PR2 | 🔀 | Con el inventario abierto cuando te hablan: al cerrarlo, sigue donde iba |
+| T245 | Pestaña Mensajes | #PR2 | 🔀 | Volver a leer una conversación. También después de renacer |
+| T246 | Las voces | #PR2 | 🔀 | ¿Gusta el soniquete al escribirse el texto, o cansa? ¿Y el timbre? |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-26 — Las llamadas (#PR2)
+
+- **Hecho:** LL1 a LL5, la segunda fase del bloque. Todo lo que se decía por el chat en la historia pasa por el mismo sitio: `story/Speech`.
+- **No cambia ni una frase.** Solo cómo se cuentan.
+- **Decidido:** no hay que descolgar. Una llamada que hay que coger, en mitad de una pelea, acaba perdida.
+- **Decidido:** con una pantalla abierta, espera. Antes, lo dicho con el inventario abierto pasaba de largo.
+- **Decidido:** lo que gritan los jefes en plena pelea sigue en el chat.
+- **Arreglado de paso:** el examinador explicaba el examen con el test ya abierto delante. Ahora habla y luego se abre.
+- **Pruebas:** `SpeechTests` lee los nombres del propio código: si alguien nuevo habla y no está en `Speaker`, la CI falla.
+- **Sin probar en juego:** T241–T246.
 
 ### 2026-12-26 — Interruptores, gestos, corazones y estandarte (#327)
 

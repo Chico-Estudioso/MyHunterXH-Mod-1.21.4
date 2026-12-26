@@ -22,8 +22,6 @@ import com.myhunterxh.story.underworld.UnderworldChapter;
 import com.myhunterxh.story.underworld.UnderworldEnding;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 
 import java.util.Locale;
 
@@ -39,6 +37,8 @@ public final class StoryGuide {
     private static final int EXAM = 0xFF6FCF6F, UNDERWORLD = 0xFFE0263C, ISLAND = 0xFF44D6A8, PALACE = 0xFFF2EAD0, CONTINENT = 0xFFE0A95C;
     private static final String WAITING = "_rango";
     private static final String SEEN = "myhunterxh_story_step";
+    /** Lo que va delante de lo que toca hacer. */
+    public static final String NEXT = "§8[Objetivo] §f";
 
     private StoryGuide() {}
 
@@ -238,13 +238,9 @@ public final class StoryGuide {
         saved.putString(SEEN, now.key);
         p.getPersistentData().put(ServerPlayer.PERSISTED_NBT_TAG, saved);
         if (now.key.startsWith("a1_") && cap.getStoryStage() < 1) return;
-        boolean call = now.key.equals("a1_gon") || now.key.equals("a1_netero");
         // El arco 2 ya anuncia sus capítulos: aquí solo falta avisar de que has llegado al rango que pedía uno.
         if (now.key.startsWith("a2_") && !before.equals(now.key + WAITING)) return;
-        call |= now.key.startsWith("a2_");
-        p.sendSystemMessage(Component.literal((call ? "§b[Teléfono] §f" : "§8[Objetivo] §f") + now.text));
-        p.playNotifySound(call ? SoundEvents.NOTE_BLOCK_BELL.value() : SoundEvents.AMETHYST_BLOCK_CHIME,
-                SoundSource.PLAYERS, 0.7F, call ? 1.6F : 1.0F);
+        Speech.tell(p, NEXT + now.text);
     }
 
     /** Para mandarlo al Teléfono en una sola cadena. */

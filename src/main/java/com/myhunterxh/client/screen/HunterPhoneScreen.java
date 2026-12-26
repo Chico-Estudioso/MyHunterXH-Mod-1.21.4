@@ -4,6 +4,8 @@ import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.happening.ClientHappening;
 import com.myhunterxh.client.party.ClientParty;
 import com.myhunterxh.client.party.PartyOverlay;
+import com.myhunterxh.client.speech.ClientSpeech;
+import com.myhunterxh.client.speech.SpeechOverlay;
 import com.myhunterxh.client.ui.GuiActor;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.config.NenConfig;
@@ -26,6 +28,8 @@ import com.myhunterxh.party.Parties;
 import com.myhunterxh.phone.Bestiary;
 import com.myhunterxh.phone.PhoneContacts;
 import com.myhunterxh.phone.Visits;
+import com.myhunterxh.story.Speaker;
+import com.myhunterxh.story.SpeechLog;
 import com.myhunterxh.story.StoryGuide;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
@@ -45,7 +49,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Teléfono de Cazador: contactos, GPS, el encargo que llevas, tu tarjeta digital, otros jugadores y el bestiario. Siempre la
+ * Teléfono de Cazador: contactos, lo que te han dicho, GPS, el encargo que llevas, tu tarjeta digital, otros jugadores y el bestiario. Siempre la
  * misma forma: lista a la izquierda y, a la derecha, a quién o qué has elegido en 3D.
  */
 public class HunterPhoneScreen extends PickScreen {
@@ -53,7 +57,7 @@ public class HunterPhoneScreen extends PickScreen {
     private static final int CYAN = 0xFF55CCFF;
     private static final int GRID = 0x1255CCFF;
 
-    private enum Tab { CONTACTS, GPS, CONTRACT, CARD, PLAYERS, INTEL, COLISEUM }
+    private enum Tab { CONTACTS, MESSAGES, GPS, CONTRACT, CARD, PLAYERS, INTEL, COLISEUM }
 
     private static final int LOVE = 0xFFE08CFF;
 
@@ -148,6 +152,7 @@ public class HunterPhoneScreen extends PickScreen {
     protected int count() {
         return switch (tab) {
             case CONTACTS -> people.size();
+            case MESSAGES -> ClientSpeech.log().entries().size();
             case GPS -> places().size();
             case PLAYERS -> players().size();
             case INTEL -> Bestiary.all().size();
@@ -166,7 +171,7 @@ public class HunterPhoneScreen extends PickScreen {
     protected int listW() { return 150; }
 
     @Override
-    protected int rowH() { return tab == Tab.INTEL ? 17 : 23; }
+    protected int rowH() { return tab == Tab.INTEL ? 17 : tab == Tab.MESSAGES ? 26 : 23; }
 
     @Override
     protected void head(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY) {
@@ -187,6 +192,7 @@ public class HunterPhoneScreen extends PickScreen {
             lines(g, !been ? ColiseumPanel.tr("first_walk") : wait > 0 ? ColiseumPanel.tr("wait", (wait + 59) / 60) : ColiseumPanel.tr("ready"),
                     x + ColiseumPanel.STAGE_W + 12, ty, w - ColiseumPanel.STAGE_W - 12, 4, been && wait == 0 ? GOOD : DIM);
         }
+        if (tab == Tab.MESSAGES && count() == 0) g.drawCenteredString(this.font, tr("messages.none"), l + W / 2, t + 104, DIM);
         if (tab == Tab.PLAYERS) {
             boolean nobody = players().isEmpty();
             if (nobody) g.drawCenteredString(this.font, tr("players.none"), l + W / 2, t + 104, TEXT);
@@ -246,6 +252,16 @@ public class HunterPhoneScreen extends PickScreen {
                 NenUI.fitText(g, this.font, name(p), x + 8, ty, w - 16 - this.font.width(note), p.open() ? on ? GOLD : TEXT : OFF);
                 g.drawString(this.font, note, x + w - 5 - this.font.width(note), ty, LOVE, false);
             }
+            case MESSAGES -> {
+                Message m = message(i);
+                cell(g, x, y, w, h, on, hover, m.color());
+                String from = m.from().call() ? "✆" : "";
+                NenUI.fitText(g, this.font, m.name(), x + 8, y + 3, w - 16 - this.font.width(from), on ? GOLD : m.color());
+                g.drawString(this.font, from, x + w - 5 - this.font.width(from), y + 3, CYAN, false);
+                String words = m.words().replaceAll("§.", "");
+                boolean fits = this.font.width(words) <= w - 12;
+                g.drawString(this.font, fits ? words : this.font.plainSubstrByWidth(words, w - 18) + "…", x + 8, y + 13, DIM, false);
+            }
             case GPS -> {
                 Place p = place(i);
                 cell(g, x, y, w, h, on, hover, p.color());
@@ -270,6 +286,25 @@ public class HunterPhoneScreen extends PickScreen {
             }
             default -> { }
         }
+    }
+
+    private record Message(SpeechLog.Entry from, Component name, String words) {
+        int color() { return 0xFF000000 | from.color(); }
+    }
+
+    /** Lo último, arriba. */
+    private Message message(int i) {
+        List<SpeechLog.Entry> all = ClientSpeech.log().entries();
+        SpeechLog.Entry e = all.get(Math.max(0, all.size() - 1 - i));
+        Component line = null;
+        try {
+            line = Component.Serializer.fromJson(e.text(), this.minecraft.level.registryAccess());
+        } catch (RuntimeException bad) {
+            // Guardada por una versión que la escribía de otra manera: se queda en blanco.
+        }
+        String text = line == null ? "" : line.getString(), who = Speaker.nameIn(text, e.name());
+        return new Message(e, e.kind() == Speaker.Kind.NEXT ? Component.translatable("speech.myhunterxh.next")
+                : e.kind() == Speaker.Kind.SCENE ? tr("messages.scene") : Component.literal(who), Speaker.words(text));
     }
 
     /** Primero tu grupo, luego la agenda y al final quien más esté conectado. */
@@ -314,6 +349,22 @@ public class HunterPhoneScreen extends PickScreen {
         switch (tab) {
             case CONTACTS -> {
                 contact(g, people.get(i), x, y, w, h, mouseX, mouseY);
+            }
+            case MESSAGES -> {
+                Message m = message(i);
+                boolean face = m.from().kind() == Speaker.Kind.PERSON && !m.from().face().isEmpty();
+                int tx = x + 118;
+                if (face || m.from().kind() == Speaker.Kind.PERSON) portrait(g, m.from().face(), face, m.color(), x, y, h, mouseX, mouseY);
+                else {
+                    stage(g, x, y, 110, h, m.color());
+                    showcase(g, SpeechOverlay.icon(m.from().kind()), x + 55, y + h / 2, 48, m.color());
+                }
+                int ty = lines(g, m.name(), tx, y + 4, x + w - tx, 2, m.color());
+                if (m.from().kind() == Speaker.Kind.PERSON) {
+                    g.drawString(this.font, tr(m.from().call() ? "messages.call" : "messages.here"), tx, ty, DIM, false);
+                    ty += 11;
+                }
+                lines(g, Component.literal(m.words()), tx, ty + 5, x + w - tx, (y + h - ty - 5) / 10, TEXT);
             }
             case GPS -> gps(g, place(i), x, y, w);
             case PLAYERS -> {

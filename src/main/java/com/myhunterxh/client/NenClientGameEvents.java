@@ -211,6 +211,7 @@ public final class NenClientGameEvents {
         com.myhunterxh.client.pose.RestPoses.tick(mc);
         com.myhunterxh.client.render.Trails.tick(mc);
         com.myhunterxh.client.render.LitEyes.tick(mc);
+        com.myhunterxh.client.speech.ClientSpeech.tick(mc);
         if (mc.player == null || mc.level == null) return;
 
         // Agilidad 60: doble toque lateral o atrás para esquivar.
@@ -271,6 +272,7 @@ public final class NenClientGameEvents {
         }
 
         // Teclas (consumiendo el click para evitar repeticiones).
+        while (NenKeyMappings.SPEECH_NEXT.consumeClick()) com.myhunterxh.client.speech.ClientSpeech.next();
         while (NenKeyMappings.QUICK_MAU.consumeClick()) flip(QuickUse.MAU);
         while (NenKeyMappings.QUICK_SHU.consumeClick()) flip(QuickUse.SHU);
         while (NenKeyMappings.TOGGLE_AURA.consumeClick()) {

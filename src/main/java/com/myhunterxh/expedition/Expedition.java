@@ -16,6 +16,7 @@ import com.myhunterxh.network.ExpeditionSyncPacket;
 import com.myhunterxh.network.GpsTargetPacket;
 import com.myhunterxh.network.OpenContinentMapPacket;
 import com.myhunterxh.network.PressurePacket;
+import com.myhunterxh.story.Speech;
 import com.myhunterxh.story.StoryDialogue;
 import com.myhunterxh.story.StoryEncounters;
 import net.minecraft.core.BlockPos;
@@ -123,7 +124,7 @@ public final class Expedition {
                 : Component.translatable("expedition.myhunterxh.arrive", answer.label(cap));
         title(p, Component.translatable(realm.key()).withColor(realm.color | 0x303030), line);
         p.playNotifySound(ModSounds.vanilla("ambient.cave"), SoundSource.AMBIENT, 0.8F, 0.7F);
-        if (Districts.isOuter(realm) && !state.hasBeacon(Districts.beacon(realm))) p.sendSystemMessage(Component.translatable("expedition.myhunterxh.how." + realm.id));
+        if (Districts.isOuter(realm) && !state.hasBeacon(Districts.beacon(realm))) Speech.tell(p, Component.translatable("expedition.myhunterxh.how." + realm.id));
         if (answer == null || state.hasSeen(ExpeditionState.SEEN_PRESSURE)) return;
         state.see(ExpeditionState.SEEN_PRESSURE);
         StoryDialogue.play(p, List.of(
@@ -268,11 +269,11 @@ public final class Expedition {
         if (next == null) return;
         MutableComponent name = Component.translatable(next.key());
         if (Districts.isOuter(next)) {
-            p.sendSystemMessage(Component.translatable("expedition.myhunterxh.next_door", name));
+            Speech.tell(p, Component.translatable("expedition.myhunterxh.next_door", name));
             guideTo(p, Districts.door(next));
             return;
         }
-        p.sendSystemMessage(Component.translatable("expedition.myhunterxh.next", name, Districts.answer(next).label(cap)));
+        Speech.tell(p, Component.translatable("expedition.myhunterxh.next", name, Districts.answer(next).label(cap)));
         guideTo(p, Districts.beacon(next));
     }
 
@@ -290,7 +291,7 @@ public final class Expedition {
         title(p, Component.translatable(site.key()).withColor(0xFFC36B), Component.translatable("expedition.myhunterxh.beacon"));
         read(p, site);
         if (site.kind == ContinentSite.Kind.BONFIRE) {
-            p.sendSystemMessage(Component.translatable("expedition.myhunterxh.memory.look", Districts.MEMORIES));
+            Speech.tell(p, Component.translatable("expedition.myhunterxh.memory.look", Districts.MEMORIES));
             guideTo(p, Districts.seals(site.realm).stream().filter(s -> !state.hasSeal(s)).findFirst().orElse(null));
         }
         ExpeditionSyncPacket.send(p);
@@ -301,7 +302,7 @@ public final class Expedition {
         if (!hasLog(site)) return false;
         if (StoryDialogue.isPlaying(p)) return true;
         p.playNotifySound(ModSounds.vanilla("item.book.page_turn"), SoundSource.PLAYERS, 1.0F, 0.9F);
-        p.sendSystemMessage(Component.translatable(site.kind == ContinentSite.Kind.BONFIRE ? "expedition.myhunterxh.log.beyra" : "expedition.myhunterxh.log", Component.translatable("log.myhunterxh." + site.id).withColor(0xE8DDC0)));
+        Speech.tell(p, Component.translatable(site.kind == ContinentSite.Kind.BONFIRE ? "expedition.myhunterxh.log.beyra" : "expedition.myhunterxh.log", Component.translatable("log.myhunterxh." + site.id).withColor(0xE8DDC0)));
         return true;
     }
 

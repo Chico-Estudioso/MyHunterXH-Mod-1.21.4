@@ -5,6 +5,7 @@ import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.AuraEye;
+import com.myhunterxh.story.Speech;
 import com.myhunterxh.story.StoryDialogue;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -81,8 +82,7 @@ final class NodesEncounter extends UnderworldEncounter {
             level.sendParticles(ParticleTypes.ENCHANTED_HIT, foe.getX(), foe.getY(0.6), foe.getZ(), 30, 0.4, 0.8, 0.4, 0.3);
             foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1, false, false));
         }
-        p.sendSystemMessage(Component.literal(
-                Voices.scene("El aura revienta por todas partes. Su defensa se rompe como un cristal.")));
+        Speech.tell(p, Voices.scene("El aura revienta por todas partes. Su defensa se rompe como un cristal."));
     }
 
     @Override

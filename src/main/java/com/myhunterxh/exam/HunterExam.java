@@ -11,6 +11,7 @@ import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.story.BlockKeeper;
+import com.myhunterxh.story.Speech;
 import com.myhunterxh.story.StoryDialogue;
 import com.myhunterxh.network.OpenExamQuizPacket;
 import net.minecraft.core.BlockPos;
@@ -130,13 +131,12 @@ public final class HunterExam {
 
         // Confirmacion de registro: el aspirante queda inscrito y se explica el examen.
         player.sendSystemMessage(Component.literal("§6§l✦ Registro confirmado ✦"));
-        player.sendSystemMessage(Component.literal(
-                "§e[Examinador] §fTe apunto al Examen de Cazador. Son cuatro fases:"));
-        player.sendSystemMessage(Component.literal(
-                "§7 1) Conocimiento  §7· 2) Arena de Resistencia  §7· 3) Ingenio  §7· 4) Duelo Final"));
-        player.sendSystemMessage(Component.literal(
-                "§e[Examinador] §fSi caes o agotas el tiempo, suspendes, pero de aquí sales con vida y con tus cosas."));
-        PacketDistributor.sendToPlayer(player, new OpenExamQuizPacket(session.quizIds));
+        // El test se abre al acabar de hablar: una pantalla delante taparía lo que dice.
+        StoryDialogue.play(player, List.of(
+                "§e[Examinador] §fTe apunto al Examen de Cazador. Son cuatro fases: conocimiento, resistencia, ingenio y un duelo final.",
+                "§e[Examinador] §fSi caes o agotas el tiempo, suspendes, pero de aquí sales con vida y con tus cosas."), p -> {
+            if (sessions.get(p.getUUID()) == session) PacketDistributor.sendToPlayer(p, new OpenExamQuizPacket(session.quizIds));
+        });
         return true;
     }
 
@@ -329,8 +329,7 @@ public final class HunterExam {
             }
         }
 
-        player.sendSystemMessage(Component.literal(
-                "§5§l[Isaac Netero] §r§dDemuestra tu valía en combate. ¡Resiste o haz que reconozca tu fuerza!"));
+        Speech.tell(player, "§5[Isaac Netero] §fDemuestra tu valía en combate. ¡Resiste o haz que reconozca tu fuerza!");
     }
 
     /**
@@ -364,7 +363,7 @@ public final class HunterExam {
 
     /** Cierra el duelo final: limpia entidades y arena, entrega la tarjeta y cierra la sesion. */
     private void finishFinal(ServerPlayer player, Session session, ServerLevel level, String neteroLine) {
-        player.sendSystemMessage(Component.literal("§5" + neteroLine));
+        Speech.tell(player, "§5" + neteroLine);
         sessions.remove(player.getUUID());
         close(session);
         completeFinal(player);

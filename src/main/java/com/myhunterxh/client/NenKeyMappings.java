@@ -42,6 +42,9 @@ public final class NenKeyMappings {
     public static final KeyMapping QUICK_MAU = make("quick_mau", InputConstants.UNKNOWN.getValue());
     public static final KeyMapping QUICK_SHU = make("quick_shu", InputConstants.UNKNOWN.getValue());
 
+    /** Acaba de escribir lo que te dicen y pasa a la siguiente frase. */
+    public static final KeyMapping SPEECH_NEXT = make("speech_next", GLFW.GLFW_KEY_ENTER);
+
     private NenKeyMappings() {}
 
     private static KeyMapping make(String name, int key) {

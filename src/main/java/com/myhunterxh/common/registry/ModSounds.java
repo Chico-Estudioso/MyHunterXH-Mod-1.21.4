@@ -61,6 +61,13 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CLASH_BEAT = register("hatsu.clash.beat");
     public static final DeferredHolder<SoundEvent, SoundEvent> CLASH_BREAK = register("hatsu.clash.break");
 
+    // ── El Teléfono y quien habla ──
+    public static final DeferredHolder<SoundEvent, SoundEvent> PHONE_RING = register("phone.ring");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PHONE_PICK = register("phone.pick");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PHONE_HANG = register("phone.hang");
+    /** Una sílaba: cada persona la dice en su tono. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOICE = register("speech.voice");
+
     // ── Forma híbrida ──
     public static final DeferredHolder<SoundEvent, SoundEvent> FUSION_ENTER = register("fusion.enter");
     public static final DeferredHolder<SoundEvent, SoundEvent> FUSION_LEAVE = register("fusion.leave");

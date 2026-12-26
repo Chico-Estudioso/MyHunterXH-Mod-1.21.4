@@ -14,6 +14,7 @@ import com.myhunterxh.nen.mau.MauRegistry;
 import com.myhunterxh.nen.system.AuraEye;
 import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.network.OpenShopPacket;
+import com.myhunterxh.story.Speech;
 import com.myhunterxh.story.StoryChoices;
 import com.myhunterxh.story.StoryDialogue;
 import com.myhunterxh.story.StoryEncounters;
@@ -522,6 +523,6 @@ public final class UnderworldStory {
     }
 
     private static void line(ServerPlayer p, String s) {
-        p.sendSystemMessage(Component.literal(s));
+        Speech.tell(p, s);
     }
 }

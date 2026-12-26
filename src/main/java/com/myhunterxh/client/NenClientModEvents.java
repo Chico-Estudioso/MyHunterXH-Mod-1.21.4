@@ -61,6 +61,9 @@ public final class NenClientModEvents {
         // Por encima del chat: un mensaje no puede tapar el aro.
         event.registerAbove(VanillaGuiLayers.CHAT,
                 MyHunterXH.id("clash"), new com.myhunterxh.client.clash.ClashOverlay());
+        // Quien te habla en la historia. El choque va por encima.
+        event.registerAbove(VanillaGuiLayers.CHAT,
+                MyHunterXH.id("speech"), new com.myhunterxh.client.speech.SpeechOverlay());
         // Habilidad nata: recarga y, con el Pulso, el aro de la mira.
         event.registerAbove(MyHunterXH.id("aura_eye"),
                 MyHunterXH.id("innate"), new com.myhunterxh.client.hud.InnateOverlay());
@@ -156,6 +159,7 @@ public final class NenClientModEvents {
         event.register(NenKeyMappings.INNATE);
         event.register(NenKeyMappings.GEAR);
         event.register(NenKeyMappings.LOADOUT);
+        event.register(NenKeyMappings.SPEECH_NEXT);
         event.register(NenKeyMappings.QUICK_MAU);
         event.register(NenKeyMappings.QUICK_SHU);
     }

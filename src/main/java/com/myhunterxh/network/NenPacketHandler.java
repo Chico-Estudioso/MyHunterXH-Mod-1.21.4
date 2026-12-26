@@ -51,6 +51,8 @@ public final class NenPacketHandler {
         registrar.playToClient(PartyPacket.TYPE, PartyPacket.CODEC, PartyPacket::handleClient);
         registrar.playToServer(ClashBeatPacket.TYPE, ClashBeatPacket.CODEC, ClashBeatPacket::handleServer);
         registrar.playToClient(PrickPacket.TYPE, PrickPacket.CODEC, PrickPacket::handleClient);
+        registrar.playToClient(SpeechPacket.TYPE, SpeechPacket.CODEC, SpeechPacket::handleClient);
+        registrar.playToClient(SpeechLogPacket.TYPE, SpeechLogPacket.CODEC, SpeechLogPacket::handleClient);
         registrar.playToClient(WatchersPacket.TYPE, WatchersPacket.CODEC, WatchersPacket::handleClient);
         registrar.playToClient(WindPacket.TYPE, WindPacket.CODEC, WindPacket::handleClient);
         registrar.playToClient(RebornPacket.TYPE, RebornPacket.CODEC, RebornPacket::handleClient);
@@ -128,6 +130,7 @@ public final class NenPacketHandler {
                 SelectMauPacket.TYPE,
                 SelectMauPacket.CODEC,
                 SelectMauPacket::handleServer);
+        registrar.playToServer(SpeechNextPacket.TYPE, SpeechNextPacket.CODEC, SpeechNextPacket::handleServer);
         registrar.playToServer(QuickUsePacket.TYPE, QuickUsePacket.CODEC, QuickUsePacket::handleServer);
 
         registrar.playToServer(
