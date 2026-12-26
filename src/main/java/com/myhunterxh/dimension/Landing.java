@@ -30,6 +30,9 @@ public final class Landing {
     public static void to(ServerPlayer p, ServerLevel level, double x, double y, double z, float yaw, float pitch) {
         prepare(p, level, x, z);
         p.teleportTo(level, x, y, z, Set.of(), yaw, pitch);
+        // Se llega quieto. La 1.21.1 conserva la velocidad y lo que se llevaba caído.
+        p.setDeltaMovement(Vec3.ZERO);
+        p.resetFallDistance();
     }
 
     /** Carga el suelo de un sitio al que alguien va a llegar por su cuenta, y lo sostiene hasta que llegue. */

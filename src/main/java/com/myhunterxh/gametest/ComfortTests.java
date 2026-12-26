@@ -187,7 +187,10 @@ public final class ComfortTests {
         ServerPlayer p = MockPlayers.connect(level);
         int cx = 1_250, cz = -1_250;
         if (level.getChunkSource().getChunkNow(cx, cz) != null) helper.fail("Ese terreno ya estaba: la prueba no mira nada");
+        p.setDeltaMovement(0, 1, 0);
+        p.fallDistance = 90;
         Landing.to(p, level, cx << 4, level.getMinBuildHeight() + 4, cz << 4, 0, 0);
+        if (p.getDeltaMovement().lengthSqr() > 0 || p.fallDistance > 0) helper.fail("Se llega con la velocidad o la caída que se traía");
         for (int x = cx - 1; x <= cx; x++) for (int z = cz - 1; z <= cz; z++) {
             if (level.getChunkSource().getChunkNow(x, z) == null) helper.fail("Se llega antes que el terreno de " + x + ", " + z);
         }

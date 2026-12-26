@@ -568,13 +568,14 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Lo que cambia para quien juega:** nada de reglas ni de números. Un árbol del Continente cambia de madera, porque el roble pálido no existe en la 1.21.1.
 - **Mundos:** uno de la 1.21.4 no se abre en la 1.21.1.
 - **Encontrado al comparar las fotos:** en un mundo plano, el Coliseo se levantaba en lo alto de un cerro de cien bloques. La 1.21.1 dice siempre que el mar está a 63, sea como sea el mundo. Arreglado, y la prueba lo mira.
-- **Encontrado al comparar los números:** contra Numa, el jugador de prueba perdía en 5 segundos sin recibir un golpe: caía de la isla flotante. El suelo se cargaba, pero Minecraft lo soltaba a los cinco ticks, antes de que el jugador lo sostuviera. Ahora se sostiene diez segundos.
-- **Y no era solo la prueba:** las versiones de después esperan a que tu cliente tenga el terreno; la 1.21.1 no. Entrar en Pórpora, volver de un jefe o usar una baliza podía dejarte caer del mundo si ese
-  sitio no estaba cargado. Todos los viajes largos pasan ahora por `dimension/Landing`, que carga antes lo que se va a pisar, y hay una prueba de ello.
+- **Encontrado al comparar los números:** contra Numa, el jugador de prueba perdía en 5 segundos sin recibir un golpe. Venía de la corriente que sube a las islas, y la 1.21.1 conserva la velocidad al viajar:
+  seguía subiendo hasta salirse de la guarida. Ahora se llega quieto a cualquier sitio, como en la 1.21.4.
+- **Buscándolo salió otro, este sí de quien juega:** las versiones de después esperan a que tu cliente tenga el terreno; la 1.21.1 no. Entrar en Pórpora, volver de un jefe o usar una baliza podía dejarte caer del mundo si ese
+  sitio no estaba cargado. Todos los viajes largos pasan ahora por `dimension/Landing`, que carga antes lo que se va a pisar y lo sostiene diez segundos, y hay una prueba de ello.
 - **En estudio:** una pasada de la CI se quedó diez minutos en «Guardando mundo» al salir recién llegado a Tierra Viva. No se ha repetido. La CI entra y sale ahora seis veces del Continente
   con el terreno a medias y, si vuelve a pasar, dice en qué está parado.
 - **Repaso final:** los 188 registros, los 4.169 textos de cada idioma, las 50 recetas, el botín, las estructuras y los 594 ajustes son los mismos en las dos versiones. Faltaba probar el `.jar` que se descarga
-  la gente: la CI lo instala ahora en un NeoForge recién puesto, en un mundo normal, y busca y genera las catorce estructuras de los biomas de Minecraft.
+  la gente: la CI lo instala ahora en un NeoForge recién puesto, en un mundo normal, y busca y genera las quince estructuras de los biomas de Minecraft.
 - **Las fotos del Continente** pedían ver a 12 chunks sin avisar al servidor, que mandaba 4: siempre habían salido recortadas. Ahora avisan, y fallan si falta terreno.
 - **Pedido por el autor:** publicar también la 0.7.0. El [texto](versiones/0.7.0.md) está listo; publicarla solo lo puede hacer su cuenta.
 - **Sin probar en juego:** T197.

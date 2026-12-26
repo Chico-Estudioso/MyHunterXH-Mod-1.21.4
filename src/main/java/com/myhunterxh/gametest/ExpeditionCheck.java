@@ -255,6 +255,7 @@ final class ExpeditionCheck {
             StoryDialogue.clear(p());
             expect.accept(ExpeditionAccess.refusal(p(), site.x, site.z) == null, "Expedición: no se puede entrar en " + realm.id);
             load(site);
+            p().setNoGravity(false); // de pie de verdad: si no hay suelo, se tiene que notar
             stand(site, 0, 9);
             ExpeditionEvents.challenge(p(), site);
             expect.accept(trial() == null, "Expedición: la guarida de " + realm.id + " se abre sin sellos");
