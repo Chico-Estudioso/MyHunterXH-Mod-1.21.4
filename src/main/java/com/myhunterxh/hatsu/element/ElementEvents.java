@@ -19,6 +19,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
@@ -30,7 +31,8 @@ public final class ElementEvents {
 
     @SubscribeEvent
     public static void onDamaged(final LivingDamageEvent.Post event) {
-        if (!(event.getSource().getEntity() instanceof ServerPlayer p) || event.getNewDamage() <= 0) return;
+        // Lo que se lleva la absorción también es haberle dado: los corazones dorados no libran de mojarse.
+        if (!(event.getSource().getEntity() instanceof ServerPlayer p) || event.getNewDamage() + event.getReduction(DamageContainer.Reduction.ABSORPTION) <= 0) return;
         LivingEntity target = event.getEntity();
         if (HatsuTechnique.isCasting()) Elements.touch(p, target, Elements.of(HatsuTechnique.casting(), NenCapabilityProvider.getOrNull(p)));
         else if (AttributeBonuses.isMelee(p, target, event.getSource()) && AttributeBonuses.isCharged(p)) Elements.touch(p, target, Element.GOLPE);
