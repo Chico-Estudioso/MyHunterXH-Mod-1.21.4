@@ -11,7 +11,7 @@ raiz=$(realpath "$aqui/..")
 instala "$@"
 printf 'online-mode=false\nmax-tick-time=-1\nlevel-type=minecraft\\:flat\nlevel-seed=287\nview-distance=5\nsimulation-distance=5\nspawn-protection=0\n' > server.properties
 arranca
-for orden in "gamerule doMobSpawning false" "gamerule doDaylightCycle false" "time set 4000" "op Prueba"; do manda "$orden"; sleep 1; done
+for orden in "gamerule doMobSpawning false" "gamerule doDaylightCycle false" "time set 4000"; do manda "$orden"; sleep 1; done
 
 # cliente <guion que deja Gradle> <registro>
 cliente() {
@@ -22,6 +22,9 @@ dos=$(ls "$raiz"/build/moddev/*lient*heck*tra*.sh | head -1)
 cliente "$uno" "$PWD/uno.log" & a=$!
 sleep 5 # los dos a la vez no caben al arrancar
 cliente "$dos" "$PWD/dos.log" & b=$!
+# Los permisos, cuando ya ha entrado: antes, el servidor pregunta a Mojang por el nombre y se los da a la cuenta que haya con él.
+espera 600 'Prueba joined the game' || falla "La primera persona no llega a entrar"
+manda "op Prueba"
 wait "$a"
 sleep 2
 cierra

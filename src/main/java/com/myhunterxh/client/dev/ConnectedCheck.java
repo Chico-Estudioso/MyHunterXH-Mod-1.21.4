@@ -19,11 +19,14 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -41,7 +44,9 @@ final class ConnectedCheck {
 
     static final String PLAYER = "conectado", GUEST = "compania";
     private static final String GUEST_NAME = "Otra";
-    private static final Set<String> SCREENS = Set.of("hunter_phone", "hunter_card", "nen_book", "hunter_computer");
+    private static final Set<String> SCREENS = Set.of("hunter_phone", "hunter_card", "nen_book", "hunter_computer", "card_book", "gacha_token");
+    private static final Set<String> BLOCKS = Set.of("mission_board", "jenny_vault", "alchemy_table", "nen_forge");
+    private static final Set<String> PEOPLE = Set.of("comerciante_ambulante", "gon");
 
     private static boolean asked;
     private static boolean entered;
@@ -162,13 +167,43 @@ final class ConnectedCheck {
             });
             until("no le dan " + id, 100, () -> BuiltInRegistries.ITEM.getKey(mc.player.getMainHandItem().getItem()).getPath().equals(id),
                     () -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND));
-            until(id + " no abre nada", 100, () -> mc.screen != null, () -> { });
-            ClientCheck.then(16, () -> {
-                mc.getToasts().clear();
-                ClientCheck.photo(mc, "red-" + id);
-                mc.setScreen(null);
-            });
+            opens(mc, id);
         }
+        ClientCheck.then(10, () -> run(mc, "clear @s"));
+        for (String id : BLOCKS) {
+            BlockPos[] at = {BlockPos.ZERO};
+            ClientCheck.then(10, () -> {
+                at[0] = mc.player.blockPosition().south(2);
+                run(mc, "setblock " + at[0].getX() + " " + at[0].getY() + " " + at[0].getZ() + " myhunterxh:" + id);
+            });
+            until("no se pone " + id, 100, () -> BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(at[0]).getBlock()).getPath().equals(id),
+                    () -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at[0]), Direction.NORTH, at[0], false)));
+            opens(mc, id);
+            ClientCheck.then(1, () -> run(mc, "setblock " + at[0].getX() + " " + at[0].getY() + " " + at[0].getZ() + " air"));
+        }
+        for (String id : PEOPLE) {
+            ClientCheck.then(10, () -> run(mc, "summon myhunterxh:" + id + " ~ ~ ~2 {NoAI:1b}"));
+            until("no aparece " + id, 100, () -> named(mc, id) != null, () -> {
+                if (named(mc, id) != null) mc.gameMode.interact(mc.player, named(mc, id), InteractionHand.MAIN_HAND);
+            });
+            opens(mc, id);
+            ClientCheck.then(1, () -> run(mc, "kill @e[type=myhunterxh:" + id + "]"));
+        }
+    }
+
+    /** Lo que se acaba de usar abre su pantalla cuando contesta el servidor. */
+    private static void opens(Minecraft mc, String id) {
+        until(id + " no abre nada", 100, () -> mc.screen != null, () -> { });
+        ClientCheck.then(16, () -> {
+            mc.getToasts().clear();
+            ClientCheck.photo(mc, "red-" + id);
+            mc.setScreen(null);
+        });
+    }
+
+    private static Entity named(Minecraft mc, String id) {
+        for (Entity e : mc.level.entitiesForRendering()) if (BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().equals(id)) return e;
+        return null;
     }
 
     // ── Viajar ────────────────────────────────────────────────────────────────

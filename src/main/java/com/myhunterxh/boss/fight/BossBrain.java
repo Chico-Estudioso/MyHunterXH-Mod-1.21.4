@@ -440,7 +440,7 @@ public final class BossBrain {
     private void unveil() {
         veiled.removeIf(t -> t.until < age);
         if (veiled.isEmpty() || !revealed()) return;
-        for (Threat t : veiled) threats.add(new Threat(t.area, age, t.until));
+        for (Threat t : veiled) threats.add(new Threat(t.area, seenSince(t.area), t.until));
         veiled.clear();
     }
 
@@ -459,8 +459,14 @@ public final class BossBrain {
         });
     }
 
+    /** Desde cuándo se ve una zona. Un charco sigue donde ya estaba marcado: a la vista es la misma, no una nueva. */
+    private int seenSince(CueArea area) {
+        for (Threat t : threats) if (t.area.equals(area)) return t.since;
+        return age;
+    }
+
     public void cue(CueArea area, int ticks, int color, boolean steady) {
-        if (color == DANGER || color == POISON) threats.add(new Threat(area, age, age + ticks));
+        if (color == DANGER || color == POISON) threats.add(new Threat(area, seenSince(area), age + ticks));
         else if (color == Prick.VEIL) veiled.add(new Threat(area, age, age + ticks));
         PacketDistributor.sendToPlayer(player, new BossCuePacket(area, ticks, color, steady));
     }
