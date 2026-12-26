@@ -10,6 +10,10 @@ La fase 5 del [bloque de razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md#en-qué-orden
 
 *Dibujos sacados de los planos, no fotos del juego.*
 
+![Los cuatro sitios en el juego, por fuera y por dentro, y lo que te dice su guardia](img/lugares.jpg)
+
+*Fotos del juego, sacadas por la CI.*
+
 ## Los cuatro
 
 | | Qué es | Quién lo tiene | Lo mejor está |
