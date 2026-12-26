@@ -203,7 +203,7 @@ El puente sobre el río, el bosque de bestias, la fortaleza de una mafia y el cu
 
 ![Los bloques más antiguos del mod](img/bloques-antiguos.png)
 
-*Texturas del juego, tal como están hoy.*
+*Texturas del juego, tal como estaban. Ya están rehechas, igual que las estructuras: [cómo han quedado](DISENO-ESTRUCTURAS.md).*
 
 **De todo el bloque, lo que más se notaría son las llamadas.** Todo lo demás es historia, y hoy la historia se lee en el chat.
 

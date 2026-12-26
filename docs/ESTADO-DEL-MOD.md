@@ -124,8 +124,10 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 
 ## 9. Contenido de mundo ✅/🟡
 
-- **Worldgen** ✅: 17 estructuras: 6 de mentores, 9 más en el mundo normal (Sede, Puestos, Guaridas, Campamento
-  Militar, Yacimiento, Campo de entrenamiento, Casa de subastas) y 3 en Pórpora (campamento, mina y los lugares de la isla).
+- **Los edificios del mundo** 🟡: diecisiete, rehechos. **Sin confirmar en juego.** 6 de instructores, 9 más en el mundo normal (Sede, Puestos, Guaridas,
+  Campamento militar, Yacimiento, Campo de entrenamiento, Casa de subastas) y 2 en Pórpora (campamento y mina). Detalle: `DISENO-ESTRUCTURAS.md`.
+  - `worldgen/site/`: qué hay, cuánto ocupa y los planos. Sin clases de Minecraft.
+  - `worldgen/SiteStructure` y `SitePiece`: los colocan, todos con el mismo código. `OldPiece` recuerda los que ya estaban en una partida de antes.
 - **Greed Island** ✅: los 7 jefes en sus arenas. Su mundo es Pórpora.
 - **Pórpora** 🟡: una isla fija de seis zonas, diez lugares, seis entrenamientos y mapa propio. **Sin confirmar en juego.**
   En el centro, el Palacio: se abre al vencer a Meruem. Detalle: `DISENO-PORPORA.md`.
@@ -230,8 +232,8 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   Regla: `renderBackground` al principio y `super.render` al final; `NenScreen` ya no repinta el fondo ahí. Todo debe caber en
   **480×270**, que es lo que queda en 1080p con la escala automática. Los `Button` normales salen con el estilo del mod.
 - **Comprobación con el juego abierto**: `client/dev/ClientCheck` (`./gradlew runClientCheck`, trabajo `cliente` de la CI) crea un
-  mundo, pone cada postura, abre cada pantalla y deja las fotos en el registro. Una pantalla nueva se añade ahí. Son cuatro partes que la CI hace a la vez
-  (`-Pfotos=pantallas`, `mundo`, `guaridas` o `cierre`), y ninguna cuenta con lo que haya hecho otra. `cierre` llega al Continente y cierra la partida con el terreno a medias.
+  mundo, pone cada postura, abre cada pantalla y deja las fotos en el registro. Una pantalla nueva se añade ahí. Son cinco partes que la CI hace a la vez
+  (`-Pfotos=pantallas`, `mundo`, `edificios`, `guaridas` o `cierre`), y ninguna cuenta con lo que haya hecho otra. `edificios` busca cada edificio en un mundo normal y va a verlo. `cierre` llega al Continente y cierra la partida con el terreno a medias.
 - **El `.jar` instalado**: `.github/probar-jar.sh` monta un servidor de NeoForge con solo el mod y GeckoLib, en un mundo normal, y comprueba que arranca, que salen las estructuras y que se cierra. Una estructura nueva se mira sola.
 - **En red**: `.github/probar-conectados.sh` (trabajo `red` de la CI) mete a dos clientes en un servidor con el `.jar`: entran, se ven, se pegan, lanzan, pelean con un jefe, viajan, salen y vuelven. Lo que hacen está en
   `client/dev/ConnectedCheck`. Y en todas las pruebas del cliente, cada mensaje se escribe y se vuelve a leer (`network/Wire`): la línea `RED en` dice cuáles no han salido.

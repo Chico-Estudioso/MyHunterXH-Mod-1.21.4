@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "myhunterxh:block/jenny_vault"
+    "end": "myhunterxh:block/jenny_vault_top",
+    "side": "myhunterxh:block/jenny_vault"
   }
 }

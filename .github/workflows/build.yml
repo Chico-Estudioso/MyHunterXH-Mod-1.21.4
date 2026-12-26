@@ -86,7 +86,7 @@ jobs:
           if-no-files-found: ignore
 
   # El cliente de verdad en una pantalla virtual: comprueba que arranca, que las posturas y las pantallas se dibujan
-  # (com.myhunterxh.client.dev.ClientCheck) y deja las fotos en el registro. Va en cuatro partes a la vez: seguidas son más de 20 minutos.
+  # (com.myhunterxh.client.dev.ClientCheck) y deja las fotos en el registro. Va en cinco partes a la vez: seguidas son más de 20 minutos.
   cliente:
     name: cliente (${{ matrix.parte }}${{ matrix.mods && ', ' }}${{ matrix.mods }})
     if: github.event_name != 'push' || github.ref == 'refs/heads/main'
@@ -95,7 +95,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pantallas, mundo, guaridas, cierre]
+        parte: [pantallas, mundo, edificios, guaridas, cierre]
         mods: ['']
         # Otra vez, con los mods más usados de la 1.21.1 puestos (.github/mods-populares.txt).
         include:

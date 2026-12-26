@@ -1,5 +1,6 @@
 {
-  "type": "myhunterxh:porpora_mine",
+  "type": "myhunterxh:site",
+  "site": "porpora_mine",
   "biomes": [
     "myhunterxh:porpora",
     "myhunterxh:porpora_bosque",

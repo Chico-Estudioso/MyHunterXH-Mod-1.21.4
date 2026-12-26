@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "myhunterxh:block/aura_lantern"
+    "end": "myhunterxh:block/aura_lantern_top",
+    "side": "myhunterxh:block/aura_lantern"
   }
 }

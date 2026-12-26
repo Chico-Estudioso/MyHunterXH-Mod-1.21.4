@@ -184,8 +184,19 @@ public final class ServerSmokeTests {
             int x = IslandShape.CENTER_X + (int) (Math.cos(Math.toRadians(angle)) * r);
             int z = IslandShape.CENTER_Z + (int) (Math.sin(Math.toRadians(angle)) * r);
             int mx = (x >> 4 << 4) + 8, mz = (z >> 4 << 4) + 8;
-            if (IslandShape.isWild(mx, mz)) return new BlockPos(mx, (int) IslandShape.height(mx, mz), mz);
+            if (IslandShape.isWild(mx, mz) && isLevel(mx, mz)) return new BlockPos(mx, (int) IslandShape.height(mx, mz), mz);
         }
         throw new IllegalStateException("No hay sitio salvaje a " + angle + " grados");
+    }
+
+    /** ¿Es lo bastante llano y seco para levantar algo? */
+    private static boolean isLevel(int x, int z) {
+        double low = Double.MAX_VALUE, high = -Double.MAX_VALUE;
+        for (int[] at : new int[][] {{0, 0}, {12, 12}, {-12, 12}, {12, -12}, {-12, -12}}) {
+            double y = IslandShape.height(x + at[0], z + at[1]);
+            low = Math.min(low, y);
+            high = Math.max(high, y);
+        }
+        return high - low <= 5 && low > 66;
     }
 }

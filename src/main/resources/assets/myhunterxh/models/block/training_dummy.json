@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "myhunterxh:block/training_dummy"
+    "end": "myhunterxh:block/training_dummy_top",
+    "side": "myhunterxh:block/training_dummy"
   }
 }

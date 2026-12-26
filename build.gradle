@@ -44,7 +44,7 @@ neoForge {
             gameDirectory = project.file('run-island')
             systemProperty 'myhunterxh.islandCheck', 'true'
         }
-        // Solo para la CI: arranca el cliente en una pantalla virtual, hace fotos y sale. Con -Pfotos=pantallas|mundo|guaridas|cierre, solo esa parte.
+        // Solo para la CI: arranca el cliente en una pantalla virtual, hace fotos y sale. Con -Pfotos=pantallas|mundo|edificios|guaridas|cierre, solo esa parte.
         clientCheck {
             client()
             gameDirectory = project.file('run-client')

@@ -15,6 +15,17 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
 
+## [0.99.0] — 2026-12-26 — Los edificios y los bloques de antes
+
+**Los diecisiete edificios más viejos del mod, hechos otra vez. Y dieciocho bloques.**
+
+- **Las seis casas de instructores ya no son la misma con otro color:** un dojo, un circo, un faro, una mansión, un templo y una torre a la que se sube por dentro.
+- **La Sede de la Asociación es una sede**, la guarida se esconde bajo una taberna y la subasta se celebra en un teatro con palcos.
+- **Ya no cuelgan de un monte ni salen en un lago:** cada uno busca el sitio más llano de alrededor, y miran hacia cualquier lado.
+- **Los cofres de la guarida estaban vacíos.** Ya no.
+- **Dieciocho bloques con dibujo nuevo**, y con la cara de arriba distinta: los tablones, la forja, la cámara, las lámparas, la mena, los cristales y todo lo de Pórpora.
+- Lo que ya había salido en tu partida se queda como está. Los nuevos salen en el terreno por el que aún no has pasado.
+
 ## [0.98.0] — 2026-12-26 — Las llamadas
 
 **La historia sale del chat: quien te habla aparece en 3D y, si no está contigo, te llama por Teléfono.**

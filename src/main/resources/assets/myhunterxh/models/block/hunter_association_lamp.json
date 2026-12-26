@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "myhunterxh:block/hunter_association_lamp"
+    "end": "myhunterxh:block/hunter_association_lamp_top",
+    "side": "myhunterxh:block/hunter_association_lamp"
   }
 }

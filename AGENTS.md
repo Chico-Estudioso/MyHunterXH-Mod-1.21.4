@@ -35,7 +35,7 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     deja el Ren contando o la velocidad del Zetsu puesta.
 15. **Postura al cargar**: cada `HatsuTechnique` nueva se añade a `hatsu/CastFocus` o la CI falla.
 16. **Pantallas**: `renderBackground` al principio, `super.render` al final, y todo dentro de 480×270. Una pantalla nueva se añade
-    a `client/dev/ClientCheck`, que la fotografía en la CI (trabajo `cliente`, en cuatro partes a la vez). Mirar la foto antes de darla por buena.
+    a `client/dev/ClientCheck`, que la fotografía en la CI (trabajo `cliente`, en cinco partes a la vez). Mirar la foto antes de darla por buena.
     Lo que cambie el estado del dibujo (ver a través de la roca) lleva su propio búfer: Iris y otros pintan el compartido más tarde (`NenOreRevealHandler`).
 17. **Bloques de quita y pon** (salas, arenas): con `story/BlockKeeper`, que devuelve también lo que guardaran los cofres.
 18. **Qué toca ahora**: `story/StoryGuide` es la única fuente. Un arco nuevo añade ahí sus pasos.
@@ -145,6 +145,8 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     `company/Flag` y lo cuelga `Works.hang`: un edificio nuevo dice en su plano de dónde, con `flag(x, y, z, cara)`, o `AdjustTests` falla.
 52. **Quién habla y cómo** (`docs/DISENO-LLAMADAS.md`): una frase de la historia se dice con `story/Speech.tell` o, si son varias, con `StoryDialogue.play`; nunca con `sendSystemMessage`. La línea empieza por su nombre, `§6[Netero] §f…`, y quien no
     esté en `story/Speaker` hace fallar a `SpeechTests`. Sin nombre es una acotación. Si después de hablar se abre una pantalla, va en el `after` de `play`: con una abierta, lo dicho espera. Los gritos de un jefe en combate siguen en el chat.
+53. **Edificios del mundo** (`docs/DISENO-ESTRUCTURAS.md`): uno nuevo es una línea en `worldgen/site/Site`, su plano en `*Plans` (la puerta hacia −z, el suelo en `y = 0` y con `Kit` para lo que se repite) y su JSON con `"type": "myhunterxh:site"`. `SiteTests` recorre el plano a pie y
+    falla si alguien no cabe o no se llega. Donde pase un capítulo, la sala se apunta en `hall`: de ahí la saca `StoryPlaces`. Lo que se gira, siempre con `SitePiece.at`. Mirar las fotos `edificio-*` de la CI. Las texturas de los bloques salen de `art_templates/world_blocks/generar.py`.
 
 ## Estado del proyecto (traspaso de sesión)
 
@@ -364,8 +366,7 @@ mentor; persistido en `bestiaryDiscovered` (capability, NBT) y enviado en `OpenH
 (`PhonePlayerContacts` + `ContactCommand` `/hxhcontact accept`); aceptadas se guardan en
 `phoneContacts` (capability, NBT) y la pestaña Jugadores abre `/msg`. (5/5) **Gon** integrado en `GonStory` (guía del early game: cómo subir XP/aura + orden de
 desbloqueos) + avisos one-shot (`story/Tutorial`) al usar Ren/aprender Hatsu/aceptar misión. **Fase 10 completa (1–5).**
-(2/5) **Puesto del Examinador** — estructura `exam_post` (`ExamPostStructure`/`ExamPostPiece`,
-registrada en `ModStructures`, JSON `structure`/`structure_set`): caseta de piedra con un
+(2/5) **Puesto del Examinador** — estructura `exam_post` (hoy, una entrada de `worldgen/site/Site`): una torre de guardia con un
 Examinador FIJO (persistente + `setNoAi` → no se mueve ni despawnea) que inicia el Examen.
 (3/5) **Balance del Examen** — Arena de Resistencia a dificultad media (superable con hierro/
 diamante): oleadas 5→4 y stats de aspirante por oleada bajados; todo configurable en
@@ -610,10 +611,8 @@ Las técnicas Hatsu se aprenden de **mentores NPC** (`NenMentor`), no directamen
   `MentorDef.minInteractRank` (Ging=3★) y `defeatedMeruem` (duelo previo a aprender
   de Meruem). Pendiente: estructuras de worldgen, spawn natural, hostilidad/carta de
   acceso y el historial de Nen Copy.
-- Estructuras **procedurales en código** (`worldgen/MentorStructure`+`MentorPiece`,
-  `ModStructures`): un `StructureType` parametrizado por mentor+estilo; cada estructura
-  concreta es data worldgen (`data/myhunterxh/worldgen/structure[_set]`). Spawnean a su
-  mentor dentro. Dojo/Arena/Faro/Kukuroo/Trono/Torre del Viento.
+- Estructuras **procedurales en código**: ver el punto 53. Cada una es un archivo de `data/myhunterxh/worldgen/structure[_set]` y
+  tiene dentro a su mentor. Dojo/Arena/Faro/Kukuroo/Trono/Torre del Viento.
 - Spawn natural por biomas (`neoforge:add_spawns` + `ModSpawns`/RegisterSpawnPlacements)
   para mentores sin estructura. Gates: carta de acceso de Silva (`silva_card`) y
   hostilidad de Uvogin (<2★, IA en `MentorEntity`). Mapas en `ModEntities`
@@ -621,11 +620,10 @@ Las técnicas Hatsu se aprenden de **mentores NPC** (`NenMentor`), no directamen
 
 ### Fase 5 — Población del mundo (en progreso)
 NPCs sin diálogo (comportamiento/combate/facciones). `WorldNpcEntity` (data-driven via
-`ModWorldNpcs`) para civiles/mafiosos sin Nen; `MafiaBossEntity` mini-boss; estructura
-`MafiaLairStructure`. Reputación en capability (`reputationAssociation/Mafia/Ants`).
+`ModWorldNpcs`) para civiles/mafiosos sin Nen; `MafiaBossEntity` mini-boss. Reputación en capability (`reputationAssociation/Mafia/Ants`).
 Regla global: los NPC con Nen solo aparecen tras el examen y escalan con el rango del
 jugador (`NenSpawnGate` sobre `FinalizeSpawnEvent`, `NpcDef.requiredRank`). NPCs con Nen
-activan Ten al aparecer. Estructuras: `MafiaLairStructure`, `HunterPostStructure`, `MilitaryCampStructure`.
+activan Ten al aparecer. Estructuras: ver el punto 53.
 NPCs avanzados (Soldado/Mercenario/Guardia Real) gateados a 2★/3★.
 Misiones: `MissionBoardBlock` (en Puestos) + `mission/Missions` (CAZA/ENTREGA/
 EXPLORACIÓN), recompensas (XP, oro, reputación) y fragmentos de estrella en capability.

@@ -1,7 +1,14 @@
 {
-    "type": "myhunterxh:association_hq",
-    "biomes": ["minecraft:plains", "minecraft:meadow", "minecraft:forest", "minecraft:savanna", "minecraft:sunflower_plains"],
-    "step": "surface_structures",
-    "spawn_overrides": {},
-    "terrain_adaptation": "beard_thin"
+  "type": "myhunterxh:site",
+  "site": "association_hq",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:meadow",
+    "minecraft:forest",
+    "minecraft:savanna",
+    "minecraft:sunflower_plains"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
 }
