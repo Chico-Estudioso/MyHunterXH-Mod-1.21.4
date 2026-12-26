@@ -8,6 +8,8 @@ import com.myhunterxh.hatsu.HatsuImpact;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.NenImpact;
 import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.in.Prick;
+import com.myhunterxh.nen.in.Unseen;
 import com.myhunterxh.particle.AuraParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -60,6 +62,10 @@ public class NenProjectile extends Projectile implements GeoEntity {
     private static final EntityDataAccessor<Boolean> DATA_RETURNABLE =
             SynchedEntityData.defineId(NenProjectile.class, EntityDataSerializers.BOOLEAN);
 
+    /** Lanzado con In: no lo ve quien no mire con Gyo o con En. */
+    private static final EntityDataAccessor<Boolean> DATA_HIDDEN =
+            SynchedEntityData.defineId(NenProjectile.class, EntityDataSerializers.BOOLEAN);
+
     // Modelo 3D GeckoLib (orbe de aura): gira y late en bucle.
     private static final RawAnimation SPIN = RawAnimation.begin().thenLoop("spin");
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
@@ -97,6 +103,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
     public NenProjectile(EntityType<? extends NenProjectile> type, Level level) {
         super(type, level);
         this.noPhysics = false;
+        if (!level.isClientSide && Unseen.owner() != null) this.entityData.set(DATA_HIDDEN, true);
     }
 
     /** Crea y lanza un proyectil recto del tipo de Nen dado desde el ojo del lanzador. */
@@ -213,9 +220,13 @@ public class NenProjectile extends Projectile implements GeoEntity {
 
     public boolean isReturnable() { return this.entityData.get(DATA_RETURNABLE); }
 
+    public boolean isHiddenAura() { return this.entityData.get(DATA_HIDDEN); }
+    public NenProjectile setHiddenAura(boolean value) { this.entityData.set(DATA_HIDDEN, value); return this; }
+
     /** Cambia de dueño y de rumbo: ya no puede dar a su nuevo dueño y sí a los demás. */
     public void redirect(Entity newOwner, Vec3 velocity) {
         setOwner(newOwner);
+        setHiddenAura(false);
         hitEntities.clear();
         this.tickCount = 0;
         setDeltaMovement(velocity);
@@ -225,6 +236,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
     /** Una barrera se lo devuelve a quien lo lanzó. Los balones que hay que devolver a mano y las bolas de un entrenamiento, no. */
     public void bounce(ServerPlayer by) {
         if (harmless || isReturnable()) return;
+        if (isHiddenAura() && !Unseen.looks(by)) return; // la barrera no devuelve lo que no se ha visto venir
         if (onStrike != null || !(getOwner() instanceof LivingEntity from)) {
             discard(); // lleva algo más que daño, o no hay a quién devolvérselo
             return;
@@ -301,6 +313,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
         builder.define(DATA_SHAPE, "orb");
         builder.define(DATA_SCALE, 1.0F);
         builder.define(DATA_RETURNABLE, false);
+        builder.define(DATA_HIDDEN, false);
     }
 
     @Override
@@ -311,6 +324,15 @@ public class NenProjectile extends Projectile implements GeoEntity {
 
     @Override
     public void tick() {
+        if (level().isClientSide) {
+            fly();
+            if (isHiddenAura()) com.myhunterxh.client.InSight.tremor(this);
+        } else {
+            Unseen.by(isHiddenAura() && getOwner() instanceof LivingEntity who ? who : null, this::fly);
+        }
+    }
+
+    private void fly() {
         super.tick();
 
         if (!level().isClientSide) {
@@ -356,6 +378,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
 
     private void spawnTrail(ServerLevel level) {
         int color = getColor();
+        if (isHiddenAura()) level.sendParticles(Dust.of(Prick.VEIL, 1.1F), getX(), getY(), getZ(), 3, 0.12, 0.12, 0.12, 0.0);
         level.sendParticles(Dust.of(color, 1.4F), getX(), getY(), getZ(), 4, 0.07, 0.07, 0.07, 0.0);
         level.sendParticles(new AuraParticleOptions(color), getX(), getY(), getZ(), 1, 0.0, 0.0, 0.0, 0.0);
         if (powerSphere) {

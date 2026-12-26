@@ -180,7 +180,7 @@ public final class BossArena {
                 fight.ticks++;
                 fight.brain.tick(player);
                 if (fight.terms != null) fight.terms.tick(player);
-                fight.bar.setProgress(Mth.clamp(fight.boss.getHealth() / fight.boss.getMaxHealth(), 0F, 1F));
+                fight.bar.setProgress(Mth.clamp(fight.brain.shownHealth(), 0F, 1F));
                 fight.bar.setName(fight.brain.title());
                 if (fight.boss.getTarget() != player) fight.boss.setTarget(player);
             }

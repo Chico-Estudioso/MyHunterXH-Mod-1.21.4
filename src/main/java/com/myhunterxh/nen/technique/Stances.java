@@ -5,6 +5,7 @@ import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.NenTier;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.in.Unseen;
 import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.system.HunterAttributes;
 import net.minecraft.world.entity.LivingEntity;
@@ -79,7 +80,10 @@ public final class Stances {
         // Un jefe no va por tramos de nivel: su aguante depende de si está entero, abierto o aturdido. Escondido en Zetsu, como
         // Illumi, queda igual que aturdido: sin nada, cualquier golpe le entraba ocho veces más fuerte.
         if (entity instanceof NenMentor boss && boss.isBoss()) {
-            return cap.isNenActivated() ? boss.getAuraGuard() : Math.min(boss.getAuraGuard(), NenConfig.COMMON.bossStaggerGuard.get().floatValue());
+            NenConfig cfg = NenConfig.COMMON;
+            if (!cap.isNenActivated()) return Math.min(boss.getAuraGuard(), cfg.bossStaggerGuard.get().floatValue());
+            // De lo que no ve venir no se cubre.
+            return Unseen.surprises(boss) ? Math.min(boss.getAuraGuard(), cfg.bossOpenGuard.get().floatValue()) : boss.getAuraGuard();
         }
         NenTechnique stance = cap.getActiveTechnique();
         if (!cap.isNenActivated() || stance == NenTechnique.NONE || stance == NenTechnique.ZETSU) return 0.0F;

@@ -48,7 +48,7 @@ public class NenGuideScreen extends PickScreen {
 
     private static final Map<SkillTree, KeyMapping> KEYS = Map.of(SkillTree.TEN, NenKeyMappings.TEN, SkillTree.REN, NenKeyMappings.REN,
             SkillTree.GYO, NenKeyMappings.GYO, SkillTree.ZETSU, NenKeyMappings.ZETSU, SkillTree.KEN, NenKeyMappings.KEN,
-            SkillTree.KO, NenKeyMappings.KO, SkillTree.EN, NenKeyMappings.EN, SkillTree.RYU, NenKeyMappings.RYU);
+            SkillTree.KO, NenKeyMappings.KO, SkillTree.EN, NenKeyMappings.EN, SkillTree.RYU, NenKeyMappings.RYU, SkillTree.IN, NenKeyMappings.IN);
 
     private final NenType type;
     /** Todo lo que se puede buscar, lo que sale sin buscar nada y lo que se ve ahora. */
@@ -353,7 +353,7 @@ public class NenGuideScreen extends PickScreen {
 
     private void keys(GuiGraphics g, int x, int y, int w) {
         KeyMapping[] all = {NenKeyMappings.TOGGLE_AURA, NenKeyMappings.TEN, NenKeyMappings.REN, NenKeyMappings.ZETSU, NenKeyMappings.KO,
-                NenKeyMappings.KEN, NenKeyMappings.EN, NenKeyMappings.GYO, NenKeyMappings.RYU, NenKeyMappings.HATSU_BAR,
+                NenKeyMappings.KEN, NenKeyMappings.EN, NenKeyMappings.GYO, NenKeyMappings.IN, NenKeyMappings.RYU, NenKeyMappings.HATSU_BAR,
                 NenKeyMappings.HATSU_LOADOUT, NenKeyMappings.NEN_BEAST, NenKeyMappings.INNATE};
         INenCapability cap = ClientNenData.localPlayer();
         List<KeyMapping> shown = new ArrayList<>(List.of(all));

@@ -119,7 +119,7 @@ final class ColiseumCheck {
         }));
         steps.add(once(() -> landed = 0));
         for (int[] bout : BOUTS) bout(steps, level, bout[0], bout[1]);
-        // Entre los cinco: en uno solo da de uno a siete, y por mala suerte puede quedarse en uno. Lo normal es que sumen de 14 a 22.
+        // Entre los cinco: en uno solo da de uno a siete, y por mala suerte puede quedarse en uno. Lo normal es que sumen de 14 a 24.
         steps.add(once(() -> expect.accept(landed >= BOUTS.length * 2, "Coliseo: entre " + BOUTS.length + " rivales solo dan " + landed + " golpes")));
         lose(steps, level);
         steps.add(once(() -> {

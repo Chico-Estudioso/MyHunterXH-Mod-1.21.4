@@ -7,6 +7,7 @@ import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.in.Unseen;
 import com.myhunterxh.nen.system.NenCombat;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -94,13 +95,14 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
         }
 
         com.myhunterxh.nen.technique.Stances.wake(player, cap);
-        boolean executed;
+        boolean executed, hidden = com.myhunterxh.nen.in.InHandler.hides(player, cap, tech, cost);
+        float power = pct;
         HatsuTechnique.beginCast(com.myhunterxh.hatsu.HatsuMastery.damageMult(mastery)
                 * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, techniqueId)
                 * HatsuTechnique.auraScale(cap.getMaxAura()) * innate.damage(), techniqueId);
         HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, techniqueId));
         try {
-            executed = tech.executeCharged(player, cap, pct);
+            executed = Unseen.during(hidden ? player : null, () -> tech.executeCharged(player, cap, power));
         } finally {
             HatsuTechnique.endCast();
         }
@@ -111,6 +113,7 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
             if (primed) {
                 com.myhunterxh.hatsu.TwoStep.arm(player, cap, tech, HatsuTechnique.consumePrimedTarget());
             } else {
+                if (hidden) com.myhunterxh.nen.in.InHandler.spent(player, cap, tech);
                 if (techniqueId.equals(cap.getPrimedHatsu())) com.myhunterxh.hatsu.TwoStep.disarm(player, cap);
                 if (tech.cooldownTicks() > 0) {
                     int cd = Math.max(1, Math.round(tech.cooldownTicks()
@@ -128,10 +131,10 @@ public record ChargedHatsuPacket(String techniqueId, int chargeTicks) implements
                 com.myhunterxh.hatsu.custom.CustomHatsuCast.onCast(player, cap, cht2);
             }
             NenCapabilityProvider.sync(player);
-            com.myhunterxh.hatsu.CastAnim.voice(player, tech);
+            Unseen.by(hidden ? player : null, () -> com.myhunterxh.hatsu.CastAnim.voice(player, tech));
         }
         // Al aire también se ve el gesto: sin objetivo no cuesta aura, pero no se queda en nada.
-        com.myhunterxh.hatsu.CastAnim.release(player, tech);
+        Unseen.by(hidden ? player : null, () -> com.myhunterxh.hatsu.CastAnim.release(player, tech));
         return true;
     }
 

@@ -26,6 +26,7 @@ import com.myhunterxh.nen.capability.NenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.innate.Rebirth;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.story.StoryDialogue;
 import com.myhunterxh.story.underworld.Lap;
 import com.myhunterxh.story.underworld.UnderworldChapter;
@@ -126,6 +127,27 @@ public final class ExpeditionTests {
         for (int i = 1; i < Districts.BREATHS; i++) {
             if (c.trialSeconds[i].getDefault() <= c.trialSeconds[i - 1].getDefault() || c.trialDamage[i].getDefault() <= c.trialDamage[i - 1].getDefault()) helper.fail("La guarida " + (i + 1) + " no es más difícil que la anterior");
         }
+        helper.succeed();
+    }
+
+    /** El sello del Gyo se enciende aunque el Gyo dure menos de lo que pide, también con la Percepción a cero, y sin mirar no. */
+    @GameTest(template = FLOOR)
+    public static void aSealWaitsForTheGyo(GameTestHelper helper) {
+        NenConfig c = NenConfig.COMMON;
+        int need = c.sealSeconds[Realm.SELVA.order() - 1].get() * 20, spent = 0;
+        NenCapability cap = new NenCapability();
+        float charge = 0;
+        for (; charge < 1 && spent < need * 5; spent++) {
+            if (cap.getGyoActiveTicks() <= 0 && cap.getGyoCooldownTicks() <= 0) cap.setGyoActiveTicks(c.gyoDurationTicks.get());
+            charge = Expedition.charge(charge, 1.0F / need, Districts.Answer.GYO, cap);
+            GyoHandler.tick(cap);
+        }
+        if (charge < 1) helper.fail("El sello de la Selva Muda no se enciende nunca con el Gyo: se queda en " + charge);
+        if (spent > need * 3) helper.fail("El sello de la Selva Muda tarda " + spent / 20 + " s y pide " + need / 20);
+        cap.setGyoActiveTicks(0);
+        cap.setGyoCooldownTicks(0);
+        if (Expedition.charge(0.5F, 0.1F, Districts.Answer.GYO, cap) >= 0.5F) helper.fail("El sello no baja aunque se pueda encender el Gyo");
+        if (Expedition.charge(0.5F, 0.1F, Districts.Answer.TEN, cap) >= 0.5F) helper.fail("El sello no baja sin su técnica");
         helper.succeed();
     }
 

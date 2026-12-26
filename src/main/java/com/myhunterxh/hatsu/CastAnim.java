@@ -5,6 +5,8 @@ import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.hatsu.custom.CustomHatsuTechnique;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.in.InHandler;
+import com.myhunterxh.nen.in.Unseen;
 import com.myhunterxh.network.CastPosePacket;
 import com.myhunterxh.network.CastPosePacket.Phase;
 import net.minecraft.server.level.ServerPlayer;
@@ -74,7 +76,10 @@ public final class CastAnim {
 
     /** La voz de su tipo, cuando la técnica ha salido de verdad: al aire se ve el gesto, pero no suena. */
     public static void voice(ServerPlayer player, HatsuTechnique tech) {
-        player.level().playSound(null, player.blockPosition(), ModSounds.cast(tech.type()), SoundSource.PLAYERS, 0.7F, 0.95F + player.getRandom().nextFloat() * 0.1F);
+        float pitch = 0.95F + player.getRandom().nextFloat() * 0.1F;
+        // Escondido con In solo lo oye quien lo lanza.
+        if (Unseen.owner() == player) player.playNotifySound(ModSounds.cast(tech.type()), SoundSource.PLAYERS, 0.4F, pitch * 0.9F);
+        else player.level().playSound(null, player.blockPosition(), ModSounds.cast(tech.type()), SoundSource.PLAYERS, 0.7F, pitch);
     }
 
     /** Suelta energía sin que haya un Hatsu detrás (Mau, Ren). */
@@ -103,6 +108,9 @@ public final class CastAnim {
 
     private static void send(ServerPlayer player, CastPosePacket packet) {
         if (!NenConfig.COMMON.castAnimations.get()) return;
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, packet);
+        // La energía de las manos tampoco se ve, ni mientras se junta: a los demás no se les cuenta.
+        boolean hidden = Unseen.owner() == player || InHandler.isReady(NenCapabilityProvider.get(player)) && packet.phase() != Phase.STOP;
+        if (hidden) PacketDistributor.sendToPlayer(player, packet);
+        else PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, packet);
     }
 }

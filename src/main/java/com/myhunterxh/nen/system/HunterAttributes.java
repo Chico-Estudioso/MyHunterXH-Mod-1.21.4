@@ -82,7 +82,7 @@ public final class HunterAttributes {
         return sum;
     }
 
-    private static float frac(INenCapability cap, HunterAttribute a) {
+    public static float frac(INenCapability cap, HunterAttribute a) {
         return value(cap, a) / 100.0F;
     }
 

@@ -63,6 +63,9 @@ public abstract class BossKit {
         return amount;
     }
 
+    /** Lo que enseña su barra de vida, de 0 a 1. */
+    protected float shownHealth(BossBrain b) { return b.health(); }
+
     /** Postura del jugador que ya se sabe y aguanta mejor, o NONE. */
     protected NenTechnique knows(BossBrain b) {
         return NenTechnique.NONE;

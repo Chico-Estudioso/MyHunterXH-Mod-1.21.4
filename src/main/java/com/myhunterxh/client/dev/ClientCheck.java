@@ -144,6 +144,7 @@ import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.HunterAttributes;
+import com.myhunterxh.nen.in.InHandler;
 import com.myhunterxh.nen.innate.InnateAbility;
 import com.myhunterxh.nen.innate.InnateBuild;
 import com.myhunterxh.nen.innate.InnateOath;
@@ -592,6 +593,24 @@ public final class ClientCheck {
         then(10, () -> { inside(mc); mc.player.setXRot(-20.0F); });
         then(9, () -> photo(mc, "hud-pulso"));
         then(1, () -> mc.player.setXRot(0.0F));
+        // El In preparado: el ojo sobre quien lo descubriría, y nada sobre quien no.
+        then(1, () -> server(p -> {
+            NenMentor guard = ModEntities.NEFERPITOU.get().create(p.serverLevel());
+            guard.moveTo(p.getX() - 1.2, p.getY(), p.getZ() + 4.5, 180, 0);
+            guard.setNoAi(true);
+            p.serverLevel().addFreshEntity(guard);
+            npc(p, ModWorldNpcs.MATON.get(), 1.2, 4.5, 180.0F, AbstractNenNpc.Posture.NONE);
+            INenCapability cap = NenCapabilityProvider.get(p);
+            cap.getHatsuCooldowns().clear();
+            if (!InHandler.toggle(p, cap)) error("El In no se prepara");
+            NenCapabilityProvider.sync(p);
+        }));
+        then(24, () -> photo(mc, "in-preparado"));
+        then(1, () -> server(p -> {
+            InHandler.toggle(p, NenCapabilityProvider.get(p));
+            NenCapabilityProvider.sync(p);
+            p.serverLevel().getEntitiesOfClass(AbstractNenNpc.class, p.getBoundingBox().inflate(12)).forEach(net.minecraft.world.entity.Entity::discard);
+        }));
         // El Primero sentado y dos Guardianes de rodillas, de frente y de lado.
         then(1, () -> server(p -> {
             npc(p, ModWorldNpcs.EL_PRIMERO.get(), 0.0, 4.0, 180.0F, AbstractNenNpc.Posture.SIT);
@@ -664,6 +683,9 @@ public final class ClientCheck {
                 {"meruem", "aura_beam"}, {"meruem", "gungi"}, {"meruem", "supernova"}};
         for (String[] shot : shots) boss(mc, shot[0], shot[1], BossMode.NORMAL);
         boss(mc, "razor", "ball_rain", BossMode.EMPOWERED);
+        // Lo escondido, primero sin mirar y luego con el Gyo.
+        hidden(mc, "illumi", "buried_needles");
+        hidden(mc, "pouf", "hidden_pollen");
         then(5, () -> server(p -> {
             if (BossArena.isInFight(p.getUUID())) BossArena.forfeit(p);
         }));
@@ -1018,7 +1040,7 @@ public final class ClientCheck {
         then(5, () -> server(p -> {
             if (BossArena.isInFight(p.getUUID())) BossArena.forfeit(p);
         }));
-        then(40, () -> see(mc, 8));
+        then(40, () -> see(mc, 12));
         place(mc, "puertas", new Vec3(-52, 34, -84), new Vec3(4, 34, 40));
         place(mc, "campamento", new Vec3(-30, 26, 44), new Vec3(2, 6, -6));
         place(mc, "maravilla_tierra_roja", new Vec3(-74, 40, 40), new Vec3(0, 40, -70));
@@ -1149,9 +1171,10 @@ public final class ClientCheck {
         return site.distance(mc.player.getX(), mc.player.getZ()) <= AWAY && isGroundLoaded(mc);
     }
 
-    /** ¿Ha llegado el terreno de alrededor y también el del sitio, que puede quedar en el borde de lo que se ve? */
+    /** ¿Ha llegado el terreno que sale en la foto, el de alrededor y el del sitio? Se ve hasta más lejos, pero solo para que la niebla no lo tape. */
     private static boolean hasGround(Minecraft mc, ContinentSite site) {
-        return isGroundLoaded(mc, site) && isGroundLoaded(mc, site.x >> 4, site.z >> 4, mc.options.renderDistance().get() / 2);
+        return site.distance(mc.player.getX(), mc.player.getZ()) <= AWAY && isGroundLoaded(mc, mc.player.chunkPosition().x, mc.player.chunkPosition().z, 6)
+                && isGroundLoaded(mc, site.x >> 4, site.z >> 4, 5);
     }
 
     private static boolean isGroundLoaded(Minecraft mc, int cx, int cz, int r) {
@@ -1228,6 +1251,27 @@ public final class ClientCheck {
         then(1, () -> inside(mc));
     }
 
+    /** Un ataque escondido, con el aviso de la punzada, y otra vez el mismo visto con el Gyo desde dentro y desde arriba. */
+    private static void hidden(Minecraft mc, String id, String move) {
+        boss(mc, id, move, BossMode.NORMAL);
+        for (boolean gyo : new boolean[] {false, true}) {
+            String name = "in-" + id + (gyo ? "-gyo" : "");
+            then(60, () -> server(p -> {
+                INenCapability cap = NenCapabilityProvider.get(p);
+                cap.setGyoCooldownTicks(0);
+                cap.setGyoActiveTicks(gyo ? 600 : 0);
+                NenCapabilityProvider.sync(p);
+                BossBrain b = BossArena.brainOf(p.getUUID());
+                if (b == null || !b.force(move)) error(id + ": no se puede forzar " + move);
+            }));
+            then(26, () -> photo(mc, name));
+            then(1, () -> above(mc));
+            then(2, () -> photo(mc, name + "-arriba"));
+            then(1, () -> inside(mc));
+        }
+        then(1, () -> server(p -> NenCapabilityProvider.get(p).setGyoActiveTicks(0)));
+    }
+
     /** Los que se entienden mejor cuando ya han empezado. */
     private static final Map<String, Integer> LATE = Map.of("shadow_needle", 30, "decoys", 40, "doctor_blythe", 45, "serve", 28,
             "bull_charge", 16, "ball_rain", 34, "supernova", 28, "gungi", 20, "big_bang", 22);
@@ -1302,6 +1346,10 @@ public final class ClientCheck {
         stars(mc);
         lesson(mc, Teacher.PAIRO, "sombras");
         lesson(mc, Teacher.ILLUMI, "aguante");
+        // Las bolas escondidas de Hisoka, que solo se ven con el Gyo.
+        then(1, () -> server(p -> NenCapabilityProvider.get(p).setGyoActiveTicks(600)));
+        lesson(mc, Teacher.HISOKA, "oculto");
+        then(1, () -> server(p -> NenCapabilityProvider.get(p).setGyoActiveTicks(0)));
     }
 
     /** Un clan ya hecho: sus seis pestañas, colocar un edificio y el pueblo de día. */

@@ -32,6 +32,12 @@ agotarlo.
 **Ko** (nivel 30). Coste: 40 / 45 / 50 / 60 % del aura **máxima** según el tramo. Hay 10 s para dar el golpe; si no, devuelve la
 mitad. Solo lo gastan los golpes a puño.
 
+**Gyo** (nivel 15). 8 s encendido y 10 s de recarga: un 44 % del tiempo. Antes, 15 y 30: un 33 %. Con Percepción 100, 12 y 10: un 55 %.
+
+**In** (nivel 25, sección `in`). Un 30 % más del aura que cueste el Hatsu y 20 s de recarga. No multiplica el daño. A un jefe le entra como recién terminado un ataque: su aura para el 70 % en vez del 80 %, o sea,
+×1,5. Neferpitou y, desde su segunda fase, Meruem lo ven. Lo que le escondan a quien juega avisa siempre con 40 ticks (50 con Percepción 100), y el Gyo encendido en los 20 primeros deja al otro
+abierto 30.
+
 **En** (nivel 35). −0,25/s y, mientras está puesto, no recuperas aura.
 
 | Tramo | Nivel | Ko | Defensa Ten | Defensa Ken |
@@ -436,7 +442,7 @@ frena**: si no, Ken serviría para todos. Con la técnica se vacía en 12 s.
 | El Umbral | Ten | 120 s | 10 s |
 | Tierra Roja | Ren | 105 s | 12 s |
 | Dunas de Hueso | Zetsu | 95 s | 14 s |
-| Selva Muda | Gyo | 85 s | 16 s |
+| Selva Muda | Gyo | 85 s | 16 s, que se paran mientras se recarga |
 | La Grieta | Ken | 75 s | 18 s |
 | Blanco Sin Fin | Ryu | 65 s | 20 s |
 
@@ -490,7 +496,7 @@ Haciéndolo todo bien cada día son 18: Compañero en unos cinco días de juego 
 **Experiencia de una lección**: 3, 5 u 8 % de lo que pide tu nivel, y solo las dos primeras del día. Como mucho, un nivel cada seis o siete días: es un empujón, no la
 forma de subir. Matar a un instructor ya no existe: hinca la rodilla y no da nada.
 
-**Las seis lecciones**, 30 segundos cada una, jugadas en el servidor de pruebas (líneas `LECCION`) por alguien que lo hace bien y por alguien que no se mueve:
+**Las lecciones**, 30 segundos cada una, jugadas en el servidor de pruebas (líneas `LECCION`) por alguien que lo hace bien y por alguien que no se mueve:
 
 | Lección | Bronce, plata y oro | Jugada | Sin moverse |
 |---|---|---|---|

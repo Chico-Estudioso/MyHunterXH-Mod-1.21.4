@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| **Recién hecho** | El mod entero en Minecraft **1.21.1**, versión **0.7.0** (#321). Antes, menos peajes (#320) |
-| **Siguiente** | In y Gyo, la propuesta 5 de la [comparativa](COMPARATIVA-NAMHS.md) |
+| **Recién hecho** | In y Gyo, versión **0.7.1** (#322). Antes, el mod entero en Minecraft **1.21.1**, versión **0.7.0** (#321) |
+| **Siguiente** | Las propuestas 6 a 11 de la [comparativa](COMPARATIVA-NAMHS.md), cuando el autor elija |
 | **Después** | La trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
-| **Esperando al autor** | **Publicar las dos versiones** en GitHub: la [0.64.4](versiones/0.64.4.md), con la etiqueta `v0.64.4` y desde el commit `9e72dcc`, y la [0.7.0](versiones/0.7.0.md), con la etiqueta `v0.7.0` y desde el merge de #321. Al publicarlas, el `.jar` se compila y se cuelga solo · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T197 |
+| **Esperando al autor** | **Publicar las dos versiones** en GitHub: la [0.64.4](versiones/0.64.4.md), con la etiqueta `v0.64.4` y desde el commit `9e72dcc`, y la [0.7.0](versiones/0.7.0.md), con la etiqueta `v0.7.0` y desde el merge de #321. Al publicarlas, el `.jar` se compila y se cuelga solo · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T205 |
 
 ## Cómo se lee
 
@@ -331,6 +331,18 @@ Pedido por el autor: bajar de la 1.21.4 a la 1.21.1, que es donde están los mod
 | V3 | Lo que se dibuja: jugador, túnica, bestias, pantallas y efecto de la fusión | 🔀 | #321 |
 | V4 | Las mismas pruebas y las mismas fotos que en la 1.21.4 | 🔀 | #321 |
 
+### Bloque 24 — In y Gyo
+
+La propuesta 5 de la [comparativa](COMPARATIVA-NAMHS.md). Diseño: [`DISENO-IN-GYO.md`](DISENO-IN-GYO.md). Versión **0.7.1**.
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| O1 | El In: esconder el próximo Hatsu, y quién te descubre | 🔀 | #322 |
+| O2 | La punzada, y Hisoka, Illumi y Pouf escondiendo ataques | 🔀 | #322 |
+| O3 | El Gyo, más corto y más a mano, y premiar que se encienda a tiempo | 🔀 | #322 |
+| O4 | Engaños: la barra de Hisoka, los pasos de Illumi, tres enemigos corrientes y tu doble | 🔀 | #322 |
+| O5 | La lección de Hisoka | 🔀 | #322 |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -554,12 +566,29 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T195 | El buscador del Libro | #320 | 🔀 | Escribir «talisman», «cadena» o «coliseo». Las teclas y la cruz de borrar |
 | T196 | Una casa tranquila | #320 | 🔀 | Varias noches en casa y en la aldea del clan sin que salga nadie dentro |
 | T197 | La 0.7.0 en la 1.21.1 | #321 | 🔀 | Mundo nuevo, con GeckoLib para la 1.21.1. Vale lo pendiente de arriba: no hay que probarlo dos veces |
+| T198 | El In | #322 | 🔀 | Con la I, contra alguien que no te haya visto: que se quede buscando. Contra quien ya va a por ti: que diga que no se gasta |
+| T199 | La punzada | #322 | 🔀 | Hisoka, Illumi y Pouf. Si da tiempo a encender el Gyo, y si se nota de qué lado viene |
+| T200 | El Gyo a tiempo | #322 | 🔀 | Encenderlo nada más notar la punzada: el jefe se queda abierto |
+| T201 | El Gyo de 8 y 10 segundos | #322 | 🔀 | En general, y los sellos de la Selva Muda: esperan mientras se recarga |
+| T202 | Enemigos que esconden | #322 | 🔀 | Cazador Renegado, Asesino a Sueldo y Vidente de Pórpora. Que no cansen |
+| T203 | El doble | #322 | 🔀 | Con Manipulador o Especialista, lanzar con In mientras te persiguen |
+| T204 | *Lo que no ves* | #322 | 🔀 | La lección de Hisoka |
+| T205 | In entre jugadores | #322 | 🔀 | Con otra persona: que no vea tu Hatsu sin Gyo y que su barrera no lo devuelva |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-26 — Lo que ves puede ser mentira (#322)
+
+- **Pedido por el autor:** el In y el Gyo, la propuesta 5 de la comparativa.
+- **Hecho:** O1 a O5.
+- **Decidido por mi cuenta, por confirmar:** I1 a I4 del [diseño](DISENO-IN-GYO.md#lo-que-decides-tú).
+- **Encontrado de paso:** los sellos de la Selva Muda pedían 16 segundos de Gyo y duraba 15, así que sin Percepción no se encendían nunca. Ahora esperan mientras se recarga.
+- **Pruebas:** `InTests` y `ExpeditionTests.aSealWaitsForTheGyo`. `BossCheck` enciende el Gyo al notar la punzada, y falla si aun así se come lo escondido.
+- **Sin probar en juego:** T198–T205.
 
 ### 2026-12-26 — A la 1.21.1 (#321)
 

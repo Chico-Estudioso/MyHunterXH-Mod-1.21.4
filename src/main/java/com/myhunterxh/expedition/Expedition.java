@@ -153,10 +153,11 @@ public final class Expedition {
             trip.charge = 0;
         }
         float step = STEP / (20.0F * NenConfig.COMMON.sealSeconds[realm.order() - 1].get());
-        trip.charge = Math.max(0, trip.charge + (held ? step : -step));
+        Districts.Answer answer = Districts.answer(realm);
+        trip.charge = charge(trip.charge, step, answer, cap);
         ServerLevel level = p.serverLevel();
         if (!held) {
-            p.displayClientMessage(Component.translatable("expedition.myhunterxh.seal.hold", Districts.answer(realm).label(cap)), true);
+            p.displayClientMessage(Component.translatable("expedition.myhunterxh.seal." + (answer.rests(cap) ? "wait" : "hold"), answer.label(cap)), true);
             return trip.charge;
         }
         level.sendParticles(ParticleTypes.GLOW, site.x + 0.5, site.floor + 2.5, site.z + 0.5, 4 + (int) (14 * trip.charge), 0.5, 0.9, 0.5, 0.04);
@@ -165,6 +166,14 @@ public final class Expedition {
         trip.seal = null;
         lightSeal(p, cap, site);
         return 1;
+    }
+
+    /**
+     * Cómo queda un sello después de {@code step}: sube con su técnica y baja igual de deprisa sin ella. Mientras el Gyo se recarga se
+     * queda como está: dura menos de lo que pide el sello, y si bajara no se encendería nunca.
+     */
+    public static float charge(float now, float step, Districts.Answer answer, INenCapability cap) {
+        return Math.max(0, now + (answer.isHeld(cap) ? step : answer.rests(cap) ? 0 : -step));
     }
 
     // ── Recuerdos ─────────────────────────────────────────────────────────────

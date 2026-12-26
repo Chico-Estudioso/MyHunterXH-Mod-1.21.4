@@ -120,7 +120,11 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 43. **Minecraft 1.21.1** (desde la 0.7.0): casi todos los ejemplos de internet son de versiones más nuevas y no valen. Se dibuja con la entidad delante, sin *render states*. Un objeto no tiene
     `assets/myhunterxh/items/`: su modelo es `models/item/<id>.json` y su color, `RegisterColorHandlersEvent`. Las recetas llevan `{"item": …}` o `{"tag": …}`. Una imagen de pantalla, con `NenUI.image`;
     los píxeles, con `client/render/Pixels`; el polvo de color, con `hatsu/Dust`. Lo que un jugador lleva y no se enseña, en `client/robe/Veil`. Los bloques y criaturas de la 1.21.2 en adelante (roble pálido, crepitante, resina) no existen. En las pruebas, el suelo de la sala es la altura 1: a quien se coloque ahí, en la 2. **Llevar a alguien lejos se hace con `dimension/Landing.to`**,
-    nunca con `teleportTo` directo: esta versión no espera al terreno y quien llega antes se cae del mundo.
+    nunca con `teleportTo` directo: esta versión no espera al terreno y quien llega antes se cae del mundo. El nivel del mar se le pregunta al generador: `level.getSeaLevel()`
+    dice siempre 63, también en un mundo plano.
+44. **In y Gyo** (`nen/in/`, `docs/DISENO-IN-GYO.md`): lo que alguien hace escondido va dentro de `Unseen.by` o `Unseen.during`, y de ahí sale todo: quién ve sus partículas, quién sabe de dónde viene y
+    cómo se cubre un jefe. Un ataque escondido de un jefe es un `veil(...)` con lo que devuelve `prick()`, y lleva siempre `.when(BossBrain::canVeil)`: **a quien no puede destaparlo no se le esconde nada**. Un Hatsu nuevo que no
+    toque a nadie se apunta en `InHandler.PLAIN`. Algo que pida mantener el Gyo tiene que contar con que se apaga solo (`Districts.Answer.rests`).
 
 ## Estado del proyecto (traspaso de sesión)
 
@@ -511,9 +515,10 @@ animations, sounds.json, patchouli_books/nen_guide).
 |---------|-------|-------|------|--------|
 | Ten | X | 5 | postura | defensa base, no gasta y deja recuperar; golpes ×1,2 |
 | Ren | R | 10 | postura | la que más pega (×1,6) y +50 % de aura máxima; −4/s; recarga según lo aguantado |
-| Gyo | C | 15 | activable | revela auras ocultas y lee al rival, 15 s |
+| Gyo | C | 15 | activable | revela auras ocultas, lo escondido con In y lee al rival; 8 s, recarga 10 s |
 | Zetsu | Z | 20 | postura | indetectable, más velocidad, aura ×2; sin defensa |
 | Ken | K | 25 | postura | la que más aguanta; −1/s; los golpes no llevan aura |
+| In | I | 25 | preparar | esconde el próximo Hatsu; +30 % de su aura, 10 s para lanzarlo, recarga 20 s |
 | Ko | G | 30 | golpe | próximo golpe a puño ×6/12/20/40; 40–60 % del aura **máxima**; 10 s para darlo |
 | En | N | 35 | overlay | percepción (radio según nivel); mientras, no recupera aura |
 | Ryu | Y | 50 | postura | entre Ren y Ken: golpes ×1,4 y más defensa que Ten; −1,5/s |

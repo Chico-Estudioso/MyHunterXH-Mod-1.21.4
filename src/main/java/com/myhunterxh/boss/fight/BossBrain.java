@@ -8,6 +8,7 @@ import com.myhunterxh.entity.NenMentor;
 import com.myhunterxh.entity.NenProjectile;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.in.Prick;
 import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.network.BossCuePacket;
 import com.myhunterxh.particle.GlowParticleOptions;
@@ -96,6 +97,8 @@ public final class BossBrain {
     private final List<Hazard> hazards = new ArrayList<>();
     private final List<Entity> spawned = new ArrayList<>();
     private final List<Threat> threats = new ArrayList<>();
+    /** Las que ha escondido con In y el jugador aún no ha visto. */
+    private final List<Threat> veiled = new ArrayList<>();
 
     public BossBrain(String id, NenMentor boss, ServerPlayer player, BossKit kit, BossMode mode, ArenaPlan arena) {
         this.id = id;
@@ -124,6 +127,7 @@ public final class BossBrain {
         tickHazards();
         spawned.removeIf(Entity::isRemoved);
         threats.removeIf(t -> t.until < age);
+        unveil();
         if (!arena.contains(player.position())) {
             // Un teletransporte lo ha sacado: dentro otra vez, que fuera solo hay vacío.
             Vec3 in = free(player.position());
@@ -407,6 +411,33 @@ public final class BossBrain {
         return cap.isEnActive() || GyoHandler.isActive(cap);
     }
 
+    // ── Lo que esconde con In ─────────────────────────────────────────────────
+
+    /** ¿Tendría el jugador cómo destaparlo? Si no, no se le esconde nada. */
+    public boolean canVeil() { return Prick.canAnswer(player); }
+
+    /** Le esconde algo: el jugador nota la punzada. Devuelve en cuántos ticks cae, que no los cambia ni el modo ni la fase. */
+    public int prick() {
+        Prick.warn(player, boss);
+        return Prick.delay(player);
+    }
+
+    /** Una zona que solo se ve con Gyo o con En, y que cae dentro de {@code delay} ticks. */
+    public void veil(CueArea area, int delay, double mult, boolean heavy, Runnable then) {
+        cue(area, delay, Prick.VEIL, false);
+        later(delay, () -> {
+            if (area.contains(player.position()) && hit(mult, heavy) && then != null) then.run();
+        });
+    }
+
+    /** Lo escondido pasa a verse en cuanto mira, y desde ahí se le puede pedir que lo esquive. */
+    private void unveil() {
+        veiled.removeIf(t -> t.until < age);
+        if (veiled.isEmpty() || !revealed()) return;
+        for (Threat t : veiled) threats.add(new Threat(t.area, age, t.until));
+        veiled.clear();
+    }
+
     /** Marca una zona que caerá al acabar el aviso del ataque actual. */
     public void mark(CueArea area) {
         marks.add(area);
@@ -424,6 +455,7 @@ public final class BossBrain {
 
     public void cue(CueArea area, int ticks, int color, boolean steady) {
         if (color == DANGER || color == POISON) threats.add(new Threat(area, age, age + ticks));
+        else if (color == Prick.VEIL) veiled.add(new Threat(area, age, age + ticks));
         PacketDistributor.sendToPlayer(player, new BossCuePacket(area, ticks, color, steady));
     }
 
@@ -476,9 +508,11 @@ public final class BossBrain {
     }
 
     /** Deja una zona que hace daño cada medio segundo a quien la pisa. */
-    public void hazard(CueArea area, int ticks, double mult) {
+    public void hazard(CueArea area, int ticks, double mult) { hazard(area, ticks, mult, POISON); }
+
+    public void hazard(CueArea area, int ticks, double mult, int color) {
         hazards.add(new Hazard(area, age + ticks, mult));
-        cue(area, ticks, POISON, true);
+        cue(area, ticks, color, true);
     }
 
     private void tickHazards() {
@@ -508,6 +542,7 @@ public final class BossBrain {
         hazards.clear();
         marks.clear();
         threats.clear();
+        veiled.clear();
         boss.setNoGravity(false);
         PacketDistributor.sendToPlayer(player, BossCuePacket.CLEAR);
     }
@@ -599,6 +634,9 @@ public final class BossBrain {
 
     /** Va más deprisa (por debajo de 1) o más despacio en todo el combate. */
     public void hurry(double tempo) { this.tempo = tempo; }
+
+    /** Lo que enseña su barra. Hay quien disimula las heridas. */
+    public float shownHealth() { return kit.shownHealth(this); }
 
     /** Lo que le entra de un golpe, con su aguante y sus trucos. */
     public float filterDamage(float amount) {

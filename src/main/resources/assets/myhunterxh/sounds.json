@@ -82,6 +82,27 @@
       "myhunterxh:nen/gyo"
     ]
   },
+  "nen.in.ready": {
+    "category": "player",
+    "subtitle": "subtitles.myhunterxh.nen.in.ready",
+    "sounds": [
+      "myhunterxh:nen/in_ready"
+    ]
+  },
+  "nen.prick": {
+    "category": "hostile",
+    "subtitle": "subtitles.myhunterxh.nen.prick",
+    "sounds": [
+      "myhunterxh:nen/prick"
+    ]
+  },
+  "nen.veil.break": {
+    "category": "hostile",
+    "subtitle": "subtitles.myhunterxh.nen.veil.break",
+    "sounds": [
+      "myhunterxh:nen/veil_break"
+    ]
+  },
   "nen.en": {
     "category": "player",
     "subtitle": "subtitles.myhunterxh.nen.en",

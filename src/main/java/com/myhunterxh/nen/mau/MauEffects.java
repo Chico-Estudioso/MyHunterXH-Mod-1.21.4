@@ -33,7 +33,7 @@ public final class MauEffects {
     private MauEffects() {}
 
     public static void add(Active effect) {
-        BORN.add(effect);
+        BORN.add(com.myhunterxh.nen.in.Unseen.keep(effect));
     }
 
     @SubscribeEvent

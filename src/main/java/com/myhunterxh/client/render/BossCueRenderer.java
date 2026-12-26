@@ -4,7 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.boss.fight.CueArea;
+import com.myhunterxh.client.InSight;
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.nen.in.Prick;
 import com.myhunterxh.network.BossCuePacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -59,8 +61,10 @@ public final class BossCueRenderer {
         VertexConsumer vc = buffers.getBuffer(RenderType.debugQuads());
         pose.pushPose();
         pose.translate(-cam.x, -cam.y, -cam.z);
+        boolean looks = InSight.looks();
         for (int i = 0; i < LIVE.size(); i++) {
             Live l = LIVE.get(i);
+            if (l.cue.color() == Prick.VEIL && !looks) continue; // escondido con In
             draw(new Pen(vc, pose.last(), l.cue, 0.05F + 0.006F * (i % 16)), l.cue, now - l.start);
         }
         pose.popPose();

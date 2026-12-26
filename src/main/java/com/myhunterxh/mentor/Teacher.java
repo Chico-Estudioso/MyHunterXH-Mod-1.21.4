@@ -27,7 +27,7 @@ public enum Teacher {
     PAIRO(Gate.OPEN, Trial.LESSONS, 1, LessonKind.SOMBRAS, Items.AMETHYST_SHARD),
 
     BISCUIT(Gate.OPEN, Trial.LESSONS, 2, LessonKind.AGUANTE, Items.EMERALD),
-    HISOKA(Gate.OPEN, Trial.DUEL, 1, LessonKind.PILLA, Items.SLIME_BALL),
+    HISOKA(Gate.OPEN, Trial.DUEL, 1, LessonKind.OCULTO, Items.SLIME_BALL),
     RAZOR(Gate.BOSS, Trial.BOSS, 1, LessonKind.AGUANTE, Items.SNOWBALL),
     SHIZUKU(Gate.OPEN, Trial.LESSONS, 2, LessonKind.DESCARGA, Items.BOOK),
     KORTOPI(Gate.OPEN, Trial.LESSONS, 2, LessonKind.SOMBRAS, Items.PAINTING),

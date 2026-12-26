@@ -3,6 +3,7 @@ package com.myhunterxh.network;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.in.InHandler;
 import com.myhunterxh.nen.skills.AuraActivation;
 import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.common.config.NenConfig;
@@ -39,7 +40,8 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
         EN,
         GYO,
         RYU,
-        OFF
+        OFF,
+        IN
     }
 
     public static final Type<NenTechniquePacket> TYPE =
@@ -76,6 +78,7 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
                 case EN -> EnHandler.toggle(player, cap);
                 case GYO -> GyoHandler.toggle(player, cap);
                 case RYU -> RyuHandler.toggle(player, cap);
+                case IN -> InHandler.toggle(player, cap);
                 case OFF -> {
                     com.myhunterxh.nen.technique.Stances.off(player, cap);
                     yield true;
@@ -101,12 +104,14 @@ public record NenTechniquePacket(Action action) implements CustomPacketPayload {
             case EN -> SkillTree.EN;
             case GYO -> SkillTree.GYO;
             case RYU -> SkillTree.RYU;
+            case IN -> SkillTree.IN;
             default -> null;
         };
         int cooldown = switch (action) {
             case REN -> cap.getRenCooldownTicks();
             case KO -> cap.getKoCooldownTicks();
             case GYO -> cap.getGyoCooldownTicks();
+            case IN -> cap.getHatsuCooldown(InHandler.REST);
             default -> 0;
         };
         Component why;

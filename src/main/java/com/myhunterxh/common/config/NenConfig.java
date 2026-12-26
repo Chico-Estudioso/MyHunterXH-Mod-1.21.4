@@ -181,6 +181,8 @@ public final class NenConfig {
     // --- Gyo (revelar auras ocultas) ---
     public final ModConfigSpec.IntValue gyoDurationTicks;
     public final ModConfigSpec.IntValue gyoCooldownTicks;
+    public final ModConfigSpec.IntValue inWindowTicks, inRestTicks, inLostTicks, inPierceLevels, inPrickTicks, inPrickEarly, inTimelyTicks, inOpenTicks, inDoubleTicks;
+    public final ModConfigSpec.DoubleValue inCost, inFoeChance, inFoeHit, inDoubleHealth;
 
     // --- Mau (触, instinto innato del tipo de Nen) ---
     public final ModConfigSpec.DoubleValue mauAuraCost;     // coste base (común); menor que cualquier Hatsu
@@ -893,10 +895,26 @@ public final class NenConfig {
         b.pop();
 
         b.push("gyo");
-        gyoDurationTicks = b.comment("Duracion de Gyo en ticks (15s = 300)")
-                .defineInRange("duration_ticks", 300, 1, 72000);
-        gyoCooldownTicks = b.comment("Cooldown de Gyo en ticks (30s = 600)")
-                .defineInRange("cooldown_ticks", 600, 0, 72000);
+        gyoDurationTicks = b.comment("Duracion de Gyo en ticks (8s = 160)")
+                .defineInRange("duration_ticks", 160, 1, 72000);
+        gyoCooldownTicks = b.comment("Cooldown de Gyo en ticks (10s = 200)")
+                .defineInRange("cooldown_ticks", 200, 0, 72000);
+        b.pop();
+
+        b.comment("In: esconder el aura, y lo que se nota cuando la esconden otros").push("in");
+        inWindowTicks = b.comment("Ticks para lanzar un Hatsu escondido despues de prepararlo").defineInRange("window_ticks", 200, 20, 72000);
+        inRestTicks = b.comment("Recarga despues de lanzarlo, en ticks").defineInRange("rest_ticks", 400, 0, 72000);
+        inCost = b.comment("Aura de mas que cuesta el Hatsu escondido (0.3 = un 30 % mas)").defineInRange("extra_cost", 0.30, 0.0, 10.0);
+        inLostTicks = b.comment("Ticks que un enemigo se queda buscando de donde le ha venido").defineInRange("lost_ticks", 60, 0, 72000);
+        inPierceLevels = b.comment("Niveles de ventaja con los que un enemigo con el aura encendida ve lo escondido").defineInRange("pierce_levels", 10, 1, 1000);
+        inPrickTicks = b.comment("Ticks desde la punzada hasta el golpe escondido de un enemigo").defineInRange("prick_ticks", 40, 10, 200);
+        inPrickEarly = b.comment("Ticks de mas para reaccionar con la Percepcion al maximo").defineInRange("prick_perception", 10, 0, 200);
+        inTimelyTicks = b.comment("Ticks desde la punzada en los que encender el Gyo deja abierto a quien engana").defineInRange("timely_ticks", 20, 0, 200);
+        inOpenTicks = b.comment("Ticks que se queda abierto").defineInRange("open_ticks", 30, 0, 200);
+        inFoeChance = b.comment("Probabilidad de que los enemigos que saben esconder su aura lo hagan, en cada tecnica").defineInRange("foe_chance", 0.34, 0.0, 1.0);
+        inFoeHit = b.comment("Dano de su golpe escondido, en partes de su ataque").defineInRange("foe_hit", 1.0, 0.0, 10.0);
+        inDoubleHealth = b.comment("Vida del doble que dejan Manipulador y Especialista al lanzar escondido").defineInRange("double_health", 20.0, 1.0, 100000.0);
+        inDoubleTicks = b.comment("Ticks que dura el doble").defineInRange("double_ticks", 80, 1, 72000);
         b.pop();
 
         b.push("mau");
@@ -1456,7 +1474,8 @@ public final class NenConfig {
                 ints(b, "marks_pilla", "Pilla: veces que se le toca.", 1, 1000, 6, 10, 15),
                 ints(b, "marks_posturas", "Posturas: aciertos de diez.", 1, 1000, 6, 8, 10),
                 ints(b, "marks_descarga", "Descarga: marcas reventadas.", 1, 1000, 9, 14, 20),
-                ints(b, "marks_sombras", "Sombras: aciertos de ocho.", 1, 1000, 4, 6, 8)};
+                ints(b, "marks_sombras", "Sombras: aciertos de ocho.", 1, 1000, 4, 6, 8),
+                ints(b, "marks_oculto", "Lo que no ves: bolas que no te dan.", 1, 1000, 8, 12, 16)};
         b.pop();
         b.pop();
 

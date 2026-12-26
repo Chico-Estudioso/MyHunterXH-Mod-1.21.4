@@ -1,5 +1,7 @@
 package com.myhunterxh.hatsu;
 
+import com.myhunterxh.nen.in.InHandler;
+import com.myhunterxh.nen.in.Unseen;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
@@ -38,14 +40,15 @@ public final class HatsuCasting {
 
         switch (tech.castMode()) {
             case CHANNELED -> {
-                float cost = channelCost(cap, tech) * com.myhunterxh.nen.innate.Innate.costMult(player, cap, tech);
+                boolean hidden = InHandler.hidesHeld(player, cap, tech, elapsed);
+                float cost = channelCost(cap, tech) * com.myhunterxh.nen.innate.Innate.costMult(player, cap, tech) * (hidden ? InHandler.costMult() : 1.0F);
                 if (cap.getCurrentAura() < cost) { endChannel(player, cap, tech, elapsed); return; }
                 if (cost > 0.0F) cap.consumeAura(cost, false);
                 boolean keepGoing;
                 HatsuTechnique.beginCast(HatsuTechnique.powerOf(cap, tech)
                         * com.myhunterxh.nen.innate.Innate.damageMult(player, cap, tech), tech.id()); // canalizada pega con lo mismo que las demás
                 try {
-                    keepGoing = tech.onChannelTick(player, cap, elapsed);
+                    keepGoing = Unseen.during(hidden ? player : null, () -> tech.onChannelTick(player, cap, elapsed));
                 } finally {
                     HatsuTechnique.endCast();
                 }
@@ -98,15 +101,16 @@ public final class HatsuCasting {
         int mastery = HatsuMastery.level(cap, tech.id());
         var innate = com.myhunterxh.nen.innate.Innate.boost(player, cap, tech);
         float cost = tech.realCost(cap) * innate.cost();
-        boolean executed = false;
+        boolean executed = false, hidden = false;
 
         if (cap.getCurrentAura() >= cost) {
+            hidden = InHandler.hides(player, cap, tech, cost);
             HatsuTechnique.beginCast(HatsuMastery.damageMult(mastery)
                     * com.myhunterxh.hatsu.umbrella.HatsuUpgrades.damageMult(cap, tech.id())
                     * HatsuTechnique.auraScale(cap.getMaxAura()) * innate.damage(), tech.id());
             HatsuTechnique.beginPrimeCheck(com.myhunterxh.hatsu.TwoStep.isArmed(player, cap, tech.id()));
             try {
-                executed = tech.execute(player, cap);
+                executed = Unseen.during(hidden ? player : null, () -> tech.execute(player, cap));
             } finally {
                 HatsuTechnique.endCast();
             }
@@ -117,6 +121,7 @@ public final class HatsuCasting {
                 if (primed) {
                     TwoStep.arm(player, cap, tech, HatsuTechnique.consumePrimedTarget());
                 } else {
+                    if (hidden) InHandler.spent(player, cap, tech);
                     if (tech.id().equals(cap.getPrimedHatsu())) TwoStep.disarm(player, cap);
                     applyCooldown(cap, tech, mastery);
                 }
@@ -127,8 +132,10 @@ public final class HatsuCasting {
             }
         }
         if (executed) {
-            CastAnim.release(player, tech);
-            CastAnim.voice(player, tech);
+            Unseen.by(hidden ? player : null, () -> {
+                CastAnim.release(player, tech);
+                CastAnim.voice(player, tech);
+            });
         } else CastAnim.stop(player);
         clear(cap);
         NenCapabilityProvider.sync(player);
@@ -194,6 +201,7 @@ public final class HatsuCasting {
     }
 
     private static void clear(INenCapability cap) {
+        InHandler.endHeld(cap);
         cap.setCastingHatsu("");
         cap.setCastProgress(0);
     }

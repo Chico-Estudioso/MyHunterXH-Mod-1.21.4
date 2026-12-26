@@ -51,6 +51,9 @@ public final class NenClientModEvents {
         // Nodos abiertos o cerrados por el Ojo de Aura.
         event.registerAbove(MyHunterXH.id("gyo_reading"),
                 MyHunterXH.id("aura_eye"), new com.myhunterxh.client.hud.AuraEyeOverlay());
+        // La punzada: el ojo del lado del que te esconden algo.
+        event.registerAbove(MyHunterXH.id("aura_eye"),
+                MyHunterXH.id("prick"), new com.myhunterxh.client.hud.PrickOverlay());
         // Habilidad nata: recarga y, con el Pulso, el aro de la mira.
         event.registerAbove(MyHunterXH.id("aura_eye"),
                 MyHunterXH.id("innate"), new com.myhunterxh.client.hud.InnateOverlay());
@@ -139,6 +142,7 @@ public final class NenClientModEvents {
         event.register(NenKeyMappings.EN);
         event.register(NenKeyMappings.GYO);
         event.register(NenKeyMappings.RYU);
+        event.register(NenKeyMappings.IN);
         event.register(NenKeyMappings.HATSU_BAR);
         event.register(NenKeyMappings.HATSU_LOADOUT);
         event.register(NenKeyMappings.NEN_BEAST);

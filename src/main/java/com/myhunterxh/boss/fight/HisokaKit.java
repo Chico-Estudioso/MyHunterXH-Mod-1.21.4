@@ -5,12 +5,17 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Hisoka: te engaña. La goma te trae hacia él, el combo cambia de ritmo en el tercer golpe y el amago avisa por un lado para
- * pegar por el otro: con En o Gyo se ve cuál es el de verdad.
+ * pegar por el otro: con En o Gyo se ve cuál es el de verdad. También esconde goma en el suelo con In y, desde la mitad, su barra
+ * no dice la verdad.
  */
 final class HisokaKit extends BossKit {
 
     private CueArea real;
     private boolean caught;
+    /** Tick en el que tira de la goma escondida, desde que la pone. */
+    private int snap;
+    /** Lo último que se le vio de vida mirándolo de verdad. */
+    private float seen = 1.0F;
 
     HisokaKit() {
         super(2, 7, 0.33, 0xFF5FA8);
@@ -53,7 +58,36 @@ final class HisokaKit extends BossKit {
                     b.wave(b.self(), 6.0F);
                     if (real.contains(b.player().position()) && b.hit(1.6, true)) b.push(0.9, 0.3);
                 });
+        move("hidden_gum", 12, 26, 260).range(0, 15).pose(Pose.AIM).when(BossBrain::canVeil)
+                .strike(b -> {
+                    caught = false;
+                    snap = b.prick();
+                    b.veil(CueArea.circle(b.feet(), 2.4), snap, 0.4, false, () -> {
+                        caught = true;
+                        b.shove(b.self().subtract(b.feet()).normalize(), Math.min(1.9, b.distance() * 0.21), 0.25);
+                        b.sound("block.slime_block.place", 1.2F, 0.7F);
+                    });
+                })
+                .active((b, t) -> {
+                    b.face(b.yawToPlayer());
+                    if (t <= snap) return true;
+                    if (!caught) return false;
+                    if (t == snap + 6) {
+                        b.turn(180);
+                        b.boss.triggerAnim(Pose.JAB.wind);
+                        b.blast(CueArea.circle(b.self(), 3.4), 13, 1.5, true, () -> b.push(1.1, 0.35));
+                    }
+                    if (t == snap + 6 + b.ticks(13)) b.boss.triggerAnim(Pose.JAB.hit);
+                    return t < snap + 8 + b.ticks(13);
+                });
         move("combo", 8, 26, 130).range(0, 11).flurry().pose(Pose.CROUCH).active(this::combo);
+    }
+
+    /** Tapa sus heridas: desde la segunda fase, la barra se queda en lo último que se le vio con En o Gyo. */
+    @Override
+    protected float shownHealth(BossBrain b) {
+        if (b.phase() < 2 || b.revealed()) seen = b.health();
+        return seen;
     }
 
     private int feintEnd;

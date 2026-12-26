@@ -16,8 +16,12 @@ import com.myhunterxh.hatsu.HatsuImpact;
 import com.myhunterxh.nen.NenTechnique;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.nen.in.Prick;
+import com.myhunterxh.nen.in.Unseen;
 import com.myhunterxh.nen.system.HunterAttributes;
 import com.myhunterxh.nen.system.NenProgression;
+import com.myhunterxh.nen.technique.EnHandler;
+import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.nen.technique.Stances;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -86,6 +90,10 @@ final class BossCheck {
     private static final Map<String, Double> SWORD = new HashMap<>();
     private static BossBrain.Threat lastSeen;
     private static int spent;
+    /** Veces que ha encendido el Gyo al notar que le escondían algo. */
+    private static int looks;
+    /** Ticks que lleva con el En, que enciende cuando el Gyo está recargando. */
+    private static int open;
     /** Último tick propio del jefe y cuántos lleva peleando sin que Minecraft lo mueva: sus golpes no contarían. */
     private static int bossTick, frozen;
 
@@ -198,7 +206,7 @@ final class BossCheck {
         tally.clear();
         blows.clear();
         lastSeen = null;
-        spent = frozen = 0;
+        spent = frozen = looks = 0;
         bossTick = -1;
         before = State.INTRO;
         BossBrain brain = brain();
@@ -244,6 +252,15 @@ final class BossCheck {
         ServerPlayer p = p();
         p.setDeltaMovement(Vec3.ZERO);
         p.getFoodData().setFoodLevel(20);
+        if (ticks == 0) {
+            // De lo que no ve venir se cubre peor. A Neferpitou no se le esconde nada.
+            INenCapability his = NenCapabilityProvider.get(b.boss);
+            float open = Stances.defense(b.boss, his);
+            float[] hidden = {0};
+            Unseen.by(p, () -> hidden[0] = Stances.defense(b.boss, his));
+            boolean sees = def.id().equals("neferpitou");
+            expect.that(sees ? hidden[0] == open : hidden[0] < open, def.id() + ": a la vista aguanta " + open + " y de lo escondido " + hidden[0]);
+        }
         if (ticks++ < 3 || moveAt >= moves.size()) return moveAt >= moves.size();
         Move m = moves.get(moveAt);
         if (moveTicks == 0) {
@@ -354,7 +371,11 @@ final class BossCheck {
                     b == null ? "PERDIDO" : "le queda " + (int) (b.health() * 100) + " %, fase " + b.phase());
             StringBuilder each = new StringBuilder();
             tally.forEach((id, n) -> each.append(' ').append(id).append(' ').append(n[0]).append('/').append(n[1]).append('/').append(n[2]));
-            MyHunterXH.LOGGER.info("JEFE {} {} ataques (dentro/sin salida/golpes):{}; {} s sin aura", def.id(), mode, each, spent / 20);
+            MyHunterXH.LOGGER.info("JEFE {} {} ataques (dentro/sin salida/golpes):{}; {} s sin aura, Gyo {} veces", def.id(), mode, each, spent / 20, looks);
+            for (String hidden : new String[] {"hidden_gum", "buried_needles", "hidden_pollen"}) {
+                int[] n = tally.get(hidden);
+                expect.that(n == null || n[2] <= 3, def.id() + " " + mode + ": " + hidden + " le da " + (n == null ? 0 : n[2]) + " veces a quien enciende el Gyo a tiempo");
+            }
             StringBuilder dealt = new StringBuilder();
             blows.forEach((k, n) -> dealt.append(String.format(Locale.ROOT, " %s %d×%.1f", k, (int) n[0], n[1] / n[0])));
             MyHunterXH.LOGGER.info("JEFE {} {} golpes suyos (guardia y postura, cuántos×daño):{}; ataque {}, cadencia {}; quitado {}",
@@ -375,6 +396,7 @@ final class BossCheck {
         if (NenCapabilityProvider.get(p).getCollapseLockout() > 0) spent++;
         if (b.state() == State.STAGGER && before != State.STAGGER) staggers++;
         before = b.state();
+        look(p);
         change(p, b);
         walk(p, b);
         strike(p, b);
@@ -388,8 +410,19 @@ final class BossCheck {
         for (EquipmentSlot slot : EquipmentSlot.values()) p.getItemBySlot(slot).setDamageValue(0);
         judge(p, b);
         bleed();
+        look(p);
         change(p, b);
         walk(p, b);
+    }
+
+    /** Nota la punzada y enciende el Gyo, o el En si aún está recargando, con el mismo retraso con el que hace todo lo demás. */
+    private static void look(ServerPlayer p) {
+        INenCapability cap = NenCapabilityProvider.get(p);
+        if (cap.isEnActive() && ++open > 80) EnHandler.deactivate(p, cap);
+        long felt = Prick.felt(p);
+        if (felt < 0 || p.level().getGameTime() - felt < REACT || Unseen.looks(p)) return;
+        open = 0;
+        if (GyoHandler.activate(p, cap) || EnHandler.activate(p, cap)) looks++;
     }
 
     /** Pouf se aprende la postura: a los dos segundos de verlo escrito, cambia; cuando se le olvida, vuelve a Ten. */

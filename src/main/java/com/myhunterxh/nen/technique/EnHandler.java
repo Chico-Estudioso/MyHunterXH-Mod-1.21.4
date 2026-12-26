@@ -3,6 +3,7 @@ package com.myhunterxh.nen.technique;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.nen.capability.INenCapability;
+import com.myhunterxh.nen.in.Prick;
 import com.myhunterxh.nen.skills.SkillTree;
 import com.myhunterxh.nen.system.NenCombat;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,6 +33,7 @@ public final class EnHandler {
         cap.setEnActive(true);
 
         ModSounds.play(entity, ModSounds.EN, 0.8F, 1.0F);
+        Prick.looked(entity);
         return true;
     }
 
