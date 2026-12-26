@@ -68,7 +68,7 @@ public final class HappeningTests {
 
     // ── Escenario ─────────────────────────────────────────────────────────────
 
-    private static ServerPlayer join(GameTestHelper helper, int level) {
+    static ServerPlayer join(GameTestHelper helper, int level) {
         helper.getLevel().getServer().setDifficulty(Difficulty.NORMAL, true);
         ServerPlayer p = MockPlayers.connect(helper.getLevel());
         p.setPos(helper.absoluteVec(new Vec3(1.5, 2, 1.5)));

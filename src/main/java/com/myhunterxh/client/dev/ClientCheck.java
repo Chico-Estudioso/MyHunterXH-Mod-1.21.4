@@ -48,6 +48,7 @@ import com.myhunterxh.company.Clan;
 import com.myhunterxh.company.ClanDebug;
 import com.myhunterxh.company.Clans;
 import com.myhunterxh.company.Dispatch;
+import com.myhunterxh.company.Escort;
 import com.myhunterxh.company.Member;
 import com.myhunterxh.company.Mission;
 import com.myhunterxh.client.fusion.ClientFusion;
@@ -685,7 +686,7 @@ public final class ClientCheck {
         screen(mc, "libro-recarga", () -> new CardBookScreen(0, "mirror"));
         screen(mc, "libro-jefe", () -> new CardBookScreen(1, "boss_hisoka"));
         screen(mc, "libro-falta", () -> new CardBookScreen(3, "beast_guardian"));
-        for (String page : List.of("you", "types", "techniques", "keys", "elements", "living", "bosses", "hunt", "minerals", "nen_ball")) {
+        for (String page : List.of("you", "types", "techniques", "keys", "elements", "living", "clan", "bosses", "hunt", "minerals", "nen_ball")) {
             screen(mc, "guia-" + page, () -> new NenGuideScreen(NenType.ENHANCER).page(page));
         }
         screen(mc, "guia-buscar", () -> new NenGuideScreen(NenType.ENHANCER).find("talism"));
@@ -1545,6 +1546,34 @@ public final class ClientCheck {
                 robe.wear(false);
             });
         });
+        // Alguien se va contigo: a tu lado, en una pelea y su ficha.
+        then(1, () -> server(p -> {
+            Clan clan = Clans.of(p.server).owned(p);
+            if (clan == null) return;
+            Landing.to(p, p.serverLevel(), p.getX() + 300, p.getY(), p.getZ(), 180, 0);
+            ClanDebug.company(p, clan, NenType.EMITTER);
+        }));
+        then(120, () -> server(p -> {
+            net.minecraft.world.entity.monster.Husk foe = net.minecraft.world.entity.EntityType.HUSK.create(p.serverLevel());
+            if (foe == null) return;
+            foe.moveTo(p.getX(), p.getY(), p.getZ() - 7, 0, 0);
+            foe.setNoAi(true);
+            p.serverLevel().addFreshEntity(foe);
+            foe.hurt(p.damageSources().playerAttack(p), 1);
+        }));
+        then(1, () -> look(mc, new Vec3(8, 3.4, -1), new Vec3(0, 1, -3)));
+        then(24, () -> photo(mc, "clan-contigo"));
+        then(1, () -> server(p -> {
+            Escort with = Escort.of(p);
+            if (with == null || with.body() == null) return;
+            p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(20)).forEach(net.minecraft.world.entity.Entity::discard);
+            Clans.open(p, "member:" + with.who().id);
+        }));
+        then(30, () -> {
+            if (mc.screen instanceof ClanScreen) photo(mc, "gui-clan-contigo");
+            else error("Nadie del clan ha venido: " + mc.screen);
+        });
+        then(1, () -> mc.setScreen(null));
         // Colocar un edificio: se ve entero antes de pagarlo.
         then(1, () -> server(p -> {
             ClanDebug.forget(p);
