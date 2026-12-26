@@ -187,7 +187,9 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue clashCharge, clashRest, clashLoss, clashRivalMult;
     public final ModConfigSpec.BooleanValue clashPlayers;
     // Un mundo que se mueve
-    public final ModConfigSpec.BooleanValue squadOn;
+    public final ModConfigSpec.BooleanValue squadOn, groundOn;
+    public final ModConfigSpec.IntValue groundSee, groundLeash, groundFriend, groundFoe, groundGrace, groundAnger, groundFame;
+    public final ModConfigSpec.DoubleValue groundToll, groundGift, groundBeastLevel, groundBeastPart;
     public final ModConfigSpec.IntValue squadCell, squadDays, squadSee, squadSlope, squadSight, squadSightZetsu, squadLeash, squadShout, squadClose, squadRanged, squadStay, auraGroupSee, auraGroupLeast;
     public final ModConfigSpec.DoubleValue squadChance, squadChiefHealth, squadChiefDamage, squadLedDamage, squadYield, squadWorthLow, squadWorthHigh, squadStolen;
     public final ModConfigSpec.BooleanValue happenOn;
@@ -975,6 +977,21 @@ public final class NenConfig {
         squadStolen = b.comment("Parte del botin si vacias el cofre sin haberlos vencido").defineInRange("spoils_stolen", 0.5, 0.0, 1.0);
         auraGroupSee = b.comment("Gyo: bloques a los que se ve el aura de un grupo").defineInRange("group_aura_blocks", 96, 0, 192);
         auraGroupLeast = b.comment("Gyo: cuantos tienen que estar juntos para que cuenten como un grupo").defineInRange("group_aura_least", 3, 2, 64);
+        b.pop();
+
+        b.comment("Sitios grandes: el puente, la fortaleza, el cuartel y el bosque de bestias. Cada cuanto cambian de manos lo dice squads.move_days").push("grounds");
+        groundOn = b.comment("Si hay alguien dentro. Apagado, los edificios salen vacios").define("enabled", true);
+        groundSee = b.comment("Bloques, desde su borde, a los que hay que acercarse para que esten").defineInRange("appear_blocks", 56, 16, 128);
+        groundLeash = b.comment("Bloques, desde su borde, a los que dejan de perseguirte").defineInRange("leash", 40, 0, 128);
+        groundFriend = b.comment("Reputacion con la que eres de los suyos").defineInRange("friend_reputation", 50, -1000, 1000);
+        groundFoe = b.comment("Reputacion con la que van a por ti nada mas verte").defineInRange("foe_reputation", -20, -1000, 1000);
+        groundToll = b.comment("Lo que piden por pasar, en partes de lo que paga un encargo de caza").defineInRange("toll", 0.3, 0.0, 100.0);
+        groundGrace = b.comment("Segundos que te dan para salir si te ven dentro sin haber pagado").defineInRange("grace_seconds", 6, 1, 600);
+        groundAnger = b.comment("Reputacion que pierdes con ellos al ponerte en su contra").defineInRange("betray_reputation", 10, 0, 1000);
+        groundFame = b.comment("Reputacion que ganas con los de enfrente al echarlos").defineInRange("win_reputation", 10, 0, 1000);
+        groundGift = b.comment("Lo que te dan si eres de los suyos, en partes del botin de un destacamento").defineInRange("gift", 0.5, 0.0, 100.0);
+        groundBeastLevel = b.comment("Bosque de bestias: nivel de las corrientes, en partes del tuyo").defineInRange("beast_level", 0.6, 0.0, 10.0);
+        groundBeastPart = b.comment("Bosque de bestias: vida y golpe de las corrientes, en partes de los de una presa enorme").defineInRange("beast_part", 0.35, 0.01, 10.0);
         b.pop();
 
         b.comment("Un mundo que se mueve: sucesos cerca de ti, lo que se dice de ti y la gente que huye de las peleas").push("happenings");

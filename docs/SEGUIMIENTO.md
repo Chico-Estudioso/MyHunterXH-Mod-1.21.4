@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| **Recién hecho** | Fase 4 del bloque de razas y mundo: [campamentos, aura de un grupo y botín](DISENO-ESCUADRONES.md) (#PRN). Antes, la fase 3 del bloque de razas y mundo: [los edificios y los bloques de antes](DISENO-ESTRUCTURAS.md), rehechos (#328). Antes, la fase 2: [las llamadas](DISENO-LLAMADAS.md), la historia en 3D y fuera del chat. Antes, la fase 1: [interruptores, gestos, corazones y estandarte del clan](DISENO-AJUSTES.md) (las dos, #327). Antes, la [marca de caza](DISENO-CAZA-Y-PRESTIGIO.md#la-marca-de-caza): eliges a qué presa vas (#326). Antes, [alguien de tu clan va contigo](DISENO-ACOMPANANTE.md) y [un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
-| **Siguiente** | La [fase 5](PROPUESTA-RAZAS-Y-MUNDO.md#en-qué-orden): el mundo entre Pórpora y el Continente. No toca la historia |
-| **Después** | Fases 6 a 11: razas, tu origen y lo demás. **No empezar lo que dependa de una decisión sin confirmar** · la escena de la R2, en cuanto confirme L2–L5 · la bestia que habla ([borrador](GUION-BESTIAS.md)) · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench |
-| **Esperando al autor** | Siete de las [doce decisiones](PROPUESTA-RAZAS-Y-MUNDO.md#lo-que-necesito-que-decidas) de razas y mundo: R4 y R6–R11. **Recordarle la R7** al acabar un bloque grande, como pidió · L2–L6 del [primer renacer](GUION-PRIMER-RENACER.md) · que avise para preparar el próximo ejecutable: hasta entonces se sigue en la 1.21.1 sin publicar (2026-12-26) · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T258 |
+| **Recién hecho** | Fase 5 del bloque de razas y mundo: [el puente, la fortaleza, el cuartel y el bosque de bestias](DISENO-LUGARES.md) (#329). Antes, la fase 4: [campamentos, aura de un grupo y botín](DISENO-ESCUADRONES.md) (#329). Antes, la fase 3 del bloque de razas y mundo: [los edificios y los bloques de antes](DISENO-ESTRUCTURAS.md), rehechos (#328). Antes, la fase 2: [las llamadas](DISENO-LLAMADAS.md), la historia en 3D y fuera del chat. Antes, la fase 1: [interruptores, gestos, corazones y estandarte del clan](DISENO-AJUSTES.md) (las dos, #327). Antes, la [marca de caza](DISENO-CAZA-Y-PRESTIGIO.md#la-marca-de-caza): eliges a qué presa vas (#326). Antes, [alguien de tu clan va contigo](DISENO-ACOMPANANTE.md) y [un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
+| **Siguiente** | La [fase 6](PROPUESTA-RAZAS-Y-MUNDO.md#en-qué-orden): el creador de personaje y las cinco razas. **Antes hay que confirmar la R7** |
+| **Después** | Fases 7 a 11: tu origen y lo demás. **No empezar lo que dependa de una decisión sin confirmar** · la escena de la R2, en cuanto confirme L2–L5 · la bestia que habla ([borrador](GUION-BESTIAS.md)) · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench |
+| **Esperando al autor** | Siete de las [doce decisiones](PROPUESTA-RAZAS-Y-MUNDO.md#lo-que-necesito-que-decidas) de razas y mundo: R4 y R6–R11. **Recordarle la R7** al acabar un bloque grande, como pidió · L2–L6 del [primer renacer](GUION-PRIMER-RENACER.md) · que avise para preparar el próximo ejecutable: hasta entonces se sigue en la 1.21.1 sin publicar (2026-12-26) · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T265 |
 
 ## Cómo se lee
 
@@ -452,11 +452,24 @@ Fase 4 del bloque de [razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md). Diseño: [`DIS
 
 | Código | Qué | Estado | PR |
 |---|---|---|---|
-| CA1 | Tres tamaños de campamento que se montan sobre el terreno y se recogen sin dejar rastro | 🔀 | #PRN |
-| CA2 | Pelean por turnos, se dan la voz y, sin quien los mande, se rinden | 🔀 | #PRN |
-| CA3 | Entrar sin que te vean y vaciar el cofre a escondidas | 🔀 | #PRN |
-| CA4 | El aura de un grupo, con el Gyo | 🔀 | #PRN |
-| CA5 | Un botín que va con lo difícil que era | 🔀 | #PRN |
+| CA1 | Tres tamaños de campamento que se montan sobre el terreno y se recogen sin dejar rastro | 🔀 | #329 |
+| CA2 | Pelean por turnos, se dan la voz y, sin quien los mande, se rinden | 🔀 | #329 |
+| CA3 | Entrar sin que te vean y vaciar el cofre a escondidas | 🔀 | #329 |
+| CA4 | El aura de un grupo, con el Gyo | 🔀 | #329 |
+| CA5 | Un botín que va con lo difícil que era | 🔀 | #329 |
+
+### Bloque 35 — Los sitios con guardia
+
+Fase 5 del bloque de [razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md). Diseño: [`DISENO-LUGARES.md`](DISENO-LUGARES.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| LU1 | La gente de un campamento vale también para un edificio | 🔀 | #329 |
+| LU2 | Pasar, pagar o pelear, según tu reputación | 🔀 | #329 |
+| LU3 | El puente, que mide el río antes de salir | 🔀 | #329 |
+| LU4 | La fortaleza y el cuartel | 🔀 | #329 |
+| LU5 | El bosque de bestias | 🔀 | #329 |
+| LU6 | GPS, orden, pruebas y fotos | 🔀 | #329 |
 
 ### En paralelo
 
@@ -735,13 +748,20 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T249 | La historia en la guarida, el taller y la subasta | #328 | 🔀 | `/hxh capitulo 3`, `7` y `8`: tiene que empezar al entrar en la sala y caber la pelea |
 | T250 | Una partida de antes | #328 | 🔀 | Abrir una que ya tuviera edificios: se quedan como estaban y el GPS los encuentra |
 | T251 | Los bloques | #328 | 🔀 | ¿Gustan? ¿Alguno estaba mejor antes? Pórpora entera cambia de cara |
-| T252 | El humo | #PRN | 🔀 | Andar por el mundo hasta ver uno. ¿Se ve de lejos? ¿Salen muchos, pocos? |
-| T253 | Un campamento | #PRN | 🔀 | ¿Queda bien en el terreno? Al irse, ¿vuelve todo a como estaba? |
-| T254 | Pelear contra diez | #PRN | 🔀 | ¿Se nota que van por turnos? ¿Es difícil o es lioso? |
-| T255 | Entrar a escondidas | #PRN | 🔀 | En Zetsu, hasta el cofre y salir |
-| T256 | Quien manda | #PRN | 🔀 | Tumbar primero a quien manda la compañía: los heridos se rinden |
-| T257 | El aura de un grupo | #PRN | 🔀 | Con el Gyo, de lejos y con un monte en medio. ¿Se entiende el color? |
-| T258 | El botín | #PRN | 🔀 | ¿Compensa? ¿Es demasiado? |
+| T252 | El humo | #329 | 🔀 | Andar por el mundo hasta ver uno. ¿Se ve de lejos? ¿Salen muchos, pocos? |
+| T253 | Un campamento | #329 | 🔀 | ¿Queda bien en el terreno? Al irse, ¿vuelve todo a como estaba? |
+| T254 | Pelear contra diez | #329 | 🔀 | ¿Se nota que van por turnos? ¿Es difícil o es lioso? |
+| T255 | Entrar a escondidas | #329 | 🔀 | En Zetsu, hasta el cofre y salir |
+| T256 | Quien manda | #329 | 🔀 | Tumbar primero a quien manda la compañía: los heridos se rinden |
+| T257 | El aura de un grupo | #329 | 🔀 | Con el Gyo, de lejos y con un monte en medio. ¿Se entiende el color? |
+| T258 | El botín | #329 | 🔀 | ¿Compensa? ¿Es demasiado? |
+| T259 | El puente | #329 | 🔀 | `/hxh lugar puente`. ¿Encaja con el río? ¿Se llega andando a las dos orillas? |
+| T260 | Pagar | #329 | 🔀 | Hablar con cualquiera de la guardia, pagar y cruzar |
+| T261 | Sin pagar | #329 | 🔀 | Entrar igual: seis segundos. ¿Da tiempo a salir? |
+| T262 | Por debajo | #329 | 🔀 | En Zetsu, por la pasarela del puente, el desagüe de la fortaleza y el hueco del cuartel |
+| T263 | La fortaleza y el cuartel | #329 | 🔀 | ¿Son difíciles o imposibles? ¿Va fluido con tanta gente? |
+| T264 | Con buena reputación | #329 | 🔀 | 50 con la mafia o la Asociación: te curan, te dan algo y te ayudan |
+| T265 | El bosque de bestias | #329 | 🔀 | `/hxh lugar bosque`. ¿Impone? ¿Se tumba a la alfa? |
 
 ---
 
@@ -749,7 +769,18 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
 
-### 2026-12-26 — Los campamentos (#PRN)
+### 2026-12-26 — Los sitios con guardia (#329)
+
+- **Hecho:** LU1 a LU6, la quinta fase del bloque. Con esta se acaba lo que no necesitaba decisiones.
+- **Decidido:** son estructuras y no biomas. Un bioma nuevo pide más ordenador y choca con otros mods de terreno.
+- **Decidido:** la gente no la pone el edificio, sino quien se acerca. Si no, el puente tendría siempre a los mismos.
+- **Decidido:** con los salteadores no se habla. Si todos cobraran, daría igual quién tuviera el puente.
+- **Decidido:** un golpe suelto se perdona. Muchos Hatsus dan en área.
+- **Decidido:** solo en el mundo normal. Que haya gente en el Continente es la R10, sin confirmar.
+- **Encontrado:** con buena reputación, la gente de un campamento dejaba de atacarte en mitad de la pelea.
+- **Sin probar en juego:** T259–T265.
+
+### 2026-12-26 — Los campamentos (#329)
 
 - **Hecho:** CA1 a CA5, la cuarta fase del bloque.
 - **Decidido:** por turnos. Doce pegando a la vez, o matan a cualquiera o hay que dejarlos en nada.

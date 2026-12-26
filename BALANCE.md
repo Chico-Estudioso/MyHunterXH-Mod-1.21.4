@@ -864,6 +864,36 @@ Un golpe por segundo. Si no has pegado desde el anterior, la misma parte de lo q
 
 Medido en la CI (`EscortTests`, líneas `ESCOLTA`): entrenada al máximo y a nivel 40, pegas 210 y pega casi 52, un 25 %. Alguien recién llegado aguanta 9 o 10 golpes: ya trae algo entrenado.
 
+## 31. Los campamentos y el aura de un grupo
+
+Diseño: [`docs/DISENO-ESCUADRONES.md`](docs/DISENO-ESCUADRONES.md). Los números, en `squads` de la configuración.
+
+| | |
+|---|---|
+| Atacan a la vez | 3 de cerca y 2 de lejos. Los demás rodean |
+| Quien manda una compañía | El doble de vida y un 20 % más de golpe. Los suyos pegan un 15 % más mientras siga en pie |
+| Se rinden | Por debajo de media vida, si ha caído quien manda |
+| Te ven | A 20 bloques de frente, 6 en Zetsu |
+| Dar la voz | 2 segundos |
+
+**El botín va con lo difícil que era para ti:** de 0,4 veces (pan comido) a 1,6 (huye). La base es lo que te pagan por un encargo de caza: la mitad en un destacamento, entera en un escuadrón y el doble en una compañía. A escondidas, la mitad de todo.
+
+## 32. Los sitios con guardia
+
+Diseño: [`docs/DISENO-LUGARES.md`](docs/DISENO-LUGARES.md). Los números, en `grounds`; la pelea y el botín, en `squads`.
+
+| | |
+|---|---|
+| Eres de los suyos | Desde 50 de reputación con quien manda |
+| Van a por ti nada más verte | Desde −20 |
+| Peaje | 0,3 veces lo que te pagan por un encargo de caza |
+| Dentro sin pagar | 6 segundos para salir |
+| Ponerlos en tu contra | −10 con ellos |
+| Echarlos | +10 con los de enfrente |
+| Descansar con ellos | Medio botín de destacamento, una vez por turno |
+| Bestias corrientes del bosque | A 0,6 veces tu nivel, con el 35 % de la vida y del golpe de una presa enorme |
+| La alfa | Como una presa enorme de tu nivel |
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

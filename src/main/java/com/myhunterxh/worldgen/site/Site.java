@@ -24,7 +24,18 @@ public enum Site {
     MILITARY_CAMP("military_camp", 16, 1, 16, 9, WildPlans::camp),
     NEN_DEPOSIT("nen_deposit", 8, 7, 7, 99, WildPlans::deposit),
     PORPORA_CAMP("porpora_camp", 16, 1, 15, 9, WildPlans::porporaCamp),
-    PORPORA_MINE("porpora_mine", 13, 10, 12, 9, WildPlans::porporaMine);
+    PORPORA_MINE("porpora_mine", 13, 10, 12, 9, WildPlans::porporaMine),
+    FORTRESS("fortress", 37, 9, 34, 10, BastionPlans::fortress),
+    BARRACKS("barracks", 31, 1, 17, 9, BastionPlans::barracks),
+    BEAST_FOREST("beast_forest", 18, 8, 46, 9, ForestPlans::den),
+    GREAT_TREE("great_tree", 16, 5, 38, 99, ForestPlans::tall),
+    HOLLOW_TREE("hollow_tree", 17, 5, 34, 99, ForestPlans::hollow),
+    FALLEN_TREE("fallen_tree", 16, 3, 8, 99, ForestPlans::fallen),
+    OLD_BONES("old_bones", 13, 3, 9, 99, ForestPlans::bones),
+    /** Se estira: aquí, el más ancho y con las orillas más altas. Lo coloca {@code SiteStructure} midiendo el río. */
+    BRIDGE("bridge", BridgePlan.WIDEST / 2 + BridgePlan.BANK, BridgePlan.depth(BridgePlan.HIGHEST), 36, 0, p -> BridgePlan.draw(p, BridgePlan.WIDEST / 2, 4)),
+    /** Una orilla del puente: no pone nada, solo allana el terreno. */
+    BRIDGE_BANK("bridge_bank", 9, 1, 10, 0, p -> { });
 
     public final String id;
     /** Hasta dónde llega desde su centro, cuánto baja y cuánto sube. */
@@ -57,4 +68,24 @@ public enum Site {
     }
 
     public void draw(SitePen pen) { plan.accept(pen); }
+
+    /** El puente, con el río que le ha tocado. */
+    public void draw(SitePen pen, int half, int water) {
+        if (half > 0) BridgePlan.draw(pen, half, water);
+        else plan.accept(pen);
+    }
+
+    /** Un trozo de otro sitio: no sale solo ni tiene archivo. */
+    public boolean isPart() {
+        return switch (this) {
+            case GREAT_TREE, HOLLOW_TREE, FALLEN_TREE, OLD_BONES, BRIDGE_BANK -> true;
+            default -> false;
+        };
+    }
+
+    /** Los guarda alguien que cambia: su gente no es del edificio. */
+    public boolean isManned() { return ordinal() >= FORTRESS.ordinal(); }
+
+    /** El terreno se allana a su alrededor. Los árboles se apoyan en el que haya. */
+    public boolean isLevelled() { return !buried && this != BRIDGE && (!isPart() || this == BRIDGE_BANK); }
 }

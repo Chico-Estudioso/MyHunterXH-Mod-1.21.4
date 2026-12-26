@@ -180,6 +180,9 @@ public final class ClientScreenOpener {
     }
 
     /** Abre la interfaz de la Mesa de Alquimia (Ciencia Quimera). */
+    /** Quien guarda un sitio grande. */
+    public static void openGround(com.myhunterxh.network.OpenGroundPacket said) { Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.GroundScreen(said)); }
+
     public static void openAlchemyTable() {
         Minecraft.getInstance().setScreen(new com.myhunterxh.client.screen.AlchemyTableScreen());
     }

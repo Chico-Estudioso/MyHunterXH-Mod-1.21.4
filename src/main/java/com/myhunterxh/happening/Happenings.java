@@ -32,6 +32,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -109,6 +110,9 @@ public final class Happenings {
 
     /** El nivel con el que pelea una presa enorme; 0 si esa no lo es. */
     public static int giantLevel(Entity e) { return GiantPrey.levelOf(e); }
+
+    /** A un animal corriente se le despierta el aura. {@code part}: qué parte de la fuerza de una presa enorme tiene. */
+    public static void awaken(PathfinderMob m, double scale, int level, double part) { GiantPrey.tune(m, scale, Math.clamp(level, 1, 100), part); }
 
     /** Lo que quita un mordisco de una presa enorme de ese nivel. */
     public static float giantDamage(int level) { return GiantPrey.damage(level); }

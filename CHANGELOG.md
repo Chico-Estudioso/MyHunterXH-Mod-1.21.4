@@ -15,6 +15,19 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
 
+## [0.101.0] — 2026-12-26 — Los sitios con guardia
+
+**Cuatro lugares grandes donde alguien manda. Según lo que piense de ti, pasas, pagas o peleas.**
+
+- **El puente:** cruza ríos de verdad y se estira con lo anchos que sean. Cada tres días puede tenerlo otra gente: salteadores, una familia o la Asociación.
+- **La fortaleza de una familia y el cuartel de unos soldados a sueldo,** con muralla, patio y edificios por dentro.
+- **El bosque de bestias:** árboles enormes, huesos y una madriguera con una alfa en el centro.
+- **Peaje:** si no te conocen, te piden que pagues; los salteadores atacan sin preguntar. Si te ven dentro sin pagar, te dan seis segundos para salir.
+- **Si eres de los suyos,** pasas, te curan, te dan algo y te ayudan si te atacan ahí.
+- **Siempre hay otra entrada** para quien no quiera hablar ni pelear, y un cofre escondido con In.
+- El GPS del Teléfono los busca: «Sitio con guardia».
+- La gente de un campamento ya no deja de atacarte por tener buena reputación.
+
 ## [0.100.0] — 2026-12-26 — Los campamentos
 
 **Hay gente acampada por el mundo. Y con el Gyo ves de un vistazo si te conviene acercarte.**

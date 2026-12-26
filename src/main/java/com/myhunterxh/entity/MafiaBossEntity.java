@@ -43,7 +43,7 @@ public class MafiaBossEntity extends WorldNpcEntity {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean result = super.hurt(source, amount);
-        if (result && level() instanceof ServerLevel level && reinforcementWaves < 3 && getHealth() < getMaxHealth() * (0.75F - reinforcementWaves * 0.2F)) {
+        if (result && squad() == null && level() instanceof ServerLevel level && reinforcementWaves < 3 && getHealth() < getMaxHealth() * (0.75F - reinforcementWaves * 0.2F)) {
             summonGuards(level);
             reinforcementWaves++;
         }

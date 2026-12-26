@@ -4,6 +4,11 @@ import com.mojang.datafixers.util.Pair;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.dimension.Landing;
 import com.myhunterxh.dimension.Porpora;
+import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.squad.Garrison;
+import com.myhunterxh.squad.Ground;
+import com.myhunterxh.squad.Grounds;
+import com.myhunterxh.squad.Layout;
 import com.myhunterxh.worldgen.SitePiece;
 import com.myhunterxh.worldgen.site.Site;
 import net.minecraft.Util;
@@ -38,6 +43,8 @@ final class SiteCheck {
     private static final int SEARCH = 100;
 
     private static volatile SitePiece found;
+    /** El que lo guarda, si lo guarda alguien. */
+    private static volatile Ground ground;
     private static volatile boolean lost;
 
     private SiteCheck() {}
@@ -52,7 +59,7 @@ final class SiteCheck {
                 p.setGameMode(GameType.SPECTATOR);
             });
         });
-        for (Site site : Site.values()) visit(mc, site);
+        for (Site site : Site.values()) if (!site.isPart()) visit(mc, site);
     }
 
     private static void visit(Minecraft mc, Site site) {
@@ -76,6 +83,7 @@ final class SiteCheck {
             ClientCheck.photo(mc, "edificio-" + site.id);
             ClientCheck.server(p -> people(p, site));
         });
+        if (site == Site.BRIDGE || site == Site.FORTRESS || site == Site.BARRACKS || site == Site.BEAST_FOREST) inside(mc, site);
         if (site.hall == null) return;
         ClientCheck.then(1, () -> {
             if (found == null) return;
@@ -111,27 +119,58 @@ final class SiteCheck {
         BlockPos center = piece.at(0, site.buried ? 1 : 2, 0);
         MyHunterXH.LOGGER.info("EDIFICIO {}: en {}, a {} bloques, {} ms en encontrarlo", site.id, center.toShortString(), (int) Math.sqrt(from.distSqr(center.atY(from.getY()))), took);
         Landing.to(p, level, center.getX() + 0.5, center.getY(), center.getZ() + 0.5, 0.0F, 0.0F);
+        ground = null;
+        Layout layout = Grounds.layout(built);
+        if (layout != null) {
+            NenCapabilityProvider.get(p).setExamCompleted(true);
+            p.setGameMode(GameType.CREATIVE); // de espectador no hay nadie que se acerque
+            ground = Grounds.open(level, layout, null, p);
+        }
         found = piece;
+    }
+
+    /** De los sitios grandes, otra desde dentro, que es donde se pelea. */
+    private static void inside(Minecraft mc, Site site) {
+        ClientCheck.then(1, () -> {
+            if (found == null) return;
+            switch (site) {
+                case BRIDGE -> aim(mc, new Vec3(0, 7, -found.half() - 20), new Vec3(0, 2, 0));
+                case FORTRESS -> aim(mc, new Vec3(-20, 14, -20), new Vec3(2, 2, 4));
+                case BARRACKS -> aim(mc, new Vec3(-18, 12, -20), new Vec3(2, 1, 4));
+                default -> aim(mc, new Vec3(0, 9, -30), new Vec3(0, 3, 0));
+            }
+        });
+        ClientCheck.when(ClientCheck.drawn(mc), ClientCheck.DRAW_WAIT, () -> { if (found != null) ClientCheck.photo(mc, "edificio-" + site.id + "-dentro"); });
+        ClientCheck.then(1, () -> ClientCheck.server(p -> {
+            if (ground != null) Grounds.drop(p.serverLevel(), ground.layout());
+            p.setGameMode(GameType.SPECTATOR);
+            ground = null;
+        }));
     }
 
     /** ¿Están los suyos? */
     private static void people(ServerPlayer p, Site site) {
         int living = p.serverLevel().getEntitiesOfClass(Mob.class, AABB.of(found.getBoundingBox()).inflate(8), Mob::isPersistenceRequired).size();
         MyHunterXH.LOGGER.info("EDIFICIO {}: viven {}", site.id, living);
-        if (living == 0 && !site.buried) ClientCheck.error("En " + site.id + " no hay nadie");
+        if (ground != null) {
+            if (living == 0) ClientCheck.error("En " + site.id + " no hay nadie que lo guarde");
+            MyHunterXH.LOGGER.info("LUGAR {}: ocupa {}, puestos {}, guarda {}", site.id, ground.layout().box(), ground.layout().posts().size(), ground instanceof Garrison g ? g.holder().id() + " " + g.verdict(p) : "bestias");
+        } else if (living == 0 && !site.buried) ClientCheck.error("En " + site.id + " no hay nadie");
     }
 
     /** Desde delante de la puerta y en alto, o desde donde menos tapen los árboles y los montes. */
     private static void outside(Minecraft mc, Site site) {
-        double far = site.reach * 1.9 + site.height * 0.55;
-        Vec3 to = new Vec3(0, site.height * 0.36, 0), best = null;
+        boolean bridge = found.half() > 0;
+        int reach = bridge ? found.half() + 6 : site.reach, height = bridge ? 18 : site.height;
+        double far = reach * 1.9 + height * 0.55;
+        Vec3 to = new Vec3(0, height * 0.36, 0), best = null;
         int bestSeen = -1;
-        for (double up : new double[] {0.34, 0.6}) for (int turn : new int[] {-35, 35, -70, 70, 0, -120, 120, 180}) {
+        for (double up : new double[] {0.34, 0.6}) for (int turn : bridge ? new int[] {-62, 62, -80, 80, -118, 118} : new int[] {-35, 35, -70, 70, 0, -120, 120, 180}) {
             double a = Math.toRadians(turn);
             Vec3 from = new Vec3(Math.sin(a) * far, to.y + far * up, -Math.cos(a) * far);
             int seen = 0;
             for (double y : new double[] {0.1, 0.35, 0.7}) for (double side : new double[] {-0.6, 0, 0.6}) {
-                Vec3 edge = new Vec3(Math.cos(a) * side * site.reach, site.height * y, Math.sin(a) * side * site.reach);
+                Vec3 edge = new Vec3(Math.cos(a) * side * reach, height * y, Math.sin(a) * side * reach);
                 Vec3 eye = world(from), end = world(edge);
                 HitResult hit = mc.level.clip(new ClipContext(eye, end, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
                 // Lo primero que se ve tiene que ser ya el edificio.

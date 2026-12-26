@@ -14,7 +14,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import com.myhunterxh.network.OpenShopPacket;
-import com.myhunterxh.squad.Camp;
+import com.myhunterxh.squad.Band;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -53,7 +53,7 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
     private Vec3 alarmedFrom = Vec3.ZERO;
     private int alarmedUntil;
     /** El grupo con el que va, si va con alguno. No se guarda: al cerrar se recogen. */
-    private Camp squad;
+    private Band squad;
 
     public WorldNpcEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -92,8 +92,8 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
         return def != null && def.ranged();
     }
 
-    public Camp squad() { return squad; }
-    public void setSquad(Camp squad) { this.squad = squad; }
+    public Band squad() { return squad; }
+    public void setSquad(Band squad) { this.squad = squad; }
 
     /** No pelea nunca, ni aunque le peguen: gente corriente y quien vende. */
     public boolean isCivilian() {

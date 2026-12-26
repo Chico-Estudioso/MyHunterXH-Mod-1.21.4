@@ -70,7 +70,7 @@ public final class Camps extends SavedData {
     // ── En qué cuadros hay ────────────────────────────────────────────────────
 
     /** Cada pocos días se mueven. */
-    private static long turn(ServerLevel level) { return level.getGameTime() / (NenConfig.COMMON.squadDays.get() * 24_000L); }
+    static long turn(ServerLevel level) { return level.getGameTime() / (NenConfig.COMMON.squadDays.get() * 24_000L); }
 
     /** El tamaño que toca, de los que esa persona ya puede encontrarse. */
     public static SquadKind pick(double luck, int stars) {
