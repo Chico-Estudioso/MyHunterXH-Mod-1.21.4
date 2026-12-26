@@ -3,7 +3,7 @@
 Bloque 14 del [plan](PLAN-NUEVA-ERA.md), pedido por el autor el 2026-12-25.
 
 - **Las recompensas de cada renacer están hechas** (#311), menos las que son una raza. También hay cuatro habilidades natas más para elegir.
-- **Las razas siguen solo anotadas.** Necesitan cuerpo propio y ese sale de Blockbench: no se construye ninguna hasta tener los modelos.
+- **Las razas de aquí son la primera idea.** Las que se van a hacer están en [`DISENO-RAZAS.md`](DISENO-RAZAS.md): se eligen al crear el personaje, no al renacer.
 
 ## La idea
 

@@ -9,9 +9,9 @@
 | | |
 |---|---|
 | **Recién hecho** | Fase 5 del bloque de razas y mundo: [el puente, la fortaleza, el cuartel y el bosque de bestias](DISENO-LUGARES.md) (#329). Antes, la fase 4: [campamentos, aura de un grupo y botín](DISENO-ESCUADRONES.md) (#329). Antes, la fase 3 del bloque de razas y mundo: [los edificios y los bloques de antes](DISENO-ESTRUCTURAS.md), rehechos (#328). Antes, la fase 2: [las llamadas](DISENO-LLAMADAS.md), la historia en 3D y fuera del chat. Antes, la fase 1: [interruptores, gestos, corazones y estandarte del clan](DISENO-AJUSTES.md) (las dos, #327). Antes, la [marca de caza](DISENO-CAZA-Y-PRESTIGIO.md#la-marca-de-caza): eliges a qué presa vas (#326). Antes, [alguien de tu clan va contigo](DISENO-ACOMPANANTE.md) y [un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
-| **Siguiente** | La [fase 6](PROPUESTA-RAZAS-Y-MUNDO.md#en-qué-orden): el creador de personaje y las cinco razas. **Antes hay que confirmar la R7** |
+| **Siguiente** | La [fase 6](PROPUESTA-RAZAS-Y-MUNDO.md#en-qué-orden): el creador de personaje y las seis razas, con su carnet y su mesa. [Diseño listo](DISENO-RAZAS.md), en tres PR. **No se construye nada hasta que el autor lo confirme** |
 | **Después** | Fases 7 a 11: tu origen y lo demás. **No empezar lo que dependa de una decisión sin confirmar** · la escena de la R2, en cuanto confirme L2–L5 · la bestia que habla ([borrador](GUION-BESTIAS.md)) · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench |
-| **Esperando al autor** | Siete de las [doce decisiones](PROPUESTA-RAZAS-Y-MUNDO.md#lo-que-necesito-que-decidas) de razas y mundo: R4 y R6–R11. **Recordarle la R7** al acabar un bloque grande, como pidió · L2–L6 del [primer renacer](GUION-PRIMER-RENACER.md) · que avise para preparar el próximo ejecutable: hasta entonces se sigue en la 1.21.1 sin publicar (2026-12-26) · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T265 |
+| **Esperando al autor** | Siete de las [doce decisiones](PROPUESTA-RAZAS-Y-MUNDO.md#lo-que-necesito-que-decidas) de razas y mundo: R4 y R6–R11, y las R13–R15 del [diseño de razas](DISENO-RAZAS.md#lo-que-falta-por-confirmar). Para empezar la fase 6 hacen falta R6, R7, R8, R13, R14 y R15 · L2–L6 del [primer renacer](GUION-PRIMER-RENACER.md) · que avise para preparar el próximo ejecutable: hasta entonces se sigue en la 1.21.1 sin publicar (2026-12-26) · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T265 |
 
 ## Cómo se lee
 
@@ -768,6 +768,12 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-26 — El diseño de las razas
+
+- **Pedido por el autor:** los autómatas se mejoran por piezas, una tribu caníbal, un carnet y una mesa por raza, el control de sangre de los vampiros y un Hatsu que se despierta solo en todos los de una raza. Y dejar claro cómo se hará antes de crear nada.
+- **Hecho:** [`DISENO-RAZAS.md`](DISENO-RAZAS.md), con bocetos de los carnets, la mesa y las formas. No hay código.
+- **Propuesto, sin confirmar:** dos clases de forma (de viaje y de pelea), y adelantar las mejoras del cuerpo para que el carnet no salga vacío.
 
 ### 2026-12-26 — Los sitios con guardia (#329)
 

@@ -2,7 +2,10 @@
 
 🟨 **Propuesta. No hay nada construido y no se empieza hasta que el autor lo confirme.** Sale del bloque de ideas del 2026-12-26.
 
-**Confirmado ya: R1, R2, R3, R5 y R12.** Faltan las otras siete.
+**Confirmado ya: R1, R2, R3, R5 y R12.** Faltan las otras.
+
+> **Las razas ya tienen su propio documento: [`DISENO-RAZAS.md`](DISENO-RAZAS.md).** El autor añadió la tribu caníbal, los autómatas por piezas, un carnet y una mesa por raza, y un Hatsu que se despierta solo. Donde no
+> coincidan, manda ese.
 
 - 🟦 **Tuyo**: lo que has pedido, ordenado.
 - 🟨 **Mío**: cómo lo haría, o lo que cambiaría. Se puede tirar sin romper nada.
@@ -63,6 +66,8 @@ Una regla para escribir de aquí en adelante: **a nadie de la historia se le mat
 Y un nombre: *Jinchūriki* es de Naruto. Para un mod público pondría uno nuestro: **Huésped**, quien lleva dentro la forma de su aldea.
 
 ## Las razas
+
+**Esta tabla es la primera versión.** La que vale está en [`DISENO-RAZAS.md`](DISENO-RAZAS.md).
 
 🟦 Todas tienen ventaja y desventaja desde el primer día. 🟨 La columna de cada una es una propuesta.
 
@@ -249,7 +254,7 @@ Con un «sí a todo» vale. Si no, dime solo los números que cambiarías.
 | **R4** | ¿Las aldeas están escondidas y solo las ve quien es de esa raza? | Sí |
 | ✅ **R5** | ¿La raza se elige, es para todo el mundo y no se cambia al renacer? | **Confirmado** que se elige. Lo demás, como estaba |
 | **R6** | ¿El linaje pasa a ser la ventaja de los humanos? | Sí. Quien ya tenga uno lo conserva |
-| **R7** | ¿Te valen las ventajas, desventajas y formas de la tabla? | Sí |
+| **R7** | ¿Te vale la tabla de las seis razas? Está en [`DISENO-RAZAS.md`](DISENO-RAZAS.md), con las R13 a R15 | Sí |
 | **R8** | ¿**Huésped** en vez de *Jinchūriki*? | Sí |
 | **R9** | ¿Cada persona consigue su forma, aunque haya varias de la misma raza? | Sí, con ajuste para servidores |
 | **R10** | ¿Pueden vivir personas en el Continente antes de Blockbench? | Sí, solo personas |
