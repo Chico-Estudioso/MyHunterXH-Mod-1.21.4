@@ -1,6 +1,8 @@
 package com.myhunterxh.shop;
 
+import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.happening.Happenings;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.story.underworld.UnderworldStory;
@@ -171,7 +173,7 @@ public final class ShopCatalog {
 
     public static List<ShopEntry> forVendor(String vendorId) {
         return switch (vendorId == null ? "" : vendorId) {
-            case "comerciante", "ambulante" -> COMERCIANTE;
+            case "comerciante", "ambulante", "caravana" -> COMERCIANTE;
             case "tematico" -> TEMATICO;
             case "mercado_negro" -> MERCADO_NEGRO;
             case "naipe" -> NAIPE;
@@ -187,10 +189,20 @@ public final class ShopCatalog {
 
     public static List<ShopEntry> sellListFor(String vendorId) {
         return switch (vendorId == null ? "" : vendorId) {
-            case "comerciante", "ambulante", "tematico", "mercado_negro" -> VENTA;
+            case "comerciante", "ambulante", "caravana", "tematico", "mercado_negro" -> VENTA;
             case "naipe" -> NAIPE_VENTA;
             default -> List.of();
         };
+    }
+
+    /**
+     * Lo que cuesta de verdad: rebaja la reputación, y sube o baja lo que se diga de ti estos días. Una caravana salvada lo deja a mitad
+     * de lo que vale: esa rebaja no se suma a las otras, o comprar y vender daría dinero.
+     */
+    public static int price(String vendorId, ShopEntry entry, INenCapability cap, long now) {
+        double price = entry.finalPrice(cap.getReputationAssociation()) * cap.talk().price(now);
+        if ("caravana".equals(vendorId)) price = Math.min(price, entry.basePriceJenny() * NenConfig.COMMON.happenCaravanPrice.get());
+        return Math.max(1, (int) Math.round(price));
     }
 
     /** Ejecutado en el servidor cuando el cliente pulsa «Comprar». */
@@ -200,7 +212,8 @@ public final class ShopCatalog {
 
         ShopEntry entry = catalog.get(slot);
         var cap = NenCapabilityProvider.get(player);
-        int repAssoc = cap.getReputationAssociation();
+        // El precio de amigo solo lo hace quien lo debe, y mientras esté.
+        if ("caravana".equals(vendorId) && !Happenings.canBargain(player)) vendorId = "comerciante";
 
         if (!isUnlocked(vendorId, entry, cap)) {
             player.displayClientMessage(
@@ -208,7 +221,7 @@ public final class ShopCatalog {
             return;
         }
 
-        int price = entry.finalPrice(repAssoc);
+        int price = price(vendorId, entry, cap, player.level().getGameTime());
         if (cap.getJenny() < price) {
             player.displayClientMessage(
                 Component.translatable("shop.myhunterxh.no_jenny", price), true);

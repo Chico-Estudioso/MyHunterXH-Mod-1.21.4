@@ -819,6 +819,43 @@ Ir en grupo no da vida, daño ni aura.
 
 Entre dos tardan un 20 % menos que en solitario, si los dos pegan igual (1,6 de aguante entre 2). Entre cuatro, un 30 % menos (2,8 entre 4).
 
+## 29. Un mundo que se mueve (`happening/`, sección `happenings` en `NenConfig`)
+
+| | |
+|---|---|
+| Cada cuánto | 40 minutos en la superficie, desde el examen. Dura 15. A entre 120 y 240 bloques |
+| Presa enorme | 0,7 de la vida y 0,6 del golpe de una alfa de tu nivel (§22). La embestida, 1,6 veces ese golpe |
+| Se busca | Un enemigo de tu tramo, con el doble de vida y 1,15 veces su golpe. Paga encargo y medio de caza |
+| Caravana | 3 asaltantes de un tramo menos. Quien vende aguanta 40 golpes. Paga un encargo de caza sin experiencia, y 3 minutos a mitad de precio |
+| Roca del cielo | 10 bloques de mena |
+| Se habla bien | 0,9 del precio, 3 días de Minecraft. Se suma a la rebaja de reputación (0,6 como mucho): 0,54 |
+| Se habla mal | 1,25 del precio, lo mismo |
+
+La mitad de precio de la caravana es de lo que vale el objeto, y no se suma a las otras.
+
+SUCESO_AQUI
+
+## 30. Alguien de tu clan va contigo
+
+Diseño: [`docs/DISENO-ACOMPANANTE.md`](docs/DISENO-ACOMPANANTE.md). Los números, en `own_clan` de la configuración (`escort_*`).
+
+| | Sin entrenar | Los seis atributos a 100 |
+|---|---|---|
+| Pega, de lo que pegas tú | 10 % | 25 % |
+| Golpes que aguanta | 8 | 20 |
+
+A eso se suma la misma parte de tu ataque a mano en cada golpe suyo, uno por segundo. No baja a nadie de 1 de vida.
+
+| | |
+|---|---|
+| Lo suyo | Cada 12 segundos |
+| Especialista | Devuelve un 5 % del aura máxima |
+| Recuperarse | Un golpe cada 2 segundos sin pelear |
+| Descanso si no puede más | Un día del clan, la mitad con enfermería |
+| Aprender | Un punto cada 12 enemigos, 3 al día como mucho |
+
+ESCOLTA_AQUI
+
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
 - Afinar vida de Meruem: con su perfil ronda 1160 a nivel 39 (la nota anterior de ~245 no contaba el perfil).

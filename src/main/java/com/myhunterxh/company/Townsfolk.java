@@ -79,6 +79,12 @@ public final class Townsfolk {
         return e;
     }
 
+    /** Deja de ser cosa del pueblo: su figura, si estaba a la vista, para quien se la lleve. */
+    static ClanMemberEntity release(Member m) {
+        ClanMemberEntity e = SEEN.remove(m.id);
+        return e == null || e.isRemoved() || e.isBusy() ? null : e;
+    }
+
     static ClanMemberEntity figure(Member m) { return SEEN.get(m.id); }
 
     static void clear(Clan clan) {

@@ -224,6 +224,29 @@ public final class HuntTests {
         });
     }
 
+    /** Lo que muere sin que nadie lo cace no deja nada, y por mucho que se cace no se llena el suelo. Va aparte: cuenta los cuerpos de alrededor. */
+    @GameTest(template = FLOOR, batch = "cuerpos")
+    public static void theGroundDoesNotFillUp(GameTestHelper helper) {
+        ServerPlayer p = player(helper);
+        p.getInventory().add(new ItemStack(ModItems.HUNTING_KNIFE.get()));
+        int most = NenConfig.COMMON.huntMaxBodies.get();
+        for (int i = 0; i < most * 2; i++) cow(helper).kill(); // lo que hace /kill
+        if (!crowd(helper).isEmpty()) helper.fail("Con /kill se quedan " + crowd(helper).size() + " cuerpos");
+        for (int i = 0; i < most * 2; i++) slay(p, cow(helper));
+        if (crowd(helper).size() != most) helper.fail("Cazando sin parar se quedan " + crowd(helper).size() + " cuerpos");
+        // Con todo lleno, una presa grande tiene sitio y una vaca no se lo quita.
+        slay(p, helper.spawn(net.minecraft.world.entity.EntityType.ELDER_GUARDIAN, new BlockPos(3, 2, 3)));
+        slay(p, cow(helper));
+        long big = crowd(helper).stream().filter(b -> b.prey().kind() == Prey.Kind.COLOSSUS).count();
+        if (crowd(helper).size() != most || big != 1) helper.fail("Quedan " + crowd(helper).size() + " cuerpos, y grandes " + big);
+        crowd(helper).forEach(Entity::discard);
+        bye(helper, p);
+    }
+
+    private static List<CarcassEntity> crowd(GameTestHelper helper) {
+        return helper.getLevel().getEntitiesOfClass(CarcassEntity.class, helper.getBounds().inflate(20));
+    }
+
     private static Cow cow(GameTestHelper helper) {
         Cow cow = EntityType.COW.create(helper.getLevel());
         cow.setPos(helper.absoluteVec(new Vec3(5, 2, 5)));

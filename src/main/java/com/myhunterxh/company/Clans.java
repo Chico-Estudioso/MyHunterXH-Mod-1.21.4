@@ -12,6 +12,7 @@ import com.myhunterxh.robe.Robes;
 import com.myhunterxh.story.Tutorial;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -21,6 +22,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -47,17 +51,28 @@ public final class Clans extends SavedData {
     /** Quién tiene la pantalla abierta: se le manda el clan cada poco. */
     private static final Set<UUID> WATCHING = new HashSet<>();
 
+    /** Huecos de la mochila de quien va contigo. */
+    private static final int PACK = 27;
+
     private final Map<UUID, Clan> all = new HashMap<>();
+    private final Map<UUID, SimpleContainer> packs = new HashMap<>();
 
     public static Clans of(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(Clans::new, Clans::load), FILE);
     }
 
-    private static Clans load(CompoundTag tag, HolderLookup.Provider registries) {
+    static Clans load(CompoundTag tag, HolderLookup.Provider registries) {
         Clans c = new Clans();
         for (Tag t : tag.getList("clans", Tag.TAG_COMPOUND)) {
             Clan clan = Clan.load((CompoundTag) t);
             c.all.put(clan.owner, clan);
+        }
+        CompoundTag bags = tag.getCompound("packs");
+        for (String id : bags.getAllKeys()) {
+            NonNullList<ItemStack> items = NonNullList.withSize(PACK, ItemStack.EMPTY);
+            ContainerHelper.loadAllItems(bags.getCompound(id), items, registries);
+            SimpleContainer pack = c.pack(UUID.fromString(id));
+            for (int i = 0; i < PACK; i++) pack.setItem(i, items.get(i));
         }
         return c;
     }
@@ -67,7 +82,19 @@ public final class Clans extends SavedData {
         ListTag list = new ListTag();
         all.values().forEach(c -> list.add(c.save()));
         tag.put("clans", list);
+        CompoundTag bags = new CompoundTag();
+        packs.forEach((id, pack) -> { if (!pack.isEmpty()) bags.put(id.toString(), ContainerHelper.saveAllItems(new CompoundTag(), pack.getItems(), registries)); });
+        tag.put("packs", bags);
         return tag;
+    }
+
+    /** La mochila de quien va contigo. Es de quien fundó el clan, vaya quien vaya: no se pierde nunca. */
+    public SimpleContainer pack(UUID owner) {
+        return packs.computeIfAbsent(owner, id -> {
+            SimpleContainer pack = new SimpleContainer(PACK);
+            pack.addListener(c -> setDirty());
+            return pack;
+        });
     }
 
     /** El que ha fundado, o null. */
@@ -159,6 +186,8 @@ public final class Clans extends SavedData {
     void forget(ServerPlayer p) {
         Clan clan = all.remove(p.getUUID());
         if (clan != null) Townsfolk.clear(clan);
+        Escort.forget(p.getUUID());
+        packs.remove(p.getUUID());
         setDirty();
     }
 
@@ -242,6 +271,7 @@ public final class Clans extends SavedData {
                 continue;
             }
             clans.second(server.overworld(), owner, clan);
+            Escort.second(owner, clan);
         }
     }
 
@@ -291,6 +321,7 @@ public final class Clans extends SavedData {
     public static void onServerStopped(final ServerStoppedEvent event) {
         WATCHING.clear();
         Townsfolk.forgetAll();
+        Escort.forgetAll();
         Roads.forgetAll();
     }
 }

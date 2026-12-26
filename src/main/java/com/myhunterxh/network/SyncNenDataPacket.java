@@ -87,7 +87,8 @@ public record SyncNenDataPacket(
         Map<String, Integer> mentorLoyalty,
         String auraTint,
         net.minecraft.nbt.CompoundTag stars,
-        net.minecraft.nbt.CompoundTag coliseum
+        net.minecraft.nbt.CompoundTag coliseum,
+        net.minecraft.nbt.CompoundTag talk
 ) implements CustomPacketPayload {
 
     public static final Type<SyncNenDataPacket> TYPE =
@@ -164,7 +165,8 @@ public record SyncNenDataPacket(
                 loyalties(cap),
                 cap.nameless().tint(),
                 cap.stars().save(),
-                cap.coliseum().save());
+                cap.coliseum().save(),
+                cap.talk().save());
     }
 
     /** Aplica los campos recibidos sobre una capability del lado cliente. */
@@ -246,6 +248,7 @@ public record SyncNenDataPacket(
         cap.nameless().setTint(auraTint);
         cap.stars().load(stars);
         cap.coliseum().load(coliseum);
+        cap.talk().load(talk);
         mentorLoyalty.forEach((id, points) -> cap.addMentorLoyalty(id, points - cap.getMentorLoyalty(id)));
     }
 
@@ -364,6 +367,7 @@ public record SyncNenDataPacket(
         buf.writeUtf(p.auraTint);
         buf.writeNbt(p.stars);
         buf.writeNbt(p.coliseum);
+        buf.writeNbt(p.talk);
     }
 
     private static SyncNenDataPacket decode(RegistryFriendlyByteBuf buf) {
@@ -433,6 +437,7 @@ public record SyncNenDataPacket(
                 buf.readNbt(),
                 readStringIntMap(buf),
                 buf.readUtf(),
+                buf.readNbt(),
                 buf.readNbt(),
                 buf.readNbt());
     }

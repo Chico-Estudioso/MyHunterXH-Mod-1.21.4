@@ -2,11 +2,13 @@ package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.happening.Talk;
 import com.myhunterxh.island.IslandFoes;
 import com.myhunterxh.mission.Missions;
 import com.myhunterxh.nen.ReputationStanding;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.MissionActionPacket;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -17,6 +19,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Tablón de Misiones de la Asociación: caza, entrega, exploración y, con fama, élite. */
 public class MissionBoardScreen extends ContractScreen {
@@ -51,7 +54,15 @@ public class MissionBoardScreen extends ContractScreen {
         int rep = cap.getReputationAssociation();
         ReputationStanding.Standing s = ReputationStanding.of(rep);
         return tr("association", Component.literal(ReputationStanding.label(s))
-                .withStyle(style -> style.withColor(ReputationStanding.color(s) & 0xFFFFFF)), rep);
+                .withStyle(style -> style.withColor(ReputationStanding.color(s) & 0xFFFFFF)), rep).copy().append(word(cap));
+    }
+
+    /** Lo que se dice estos días, si se dice algo. */
+    private Component word(INenCapability cap) {
+        long now = this.minecraft == null || this.minecraft.level == null ? 0 : this.minecraft.level.getGameTime();
+        Talk.Word word = cap.talk().word(now);
+        if (word == Talk.Word.NONE) return Component.empty();
+        return tr("talk." + word.name().toLowerCase(Locale.ROOT), cap.talk().days(now)).copy().withStyle(word == Talk.Word.GOOD ? ChatFormatting.GREEN : ChatFormatting.RED);
     }
 
     @Override

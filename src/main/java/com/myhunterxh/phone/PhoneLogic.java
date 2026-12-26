@@ -3,6 +3,7 @@ package com.myhunterxh.phone;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.coliseum.ColiseumTravel;
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.happening.Happenings;
 import com.myhunterxh.mentor.Teacher;
 import com.myhunterxh.nen.system.HeavensArena;
 import com.myhunterxh.network.GpsTargetPacket;
@@ -66,6 +67,10 @@ public final class PhoneLogic {
     private static Component gps(String key, Object... args) { return Component.translatable("phone.myhunterxh.gps." + key, args); }
 
     private static void locate(ServerPlayer sp, String key) {
+        if (key.equals("happening")) { // ya se sabe dónde está
+            Happenings.guide(sp);
+            return;
+        }
         ServerLevel level = sp.serverLevel();
         String name = "screen.myhunterxh.phone.gps." + key;
         BlockPos target;

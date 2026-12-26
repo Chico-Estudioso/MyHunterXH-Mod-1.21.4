@@ -134,6 +134,10 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     `asHatsu`; quien no hace daño llama a `Elements.touch`. Una combinación es una entrada en `Reaction`, su rama en `strike`, sus números en `elements` y sus textos. **Acompaña, no sustituye:** mirar las líneas `COMBO`. Para probar: `/hxh elemento <cuál>` mirando a alguien.
 48. **Jugar con amigos** (`party/`, `docs/DISENO-GRUPO.md`): quién va con quién lo dice solo `Parties`, y si dos personas pueden hacerse daño, `Parties.canFight`. **Ir en grupo no pega más fuerte.** Lo que dé experiencia por vencer a alguien llama a `Parties.share`. En un combate de historia, lo que
     pase a quien juega se le hace a `everyone(p)`; si es cosa de una sola persona, `takesCompany()` devuelve false. Quien acompaña solo avanza si `shares` lo dice. Lo que se ve entre dos se prueba en `ConnectedCheck`.
+49. **Un mundo que se mueve** (`happening/`, `docs/DISENO-MUNDO-VIVO.md`): un suceso nuevo es una entrada en `HappeningKind`, su clase (hereda de `Happening`), su línea en `Happenings.make` y sus textos. Lo que ponga en el mundo sale de `place`, que lo marca y lo recoge; los bloques, con
+    `BlockKeeper.fade`. **Ignorarlo no cuesta nada.** Lo que se dice de alguien, `Happenings.say`; lo que cuesta algo en una tienda, solo `ShopCatalog.price`: comprar para vender no puede dar dinero (`HappeningTests` lo mira). Quien no pelea es `WorldNpcEntity.isCivilian`. Mirar las líneas `SUCESO`. Para probar: `/hxh suceso <cuál>` y `/hxh rumor bien|mal|nada`.
+50. **Alguien de tu clan va contigo** (`company/Escort`, `docs/DISENO-ACOMPANANTE.md`): lo que hace en el mundo está ahí y solo ahí; quién es, en `Member`, con `away == Member.ESCORT`. **No remata, no pega más del 25 % y no muere.** Donde pelear sea cosa de quien juega,
+    se aparta: un sitio nuevo así se añade a `stepsAside`. La mochila es de quien fundó el clan (`Clans.pack`). Mirar las líneas `ESCOLTA`. Para probar: `/hxh clan contigo <tipo>`.
 
 ## Estado del proyecto (traspaso de sesión)
 

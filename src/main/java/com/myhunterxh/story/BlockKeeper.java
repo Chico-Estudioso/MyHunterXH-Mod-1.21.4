@@ -20,7 +20,8 @@ public final class BlockKeeper {
     /** Sin avisar a los vecinos y sin soltar objetos: ni se caen antorchas ni corre el agua mientras dura. */
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 
-    private record Kept(BlockPos pos, BlockState state, @Nullable CompoundTag contents) {}
+    /** @param put lo que se puso encima */
+    private record Kept(BlockPos pos, BlockState state, BlockState put, @Nullable CompoundTag contents) {}
 
     private final ServerLevel level;
     private final List<Kept> kept = new ArrayList<>();
@@ -34,7 +35,7 @@ public final class BlockKeeper {
         BlockState old = level.getBlockState(pos);
         if (old == state || !old.isAir() && old.getDestroySpeed(level, pos) < 0) return;
         BlockEntity contents = level.getBlockEntity(pos);
-        kept.add(new Kept(pos.immutable(), old, contents == null ? null : contents.saveWithFullMetadata(level.registryAccess())));
+        kept.add(new Kept(pos.immutable(), old, state, contents == null ? null : contents.saveWithFullMetadata(level.registryAccess())));
         place(pos, state);
     }
 
@@ -48,6 +49,12 @@ public final class BlockKeeper {
             if (back != null) level.setBlockEntity(back);
         }
         kept.clear();
+    }
+
+    /** Quita solo lo que sigue como se puso: lo que alguien haya picado o construido mientras tanto no se toca. */
+    public void fade() {
+        kept.removeIf(k -> level.getBlockState(k.pos) != k.put);
+        restore();
     }
 
     private void place(BlockPos pos, BlockState state) {

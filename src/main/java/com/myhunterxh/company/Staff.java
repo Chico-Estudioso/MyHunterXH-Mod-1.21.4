@@ -24,7 +24,7 @@ public final class Staff {
     static void place(Clan clan) {
         List<Member> free = new ArrayList<>(clan.members.stream().filter(m -> !m.chosen && m.away == 0).toList());
         Map<Job, Integer> taken = new EnumMap<>(Job.class);
-        for (Member m : clan.members) if (!free.contains(m)) taken.merge(m.job, 1, Integer::sum);
+        for (Member m : clan.members) if (!free.contains(m) && m.away != Member.ESCORT) taken.merge(m.job, 1, Integer::sum);
         List<Job> wanted = new ArrayList<>();
         Map<Job, Integer> asked = new EnumMap<>(Job.class);
         for (int round = 0; round < clan.members.size(); round++) {

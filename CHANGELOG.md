@@ -15,6 +15,35 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
 
+## [0.95.0] — 2026-12-26 — Alguien de tu clan va contigo
+
+**Elige a una persona de tu clan y llévatela.**
+
+- **En su ficha, «Ven conmigo».** Una cada vez, y con licencia de Cazador.
+- **Pelea a tu lado**: va a por quien te ataque y a por quien ataques tú. Pega entre un 10 y un 25 % de lo que pegas tú, y el último golpe es siempre tuyo.
+- **Hace lo suyo según su tipo:** atraer enemigos, mojarlos para que combines, pelear de lejos, clavarlos, confundirlos o devolverte aura.
+- **Lleva una mochila** de 27 huecos que no se pierde nunca. Háblale agachándote para abrirla.
+- **No muere.** Si no puede más, se va a casa a descansar un día.
+- **Aprende**: cada doce enemigos, un punto en uno de sus atributos. Tres al día como mucho.
+- **Solo por el mundo de siempre**, y no entra en jefes, Coliseo, examen ni combates de la historia.
+- **Capítulo nuevo en el Libro de Nen:** «Tu clan».
+- **Para probar:** `/hxh clan contigo <tipo>`.
+
+**Arreglado en la caza:** el tope de doce cuerpos juntos vale ya para todas las presas, también las personas con Nen. Con el sitio lleno se va el que menos vale, no el último que has cazado. Se cambia en la configuración (`max_bodies`).
+
+## [0.94.0] — 2026-12-26 — Un mundo que se mueve
+
+**De vez en cuando pasa algo cerca de ti, y de lo que haces se habla.**
+
+- **Un suceso cada 40 minutos**, en la superficie y con la licencia sacada: una **presa enorme**, una **caravana asaltada**, alguien a quien **se busca** o una **roca del cielo** con mena de Nen. Dura un cuarto de hora, y si no vas no pierdes nada.
+- **El chat dice hacia dónde cae.** Púlsalo, escribe `/suceso` o míralo en el GPS del Teléfono, y la brújula te lleva. En grupo, es para todos.
+- **La presa enorme** cuenta con tu nivel, así que sus piezas valen más. Escarba antes de embestir: apártate.
+- **La caravana** no la empiezan a asaltar hasta que llegas. Si la salvas, te vende a mitad de precio tres minutos.
+- **Se habla de ti** tres días. Vencer a un jefe, salvar una caravana o cobrar un «Se busca»: un 10 % de rebaja y la gente te saluda. Matar a quien no pelea: un 25 % más caro y la gente se aparta. Cuenta lo último que hagas.
+- **La gente que no pelea huye** de los golpes, y tus Hatsus ya no le dan.
+- **Capítulo nuevo en el Libro de Nen:** «Un mundo que se mueve».
+- **Para probar:** `/hxh suceso <prey|caravan|wanted|rock>` y `/hxh rumor bien|mal|nada`.
+
 ## [0.93.0] — 2026-12-26 — Jugar con amigos
 
 **Un grupo de hasta cuatro que no se borra, y la historia en compañía.**
