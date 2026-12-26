@@ -80,7 +80,7 @@ public final class ClashOverlay implements LayeredDraw.Layer {
         }
 
         // Cómo va: quien gana empuja la raya hacia el otro.
-        int bx = cx - BAR / 2, by = cy + 56;
+        int bx = cx - BAR / 2, by = cy + 45; // debajo queda el sitio de los avisos de Minecraft
         float share = Mth.clamp(0.5F + (now.mine() - now.theirs()) * 0.1F, 0.1F, 0.9F);
         int split = bx + Math.round(BAR * share);
         g.fill(bx - 2, by - 2, bx + BAR + 2, by + 8, 0xC0100E18);

@@ -182,7 +182,9 @@ public final class Clashes {
     private static void free(Clash clash, int until) {
         for (Side s : List.of(clash.a, clash.b)) {
             BY.remove(s.body.getUUID());
-            if (s instanceof Side.Human) REST.put(s.body.getUUID(), until);
+            if (!(s instanceof Side.Human h)) continue;
+            REST.put(h.p.getUUID(), until);
+            explain(h.p);
         }
     }
 
@@ -193,10 +195,15 @@ public final class Clashes {
         if (foe != null == READY.contains(p.getUUID())) return;
         if (foe != null) {
             READY.add(p.getUUID());
-            Tutorial.once(p, "clash", "tutorial.myhunterxh.clash");
-        } else READY.remove(p.getUUID());
+        } else {
+            READY.remove(p.getUUID());
+            explain(p);
+        }
         PacketDistributor.sendToPlayer(p, ClashPacket.hint(foe));
     }
+
+    /** Se cuenta cuando ya ha pasado: en mitad del momento, leerlo no deja verlo. */
+    private static void explain(ServerPlayer p) { Tutorial.once(p, "clash", "tutorial.myhunterxh.clash"); }
 
     // ── Lo que no se puede hacer ──────────────────────────────────────────────
 

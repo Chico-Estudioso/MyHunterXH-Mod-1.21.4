@@ -1040,7 +1040,7 @@
   "tutorial.myhunterxh.first_hatsu": "§b[Tip] §fEquip your Hatsu with H and cast it with Alt and the number keys. Using it a lot opens the next techniques.",
   "tutorial.myhunterxh.in": "§b[Tip] §fA Hatsu hidden with In works best before they notice you. If they are already after you, it is not spent.",
   "tutorial.myhunterxh.prick": "§b[Tip] §fThat sting is hidden aura. Turn on Gyo right away: you will see it, and whoever hides it drops their guard for a moment. If you cannot, move.",
-  "tutorial.myhunterxh.clash": "§b[Tip] §fWhile you see the ring and “Release!”, letting go of your Hatsu makes it clash with theirs. Then click each time the ring closes: whoever lands more beats wins. If you would rather not, hold on and step aside.",
+  "tutorial.myhunterxh.clash": "§b[Tip] §fThat ring with \"Release!\" shows up when you are charging a Hatsu and the other one is about to release theirs. Release it then and they clash: click every time the ring closes, and whoever lands more wins. If you would rather not, do not release and step aside.",
   "hunter.myhunterxh.action.hunt_nen_npcs": "Hunt high-rank Nen NPCs",
   "hunter.myhunterxh.action.maxed": "You reached the maximum rank. You're a legend!",
   "role.myhunterxh.none": "No role",

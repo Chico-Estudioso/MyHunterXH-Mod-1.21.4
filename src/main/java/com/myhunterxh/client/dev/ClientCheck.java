@@ -1334,6 +1334,7 @@ public final class ClientCheck {
         }));
         when(() -> ClientClash.readyFor() >= 3, 60, () -> {
             if (ClientClash.readyFor() < 0) error("choque: no avisa de que se puede soltar");
+            mc.gui.getChat().clearMessages(false);
             photo(mc, "choque-suelta");
             PacketDistributor.sendToServer(new ChargedHatsuPacket("nen_ball", 40));
         }, 0);
@@ -1345,7 +1346,10 @@ public final class ClientCheck {
         when(() -> ClientClash.state() == ClashPacket.State.WON, 60, () -> {
             if (ClientClash.state() != ClashPacket.State.WON) error("choque: acaba en " + ClientClash.state());
         }, 0);
-        then(4, () -> photo(mc, "choque-gana"));
+        then(4, () -> {
+            mc.gui.getChat().clearMessages(false);
+            photo(mc, "choque-gana");
+        });
         then(1, () -> NenConfig.COMMON.clashWindow.set(window));
     }
 
