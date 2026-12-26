@@ -862,7 +862,7 @@ Un golpe por segundo. Si no has pegado desde el anterior, la misma parte de lo q
 | Descanso si no puede más | Un día del clan, la mitad con enfermería |
 | Aprender | Un punto cada 12 enemigos, 3 al día como mucho |
 
-Medido en la CI (`EscortTests`, líneas `ESCOLTA`): a nivel 40 pegas 210 y pega 53, un 25 %. Alguien recién llegado aguanta 10 golpes: ya trae algo entrenado.
+Medido en la CI (`EscortTests`, líneas `ESCOLTA`): entrenada al máximo y a nivel 40, pegas 210 y pega casi 52, un 25 %. Alguien recién llegado aguanta 9 o 10 golpes: ya trae algo entrenado.
 
 ## Pendientes de balance (ideas)
 - Posible buff visible del desbloqueo (si en juego no "se nota" el salto a tier diamante).
