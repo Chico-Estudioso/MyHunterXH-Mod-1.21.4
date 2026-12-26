@@ -75,4 +75,4 @@ Entre los dos hay una esfera. **Se va hacia quien pierde**, así que se ve cómo
 - Machacar el botón no sirve: cada clic de más resta.
 - Contra otra persona solo pasa donde se puede pelear entre jugadores, y se puede apagar (`players`).
 
-La primera vez que puedes chocar, el juego te lo explica. Para probarlo: `/hxh choque` en mitad de un combate de jefe.
+La primera vez, al acabar, el juego te explica qué ha sido. Para probarlo: `/hxh choque` en mitad de un combate de jefe.

@@ -302,7 +302,9 @@ public final class ClashTests {
             if (!was[0] && rival.isCharging()) {
                 was[0] = true;
                 t[0] = 0;
-                d.a.setPos(rival.position().add(0, 0, out ? -9 : -4));
+                // Dentro, a tres bloques y hacia el centro de la sala: por el borde caería por debajo del círculo.
+                d.a.setPos(rival.position().add(0, 0, out ? -9 : rival.getZ() > d.spot.z + 3 ? -3 : 3));
+                d.a.setDeltaMovement(Vec3.ZERO);
                 d.a.setHealth(d.a.getMaxHealth());
                 d.a.invulnerableTime = 0;
                 had[0] = d.a.getHealth();
@@ -320,7 +322,7 @@ public final class ClashTests {
                 if (rival.isCharging()) return;
                 float lost = had[0] - d.a.getHealth();
                 MyHunterXH.LOGGER.info("CHOQUE rival que carga, {}: quita {} de {}", out ? "desde fuera" : "sin apartarse", lost, d.a.getMaxHealth());
-                d.check(out ? lost == 0 : lost > 0, (out ? "Desde fuera quita " : "Dentro quita ") + lost);
+                d.check(out ? lost == 0 : lost > 0, (out ? "Desde fuera quita " : "Dentro quita ") + lost + ", a " + d.a.position().subtract(rival.position()));
             } else {
                 int beat = t[0] - charge / 2 - 6;
                 if (beat == 0) {
