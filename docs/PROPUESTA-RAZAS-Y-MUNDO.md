@@ -2,6 +2,8 @@
 
 🟨 **Propuesta. No hay nada construido y no se empieza hasta que el autor lo confirme.** Sale del bloque de ideas del 2026-12-26.
 
+**Confirmado ya: R1, R3 y R5.** Faltan las otras nueve.
+
 - 🟦 **Tuyo**: lo que has pedido, ordenado.
 - 🟨 **Mío**: cómo lo haría, o lo que cambiaría. Se puede tirar sin romper nada.
 
@@ -33,13 +35,30 @@ Tres avisos:
 
 | | Choque | 🟨 Mi arreglo |
 |---|---|---|
-| **1** | **«Reinicia el tiempo».** Pero al renacer siguen ahí tu casa, tu clan y tus cofres. Si volviera el tiempo atrás, no estarían | **No reinicia el tiempo: reinicia a la gente.** Te vacía el aura, y la gente recuerda auras, no caras. La aldea lleva siglos viéndolo y lo llama «el reinicio» |
+| **1** | **«Reinicia el tiempo».** Pero al renacer siguen ahí tu casa, tu clan y tus cofres. Si volviera el tiempo atrás, no estarían | ✅ **No reinicia el tiempo ni a las personas: reinicia lo que piensan y recuerdan.** [Está más abajo](#qué-se-reinicia). La aldea lleva siglos viéndolo y lo llama «el reinicio» |
 | **2** | **El Continente está vacío.** La expedición eran 149 y no encontró a nadie | Las aldeas están **escondidas con In**. Solo las ve quien lleva esa sangre, y con el Gyo. Por eso nadie las ha contado nunca |
 | **3** | **En Pórpora sí vive gente**: hay tres poblaciones | Los vecinos son piezas del juego de cartas, no personas. Es lo que dirá la aldea: «Ahí no vive nadie. Eso son muñecos» |
 | **4** | **Habría dos bestias**: la de Nen, con la que te fundes para pelear, y el animal de tu raza | Se reparten el trabajo. La bestia es tuya y sirve para **pelear**. El animal es de la aldea y sirve para **viajar**. Y se llaman distinto: *bestia* y *forma* |
 | **5** | **Raza, linaje y habilidad nata** harían casi lo mismo | La raza se elige al crear el personaje y es para todo ese mundo. La nata sigue siendo el premio de renacer. El linaje (Zoldyck, Freecss…) pasa a ser **la ventaja de los humanos** |
 | **6** | **Volar se salta el juego**: la Muralla, las arenas, la presión de los distritos | La forma no se puede usar en combate de jefe, Coliseo ni guaridas. Las dos murallas no se cruzan por arriba |
 | **7** | **Asaltar tu casa.** En el #320 quitamos que apareciera nadie dentro, porque molestaba | Solo pasa si tú registras la casa. Se avisa por teléfono, no rompen ni un bloque y no tocan tus cofres |
+
+### Qué se reinicia
+
+✅ Dicho por el autor: **la gente reinicia su pensamiento, pero los personajes como tal no.** Son las mismas personas, en el mismo sitio y sabiendo hacer lo mismo. Lo que se les va es lo que vivieron contigo.
+
+🟨 Lo que sale de ahí, y casi todo ya funciona así en el juego:
+
+| Quién | Qué le pasa | Hoy en el juego |
+|---|---|---|
+| Gon, Netero y quienes te enseñan | Siguen igual, pero no te conocen: el vínculo empieza de cero | Ya es así |
+| A quien ya venciste | **No recuerda haber perdido**, así que vuelve a lo suyo. Por eso puedes pelear otra vez | Ya es así, sin explicar. Y en los textos nadie muere, solo pierde |
+| Las tres familias de la mafia | Repiten su historia, con una sensación rara de haberte visto | Ya es así desde la segunda vuelta |
+| Tu clan | Te reconoce por el estandarte, que no es un recuerdo sino un objeto | Ya es así, sin explicar |
+| La aldea de tu raza | Escondida, así que a ella no le llega. Es la única que lo recuerda todo | Por hacer |
+| Tú | Pierdes el aura, no la memoria | Ya es así |
+
+Una regla para escribir de aquí en adelante: **a nadie de la historia se le mata.** Quien muriera no podría volver, porque el reinicio no devuelve a nadie.
 
 Y un nombre: *Jinchūriki* es de Naruto. Para un mod público pondría uno nuestro: **Huésped**, quien lleva dentro la forma de su aldea.
 
@@ -196,7 +215,7 @@ fragmentos se abre cada nivel del Boss Rush.
 🟨 Dos cosas que faltan para eso:
 
 - **Un último acto.** Hoy el del Palacio **no se vence nunca**: en el cuarto renacer recupera su nombre, Iven, y se queda en paz. Si es quien reinicia, hace falta un final donde se le gane de verdad.
-- **Quién reinicia.** Puede ser él, o lo que volvió con él. En el juego ya hay algo sin nombre detrás del mar, y se llama justo así: el Sin Nombre. Yo usaría eso: Iven sería la mano, y lo otro, quien la mueve.
+- ✅ **Quién reinicia:** lo que hay detrás de Iven. En el juego ya hay algo sin nombre detrás del mar, y se llama justo así: el Sin Nombre. Iven es la mano, y lo otro, quien la mueve.
 
 Las incursiones serían la puerta al Sin Nombre, no otro sistema al lado.
 
@@ -224,11 +243,11 @@ Con un «sí a todo» vale. Si no, dime solo los números que cambiarías.
 
 | | Pregunta | Por defecto |
 |---|---|---|
-| **R1** | ¿Reinicia **a la gente** y no el tiempo? | Sí. Si no, hay que explicar por qué siguen tu casa y tu clan |
+| ✅ **R1** | ¿Reinicia **a la gente** y no el tiempo? | **Confirmado:** se reinicia lo que piensan, no las personas |
 | **R2** | ¿Tu partida empezaba después de haber perdido ya una vez? | Sí. Es la L1 del otro borrador |
-| **R3** | ¿Quién es el último enemigo: Iven, o lo que hay detrás de él? | Lo que hay detrás: el Sin Nombre |
+| ✅ **R3** | ¿Quién es el último enemigo: Iven, o lo que hay detrás de él? | **Confirmado:** lo que hay detrás, el Sin Nombre |
 | **R4** | ¿Las aldeas están escondidas y solo las ve quien es de esa raza? | Sí |
-| **R5** | ¿La raza se elige, es para todo el mundo y no se cambia al renacer? | Sí |
+| ✅ **R5** | ¿La raza se elige, es para todo el mundo y no se cambia al renacer? | **Confirmado** que se elige. Lo demás, como estaba |
 | **R6** | ¿El linaje pasa a ser la ventaja de los humanos? | Sí. Quien ya tenga uno lo conserva |
 | **R7** | ¿Te valen las ventajas, desventajas y formas de la tabla? | Sí |
 | **R8** | ¿**Huésped** en vez de *Jinchūriki*? | Sí |
