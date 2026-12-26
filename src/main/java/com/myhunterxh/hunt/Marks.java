@@ -73,8 +73,8 @@ public final class Marks {
         if (isMine(p, e)) return "already";
         if (e.isBaby()) return "baby";
         if (e instanceof OwnableEntity pet && pet.getOwnerUUID() != null) return "pet";
-        if (!needsMark(e, prey)) return "no_need";
         if (HuntEvents.leavesNothing(e)) return "";
+        if (!needsMark(e, prey)) return "no_need";
         // Ni la marca ni la pelea de otra persona se quitan.
         return owner(e) != null || Wounds.isOpen(e) && e.getHealth() < e.getMaxHealth() && !p.getUUID().equals(Wounds.hunter(e)) ? "taken" : null;
     }
