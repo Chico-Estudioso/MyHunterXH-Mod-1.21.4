@@ -374,8 +374,8 @@ public final class HappeningTests {
 
     // ── La gente ──────────────────────────────────────────────────────────────
 
-    /** Quien no pelea se aparta de una pelea, y ningún Hatsu le apunta. Quien sí pelea, ni una cosa ni la otra. */
-    @GameTest(template = FLOOR)
+    /** Quien no pelea se aparta de una pelea, y ningún Hatsu le apunta. Quien sí pelea, ni una cosa ni la otra. Sola: huye también de los golpes de la sala de al lado. */
+    @GameTest(template = FLOOR, batch = "apartarse")
     public static void peopleKeepClear(GameTestHelper helper) {
         ServerPlayer p = join(helper, 30);
         WorldNpcEntity villager = helper.spawn(ModWorldNpcs.ALDEANO_CAZADOR.get(), new BlockPos(3, 2, 3)), thug = helper.spawn(ModWorldNpcs.MATON.get(), new BlockPos(2, 2, 3));
@@ -387,7 +387,7 @@ public final class HappeningTests {
         check(helper, villager.isAlarmed(), "No se entera de una pelea al lado");
         double before = villager.distanceTo(thug);
         helper.startSequence().thenExecuteAfter(40, () -> {
-            check(helper, villager.distanceTo(thug) > before + 0.8, "No se aparta: de " + before + " a " + villager.distanceTo(thug));
+            check(helper, villager.distanceTo(thug) > before + 0.8, "No se aparta: de " + before + " a " + villager.distanceTo(thug) + ", y huye de " + villager.alarmedFrom().subtract(thug.position()));
             bye(helper, p);
         });
     }
