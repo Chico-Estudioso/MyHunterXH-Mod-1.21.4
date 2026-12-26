@@ -3,6 +3,7 @@ package com.myhunterxh.network;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.QuickUse;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.mau.MauRegistry;
@@ -28,7 +29,7 @@ public record ActivateMauPacket() implements CustomPacketPayload {
             StreamCodec.unit(new ActivateMauPacket());
 
     /** Clave reservada en el mapa de cooldowns de Hatsu (que ya tickea cada tick). */
-    private static final String MAU_COOLDOWN_KEY = "mau";
+    public static final String MAU_COOLDOWN_KEY = "mau";
 
     /** Aura que gasta un Mau, según su rareza. */
     public static float cost(String mau) {
@@ -52,48 +53,52 @@ public record ActivateMauPacket() implements CustomPacketPayload {
 
     public static void handleServer(ActivateMauPacket payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player) || com.myhunterxh.hatsu.clash.Clashes.holds(player)) return;
-            INenCapability cap = NenCapabilityProvider.get(player);
-
-            if (!cap.isNenUnlocked()) return;
-            NenType type = cap.getNenType();
-            if (type == NenType.UNKNOWN) {
-                player.displayClientMessage(
-                        Component.translatable("mau.myhunterxh.no_type"), true);
-                return;
-            }
-            if (cap.getHatsuCooldown(MAU_COOLDOWN_KEY) > 0) return;
-
-            // Resuelve la Mau equipada. La Mau por defecto de tu tipo siempre es válida; cualquier
-            // otra debe estar desbloqueada. Si el valor equipado no vale, cae a la de tu tipo.
-            String defaultId = MauRegistry.defaultIdFor(type);
-            String equippedId = cap.getEquippedMau();
-            boolean valid = equippedId != null && !equippedId.isEmpty() && MauRegistry.exists(equippedId)
-                    && (equippedId.equals(defaultId) || cap.getUnlockedMaus().contains(equippedId));
-            if (!valid) equippedId = defaultId;
-
-            MauTechnique mau = MauRegistry.byId(equippedId);
-            if (mau == null) mau = MauRegistry.forType(type);
-            if (mau == null) return;
-
-            // Balance por rareza: cuanto más potente (rara/épica) la Mau, MÁS coste y MÁS cooldown. El
-            // base (común) es barato y de cooldown corto: útil, pero SIN sustituir a los Hatsus (que
-            // siguen siendo más efectivos, con más alcance/daño, por su mayor coste de aura).
-            float cost = cost(equippedId);
-            if (cap.getCurrentAura() < cost) {
-                player.displayClientMessage(Component.translatable("mau.myhunterxh.no_aura"), true);
-                return;
-            }
-
-            if (!mau.execute(player, cap)) return;
-            com.myhunterxh.hatsu.CastAnim.release(player, com.myhunterxh.hatsu.CastFocus.of(type));
-
-            cap.consumeAura(cost, false);
-            int cd = cooldown(equippedId);
-            cap.setHatsuCooldown(MAU_COOLDOWN_KEY, cd);
-            cap.incrementAbilityUsage("mau");
-            NenCapabilityProvider.sync(player);
+            if (context.player() instanceof ServerPlayer player && !com.myhunterxh.hatsu.clash.Clashes.holds(player)) fire(player);
         });
+    }
+
+    /** Lanza la Mau equipada, si puede. */
+    public static void fire(ServerPlayer player) {
+        INenCapability cap = NenCapabilityProvider.get(player);
+
+        if (!cap.isNenUnlocked() || QuickUse.MAU.isOff(cap)) return;
+        NenType type = cap.getNenType();
+        if (type == NenType.UNKNOWN) {
+            player.displayClientMessage(
+                    Component.translatable("mau.myhunterxh.no_type"), true);
+            return;
+        }
+        if (cap.getHatsuCooldown(MAU_COOLDOWN_KEY) > 0) return;
+
+        // Resuelve la Mau equipada. La Mau por defecto de tu tipo siempre es válida; cualquier
+        // otra debe estar desbloqueada. Si el valor equipado no vale, cae a la de tu tipo.
+        String defaultId = MauRegistry.defaultIdFor(type);
+        String equippedId = cap.getEquippedMau();
+        boolean valid = equippedId != null && !equippedId.isEmpty() && MauRegistry.exists(equippedId)
+                && (equippedId.equals(defaultId) || cap.getUnlockedMaus().contains(equippedId));
+        if (!valid) equippedId = defaultId;
+
+        MauTechnique mau = MauRegistry.byId(equippedId);
+        if (mau == null) mau = MauRegistry.forType(type);
+        if (mau == null) return;
+
+        // Balance por rareza: cuanto más potente (rara/épica) la Mau, MÁS coste y MÁS cooldown. El
+        // base (común) es barato y de cooldown corto: útil, pero SIN sustituir a los Hatsus (que
+        // siguen siendo más efectivos, con más alcance/daño, por su mayor coste de aura).
+        float cost = cost(equippedId);
+        if (cap.getCurrentAura() < cost) {
+            player.displayClientMessage(Component.translatable("mau.myhunterxh.no_aura"), true);
+            return;
+        }
+
+        if (!mau.execute(player, cap)) return;
+        com.myhunterxh.hatsu.CastAnim.release(player, com.myhunterxh.hatsu.CastFocus.ofMau(equippedId, type));
+
+        cap.consumeAura(cost, false);
+        int cd = cooldown(equippedId);
+        cap.setHatsuCooldown(MAU_COOLDOWN_KEY, cd);
+        cap.incrementAbilityUsage("mau");
+        NenCapabilityProvider.sync(player);
     }
 
     @Override

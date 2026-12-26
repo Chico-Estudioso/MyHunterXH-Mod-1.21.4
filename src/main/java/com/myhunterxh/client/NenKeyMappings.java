@@ -38,6 +38,10 @@ public final class NenKeyMappings {
     public static final KeyMapping GEAR = make("gear", GLFW.GLFW_KEY_U);
     public static final KeyMapping LOADOUT = make("loadout", GLFW.GLFW_KEY_B);
 
+    /** Encender o apagar la Mau y el Shu. Sin tecla puesta, para no chocar con ningún mod. */
+    public static final KeyMapping QUICK_MAU = make("quick_mau", InputConstants.UNKNOWN.getValue());
+    public static final KeyMapping QUICK_SHU = make("quick_shu", InputConstants.UNKNOWN.getValue());
+
     private NenKeyMappings() {}
 
     private static KeyMapping make(String name, int key) {

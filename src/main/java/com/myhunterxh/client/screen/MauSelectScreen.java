@@ -3,6 +3,7 @@ package com.myhunterxh.client.screen;
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.QuickUse;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.mau.MauRarity;
 import com.myhunterxh.nen.mau.MauRegistry;
@@ -63,6 +64,9 @@ public class MauSelectScreen extends PickScreen {
     protected int rowH() { return 24; }
 
     @Override
+    protected QuickUse quick() { return QuickUse.MAU; }
+
+    @Override
     protected String backLabel() { return Component.translatable("screen.myhunterxh.back").getString(); }
 
     @Override
@@ -100,8 +104,9 @@ public class MauSelectScreen extends PickScreen {
         int seconds = ActivateMauPacket.cooldown(id) / 20;
         g.drawString(this.font, Component.translatable("screen.myhunterxh.mau_select.cost", Math.round(ActivateMauPacket.cost(id)), seconds),
                 x, Math.max(ty + 4, y + h - 42), GOLD, false);
-        g.drawString(this.font, unlocked(id) ? Component.translatable("screen.myhunterxh.mau_select.use") : source(id),
-                x, Math.max(ty + 4, y + h - 42) + 11, DIM, false);
+        boolean off = ClientNenData.localPlayer() != null && QuickUse.MAU.isOff(ClientNenData.localPlayer());
+        g.drawString(this.font, !unlocked(id) ? source(id) : Component.translatable(off ? "quick.myhunterxh.is_off" : "screen.myhunterxh.mau_select.use"),
+                x, Math.max(ty + 4, y + h - 42) + 11, off && unlocked(id) ? BAD : DIM, false);
     }
 
     /** Dos esferas dando vueltas: por detrás del personaje o por delante, según les toque. */

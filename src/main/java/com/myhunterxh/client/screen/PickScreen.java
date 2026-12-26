@@ -1,5 +1,9 @@
 package com.myhunterxh.client.screen;
 
+import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.client.NenClientGameEvents;
+import com.myhunterxh.nen.QuickUse;
+import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
@@ -43,6 +47,9 @@ public abstract class PickScreen extends NenScreen {
     protected int rowH() { return 20; }
     protected int cols() { return 1; }
 
+    /** El gesto que se puede apagar desde aquí, o null. Su interruptor va arriba a la derecha. */
+    protected QuickUse quick() { return null; }
+
     protected String backLabel() { return closeLabel(); }
     protected void back() { onClose(); }
 
@@ -78,6 +85,34 @@ public abstract class PickScreen extends NenScreen {
         scroll = Math.max(0, Math.min(maxScroll(), Math.max(line - visible() + 1, Math.min(scroll, line))));
     }
 
+    // ── El interruptor ────────────────────────────────────────────────────────
+
+    private static final int PILL = 22;
+
+    private boolean isOff() {
+        INenCapability cap = ClientNenData.localPlayer();
+        return cap != null && quick().isOff(cap);
+    }
+
+    private Component state() { return Component.translatable("quick.myhunterxh." + (isOff() ? "off" : "on")); }
+    private int pillX() { return left() + W - 8 - PILL; }
+
+    protected boolean overSwitch(double mx, double my) {
+        int text = quick() == null ? 0 : this.font.width(state()) + 5;
+        return quick() != null && hit(mx, my, pillX() - text, top() + 4, PILL + text, 12);
+    }
+
+    private void drawSwitch(GuiGraphics g, int mouseX, int mouseY) {
+        boolean off = isOff(), hover = overSwitch(mouseX, mouseY);
+        int x = pillX(), y = top() + 5, color = off ? OFF : GOOD;
+        g.drawString(this.font, state(), x - 5 - this.font.width(state()), y + 1, hover ? TEXT : off ? BAD : GOOD, false);
+        g.fill(x + 1, y, x + PILL - 1, y + 10, hover ? 0xFF3A3450 : 0xFF24202E);
+        g.fill(x, y + 1, x + PILL, y + 9, hover ? 0xFF3A3450 : 0xFF24202E);
+        int k = off ? x + 1 : x + PILL - 10;
+        g.fill(k + 1, y + 1, k + 8, y + 9, color);
+        g.fill(k, y + 2, k + 9, y + 8, color);
+    }
+
     // ── Dibujo y entrada ──────────────────────────────────────────────────────
 
     @Override
@@ -88,6 +123,7 @@ public abstract class PickScreen extends NenScreen {
         int l = left(), t = top();
         frame(g, l, t, W, H, this.title, backLabel(), mouseX, mouseY);
         head(g, l + 8, t + HEAD, W - 16, mouseX, mouseY);
+        if (quick() != null) drawSwitch(g, mouseX, mouseY);
         int over = at(mouseX, mouseY);
         for (int i = scroll * cols(); i < Math.min(count(), (scroll + visible()) * cols()); i++) {
             row(g, i, cellX(i), cellY(i), cellW(), rowH() - GAP, i == sel, i == over);
@@ -102,6 +138,7 @@ public abstract class PickScreen extends NenScreen {
         drawActs(g, mouseX, mouseY);
         super.render(g, mouseX, mouseY, partial);
         late(g, over, mouseX, mouseY);
+        if (overSwitch(mouseX, mouseY)) g.renderTooltip(this.font, this.font.split(Component.translatable("quick.myhunterxh." + quick().id + ".what"), 200), mouseX, mouseY);
     }
 
     /** Lo que va por encima de todo: los letreros que salen con el ratón. */
@@ -111,6 +148,11 @@ public abstract class PickScreen extends NenScreen {
     public boolean mouseClicked(double mx, double my, int button) {
         if (inBackChip(mx, my, left() + 6, top() + 3, backLabel())) {
             back();
+            return true;
+        }
+        if (overSwitch(mx, my)) {
+            click();
+            NenClientGameEvents.flip(quick());
             return true;
         }
         if (headClick(mx, my)) return true;

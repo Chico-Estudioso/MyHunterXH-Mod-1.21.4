@@ -156,5 +156,7 @@ public final class NenClientModEvents {
         event.register(NenKeyMappings.INNATE);
         event.register(NenKeyMappings.GEAR);
         event.register(NenKeyMappings.LOADOUT);
+        event.register(NenKeyMappings.QUICK_MAU);
+        event.register(NenKeyMappings.QUICK_SHU);
     }
 }

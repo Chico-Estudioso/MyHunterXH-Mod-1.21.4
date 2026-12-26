@@ -23,6 +23,8 @@ public final class Building {
     public boolean broken;
     /** Cuánto lleva roto, en repasos: al rato lo reponen solos. */
     int mend;
+    /** Qué estandarte tiene colgado: el {@code flagId} del clan más uno, o 0 si ninguno. */
+    int hung;
 
     public Building(int id, BuildingKind kind, BlockPos origin, Rotation turn) {
         this.id = id;
@@ -46,6 +48,7 @@ public final class Building {
         level = target;
         works = broken = false;
         step = 0;
+        hung = 0;
         due = 0;
     }
 
@@ -86,6 +89,7 @@ public final class Building {
         tag.putDouble("due", due);
         tag.putBoolean("broken", broken);
         tag.putBoolean("works", works);
+        tag.putInt("hung", hung);
         return tag;
     }
 
@@ -99,6 +103,7 @@ public final class Building {
         b.due = tag.getDouble("due");
         b.broken = tag.getBoolean("broken");
         b.works = tag.getBoolean("works");
+        b.hung = tag.getInt("hung");
         return b;
     }
 }

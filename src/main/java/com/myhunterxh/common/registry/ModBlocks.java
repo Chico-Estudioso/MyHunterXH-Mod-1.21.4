@@ -2,15 +2,19 @@ package com.myhunterxh.common.registry;
 
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.block.AlchemyTableBlock;
+import com.myhunterxh.block.ClanBannerEntity;
 import com.myhunterxh.block.JennyVaultBlock;
 import com.myhunterxh.block.MissionBoardBlock;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -61,6 +65,11 @@ public final class ModBlocks {
     public static final DeferredBlock<com.myhunterxh.block.ClanBannerBlock> CLAN_BANNER = BLOCKS.registerBlock("clan_banner",
             com.myhunterxh.block.ClanBannerBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 1200.0F).sound(SoundType.WOOD).noOcclusion().lightLevel(s -> 9));
+
+    /** El dibujo que lleva. */
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MyHunterXH.MOD_ID);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ClanBannerEntity>> CLAN_BANNER_ENTITY = BLOCK_ENTITIES.register("clan_banner",
+            () -> BlockEntityType.Builder.of(ClanBannerEntity::new, CLAN_BANNER.get()).build(null));
 
     public static final DeferredItem<BlockItem> CLAN_BANNER_ITEM = ModItems.ITEMS.registerSimpleBlockItem("clan_banner", CLAN_BANNER);
 
@@ -187,5 +196,6 @@ public final class ModBlocks {
     public static void register(IEventBus modBus) {
         ContinentBlocks.init();
         BLOCKS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
     }
 }

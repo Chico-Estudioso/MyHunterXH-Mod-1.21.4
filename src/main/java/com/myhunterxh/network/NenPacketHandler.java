@@ -128,6 +128,7 @@ public final class NenPacketHandler {
                 SelectMauPacket.TYPE,
                 SelectMauPacket.CODEC,
                 SelectMauPacket::handleServer);
+        registrar.playToServer(QuickUsePacket.TYPE, QuickUsePacket.CODEC, QuickUsePacket::handleServer);
 
         registrar.playToServer(
                 CraftAlchemyPacket.TYPE,

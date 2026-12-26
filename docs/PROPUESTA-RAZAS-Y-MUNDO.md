@@ -2,7 +2,7 @@
 
 🟨 **Propuesta. No hay nada construido y no se empieza hasta que el autor lo confirme.** Sale del bloque de ideas del 2026-12-26.
 
-**Confirmado ya: R1, R3 y R5.** Faltan las otras nueve.
+**Confirmado ya: R1, R2, R3, R5 y R12.** Faltan las otras siete.
 
 - 🟦 **Tuyo**: lo que has pedido, ordenado.
 - 🟨 **Mío**: cómo lo haría, o lo que cambiaría. Se puede tirar sin romper nada.
@@ -244,7 +244,7 @@ Con un «sí a todo» vale. Si no, dime solo los números que cambiarías.
 | | Pregunta | Por defecto |
 |---|---|---|
 | ✅ **R1** | ¿Reinicia **a la gente** y no el tiempo? | **Confirmado:** se reinicia lo que piensan, no las personas |
-| **R2** | ¿Tu partida empezaba después de haber perdido ya una vez? | Sí. Es la L1 del otro borrador |
+| ✅ **R2** | ¿Tu partida empezaba después de haber perdido ya una vez? | **Confirmado.** Es la L1 del otro borrador |
 | ✅ **R3** | ¿Quién es el último enemigo: Iven, o lo que hay detrás de él? | **Confirmado:** lo que hay detrás, el Sin Nombre |
 | **R4** | ¿Las aldeas están escondidas y solo las ve quien es de esa raza? | Sí |
 | ✅ **R5** | ¿La raza se elige, es para todo el mundo y no se cambia al renacer? | **Confirmado** que se elige. Lo demás, como estaba |
@@ -254,4 +254,4 @@ Con un «sí a todo» vale. Si no, dime solo los números que cambiarías.
 | **R9** | ¿Cada persona consigue su forma, aunque haya varias de la misma raza? | Sí, con ajuste para servidores |
 | **R10** | ¿Pueden vivir personas en el Continente antes de Blockbench? | Sí, solo personas |
 | **R11** | ¿Los asaltos a casa son solo si la registras, sin romper ni robar? | Sí |
-| **R12** | ¿Este orden de fases? | Sí |
+| ✅ **R12** | ¿Este orden de fases? | **Confirmado.** Se empieza por la 1 |

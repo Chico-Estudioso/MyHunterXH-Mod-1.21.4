@@ -1,12 +1,12 @@
 package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
+import com.myhunterxh.client.render.FlagCloth;
 import com.myhunterxh.client.render.PlanView;
 import com.myhunterxh.client.render.PlotPlacer;
 import com.myhunterxh.client.ui.GuiActor;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.config.NenConfig;
-import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.company.Advice;
 import com.myhunterxh.company.Building;
 import com.myhunterxh.company.BuildingKind;
@@ -15,6 +15,7 @@ import com.myhunterxh.company.Clan;
 import com.myhunterxh.company.ClanActions;
 import com.myhunterxh.company.Dispatch;
 import com.myhunterxh.company.Dojo;
+import com.myhunterxh.company.Flag;
 import com.myhunterxh.company.Goods;
 import com.myhunterxh.company.Job;
 import com.myhunterxh.company.Member;
@@ -61,6 +62,7 @@ public class ClanScreen extends PickScreen {
     private static final Object PURSE = new Object();
 
     private Clan clan;
+    private Flag flag;
     private Tab tab = Tab.SEDE;
     private List<Object> rows = List.of();
     private Component note = CommonComponents.EMPTY;
@@ -89,6 +91,7 @@ public class ClanScreen extends PickScreen {
     public void update(Clan now, Component said) {
         Object was = sel < rows.size() ? key(rows.get(sel)) : null;
         clan = now;
+        flag = null;
         if (!said.getString().isEmpty()) note = said;
         rows = list();
         team.removeIf(id -> clan.member(id) == null || !clan.member(id).ready());
@@ -311,11 +314,20 @@ public class ClanScreen extends PickScreen {
 
     private Advice advice() { return Advice.next(clan, ClientNenData.localPlayer(), this.minecraft.player == null ? null : this.minecraft.player.getInventory()); }
 
+    /** La pantalla de su estandarte. */
+    public ClanFlagScreen flags() { return new ClanFlagScreen(this, clan); }
+
+    /** Su estandarte. */
+    private Flag flag() {
+        if (flag == null) flag = Flag.open(clan.flag(), this.minecraft.player.registryAccess());
+        return flag;
+    }
+
     /** Cómo va el clan, y qué conviene hacer ahora. */
     private void seat(GuiGraphics g, int x, int y, int w) {
         int level = clan.level();
         stage(g, x, y, w, 46, PURPLE);
-        showcase(g, new ItemStack(ModBlocks.CLAN_BANNER.get()), x + 24, y + 24, 32, PURPLE);
+        FlagCloth.inScreen(g, flag(), x + 25, y + 4, 38);
         g.drawString(this.font, ui("level", level), x + 50, y + 8, GOLD, false);
         boolean top = level >= Clan.TOP_LEVEL;
         int from = Clan.fameFor(level), to = top ? clan.fame : Clan.fameFor(level + 1);
@@ -413,7 +425,7 @@ public class ClanScreen extends PickScreen {
         BuildingKind.Cost cost = b == null ? kind.cost(1) : b.works ? null : ClanActions.next(b);
         int shown = b == null ? 1 : b.works ? b.target : b.broken ? b.level : Math.min(BuildingKind.LEVELS, b.level + 1);
         stage(g, x, y, w, 84, PURPLE & 0xFFFFFF);
-        PlanView.inScreen(g, kind, shown, x + 2, y + 2, w - 4, 80);
+        PlanView.inScreen(g, kind, shown, flag(), x + 2, y + 2, w - 4, 80);
         g.pose().pushPose();
         g.pose().translate(0, 0, 600);
         g.drawString(this.font, kind.label(), x + 5, y + 5, GOLD, true);
@@ -570,7 +582,7 @@ public class ClanScreen extends PickScreen {
     private void ark(GuiGraphics g, Object row, int x, int y, int w) {
         INenCapability cap = ClientNenData.localPlayer();
         boolean purse = row == PURSE;
-        ItemStack stack = new ItemStack(purse ? ModBlocks.CLAN_BANNER.get() : (Item) row);
+        ItemStack stack = purse ? flag().stack() : new ItemStack((Item) row);
         stage(g, x, y, w, 78, purse ? GOLD : EDGE);
         showcase(g, stack, x + w / 2, y + 38, 44, purse ? GOLD : EDGE);
         int ty = y + 86;
@@ -610,6 +622,7 @@ public class ClanScreen extends PickScreen {
                 if (a[0].equals("tab")) go(a[1], a[2]);
                 else ask(todo);
             }));
+            out.add(new Act(ui("flag"), x + w - 66, listY() + 28, 60, 14, true, () -> this.minecraft.setScreen(flags())));
             out.add(new Act(ui("rename"), x + 2 * each, y, each - 2, 16, true, () -> this.minecraft.setScreen(new ClanNameScreen(this, clan.name))));
             out.add(new Act(ui(sure == PURSE ? "sure" : "move"), x + 3 * each, y, each, 16, clan.banner != null, () -> {
                 if (sure != PURSE) note = ui("move_sure");

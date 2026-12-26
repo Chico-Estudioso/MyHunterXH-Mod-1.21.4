@@ -45,6 +45,19 @@ public final class CastEnergyLayer extends RenderLayer<AbstractClientPlayer, Pla
                 EnergyRenderer.draw(buffers, hand(pose, main, 10.0F), camera, unit * 0.55F, f);
                 EnergyRenderer.draw(buffers, hand(pose, main.getOpposite(), 10.0F), camera, unit * 0.55F, f);
             }
+            case LEAP, STRINGS, RAISE, GUARD -> {
+                EnergyRenderer.draw(buffers, hand(pose, main, 10.0F), camera, unit * 0.75F, f);
+                EnergyRenderer.draw(buffers, hand(pose, main.getOpposite(), 10.0F), camera, unit * 0.75F, f);
+            }
+            case EDGE -> {
+                pose.pushPose();
+                getParentModel().translateToHand(main, pose);
+                float side = main == HumanoidArm.RIGHT ? -1.0F : 1.0F;
+                Vector3f hilt = EnergyRenderer.point(pose, side, 9.0F, -3.2F), tip = EnergyRenderer.point(pose, side, 11.0F, -15.0F);
+                pose.popPose();
+                EnergyRenderer.blade(buffers, hilt, new Vector3f(hilt).lerp(tip, CastPoses.edgeReach(f)), camera, unit, f, CastPoses.edgeGlow(f));
+                EnergyRenderer.draw(buffers, hand(pose, main.getOpposite(), 10.0F), camera, unit * 0.6F, f);
+            }
             case MIND -> EnergyRenderer.draw(buffers, hand(pose, main, 11.0F), camera, unit * 0.7F, f);
             case SKY -> EnergyRenderer.draw(buffers, hand(pose, main, 17.0F), camera, unit * 1.3F, f);
             case FINGER -> EnergyRenderer.draw(buffers, hand(pose, main, 12.5F), camera, unit * 0.75F, f);

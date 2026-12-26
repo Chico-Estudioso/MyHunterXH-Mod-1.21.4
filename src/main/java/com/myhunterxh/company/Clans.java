@@ -161,6 +161,7 @@ public final class Clans extends SavedData {
         clan.report(1, "founded", clan.name);
         all.put(clan.owner, clan);
         setDirty();
+        Works.fly(p.server.overworld(), clan);
         Robes.tell(p); // ya hay a quien vestir
         return clan;
     }
@@ -193,6 +194,16 @@ public final class Clans extends SavedData {
 
     // ── Pantalla ──────────────────────────────────────────────────────────────
 
+    /** Con un estandarte de Minecraft en la mano: pasa a ser el del clan, si es el tuyo. */
+    public static boolean fly(ServerPlayer p, BlockPos at, int slot) {
+        Clans clans = of(p.server);
+        Clan mine = clans.owned(p);
+        if (mine == null || !at.equals(mine.banner)) return false;
+        p.displayClientMessage(ClanActions.fly(p, mine, slot), true);
+        clans.setDirty();
+        return true;
+    }
+
     /** Al usar el estandarte. */
     public static void use(ServerPlayer p, BlockPos at) {
         Clans clans = of(p.server);
@@ -209,6 +220,7 @@ public final class Clans extends SavedData {
             }
             mine.banner = at.immutable();
             mine.report(1, "moved", mine.name);
+            Works.fly(p.server.overworld(), mine);
             clans.setDirty();
             open(p, "");
         } else {

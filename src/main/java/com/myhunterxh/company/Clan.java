@@ -86,6 +86,9 @@ public final class Clan {
     public final Deque<Report> log = new ArrayDeque<>();
     /** La túnica de quien lo fundó, si quiere que la lleven todos. No se guarda: se mira cada segundo. */
     CompoundTag uniform = RobeState.NO_UNIFORM;
+    /** El dibujo de su estandarte (se abre con {@link Flag}), y cuántas veces se ha cambiado: así cada edificio sabe si el suyo es viejo. */
+    private CompoundTag flag = Flag.NONE;
+    private int flagId;
     /** Lo que hay que contarle ya a quien lo fundó. */
     final List<Report> news = new ArrayList<>();
     private int lastId;
@@ -401,6 +404,17 @@ public final class Clan {
         Dispatch.refresh(this, random);
     }
 
+    // ── Estandarte ────────────────────────────────────────────────────────────
+
+    public CompoundTag flag() { return flag; }
+    int flagId() { return flagId; }
+
+    void setFlag(CompoundTag design) {
+        if (flag.equals(design)) return;
+        flag = design;
+        flagId++;
+    }
+
     // ── Guardar ───────────────────────────────────────────────────────────────
 
     public CompoundTag save() {
@@ -435,6 +449,8 @@ public final class Clan {
         tag.put("partial", parts);
         tag.putString("guests", String.join(",", guests.stream().map(t -> t.id).toList()));
         tag.putString("routes", String.join(",", routes));
+        tag.put("flag", flag.copy());
+        tag.putInt("flagId", flagId);
         return tag;
     }
 
@@ -482,6 +498,8 @@ public final class Clan {
         for (String k : parts.getAllKeys()) if (item(k) != Items.AIR) c.partial.put(item(k), parts.getDouble(k));
         for (String id : tag.getString("guests").split(",")) if (Teacher.byId(id) != null) c.guests.add(Teacher.byId(id));
         for (String id : tag.getString("routes").split(",")) if (!id.isEmpty()) c.routes.add(id);
+        c.flag = tag.getCompound("flag");
+        c.flagId = tag.getInt("flagId");
         return c;
     }
 }

@@ -395,28 +395,14 @@ public final class CombatNenEvents {
         NenCapabilityProvider.sync(killer);
     }
 
-    /** Shu (周): Shift + clic derecho con un item recubre su superficie de aura. */
+    /** Shu (周): agachado y clic derecho con un arma o una herramienta la recubre de aura. */
     @SubscribeEvent
     public static void onImbue(final PlayerInteractEvent.RightClickItem event) {
         Player player = event.getEntity();
-        if (player.level().isClientSide()) return;
-        if (!player.isShiftKeyDown()) return;
-        if (event.getHand() != InteractionHand.MAIN_HAND) return;
-
-        ItemStack stack = event.getItemStack();
-        if (stack.isEmpty()) return;
-
-        if (!(player instanceof ServerPlayer serverPlayer)) return;
-        INenCapability cap = NenCapabilityProvider.get(serverPlayer);
-        if (NenImbuedItem.imbue(stack, cap, player.level().getGameTime())) {
-            NenCapabilityProvider.sync(serverPlayer);
-            player.level().playSound(null, player.blockPosition(),
-                    com.myhunterxh.common.registry.ModSounds.vanilla("block.enchantment_table.use"),
-                    net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 1.4F);
-            serverPlayer.displayClientMessage(
-                    Component.translatable("combat.myhunterxh.shu", stack.getHoverName()), true);
-            event.setCanceled(true);
-        }
+        if (event.getHand() != InteractionHand.MAIN_HAND || !com.myhunterxh.shu.ShuTouch.wants(player, event.getItemStack())) return;
+        if (player instanceof ServerPlayer p && !com.myhunterxh.shu.ShuTouch.coat(p, event.getItemStack())) return;
+        event.setCancellationResult(net.minecraft.world.InteractionResult.CONSUME);
+        event.setCanceled(true);
     }
 
     /**

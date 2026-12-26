@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.myhunterxh.company.BuildingKind;
+import com.myhunterxh.company.Flag;
 import com.myhunterxh.company.Plan;
 import com.myhunterxh.company.Plans;
 import net.minecraft.Util;
@@ -59,7 +60,7 @@ public final class PlanView {
     }
 
     /** Girando despacio dentro de esa caja. */
-    public static void inScreen(GuiGraphics g, BuildingKind kind, int level, int x, int y, int w, int h) {
+    public static void inScreen(GuiGraphics g, BuildingKind kind, int level, Flag flag, int x, int y, int w, int h) {
         Plan plan = Plans.of(kind, level);
         int top = 1;
         for (Cell c : cells(plan)) top = Math.max(top, c.y() + 1);
@@ -77,6 +78,12 @@ public final class PlanView {
         Lighting.setupFor3DItems();
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         draw(pose, buffers, plan);
+        for (Plan.Spot s : plan.flags) {
+            pose.pushPose();
+            pose.translate(s.x(), s.y(), s.z());
+            FlagCloth.wall(pose, buffers, s.face(), flag);
+            pose.popPose();
+        }
         buffers.endBatch();
         pose.popPose();
         g.disableScissor();

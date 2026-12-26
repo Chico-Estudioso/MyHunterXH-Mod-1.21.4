@@ -27,6 +27,8 @@ public final class Plan {
     private final BlockState[] cells;
     /** Los puestos de trabajo, en orden, y los sitios donde se pasa la noche. */
     public final List<Spot> stations = new ArrayList<>(), rests = new ArrayList<>();
+    /** De dónde cuelga el estandarte del clan, y hacia dónde mira. No son bloques del plano: los pone {@link Works#hang} al final. */
+    public final List<Spot> flags = new ArrayList<>();
     /** El bloque sin el que no se puede trabajar. */
     public int coreX, coreY, coreZ;
 
@@ -66,6 +68,11 @@ public final class Plan {
 
     Plan station(int x, int y, int z, Direction face) {
         stations.add(new Spot(x, y, z, face));
+        return this;
+    }
+
+    Plan flag(int x, int y, int z, Direction face) {
+        flags.add(new Spot(x, y, z, face));
         return this;
     }
 

@@ -254,6 +254,7 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue bossOpenGuard;
     public final ModConfigSpec.DoubleValue bossStaggerGuard;
 
+    public final ModConfigSpec.BooleanValue singleRowHearts;
     public final ModConfigSpec.BooleanValue castAnimations;    // postura del cuerpo al cargar y lanzar
 
     // Atributos del Cazador (Ficha)
@@ -434,6 +435,7 @@ public final class NenConfig {
     // --- Items impregnados ---
     public final ModConfigSpec.DoubleValue imbueAuraCost;
     public final ModConfigSpec.IntValue imbueDurationTicks;
+    public final ModConfigSpec.IntValue imbueRenewTicks;
     public final ModConfigSpec.IntValue imbuePosthumousMinutes;
     // Factor de canalización de Ko según lo que llevas en la mano (0–1)
     public final ModConfigSpec.DoubleValue channelingFactorImbued;  // arma vanilla imbuida
@@ -1211,6 +1213,8 @@ public final class NenConfig {
                 .defineInRange("aura_cost", 15.0, 0.0, 1000.0);
         imbueDurationTicks = b.comment("Duracion del aura en el item en ticks (10s = 200)")
                 .defineInRange("duration_ticks", 200, 0, 72000);
+        imbueRenewTicks = b.comment("Ticks que tienen que quedarle como mucho para poder renovarla: con mas, el clic hace lo de siempre")
+                .defineInRange("renew_ticks", 60, 0, 72000);
         imbuePosthumousMinutes = b.comment("Minutos reales que el item mantiene el aura tras la muerte")
                 .defineInRange("posthumous_minutes", 10, 0, 1440);
         channelingFactorImbued = b.comment("Factor de canalización Ko con arma vanilla imbuida (mano vacía = 1.0)")
@@ -2148,6 +2152,8 @@ public final class NenConfig {
                 .define("enable_3d_charge_orb", true);
         castAnimations = b.comment("El cuerpo adopta una postura al cargar y lanzar tecnicas (tercera y primera persona).")
                 .define("cast_animations", true);
+        singleRowHearts = b.comment("Con mas de diez corazones, una sola fila que cambia de color cada diez.")
+                .define("single_row_hearts", true);
         fusionScreen = b.comment("Efectos de pantalla de la fusion: el mundo en gris con el tiempo parado, la imagen que ondula y el aire que se dobla.")
                 .define("fusion_screen_effects", true);
         b.pop();

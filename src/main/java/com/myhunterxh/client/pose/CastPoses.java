@@ -75,9 +75,10 @@ public final class CastPoses {
      * @param energy  energía reunida, de 0 a 1
      * @param flash   fogonazo del lanzamiento, de 1 a 0
      * @param sinceFull ticks desde que llegó al máximo, o -1
+     * @param since   ticks desde que empezó la fase
      */
     public record Frame(Phase phase, CastFocus focus, NenType type, int color, Pose bodyPose, Pose handsPose,
-                        float weight, float energy, float flash, float sinceFull, float age) {}
+                        float weight, float energy, float flash, float sinceFull, float since, float age) {}
 
     // ── Archivos ──────────────────────────────────────────────────────────────
 
@@ -87,6 +88,7 @@ public final class CastPoses {
         hands = read(resources, HANDS_FILE);
         for (CastFocus focus : CastFocus.values()) {
             for (String suffix : new String[] {".charge", ".release"}) {
+                if (focus.isQuick() && suffix.equals(".charge")) continue;
                 if (!body.containsKey(focus.id + suffix) || !hands.containsKey(focus.id + suffix)) {
                     MyHunterXH.LOGGER.error("Falta la animación {}{} en player_animations", focus.id, suffix);
                 }
@@ -183,6 +185,8 @@ public final class CastPoses {
             State s = e.getValue();
             Entity entity = mc.level.getEntity(e.getKey());
             if (ticks >= s.expires) begin(s, Phase.STOP);
+            // Pasar la mano por el arma nunca frena: si ataca o la usa, el gesto se corta.
+            if (s.focus == CastFocus.EDGE && s.phase == Phase.RELEASE && entity instanceof Player p && (p.swinging || p.isUsingItem())) begin(s, Phase.STOP);
             Frame f = frame(s, 0.0F);
             if (entity == null || !entity.isAlive() || f == null) {
                 it.remove();
@@ -269,7 +273,7 @@ public final class CastPoses {
         CastPosePacket p = ARMED.get(player.getId());
         if (p == null) return null;
         return new Frame(Phase.ARM, CastFocus.FIST, p.nenType(), p.color(), null, null, 0.0F, 0.7F, 0.0F, -1.0F,
-                ticks + partial);
+                0.0F, ticks + partial);
     }
 
     private static Frame frame(State s, float partial) {
@@ -283,7 +287,7 @@ public final class CastPoses {
             float w = s.fromWeight * (1.0F - t / BLEND_OUT);
             if (w <= 0.0F || s.fromBody == null) return null;
             return new Frame(s.phase, s.focus, s.type, s.color, s.fromBody, s.fromHands, w,
-                    s.fromEnergy * Math.max(0.0F, 1.0F - t / 4.0F), 0.0F, -1.0F, age);
+                    s.fromEnergy * Math.max(0.0F, 1.0F - t / 4.0F), 0.0F, -1.0F, t, age);
         }
         String suffix = switch (s.phase) {
             case CHARGE -> ".charge";
@@ -304,8 +308,15 @@ public final class CastPoses {
                 float end = b.length() * 20.0F;
                 if (t >= end + BLEND_OUT) return null;
                 weight = Math.min(1.0F, 1.0F - (t - end) / BLEND_OUT);
-                flash = Math.max(0.0F, 1.0F - t / 6.0F);
-                energy = Math.max(0.35F, s.fromEnergy) * Math.max(0.0F, 1.0F - t / 5.0F);
+                float since = t - s.focus.peak;
+                if (s.focus == CastFocus.EDGE) {
+                    energy = Mth.clamp(Math.min(t / 3.0F, 1.0F - since / 5.0F), 0.0F, 1.0F) * 0.4F;
+                } else if (since < 0.0F) { // coge impulso
+                    energy = 0.3F + 0.35F * t / s.focus.peak;
+                } else {
+                    flash = Math.max(0.0F, 1.0F - since / 6.0F);
+                    energy = Math.max(s.focus.isQuick() ? 0.65F : 0.35F, s.fromEnergy) * Math.max(0.0F, 1.0F - since / 5.0F);
+                }
             }
         }
         Pose bodyPose = b.sample(sec), handsPose = h.sample(sec);
@@ -323,8 +334,14 @@ public final class CastPoses {
             tremble(bodyPose, energy, age, 1.0F);
             tremble(handsPose, energy, age, 0.8F);
         }
-        return new Frame(s.phase, s.focus, s.type, s.color, bodyPose, handsPose, weight, energy, flash, sinceFull, age);
+        return new Frame(s.phase, s.focus, s.type, s.color, bodyPose, handsPose, weight, energy, flash, sinceFull, t, age);
     }
+
+    /** Por dónde va la palma en el arma (0 la guarda, 1 la punta). */
+    static float edgeReach(Frame f) { return Mth.clamp((f.since - CastFocus.EDGE_FROM) / (CastFocus.EDGE.peak - CastFocus.EDGE_FROM), 0.0F, 1.0F); }
+
+    /** Lo que brilla el aura que ha dejado en ella. */
+    static float edgeGlow(Frame f) { return f.phase == Phase.RELEASE ? Mth.clamp(1.0F - (f.since - CastFocus.EDGE.peak - 1.0F) / 4.0F, 0.0F, 1.0F) : 0.0F; }
 
     /** Cuanta más energía, más le tiemblan los brazos. */
     private static void tremble(Pose pose, float energy, float age, float amount) {
