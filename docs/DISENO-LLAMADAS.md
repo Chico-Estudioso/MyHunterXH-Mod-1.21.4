@@ -15,6 +15,8 @@ No cambia ni una frase de la historia: cambia **cómo se cuenta**.
 
 ## Cómo se ve
 
+![Una llamada de Netero, el Corredor, el Primero, un cuaderno, lo que toca ahora y la pestaña Mensajes. Fotos del juego](img/llamadas.jpg)
+
 - **No para el juego** y no hay que pulsar nada: sigues andando, minando o peleando.
 - **Al llamarte, suena un segundo** y sale quién es. No hace falta descolgar.
 - **Quien habla se mueve**: mira, asiente y gesticula mientras se escribe el texto. Cada voz tiene su tono.

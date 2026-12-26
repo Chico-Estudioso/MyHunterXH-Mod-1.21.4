@@ -432,6 +432,7 @@ Fase 2 del bloque de [razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md). Diseño: [`DIS
 | LL3 | Intro para pasar de frase, sin saltarse nada | 🔀 | #327 |
 | LL4 | Pestaña Mensajes: lo dicho se puede volver a leer | 🔀 | #327 |
 | LL5 | Timbre, descolgar, colgar y una voz con su tono para cada persona | 🔀 | #327 |
+| LL6 | Que cerrar la partida no se quede en «Guardando mundo» (fallo de Minecraft) | 🔀 | #327 |
 
 ### En paralelo
 
@@ -722,6 +723,8 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Arreglado de paso:** el examinador explicaba el examen con el test ya abierto delante. Ahora habla y luego se abre.
 - **Pruebas:** `SpeechTests` lee los nombres del propio código: si alguien nuevo habla y no está en `Speaker`, la CI falla.
 - **Sin probar en juego:** T241–T246.
+- **El cuelgue al cerrar, arreglado:** volvió a salir en la CI y `ClosingWatch` dijo dónde. Al cerrar, `ChunkMap.processUnloads` no tiene límite de tiempo: el hilo principal da vueltas esperando un trozo a medio
+  generar, y ese trozo lo necesita a él para terminar. `mixin/ClosingMixin` le pone el límite de un tick normal. `ServerSmokeTests.closingNeverSpins` lo repite siempre.
 
 ### 2026-12-26 — Interruptores, gestos, corazones y estandarte (#327)
 
@@ -815,7 +818,7 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Con otros mods:** Sodium pide NeoForge 21.1.262. El mod se compila con esa, y el `.jar` se sigue probando en la 21.1.213.
   Con ellos puestos, la mena no se veía a través de la roca: pintan más tarde lo que va al búfer compartido. Ahora lleva el suyo. El resto de las fotos sale igual.
 - **El cuelgue al cerrar no es del mod:** un servidor y un cliente se quedaron en «Saving worlds». Se abrieron y cerraron 563 mundos, la mitad sin el mod ni GeckoLib, y el único que se colgó fue uno sin ellos (1 de 178, generando
-  terreno justo antes de cerrar). Minecraft espera para siempre a soltar un trozo de terreno que se quedó a medias (`ChunkMap.scheduleUnload`). Si vuelve a pasar en la CI, `ClosingWatch` dice dónde.
+  terreno justo antes de cerrar). Minecraft espera para siempre a soltar un trozo de terreno que se quedó a medias (`ChunkMap.scheduleUnload`). Si vuelve a pasar en la CI, `ClosingWatch` dice dónde. *(Arreglado en #327.)*
 - **Sin explicar:** Pap le dio cinco veces a quien esquiva en una partida larga, y en las siguientes, ninguna. Si vuelve a pasar, la línea `ALIENTO … golpes` dice con qué y desde dónde.
 - **Sin probar en juego:** T198–T205.
 

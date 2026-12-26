@@ -26,7 +26,10 @@ Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la 
 - Si te hablan con una pantalla abierta, espera a que la cierres.
 - Quien lo prefiera como antes, en el chat: `story_calls`.
 
-**Arreglado:** el examinador explicaba el examen con el test ya abierto delante.
+**Arreglado:**
+
+- El examinador explicaba el examen con el test ya abierto delante.
+- **La partida podía quedarse en «Guardando mundo» para siempre** si salías con terreno a medio generar, por ejemplo recién llegado de un viaje. Es un fallo de Minecraft, y pasa también sin el mod: con él, ya no.
 
 ## [0.97.0] — 2026-12-26 — Interruptores, gestos, corazones y estandarte
 

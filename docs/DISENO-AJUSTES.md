@@ -36,7 +36,11 @@ Cada Mau tiene el suyo, en primera y en tercera persona. Antes todas las de un t
 
 **El Shu tiene por fin el suyo:** levantas el arma y pasas la palma por ella, de la empuñadura a la punta, y el aura se queda donde ha pasado la mano. Dura medio segundo. Si atacas o usas el arma antes, se corta: nunca te frena.
 
+![Los cinco gestos nuevos y el del Shu, en tercera y en primera persona. Fotos del juego](img/gestos-mau.jpg)
+
 Las animaciones se abren con Blockbench. Salen de `art_templates/player_animations/generar.py`.
+
+![Los corazones en una fila, la pantalla del estandarte y el clan con él colgado. Fotos del juego](img/corazones-estandarte.jpg)
 
 ## Corazones en una fila
 
