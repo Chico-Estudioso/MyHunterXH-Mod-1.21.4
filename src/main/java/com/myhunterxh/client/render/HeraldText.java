@@ -70,8 +70,13 @@ public final class HeraldText {
             pose.translate(at.x, at.y, at.z);
             pose.mulPose(event.getCamera().rotation());
             pose.scale(size, -size, size);
-            mc.font.drawInBatch(text, -mc.font.width(text) / 2.0F, 0.0F, NenUI.withAlpha(NenUI.lerp(0xFF000000 | s.color, 0xFFFFFFFF, 0.3F), alpha),
-                    false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, alpha / 3 << 24, LightTexture.FULL_BRIGHT);
+            // El fondo aparte y por detrás: juntos, Minecraft los ordena por distancia y, visto de lado, tapa media palabra.
+            float x = -mc.font.width(text) / 2.0F;
+            int color = NenUI.lerp(0xFF000000 | s.color, 0xFFFFFFFF, 0.3F);
+            mc.font.drawInBatch(text, x, 0.0F, NenUI.withAlpha(color, 8), false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, alpha / 3 << 24, LightTexture.FULL_BRIGHT);
+            buffers.endBatch();
+            pose.translate(0, 0, 0.05);
+            mc.font.drawInBatch(text, x, 0.0F, NenUI.withAlpha(color, alpha), false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
             pose.popPose();
         }
         buffers.endBatch();

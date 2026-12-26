@@ -114,7 +114,7 @@ public final class Duels {
         Duel d = new Duel(from, p);
         for (ServerPlayer each : List.of(from, p)) {
             BY.put(each.getUUID(), d);
-            each.sendSystemMessage(tr("accepted", d.other(each).getName(), NenConfig.COMMON.duelRadius.get()));
+            each.sendSystemMessage(tr("accepted", d.other(each).getName(), Math.round(NenConfig.COMMON.duelRadius.get())));
         }
         return null;
     }
