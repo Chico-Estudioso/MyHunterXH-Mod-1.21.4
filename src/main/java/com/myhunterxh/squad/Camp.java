@@ -571,8 +571,13 @@ public final class Camp {
     private void rest(Soldier s) {
         WorldNpcEntity e = s.npc;
         if (e == null) return;
-        e.setPosture(s.role.equals("fire") ? Posture.SIT : Posture.NONE);
+        sit(s);
         e.restrictTo(s.spot, s.isStill() ? 1 : 7);
+    }
+
+    /** Al fuego se sientan cuando ya han llegado, no por el camino. */
+    private static void sit(Soldier s) {
+        if (s.npc != null) s.npc.setPosture(s.role.equals("fire") && s.npc.position().distanceToSqr(Vec3.atBottomCenterOf(s.spot)) < 2.25 ? Posture.SIT : Posture.NONE);
     }
 
     private void second() {
@@ -592,6 +597,7 @@ public final class Camp {
             if (!s.stands() || s.awake || s.watches() || s.npc.getNavigation().isInProgress()) continue;
             Vec3 home = Vec3.atBottomCenterOf(s.spot);
             double off = s.npc.position().distanceTo(home);
+            sit(s);
             if (off > (s.isStill() ? 1.4 : 9)) s.npc.getNavigation().moveTo(home.x, home.y, home.z, 0.8);
         }
     }
