@@ -64,7 +64,8 @@ final class UnderworldPlans {
             }
         }
         for (int i = -9; i <= 9; i += 6) p.box(-9, -2, i, 9, -2, i, "dark_oak_log[axis=x]");
-        for (int x = -4; x <= 4; x += 8) for (int z = -3; z <= 3; z += 6) p.hang(x, -1, z, 0, "soul_lantern");
+        for (int x = -4; x <= 4; x += 8) for (int z = -3; z <= 3; z += 6) p.hang(x, -1, z, 0, "lantern");
+        for (int i = -9; i <= 9; i += 6) for (int j = -8; j <= 8; j += 16) if (Math.abs(i) == 3 || j < 0 && i > 0) p.set(i, -2, j, "lantern[hanging=true]");
         // El despacho del jefe, al fondo, y lo que esconden.
         p.box(-3, -7, 8, 3, -7, 9, "red_carpet");
         p.box(-2, -7, 7, 2, -7, 7, "crimson_planks");
@@ -143,10 +144,13 @@ final class UnderworldPlans {
         }
         for (int saw = 0; saw < 3; saw++) {
             int z = -7 + saw * 7;
-            for (int i = 0; i < 4 && z + i * 2 <= 13; i++) p.box(-11, 10 + i, z + i * 2, 11, 10 + i, Math.min(13, z + i * 2 + 1), (x, y, zz) -> "deepslate_tiles");
-            p.box(-11, 10, Math.min(13, z + 6), 11, 12, Math.min(13, z + 6), (x, y, zz) -> Math.abs(x) == 11 || x % 4 == 0 ? "polished_deepslate" : "red_stained_glass");
+            for (int i = 0; i < 4 && z + i * 2 <= 13; i++) p.box(-11, 11 + i, z + i * 2, 11, 11 + i, Math.min(13, z + i * 2 + 1), "deepslate_tiles");
+            p.box(-11, 11, Math.min(13, z + 6), 11, 13, Math.min(13, z + 6), (x, y, zz) -> Math.abs(x) == 11 || x % 4 == 0 ? "polished_deepslate" : "red_stained_glass");
         }
-        p.clear(-9, 10, -5, 9, 10, 11);
+        // Entre el muro y el tejado, los costados se cierran hasta arriba.
+        p.box(-10, 10, -6, 10, 10, -6, SLATE);
+        p.box(-10, 10, 12, 10, 13, 12, SLATE);
+        for (int z = -6; z <= 12; z++) for (int side = -10; side <= 10; side += 20) p.box(side, 10, z, side, 10 + Math.floorMod(z + 7, 7) / 2, z, SLATE);
         for (int z = -5; z <= 11; z += 4) p.box(-9, 10, z, 9, 10, z, "dark_oak_log[axis=x]");
         // Puerta ancha.
         p.clear(-2, 2, -7, 2, 5, -6);
@@ -167,7 +171,7 @@ final class UnderworldPlans {
                 p.box(8, 8, z, 8, 9, z, "chain");
             }
         });
-        for (int x = -4; x <= 4; x += 8) for (int z = -1; z <= 7; z += 8) p.hang(x, 10, z, 1, "soul_lantern");
+        for (int x = -4; x <= 4; x += 8) for (int z = -1; z <= 7; z += 8) p.hang(x, 10, z, 1, "lantern");
         // La cámara y el botín, al fondo.
         p.set(0, 2, 11, "myhunterxh:jenny_vault");
         p.both(() -> {
