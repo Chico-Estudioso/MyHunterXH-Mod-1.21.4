@@ -155,6 +155,11 @@ public final class ServerSmokeTests {
                     BlockPos wild = wildSpot(id.getPath().equals("porpora_camp") ? 60 : 120);
                     if (!place(level, id, wild.getX(), wild.getY(), wild.getZ())) failed.add(id.getPath());
                 }
+                // El puente mide el río y aquí no lo hay: no puede salir en seco. Que salga donde sí lo hay lo mira SiteCheck.
+                case "bridge" -> {
+                    if (place(level, id, x, level.getSeaLevel(), 0)) failed.add("bridge, que ha salido sin río");
+                    x += 512;
+                }
                 default -> {
                     if (!place(level, id, x, level.getSeaLevel(), 0)) failed.add(id.getPath());
                     x += 512;

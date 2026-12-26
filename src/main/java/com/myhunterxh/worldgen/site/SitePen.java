@@ -22,7 +22,9 @@ public final class SitePen {
     }
 
     /** Lo que hay en cada clase de cofre. */
-    public enum Loot { SUPPLIES, LAIR, WORKSHOP, AUCTION, BARRACKS, DEPOSIT }
+    public enum Loot { SUPPLIES, LAIR, WORKSHOP, AUCTION, BARRACKS, DEPOSIT,
+        /** Los de un campamento: se llenan al ganarlos, no al ponerlos. El segundo va escondido. */
+        CAMP, VEILED }
 
     public static final String AIR = "air";
 

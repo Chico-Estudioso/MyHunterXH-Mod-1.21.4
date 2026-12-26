@@ -46,6 +46,24 @@ public final class NenRenderTypes extends RenderType {
         return ENERGY.apply(texture);
     }
 
+    /** Aura que se siente a través de la roca: suma luz y no mira si hay algo delante. */
+    public static final RenderType AURA_THROUGH = create(
+            "myhunterxh_aura_through",
+            DefaultVertexFormat.POSITION_COLOR,
+            VertexFormat.Mode.QUADS,
+            1536,
+            false,
+            false,
+            RenderType.CompositeState.builder()
+                    .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
+                    .setLayeringState(new LayeringStateShard("myhunterxh_aura_through_rock", RenderSystem::disableDepthTest, RenderSystem::enableDepthTest))
+                    .setTransparencyState(LIGHTNING_TRANSPARENCY)
+                    .setOutputState(ITEM_ENTITY_TARGET)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .setDepthTestState(NO_DEPTH_TEST)
+                    .setCullState(NO_CULL)
+                    .createCompositeState(false));
+
     public static final RenderType ORE_REVEAL_LINES = create(
             "myhunterxh_ore_reveal_lines",
             DefaultVertexFormat.POSITION_COLOR_NORMAL,

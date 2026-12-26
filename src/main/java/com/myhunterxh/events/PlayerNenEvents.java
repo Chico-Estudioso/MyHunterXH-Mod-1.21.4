@@ -113,6 +113,8 @@ public final class PlayerNenEvents {
         // XP por dominio del aura: rellena el presupuesto de XP-por-dano y premia el mantener tecnicas.
         if (serverPlayer.tickCount % 20 == 0) {
             changed |= com.myhunterxh.nen.system.NenXp.tickRefill(cap);
+            // Gyo: el aura de los grupos que haya cerca.
+            if (cap.getGyoActiveTicks() > 0) com.myhunterxh.nen.system.GroupAuras.send(serverPlayer);
             // Atributos: lo que se entrena con el tiempo, puntos nuevos y aviso de espalda.
             com.myhunterxh.nen.system.AttributeBonuses.tickSecond(serverPlayer, cap);
             com.myhunterxh.nen.skills.SkillNews.check(serverPlayer, cap);

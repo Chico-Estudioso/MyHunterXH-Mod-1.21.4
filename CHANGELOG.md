@@ -15,6 +15,32 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
 
+## [0.101.0] — 2026-12-26 — Los sitios con guardia
+
+**Cuatro lugares grandes donde alguien manda. Según lo que piense de ti, pasas, pagas o peleas.**
+
+- **El puente:** cruza ríos de verdad y se estira con lo anchos que sean. Cada tres días puede tenerlo otra gente: salteadores, una familia o la Asociación.
+- **La fortaleza de una familia y el cuartel de unos soldados a sueldo,** con muralla, patio y edificios por dentro.
+- **El bosque de bestias:** árboles enormes, huesos y una madriguera con una alfa en el centro.
+- **Peaje:** si no te conocen, te piden que pagues; los salteadores atacan sin preguntar. Si te ven dentro sin pagar, te dan seis segundos para salir.
+- **Si eres de los suyos,** pasas, te curan, te dan algo y te ayudan si te atacan ahí.
+- **Siempre hay otra entrada** para quien no quiera hablar ni pelear, y un cofre escondido con In.
+- El GPS del Teléfono los busca: «Sitio con guardia».
+- La gente de un campamento ya no deja de atacarte por tener buena reputación.
+- **Arreglado:** las bestias alfa de Pórpora podían salir también en el Continente Oscuro y en las arenas de los jefes. Ahora solo salen en la isla.
+
+## [0.100.0] — 2026-12-26 — Los campamentos
+
+**Hay gente acampada por el mundo. Y con el Gyo ves de un vistazo si te conviene acercarte.**
+
+- **Tres tamaños:** un destacamento de tres o cuatro, un escuadrón con barricadas y vigía, y una compañía entera en un campamento cerrado, con quien la manda. Se encuentran por el humo.
+- **Pelean por turnos:** tres de cerca y dos de lejos como mucho. Los demás te rodean y esperan su hueco.
+- **Si cae primero quien manda**, los heridos se rinden.
+- **Se puede entrar sin que te vean:** agachado o en Zetsu. Quien te ve tarda dos segundos en dar la voz.
+- **El aura de un grupo:** con el Gyo, varios enemigos juntos levantan una sola aura, del color de lo que te espera. Se ve a través de la piedra y vale para cualquier grupo del mod.
+- **El botín va con lo difícil que sea para ti.** Vaciar el cofre a escondidas da la mitad.
+- Se montan sobre el terreno que haya y no dejan rastro. Nunca junto a tu casa ni a tu clan.
+
 ## [0.99.0] — 2026-12-26 — Los edificios y los bloques de antes
 
 **Los diecisiete edificios más viejos del mod, hechos otra vez. Y dieciocho bloques.**

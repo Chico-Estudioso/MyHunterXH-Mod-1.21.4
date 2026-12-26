@@ -32,7 +32,8 @@ public final class PhoneLogic {
             "village", StructureTags.VILLAGE,
             "post", TagKey.create(Registries.STRUCTURE, MyHunterXH.id("hunter_post")),
             "mafia", TagKey.create(Registries.STRUCTURE, MyHunterXH.id("mafia")),
-            "special", TagKey.create(Registries.STRUCTURE, MyHunterXH.id("special")));
+            "special", TagKey.create(Registries.STRUCTURE, MyHunterXH.id("special")),
+            "grounds", TagKey.create(Registries.STRUCTURE, MyHunterXH.id("grounds")));
 
     /** Cuándo puede volver a buscar cada uno. */
     private static final Map<UUID, Long> NEXT_SEARCH = new HashMap<>();

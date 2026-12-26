@@ -105,6 +105,9 @@ public final class MobMinds {
         return true;
     }
 
+    /** ¿No es dueño de sí mismo ahora? */
+    public static boolean isHeld(LivingEntity e) { return GRIPS.containsKey(e.getUUID()); }
+
     /** ¿Lo tiene controlado ese jugador? */
     public static boolean isPuppetOf(ServerPlayer master, LivingEntity e) {
         Grip grip = GRIPS.get(e.getUUID());

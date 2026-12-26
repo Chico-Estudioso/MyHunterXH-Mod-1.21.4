@@ -3,6 +3,7 @@ package com.myhunterxh.events;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModCapabilities;
+import com.myhunterxh.entity.WorldNpcEntity;
 import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
@@ -35,6 +36,8 @@ public final class ReputationEffects {
         if (!(event.getNewAboutToBeSetTarget() instanceof Player player)) return;
 
         LivingEntity npc = event.getEntity();
+        // En un grupo decide el grupo, no cada uno.
+        if (npc instanceof WorldNpcEntity w && w.squad() != null) return;
         String npcId = BuiltInRegistries.ENTITY_TYPE.getKey(npc.getType()).getPath();
         INenCapability cap = player.getData(ModCapabilities.NEN);
         NenConfig c = NenConfig.COMMON;

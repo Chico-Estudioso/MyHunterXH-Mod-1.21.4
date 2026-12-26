@@ -73,7 +73,7 @@ public class HunterPhoneScreen extends PickScreen {
         }
     }
     private static final List<Place> PLACES = List.of(Place.of("village", Items.BELL), Place.of("home", Items.RED_BED),
-            Place.of("post", Items.LECTERN), Place.of("mafia", Items.GOLD_INGOT), Place.of("special", Items.ENDER_EYE));
+            Place.of("post", Items.LECTERN), Place.of("mafia", Items.GOLD_INGOT), Place.of("special", Items.ENDER_EYE), Place.of("grounds", Items.SHIELD));
 
     /** Lo que pasa cerca va lo primero, mientras dure. */
     private static List<Place> places() {

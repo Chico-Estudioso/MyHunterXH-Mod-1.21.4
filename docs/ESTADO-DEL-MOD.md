@@ -34,6 +34,9 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
   En la historia, `StoryEncounter` admite compañía. Cliente: `client/party/` y la pestaña *Jugadores* del Teléfono. Doc: `DISENO-GRUPO.md`.
 - **Un mundo que se mueve** ✅ (`happening/`, sin confirmar en juego): `Happenings` dice cuándo y dónde pasa algo, y a quién le toca; cada suceso hereda de `Happening`, que lo saca al acercarse y lo recoge
   al irse. `Talk` es lo que se dice de alguien y a cuánto le venden. `FleeGoal` y `HeedGoal` son cómo reacciona la gente. Cliente: `client/happening/` y el GPS del Teléfono. Doc: `DISENO-MUNDO-VIVO.md`.
+- **Sitios con guardia** ✅ (`squad/Grounds`, sin confirmar en juego): el puente, la fortaleza, el cuartel y el bosque de bestias. `Grounds` busca los que haya cerca y guarda de quién es cada uno y quién ha pagado; `Garrison` lleva a su gente y lo que piensa de cada cual; `Herd`, a las bestias. Comparte con los campamentos la pelea (`Band`) y el botín (`Stash`). `DISENO-LUGARES.md`.
+- **Campamentos** ✅ (`squad/`, sin confirmar en juego): `Camps` dice en qué cuadros del mundo hay uno y guarda cuáles se han ganado; `Camp` lo monta, lleva a su gente (dar la voz, turnos, rendirse) y lo
+  recoge; `Spoils` es el botín. Los planos, en `worldgen/site/CampPlans`. `SquadGoal` es estarse quieto y rodear. El aura de un grupo es `nen/system/GroupAuras` y la pinta `client/render/GroupAuraRenderer`. Doc: `DISENO-ESCUADRONES.md`.
 - **Alguien de tu clan va contigo** ✅ (`company/Escort`, sin confirmar en juego): sigue, pelea, hace lo suyo según su tipo y aprende. Es la misma figura del pueblo (`ClanMemberEntity`), que mientras tanto deja de
   hacer caso a `Townsfolk`. La mochila la guarda `Clans`. Se pide y se despide en la ficha de `ClanScreen`. Doc: `DISENO-ACOMPANANTE.md`.
 - **Interruptores y corazones** ✅ (sin confirmar en juego): `nen/QuickUse` dice si la Mau y el Shu están apagados y `shu/ShuTouch` qué se puede recubrir. `nen/system/HeartRow` reparte la vida en una fila de colores
@@ -124,7 +127,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 
 ## 9. Contenido de mundo ✅/🟡
 
-- **Los edificios del mundo** 🟡: diecisiete, rehechos. **Sin confirmar en juego.** 6 de instructores, 9 más en el mundo normal (Sede, Puestos, Guaridas,
+- **Los edificios del mundo** 🟡: diecisiete, rehechos, y cuatro sitios con guardia. **Sin confirmar en juego.** 6 de instructores, 9 más en el mundo normal (Sede, Puestos, Guaridas,
   Campamento militar, Yacimiento, Campo de entrenamiento, Casa de subastas) y 2 en Pórpora (campamento y mina). Detalle: `DISENO-ESTRUCTURAS.md`.
   - `worldgen/site/`: qué hay, cuánto ocupa y los planos. Sin clases de Minecraft.
   - `worldgen/SiteStructure` y `SitePiece`: los colocan, todos con el mismo código. `OldPiece` recuerda los que ya estaban en una partida de antes.

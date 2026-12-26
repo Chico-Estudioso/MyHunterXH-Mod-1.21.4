@@ -5,6 +5,7 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
 ## Cómo se trabaja aquí (obligatorio)
 
 1. **Empieza por [`docs/SEGUIMIENTO.md`](docs/SEGUIMIENTO.md)**: qué está hecho, qué sigue y qué espera al autor.
+   Las decisiones pendientes están todas en [`docs/DECISIONES.md`](docs/DECISIONES.md): una nueva se apunta ahí, y una contestada se quita.
 2. **Cada PR actualiza el seguimiento**: estado del código (F1, A1…), número de PR y entrada en el diario. También
    `CHANGELOG.md`, y `docs/ESTADO-DEL-MOD.md` si cambia un subsistema. Un PR sin seguimiento no está terminado.
 3. **CI verde = compila y el servidor arranca.** No es "funciona". Lo no jugado se marca 🔀 y solo el autor lo pasa a ✅. No se escriben
@@ -147,6 +148,11 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     esté en `story/Speaker` hace fallar a `SpeechTests`. Sin nombre es una acotación. Si después de hablar se abre una pantalla, va en el `after` de `play`: con una abierta, lo dicho espera. Los gritos de un jefe en combate siguen en el chat.
 53. **Edificios del mundo** (`docs/DISENO-ESTRUCTURAS.md`): uno nuevo es una línea en `worldgen/site/Site`, su plano en `*Plans` (la puerta hacia −z, el suelo en `y = 0` y con `Kit` para lo que se repite) y su JSON con `"type": "myhunterxh:site"`. `SiteTests` recorre el plano a pie y
     falla si alguien no cabe o no se llega. Donde pase un capítulo, la sala se apunta en `hall`: de ahí la saca `StoryPlaces`. Lo que se gira, siempre con `SitePiece.at`. Mirar las fotos `edificio-*` de la CI. Las texturas de los bloques salen de `art_templates/world_blocks/generar.py`.
+54. **Campamentos** (`squad/`, `docs/DISENO-ESCUADRONES.md`): un tamaño es una entrada en `SquadKind` y su plano en `CampPlans`, donde cada cosa va suelta: antes de dibujarla se dice con `Ground` en qué suelo se apoya. Quién pega y quién espera lo dice solo `Band.waits`. **A más gente,
+    pelea más larga, no más golpes a la vez.** Lo que guarde un cofre ganado peleando sale de `Spoils`, con su `Spoil`. Lo peligroso que es un grupo, de `RivalSheets.group`; quién va con quién para el Gyo, de `GroupAuras`. Mirar las líneas `ESCUADRON`. Para probar: `/hxh escuadron <tamaño>`.
+55. **Sitios con guardia** (`squad/Grounds`, `docs/DISENO-LUGARES.md`): uno nuevo es una entrada en `Place`, su `Site` con `isManned()` y su JSON en la etiqueta `grounds`. **El edificio no pone a su gente:** el plano dice con `npc("papel", …)` dónde va cada
+    uno, y quién sale lo dice `Faction.pick` al acercarse alguien. Lo que piensan de ti (`Stance`) sale de `Garrison` y nada más; la reputación, de `Faction`. Lo que valga para un campamento y para un sitio va en `Band` o en `Stash`. El puente mide el río en `SiteStructure`. Para probar: `/hxh lugar <cuál> [quién]`.
+    Mirar las líneas `LUGAR` de la CI.
 
 ## Estado del proyecto (traspaso de sesión)
 

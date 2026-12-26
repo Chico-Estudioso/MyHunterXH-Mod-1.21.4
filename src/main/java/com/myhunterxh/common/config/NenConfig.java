@@ -187,6 +187,11 @@ public final class NenConfig {
     public final ModConfigSpec.DoubleValue clashCharge, clashRest, clashLoss, clashRivalMult;
     public final ModConfigSpec.BooleanValue clashPlayers;
     // Un mundo que se mueve
+    public final ModConfigSpec.BooleanValue squadOn, groundOn;
+    public final ModConfigSpec.IntValue groundSee, groundLeash, groundFriend, groundFoe, groundGrace, groundAnger, groundFame;
+    public final ModConfigSpec.DoubleValue groundToll, groundGift, groundBeastLevel, groundBeastPart;
+    public final ModConfigSpec.IntValue squadCell, squadDays, squadSee, squadSlope, squadSight, squadSightZetsu, squadLeash, squadShout, squadClose, squadRanged, squadStay, auraGroupSee, auraGroupLeast;
+    public final ModConfigSpec.DoubleValue squadChance, squadChiefHealth, squadChiefDamage, squadLedDamage, squadYield, squadWorthLow, squadWorthHigh, squadStolen;
     public final ModConfigSpec.BooleanValue happenOn;
     public final ModConfigSpec.IntValue happenEvery, happenLast, happenFrom, happenTo, happenSee, happenCaravanFoes, happenCaravanBlows, happenCaravanStay, happenRockOre;
     public final ModConfigSpec.DoubleValue happenPreyHealth, happenPreyDamage, happenWantedHealth, happenWantedDamage, happenWantedPay, happenCaravanPrice, talkDays, talkGood, talkBad, fleeRadius;
@@ -947,6 +952,46 @@ public final class NenConfig {
         partyStoryTough = b.comment("Lo que aguantan de mas los enemigos de la historia por cada persona que acompana").defineInRange("story_toughness", 0.6, 0.0, 10.0);
         duelRadius = b.comment("Radio del circulo de un duelo, en bloques").defineInRange("duel_radius", 24.0, 4.0, 200.0);
         duelMaxSeconds = b.comment("Segundos que dura un duelo antes de quedar en tablas").defineInRange("duel_max_seconds", 300, 10, 3600);
+        b.pop();
+
+        b.comment("Campamentos: grupos de enemigos acampados por el mundo, y el aura de un grupo que se ve con el Gyo").push("squads");
+        squadOn = b.comment("Si hay campamentos. Apagado, todavia se pueden poner con /hxh escuadron").define("enabled", true);
+        squadCell = b.comment("El mundo va en cuadros de estos bloques: en cada uno puede haber un campamento").defineInRange("cell_blocks", 320, 128, 4096);
+        squadChance = b.comment("De cuantos cuadros hay uno (0.55 = algo mas de la mitad)").defineInRange("chance", 0.55, 0.0, 1.0);
+        squadDays = b.comment("Dias de Minecraft que tardan en moverse a otro sitio").defineInRange("move_days", 3, 1, 1000);
+        squadSee = b.comment("Bloques a los que hay que acercarse para que se monte").defineInRange("appear_blocks", 96, 32, 192);
+        squadSlope = b.comment("Desnivel que aguanta el sitio, en bloques").defineInRange("slope", 3, 0, 16);
+        squadSight = b.comment("Bloques a los que te ven si te tienen delante. Con la alarma dada, el doble").defineInRange("sight", 20, 1, 64);
+        squadSightZetsu = b.comment("Lo mismo si vas en Zetsu").defineInRange("sight_zetsu", 6, 0, 64);
+        squadLeash = b.comment("Bloques a los que dejan de perseguirte, contando desde su hoguera").defineInRange("leash", 56, 8, 128);
+        squadShout = b.comment("Ticks que tarda en avisar a los demas quien te ve").defineInRange("shout_ticks", 40, 0, 1200);
+        squadClose = b.comment("Cuantos te atacan de cerca a la vez. Los demas rodean y esperan").defineInRange("close_at_once", 3, 1, 32);
+        squadRanged = b.comment("Cuantos te atacan de lejos a la vez").defineInRange("ranged_at_once", 2, 0, 32);
+        squadChiefHealth = b.comment("Quien manda una compania: vida, en veces la de uno corriente").defineInRange("chief_health", 2.0, 0.01, 100.0);
+        squadChiefDamage = b.comment("Quien manda: golpe, en veces el de uno corriente").defineInRange("chief_damage", 1.2, 0.0, 100.0);
+        squadLedDamage = b.comment("Lo que pegan los suyos mientras siga en pie").defineInRange("led_damage", 1.15, 0.0, 100.0);
+        squadYield = b.comment("Sin quien los mande, se rinde quien tenga menos vida que esto (0.5 = la mitad)").defineInRange("yield_below", 0.5, 0.0, 1.0);
+        squadStay = b.comment("Segundos que se queda el campamento despues de ganarlo").defineInRange("stay_seconds", 600, 10, 7200);
+        squadWorthLow = b.comment("Botin si el grupo era Pan comido, en veces el de uno Renido").defineInRange("spoils_easy", 0.4, 0.0, 100.0);
+        squadWorthHigh = b.comment("Botin si era Huye").defineInRange("spoils_deadly", 1.6, 0.0, 100.0);
+        squadStolen = b.comment("Parte del botin si vacias el cofre sin haberlos vencido").defineInRange("spoils_stolen", 0.5, 0.0, 1.0);
+        auraGroupSee = b.comment("Gyo: bloques a los que se ve el aura de un grupo").defineInRange("group_aura_blocks", 96, 0, 192);
+        auraGroupLeast = b.comment("Gyo: cuantos tienen que estar juntos para que cuenten como un grupo").defineInRange("group_aura_least", 3, 2, 64);
+        b.pop();
+
+        b.comment("Sitios grandes: el puente, la fortaleza, el cuartel y el bosque de bestias. Cada cuanto cambian de manos lo dice squads.move_days").push("grounds");
+        groundOn = b.comment("Si hay alguien dentro. Apagado, los edificios salen vacios").define("enabled", true);
+        groundSee = b.comment("Bloques, desde su borde, a los que hay que acercarse para que esten").defineInRange("appear_blocks", 56, 16, 128);
+        groundLeash = b.comment("Bloques, desde su borde, a los que dejan de perseguirte").defineInRange("leash", 40, 0, 128);
+        groundFriend = b.comment("Reputacion con la que eres de los suyos").defineInRange("friend_reputation", 50, -1000, 1000);
+        groundFoe = b.comment("Reputacion con la que van a por ti nada mas verte").defineInRange("foe_reputation", -20, -1000, 1000);
+        groundToll = b.comment("Lo que piden por pasar, en partes de lo que paga un encargo de caza").defineInRange("toll", 0.3, 0.0, 100.0);
+        groundGrace = b.comment("Segundos que te dan para salir si te ven dentro sin haber pagado").defineInRange("grace_seconds", 6, 1, 600);
+        groundAnger = b.comment("Reputacion que pierdes con ellos al ponerte en su contra").defineInRange("betray_reputation", 10, 0, 1000);
+        groundFame = b.comment("Reputacion que ganas con los de enfrente al echarlos").defineInRange("win_reputation", 10, 0, 1000);
+        groundGift = b.comment("Lo que te dan si eres de los suyos, en partes del botin de un destacamento").defineInRange("gift", 0.5, 0.0, 100.0);
+        groundBeastLevel = b.comment("Bosque de bestias: nivel de las corrientes, en partes del tuyo").defineInRange("beast_level", 0.6, 0.0, 10.0);
+        groundBeastPart = b.comment("Bosque de bestias: vida y golpe de las corrientes, en partes de los de una presa enorme").defineInRange("beast_part", 0.35, 0.01, 10.0);
         b.pop();
 
         b.comment("Un mundo que se mueve: sucesos cerca de ti, lo que se dice de ti y la gente que huye de las peleas").push("happenings");

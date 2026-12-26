@@ -11,6 +11,7 @@ import com.myhunterxh.client.hud.TitleFit;
 import com.myhunterxh.client.happening.ClientHappening;
 import com.myhunterxh.client.party.ClientParty;
 import com.myhunterxh.client.pose.CastPoses;
+import com.myhunterxh.client.render.GroupAuraRenderer;
 import com.myhunterxh.client.render.HeraldText;
 import com.myhunterxh.client.render.Trails;
 import com.myhunterxh.client.render.Pixels;
@@ -64,6 +65,7 @@ import com.myhunterxh.nen.system.HeavensArena;
 import com.myhunterxh.network.FusionActionPacket;
 import com.myhunterxh.client.screen.GearScreen;
 import com.myhunterxh.client.screen.MirrorScreen;
+import com.myhunterxh.client.screen.GroundScreen;
 import com.myhunterxh.client.screen.HarvestScreen;
 import com.myhunterxh.client.screen.HuntBookScreen;
 import com.myhunterxh.client.screen.ContinentMapScreen;
@@ -81,6 +83,11 @@ import com.myhunterxh.expedition.WallCall;
 import com.myhunterxh.network.ExpeditionSyncPacket;
 import com.myhunterxh.network.OpenContinentMapPacket;
 import com.myhunterxh.network.PartyPacket;
+import com.myhunterxh.squad.Camps;
+import com.myhunterxh.squad.Faction;
+import com.myhunterxh.squad.Place;
+import com.myhunterxh.squad.SquadKind;
+import com.myhunterxh.squad.Stance;
 import com.myhunterxh.story.Speech;
 import com.myhunterxh.story.StoryDialogue;
 import com.myhunterxh.story.StoryEncounters;
@@ -100,6 +107,7 @@ import com.myhunterxh.hunt.alpha.AlphaKind;
 import com.myhunterxh.items.HuntPartItem;
 import com.myhunterxh.network.HarvestResultPacket;
 import com.myhunterxh.network.HuntSyncPacket;
+import com.myhunterxh.network.OpenGroundPacket;
 import com.myhunterxh.network.OpenHarvestPacket;
 import net.minecraft.world.entity.LivingEntity;
 import com.myhunterxh.client.screen.AchievementsScreen;
@@ -221,14 +229,17 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.GameRules;
@@ -390,6 +401,7 @@ public final class ClientCheck {
             camera = new ArmorStand(mc.level, at.x, at.y, at.z);
         });
 
+        NenConfig.COMMON.squadOn.set(false); // que ninguno salga en la foto de otra cosa
         int before = STEPS.size();
         if (does("pantallas")) screens(mc);
         if (does("mundo")) {
@@ -402,6 +414,7 @@ public final class ClientCheck {
             elements(mc);
             group(mc);
             living(mc);
+            camps(mc);
             expedition(mc);
             trials(mc);
             wall(mc);
@@ -720,6 +733,8 @@ public final class ClientCheck {
         screen(mc, "contratos", MissionBoardScreen::new);
         screen(mc, "ordenador", HunterComputerScreen::new);
         screen(mc, "mafia", MafiaMissionScreen::new);
+        screen(mc, "sitio-peaje", () -> new GroundScreen(new OpenGroundPacket(-1, Place.BRIDGE, Faction.ASSOCIATION, Stance.STRANGER, 120, 450, 12, false)));
+        screen(mc, "sitio-amigo", () -> new GroundScreen(new OpenGroundPacket(-1, Place.FORTRESS, Faction.FAMILY, Stance.FRIEND, 120, 450, 64, false)));
         then(1, () -> server(p -> HunterContracts.accept(p, HunterContracts.Category.MASS)));
         then(6, () -> { });
         screen(mc, "contrato-en-curso", MissionBoardScreen::new);
@@ -955,7 +970,7 @@ public final class ClientCheck {
             PrestigeSyncPacket.send(p);
             if (EntityType.COW.create(p.serverLevel()) instanceof LivingEntity cow) {
                 cow.moveTo(p.getX() + 3, p.getY(), p.getZ() + 4, 90, 0);
-                ((net.minecraft.world.entity.Mob) cow).setNoAi(true);
+                ((Mob) cow).setNoAi(true);
                 p.serverLevel().addFreshEntity(cow);
                 cow.hurt(p.damageSources().playerAttack(p), 3);
                 p.setLastHurtMob(cow);
@@ -2065,7 +2080,7 @@ public final class ClientCheck {
                     Happenings.open(p, kind, p.blockPosition().south(kind == HappeningKind.CARAVAN ? 6 : 8), true);
                 });
             });
-            then(6, () -> server(p -> p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(24)).forEach(m -> {
+            then(6, () -> server(p -> p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(24)).forEach(m -> {
                 m.setNoAi(true);
                 m.moveTo(m.getX(), m.getY(), m.getZ(), 180, 0);
                 m.setYHeadRot(180);
@@ -2095,6 +2110,60 @@ public final class ClientCheck {
             Happenings.say(p, Talk.Word.NONE);
             p.server.setDifficulty(Difficulty.PEACEFUL, true);
         }));
+        then(10, () -> { });
+    }
+
+    /** Los tres campamentos, y el aura del grupo vista con el Gyo, de día y de noche. */
+    private static void camps(Minecraft mc) {
+        then(4, () -> {
+            see(mc, 7);
+            server(p -> {
+                p.server.setDifficulty(Difficulty.NORMAL, true);
+                p.setGameMode(GameType.CREATIVE); // que nadie se mueva por él
+                p.serverLevel().setDayTime(3_000);
+                // Solo ellos: en un mundo plano sale gente por todas partes, y tres juntos ya son un grupo.
+                p.server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, p.server);
+                p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(200)).forEach(Entity::discard);
+            });
+        });
+        for (SquadKind kind : SquadKind.values()) {
+            int far = kind.reach + 12;
+            then(10, () -> server(p -> Camps.summon(p, kind, p.blockPosition().south(far).below(), Rotation.NONE)));
+            when(() -> !mc.level.getEntitiesOfClass(WorldNpcEntity.class, mc.player.getBoundingBox().inflate(64)).isEmpty(), SITE_WAIT, () -> {
+                standIn(mc);
+                look(mc, new Vec3(-0.9 * kind.reach, 0.75 * kind.reach + 1, far - 1.15 * kind.reach), new Vec3(0, 0.5, far));
+            }, 40);
+            when(drawn(mc), DRAW_WAIT, () -> photo(mc, "campamento-" + kind.id));
+            if (kind == SquadKind.COMPANY) {
+                then(1, () -> server(p -> {
+                    NenCapabilityProvider.get(p).setGyoActiveTicks(4000);
+                    NenCapabilityProvider.sync(p);
+                }));
+                when(() -> GroupAuraRenderer.seen().size() == 1, 400, () -> {
+                    if (GroupAuraRenderer.seen().size() != 1) error("con el Gyo se ven " + GroupAuraRenderer.seen().size() + " grupos y hay uno");
+                    look(mc, new Vec3(-7, 6, -16), new Vec3(0, 4, far));
+                });
+                then(40, () -> photo(mc, "aura-grupo"));
+                then(1, () -> server(p -> p.serverLevel().setDayTime(15_000)));
+                then(40, () -> photo(mc, "aura-grupo-noche"));
+                then(1, () -> server(p -> {
+                    NenCapabilityProvider.get(p).setGyoActiveTicks(0);
+                    NenCapabilityProvider.sync(p);
+                    p.serverLevel().setDayTime(3_000);
+                }));
+            }
+            then(4, () -> server(Camps::drop));
+            then(20, () -> { if (!mc.level.getEntitiesOfClass(WorldNpcEntity.class, mc.player.getBoundingBox().inflate(64)).isEmpty()) error("al recoger " + kind.id + " queda gente"); });
+        }
+        then(1, () -> {
+            see(mc, 4);
+            inside(mc);
+            server(p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                p.server.setDifficulty(Difficulty.PEACEFUL, true);
+                p.server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(true, p.server);
+            });
+        });
         then(10, () -> { });
     }
 

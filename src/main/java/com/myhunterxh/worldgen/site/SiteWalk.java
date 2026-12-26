@@ -44,8 +44,9 @@ public final class SiteWalk {
     }
 
     /** Todo sitio al que se llega andando, saltando un bloque o por una escala. */
-    public static Set<Long> reached(Site site, Map<Long, String> plan) {
-        int far = site.reach + 1;
+    public static Set<Long> reached(Site site, Map<Long, String> plan) { return reached(site.reach + 1, plan); }
+
+    private static Set<Long> reached(int far, Map<Long, String> plan) {
         Set<Long> seen = new HashSet<>();
         ArrayDeque<int[]> next = new ArrayDeque<>();
         for (int i = -far; i <= far; i++) for (int[] c : new int[][] {{i, -far}, {i, far}, {-far, i}, {far, i}}) {
@@ -77,11 +78,14 @@ public final class SiteWalk {
     }
 
     /** Lo que está mal colocado, en palabras. {@code people}: dónde pone el plano a su gente. */
-    public static List<String> check(Site site, Map<Long, String> plan, List<int[]> people) {
+    public static List<String> check(Site site, Map<Long, String> plan, List<int[]> people) { return check(site.id, site.reach, site.buried, site.hall, plan, people); }
+
+    /** Lo mismo con cualquier otro plano que llegue hasta {@code reach}. */
+    public static List<String> check(String id, int reach, boolean buried, int[] hall, Map<Long, String> plan, List<int[]> people) {
         List<String> wrong = new ArrayList<>();
-        Set<Long> reached = site.buried ? null : reached(site, plan);
+        Set<Long> reached = buried ? null : reached(reach + 1, plan);
         for (int[] who : people) {
-            String at = site.id + " " + who[0] + "," + who[1] + "," + who[2];
+            String at = id + " " + who[0] + "," + who[1] + "," + who[2];
             if (!stands(plan, who[0], who[1], who[2])) wrong.add("Alguien no cabe o flota: " + at);
             else if (reached != null && !reached.contains(key(who[0], who[1], who[2]))) wrong.add("No se llega hasta alguien: " + at);
         }
@@ -92,15 +96,14 @@ public final class SiteWalk {
             int x = (int) (e.getKey() >> 40) - 512, y = (int) (e.getKey() >> 20 & 0xFFFFF) - 512, z = (int) (e.getKey() & 0xFFFFF) - 512;
             boolean near = false;
             for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) for (int h = -2; h <= 1; h++) near |= reached.contains(key(x + d[0], y + h, z + d[1]));
-            if (!near) wrong.add("No se llega a " + n + ": " + site.id + " " + x + "," + y + "," + z);
+            if (!near) wrong.add("No se llega a " + n + ": " + id + " " + x + "," + y + "," + z);
         }
-        int[] hall = site.hall;
         if (hall != null) {
             int cx = (hall[0] + hall[3]) / 2, cz = (hall[2] + hall[5]) / 2, foot = hall[1] + 1;
-            if (!reached.contains(key(cx, foot, cz))) wrong.add("No se llega al centro de la sala de " + site.id);
+            if (!reached.contains(key(cx, foot, cz))) wrong.add("No se llega al centro de la sala de " + id);
             for (int a = 0; a < 360; a += 15) for (double r : new double[] {2, 4.5, 6}) {
                 int x = cx + (int) Math.round(Math.cos(Math.toRadians(a)) * r), z = cz + (int) Math.round(Math.sin(Math.toRadians(a)) * r);
-                if (!stands(plan, x, foot, z)) wrong.add("Estorba en la pelea de " + site.id + ": " + x + "," + foot + "," + z);
+                if (!stands(plan, x, foot, z)) wrong.add("Estorba en la pelea de " + id + ": " + x + "," + foot + "," + z);
             }
         }
         return wrong;

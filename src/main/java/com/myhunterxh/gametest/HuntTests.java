@@ -7,6 +7,9 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.common.registry.ModItems;
+import com.myhunterxh.dimension.continent.ContinentSite;
+import com.myhunterxh.dimension.island.IslandShape;
+import com.myhunterxh.dimension.island.IslandZone;
 import com.myhunterxh.entity.CarcassEntity;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hunt.Grade;
@@ -22,6 +25,7 @@ import com.myhunterxh.hunt.PreyBook;
 import com.myhunterxh.hunt.Trick;
 import com.myhunterxh.hunt.Wound;
 import com.myhunterxh.hunt.Wounds;
+import com.myhunterxh.hunt.alpha.AlphaDen;
 import com.myhunterxh.hunt.alpha.AlphaEntity;
 import com.myhunterxh.hunt.alpha.AlphaKind;
 import com.myhunterxh.hunt.game.HarvestGame;
@@ -168,6 +172,20 @@ public final class HuntTests {
                 MyHunterXH.LOGGER.info("CAZA {} nivel {}: perfecto {} o más, sin tocar nada {}", kind, level, worst, idle);
                 if (worst < 90 || idle > 8) helper.fail(kind + " a nivel " + level + ": perfecto " + worst + ", sin tocar nada " + idle);
             }
+        }
+        helper.succeed();
+    }
+
+    /** Las alfas son de la isla: en el Continente, que está en la misma dimensión, no puede salir ninguna. */
+    @GameTest(template = FLOOR)
+    public static void alphasStayOnTheIsland(GameTestHelper helper) {
+        for (ContinentSite site : ContinentSite.all()) {
+            helper.assertTrue(AlphaDen.at(site.x, site.z) == null, "Puede salir una alfa en " + site.id + ", en el Continente");
+        }
+        for (IslandZone zone : IslandZone.sectors()) {
+            double turn = Math.toRadians(zone.angle);
+            helper.assertTrue(AlphaDen.at(IslandShape.CENTER_X + Math.cos(turn) * 600, IslandShape.CENTER_Z + Math.sin(turn) * 600) != null,
+                    "En " + zone + " no sale ninguna alfa");
         }
         helper.succeed();
     }

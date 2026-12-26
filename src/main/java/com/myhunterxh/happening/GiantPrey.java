@@ -65,18 +65,21 @@ final class GiantPrey extends Happening {
     }
 
     /** Lo hace enorme, le da su fuerza y le cambia la cabeza: ya no huye ni pasta. */
-    static void tune(PathfinderMob m, double scale, int level) {
+    static void tune(PathfinderMob m, double scale, int level) { tune(m, scale, level, 1.0); }
+
+    /** {@code part}: qué parte de la vida y del golpe de una de verdad tiene. */
+    static void tune(PathfinderMob m, double scale, int level, double part) {
         NenConfig c = NenConfig.COMMON;
         base(m, Attributes.SCALE, scale);
-        base(m, Attributes.MAX_HEALTH, (c.alphaHealth.get() + c.alphaHealthPerLevel.get() * level) * c.happenPreyHealth.get());
+        base(m, Attributes.MAX_HEALTH, (c.alphaHealth.get() + c.alphaHealthPerLevel.get() * level) * c.happenPreyHealth.get() * part);
         base(m, Attributes.MOVEMENT_SPEED, 0.3);
         base(m, Attributes.KNOCKBACK_RESISTANCE, 0.85);
         base(m, Attributes.STEP_HEIGHT, 1.1);
         base(m, Attributes.FOLLOW_RANGE, 24);
         m.setHealth(m.getMaxHealth());
         m.getPersistentData().putInt(LEVEL, level);
-        m.setCustomName(HappeningKind.tr("prey.name", m.getType().getDescription()));
-        m.setCustomNameVisible(true);
+        if (part >= 1) m.setCustomName(HappeningKind.tr("prey.name", m.getType().getDescription()));
+        m.setCustomNameVisible(part >= 1);
 
         INenCapability cap = NenCapabilityProvider.get(m);
         cap.setNenUnlocked(true);
@@ -90,7 +93,7 @@ final class GiantPrey extends Happening {
         m.goalSelector.removeAllGoals(g -> true);
         m.targetSelector.removeAllGoals(g -> true);
         m.goalSelector.addGoal(0, new FloatGoal(m));
-        m.goalSelector.addGoal(1, new TemperGoal(m, damage(level)));
+        m.goalSelector.addGoal(1, new TemperGoal(m, (float) (damage(level) * part)));
         m.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(m, 0.6));
         m.goalSelector.addGoal(7, new LookAtPlayerGoal(m, Player.class, 12.0F));
         m.goalSelector.addGoal(8, new RandomLookAroundGoal(m));
