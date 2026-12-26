@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -46,6 +47,8 @@ final class Caravan extends Happening {
             WorldNpcEntity foe = place(Happenings.foe(Math.max(0, Happenings.tier(cap) - 1), level.random), c.add(Math.cos(a) * 2.5, 0, Math.sin(a) * 2.5));
             if (foe == null) continue;
             FoeGrowth.meet(foe, near);
+            // Han venido a por la caravana: a por ti solo van si les pegas. Si no, al verte llegar la dejarían en paz.
+            foe.targetSelector.removeAllGoals(g -> g instanceof NearestAttackableTargetGoal);
             foe.setTarget(merchant);
             foes.add(foe);
         }

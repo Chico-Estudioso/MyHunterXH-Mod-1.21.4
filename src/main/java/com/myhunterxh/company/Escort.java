@@ -326,7 +326,8 @@ public final class Escort {
 
     /** Un golpe: la parte que le toca de lo que has pegado tú, y nunca el último. */
     private void strike(ServerPlayer p, LivingEntity e, boolean ranged) {
-        float amount = (float) (owed + share(who) * p.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        // Si no has pegado desde el último, lo que pegarías a mano: nunca más de su parte.
+        float amount = (float) Math.max(owed, share(who) * p.getAttributeValue(Attributes.ATTACK_DAMAGE));
         owed = 0;
         body.triggerAnim(ranged ? "cast" : "attack");
         if (ranged) line(e);
@@ -406,10 +407,10 @@ public final class Escort {
 
     // ── Aprender ──────────────────────────────────────────────────────────────
 
-    /** Ha caído alguien, y estaba en esa pelea. */
+    /** Ha caído alguien a su lado, aunque haya sido de un solo golpe. */
     static void beaten(ServerPlayer p, LivingEntity dead) {
         Escort s = of(p);
-        if (s == null || s.body == null || s.time > s.angryUntil || !Aim.hostile(dead) || dead.distanceTo(s.body) > LOST) return;
+        if (s == null || s.body == null || !Aim.hostile(dead) || dead.distanceTo(s.body) > LOST) return;
         Member m = s.who;
         long day = s.clan.day();
         if (m.learnDay != day) {

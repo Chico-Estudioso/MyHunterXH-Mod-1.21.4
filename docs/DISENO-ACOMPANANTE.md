@@ -43,7 +43,7 @@ A un jefe no le llega nada de esto, porque ahí no entra.
 
 ## Aprender
 
-Cada doce enemigos que caigan estando los dos, **sube un punto en uno de sus atributos**, tres al día como mucho. Es más lento que el Dojo, pero no le hace falta nadie que le enseñe.
+Cada doce enemigos que caigan a su lado, aunque los venzas de un golpe, **sube un punto en uno de sus atributos**, tres al día como mucho. Es más lento que el Dojo, pero no le hace falta nadie que le enseñe.
 
 ## La mochila
 

@@ -120,7 +120,7 @@ public final class EscortTests {
         }).thenExecuteAfter(BEAT - 6, () -> { // un golpe suyo
             double share = (was[1] - foe.getHealth()) / was[0];
             MyHunterXH.LOGGER.info(String.format(Locale.ROOT, "ESCOLTA nivel 40, entrenamiento 100: pegas %.1f, pega %.1f (%.0f %%)", was[0], was[1] - foe.getHealth(), share * 100));
-            check(helper, share > Escort.share(m) * 0.5 && share < Escort.share(m) * 2, "Pega un " + share + " de lo tuyo");
+            check(helper, share > Escort.share(m) * 0.5 && share < Escort.share(m) * 1.02, "Pega un " + share + " de lo tuyo");
             check(helper, other.getHealth() == 1000, "Pega a quien nadie ha tocado");
             foe.setHealth(6);
             hit(p, foe, 0.5F);
@@ -154,7 +154,7 @@ public final class EscortTests {
                 e.hurt(foe.damageSources().mobAttack(foe), 5000);
                 blows[0]++;
             }
-            MyHunterXH.LOGGER.info("ESCOLTA sin entrenar aguanta {} golpes", blows[0]);
+            MyHunterXH.LOGGER.info("ESCOLTA recién llegada aguanta {} golpes", blows[0]);
             check(helper, blows[0] >= NenConfig.COMMON.escortBlowsLeast.get() && blows[0] <= NenConfig.COMMON.escortBlowsLeast.get() + 2, "Aguanta " + blows[0]);
             check(helper, clan.members.contains(m) && m.away == 0 && m.hurt > 0, "No se ha ido a casa a descansar: " + m.away + ", " + m.hurt);
             check(helper, Escort.of(p) == null, "Sigue contigo");

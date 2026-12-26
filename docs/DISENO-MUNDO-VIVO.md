@@ -11,7 +11,7 @@ Cada 40 minutos de juego, si estás en la superficie y sin nada entre manos, pas
 | Suceso | Qué pasa | Qué ganas |
 |---|---|---|
 | **Presa enorme** | Un animal mucho mayor de lo normal, y con genio. Escarba antes de embestir | Se despieza como cualquiera, pero **sus piezas llegan a una nota más alta**: cuenta como si tuviera tu nivel |
-| **Caravana en apuros** | Asaltan a un comerciante. No empieza hasta que llegas, y aguanta 40 golpes | Jenny, reputación, y te vende **a mitad de precio** mientras esté |
+| **Caravana en apuros** | Asaltan a un comerciante. No empieza hasta que llegas, y aguanta 40 golpes. A por ti solo van si les pegas | Jenny, reputación, y te vende **a mitad de precio** mientras esté |
 | **Se busca** | Una persona con Nen, más dura que las demás, con precio por su cabeza | Lo de un encargo y medio |
 | **Ha caído algo del cielo** | Una roca con mena de Nen, a la vista. Sin pelea | La mena que saques antes de que se deshaga |
 
