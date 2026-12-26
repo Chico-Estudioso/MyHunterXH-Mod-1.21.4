@@ -215,6 +215,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - **Comprobación con el juego abierto**: `client/dev/ClientCheck` (`./gradlew runClientCheck`, trabajo `cliente` de la CI) crea un
   mundo, pone cada postura, abre cada pantalla y deja las fotos en el registro. Una pantalla nueva se añade ahí. Son cuatro partes que la CI hace a la vez
   (`-Pfotos=pantallas`, `mundo`, `guaridas` o `cierre`), y ninguna cuenta con lo que haya hecho otra. `cierre` llega al Continente y cierra la partida con el terreno a medias.
+- **El `.jar` instalado**: `.github/probar-jar.sh` monta un servidor de NeoForge con solo el mod y GeckoLib, en un mundo normal, y comprueba que arranca, que salen las estructuras y que se cierra. Una estructura nueva se mira sola.
 - **Renderers GeckoLib**: `NenNpcRenderer` (NPCs), `NenProjectileRenderer` (formas+tinte+escala), `SmokeSoldierRenderer`, `NenBeastRenderer`.
 - **Auras/efectos 3D**: `NenAuraRenderer` (aura de llama), `client/pose/EnergyRenderer` (energía al cargar). Con **config `visuals_3d`** (opt-out purista).
 - **Red**: 67 paquetes. **Config** (`NenConfig`): regen, ren, xp, meditación, ko, combate, impacto, hatsu, talismán, teléfono, clan, beast, nen_items, ore_reveal, **visuals_3d**, etc.

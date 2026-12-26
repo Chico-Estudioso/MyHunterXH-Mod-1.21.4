@@ -573,6 +573,8 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
   sitio no estaba cargado. Todos los viajes largos pasan ahora por `dimension/Landing`, que carga antes lo que se va a pisar, y hay una prueba de ello.
 - **En estudio:** una pasada de la CI se quedó diez minutos en «Guardando mundo» al salir recién llegado a Tierra Viva. No se ha repetido. La CI entra y sale ahora seis veces del Continente
   con el terreno a medias y, si vuelve a pasar, dice en qué está parado.
+- **Repaso final:** los 188 registros, los 4.169 textos de cada idioma, las 50 recetas, el botín, las estructuras y los 594 ajustes son los mismos en las dos versiones. Faltaba probar el `.jar` que se descarga
+  la gente: la CI lo instala ahora en un NeoForge recién puesto, en un mundo normal, y busca y genera las catorce estructuras de los biomas de Minecraft.
 - **Las fotos del Continente** pedían ver a 12 chunks sin avisar al servidor, que mandaba 4: siempre habían salido recortadas. Ahora avisan, y fallan si falta terreno.
 - **Pedido por el autor:** publicar también la 0.7.0. El [texto](versiones/0.7.0.md) está listo; publicarla solo lo puede hacer su cuenta.
 - **Sin probar en juego:** T197.

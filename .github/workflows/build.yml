@@ -47,6 +47,15 @@ jobs:
             exit 1
           fi
 
+      # Todo lo demás prueba el código desde Gradle. Esto, el archivo que se descarga la gente, en un servidor recién instalado y en un mundo normal.
+      - name: El .jar instalado
+        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+        timeout-minutes: 15
+        run: |
+          valor() { sed -n "s/^$1=//p" gradle.properties; }
+          gecko=$(find ~/.gradle/caches/modules-2 -name 'geckolib-neoforge-*.jar' ! -name '*sources*' | head -1)
+          .github/probar-jar.sh "build/libs/myhunterxh-$(valor mod_version).jar" "$gecko" "$(valor neo_version)" servidor-instalado
+
       # El servidor de pruebas arranca sin las dimensiones del mod. Este es un servidor dedicado normal, con Pórpora:
       # genera la isla, juega los entrenamientos y escribe «ISLA OK» (com.myhunterxh.gametest.IslandCheck).
       # Solo en el PR y en main, para no hacerlo dos veces por commit.
