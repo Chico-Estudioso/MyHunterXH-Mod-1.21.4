@@ -54,7 +54,7 @@ jobs:
         run: |
           valor() { sed -n "s/^$1=//p" gradle.properties; }
           gecko=$(find ~/.gradle/caches/modules-2 -name 'geckolib-neoforge-*.jar' ! -name '*sources*' | head -1)
-          .github/probar-jar.sh "build/libs/myhunterxh-$(valor mod_version).jar" "$gecko" "$(valor neo_version)" servidor-instalado
+          .github/probar-jar.sh "build/libs/myhunterxh-$(valor mod_version).jar" "$gecko" "$(valor neo_min_version)" servidor-instalado
 
       # El servidor de pruebas arranca sin las dimensiones del mod. Este es un servidor dedicado normal, con Pórpora:
       # genera la isla, juega los entrenamientos y escribe «ISLA OK» (com.myhunterxh.gametest.IslandCheck).
@@ -132,9 +132,15 @@ jobs:
             .github/mods-populares.sh run-client/mods
             printf '{"notifications":{"has_cleared_donation_button":true,"has_seen_donation_prompt":true}}' > run-client/config/sodium-options.json
           fi
+          # Si un mod no se carga, el juego se queda en la pantalla que lo cuenta, esperando a que alguien pulse.
+          touch cliente.log
+          (while sleep 5; do if grep -a -q 'Error during .* phase' cliente.log; then sleep 5; pkill -9 java; break; fi; done) &
+          vigila=$!
           LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe xvfb-run -a -s "-screen 0 1280x720x24" \
             ./gradlew runClientCheck -Pfotos=${{ matrix.parte }} --no-daemon --stacktrace 2>&1 | tee cliente.log | grep --line-buffered -v "CLIENTE_JPG" || true
+          kill "$vigila" 2>/dev/null || true
           grep -a -o "CLIENTE_JPG:.*" cliente.log || true
+          grep -a -o 'Error during .* phase.*' cliente.log | sort -u | sed 's/^/::error::Un mod no se carga: /' || true
           if ! grep -q "CLIENTE OK" cliente.log || grep -q "CLIENTE ERROR" cliente.log; then
             echo "::error::El cliente no pasa la comprobación. Busca «CLIENTE ERROR» en el registro de este paso."
             exit 1
