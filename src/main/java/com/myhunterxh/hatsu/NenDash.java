@@ -1,7 +1,7 @@
 package com.myhunterxh.hatsu;
 
+import com.myhunterxh.hatsu.Dust;
 import com.myhunterxh.particle.AuraParticleOptions;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ClipContext;
@@ -58,7 +58,7 @@ public final class NenDash {
     }
 
     private static void spark(ServerLevel level, Vec3 pos, int color) {
-        level.sendParticles(new DustParticleOptions(color, 1.4F), pos.x, pos.y, pos.z, 30, 0.3, 0.5, 0.3, 0.02);
+        level.sendParticles(Dust.of(color, 1.4F), pos.x, pos.y, pos.z, 30, 0.3, 0.5, 0.3, 0.02);
         level.sendParticles(new AuraParticleOptions(color), pos.x, pos.y, pos.z, 6, 0.2, 0.4, 0.2, 0.0);
     }
 }

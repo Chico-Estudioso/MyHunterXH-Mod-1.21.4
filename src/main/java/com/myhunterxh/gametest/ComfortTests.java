@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.company.Clans;
+import com.myhunterxh.dimension.Landing;
 import com.myhunterxh.events.ModSpawns;
 import com.myhunterxh.events.NenSpawnGate;
 import com.myhunterxh.events.PlayerNenEvents;
@@ -27,7 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -43,7 +44,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
-/** Lo que hace el juego más cómodo: dominar un Hatsu, el buscador del Libro y que nadie aparezca en tu casa. */
+/** Lo que hace el juego más cómodo: dominar un Hatsu, el buscador del Libro, que nadie aparezca en tu casa y viajar sin caerse. */
 @GameTestHolder(MyHunterXH.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class ComfortTests {
@@ -127,7 +128,7 @@ public final class ComfortTests {
         }
         Set<String> made = new TreeSet<>();
         for (var holder : helper.getLevel().getServer().getRecipeManager().getRecipes()) {
-            var id = holder.id().location();
+            var id = holder.id();
             if (!id.getNamespace().equals(MyHunterXH.MOD_ID)) continue;
             // La Gema de Nen tiene cuatro recetas y el Cristal refinado, dos: todas empiezan por su nombre.
             String of = id.getPath();
@@ -158,12 +159,12 @@ public final class ComfortTests {
     public static void homeIsSafe(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos rel = new BlockPos(2, 2, 2), at = helper.absolutePos(rel);
-        if (!ModSpawns.isOpen(level, EntitySpawnReason.NATURAL, at)) helper.fail("A cielo abierto no puede aparecer nadie");
+        if (!ModSpawns.isOpen(level, MobSpawnType.NATURAL, at)) helper.fail("A cielo abierto no puede aparecer nadie");
         helper.setBlock(rel.above(3), Blocks.OAK_PLANKS);
-        if (ModSpawns.isOpen(level, EntitySpawnReason.NATURAL, at)) helper.fail("Aparece gente bajo techo");
-        if (!ModSpawns.isOpen(level, EntitySpawnReason.COMMAND, at)) helper.fail("El techo para también a quien se invoca");
+        if (ModSpawns.isOpen(level, MobSpawnType.NATURAL, at)) helper.fail("Aparece gente bajo techo");
+        if (!ModSpawns.isOpen(level, MobSpawnType.COMMAND, at)) helper.fail("El techo para también a quien se invoca");
         helper.setBlock(rel.above(3), Blocks.OAK_LEAVES);
-        if (!ModSpawns.isOpen(level, EntitySpawnReason.NATURAL, at)) helper.fail("Un árbol cuenta como techo");
+        if (!ModSpawns.isOpen(level, MobSpawnType.NATURAL, at)) helper.fail("Un árbol cuenta como techo");
         helper.setBlock(rel.above(3), Blocks.AIR);
 
         ServerPlayer p = MockPlayers.connect(level);
@@ -177,5 +178,30 @@ public final class ComfortTests {
         if (NenSpawnGate.isHome(foe) != village) helper.fail("Lejos de la cama tampoco aparece nadie");
         p.server.getPlayerList().remove(p);
         helper.succeed();
+    }
+
+    /** Quien viaja a un sitio que aún no existe encuentra suelo al llegar, también si cae en la esquina de cuatro trozos. */
+    @GameTest(template = FLOOR)
+    public static void theGroundIsThereFirst(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer p = MockPlayers.connect(level);
+        int cx = 1_250, cz = -1_250;
+        if (level.getChunkSource().getChunkNow(cx, cz) != null) helper.fail("Ese terreno ya estaba: la prueba no mira nada");
+        p.setDeltaMovement(0, 1, 0);
+        p.fallDistance = 90;
+        Landing.to(p, level, cx << 4, level.getMinBuildHeight() + 4, cz << 4, 0, 0);
+        if (p.getDeltaMovement().lengthSqr() > 0 || p.fallDistance > 0) helper.fail("Se llega con la velocidad o la caída que se traía");
+        for (int x = cx - 1; x <= cx; x++) for (int z = cz - 1; z <= cz; z++) {
+            if (level.getChunkSource().getChunkNow(x, z) == null) helper.fail("Se llega antes que el terreno de " + x + ", " + z);
+        }
+        if (p.chunkPosition().x != cx || p.chunkPosition().z != cz) helper.fail("No se llega: " + p.position());
+        // Sin nadie que lo sostenga, el suelo tiene que seguir ahí mientras el jugador tarda en hacerlo. Minecraft lo soltaría en cinco ticks.
+        p.server.getPlayerList().remove(p);
+        helper.runAfterDelay(60, () -> {
+            for (int x = cx - 1; x <= cx; x++) for (int z = cz - 1; z <= cz; z++) {
+                if (level.getChunkSource().getChunkNow(x, z) == null) helper.fail("El suelo se suelta antes de tiempo en " + x + ", " + z);
+            }
+            helper.succeed();
+        });
     }
 }

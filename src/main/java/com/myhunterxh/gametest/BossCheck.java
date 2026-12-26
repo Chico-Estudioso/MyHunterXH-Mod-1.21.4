@@ -141,7 +141,7 @@ final class BossCheck {
     /** Lo que hace el juego de verdad cuando el cliente avisa de que ya ha cargado. */
     static void settle() {
         p().hasChangedDimension();
-        p().setClientLoaded(true);
+        MockPlayers.ready(p());
     }
 
     static void dress(int level, boolean netherite) {
@@ -364,7 +364,7 @@ final class BossCheck {
             // La vida vuelve a tope cada tick, así que perder es que un solo golpe se la quita entera.
             expect.that(b != null, def.id() + " " + mode + ": mata de un solo golpe");
             expect.that(ticks < LIMIT, def.id() + " " + mode + ": no se le gana en cinco minutos");
-            if (b != null && b.boss.isAlive()) b.boss.kill(b.level);
+            if (b != null && b.boss.isAlive()) b.boss.kill();
             return true;
         }
         p.getFoodData().setFoodLevel(20);

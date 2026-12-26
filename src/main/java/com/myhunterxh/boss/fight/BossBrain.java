@@ -443,7 +443,7 @@ public final class BossBrain {
         DamageSource source = heavy
                 ? new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(HEAVY), boss)
                 : boss.damageSources().mobAttack(boss);
-        boolean ok = player.hurtServer(level, source, damage(mult));
+        boolean ok = player.hurt(source, damage(mult));
         if (ok) landed++;
         return ok;
     }

@@ -9,7 +9,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -67,7 +66,7 @@ public class SmokeSoldierEntity extends PathfinderMob implements GeoEntity {
     /** Lo saca al lado de {@code owner}, con esa vida y ese golpe. Con golpe 0 es un señuelo. */
     @Nullable
     public static SmokeSoldierEntity summon(ServerPlayer owner, Vec3 at, int color, double health, double attack, int life) {
-        SmokeSoldierEntity soldier = ModEntities.SMOKE_SOLDIER.get().create(owner.serverLevel(), EntitySpawnReason.MOB_SUMMONED);
+        SmokeSoldierEntity soldier = ModEntities.SMOKE_SOLDIER.get().create(owner.serverLevel());
         if (soldier == null) return null;
         soldier.moveTo(at.x, at.y, at.z, owner.getYRot(), 0.0F);
         soldier.setColor(color);
@@ -127,7 +126,7 @@ public class SmokeSoldierEntity extends PathfinderMob implements GeoEntity {
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false,
-                (e, level) -> isPrey(e)));
+                this::isPrey));
     }
 
     @Override

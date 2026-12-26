@@ -9,7 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -133,10 +133,10 @@ public class AuctionHousePiece extends StructurePiece {
 
     private void auctioneer(WorldGenLevel level, BoundingBox box, BlockPos pos) {
         if (!box.isInside(pos)) return;
-        WorldNpcEntity npc = ModWorldNpcs.MERCADO_NEGRO.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+        WorldNpcEntity npc = ModWorldNpcs.MERCADO_NEGRO.get().create(level.getLevel());
         if (npc == null) return;
         npc.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180.0F, 0.0F);
-        npc.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
+        npc.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
         npc.setCustomName(Component.literal("§6Subastador"));
         npc.setPersistenceRequired();
         level.addFreshEntityWithPassengers(npc);

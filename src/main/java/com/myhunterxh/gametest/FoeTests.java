@@ -29,9 +29,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -65,7 +65,7 @@ public final class FoeTests {
         ServerPlayer p = MockPlayers.connect(helper.getLevel());
         p.setPos(helper.absoluteVec(new Vec3(3.5, 2, 3.5)));
         p.setGameMode(GameType.SURVIVAL);
-        p.setClientLoaded(true);
+        MockPlayers.ready(p);
         INenCapability cap = NenCapabilityProvider.get(p);
         cap.setNenUnlocked(true);
         cap.setNenType(NenType.ENHANCER);
@@ -96,7 +96,7 @@ public final class FoeTests {
     }
 
     private static WorldNpcEntity spawn(GameTestHelper helper, EntityType<? extends WorldNpcEntity> type) {
-        WorldNpcEntity foe = type.spawn(helper.getLevel(), helper.absolutePos(new BlockPos(5, 2, 5)), EntitySpawnReason.EVENT);
+        WorldNpcEntity foe = type.spawn(helper.getLevel(), helper.absolutePos(new BlockPos(5, 2, 5)), MobSpawnType.EVENT);
         if (foe == null) throw new IllegalStateException("No aparece " + type);
         foe.setNoAi(true);
         return foe;
@@ -111,7 +111,7 @@ public final class FoeTests {
     private static int blows(ServerPlayer p, WorldNpcEntity foe) {
         for (int n = 1; n <= 60; n++) {
             foe.invulnerableTime = 0;
-            foe.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE));
+            foe.hurt(p.damageSources().playerAttack(p), (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE));
             if (!foe.isAlive()) return n;
         }
         return 99;
@@ -121,7 +121,7 @@ public final class FoeTests {
     private static double bite(ServerPlayer p, WorldNpcEntity foe) {
         p.setHealth(p.getMaxHealth());
         p.invulnerableTime = 0;
-        p.hurtServer(p.serverLevel(), p.damageSources().mobAttack(foe), (float) foe.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        p.hurt(p.damageSources().mobAttack(foe), (float) foe.getAttributeValue(Attributes.ATTACK_DAMAGE));
         double lost = (p.getMaxHealth() - p.getHealth()) / p.getMaxHealth();
         p.setHealth(p.getMaxHealth());
         return lost;
@@ -250,7 +250,7 @@ public final class FoeTests {
         if (cap.getHunterXP() != before) helper.fail("Lanzar un Hatsu fuera de combate da experiencia");
 
         WorldNpcEntity foe = spawn(helper, ModWorldNpcs.MATON.get());
-        foe.hurtServer(helper.getLevel(), p.damageSources().playerAttack(p), 5000.0F);
+        foe.hurt(p.damageSources().playerAttack(p), 5000.0F);
         int got = cap.getHunterXP() - before;
         double most = foe.getMaxHealth() * NenConfig.COMMON.xpNenDamagePerPoint.get() + NenConfig.COMMON.xpKillRen.get() + 3;
         if (foe.isAlive() || got <= 0 || got > most) helper.fail("Un golpe de 5000 da " + got + " de experiencia y debería dar como mucho " + most);

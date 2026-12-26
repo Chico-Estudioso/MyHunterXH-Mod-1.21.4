@@ -32,10 +32,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -185,7 +185,7 @@ final class EcoCheck {
                 arrive();
                 for (int i = 0; i < EACH; i++) {
                     Echoes.Kind kind = Echoes.Kind.values()[(group * EACH + i) % Echoes.Kind.values().length];
-                    WorldNpcEntity foe = kind.type().spawn(land(), BlockPos.containing(-6 + 6 * i, NamelessShape.ARRIVAL[1], 14), EntitySpawnReason.EVENT);
+                    WorldNpcEntity foe = kind.type().spawn(land(), BlockPos.containing(-6 + 6 * i, NamelessShape.ARRIVAL[1], 14), MobSpawnType.EVENT);
                     expect.accept(foe != null, "Sin Nombre: no aparece " + kind);
                     if (foe == null) continue;
                     Echoes.make(foe, kind, depth, false);
@@ -247,7 +247,7 @@ final class EcoCheck {
             NenConfig.COMMON.echoSeconds.set(seconds);
             p().setInvulnerable(false);
             int ash = state().ash(), xp = cap().getHunterXP(), n = foes().size();
-            for (LivingEntity foe : foes()) foe.hurtServer(land(), p().damageSources().playerAttack(p()), 100_000);
+            for (LivingEntity foe : foes()) foe.hurt(p().damageSources().playerAttack(p()), 100_000);
             expect.accept(state().ash() > ash && state().streak() == n, "Sin Nombre: " + n + " ecos dejan " + (state().ash() - ash) + " de ceniza y racha " + state().streak());
             expect.accept(cap().getHunterXP() == xp, "Sin Nombre: los ecos dan experiencia");
             expect.accept(state().best() >= 3, "Sin Nombre: la hondura no se apunta: " + state().best());
@@ -255,7 +255,7 @@ final class EcoCheck {
             for (int i = 0; i < 2; i++) { // con la Resistencia alta, el primero deja a uno de vida
                 if (state().streak() == 0) break;
                 p().invulnerableTime = 0;
-                p().hurtServer(land(), p().damageSources().generic(), 100_000);
+                p().hurt(p().damageSources().generic(), 100_000);
             }
             expect.accept(p().isAlive() && p().getHealth() >= p().getMaxHealth() - 0.01F, "Sin Nombre: caer allí mata de verdad");
             expect.accept(p().getInventory().countItem(Items.DIAMOND) == 7 && p().getItemBySlot(EquipmentSlot.CHEST).is(Items.NETHERITE_CHESTPLATE), "Sin Nombre: al caer se pierde el inventario");
@@ -392,7 +392,7 @@ final class EcoCheck {
     // ── Pelear ────────────────────────────────────────────────────────────────
 
     private static void arrive() {
-        p().teleportTo(land(), NamelessShape.ARRIVAL[0], NamelessShape.ARRIVAL[1], NamelessShape.ARRIVAL[2], Set.of(), 0, 0, false);
+        p().teleportTo(land(), NamelessShape.ARRIVAL[0], NamelessShape.ARRIVAL[1], NamelessShape.ARRIVAL[2], Set.of(), 0, 0);
         land().getChunkSource().move(p());
     }
 

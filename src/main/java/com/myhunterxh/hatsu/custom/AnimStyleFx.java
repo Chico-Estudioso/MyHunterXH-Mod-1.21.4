@@ -3,6 +3,7 @@ package com.myhunterxh.hatsu.custom;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
+import com.myhunterxh.hatsu.Dust;
 
 /**
  * Reproduce en el mundo las partículas del {@link AnimStyle} elegido para un Hatsu propio, coloreadas
@@ -13,7 +14,7 @@ public final class AnimStyleFx {
     private AnimStyleFx() {}
 
     public static void play(ServerLevel level, AnimStyle style, Vec3 c, int rgb) {
-        DustParticleOptions dust = new DustParticleOptions(rgb & 0xFFFFFF, 1.3F);
+        DustParticleOptions dust = Dust.of(rgb & 0xFFFFFF, 1.3F);
         switch (style) {
             case SPIRAL -> {
                 for (int i = 0; i < 26; i++) {

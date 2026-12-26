@@ -10,10 +10,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -175,7 +175,7 @@ public abstract class StoryEncounter {
     }
 
     private <T extends Mob> T place(EntityType<T> type, BlockPos wanted, BlockPos fallback, String name) {
-        T mob = type.spawn(level, StoryPlaces.freeSpot(level, type, wanted, fallback), EntitySpawnReason.EVENT);
+        T mob = type.spawn(level, StoryPlaces.freeSpot(level, type, wanted, fallback), MobSpawnType.EVENT);
         if (mob == null) return null;
         mob.setPersistenceRequired();
         mob.getPersistentData().putString(OWNER, playerId.toString());

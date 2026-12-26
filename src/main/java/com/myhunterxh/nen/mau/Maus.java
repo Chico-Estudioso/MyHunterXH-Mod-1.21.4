@@ -88,7 +88,7 @@ public final class Maus {
         crater(level, p.blockPosition(), 2);
         for (LivingEntity e : MauTechnique.livingAround(p, c, 5.0)) {
             MauTechnique.pushFrom(e, c, 1.4, 0.9);
-            e.hurtServer(level, p.damageSources().playerAttack(p), 4.0F);
+            e.hurt(p.damageSources().playerAttack(p), 4.0F);
         }
     }
 
@@ -134,7 +134,7 @@ public final class Maus {
                     case VENENO -> elementPoison(p, level, impact);
                     default     -> {
                         // Sin afinidad (no deberia ocurrir en Transmutador): pequeño golpe.
-                        for (LivingEntity e : near) e.hurtServer(level, p.damageSources().playerAttack(p), 3.0F);
+                        for (LivingEntity e : near) e.hurt(p.damageSources().playerAttack(p), 3.0F);
                     }
                 }
                 return true;
@@ -163,13 +163,13 @@ public final class Maus {
         for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
             BlockPos col = at.offset(dx, 0, dz);
             BlockPos up = col.above();
-            if (level.getBlockState(col).isSolidRender() && level.getBlockState(up).isAir()) {
+            if (level.getBlockState(col).isSolidRender(level, col) && level.getBlockState(up).isAir()) {
                 level.setBlockAndUpdate(up, Blocks.FIRE.defaultBlockState());
             }
         }
         for (LivingEntity e : near) {
             e.setRemainingFireTicks(100);
-            e.hurtServer(level, p.damageSources().playerAttack(p), 4.0F);
+            e.hurt(p.damageSources().playerAttack(p), 4.0F);
         }
         level.playSound(null, BlockPos.containing(impact),
                 com.myhunterxh.common.registry.ModSounds.vanilla("item.firecharge.use"),
@@ -190,7 +190,7 @@ public final class Maus {
         }
         for (LivingEntity e : near) {
             MauTechnique.pushFrom(e, impact, 1.2, 0.3);
-            e.hurtServer(level, p.damageSources().playerAttack(p), 2.0F);
+            e.hurt(p.damageSources().playerAttack(p), 2.0F);
         }
         level.playSound(null, at, com.myhunterxh.common.registry.ModSounds.vanilla("entity.player.splash"),
                 SoundSource.PLAYERS, 1.0F, 0.8F);
@@ -204,13 +204,13 @@ public final class Maus {
             BlockState st = level.getBlockState(pos);
             if (st.getFluidState().is(Fluids.WATER) && st.getFluidState().isSource()) {
                 level.setBlockAndUpdate(pos, Blocks.ICE.defaultBlockState());
-            } else if (st.isSolidRender() && level.getBlockState(pos.above()).isAir()) {
+            } else if (st.isSolidRender(level, pos) && level.getBlockState(pos.above()).isAir()) {
                 level.setBlockAndUpdate(pos.above(), Blocks.SNOW.defaultBlockState());
             }
         }
         for (LivingEntity e : near) {
             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 4));
-            e.hurtServer(level, p.damageSources().playerAttack(p), 3.0F);
+            e.hurt(p.damageSources().playerAttack(p), 3.0F);
         }
         level.playSound(null, at, com.myhunterxh.common.registry.ModSounds.vanilla("block.glass.break"),
                 SoundSource.PLAYERS, 1.0F, 0.6F);
@@ -226,7 +226,7 @@ public final class Maus {
             bolt.setVisualOnly(true);
             bolt.moveTo(e.getX(), e.getY(), e.getZ());
             level.addFreshEntity(bolt);
-            e.hurtServer(level, p.damageSources().playerAttack(p), 5.0F);
+            e.hurt(p.damageSources().playerAttack(p), 5.0F);
             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 2));
             chained++;
         }
@@ -289,8 +289,7 @@ public final class Maus {
         cloud.setPotionContents(new net.minecraft.world.item.alchemy.PotionContents(
                 java.util.Optional.empty(), java.util.Optional.empty(),
                 List.of(new MobEffectInstance(MobEffects.POISON, 80, 0),
-                        new MobEffectInstance(MobEffects.WITHER, 40, 0)),
-                java.util.Optional.empty()));
+                        new MobEffectInstance(MobEffects.WITHER, 40, 0))));
         cloud.setOwner(p);
         level.addFreshEntity(cloud);
         level.playSound(null, BlockPos.containing(impact),
@@ -320,20 +319,20 @@ public final class Maus {
                                 new net.minecraft.world.phys.AABB(eye, end).inflate(0.4),
                                 x -> x != p && x.isAlive())) {
                             if (e.getBoundingBox().inflate(0.3).clip(eye, end).isPresent()) {
-                                e.hurtServer(level, p.damageSources().playerAttack(p), 1.0F);
+                                e.hurt(p.damageSources().playerAttack(p), 1.0F);
                             }
                         }
                         // Quema bloques inflamables y marca el final.
                         BlockPos endPos = BlockPos.containing(end);
                         if (t % 5 == 0 && level.getBlockState(endPos).isAir()
-                                && level.getBlockState(endPos.below()).isSolidRender()) {
+                                && level.getBlockState(endPos.below()).isSolidRender(level, endPos.below())) {
                             level.setBlockAndUpdate(endPos, Blocks.FIRE.defaultBlockState());
                         }
                         if (t >= dur) {
                             // Pulso final: golpe extra al objetivo enfocado.
                             LivingEntity tgt = targetInFront(p, 24.0);
                             if (tgt != null) {
-                                tgt.hurtServer(level, p.damageSources().playerAttack(p), 6.0F);
+                                tgt.hurt(p.damageSources().playerAttack(p), 6.0F);
                                 pushFrom(tgt, eye, 1.0, 0.4);
                             }
                             level.sendParticles(ParticleTypes.FLASH, end.x, end.y, end.z, 1, 0, 0, 0, 0);
@@ -389,7 +388,7 @@ public final class Maus {
                             if (t >= 40) {
                                 target.push(launchDir.x * 2.2, 0.8, launchDir.z * 2.2);
                                 target.hurtMarked = true;
-                                target.hurtServer(level, p.damageSources().playerAttack(p), 3.0F);
+                                target.hurt(p.damageSources().playerAttack(p), 3.0F);
                                 return false;
                             }
                             return true;
@@ -522,7 +521,7 @@ public final class Maus {
                 Vec3 mid = p.getEyePosition().add(impact.subtract(p.getEyePosition()).scale(0.6));
                 elementalStrike(p, level, mid, 5.0, ea);
                 for (LivingEntity e : livingAround(p, impact, 6.0)) {
-                    e.hurtServer(level, p.damageSources().playerAttack(p), 2.0F);
+                    e.hurt(p.damageSources().playerAttack(p), 2.0F);
                 }
                 return true;
             }
@@ -547,14 +546,14 @@ public final class Maus {
                                 new net.minecraft.world.phys.AABB(eye, end).inflate(0.5),
                                 x -> x != p && x.isAlive())) {
                             if (e.getBoundingBox().inflate(0.35).clip(eye, end).isPresent()) {
-                                e.hurtServer(level, p.damageSources().playerAttack(p), 1.5F);
+                                e.hurt(p.damageSources().playerAttack(p), 1.5F);
                             }
                         }
                         if (t >= dur) {
                             Vec3 fend = blockRayEnd(p, 32.0);
                             level.sendParticles(ParticleTypes.FLASH, fend.x, fend.y, fend.z, 1, 0, 0, 0, 0);
                             for (LivingEntity e : livingAround(p, fend, 4.0)) {
-                                e.hurtServer(level, p.damageSources().playerAttack(p), 10.0F);
+                                e.hurt(p.damageSources().playerAttack(p), 10.0F);
                                 pushFrom(e, eye, 1.2, 0.4);
                             }
                             return false;
@@ -615,7 +614,7 @@ public final class Maus {
                                 if (!tgt.isAlive()) continue;
                                 tgt.push(launchDir.x * 2.6, 0.9, launchDir.z * 2.6);
                                 tgt.hurtMarked = true;
-                                tgt.hurtServer(level, p.damageSources().playerAttack(p), 4.0F);
+                                tgt.hurt(p.damageSources().playerAttack(p), 4.0F);
                             }
                             return false;
                         }
@@ -675,7 +674,7 @@ public final class Maus {
         crater(level, p.blockPosition(), 3);
         for (LivingEntity e : MauTechnique.livingAround(p, c, 7.0)) {
             MauTechnique.pushFrom(e, c, 1.9, 1.1);
-            e.hurtServer(level, p.damageSources().playerAttack(p), 6.0F);
+            e.hurt(p.damageSources().playerAttack(p), 6.0F);
             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2)); // aturde
         }
     }
@@ -694,7 +693,7 @@ public final class Maus {
             case TIERRA -> elementEarth(p, level, at, impact);
             case VIENTO -> elementWind(p, level, impact);
             case VENENO -> elementPoison(p, level, impact);
-            default     -> { for (LivingEntity e : near) e.hurtServer(level, p.damageSources().playerAttack(p), 4.0F); }
+            default     -> { for (LivingEntity e : near) e.hurt(p.damageSources().playerAttack(p), 4.0F); }
         }
     }
 
@@ -747,12 +746,12 @@ public final class Maus {
                     default -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1);
                 };
                 cloud.setPotionContents(new net.minecraft.world.item.alchemy.PotionContents(
-                        java.util.Optional.empty(), java.util.Optional.empty(), List.of(eff), java.util.Optional.empty()));
+                        java.util.Optional.empty(), java.util.Optional.empty(), List.of(eff)));
                 cloud.setOwner(p);
                 level.addFreshEntity(cloud);
                 if (ea == com.myhunterxh.nen.ElementAffinity.FUEGO) {
                     BlockPos at = BlockPos.containing(impact);
-                    if (level.getBlockState(at).isAir() && level.getBlockState(at.below()).isSolidRender()) {
+                    if (level.getBlockState(at).isAir() && level.getBlockState(at.below()).isSolidRender(level, at.below())) {
                         level.setBlockAndUpdate(at, Blocks.FIRE.defaultBlockState());
                     }
                 }
@@ -806,7 +805,7 @@ public final class Maus {
                 pr.setShape("lance");
                 pr.setPierce(5);
                 pr.setColor(NenType.EMITTER.getColor());
-                pr.setTrailAccent(new net.minecraft.core.particles.DustParticleOptions(NenType.EMITTER.getColor(), 1.2F));
+                pr.setTrailAccent(com.myhunterxh.hatsu.Dust.of(NenType.EMITTER.getColor(), 1.2F));
                 p.level().playSound(null, p.blockPosition(),
                         com.myhunterxh.common.registry.ModSounds.vanilla("entity.arrow.shoot"), SoundSource.PLAYERS, 1.0F, 1.4F);
                 return true;

@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -33,18 +33,18 @@ public class AuraMaxVialItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         INenCapability cap = NenCapabilityProvider.get(player);
 
         if (cap == null || !cap.isNenUnlocked()) {
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
         if (cap.getBonusMaxAura() >= CAP) {
             if (!level.isClientSide()) {
                 player.displayClientMessage(Component.translatable("quimera.myhunterxh.max_aura_cap"), true);
             }
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
 
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
@@ -58,7 +58,7 @@ public class AuraMaxVialItem extends Item {
             serverPlayer.displayClientMessage(
                     Component.translatable("quimera.myhunterxh.max_aura_up", (int) added), true);
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
     @Override

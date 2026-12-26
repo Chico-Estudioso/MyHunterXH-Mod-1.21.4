@@ -5,7 +5,6 @@ import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.nen.NenType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.HashMap;
@@ -28,12 +27,12 @@ public final class HatsuIcons {
     /** Dibuja el icono de 16x16 con la esquina superior izquierda en (x, y). */
     public static void draw(GuiGraphics g, HatsuTechnique tech, int x, int y) {
         // Con PNG declarado de SIZE x SIZE se dibuja la textura entera, mida lo que mida el archivo.
-        g.blit(RenderType::guiTextured, resolve(tech), x, y, 0.0F, 0.0F, SIZE, SIZE, SIZE, SIZE);
+        NenUI.image(g, resolve(tech), x, y, SIZE, SIZE, 0.0F, 0.0F, SIZE, SIZE, SIZE, SIZE, 0xFFFFFFFF);
     }
 
     /** El mismo icono, a cualquier tamaño. */
     public static void draw(GuiGraphics g, HatsuTechnique tech, int x, int y, int size) {
-        g.blit(RenderType::guiTextured, resolve(tech), x, y, 0.0F, 0.0F, size, size, size, size);
+        NenUI.image(g, resolve(tech), x, y, size, size, 0.0F, 0.0F, size, size, size, size, 0xFFFFFFFF);
     }
 
     private static ResourceLocation resolve(HatsuTechnique tech) {

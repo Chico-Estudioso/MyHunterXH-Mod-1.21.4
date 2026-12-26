@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,15 +32,15 @@ public class BreathSeedItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (!(player instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (!(player instanceof ServerPlayer p)) return InteractionResultHolder.success(player.getItemInHand(hand));
         INenCapability cap = NenCapabilityProvider.get(p);
         if (UnderworldStory.canCrackSeed(p) && !AuraEye.isOpen(cap)) {
             AuraEye.open(p, cap);
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.success(player.getItemInHand(hand));
         }
         p.displayClientMessage(Component.translatable("item.myhunterxh.breath_seed.hint"), true);
-        return InteractionResult.PASS;
+        return InteractionResultHolder.pass(player.getItemInHand(hand));
     }
 
     @Override
@@ -49,7 +50,7 @@ public class BreathSeedItem extends Item {
         BlockState sapling = ContinentBlocks.BREATH_SAPLING.get().defaultBlockState();
         // En un combate la semilla no se suelta: se usa.
         if (!(context.getPlayer() instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
-        if (StoryEncounters.isFighting(p)) return use(level, p, context.getHand());
+        if (StoryEncounters.isFighting(p)) return use(level, p, context.getHand()).getResult();
         if (context.getClickedFace() != Direction.UP && at != context.getClickedPos() || !level.getBlockState(at).canBeReplaced()
                 || !level.getFluidState(at).isEmpty() || !sapling.canSurvive(level, at) || !p.mayUseItemAt(at, Direction.UP, context.getItemInHand())
                 || com.myhunterxh.dimension.ArenaProtection.isProtected(level, at)) {

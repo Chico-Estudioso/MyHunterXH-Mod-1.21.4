@@ -56,7 +56,7 @@ public class IslandSitePiece extends StructurePiece {
     public static BlockState state(String text) {
         return STATES.computeIfAbsent(text, key -> {
             try {
-                return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, key, false).blockState();
+                return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), key, false).blockState();
             } catch (CommandSyntaxException e) {
                 throw new IllegalArgumentException("Bloque desconocido en un plano de la isla: " + key, e);
             }

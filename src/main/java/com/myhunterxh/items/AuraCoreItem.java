@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -25,7 +25,7 @@ public class AuraCoreItem extends DescribedItem {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         INenCapability cap = NenCapabilityProvider.get(player);
 
@@ -34,17 +34,17 @@ public class AuraCoreItem extends DescribedItem {
                 player.displayClientMessage(
                         Component.translatable("item.myhunterxh.aura_core.locked"), true);
             }
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
-        if (player.getCooldowns().isOnCooldown(stack)) {
-            return InteractionResult.FAIL;
+        if (player.getCooldowns().isOnCooldown(this)) {
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
         if (cap.getCurrentAura() >= cap.getMaxAura()) {
             if (!level.isClientSide()) {
                 player.displayClientMessage(
                         Component.translatable("item.myhunterxh.aura_core.full"), true);
             }
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
 
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
@@ -57,7 +57,7 @@ public class AuraCoreItem extends DescribedItem {
             }
         }
         // El cooldown se aplica en ambos lados (el servidor lo sincroniza para la UI).
-        player.getCooldowns().addCooldown(stack, NenConfig.COMMON.auraCoreCooldownTicks.get());
-        return InteractionResult.SUCCESS;
+        player.getCooldowns().addCooldown(this, NenConfig.COMMON.auraCoreCooldownTicks.get());
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 }

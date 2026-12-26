@@ -30,7 +30,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -92,14 +91,14 @@ public final class FusionTests {
             level.getServer().setDifficulty(Difficulty.NORMAL, true);
             p = MockPlayers.connect(level);
             p.setGameMode(GameType.SURVIVAL);
-            p.setClientLoaded(true);
+            MockPlayers.ready(p);
             cap = NenCapabilityProvider.get(p);
             cap.setNenUnlocked(true);
             cap.setNenType(NenType.TRANSMUTER);
             cap.setHunterXP(NenProgression.xpForLevel(LEVEL));
             NenProgression.recalculate(cap);
             cap.setNenActivated(true);
-            spot = helper.absoluteVec(new Vec3(3.5, 1, 1.5));
+            spot = helper.absoluteVec(new Vec3(3.5, 2, 1.5));
         }
 
         Vec3 at(double x, double y, double z) { return spot.add(x, y, z); }
@@ -108,7 +107,7 @@ public final class FusionTests {
         void look(Entity e) { look(e.getBoundingBox().getCenter()); }
 
         Mob foe(Vec3 at) {
-            Mob mob = Objects.requireNonNull(EntityType.HUSK.create(level, EntitySpawnReason.EVENT));
+            Mob mob = Objects.requireNonNull(EntityType.HUSK.create(level));
             mob.setPos(at);
             level.addFreshEntity(mob);
             mob.setNoAi(true);
@@ -215,7 +214,7 @@ public final class FusionTests {
         /** Un golpe del enemigo a quien está fundido. */
         void bite(float amount) {
             p.invulnerableTime = 0;
-            p.hurtServer(level, p.damageSources().mobAttack(a), amount);
+            p.hurt(p.damageSources().mobAttack(a), amount);
         }
 
         Arrow arrow(Vec3 from, Vec3 velocity) {
@@ -535,7 +534,7 @@ public final class FusionTests {
             ItemStack sword = new ItemStack(Items.IRON_SWORD);
             sword.setDamageValue(200);
             s.p.getInventory().setItem(s.p.getInventory().selected, sword);
-            Wolf pet = Objects.requireNonNull(EntityType.WOLF.create(s.level, EntitySpawnReason.EVENT));
+            Wolf pet = Objects.requireNonNull(EntityType.WOLF.create(s.level));
             pet.setPos(s.at(-1, 0, 0));
             s.level.addFreshEntity(pet);
             pet.tame(s.p);
@@ -543,7 +542,7 @@ public final class FusionTests {
         }
         if (t == 4) {
             s.p.gameMode.destroyBlock(at);
-            ((Wolf) s.thing).hurtServer(s.level, s.p.damageSources().mobAttack(s.a), 1000);
+            ((Wolf) s.thing).hurt(s.p.damageSources().mobAttack(s.a), 1000);
             s.p.setHealth(s.p.getMaxHealth() * 0.4F);
             s.mark();
         }

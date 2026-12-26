@@ -50,7 +50,7 @@ public final class CardEvents {
         if (!(event.getSource().getEntity() instanceof LivingEntity foe) || foe == p || event.getSource().is(DamageTypes.THORNS)) return;
         float back = event.getNewDamage() * NenConfig.COMMON.cardMirror.get().floatValue();
         if (back <= 0.0F) return;
-        foe.hurtServer(p.serverLevel(), p.damageSources().thorns(p), back);
+        foe.hurt(p.damageSources().thorns(p), back);
         p.serverLevel().sendParticles(ParticleTypes.ENCHANTED_HIT, foe.getX(), foe.getY() + foe.getBbHeight() * 0.6, foe.getZ(),
                 14, 0.3, 0.4, 0.3, 0.2);
         sound(p, "block.glass.hit", 1.5F);

@@ -417,13 +417,13 @@ public final class RebirthTests {
             near(helper, "Cura al lobo", pet.getHealth(), 2 + pet.getMaxHealth() * part);
             near(helper, "No cura al enemigo", foe.getHealth(), 2);
             ServerLevel level = helper.getLevel();
-            foe.hurtServer(level, p.damageSources().generic(), 1000);
+            foe.hurt(p.damageSources().generic(), 1000);
             if (foe.isAlive() || cap.getHatsuCooldown(Innate.KNOT) > 0) helper.fail("El nudo sujeta a un enemigo");
-            pet.hurtServer(level, p.damageSources().generic(), 1000);
+            pet.hurt(p.damageSources().generic(), 1000);
             if (!pet.isAlive() || cap.getHatsuCooldown(Innate.KNOT) == 0) helper.fail("El nudo no sujeta al lobo");
             pet.invulnerableTime = 0;
             pet.removeAllEffects();
-            pet.hurtServer(level, p.damageSources().generic(), 1000);
+            pet.hurt(p.damageSources().generic(), 1000);
             if (pet.isAlive()) helper.fail("El nudo sujeta dos veces seguidas");
             leave(helper, p);
             helper.succeed();

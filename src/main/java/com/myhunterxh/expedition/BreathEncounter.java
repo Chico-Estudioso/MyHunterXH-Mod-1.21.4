@@ -486,7 +486,7 @@ public final class BreathEncounter extends StoryEncounter {
     }
 
     private void hurt(ServerPlayer p, float share) {
-        p.hurtServer(level, level.damageSources().magic(), p.getMaxHealth() * share * NenConfig.COMMON.trialDamage[index].get().floatValue()
+        p.hurt(level.damageSources().magic(), p.getMaxHealth() * share * NenConfig.COMMON.trialDamage[index].get().floatValue()
                 * (awake ? NenConfig.COMMON.awakeDamage.get().floatValue() : 1.0F));
     }
 

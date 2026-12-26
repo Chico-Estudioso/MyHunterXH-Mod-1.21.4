@@ -5,7 +5,6 @@ import com.myhunterxh.network.PrestigeActionPacket;
 import com.myhunterxh.prestige.PrestigeTool;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -41,6 +40,6 @@ final class BootsInput {
     private static boolean canJump(LocalPlayer p) {
         INenCapability cap = ClientNenData.localPlayer();
         return cap != null && !cap.fusion().isFused() && cap.prestige().uses(PrestigeTool.BOTAS) && !p.getAbilities().mayfly && !p.isFallFlying() && !p.isSpectator()
-                && !p.getItemBySlot(EquipmentSlot.CHEST).has(DataComponents.GLIDER);
+                && !p.getItemBySlot(EquipmentSlot.CHEST).canElytraFly(p);
     }
 }

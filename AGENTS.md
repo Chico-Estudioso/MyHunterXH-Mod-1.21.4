@@ -35,7 +35,7 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     deja el Ren contando o la velocidad del Zetsu puesta.
 15. **Postura al cargar**: cada `HatsuTechnique` nueva se añade a `hatsu/CastFocus` o la CI falla.
 16. **Pantallas**: `renderBackground` al principio, `super.render` al final, y todo dentro de 480×270. Una pantalla nueva se añade
-    a `client/dev/ClientCheck`, que la fotografía en la CI (trabajo `cliente`, en tres partes a la vez). Mirar la foto antes de darla por buena.
+    a `client/dev/ClientCheck`, que la fotografía en la CI (trabajo `cliente`, en cuatro partes a la vez). Mirar la foto antes de darla por buena.
 17. **Bloques de quita y pon** (salas, arenas): con `story/BlockKeeper`, que devuelve también lo que guardaran los cofres.
 18. **Qué toca ahora**: `story/StoryGuide` es la única fuente. Un arco nuevo añade ahí sus pasos.
 
@@ -117,6 +117,10 @@ Guía mínima para que cualquier agente entienda el proyecto al instante.
     Se cambian cuando cambia lo que enseñan. Decir si es foto del juego, dibujo o boceto.
 42. **De dónde sale cada objeto**: lo cuenta `items/Origins` en el buscador del Libro. Lo que se fabrica, se destila, se forja o se vende sale solo; lo demás pide su texto `origin.myhunterxh.<id>` en los dos idiomas, y
     lo que se hace en la mesa de trabajo, su línea en `CRAFTED`. `ComfortTests` falla si falta. Lo de más adelante se esconde en `isKnown`.
+43. **Minecraft 1.21.1** (desde la 0.7.0): casi todos los ejemplos de internet son de versiones más nuevas y no valen. Se dibuja con la entidad delante, sin *render states*. Un objeto no tiene
+    `assets/myhunterxh/items/`: su modelo es `models/item/<id>.json` y su color, `RegisterColorHandlersEvent`. Las recetas llevan `{"item": …}` o `{"tag": …}`. Una imagen de pantalla, con `NenUI.image`;
+    los píxeles, con `client/render/Pixels`; el polvo de color, con `hatsu/Dust`. Lo que un jugador lleva y no se enseña, en `client/robe/Veil`. Los bloques y criaturas de la 1.21.2 en adelante (roble pálido, crepitante, resina) no existen. En las pruebas, el suelo de la sala es la altura 1: a quien se coloque ahí, en la 2. **Llevar a alguien lejos se hace con `dimension/Landing.to`**,
+    nunca con `teleportTo` directo: esta versión no espera al terreno y quien llega antes se cae del mundo.
 
 ## Estado del proyecto (traspaso de sesión)
 
@@ -435,9 +439,9 @@ mergear, y el seguimiento al día (ver «Cómo se trabaja aquí», arriba).
 
 - **Mod**: MyHunterXH — mod de Hunter x Hunter (sistema de Nen completo).
 - **Mod ID**: `myhunterxh` · **Paquete raíz**: `com.myhunterxh`
-- **Plataforma**: NeoForge 1.21.4 · **Java**: 21 · **Build**: Gradle (ModDevGradle).
-- **Dependencias**: GeckoLib 4 (animación de entidades). Patchouli **no** se usa (sin
-  release para 1.21.4): el NenBook usa una GUI propia (`NenGuideScreen`).
+- **Plataforma**: NeoForge 1.21.1 · **Java**: 21 · **Build**: Gradle (ModDevGradle).
+- **Dependencias**: GeckoLib 4 (animación de entidades). Patchouli **no** se
+  usa: el NenBook usa una GUI propia (`NenGuideScreen`).
 
 ## Build y verificación
 

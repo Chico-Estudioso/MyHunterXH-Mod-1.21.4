@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 
 import java.util.List;
 import java.util.UUID;
@@ -121,7 +121,7 @@ public final class HeavensArena {
 
         // Al llegar a los pisos de Nen espera Hisoka, en persona. Los demás son luchadores de la casa.
         Fighter fighter = pickOpponent(player.getUUID(), floor);
-        MentorEntity opp = (fighter == null ? ModEntities.HISOKA : fighter.like).get().spawn(level, pos, EntitySpawnReason.EVENT);
+        MentorEntity opp = (fighter == null ? ModEntities.HISOKA : fighter.like).get().spawn(level, pos, MobSpawnType.EVENT);
         if (opp != null && fighter != null) opp.disguise(fighter.face, Component.translatable("arena.myhunterxh.fighter." + fighter.name));
         if (opp == null) {
             player.displayClientMessage(Component.translatable("arena.myhunterxh.no_space"), true);

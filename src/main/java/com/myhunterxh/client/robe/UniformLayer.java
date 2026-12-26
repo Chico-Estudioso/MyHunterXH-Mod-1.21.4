@@ -31,7 +31,7 @@ public final class UniformLayer extends GeoRenderLayer<ClanMemberEntity> {
 
     @Override
     public void renderForBone(PoseStack pose, ClanMemberEntity who, GeoBone geo, RenderType type, MultiBufferSource buffers, VertexConsumer buffer,
-                              float partial, int light, int overlay, int color) {
+                              float partial, int light, int overlay) {
         if (geo.getName().equals("root")) spots.clear();
         RobeModel.Bone bone = bone(geo.getName());
         RobeLooks.Uniform robe = bone == null || who.isInvisible() ? null : RobeLooks.uniform(who.robe());

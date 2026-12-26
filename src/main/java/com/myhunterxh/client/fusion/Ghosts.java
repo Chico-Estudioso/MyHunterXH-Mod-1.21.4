@@ -46,7 +46,7 @@ public final class Ghosts {
     private static void draw(Minecraft mc, Entity e, Vec3 at, float partial, PoseStack pose, MultiBufferSource.BufferSource out, int color) {
         VertexConsumer flat = out.getBuffer(RenderType.entityTranslucent(BLANK));
         // Lo que no sea cuerpo (nombre, sombra, brillos) no se dibuja.
-        mc.getEntityRenderDispatcher().render(e, at.x, at.y, at.z, partial, pose,
+        mc.getEntityRenderDispatcher().render(e, at.x, at.y, at.z, e.getViewYRot(partial), partial, pose,
                 type -> type.format() == DefaultVertexFormat.NEW_ENTITY ? new Flat(flat, color) : Nothing.IT, LightTexture.FULL_BRIGHT);
     }
 

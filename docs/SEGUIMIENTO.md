@@ -2,16 +2,16 @@
 
 **La página para saber en qué punto está todo.** Se actualiza en **cada PR**, sin excepción.
 
-Última actualización: **2026-12-25**
+Última actualización: **2026-12-26**
 
 ## Ahora mismo
 
 | | |
 |---|---|
-| **Recién hecho** | Menos peajes: la maestría no se pierde y se nota, la prueba cede, buscador en el Libro y casas tranquilas (#320). Antes, el ritmo (#319) |
-| **Siguiente** | En este orden: pasar a la **1.21.1** como **0.7.0** · In y Gyo, la propuesta 5 de la [comparativa](COMPARATIVA-NAMHS.md) |
+| **Recién hecho** | El mod entero en Minecraft **1.21.1**, versión **0.7.0** (#321). Antes, menos peajes (#320) |
+| **Siguiente** | In y Gyo, la propuesta 5 de la [comparativa](COMPARATIVA-NAMHS.md) |
 | **Después** | La trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench · el próximo bloque de ideas (20) |
-| **Esperando al autor** | **Publicar la 0.64.4** en GitHub, con [este texto](versiones/0.64.4.md): la etiqueta es `v0.64.4` y sale del commit `9e72dcc`. Al publicarla, el `.jar` se compila y se cuelga solo · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T196 |
+| **Esperando al autor** | **Publicar las dos versiones** en GitHub: la [0.64.4](versiones/0.64.4.md), con la etiqueta `v0.64.4` y desde el commit `9e72dcc`, y la [0.7.0](versiones/0.7.0.md), con la etiqueta `v0.7.0` y desde el merge de #321. Al publicarlas, el `.jar` se compila y se cuelga solo · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · su próximo bloque de ideas · acceso a Blockbench · probar T11 y T13–T197 |
 
 ## Cómo se lee
 
@@ -320,6 +320,17 @@ Sale de la [comparativa con NAMHS](COMPARATIVA-NAMHS.md), propuestas 1 a 4 y par
 | X4 | Buscador del Libro de Nen y de dónde sale cada objeto | 🔀 | #320 |
 | X5 | Nadie aparece dentro de tu casa | 🔀 | #320 |
 
+### Bloque 23 — A la 1.21.1
+
+Pedido por el autor: bajar de la 1.21.4 a la 1.21.1, que es donde están los mods de NeoForge, sin que se quede nada por el camino. Versión **0.7.0**.
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| V1 | Todo el código, con las reglas y los números de antes | 🔀 | #321 |
+| V2 | Objetos, armaduras, huevos y recetas | 🔀 | #321 |
+| V3 | Lo que se dibuja: jugador, túnica, bestias, pantallas y efecto de la fusión | 🔀 | #321 |
+| V4 | Las mismas pruebas y las mismas fotos que en la 1.21.4 | 🔀 | #321 |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -542,12 +553,32 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T194 | La prueba que cede | #320 | 🔀 | En Hazañas, con más experiencia de la que pide la estrella: qué se perdona y con cuánta la siguiente |
 | T195 | El buscador del Libro | #320 | 🔀 | Escribir «talisman», «cadena» o «coliseo». Las teclas y la cruz de borrar |
 | T196 | Una casa tranquila | #320 | 🔀 | Varias noches en casa y en la aldea del clan sin que salga nadie dentro |
+| T197 | La 0.7.0 en la 1.21.1 | #321 | 🔀 | Mundo nuevo, con GeckoLib para la 1.21.1. Vale lo pendiente de arriba: no hay que probarlo dos veces |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-26 — A la 1.21.1 (#321)
+
+- **Pedido por el autor:** bajar a la 1.21.1 con la versión 0.7.0 y que no se quede nada sin portar.
+- **Hecho:** V1 a V4.
+- **Lo que cambia para quien juega:** nada de reglas ni de números. Un árbol del Continente cambia de madera, porque el roble pálido no existe en la 1.21.1.
+- **Mundos:** uno de la 1.21.4 no se abre en la 1.21.1.
+- **Encontrado al comparar las fotos:** en un mundo plano, el Coliseo se levantaba en lo alto de un cerro de cien bloques. La 1.21.1 dice siempre que el mar está a 63, sea como sea el mundo. Arreglado, y la prueba lo mira.
+- **Encontrado al comparar los números:** contra Numa, el jugador de prueba perdía en 5 segundos sin recibir un golpe. Venía de la corriente que sube a las islas, y la 1.21.1 conserva la velocidad al viajar:
+  seguía subiendo hasta salirse de la guarida. Ahora se llega quieto a cualquier sitio, como en la 1.21.4.
+- **Buscándolo salió otro, este sí de quien juega:** las versiones de después esperan a que tu cliente tenga el terreno; la 1.21.1 no. Entrar en Pórpora, volver de un jefe o usar una baliza podía dejarte caer del mundo si ese
+  sitio no estaba cargado. Todos los viajes largos pasan ahora por `dimension/Landing`, que carga antes lo que se va a pisar y lo sostiene diez segundos, y hay una prueba de ello.
+- **En estudio:** una pasada de la CI se quedó diez minutos en «Guardando mundo» al salir recién llegado a Tierra Viva. No se ha repetido. La CI entra y sale ahora seis veces del Continente
+  con el terreno a medias y, si vuelve a pasar, dice en qué está parado.
+- **Repaso final:** los 188 registros, los 4.169 textos de cada idioma, las 50 recetas, el botín, las estructuras y los 594 ajustes son los mismos en las dos versiones. Faltaba probar el `.jar` que se descarga
+  la gente: la CI lo instala ahora en un NeoForge recién puesto, en un mundo normal, y busca y genera las quince estructuras de los biomas de Minecraft.
+- **Las fotos del Continente** pedían ver a 12 chunks sin avisar al servidor, que mandaba 4: siempre habían salido recortadas. Ahora avisan, y fallan si falta terreno.
+- **Pedido por el autor:** publicar también la 0.7.0. El [texto](versiones/0.7.0.md) está listo; publicarla solo lo puede hacer su cuenta.
+- **Sin probar en juego:** T197.
 
 ### 2026-12-25 — Menos peajes (#320)
 

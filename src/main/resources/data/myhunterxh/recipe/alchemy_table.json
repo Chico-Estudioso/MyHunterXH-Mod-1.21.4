@@ -6,10 +6,18 @@
     "OOO"
   ],
   "key": {
-    "V": "myhunterxh:crystal_vial",
-    "B": "minecraft:diamond_block",
-    "T": "myhunterxh:alchemy_table",
-    "O": "minecraft:obsidian"
+    "V": {
+      "item": "myhunterxh:crystal_vial"
+    },
+    "B": {
+      "item": "minecraft:diamond_block"
+    },
+    "T": {
+      "item": "myhunterxh:alchemy_table"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    }
   },
   "result": {
     "id": "myhunterxh:alchemy_table",

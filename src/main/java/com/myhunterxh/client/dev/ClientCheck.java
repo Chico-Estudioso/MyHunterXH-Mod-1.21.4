@@ -8,9 +8,12 @@ import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.client.pose.CastPoses;
 import com.myhunterxh.client.render.HeraldText;
 import com.myhunterxh.client.render.Trails;
+import com.myhunterxh.client.render.Pixels;
 import com.myhunterxh.client.render.PlotPlacer;
 import com.myhunterxh.client.screen.ClanNameScreen;
 import com.myhunterxh.client.screen.ClanScreen;
+import com.myhunterxh.dimension.Landing;
+import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import com.myhunterxh.client.screen.ColiseumScreen;
 import com.myhunterxh.client.screen.HuntmasterScreen;
@@ -19,6 +22,7 @@ import com.myhunterxh.coliseum.Coliseum;
 import com.myhunterxh.coliseum.ColiseumTravel;
 import com.myhunterxh.common.config.Pace;
 import com.myhunterxh.company.Building;
+import com.myhunterxh.gametest.ClosingWatch;
 import com.myhunterxh.hunt.Trick;
 import com.myhunterxh.nameless.Row;
 import com.myhunterxh.nameless.NamelessTrip;
@@ -182,14 +186,15 @@ import com.myhunterxh.shu.ShuCategory;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -205,7 +210,7 @@ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
@@ -235,7 +240,7 @@ import javax.imageio.ImageIO;
  * técnica en tercera y primera persona, las pantallas del mod y los sitios del Continente. Escribe las fotos en el registro
  * ({@code CLIENTE_JPG}) y «CLIENTE OK» si nada ha fallado. En una partida normal no hace nada.
  *
- * <p>El recorrido va en tres partes, y la CI las hace a la vez: {@code pantallas}, {@code mundo} y {@code guaridas}. Con
+ * <p>El recorrido va en cuatro partes, y la CI las hace a la vez: {@code pantallas}, {@code mundo}, {@code guaridas} y {@code cierre}. Con
  * {@code todo} van seguidas. Cada una tiene que valer por sí sola, sin contar con lo que haya hecho otra.
  */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID, value = Dist.CLIENT)
@@ -252,6 +257,8 @@ public final class ClientCheck {
     private static final List<String> ERRORS = new ArrayList<>();
     private static boolean creating;
     private static boolean planned;
+    private static boolean leaving;
+    private static int worlds;
     private static int step;
     private static int waited;
     private static int total;
@@ -266,7 +273,7 @@ public final class ClientCheck {
 
     @SubscribeEvent
     public static void onTick(final ClientTickEvent.Post event) {
-        if (!ON) return;
+        if (!ON || leaving) return;
         Minecraft mc = Minecraft.getInstance();
         if (++total > MAX_TICKS) {
             error("No ha terminado a tiempo (paso " + step + " de " + STEPS.size() + ")");
@@ -299,16 +306,17 @@ public final class ClientCheck {
 
     private static void createWorld(Minecraft mc) {
         WorldDataConfiguration data = WorldDataConfiguration.DEFAULT;
-        LevelSettings settings = new LevelSettings("prueba", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
-                new GameRules(data.enabledFeatures()), data);
-        mc.createWorldOpenFlows().createFreshLevel("prueba", settings, new WorldOptions(287L, true, false),
+        String name = worlds++ == 0 ? "prueba" : "prueba" + worlds;
+        LevelSettings settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
+                new GameRules(), data);
+        mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(287L, true, false),
                 ClientCheck::dimensions, mc.screen);
     }
 
     // ── Guion ─────────────────────────────────────────────────────────────────
 
     /** El mundo plano sin aldeas, que se colarían en las fotos; las demás dimensiones, con todo lo construido. */
-    private static WorldDimensions dimensions(HolderLookup.Provider registries) {
+    private static WorldDimensions dimensions(RegistryAccess registries) {
         WorldDimensions all = registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions();
         FlatLevelGeneratorSettings flat = ((FlatLevelSource) all.overworld()).settings();
         return all.replaceOverworldGenerator(registries, new FlatLevelSource(flat.withBiomeAndLayers(flat.getLayersInfo(),
@@ -330,6 +338,36 @@ public final class ClientCheck {
     }
 
     private static void plan(Minecraft mc) {
+        settle(mc);
+        then(60, () -> {
+            mc.setScreen(null);
+            Vec3 at = mc.player.position();
+            mc.player.setYRot(0.0F);
+            mc.player.setXRot(0.0F);
+            mc.player.yBodyRot = mc.player.yHeadRot = 0.0F;
+            camera = new ArmorStand(mc.level, at.x, at.y, at.z);
+        });
+
+        int before = STEPS.size();
+        if (does("pantallas")) screens(mc);
+        if (does("mundo")) {
+            coliseum(mc);
+            continent(mc);
+            nameless(mc);
+        }
+        if (does("guaridas")) {
+            fusion(mc);
+            expedition(mc);
+            trials(mc);
+            wall(mc);
+        }
+        if (does("cierre")) closing(mc);
+        if (STEPS.size() == before) error("No hay ninguna parte que se llame «" + PART + "»");
+        then(10, () -> finish(mc));
+    }
+
+    /** Recién llegado a un mundo: con el personaje hecho, nivel 60 y todos los Hatsus. */
+    private static void settle(Minecraft mc) {
         then(40, () -> {
             mc.setScreen(null);
             server(p -> {
@@ -357,33 +395,40 @@ public final class ClientCheck {
                 NenCapabilityProvider.sync(p);
             });
         });
-        then(60, () -> {
-            mc.setScreen(null);
-            Vec3 at = mc.player.position();
-            mc.player.setYRot(0.0F);
-            mc.player.setXRot(0.0F);
-            mc.player.yBodyRot = mc.player.yHeadRot = 0.0F;
-            camera = new ArmorStand(mc.level, at.x, at.y, at.z);
-        });
-
-        int before = STEPS.size();
-        if (does("pantallas")) screens(mc);
-        if (does("mundo")) {
-            coliseum(mc);
-            continent(mc);
-            nameless(mc);
-        }
-        if (does("guaridas")) {
-            fusion(mc);
-            expedition(mc);
-            trials(mc);
-            wall(mc);
-        }
-        if (STEPS.size() == before) error("No hay ninguna parte que se llame «" + PART + "»");
-        then(10, () -> finish(mc));
     }
 
     private static boolean does(String part) { return ALL || PART.equals(part); }
+
+    /** Segundos entre llegar a un sitio nuevo y cerrar la partida, una vuelta con cada uno: cambia lo que queda a medio generar. */
+    private static final int[] LEAVE_AFTER = {1, 3, 6, 10, 14, 18};
+
+    /** Llegar a un sitio nuevo del Continente y cerrar la partida con el terreno a medias. Tiene que cerrarse igual: lo mira {@link ClosingWatch}. */
+    private static void closing(Minecraft mc) {
+        for (int seconds : LEAVE_AFTER) {
+            if (seconds != LEAVE_AFTER[0]) settle(mc);
+            then(40, () -> see(mc, 12));
+            for (String id : List.of("maravilla_mar_colgante", "maravilla_tierra_viva")) {
+                then(60, () -> server(p -> {
+                    p.setGameMode(GameType.CREATIVE);
+                    if (!ExpeditionAccess.visit(p, ContinentSite.byId(id))) error("No se puede ir a " + id);
+                }));
+            }
+            then(seconds * 20, () -> leave(mc, seconds));
+        }
+    }
+
+    /** Lo mismo que «Guardar y salir al título», y otra partida nueva a continuación. */
+    private static void leave(Minecraft mc, int seconds) {
+        long from = Util.getMillis();
+        ClosingWatch.start(mc.getSingleplayerServer(), "CLIENTE");
+        leaving = true;
+        mc.level.disconnect();
+        mc.disconnect(new GenericMessageScreen(Component.translatable("menu.savingLevel"))); // no vuelve hasta que el servidor ha acabado
+        mc.setScreen(new TitleScreen());
+        leaving = false;
+        creating = false;
+        MyHunterXH.LOGGER.info("CIERRE a los {} s de llegar: {} ms", seconds, Util.getMillis() - from);
+    }
 
     /** Las posturas, las pantallas, la túnica y los jefes en su arena. */
     private static void screens(Minecraft mc) {
@@ -633,7 +678,7 @@ public final class ClientCheck {
                     .forEach(net.minecraft.world.entity.Entity::discard); // los de las fotos de antes
             int n = 0;
             for (AlphaKind kind : AlphaKind.values()) {
-                AlphaEntity alpha = ModEntities.ALPHAS.get(kind).get().create(p.serverLevel(), EntitySpawnReason.LOAD);
+                AlphaEntity alpha = ModEntities.ALPHAS.get(kind).get().create(p.serverLevel());
                 alpha.setNoAi(true);
                 alpha.moveTo(p.getX() - 9 + n % 3 * 5.5, p.getY(), p.getZ() + 4 + n / 3 * 6, 160, 0);
                 alpha.yBodyRot = alpha.yHeadRot = 160;
@@ -644,7 +689,7 @@ public final class ClientCheck {
             String[] dead = {"minecraft:cow", "minecraft:spider", "myhunterxh:cazador_renegado", "myhunterxh:alpha_tiger", "myhunterxh:alpha_turtle"};
             for (int i = 0; i < dead.length; i++) {
                 Prey prey = PreyBook.byId(dead[i]);
-                if (prey.type().create(p.serverLevel(), EntitySpawnReason.LOAD) instanceof LivingEntity body) {
+                if (prey.type().create(p.serverLevel()) instanceof LivingEntity body) {
                     CarcassEntity.leave(p.serverLevel(), body, prey, 60, p, p.position().add(6 + i % 3 * 3.4, 0.2, 3 + i / 3 * 4), 1);
                 }
             }
@@ -774,11 +819,11 @@ public final class ClientCheck {
             cap.setGyoActiveTicks(400);
             NenCapabilityProvider.sync(p);
             PrestigeSyncPacket.send(p);
-            if (EntityType.COW.create(p.serverLevel(), EntitySpawnReason.LOAD) instanceof LivingEntity cow) {
+            if (EntityType.COW.create(p.serverLevel()) instanceof LivingEntity cow) {
                 cow.moveTo(p.getX() + 3, p.getY(), p.getZ() + 4, 90, 0);
                 ((net.minecraft.world.entity.Mob) cow).setNoAi(true);
                 p.serverLevel().addFreshEntity(cow);
-                cow.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 3);
+                cow.hurt(p.damageSources().playerAttack(p), 3);
                 p.setLastHurtMob(cow);
             }
         }));
@@ -869,7 +914,7 @@ public final class ClientCheck {
             NenCapabilityProvider.get(p).expedition().setGuest(false);
             p.setGameMode(GameType.SURVIVAL);
             p.setInvulnerable(true);
-            p.teleportTo(p.serverLevel(), seal.x + 0.5, seal.floor, seal.z + 5, java.util.Set.of(), 180, -12, true);
+            Landing.to(p, p.serverLevel(), seal.x + 0.5, seal.floor, seal.z + 5, 180, -12);
         }));
         // Primero sin Gyo, para que la presión suba un poco; luego, con él, se va encendiendo el sello.
         when(drawn(mc), DRAW_WAIT, () -> server(p -> {
@@ -901,8 +946,7 @@ public final class ClientCheck {
             NenCapabilityProvider.get(p).expedition().setGuest(false);
             p.setGameMode(GameType.SURVIVAL);
             p.setInvulnerable(true);
-            p.teleportTo(p.serverLevel(), door.x + 0.5 + dx * 20, door.floor, door.z + 0.5 + dz * 20, java.util.Set.of(),
-                    (float) Math.toDegrees(Math.atan2(dx, -dz)), -14, true);
+            Landing.to(p, p.serverLevel(), door.x + 0.5 + dx * 20, door.floor, door.z + 0.5 + dz * 20, (float) Math.toDegrees(Math.atan2(dx, -dz)), -14);
         }));
         when(drawn(mc), DRAW_WAIT, () -> {
             inside(mc);
@@ -974,7 +1018,7 @@ public final class ClientCheck {
         then(5, () -> server(p -> {
             if (BossArena.isInFight(p.getUUID())) BossArena.forfeit(p);
         }));
-        then(40, () -> mc.options.renderDistance().set(12));
+        then(40, () -> see(mc, 8));
         place(mc, "puertas", new Vec3(-52, 34, -84), new Vec3(4, 34, 40));
         place(mc, "campamento", new Vec3(-30, 26, 44), new Vec3(2, 6, -6));
         place(mc, "maravilla_tierra_roja", new Vec3(-74, 40, 40), new Vec3(0, 40, -70));
@@ -985,14 +1029,14 @@ public final class ClientCheck {
         place(mc, "maravilla_fraguas", new Vec3(-60, 30, 40), new Vec3(0, 30, -70));
         place(mc, "maravilla_mar_colgante", new Vec3(-66, -34, 78), new Vec3(4, -14, 0));
         place(mc, "maravilla_tierra_viva", new Vec3(-60, 50, 30), new Vec3(0, 0, -70));
-        then(1, () -> mc.options.renderDistance().set(4));
+        then(1, () -> see(mc, 4));
     }
 
     // ── El Sin Nombre ─────────────────────────────────────────────────────────
 
     /** El sitio, los ecos y la grieta más cercana, y después sus pantallas con algo ya ganado. */
     private static void nameless(Minecraft mc) {
-        then(1, () -> mc.options.renderDistance().set(12));
+        then(1, () -> see(mc, 8));
         spot(mc, "llegada", p -> NamelessDebug.go(p, 0), new Vec3(-24, 17, 26), new Vec3(2, 3, -12));
         spot(mc, "honda", p -> NamelessDebug.go(p, 6), new Vec3(-26, 24, 26), new Vec3(20, 0, -30));
         spot(mc, "grieta", p -> NamelessDebug.rift(p, ""), new Vec3(-15, 9, 13), new Vec3(1, 4, -6));
@@ -1000,7 +1044,7 @@ public final class ClientCheck {
             NamelessDebug.riches(p);
             Echoes.Kind[] kinds = {Echoes.Kind.GUARDIA, Echoes.Kind.MERCENARIO, Echoes.Kind.ALQUIMISTA, Echoes.Kind.CENTINELA, Echoes.Kind.VIDENTE};
             for (int i = 0; i < kinds.length; i++) {
-                WorldNpcEntity foe = kinds[i].type().create(p.serverLevel(), EntitySpawnReason.LOAD);
+                WorldNpcEntity foe = kinds[i].type().create(p.serverLevel());
                 Echoes.make(foe, kinds[i], 6, i == 2);
                 foe.setNoAi(true);
                 double x = p.getX() - 4 + i * 2, z = p.getZ() + 6 + (i % 2) * 1.5;
@@ -1010,7 +1054,7 @@ public final class ClientCheck {
             }
         }));
         then(5, () -> {
-            mc.options.renderDistance().set(6);
+            see(mc, 6);
             look(mc, new Vec3(0, 2.4, -1.5), new Vec3(0, 1.2, 7));
         });
         then(30, () -> photo(mc, "sin-nombre-ecos"));
@@ -1047,7 +1091,7 @@ public final class ClientCheck {
         then(4, () -> inside(mc));
         then(10, () -> photo(mc, "sin-nombre-fila-hud"));
         then(1, () -> server(p -> NamelessTrip.handle(p, "leave")));
-        then(20, () -> mc.options.renderDistance().set(4));
+        then(20, () -> see(mc, 4));
     }
 
     /** Una vista de allí, contada desde donde se queda el jugador. */
@@ -1071,14 +1115,23 @@ public final class ClientCheck {
         then(1, () -> inside(mc));
     }
 
-    /** Cuánto se espera a que llegue todo el terreno que se ve. En la CI, a doce chunks no suele dar tiempo a que llegue entero: la foto se hace con lo que haya. */
+    /**
+     * Hasta dónde se ve. Cambiar el ajuste no basta, porque el menú de opciones además avisa: sin eso, el servidor sigue mandando el
+     * terreno de antes y lo que falta no llega nunca.
+     */
+    private static void see(Minecraft mc, int chunks) {
+        mc.options.renderDistance().set(chunks);
+        mc.options.broadcastOptions();
+    }
+
+    /** Cuánto se espera a que llegue todo el terreno que se ve. */
     private static final int GROUND_WAIT = 20 * 40;
 
     /** Cuánto se espera, como mucho, al suelo del propio sitio. Una máquina lenta de la CI tarda más que lo de arriba. */
     private static final int SITE_WAIT = 20 * 120;
 
     /** Tiempo que se le da a dibujar todo lo que se ve: aquí no hay tarjeta gráfica. */
-    private static final int DRAW_WAIT = 20 * 20;
+    private static final int DRAW_WAIT = 20 * 45;
 
     /** ¿Lleva un segundo sin tener nada pendiente de dibujar? A veces se queda sin trabajo un instante antes de acabar. */
     private static BooleanSupplier drawn(Minecraft mc) {
@@ -1096,18 +1149,19 @@ public final class ClientCheck {
         return site.distance(mc.player.getX(), mc.player.getZ()) <= AWAY && isGroundLoaded(mc);
     }
 
-    /** Todo el terreno o, pasado su tiempo, al menos el del sitio: sin él no hay foto que valga. */
-    private static BooleanSupplier hasGround(Minecraft mc, ContinentSite site) {
-        int[] waited = {0};
-        return () -> isGroundLoaded(mc, site) || ++waited[0] >= GROUND_WAIT && site.distance(mc.player.getX(), mc.player.getZ()) <= AWAY
-                && mc.level.getChunkSource().hasChunk(site.x >> 4, site.z >> 4);
+    /** ¿Ha llegado el terreno de alrededor y también el del sitio, que puede quedar en el borde de lo que se ve? */
+    private static boolean hasGround(Minecraft mc, ContinentSite site) {
+        return isGroundLoaded(mc, site) && isGroundLoaded(mc, site.x >> 4, site.z >> 4, mc.options.renderDistance().get() / 2);
+    }
+
+    private static boolean isGroundLoaded(Minecraft mc, int cx, int cz, int r) {
+        for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (!mc.level.getChunkSource().hasChunk(cx + x, cz + z)) return false;
+        return true;
     }
 
     /** ¿Ha llegado todo el terreno que se manda alrededor del jugador? Se manda en círculo: aquí se mira el cuadrado que cabe dentro. */
     private static boolean isGroundLoaded(Minecraft mc) {
-        int cx = mc.player.chunkPosition().x, cz = mc.player.chunkPosition().z, r = (int) Math.ceil(mc.options.renderDistance().get() / Math.sqrt(2));
-        for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (!mc.level.getChunkSource().hasChunk(cx + x, cz + z)) return false;
-        return true;
+        return isGroundLoaded(mc, mc.player.chunkPosition().x, mc.player.chunkPosition().z, (int) Math.ceil(mc.options.renderDistance().get() / Math.sqrt(2)));
     }
 
     private static void place(Minecraft mc, String id, Vec3 from, Vec3 to) {
@@ -1118,12 +1172,12 @@ public final class ClientCheck {
             p.getAbilities().flying = true;
             p.onUpdateAbilities();
         }));
-        when(hasGround(mc, site), SITE_WAIT, () -> {
+        when(() -> hasGround(mc, site), SITE_WAIT, () -> {
             // Sin esto, la foto de otro sitio pasaba por buena.
             double away = site.distance(mc.player.getX(), mc.player.getZ());
             if (mc.player.isInWall()) error(id + ": se aparece dentro de un bloque");
             if (away > AWAY) error(id + ": la foto no es de ahí (a " + (int) away + " bloques)");
-            else if (!mc.level.getChunkSource().hasChunk(site.x >> 4, site.z >> 4)) error(id + ": no llega el terreno");
+            else if (!hasGround(mc, site)) error(id + ": no llega todo el terreno");
             mc.setScreen(null);
             Vec3 at = mc.player.position();
             camera = new ArmorStand(mc.level, at.x, at.y, at.z);
@@ -1137,7 +1191,7 @@ public final class ClientCheck {
     private static void look(Minecraft mc, Vec3 from, Vec3 to) {
         mc.setScreen(null);
         mc.options.hideGui = true;
-        mc.getToastManager().clear();
+        mc.getToasts().clear();
         Vec3 at = mc.player.position().add(from).subtract(0, camera.getEyeHeight(), 0), dir = to.subtract(from);
         float yaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z)), pitch = (float) -Math.toDegrees(Math.atan2(dir.y, Math.hypot(dir.x, dir.z)));
         camera.absMoveTo(at.x, at.y, at.z, yaw, pitch);
@@ -1239,7 +1293,7 @@ public final class ClientCheck {
         }));
         then(10, () -> { });
         for (Teacher t : List.of(Teacher.GON, Teacher.KILLUA, Teacher.ILLUMI, Teacher.RAZOR)) {
-            screen(mc, "mentor-" + t.id, () -> new TrainingScreen(t.entity().create(mc.level, EntitySpawnReason.LOAD)));
+            screen(mc, "mentor-" + t.id, () -> new TrainingScreen(t.entity().create(mc.level)));
         }
         for (Teacher t : List.of(Teacher.GON, Teacher.KILLUA, Teacher.SHIZUKU, Teacher.MERUEM)) {
             screen(mc, "agenda-" + t.id, () -> phone().show(t));
@@ -1253,7 +1307,7 @@ public final class ClientCheck {
     /** Un clan ya hecho: sus seis pestañas, colocar un edificio y el pueblo de día. */
     private static void clan(Minecraft mc) {
         then(1, () -> {
-            mc.options.renderDistance().set(8);
+            see(mc, 8);
             server(p -> {
                 INenCapability cap = NenCapabilityProvider.get(p);
                 cap.innate().setRebirths(2);
@@ -1262,7 +1316,7 @@ public final class ClientCheck {
                 cap.expedition().light(ContinentSite.all().stream().filter(s -> s.realm == Realm.UMBRAL).findFirst().orElseThrow());
                 HunterAttributes.addEffort(cap, com.myhunterxh.nen.HunterAttribute.FUERZA, HunterAttributes.effortFor(40));
                 NenCapabilityProvider.sync(p);
-                p.teleportTo(p.getX() + 400, p.getY(), p.getZ());
+                Landing.to(p, p.serverLevel(), p.getX() + 400, p.getY(), p.getZ(), p.getYRot(), p.getXRot());
             });
         });
         // Recién fundado: la hoguera, quien ha venido a ver y lo primero que aconseja la guía.
@@ -1348,7 +1402,7 @@ public final class ClientCheck {
         // Colocar un edificio: se ve entero antes de pagarlo.
         then(1, () -> server(p -> {
             ClanDebug.forget(p);
-            p.teleportTo(p.getX() + 300, p.getY(), p.getZ());
+            Landing.to(p, p.serverLevel(), p.getX() + 300, p.getY(), p.getZ(), p.getYRot(), p.getXRot());
         }));
         then(60, () -> {
             Clan clan = new Clan(mc.player.getUUID(), "");
@@ -1360,7 +1414,7 @@ public final class ClientCheck {
         });
         then(20, () -> photo(mc, "clan-colocar"));
         then(1, PlotPlacer::end);
-        then(1, () -> mc.options.renderDistance().set(4));
+        then(1, () -> see(mc, 4));
     }
 
     /** Pone algo en los datos que ve la pantalla, sin tocar los del servidor, y le hace la foto. */
@@ -1375,7 +1429,7 @@ public final class ClientCheck {
         });
         then(14, () -> {
             apply.run();
-            mc.getToastManager().clear();
+            mc.getToasts().clear();
         });
         then(1, () -> photo(mc, "gui-" + name));
         then(1, () -> mc.setScreen(null));
@@ -1458,7 +1512,7 @@ public final class ClientCheck {
             return arena != null;
         }, SITE_WAIT, () -> {
             if (arena == null) error("El Coliseo no se levanta");
-            mc.options.renderDistance().set(9);
+            see(mc, 9);
             server(p -> {
                 p.setGameMode(GameType.CREATIVE);
                 ColiseumTravel.bring(p);
@@ -1493,7 +1547,7 @@ public final class ClientCheck {
         when(drawn(mc), DRAW_WAIT, () -> photo(mc, "coliseo-pista"));
         then(1, () -> {
             inside(mc);
-            mc.options.renderDistance().set(4);
+            see(mc, 4);
             server(p -> {
                 p.serverLevel().getEntitiesOfClass(com.myhunterxh.entity.MentorEntity.class, p.getBoundingBox().inflate(30)).forEach(net.minecraft.world.entity.Entity::discard);
                 com.myhunterxh.nen.system.Sparring.remove(p.getUUID());
@@ -1504,7 +1558,7 @@ public final class ClientCheck {
     /** Una lección a medias, vista desde los ojos de quien aprende. */
     private static void lesson(Minecraft mc, Teacher t, String name) {
         then(5, () -> server(p -> {
-            NenMentor mentor = t.entity().create(p.serverLevel(), EntitySpawnReason.LOAD);
+            NenMentor mentor = t.entity().create(p.serverLevel());
             Vec3 at = p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(3));
             mentor.moveTo(at.x, p.getY(), at.z, p.getYRot() + 180, 0);
             p.serverLevel().addFreshEntity(mentor);
@@ -1594,7 +1648,7 @@ public final class ClientCheck {
             server(p -> {
                 p.server.setDifficulty(Difficulty.NORMAL, true); // en Pacífico no hay con quién pelear
                 for (int i = 0; i < 3; i++) {
-                    var foe = EntityType.HUSK.create(p.serverLevel(), EntitySpawnReason.EVENT);
+                    var foe = EntityType.HUSK.create(p.serverLevel());
                     foe.moveTo(p.getX() + 2.4 - 2.4 * i, p.getY(), p.getZ() + 5.5 + i % 2, 180, 0);
                     foe.setYHeadRot(180);
                     foe.setYBodyRot(180);
@@ -1724,13 +1778,13 @@ public final class ClientCheck {
 
     private static void screen(Minecraft mc, String name, Supplier<Screen> open) {
         then(4, () -> mc.setScreen(open.get()));
-        then(14, () -> { mc.getToastManager().clear(); }); // un aviso de receta taparía la esquina
+        then(14, () -> { mc.getToasts().clear(); }); // un aviso de receta taparía la esquina
         then(1, () -> photo(mc, "gui-" + name));
         then(1, () -> mc.setScreen(null));
     }
 
     private static void npc(ServerPlayer p, EntityType<WorldNpcEntity> type, double dx, double dz, float yaw, AbstractNenNpc.Posture posture) {
-        WorldNpcEntity e = type.create(p.serverLevel(), EntitySpawnReason.LOAD);
+        WorldNpcEntity e = type.create(p.serverLevel());
         e.moveTo(p.getX() + dx, p.getY(), p.getZ() + dz, yaw, 0.0F);
         e.setYHeadRot(yaw);
         e.setYBodyRot(yaw);
@@ -1745,7 +1799,7 @@ public final class ClientCheck {
 
     private static void inside(Minecraft mc) {
         mc.options.hideGui = false; // con la interfaz oculta no se dibujan las manos
-        mc.getToastManager().clear();
+        mc.getToasts().clear();
         mc.options.setCameraType(CameraType.FIRST_PERSON);
         mc.setCameraEntity(mc.player);
     }
@@ -1753,7 +1807,7 @@ public final class ClientCheck {
     /** Mira al jugador desde un punto a su alrededor, con una cámara puesta en un soporte que no existe en el mundo. */
     private static void outside(Minecraft mc, double dx, double dy, double dz) {
         mc.options.hideGui = true;
-        mc.getToastManager().clear();
+        mc.getToasts().clear();
         Vec3 at = mc.player.position().add(dx, dy - camera.getEyeHeight(), dz);
         Vec3 look = mc.player.position().add(0, 1.0, 0).subtract(at.add(0, camera.getEyeHeight(), 0));
         float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
@@ -1805,7 +1859,7 @@ public final class ClientCheck {
         try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
             for (int y = image.getHeight() / 7; y < image.getHeight() * 3 / 5; y++) {
                 for (int x = image.getWidth() / 5; x < image.getWidth() * 7 / 10; x++) {
-                    int c = image.getPixel(x, y);
+                    int c = Pixels.get(image, x, y);
                     if (Math.abs((c >> 16 & 255) - (color >> 16 & 255)) < 45 && Math.abs((c >> 8 & 255) - (color >> 8 & 255)) < 30
                             && Math.abs((c & 255) - (color & 255)) < 30) found++;
                 }
@@ -1818,6 +1872,7 @@ public final class ClientCheck {
         if (ERRORS.isEmpty()) MyHunterXH.LOGGER.info("CLIENTE OK");
         else MyHunterXH.LOGGER.error("CLIENTE con {} fallos", ERRORS.size());
         STEPS.clear();
+        if (mc.getSingleplayerServer() != null) ClosingWatch.start(mc.getSingleplayerServer(), "CLIENTE");
         mc.stop();
     }
 }

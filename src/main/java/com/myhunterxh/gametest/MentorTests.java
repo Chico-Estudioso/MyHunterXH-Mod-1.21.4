@@ -45,7 +45,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -78,7 +77,7 @@ public final class MentorTests {
         ServerPlayer p = MockPlayers.connect(helper.getLevel());
         p.setPos(helper.absoluteVec(new Vec3(3.5, 2, 3.5)));
         p.setGameMode(GameType.SURVIVAL);
-        p.setClientLoaded(true);
+        MockPlayers.ready(p);
         INenCapability cap = NenCapabilityProvider.get(p);
         cap.setNenUnlocked(true);
         cap.setNenType(type);
@@ -318,7 +317,7 @@ public final class MentorTests {
 
         void summon(Teacher t) {
             if (teacher != null) teacher.discard();
-            teacher = Objects.requireNonNull(t.entity().create(level, EntitySpawnReason.EVENT));
+            teacher = Objects.requireNonNull(t.entity().create(level));
             teacher.moveTo(middle.x, middle.y, middle.z, 0, 0);
             teacher.setPersistenceRequired();
             level.addFreshEntity(teacher);
@@ -331,7 +330,7 @@ public final class MentorTests {
 
         void strike(NenMentor who, float damage) {
             who.invulnerableTime = 0;
-            who.hurtServer(level, p.damageSources().playerAttack(p), damage);
+            who.hurt(p.damageSources().playerAttack(p), damage);
         }
 
         void act(Action what) { MentorActionPacket.act(p, teacher, what); }

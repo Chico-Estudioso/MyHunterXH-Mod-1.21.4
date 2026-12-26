@@ -79,7 +79,7 @@ public final class ModSounds {
      * entre versiones y mappings.
      */
     public static SoundEvent vanilla(String soundId) {
-        SoundEvent event = BuiltInRegistries.SOUND_EVENT.getValue(
+        SoundEvent event = BuiltInRegistries.SOUND_EVENT.get(
                 ResourceLocation.withDefaultNamespace(soundId));
         // Fallback a un sonido nulo no-crash si el ID no existe
         return event != null ? event : SoundEvent.createVariableRangeEvent(

@@ -6,8 +6,12 @@
     "WWW"
   ],
   "key": {
-    "W": "#minecraft:wool",
-    "G": "myhunterxh:nen_gem"
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "G": {
+      "item": "myhunterxh:nen_gem"
+    }
   },
   "result": {
     "id": "myhunterxh:hunter_robe",

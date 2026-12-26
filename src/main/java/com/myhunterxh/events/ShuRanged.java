@@ -119,7 +119,7 @@ public final class ShuRanged {
                 for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class,
                         new AABB(loc, loc).inflate(BURST_RADIUS),
                         e -> e.isAlive() && e != owner && e != primary)) {
-                    t.hurtServer(level, src, dmg);
+                    t.hurt(src, dmg);
                 }
                 level.sendParticles(net.minecraft.core.particles.ParticleTypes.SONIC_BOOM,
                         loc.x, loc.y, loc.z, 1, 0, 0, 0, 0);
@@ -136,7 +136,7 @@ public final class ShuRanged {
                         double d = t.distanceToSqr(struck);
                         if (d < best) { best = d; next = t; }
                     }
-                    if (next != null) next.hurtServer(level, src, dmg);
+                    if (next != null) next.hurt(src, dmg);
                 }
             }
             default -> { }

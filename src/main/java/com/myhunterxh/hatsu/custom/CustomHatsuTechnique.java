@@ -150,7 +150,7 @@ public class CustomHatsuTechnique extends HatsuTechnique {
                     NenBeam.cone(level, p, type, effRange, data.beamAngle(), dmg);
                     if (data.mirror()) behind(p, () -> {
                         NenBeam.inCone(p, effRange, data.beamAngle()).stream().filter(t -> !front.contains(t))
-                                .forEach(t -> t.hurtServer(level, p.damageSources().playerAttack(p), dmg));
+                                .forEach(t -> t.hurt(p.damageSources().playerAttack(p), dmg));
                         NenBeam.spray(level, p, type.getColor(), effRange, data.beamAngle(), null);
                     });
                     did = true;
@@ -163,7 +163,7 @@ public class CustomHatsuTechnique extends HatsuTechnique {
                     did = true;
                 }
                 case IMPACT -> {
-                    Aim.near(level, impact, 3.0, p).forEach(t -> t.hurtServer(level, p.damageSources().playerAttack(p), dmg));
+                    Aim.near(level, impact, 3.0, p).forEach(t -> t.hurt(p.damageSources().playerAttack(p), dmg));
                     NenImpact.apply(level, impact, type, p, dmg);
                     did = true;
                 }

@@ -254,6 +254,8 @@ final class ExpeditionCheck {
             BossCheck.dress(LEVEL, true);
             StoryDialogue.clear(p());
             expect.accept(ExpeditionAccess.refusal(p(), site.x, site.z) == null, "Expedición: no se puede entrar en " + realm.id);
+            load(site);
+            p().setNoGravity(false); // de pie de verdad: si no hay suelo, se tiene que notar
             stand(site, 0, 9);
             ExpeditionEvents.challenge(p(), site);
             expect.accept(trial() == null, "Expedición: la guarida de " + realm.id + " se abre sin sellos");
@@ -299,6 +301,7 @@ final class ExpeditionCheck {
             awake = false;
             expect.accept(cap().nameless().owns(tint), "Expedición: no se puede con " + realm.calamity + " despierta, o no da su color");
             expect.accept(p().getInventory().countItem(Mineral.ECOLITA.item()) > 0, "Expedición: " + realm.calamity + " despierta no da minerales");
+            hold(false);
         }));
     }
 
@@ -318,9 +321,12 @@ final class ExpeditionCheck {
         ServerPlayer p = p();
         ticks++;
         if (b == null || ticks > 5_000) {
+            if (!good && hits == 0) MyHunterXH.LOGGER.error("ISLA: se queda quieto en {}, a {} bloques del altar", p.blockPosition().toShortString(),
+                    (int) Math.sqrt(p.blockPosition().distSqr(new BlockPos(site.x, site.floor, site.z))));
             boolean won = awake ? cap().nameless().owns(Offering.tint(realm).id) : state().hasBreath(realm);
             MyHunterXH.LOGGER.info("ALIENTO {} {}: {} en {} s, {} golpes, llega a tener {} % de vida", realm.calamity, awake ? "despierta" : good ? "jugando" : "quieto",
                     won ? "gana" : "pierde", ticks / 20, hits, percent(low));
+            expect.accept(good || hits > 0, "Expedición: " + realm.calamity + " no le da a quien se queda quieto");
             expect.accept(!good || hits <= DODGED, "Expedición: " + realm.calamity + (awake ? " despierta" : "") + " da " + hits + " golpes a quien los esquiva todos");
             return true;
         }

@@ -1,5 +1,18 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "ingredients": [ "myhunterxh:boss_card", "myhunterxh:refined_nen_crystal", "myhunterxh:nen_gem" ],
-  "result": { "id": "myhunterxh:boss_card_pouf", "count": 1 }
+  "ingredients": [
+    {
+      "item": "myhunterxh:boss_card"
+    },
+    {
+      "item": "myhunterxh:refined_nen_crystal"
+    },
+    {
+      "item": "myhunterxh:nen_gem"
+    }
+  ],
+  "result": {
+    "id": "myhunterxh:boss_card_pouf",
+    "count": 1
+  }
 }

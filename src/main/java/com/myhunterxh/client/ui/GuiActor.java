@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -46,9 +45,9 @@ public final class GuiActor {
         }
         if (entity == null && !failed && mc.level != null) {
             try {
-                if (BuiltInRegistries.ENTITY_TYPE.getValue(
+                if (BuiltInRegistries.ENTITY_TYPE.get(
                         id.indexOf(':') < 0 ? MyHunterXH.id(id) : ResourceLocation.parse(id))
-                        .create(mc.level, EntitySpawnReason.LOAD) instanceof LivingEntity living) entity = living;
+                        .create(mc.level) instanceof LivingEntity living) entity = living;
                 if (entity instanceof AbstractNenNpc npc) {
                     npc.setPosture(posture);
                     if (posture == AbstractNenNpc.Posture.NONE) npc.triggerAnim("attack"); // se presenta con un golpe

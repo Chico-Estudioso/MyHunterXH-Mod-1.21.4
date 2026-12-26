@@ -3,13 +3,13 @@ package com.myhunterxh.hunt;
 import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.common.config.NenConfig;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.crafting.Ingredient;
 
+import java.util.List;
 import java.util.Map;
 
 /** Las cuatro armaduras de caza: con qué se hacen y cuál es su punto fuerte. */
@@ -32,9 +32,9 @@ public enum HuntSet {
 
     /** Solo para el aspecto, el sonido y con qué se repara: los números los pone la forja. */
     public ArmorMaterial material() {
-        return new ArmorMaterial(15, Map.of(ArmorType.HELMET, 1, ArmorType.CHESTPLATE, 1, ArmorType.LEGGINGS, 1, ArmorType.BOOTS, 1, ArmorType.BODY, 1),
-                15, SoundEvents.ARMOR_EQUIP_LEATHER, 0.0F, 0.0F, TagKey.create(Registries.ITEM, MyHunterXH.id("hunt_repair_" + id)),
-                ResourceKey.create(EquipmentAssets.ROOT_ID, MyHunterXH.id(id)));
+        return new ArmorMaterial(Map.of(ArmorItem.Type.HELMET, 1, ArmorItem.Type.CHESTPLATE, 1, ArmorItem.Type.LEGGINGS, 1, ArmorItem.Type.BOOTS, 1, ArmorItem.Type.BODY, 1),
+                15, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(TagKey.create(Registries.ITEM, MyHunterXH.id("hunt_repair_" + id))),
+                List.of(new ArmorMaterial.Layer(MyHunterXH.id(id))), 0.0F, 0.0F);
     }
 
     /** Lo que suma una pieza de esa letra a su punto fuerte: con las cuatro en SS, todo lo que da el conjunto. */

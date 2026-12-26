@@ -3,12 +3,12 @@ package com.myhunterxh.entity;
 import com.myhunterxh.boss.fight.BossBrain;
 import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.hatsu.Aim;
+import com.myhunterxh.hatsu.Dust;
 import com.myhunterxh.hatsu.HatsuImpact;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.hatsu.NenImpact;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.particle.AuraParticleOptions;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -356,7 +356,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
 
     private void spawnTrail(ServerLevel level) {
         int color = getColor();
-        level.sendParticles(new DustParticleOptions(color, 1.4F), getX(), getY(), getZ(), 4, 0.07, 0.07, 0.07, 0.0);
+        level.sendParticles(Dust.of(color, 1.4F), getX(), getY(), getZ(), 4, 0.07, 0.07, 0.07, 0.0);
         level.sendParticles(new AuraParticleOptions(color), getX(), getY(), getZ(), 1, 0.0, 0.0, 0.0, 0.0);
         if (powerSphere) {
             // Esfera de poder: núcleo grande + superficie de orbes; en vez del simple orbe de estela.
@@ -501,7 +501,7 @@ public class NenProjectile extends Projectile implements GeoEntity {
     private void strike(LivingEntity target, float amount) {
         if (amount <= 0.0F) return;
         if (volley) target.invulnerableTime = 0;
-        HatsuTechnique.asHatsu(technique, () -> target.hurtServer((ServerLevel) level(), damageSource(), amount));
+        HatsuTechnique.asHatsu(technique, () -> target.hurt(damageSource(), amount));
     }
 
     private DamageSource damageSource() {

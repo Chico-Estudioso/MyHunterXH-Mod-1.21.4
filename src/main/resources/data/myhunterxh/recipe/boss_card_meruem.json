@@ -1,5 +1,18 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "ingredients": [ "myhunterxh:boss_card", "myhunterxh:star_fragment", "myhunterxh:aura_gem" ],
-  "result": { "id": "myhunterxh:boss_card_meruem", "count": 1 }
+  "ingredients": [
+    {
+      "item": "myhunterxh:boss_card"
+    },
+    {
+      "item": "myhunterxh:star_fragment"
+    },
+    {
+      "item": "myhunterxh:aura_gem"
+    }
+  ],
+  "result": {
+    "id": "myhunterxh:boss_card_meruem",
+    "count": 1
+  }
 }

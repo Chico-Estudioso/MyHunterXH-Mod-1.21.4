@@ -1,5 +1,18 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "ingredients": [ "myhunterxh:boss_card", "myhunterxh:raw_nen_crystal", "myhunterxh:raw_nen_crystal" ],
-  "result": { "id": "myhunterxh:boss_card_hisoka", "count": 1 }
+  "ingredients": [
+    {
+      "item": "myhunterxh:boss_card"
+    },
+    {
+      "item": "myhunterxh:raw_nen_crystal"
+    },
+    {
+      "item": "myhunterxh:raw_nen_crystal"
+    }
+  ],
+  "result": {
+    "id": "myhunterxh:boss_card_hisoka",
+    "count": 1
+  }
 }

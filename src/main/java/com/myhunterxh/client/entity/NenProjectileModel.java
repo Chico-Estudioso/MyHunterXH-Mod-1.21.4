@@ -4,7 +4,6 @@ import com.myhunterxh.MyHunterXH;
 import com.myhunterxh.entity.NenProjectile;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.GeoRenderer;
 
 /**
  * Modelo GeckoLib del <b>orbe de aura</b> del proyectil de Nen: una gema facetada low-poly que gira
@@ -30,7 +29,7 @@ public class NenProjectileModel extends GeoModel<NenProjectile> {
     private static final ResourceLocation ANIMATION = MyHunterXH.id("animations/entity/nen_orb.animation.json");
 
     @Override
-    public ResourceLocation getModelResource(NenProjectile animatable, GeoRenderer<NenProjectile> renderer) {
+    public ResourceLocation getModelResource(NenProjectile animatable) {
         return switch (animatable.getShape()) {
             case "disc" -> DISC;
             case "bomb" -> BOMB;
@@ -43,7 +42,7 @@ public class NenProjectileModel extends GeoModel<NenProjectile> {
     }
 
     @Override
-    public ResourceLocation getTextureResource(NenProjectile animatable, GeoRenderer<NenProjectile> renderer) {
+    public ResourceLocation getTextureResource(NenProjectile animatable) {
         // Tinte por color: cada tipo de Nen tiene su color fijo (ver NenType). Textura ya coloreada.
         return switch (animatable.getColor() & 0xFFFFFF) {
             case 0xFFD700 -> TEX_ENHANCER;

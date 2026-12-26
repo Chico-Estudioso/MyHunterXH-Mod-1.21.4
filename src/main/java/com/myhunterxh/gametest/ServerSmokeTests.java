@@ -20,8 +20,8 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -56,8 +56,8 @@ public final class ServerSmokeTests {
     }
 
     private static void checkLevel(GameTestHelper helper, Supplier<EntityType<WorldNpcEntity>> type, int level) {
-        WorldNpcEntity npc = type.get().spawn(helper.getLevel(), helper.absolutePos(new BlockPos(3, 1, 3)),
-                EntitySpawnReason.EVENT);
+        WorldNpcEntity npc = type.get().spawn(helper.getLevel(), helper.absolutePos(new BlockPos(3, 2, 3)),
+                MobSpawnType.EVENT);
         if (npc == null) {
             helper.fail("No aparece: " + type.get());
             return;

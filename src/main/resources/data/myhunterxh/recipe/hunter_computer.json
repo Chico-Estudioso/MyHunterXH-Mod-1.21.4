@@ -1,11 +1,26 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": [ "IRI", "GNG", "III" ],
+  "pattern": [
+    "IRI",
+    "GNG",
+    "III"
+  ],
   "key": {
-    "I": "minecraft:iron_ingot",
-    "R": "minecraft:redstone",
-    "G": "minecraft:glass",
-    "N": "myhunterxh:nen_gem"
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "N": {
+      "item": "myhunterxh:nen_gem"
+    }
   },
-  "result": { "id": "myhunterxh:hunter_computer", "count": 1 }
+  "result": {
+    "id": "myhunterxh:hunter_computer",
+    "count": 1
+  }
 }

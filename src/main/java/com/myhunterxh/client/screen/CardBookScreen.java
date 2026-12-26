@@ -15,7 +15,6 @@ import com.myhunterxh.common.registry.ModSounds;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.UseCardPacket;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -195,7 +194,7 @@ public class CardBookScreen extends NenScreen {
     }
 
     private static void layer(GuiGraphics g, ResourceLocation texture, int x, int y, int size, int tint) {
-        g.blit(RenderType::guiTextured, texture, x, y, 0, 0, size, size, 32, 32, 32, 32, tint);
+        NenUI.image(g, texture, x, y, size, size, 0, 0, 32, 32, 32, 32, tint);
     }
 
     private int sideX() { return left() + W - SIDE - 8; }

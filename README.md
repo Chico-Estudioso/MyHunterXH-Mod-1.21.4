@@ -1,6 +1,6 @@
-# MyHunterXH — Mod de Hunter × Hunter para Minecraft (NeoForge 1.21.4)
+# MyHunterXH — Mod de Hunter × Hunter para Minecraft (NeoForge 1.21.1)
 
-Un mod de Minecraft (**NeoForge 1.21.4**) que recrea el sistema de **Nen** de *Hunter × Hunter*:
+Un mod de Minecraft (**NeoForge 1.21.1**) que recrea el sistema de **Nen** de *Hunter × Hunter*:
 conviértete en Cazador, despierta tu aura, sube de rango y domina técnicas propias. El mod apuesta por
 mantener la esencia **vanilla** de Minecraft y añadir sistemas encima (efectos 3D **opcionales**).
 
@@ -60,7 +60,7 @@ El mod está en desarrollo activo. El **mapa completo y el estado al día** de t
 
 ## Dependencias
 
-- **NeoForge** 21.4.x (Minecraft 1.21.4).
+- **NeoForge** 21.1.x (Minecraft 1.21.1).
 - **GeckoLib** 4.8.x (modelos/animaciones — obligatoria).
 - **JEI** (opcional, visor de recetas).
 

@@ -88,7 +88,7 @@ public final class MineralVeins {
         int x = at.getMinBlockX() + 2 + random.nextInt(12), z = at.getMinBlockZ() + 2 + random.nextInt(12);
         int low, high;
         switch (m) {
-            case ECOLITA -> { low = level.getMinY() + 6; high = -20; }
+            case ECOLITA -> { low = level.getMinBuildHeight() + 6; high = -20; }
             case BRASALMA -> { low = 8; high = 116; }
             case VACUITA -> {
                 if ((double) x * x + (double) z * z < (double) OUTER_END * OUTER_END) return null;

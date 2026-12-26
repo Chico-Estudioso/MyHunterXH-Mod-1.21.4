@@ -7,7 +7,7 @@ import com.myhunterxh.story.underworld.UnderworldStory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -24,16 +24,16 @@ public class AuraEyeItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (!(player instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (!(player instanceof ServerPlayer p)) return InteractionResultHolder.success(player.getItemInHand(hand));
         INenCapability cap = NenCapabilityProvider.get(p);
         String refusal = refusal(p, cap);
         if (refusal != null) {
             p.displayClientMessage(Component.literal(refusal), true);
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
         AuraEye.open(p, cap);
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
     /** Por qué no se puede usar ahora, o null si se puede. */

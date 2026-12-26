@@ -6,8 +6,8 @@ import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.MentorEntity;
 import com.myhunterxh.entity.WorldNpcEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -43,8 +43,8 @@ public final class ModSpawns {
     }
 
     /** Sin techo encima (los árboles no cuentan). Solo se mira en el mundo normal y para quien aparece por su cuenta. */
-    public static boolean isOpen(ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos) {
-        if (reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION || level.getLevel().dimension() != Level.OVERWORLD) return true;
+    public static boolean isOpen(ServerLevelAccessor level, MobSpawnType reason, BlockPos pos) {
+        if (reason != MobSpawnType.NATURAL && reason != MobSpawnType.CHUNK_GENERATION || level.getLevel().dimension() != Level.OVERWORLD) return true;
         return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) <= pos.getY();
     }
 }

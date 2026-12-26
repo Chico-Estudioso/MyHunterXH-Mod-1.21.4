@@ -1,5 +1,15 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "ingredients": [ "myhunterxh:nen_gem", "minecraft:gold_nugget" ],
-  "result": { "id": "myhunterxh:nen_imbued_token", "count": 1 }
+  "ingredients": [
+    {
+      "item": "myhunterxh:nen_gem"
+    },
+    {
+      "item": "minecraft:gold_nugget"
+    }
+  ],
+  "result": {
+    "id": "myhunterxh:nen_imbued_token",
+    "count": 1
+  }
 }

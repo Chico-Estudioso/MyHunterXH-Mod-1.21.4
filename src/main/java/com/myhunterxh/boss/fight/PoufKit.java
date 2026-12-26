@@ -8,7 +8,7 @@ import com.myhunterxh.nen.capability.INenCapability;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -113,7 +113,7 @@ final class PoufKit extends BossKit {
                 b.boss.setPos(at);
                 continue;
             }
-            MentorEntity copy = ModEntities.POUF.get().spawn(b.level, BlockPos.containing(at), EntitySpawnReason.EVENT);
+            MentorEntity copy = ModEntities.POUF.get().spawn(b.level, BlockPos.containing(at), MobSpawnType.EVENT);
             if (copy == null) continue;
             copy.setPos(at);
             copy.setNoAi(true);

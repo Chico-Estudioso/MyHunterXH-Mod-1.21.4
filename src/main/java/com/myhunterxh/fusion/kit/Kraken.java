@@ -115,7 +115,7 @@ public final class Kraken extends PairKit {
             f.say("no_block");
             return false;
         }
-        Vec3 at = hit.getLocation(), out = Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i());
+        Vec3 at = hit.getLocation(), out = Vec3.atLowerCornerOf(hit.getDirection().getNormal());
         if (traps.size() >= TRAPS) f.stop(traps.getFirst());
         Job trap = new Job() {
             @Override

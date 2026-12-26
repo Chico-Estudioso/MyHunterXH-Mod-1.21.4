@@ -1,9 +1,20 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": [ "nnn", "nGn", "nnn" ],
+  "pattern": [
+    "nnn",
+    "nGn",
+    "nnn"
+  ],
   "key": {
-    "n": "minecraft:iron_nugget",
-    "G": "myhunterxh:nen_gem"
+    "n": {
+      "item": "minecraft:iron_nugget"
+    },
+    "G": {
+      "item": "myhunterxh:nen_gem"
+    }
   },
-  "result": { "id": "myhunterxh:aura_lantern", "count": 1 }
+  "result": {
+    "id": "myhunterxh:aura_lantern",
+    "count": 1
+  }
 }

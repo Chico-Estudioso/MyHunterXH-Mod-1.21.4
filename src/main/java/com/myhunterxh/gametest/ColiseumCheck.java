@@ -172,6 +172,7 @@ final class ColiseumCheck {
         MyHunterXH.LOGGER.info("COLISEO en {} {} {}, a {} bloques de la aparición, en {}: escalones {}, desnivel {}", site.getX(), site.getY(), site.getZ(),
                 (int) Math.hypot(site.getX() - spawn.getX(), site.getZ() - spawn.getZ()), level.getBiome(site).unwrapKey().map(b -> b.location().getPath()).orElse("?"), cliff, most);
         expect.accept(cliff < 40, "Coliseo: hay " + cliff + " cortes alrededor de la explanada"); // un árbol o dos cuentan
+        expect.accept(most <= 24, "Coliseo: la explanada queda a " + most + " bloques del terreno de al lado");
     }
 
     /** No se le puede quitar un bloque ni a mano ni a explosiones. */
@@ -214,7 +215,7 @@ final class ColiseumCheck {
     private static void dress(int level) {
         p.server.setDifficulty(Difficulty.NORMAL, true);
         p.setGameMode(GameType.SURVIVAL);
-        p.setClientLoaded(true);
+        MockPlayers.ready(p);
         p.removeAllEffects();
         Item[] gear = level >= 23 ? new Item[] {Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS, Items.DIAMOND_SWORD}
                 : new Item[] {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS, Items.IRON_SWORD};

@@ -95,7 +95,7 @@ public final class CustomHatsuCast {
         com.myhunterxh.prestige.Keepsakes.herald(p, cap, tech.data().name(), tech.data().accentColor());
         for (Counterpart c : tech.data().counterparts()) {
             switch (c) {
-                case SELF_DAMAGE -> p.hurtServer(lvl, p.damageSources().magic(), 4.0F);
+                case SELF_DAMAGE -> p.hurt(p.damageSources().magic(), 4.0F);
                 case KNOCKBACK_SELF -> {
                     Vec3 back = p.getLookAngle().scale(-0.8);
                     p.push(back.x, 0.2, back.z);
@@ -116,7 +116,7 @@ public final class CustomHatsuCast {
                     cap.setHatsuCooldown(k, 100);
                 }
                 case LONG_COOLDOWN -> cap.setHatsuCooldown(tech.id(), cap.getHatsuCooldown(tech.id()) + 100);
-                case FRIENDLY_FIRE -> p.hurtServer(lvl, p.damageSources().magic(), 2.0F); // riesgo de tu propio efecto
+                case FRIENDLY_FIRE -> p.hurt(p.damageSources().magic(), 2.0F); // riesgo de tu propio efecto
                 case ANNOUNCE -> {
                     p.addEffect(new MobEffectInstance(MobEffects.GLOWING, 40, 0)); // te delata un instante
                     p.displayClientMessage(Component.translatable("hatsu.myhunterxh.custom.announced",

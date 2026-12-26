@@ -44,7 +44,7 @@ neoForge {
             gameDirectory = project.file('run-island')
             systemProperty 'myhunterxh.islandCheck', 'true'
         }
-        // Solo para la CI: arranca el cliente en una pantalla virtual, hace fotos y sale. Con -Pfotos=pantallas|mundo|guaridas, solo esa parte.
+        // Solo para la CI: arranca el cliente en una pantalla virtual, hace fotos y sale. Con -Pfotos=pantallas|mundo|guaridas|cierre, solo esa parte.
         clientCheck {
             client()
             gameDirectory = project.file('run-client')
@@ -90,8 +90,7 @@ dependencies {
     // GeckoLib 4 - animaciones de entidades (importado desde ya para entidades futuras)
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
 
-    // El NenBook usa una GUI propia (NenGuideScreen): Patchouli no tiene release
-    // para NeoForge 1.21.4 (la linea 1.21 solo cubre 1.21-1.21.1).
+    // El NenBook usa una GUI propia (NenGuideScreen), no Patchouli.
 
     // JEI - visor de recetas/items. Compilamos contra la API; en ejecucion se carga el
     // mod completo si esta presente (dependencia opcional, ver neoforge.mods.toml).
@@ -122,6 +121,7 @@ tasks.named('processResources', ProcessResources).configure {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xmaxerrs' << '10000'
 }
 
 publishing {

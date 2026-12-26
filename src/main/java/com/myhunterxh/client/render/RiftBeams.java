@@ -35,7 +35,7 @@ public final class RiftBeams {
         double dx = at.getInt("x") + 0.5 - cam.x, dz = at.getInt("z") + 0.5 - cam.z, far = Math.hypot(dx, dz);
         if (far < 0.1) return;
         double most = Math.max(48, mc.options.getEffectiveRenderDistance() * 16 * 0.75), shown = Math.min(far, most);
-        float scale = (float) (shown / far), time = (mc.level.getGameTime() % 24_000 + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false)) * 0.05F;
+        float scale = (float) (shown / far), time = (mc.level.getGameTime() % 24_000 + mc.getTimer().getGameTimeDeltaPartialTick(false)) * 0.05F;
         // Lejos no se vería de fino que es: nunca menos de un ancho.
         // Y de cerca se afina y se apaga: la prueba se pelea ahí mismo y taparía la mitad de la pantalla.
         float near = (float) Math.clamp((far - 6) / 20, 0, 1), thin = 0.3F + 0.7F * near, light = 0.4F + 0.6F * near;

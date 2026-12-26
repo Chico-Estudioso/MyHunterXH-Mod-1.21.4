@@ -102,7 +102,7 @@ public final class AttributeBonuses {
         float damage = NenConfig.COMMON.attrKoCrackDamage.get().floatValue();
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(radius),
                 e -> e != p && e != target && e.isAlive() && isHostileTo(e, p))) {
-            e.hurtServer(level, p.damageSources().indirectMagic(p, p), damage);
+            e.hurt(p.damageSources().indirectMagic(p, p), damage);
         }
     }
 

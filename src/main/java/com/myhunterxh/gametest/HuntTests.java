@@ -52,7 +52,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -93,7 +92,7 @@ public final class HuntTests {
         ServerPlayer p = MockPlayers.connect(helper.getLevel());
         p.setPos(helper.absoluteVec(new Vec3(3.5, 2, 3.5)));
         p.setGameMode(GameType.SURVIVAL);
-        p.setClientLoaded(true);
+        MockPlayers.ready(p);
         INenCapability cap = NenCapabilityProvider.get(p);
         cap.setNenUnlocked(true);
         cap.setNenType(NenType.ENHANCER);
@@ -226,7 +225,7 @@ public final class HuntTests {
     }
 
     private static Cow cow(GameTestHelper helper) {
-        Cow cow = EntityType.COW.create(helper.getLevel(), EntitySpawnReason.LOAD);
+        Cow cow = EntityType.COW.create(helper.getLevel());
         cow.setPos(helper.absoluteVec(new Vec3(5, 2, 5)));
         cow.setNoAi(true);
         helper.getLevel().addFreshEntity(cow);
@@ -236,7 +235,7 @@ public final class HuntTests {
     private static void slay(ServerPlayer p, LivingEntity prey) {
         for (int i = 0; i < 200 && prey.isAlive(); i++) {
             prey.invulnerableTime = 0;
-            prey.hurtServer(p.serverLevel(), p.damageSources().playerAttack(p), 4.0F);
+            prey.hurt(p.damageSources().playerAttack(p), 4.0F);
         }
         if (prey.isAlive()) throw new IllegalStateException("No cae " + prey);
     }
@@ -361,7 +360,7 @@ public final class HuntTests {
             StringBuilder line = new StringBuilder();
             for (int level : new int[] {30, 45, 60, 80, 100}) {
                 at(p, level);
-                AlphaEntity alpha = ModEntities.ALPHAS.get(kind).get().create(helper.getLevel(), EntitySpawnReason.EVENT);
+                AlphaEntity alpha = ModEntities.ALPHAS.get(kind).get().create(helper.getLevel());
                 alpha.setPos(helper.absoluteVec(new Vec3(5, 2, 5)));
                 alpha.setNoAi(true);
                 helper.getLevel().addFreshEntity(alpha);
@@ -370,13 +369,13 @@ public final class HuntTests {
                 if (Math.abs(seen.maxHealth() - book.maxHealth()) > 0.1F) wrong.add(kind + ": el Bestiario dice " + book.maxHealth() + " de vida y tiene " + seen.maxHealth());
                 p.setHealth(p.getMaxHealth());
                 p.invulnerableTime = 0;
-                p.hurtServer(helper.getLevel(), p.damageSources().mobAttack(alpha), (float) alpha.getAttributeValue(Attributes.ATTACK_DAMAGE));
+                p.hurt(p.damageSources().mobAttack(alpha), (float) alpha.getAttributeValue(Attributes.ATTACK_DAMAGE));
                 double bite = (p.getMaxHealth() - p.getHealth()) / p.getMaxHealth();
                 p.setHealth(p.getMaxHealth());
                 int blows = 0;
                 while (alpha.isAlive() && blows < 200) {
                     alpha.invulnerableTime = 0;
-                    alpha.hurtServer(helper.getLevel(), p.damageSources().playerAttack(p), (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE));
+                    alpha.hurt(p.damageSources().playerAttack(p), (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE));
                     blows++;
                 }
                 line.append(String.format(Locale.ROOT, " | con %d: nivel %d, %.0f de vida, %d golpes, quita %.1f %%", level, alpha.alphaLevel(), alpha.getMaxHealth(), blows, 100 * bite));
@@ -396,7 +395,7 @@ public final class HuntTests {
     public static void anAlphaFightsBack(GameTestHelper helper) {
         ServerPlayer p = player(helper);
         at(p, 60);
-        AlphaEntity alpha = ModEntities.ALPHAS.get(AlphaKind.TIGER).get().create(helper.getLevel(), EntitySpawnReason.EVENT);
+        AlphaEntity alpha = ModEntities.ALPHAS.get(AlphaKind.TIGER).get().create(helper.getLevel());
         alpha.setPos(helper.absoluteVec(new Vec3(5.5, 2, 5.5)));
         helper.getLevel().addFreshEntity(alpha);
         helper.onEachTick(() -> {
@@ -437,8 +436,7 @@ public final class HuntTests {
         }
         for (HuntSet set : HuntSet.values()) {
             keys.addAll(List.of(set.key(), set.key() + ".short"));
-            art.addAll(List.of("equipment/" + set.id + ".json", "textures/entity/equipment/humanoid/" + set.id + ".png",
-                    "textures/entity/equipment/humanoid_leggings/" + set.id + ".png"));
+            art.addAll(List.of("textures/models/armor/" + set.id + "_layer_1.png", "textures/models/armor/" + set.id + "_layer_2.png"));
         }
         for (Wound w : Wound.values()) keys.add(w.key());
         for (HarvestGame g : HarvestGame.values()) keys.addAll(List.of(g.key(), g.key() + ".how", g.key() + ".do"));
@@ -446,7 +444,7 @@ public final class HuntTests {
         for (Prey.Kind k : Prey.Kind.values()) keys.add("hunt.myhunterxh.kind." + k.name().toLowerCase(Locale.ROOT));
         for (AlphaKind a : AlphaKind.values()) {
             keys.addAll(List.of("entity.myhunterxh." + a.id, "item.myhunterxh." + a.id + "_spawn_egg"));
-            art.add("items/" + a.id + "_spawn_egg.json");
+            art.add("models/item/" + a.id + "_spawn_egg.json");
             if (Bestiary.byId(a.id) == null) missing.add(a.id + " (Bestiario)");
         }
         JsonObject es = json("lang/es_es.json"), en = json("lang/en_us.json");

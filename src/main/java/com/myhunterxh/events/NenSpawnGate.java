@@ -15,7 +15,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -45,8 +45,8 @@ public final class NenSpawnGate {
 
     @SubscribeEvent
     public static void onFinalizeSpawn(final FinalizeSpawnEvent event) {
-        EntitySpawnReason reason = event.getSpawnType();
-        if (reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION) return;
+        MobSpawnType reason = event.getSpawnType();
+        if (reason != MobSpawnType.NATURAL && reason != MobSpawnType.CHUNK_GENERATION) return;
 
         // Un combate con un jefe es entre dos: en su arena no aparece nadie más.
         if (ArenaGuard.inRoom(event.getEntity().level(), event.getX(), event.getY(), event.getZ())) {

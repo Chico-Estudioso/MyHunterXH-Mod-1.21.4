@@ -12,8 +12,8 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.nen.system.NenProgression;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
@@ -52,9 +52,9 @@ public final class IslandFoes {
     }
 
     /** Al aparecer por sí solo: lejos de los lugares seguros y sin amontonarse. */
-    public static boolean canAppear(WorldNpcEntity foe, EntitySpawnReason reason) {
+    public static boolean canAppear(WorldNpcEntity foe, MobSpawnType reason) {
         if (IslandSite.near(foe.getX(), foe.getZ(), SITE_MARGIN) != null) return false;
-        if (reason != EntitySpawnReason.NATURAL) return true;
+        if (reason != MobSpawnType.NATURAL) return true;
         // Dos topos: que no haya grupos grandes y que no se llene toda la zona.
         return around(foe, NEARBY) < NenConfig.COMMON.islandMaxFoes.get() && around(foe, AREA) < NenConfig.COMMON.islandMaxFoesArea.get();
     }

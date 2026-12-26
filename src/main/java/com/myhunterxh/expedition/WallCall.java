@@ -148,6 +148,6 @@ public final class WallCall {
     }
 
     private static void glow(ServerPlayer p, ContinentSite door, int strength) {
-        p.serverLevel().sendParticles(p, ParticleTypes.GLOW, true, true, door.x + 0.5, door.floor + 6, door.z + 0.5, 30 * strength, 5, 5, 5, 0.05);
+        p.serverLevel().sendParticles(p, ParticleTypes.GLOW, true, door.x + 0.5, door.floor + 6, door.z + 0.5, 30 * strength, 5, 5, 5, 0.05);
     }
 }

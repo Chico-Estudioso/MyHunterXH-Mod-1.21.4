@@ -7,6 +7,7 @@ import com.myhunterxh.client.hud.AuraParticleHandler;
 import com.myhunterxh.client.screen.HatsuLoadoutScreen;
 import com.myhunterxh.common.registry.ModCapabilities;
 import com.myhunterxh.common.config.NenConfig;
+import com.myhunterxh.hatsu.Dust;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.items.NenImbuedItem;
 import com.myhunterxh.nen.NenType;
@@ -296,7 +297,7 @@ public final class NenClientGameEvents {
             long gt = mc.level.getGameTime();
             if (NenImbuedItem.isImbued(held, gt) && gt % 3 == 0) {
                 NenType nt = NenImbuedItem.imbuedType(held);
-                DustParticleOptions dust = new DustParticleOptions(nt.getColor(), 0.8F);
+                DustParticleOptions dust = Dust.of(nt.getColor(), 0.8F);
                 Vec3 pos = mc.player.getEyePosition().subtract(0, 0.6, 0)
                         .add(mc.player.getLookAngle().scale(0.5));
                 mc.level.addParticle(dust, pos.x, pos.y, pos.z,

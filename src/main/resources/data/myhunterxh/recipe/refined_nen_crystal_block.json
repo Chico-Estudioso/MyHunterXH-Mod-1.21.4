@@ -1,6 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": [ "RRR", "RRR", "RRR" ],
-  "key": { "R": "myhunterxh:refined_nen_crystal" },
-  "result": { "id": "myhunterxh:refined_nen_crystal_block", "count": 1 }
+  "pattern": [
+    "RRR",
+    "RRR",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "myhunterxh:refined_nen_crystal"
+    }
+  },
+  "result": {
+    "id": "myhunterxh:refined_nen_crystal_block",
+    "count": 1
+  }
 }

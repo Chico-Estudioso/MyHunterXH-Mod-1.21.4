@@ -11,7 +11,6 @@ import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import com.myhunterxh.network.PrestigeSyncPacket;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -103,7 +102,7 @@ public final class PrestigeEvents {
     private static void repair(ServerPlayer p) {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack worn = p.getItemBySlot(slot);
-            if (worn.isDamaged() && worn.has(DataComponents.REPAIRABLE)) worn.setDamageValue(worn.getDamageValue() - 1);
+            if (worn.isDamaged()) worn.setDamageValue(worn.getDamageValue() - 1);
         }
     }
 
@@ -122,7 +121,7 @@ public final class PrestigeEvents {
     /** En lo que se convierte en un horno, o lo mismo si no se funde. */
     public static ItemStack smelt(ServerLevel level, ItemStack raw) {
         SingleRecipeInput in = new SingleRecipeInput(raw);
-        ItemStack out = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, in, level)
+        ItemStack out = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, in, level)
                 .map(r -> r.value().assemble(in, level.registryAccess())).orElse(ItemStack.EMPTY);
         return out.isEmpty() ? raw : out.copyWithCount(out.getCount() * raw.getCount());
     }

@@ -5,28 +5,29 @@ import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.hatsu.CastFocus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.world.entity.HumanoidArm;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /** La energía sobre el cuerpo del jugador: sale de la mano de verdad, esté donde esté la postura. */
-public final class CastEnergyLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
+public final class CastEnergyLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
-    public CastEnergyLayer(RenderLayerParent<PlayerRenderState, PlayerModel> parent) {
+    public CastEnergyLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
         super(parent);
     }
 
     @Override
-    public void render(PoseStack pose, MultiBufferSource buffers, int light, PlayerRenderState state, float yRot, float xRot) {
-        CastPoses.Frame f = state.getRenderData(PlayerPoser.FRAME);
-        if (f == null || f.energy() <= 0.0F && f.flash() <= 0.0F || state.isInvisible || !NenConfig.COMMON.enable3dModels.get()
+    public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float walk, float walkSpeed, float partial, float age,
+                       float headYaw, float headPitch) {
+        CastPoses.Frame f = CastPoses.frame(player, partial);
+        if (f == null || f.energy() <= 0.0F && f.flash() <= 0.0F || player.isInvisible() || !NenConfig.COMMON.enable3dModels.get()
                 || !NenConfig.COMMON.enable3dChargeOrb.get()) return;
         Quaternionf camera = Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation();
-        HumanoidArm main = state.mainArm;
+        HumanoidArm main = player.getMainArm();
         float unit = scaleOf(pose);
 
         CastFocus focus = f.focus();
@@ -50,7 +51,7 @@ public final class CastEnergyLayer extends RenderLayer<PlayerRenderState, Player
             default -> EnergyRenderer.draw(buffers, hand(pose, main, 10.0F), camera, unit, f);
         }
 
-        if (f.bodyPose() != null && !state.isPassenger) {
+        if (f.bodyPose() != null && !player.isPassenger()) {
             // A los pies: aquí la pila está en el espacio del modelo, con el suelo en y = 1,501.
             pose.pushPose();
             pose.translate(0.0F, 1.501F, 0.0F);

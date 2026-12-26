@@ -19,7 +19,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -255,7 +255,7 @@ public final class HunterExam {
             int dx = (int) (Math.cos(angle) * 10);
             int dz = (int) (Math.sin(angle) * 10);
             BlockPos pos = c.offset(dx, 0, dz);
-            CandidateEntity mob = ModEntities.CANDIDATE.get().spawn(level, pos, EntitySpawnReason.EVENT);
+            CandidateEntity mob = ModEntities.CANDIDATE.get().spawn(level, pos, MobSpawnType.EVENT);
             if (mob != null) {
                 mob.applyWaveScaling(wave);
                 mob.setTarget(player);
@@ -321,7 +321,7 @@ public final class HunterExam {
             BlockPos pos = session.arenaCenter != null
                     ? session.arenaCenter.offset(0, 0, 6)
                     : player.blockPosition().relative(player.getDirection(), 3);
-            NeteroEntity netero = ModEntities.NETERO.get().spawn(level, pos, EntitySpawnReason.EVENT);
+            NeteroEntity netero = ModEntities.NETERO.get().spawn(level, pos, MobSpawnType.EVENT);
             if (netero != null) {
                 netero.setTarget(player);
                 session.neteroId = netero.getUUID();

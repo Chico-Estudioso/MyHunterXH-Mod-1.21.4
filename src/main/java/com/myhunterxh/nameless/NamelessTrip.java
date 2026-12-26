@@ -3,6 +3,7 @@ package com.myhunterxh.nameless;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModItems;
 import com.myhunterxh.common.registry.ModSounds;
+import com.myhunterxh.dimension.Landing;
 import com.myhunterxh.dimension.Nameless;
 import com.myhunterxh.dimension.nameless.NamelessShape;
 import com.myhunterxh.dimension.nameless.NamelessShape.Rift;
@@ -26,7 +27,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Relative;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -34,7 +34,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /** Entrar, salir, volver a un ancla y levantarse después de caer. También, lo que se pulsa en la Brújula sin Norte. */
@@ -174,7 +173,7 @@ public final class NamelessTrip {
     private static void move(ServerPlayer p, ServerLevel to, double x, double y, double z, float yaw) {
         p.serverLevel().sendParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 60, 0.4, 0.8, 0.4, 0.1);
         p.stopRiding();
-        p.teleportTo(to, x, y, z, Set.<Relative>of(), yaw, 0, true);
+        Landing.to(p, to, x, y, z, yaw, 0);
         p.resetFallDistance();
         p.playNotifySound(ModSounds.vanilla("block.portal.travel"), SoundSource.PLAYERS, 0.25F, 1.6F);
         NEAR.remove(p.getUUID());

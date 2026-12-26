@@ -1,5 +1,15 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "ingredients": [ "minecraft:glass_bottle", "myhunterxh:nen_gem" ],
-  "result": { "id": "myhunterxh:aura_vial", "count": 1 }
+  "ingredients": [
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "item": "myhunterxh:nen_gem"
+    }
+  ],
+  "result": {
+    "id": "myhunterxh:aura_vial",
+    "count": 1
+  }
 }

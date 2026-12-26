@@ -3,9 +3,9 @@ package com.myhunterxh.hatsu;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModEffects;
 import com.myhunterxh.entity.NenMentor;
+import com.myhunterxh.hatsu.Dust;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -65,7 +65,7 @@ public final class NenControl {
             t.push(v.x, Math.min(0.4, v.y + 0.1), v.z);
             t.hurtMarked = true;
         }
-        level.sendParticles(new DustParticleOptions(color, 1.4F),
+        level.sendParticles(Dust.of(color, 1.4F),
                 center.x, center.y + 0.5, center.z, 30, radius * 0.4, 0.4, radius * 0.4, 0.02);
     }
 
@@ -76,7 +76,7 @@ public final class NenControl {
             bind(t, durationTicks);
             t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, durationTicks, 1));
         }
-        level.sendParticles(new DustParticleOptions(color, 1.3F),
+        level.sendParticles(Dust.of(color, 1.3F),
                 pos.x, pos.y + 0.3, pos.z, 40, radius * 0.5, 0.2, radius * 0.5, 0.0);
     }
 }

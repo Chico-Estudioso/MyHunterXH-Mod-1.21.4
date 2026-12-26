@@ -19,6 +19,17 @@ public final class NenClientModEvents {
 
     private NenClientModEvents() {}
 
+    private static java.util.List<net.minecraft.world.item.Item> imbuable() {
+        java.util.List<net.minecraft.world.item.Item> all = new java.util.ArrayList<>();
+        for (String material : new String[] {"wooden", "stone", "iron", "golden", "diamond", "netherite"}) {
+            for (String tool : new String[] {"sword", "pickaxe", "axe", "shovel", "hoe"}) {
+                all.add(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(material + "_" + tool)));
+            }
+        }
+        all.add(com.myhunterxh.common.registry.ModItems.NEN_IMBUED_TOKEN.get());
+        return all;
+    }
+
     @SubscribeEvent
     public static void onRegisterSkies(final net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent event) {
         event.register(MyHunterXH.id("sin_nombre"), new com.myhunterxh.client.render.NamelessSky());
@@ -89,36 +100,22 @@ public final class NenClientModEvents {
                 com.myhunterxh.client.particle.WaveParticle.Provider::new);
     }
 
-    /** Animaciones del jugador: se leen al arrancar y al recargar recursos. */
+    /** Lo que lleva aura de alguien se tiñe de su color: las herramientas de Minecraft y la ficha imbuida. */
     @SubscribeEvent
-    public static void onReloadListeners(final net.neoforged.neoforge.client.event.AddClientReloadListenersEvent event) {
-        event.addListener(MyHunterXH.id("player_animations"),
-                (net.minecraft.server.packs.resources.ResourceManagerReloadListener)
-                        com.myhunterxh.client.pose.CastPoses::reload);
-        event.addListener(MyHunterXH.id("player_rest"),
-                (net.minecraft.server.packs.resources.ResourceManagerReloadListener)
-                        com.myhunterxh.client.pose.RestPoses::reload);
-        event.addListener(MyHunterXH.id("robe_stickers"),
-                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> com.myhunterxh.client.robe.RobeLooks.reload());
+    public static void onItemColors(final net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
+        event.register((stack, layer) -> layer == 0 ? com.myhunterxh.items.NenImbuedItem.tint(stack) : -1,
+                imbuable().toArray(net.minecraft.world.level.ItemLike[]::new));
     }
 
-    /** Lo que el jugador hace con el aura viaja con sus datos de dibujo, y de ahí lo cogen el modelo y la capa de energía. */
+    /** Animaciones del jugador: se leen al arrancar y al recargar recursos. */
     @SubscribeEvent
-    public static void onRenderStates(final net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent event) {
-        event.registerEntityModifier(net.minecraft.client.renderer.entity.player.PlayerRenderer.class,
-                (net.minecraft.client.player.AbstractClientPlayer player,
-                 net.minecraft.client.renderer.entity.state.PlayerRenderState state) -> {
-                    com.myhunterxh.client.pose.CastPoses.Frame f =
-                            com.myhunterxh.client.pose.CastPoses.frame(player, state.partialTick);
-                    if (f == null) return;
-                    state.setRenderData(com.myhunterxh.client.pose.PlayerPoser.FRAME, f);
-                    if (f.bodyPose() != null) { // la energía va en las manos: lo que llevara no se ve mientras tanto
-                        state.rightHandItem.clear();
-                        state.leftHandItem.clear();
-                    }
-                });
-        event.registerEntityModifier(net.minecraft.client.renderer.entity.player.PlayerRenderer.class,
-                com.myhunterxh.client.robe.RobeLayer::prepare);
+    public static void onReloadListeners(final net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) com.myhunterxh.client.pose.CastPoses::reload);
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) com.myhunterxh.client.pose.RestPoses::reload);
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> {
+            com.myhunterxh.client.robe.RobeLooks.reload();
+            com.myhunterxh.client.fusion.FusionScreenFx.reload();
+        });
     }
 
     @SubscribeEvent

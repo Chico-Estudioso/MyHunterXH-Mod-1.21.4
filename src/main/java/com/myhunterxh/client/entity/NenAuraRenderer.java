@@ -23,7 +23,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 /**
  * Dibuja el <b>aura de Nen 3D</b> (cono de llama de {@link NenAuraModel}) alrededor de cada jugador con
  * el aura activa, en {@link RenderLevelStageEvent} (así se tiene acceso directo a la entidad y su
- * capability, evitando el sistema de EntityRenderState de 1.21.4). Se tiñe del color del tipo de Nen; la
+ * capability). Se tiñe del color del tipo de Nen; la
  * intensidad (anchura + opacidad) escala con la técnica: sutil en Ten, media en Ken/Ryu, fuerte en Ren.
  * NO sustituye a las partículas de aura: es una capa visual añadida (rollback = borrar esta clase).
  */
@@ -43,7 +43,7 @@ public final class NenAuraRenderer {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
 
-        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
         Vec3 camPos = event.getCamera().getPosition();
         PoseStack pose = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();

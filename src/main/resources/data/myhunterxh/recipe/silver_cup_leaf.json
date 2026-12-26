@@ -1,9 +1,20 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": [ "I I", "INI", " I " ],
+  "pattern": [
+    "I I",
+    "INI",
+    " I "
+  ],
   "key": {
-    "I": "minecraft:iron_ingot",
-    "N": "myhunterxh:nen_gem"
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "N": {
+      "item": "myhunterxh:nen_gem"
+    }
   },
-  "result": { "id": "myhunterxh:silver_cup_leaf", "count": 1 }
+  "result": {
+    "id": "myhunterxh:silver_cup_leaf",
+    "count": 1
+  }
 }

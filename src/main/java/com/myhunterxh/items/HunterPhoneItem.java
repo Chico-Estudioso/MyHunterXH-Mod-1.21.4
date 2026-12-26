@@ -8,7 +8,7 @@ import com.myhunterxh.phone.PhoneContacts;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,7 +27,7 @@ public class HunterPhoneItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide() && player instanceof ServerPlayer sp) {
             // Vincula al primer dueño si venía sin asignar (p. ej. dado por comando).
@@ -36,7 +36,7 @@ public class HunterPhoneItem extends Item {
             }
             if (!HunterPhone.isOwner(stack, sp)) {
                 sp.sendSystemMessage(Component.translatable("item.myhunterxh.hunter_phone.not_yours"));
-                return InteractionResult.FAIL;
+                return InteractionResultHolder.fail(player.getItemInHand(hand));
             }
             INenCapability cap = NenCapabilityProvider.get(sp);
             String contacts = com.myhunterxh.phone.PhonePlayerContacts.namesCsv(sp.getServer(), cap);
@@ -45,6 +45,6 @@ public class HunterPhoneItem extends Item {
                     PhoneContacts.unlockedCsv(cap), contacts, bestiary,
                     com.myhunterxh.story.StoryGuide.encode(cap)));
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 }

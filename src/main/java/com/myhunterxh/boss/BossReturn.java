@@ -1,5 +1,6 @@
 package com.myhunterxh.boss;
 
+import com.myhunterxh.dimension.Landing;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -7,9 +8,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Relative;
 
-import java.util.Set;
 
 /**
  * De dónde vino quien entra a pelear con un jefe, y qué carta gastó. Va en el NBT del jugador: si el combate se corta (se
@@ -69,8 +68,7 @@ final class BossReturn {
         ResourceLocation id = ResourceLocation.tryParse(tag.getString("dim"));
         ServerLevel dest = id == null ? null : p.server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
         if (dest == null) dest = p.server.overworld();
-        p.teleportTo(dest, tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"), Set.<Relative>of(),
-                tag.getFloat("yaw"), tag.getFloat("pitch"), true);
+        Landing.to(p, dest, tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"), tag.getFloat("yaw"), tag.getFloat("pitch"));
         return true;
     }
 }

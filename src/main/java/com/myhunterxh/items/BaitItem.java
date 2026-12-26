@@ -13,10 +13,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -45,19 +45,19 @@ public class BaitItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (!(player instanceof ServerPlayer p) || !(level instanceof ServerLevel world)) return InteractionResult.SUCCESS;
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (!(player instanceof ServerPlayer p) || !(level instanceof ServerLevel world)) return InteractionResultHolder.success(player.getItemInHand(hand));
         Mob came = call(world, p);
         if (came == null) {
             p.displayClientMessage(Component.translatable("item.myhunterxh.beast_bait.none"), true);
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
         ItemStack held = p.getItemInHand(hand);
         held.consume(1, p);
-        p.getCooldowns().addCooldown(held, REST_TICKS);
+        p.getCooldowns().addCooldown(this, REST_TICKS);
         world.playSound(null, p.blockPosition(), SoundEvents.FOX_SNIFF, SoundSource.PLAYERS, 1.0F, 0.8F);
         p.displayClientMessage(Component.translatable("item.myhunterxh.beast_bait.comes", came.getType().getDescription()), true);
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
     /** Trae una, o null si no hay dónde. */
@@ -71,7 +71,7 @@ public class BaitItem extends Item {
             double a = random.nextDouble() * Math.PI * 2, r = 10 + random.nextDouble() * 6;
             BlockPos at = floor(level, prey, BlockPos.containing(p.getX() + Math.cos(a) * r, p.getY(), p.getZ() + Math.sin(a) * r));
             if (at == null) continue;
-            Entity e = prey.type().spawn(level, at, EntitySpawnReason.MOB_SUMMONED);
+            Entity e = prey.type().spawn(level, at, MobSpawnType.MOB_SUMMONED);
             if (!(e instanceof Mob mob)) continue;
             mob.getLookControl().setLookAt(p);
             return mob;

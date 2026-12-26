@@ -36,7 +36,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -253,14 +252,14 @@ public final class AttributeTests {
         cap.setNenActivated(true);
         cap.setActiveTechnique(NenTechnique.TEN);
         float before = player.getHealth();
-        player.hurtServer(helper.getLevel(), player.damageSources().generic(), 10.0F);
+        player.hurt(player.damageSources().generic(), 10.0F);
         return before - player.getHealth();
     }
 
     /** Un jefe escondido en Zetsu, como Illumi, recibe lo mismo que aturdido: sin guardia, un golpe suelto le quitaba más de un tercio de la vida. */
     @GameTest(template = FLOOR)
     public static void hiddenBossIsOnlyStunned(GameTestHelper helper) {
-        NenMentor boss = Teacher.ILLUMI.entity().create(helper.getLevel(), EntitySpawnReason.EVENT);
+        NenMentor boss = Teacher.ILLUMI.entity().create(helper.getLevel());
         INenCapability cap = NenCapabilityProvider.get(boss);
         cap.setNenUnlocked(true);
         cap.setHunterXP(NenProgression.xpForLevel(40));
@@ -287,7 +286,7 @@ public final class AttributeTests {
         boss.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
         boss.setHealth(1000);
         boss.invulnerableTime = 0;
-        boss.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 10.0F);
+        boss.hurt(player.damageSources().playerAttack(player), 10.0F);
         return 1000 - boss.getHealth();
     }
 

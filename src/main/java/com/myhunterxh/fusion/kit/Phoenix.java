@@ -17,7 +17,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -251,7 +250,7 @@ public final class Phoenix extends PairKit {
         boolean any = false;
         for (Lost l : lost) {
             if (l.who.isAlive()) continue;
-            if (!(EntityType.loadEntityRecursive(l.tag, level(), EntitySpawnReason.MOB_SUMMONED, e -> e) instanceof TamableAnimal pet)) continue;
+            if (!(EntityType.loadEntityRecursive(l.tag, level(), e -> e) instanceof TamableAnimal pet)) continue;
             // Lo que llevara puesto ya ha caído al suelo.
             for (EquipmentSlot s : EquipmentSlot.values()) pet.setItemSlot(s, ItemStack.EMPTY);
             pet.setHealth(pet.getMaxHealth() * 0.5F);

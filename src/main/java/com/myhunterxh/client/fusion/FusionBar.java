@@ -6,11 +6,9 @@ import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.fusion.FusionState;
 import com.myhunterxh.fusion.Pair;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -24,7 +22,7 @@ public final class FusionBar {
 
     public static ResourceLocation icon(String id) { return MyHunterXH.id("textures/gui/fusion/" + id + ".png"); }
 
-    private static void icon(GuiGraphics g, String id, int x, int y) { g.blit(RenderType::guiTextured, icon(id), x, y, 0, 0, 16, 16, 16, 16); }
+    private static void icon(GuiGraphics g, String id, int x, int y) { NenUI.image(g, icon(id), x, y, 16, 16, 0, 0, 16, 16, 16, 16, 0xFFFFFFFF); }
 
     public static void draw(GuiGraphics g, Font font) {
         Pair pair = ClientFusion.pair();
@@ -106,7 +104,7 @@ public final class FusionBar {
     private static void clash(GuiGraphics g, Font font, int color) {
         Minecraft mc = Minecraft.getInstance();
         int every = NenConfig.COMMON.fusionClashBeat.get(), cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
-        float t = mc.level.getGameTime() - ClientFusion.clash() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), phase = Mth.positiveModulo(t, every) / every;
+        float t = mc.level.getGameTime() - ClientFusion.clash() + mc.getTimer().getGameTimeDeltaPartialTick(false), phase = Mth.positiveModulo(t, every) / every;
         boolean now = phase > 0.75F || phase < 0.25F;
         NenUI.ring(g, cx, cy, 12, 2, now ? 0xFFFFFFFF : color);
         NenUI.ring(g, cx, cy, 12 + Math.round(30 * (1 - phase)), 1, NenUI.withAlpha(color, 80 + Math.round(170 * phase)));

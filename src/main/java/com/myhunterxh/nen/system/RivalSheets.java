@@ -98,7 +98,7 @@ public final class RivalSheets {
     @SuppressWarnings("unchecked")
     private static Stats ofEntry(INenCapability me, Bestiary.Entry entry) {
         ModEntities.MentorDef mentor = ModEntities.mentorDef(entry.id());
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(MyHunterXH.id(entry.id()));
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(MyHunterXH.id(entry.id()));
         AttributeSupplier base = DefaultAttributes.hasSupplier(type)
                 ? DefaultAttributes.getSupplier((EntityType<? extends LivingEntity>) type) : null;
         double follow = attr(base, Attributes.FOLLOW_RANGE);

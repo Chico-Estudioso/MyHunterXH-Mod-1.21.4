@@ -287,7 +287,7 @@ public final class Fusion {
         NenConfig cfg = NenConfig.COMMON;
         float amount = (float) (base * cfg.fusionDamage.get() * cfg.hatsuDamageMultiplier.get()) * HatsuTechnique.auraScale(cap.getMaxAura());
         e.invulnerableTime = 0;
-        HatsuTechnique.asHatsu(SOURCE, () -> e.hurtServer(level(), p.damageSources().playerAttack(p), amount));
+        HatsuTechnique.asHatsu(SOURCE, () -> e.hurt(p.damageSources().playerAttack(p), amount));
         last = e;
         kit.struck(e);
     }

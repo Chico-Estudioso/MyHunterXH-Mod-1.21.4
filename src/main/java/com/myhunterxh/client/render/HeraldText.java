@@ -44,7 +44,7 @@ public final class HeraldText {
             LIVE.clear();
             return;
         }
-        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), now = mc.level.getGameTime() + partial;
+        float partial = mc.getTimer().getGameTimeDeltaPartialTick(false), now = mc.level.getGameTime() + partial;
         LIVE.values().removeIf(s -> now - s.start > TIME || now < s.start - 20);
         Vec3 cam = event.getCamera().getPosition();
         PoseStack pose = event.getPoseStack();

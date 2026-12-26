@@ -14,6 +14,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -107,7 +108,7 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
     public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(
             net.minecraft.world.level.ServerLevelAccessor level,
             net.minecraft.world.DifficultyInstance difficulty,
-            net.minecraft.world.entity.EntitySpawnReason reason,
+            net.minecraft.world.entity.MobSpawnType reason,
             net.minecraft.world.entity.SpawnGroupData data) {
         net.minecraft.world.entity.SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
         ModWorldNpcs.NpcDef def = def();
@@ -146,7 +147,7 @@ public class WorldNpcEntity extends AbstractNenNpc implements RangedAttackMob {
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME,
                     getX(), getY(0.6), getZ(), 6, 0.3, 0.5, 0.3, 0.02);
             if (getHealth() > 1.0F) setHealth(getHealth() - 1.0F);
-            else kill(level);
+            else kill();
         }
     }
 

@@ -124,7 +124,7 @@ public final class HatsuImpact {
                 if (!blockDamageEnabled()) return;
                 for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
                     BlockPos col = at.offset(dx, 0, dz);
-                    if (level.getBlockState(col).isSolidRender() && level.getBlockState(col.above()).isAir()) {
+                    if (level.getBlockState(col).isSolidRender(level, col) && level.getBlockState(col.above()).isAir()) {
                         level.setBlockAndUpdate(col.above(), Blocks.FIRE.defaultBlockState());
                     }
                 }
@@ -150,7 +150,7 @@ public final class HatsuImpact {
                     BlockState st = level.getBlockState(pos);
                     if (st.getFluidState().is(Fluids.WATER) && st.getFluidState().isSource()) {
                         level.setBlockAndUpdate(pos, Blocks.ICE.defaultBlockState());
-                    } else if (st.isSolidRender() && level.getBlockState(pos.above()).isAir()) {
+                    } else if (st.isSolidRender(level, pos) && level.getBlockState(pos.above()).isAir()) {
                         level.setBlockAndUpdate(pos.above(), Blocks.SNOW.defaultBlockState());
                     }
                 }

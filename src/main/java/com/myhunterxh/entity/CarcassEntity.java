@@ -27,6 +27,7 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Arrays;
@@ -69,6 +70,10 @@ public class CarcassEntity extends Entity {
         super(type, level);
         this.blocksBuilding = false;
     }
+
+    /** Se dibuja tumbado y sobresale de su caja: con esto no desaparece al mirarlo de lado. */
+    @Override
+    public AABB getBoundingBoxForCulling() { return getBoundingBox().inflate(2.5); }
 
     /** Deja el cuerpo de {@code dead} para que {@code hunter} lo aproveche. */
     public static CarcassEntity leave(ServerLevel world, LivingEntity dead, Prey prey, int level, ServerPlayer hunter, Vec3 at, int wait) {
@@ -179,7 +184,7 @@ public class CarcassEntity extends Entity {
     @Override public boolean isPickable() { return isReady(); }
     @Override public boolean isAttackable() { return false; }
     @Override public boolean isPushable() { return false; }
-    @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) { return false; }
+    @Override public boolean hurt(DamageSource source, float amount) { return false; }
 
     // ── Guardar ──────────────────────────────────────────
 

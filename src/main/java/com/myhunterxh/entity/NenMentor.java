@@ -177,7 +177,7 @@ public abstract class NenMentor extends AbstractNenNpc implements Coach {
     // ── Combate ───────────────────────────────────────────────────────────────
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         if (lesson != null && source.getEntity() == lesson.player && lesson.hasBegun()) lesson.hit(this);
         if ((lesson != null || isKneeling()) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         // Un golpe suelto puede ser un descuido: avisa. Con el segundo ya sabe a qué has venido.
@@ -191,7 +191,7 @@ public abstract class NenMentor extends AbstractNenNpc implements Coach {
             }
             if (tickCount - warnedAt < 10) return false; // sigue siendo el mismo golpe
         }
-        boolean result = super.hurtServer(level, source, amount);
+        boolean result = super.hurt(source, amount);
         if (result && source.getEntity() instanceof Player attacker) {
             // En sparring el mentor NO se vuelve hostil: mantiene el duelo no letal.
             if (sparring) {
@@ -212,8 +212,9 @@ public abstract class NenMentor extends AbstractNenNpc implements Coach {
     }
 
     @Override
-    public void customServerAiStep(ServerLevel level) {
-        super.customServerAiStep(level);
+    public void customServerAiStep() {
+        super.customServerAiStep();
+        if (!(level() instanceof ServerLevel level)) return;
         if (!rankStatsApplied) applyStats(null, false);
         if (isBoss()) return;
         if (isKneeling()) {
@@ -391,7 +392,7 @@ public abstract class NenMentor extends AbstractNenNpc implements Coach {
                 e -> e != this && (e == target || e instanceof Player));
         DamageSource src = damageSources().magic();
         for (LivingEntity e : affected) {
-            e.hurtServer(level, src, dmg);
+            e.hurt(src, dmg);
             applyTypeEffect(type, e);
         }
 

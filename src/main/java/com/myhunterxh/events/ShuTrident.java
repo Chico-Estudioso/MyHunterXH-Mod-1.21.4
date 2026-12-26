@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
@@ -114,7 +113,7 @@ public final class ShuTrident {
                     BlockState st = level.getBlockState(behind);
                     if (st.isCollisionShapeFullBlock(level, behind)) {
                         DamageSource src = level.damageSources().trident(trident, player);
-                        victim.hurtServer(level, src, 6.0F);
+                        victim.hurt(src, 6.0F);
                     }
                 }
             }

@@ -6,7 +6,7 @@ import com.myhunterxh.nen.capability.NenCapabilityProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +23,7 @@ public class SilverCupLeafItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         INenCapability cap = NenCapabilityProvider.get(player);
 
@@ -32,7 +32,7 @@ public class SilverCupLeafItem extends Item {
                 player.displayClientMessage(
                         Component.translatable("item.myhunterxh.silver_cup_leaf.locked"), true);
             }
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
 
         // Toda la logica (asignacion del tipo) corre en servidor; el cliente solo
@@ -62,6 +62,6 @@ public class SilverCupLeafItem extends Item {
                 player.drop(book, false);
             }
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 }

@@ -23,7 +23,7 @@ public final class Essences {
         });
     }
 
-    private static Item item(String id) { return BuiltInRegistries.ITEM.getValue(MyHunterXH.id(id)); }
+    private static Item item(String id) { return BuiltInRegistries.ITEM.get(MyHunterXH.id(id)); }
 
     /** ¿Lleva encima la estatua de ese tipo y rango? Vale por los usos que pide la técnica anterior de la rama. */
     public static boolean carriesStatue(Player p, NenType type, MentorRank rank) { return p.getInventory().countItem(statue(type, rank)) > 0; }

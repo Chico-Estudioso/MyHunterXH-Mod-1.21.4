@@ -11,14 +11,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.Set;
 
 /**
  * <b>Pórpora</b>, el mundo del arco 3: una isla fija ({@code dimension/island}) a la que se entra por el santuario y de
@@ -61,7 +59,7 @@ public final class Porpora {
         ServerLevel dim = player.server.getLevel(DIM);
         if (dim == null) return;
         Vec3 pos = arrival(site);
-        player.teleportTo(dim, pos.x, pos.y, pos.z, Set.<Relative>of(), 180.0F, 0.0F, true);
+        Landing.to(player, dim, pos, 180.0F, 0.0F);
         player.resetFallDistance();
     }
 
@@ -97,14 +95,12 @@ public final class Porpora {
         ServerLevel dest = tag.isEmpty() || id == null ? null
                 : player.server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
         if (dest != null && dest.dimension() != DIM) {
-            player.teleportTo(dest, tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"),
-                    Set.<Relative>of(), tag.getFloat("yaw"), 0.0F, true);
+            Landing.to(player, dest, tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"), tag.getFloat("yaw"), 0.0F);
             return;
         }
         ServerLevel overworld = player.server.overworld();
         BlockPos sp = overworld.getSharedSpawnPos();
-        player.teleportTo(overworld, sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5,
-                Set.<Relative>of(), 0.0F, 0.0F, true);
+        Landing.to(player, overworld, Vec3.atBottomCenterOf(sp), 0.0F, 0.0F);
     }
 
     /** Sitio para una arena de jefe a máximo poder: lejos de la isla y a la vista del cielo. */

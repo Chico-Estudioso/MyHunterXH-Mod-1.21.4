@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -70,7 +69,7 @@ public final class Townsfolk {
         SEEN.remove(m.id);
         Task task = m.away != 0 ? null : task(level, clan, m);
         if (task == null || !level.isLoaded(BlockPos.containing(task.at()))) return null;
-        ClanMemberEntity e = ModEntities.CLAN_MEMBER.get().create(level, EntitySpawnReason.EVENT);
+        ClanMemberEntity e = ModEntities.CLAN_MEMBER.get().create(level);
         if (e == null) return null;
         e.dress(m, visits(clan, m));
         e.wear(clothes(clan, m));

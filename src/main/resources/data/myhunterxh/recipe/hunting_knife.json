@@ -5,9 +5,15 @@
     "FS"
   ],
   "key": {
-    "I": "minecraft:iron_ingot",
-    "F": "minecraft:flint",
-    "S": "minecraft:stick"
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "minecraft:flint"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
   },
   "result": {
     "id": "myhunterxh:hunting_knife",

@@ -131,7 +131,7 @@ public abstract class Lesson {
     }
 
     protected final void show(ParticleOptions particle, Vec3 at, int count, double spread, double speed) {
-        level.sendParticles(player, particle, true, true, at.x, at.y, at.z, count, spread, spread, spread, speed);
+        level.sendParticles(player, particle, true, at.x, at.y, at.z, count, spread, spread, spread, speed);
     }
 
     /** Gira al instructor hacia un punto. */

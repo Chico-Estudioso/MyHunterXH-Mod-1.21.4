@@ -52,7 +52,7 @@ public final class NpcDropEvents {
 
         dropCollectibles(name, ent, level, rng);
         ItemStack card = islander && killer != null ? IslandFoes.cardDrop(ent) : ItemStack.EMPTY;
-        if (!card.isEmpty()) ent.spawnAtLocation(level, card);
+        if (!card.isEmpty()) ent.spawnAtLocation(card);
     }
 
     /** Jenny segun el tipo de NPC (0 = no suelta; mentores dan XP aparte). */

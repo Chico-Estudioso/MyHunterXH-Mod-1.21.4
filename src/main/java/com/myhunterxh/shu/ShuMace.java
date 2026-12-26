@@ -36,7 +36,7 @@ public final class ShuMace {
                 DamageSource src = player.damageSources().playerAttack(player);
                 float dmg = amount * 0.5F + fall * 0.5F;
                 for (LivingEntity t : nearby(level, center, radius, player, target)) {
-                    t.hurtServer(level, src, dmg);
+                    t.hurt(src, dmg);
                     Vec3 push = t.position().subtract(center);
                     double d = push.length();
                     if (d > 0.1) {

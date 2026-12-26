@@ -1,5 +1,21 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "ingredients": [ "myhunterxh:boss_card", "myhunterxh:refined_nen_crystal", "myhunterxh:aura_gem", "myhunterxh:nen_gem" ],
-  "result": { "id": "myhunterxh:boss_card_neferpitou", "count": 1 }
+  "ingredients": [
+    {
+      "item": "myhunterxh:boss_card"
+    },
+    {
+      "item": "myhunterxh:refined_nen_crystal"
+    },
+    {
+      "item": "myhunterxh:aura_gem"
+    },
+    {
+      "item": "myhunterxh:nen_gem"
+    }
+  ],
+  "result": {
+    "id": "myhunterxh:boss_card_neferpitou",
+    "count": 1
+  }
 }

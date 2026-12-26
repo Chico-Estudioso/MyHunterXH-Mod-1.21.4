@@ -68,7 +68,7 @@ public final class CardTests {
             if (Cards.displayItem(c.id()) == null) missing.add(c.id() + " (objeto)");
             else if (!es.has(Cards.displayItem(c.id()).getDescriptionId())) missing.add(c.id() + " (nombre)");
             if (CardTests.class.getResource("/assets/" + MyHunterXH.MOD_ID + "/textures/item/" + art + ".png") == null) missing.add(c.id() + " (dibujo)");
-            if (json("items/" + (boss ? "boss_card_" + c.id().substring(5) : "card_" + c.id()) + ".json") == null) missing.add(c.id() + " (modelo)");
+            if (json("models/item/" + (boss ? "boss_card_" + c.id().substring(5) : "card_" + c.id()) + ".json") == null) missing.add(c.id() + " (modelo)");
             for (JsonObject lang : new JsonObject[] {es, en}) {
                 if (!lang.has("card.desc.myhunterxh." + c.id())) missing.add(c.id() + " (texto)");
             }
@@ -83,7 +83,7 @@ public final class CardTests {
         p.setGameMode(GameType.SURVIVAL);
         Vec3 at = helper.absoluteVec(new Vec3(x + 0.5, 2, 2.5));
         p.teleportTo(at.x, at.y, at.z);
-        p.setClientLoaded(true);
+        MockPlayers.ready(p);
         INenCapability cap = NenCapabilityProvider.get(p);
         cap.setNenUnlocked(true);
         cap.setNenType(NenType.CONJURER);
@@ -167,17 +167,17 @@ public final class CardTests {
 
         use(helper, p, "ward", true);
         p.invulnerableTime = 0;
-        p.hurtServer(level, level.damageSources().mobAttack(foe), 6.0F);
+        p.hurt(level.damageSources().mobAttack(foe), 6.0F);
         if (p.getHealth() < p.getMaxHealth()) helper.fail("El Muro no para el golpe");
         if (p.hasEffect(ModEffects.CARD_WARD)) helper.fail("El Muro no se gasta");
         p.invulnerableTime = 0;
-        p.hurtServer(level, level.damageSources().mobAttack(foe), 6.0F);
+        p.hurt(level.damageSources().mobAttack(foe), 6.0F);
         if (p.getHealth() >= p.getMaxHealth()) helper.fail("El Muro para dos golpes");
 
         use(helper, p, "mirror", true);
         float had = foe.getHealth();
         p.invulnerableTime = 0;
-        p.hurtServer(level, level.damageSources().mobAttack(foe), 6.0F);
+        p.hurt(level.damageSources().mobAttack(foe), 6.0F);
         if (foe.getHealth() >= had) helper.fail("El Espejo no devuelve daño");
 
         if (CardEvents.lesson(p, 100) != 100) helper.fail("La Lección cuenta sin haberla usado");
@@ -187,7 +187,7 @@ public final class CardTests {
         use(helper, p, "beast_phoenix", true);
         p.removeEffect(ModEffects.CARD_MIRROR);
         p.invulnerableTime = 0;
-        p.hurtServer(level, level.damageSources().mobAttack(foe), 1000.0F);
+        p.hurt(level.damageSources().mobAttack(foe), 1000.0F);
         if (!p.isAlive() || p.getHealth() < p.getMaxHealth() * 0.45F) helper.fail("El Fénix no levanta: " + p.getHealth());
         if (p.hasEffect(ModEffects.CARD_PHOENIX)) helper.fail("El Fénix sirve más de una vez");
         foe.discard();

@@ -1,9 +1,18 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "myhunterxh:aura_gem",
-    "myhunterxh:aura_gem",
-    "myhunterxh:aura_gem"
+    {
+      "item": "myhunterxh:aura_gem"
+    },
+    {
+      "item": "myhunterxh:aura_gem"
+    },
+    {
+      "item": "myhunterxh:aura_gem"
+    }
   ],
-  "result": { "id": "myhunterxh:nen_gem", "count": 1 }
+  "result": {
+    "id": "myhunterxh:nen_gem",
+    "count": 1
+  }
 }

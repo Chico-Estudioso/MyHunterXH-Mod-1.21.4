@@ -113,7 +113,7 @@ final class RazorKit extends BossKit {
             b.sound("entity.breeze.deflect", 1.0F, 1.0F);
             return;
         }
-        b.boss.hurtServer(b.level, b.player().damageSources().thrown(ball, b.player()), 20.0F);
+        b.boss.hurt(b.player().damageSources().thrown(ball, b.player()), 20.0F);
         b.stagger(65);
     }
 

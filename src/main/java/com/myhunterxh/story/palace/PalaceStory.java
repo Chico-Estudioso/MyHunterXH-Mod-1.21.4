@@ -34,8 +34,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -140,7 +139,7 @@ public final class PalaceStory {
             return;
         }
         if (!here.isEmpty()) return;
-        WorldNpcEntity first = ModWorldNpcs.EL_PRIMERO.get().create(island, EntitySpawnReason.EVENT);
+        WorldNpcEntity first = ModWorldNpcs.EL_PRIMERO.get().create(island);
         if (first == null) return;
         first.moveTo(seat.x, seat.y, seat.z, 0.0F, 0.0F);
         boolean known = near.stream().map(NenCapabilityProvider::get).filter(PalaceStory::isAwaited).allMatch(cap -> ActFour.host(cap).equals("Iven"));
@@ -252,9 +251,9 @@ public final class PalaceStory {
     /** Despierta en su cama (o en el inicio del mundo), si sigue en el Palacio. */
     private static void wake(ServerPlayer p) {
         if (!Porpora.isInside(p)) return;
-        TeleportTransition home = p.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING);
+        DimensionTransition home = p.findRespawnPositionAndUseSpawnBlock(false, DimensionTransition.DO_NOTHING);
         if (home.newLevel().dimension() == Porpora.DIM) Porpora.leave(p);
-        else p.teleport(home);
+        else p.changeDimension(home);
         p.resetFallDistance();
     }
 }
