@@ -33,7 +33,7 @@ public final class PlayerPoser {
         float legs = p.isPassenger() || p.isCrouching() ? 0.0F
                 : 1.0F - Mth.clamp(walkSpeed * 2.5F, 0.0F, 1.0F);
         float aim = switch (f.focus()) {
-            case GROUND, BODY, SKY, MIND -> 0.0F;
+            case GROUND, BODY, SKY, MIND, LEAP, STRINGS, RAISE, GUARD, EDGE -> 0.0F;
             default -> f.phase() == com.myhunterxh.network.CastPosePacket.Phase.CHARGE
                     && (f.focus() == com.myhunterxh.hatsu.CastFocus.FIST || f.focus() == com.myhunterxh.hatsu.CastFocus.PALMS)
                     ? 0.0F : headPitch;

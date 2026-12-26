@@ -10,8 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -81,7 +79,7 @@ public final class IntroSequence {
         buildDialogue(s, player);
         ACTIVE.put(player.getUUID(), s);
 
-        player.sendSystemMessage(Component.literal("§8« Una sala silenciosa se materializa a tu alrededor. »"));
+        Speech.tell(player, "§8« Una sala silenciosa se materializa a tu alrededor. »");
     }
 
     private static void buildRoom(Session s) {
@@ -165,14 +163,18 @@ public final class IntroSequence {
             if (--s.timer > 0) continue;
             s.index++;
             if (s.index < s.lines.length) {
-                player.sendSystemMessage(Component.literal(s.lines[s.index]));
-                player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.7F, 1.0F);
-                s.timer = StoryDialogue.readingTicks(s.lines[s.index]);
+                s.timer = Speech.tell(player, s.lines[s.index]);
             } else {
                 finish(player, s);
                 it.remove();
             }
         }
+    }
+
+    /** Quien escucha ya ha leído la frase. */
+    static void hurry(ServerPlayer p) {
+        Session s = ACTIVE.get(p.getUUID());
+        if (s != null) s.timer = Math.min(s.timer, 1);
     }
 
     private static void finish(ServerPlayer player, Session s) {
@@ -184,15 +186,12 @@ public final class IntroSequence {
         BlockPos target = examPostPos(s.level, s.origin);
         String dir = target == null ? null : direction(s.origin, target);
         if (dir != null) {
-            player.sendSystemMessage(Component.literal(
-                    "§6Gon te ha indicado la dirección. El Examen Hunter te espera al §e" + dir
-                            + "§6. Sigue la brújula."));
+            Speech.tell(player, StoryGuide.NEXT + "Gon te ha indicado la dirección. El Examen Hunter te espera al §e" + dir + "§f. Sigue la brújula.");
             // Activa la brújula del GPS hacia el Puesto del Examinador.
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
                     new com.myhunterxh.network.GpsTargetPacket(target, false, "Examinador"));
         } else {
-            player.sendSystemMessage(Component.literal(
-                    "§6Gon te ha indicado que busques a un Examinador. Explora para hallar su puesto."));
+            Speech.tell(player, StoryGuide.NEXT + "Gon te ha indicado que busques a un Examinador. Explora para hallar su puesto.");
         }
     }
 

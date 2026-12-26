@@ -82,6 +82,7 @@ public final class Plans {
         p.station(5, 1, 8, SOUTH).station(9, 1, 8, SOUTH).station(7, 1, 7, SOUTH);
         p.rests.add(new Plan.Spot(4, 1, 7, EAST));
         p.rests.add(new Plan.Spot(10, 1, 7, WEST));
+        p.flag(7, 4, 2, NORTH).flag(3, 3, 2, NORTH).flag(11, 3, 2, NORTH).flag(7, 3, 10, NORTH);
         if (level < 2) return;
         // El segundo piso asoma por el tejado.
         p.hall(4, 5, 10, 9, 6, 3).hip(3, 4, 11, 10, 11).hang(7, 9, 7);
@@ -101,7 +102,7 @@ public final class Plans {
         p.hall(1, 2, 7, 8, 0, 3).door(4, 4, 0, 2);
         p.hip(0, 1, 8, 8, 5);
         p.bed(2, 1, 6, SOUTH, Blocks.PURPLE_BED, 2, 5).bed(6, 1, 6, SOUTH, Blocks.WHITE_BED, 6, 5).hang(4, 3, 5);
-        p.core(4, 1, 7, Blocks.CRAFTING_TABLE).set(2, 1, 3, Blocks.BARREL);
+        p.core(4, 1, 7, Blocks.CRAFTING_TABLE).set(2, 1, 3, Blocks.BARREL).flag(6, 3, 1, NORTH).flag(4, 3, 7, NORTH);
         p.set(2, 1, 1, Blocks.AZALEA).set(6, 1, 1, Blocks.AZALEA);
         if (level < 2) return;
         p.bed(3, 1, 4, EAST, Blocks.RED_BED, 3, 5);
@@ -137,7 +138,7 @@ public final class Plans {
         for (int x = 1; x <= 5; x += 4) p.fill(x, 1, 7, x, 3, 7, Blocks.STRIPPED_DARK_OAK_LOG).fill(x, 1, 9, x, 3, 9, Blocks.STRIPPED_DARK_OAK_LOG);
         p.fill(0, 4, 6, 6, 4, 10, Blocks.DEEPSLATE_TILE_SLAB).hang(3, 3, 8);
         p.core(3, 1, 9, Blocks.COMPOSTER).set(2, 1, 9, Blocks.HAY_BLOCK).set(4, 1, 9, Blocks.HAY_BLOCK).set(2, 2, 9, Blocks.HAY_BLOCK);
-        p.station(6, 1, 3, WEST).station(6, 1, 5, EAST).station(3, 1, 8, SOUTH);
+        p.station(6, 1, 3, WEST).station(6, 1, 5, EAST).station(3, 1, 8, SOUTH).flag(1, 3, 6, NORTH).flag(5, 3, 6, NORTH);
         if (level < 3) return;
         // Colmenas y frutales al otro lado.
         for (int x = 8; x <= 10; x += 2) p.set(x, 1, 9, Blocks.BEE_NEST).set(x, 2, 9, Blocks.FLOWERING_AZALEA_LEAVES);
@@ -157,7 +158,7 @@ public final class Plans {
         for (int x = 2; x <= 4; x++) p.set(x, 1, 6, lying(Blocks.OAK_LOG, Direction.Axis.X));
         p.set(2, 2, 6, lying(Blocks.OAK_LOG, Direction.Axis.X)).set(3, 2, 6, lying(Blocks.OAK_LOG, Direction.Axis.X));
         path(p, 5, 0, 5, 2);
-        p.station(5, 1, 4, SOUTH).station(7, 1, 5, EAST).station(3, 1, 4, SOUTH);
+        p.station(5, 1, 4, SOUTH).station(7, 1, 5, EAST).station(3, 1, 4, SOUTH).flag(1, 3, 2, NORTH).flag(9, 3, 2, NORTH);
         if (level < 2) return;
         p.fill(8, 1, 4, 8, 2, 6, Blocks.OAK_PLANKS).set(8, 3, 5, Blocks.OAK_SLAB).set(6, 1, 6, Blocks.BARREL);
         for (int z = 0; z <= 1; z++) p.set(0, 1, z, lying(Blocks.OAK_LOG, Direction.Axis.Z)).set(1, 1, z, lying(Blocks.OAK_LOG, Direction.Axis.Z));
@@ -192,7 +193,7 @@ public final class Plans {
         p.hang(5, 2, 4);
         p.set(5, 1, 4, Blocks.RAIL);
         p.core(2, 1, 2, Blocks.GRINDSTONE).set(8, 1, 2, Blocks.BARREL).fill(3, 1, 1, 3, 2, 1, Blocks.DARK_OAK_FENCE).lamp(3, 3, 1);
-        p.station(4, 1, 3, SOUTH).station(6, 1, 3, SOUTH).station(2, 1, 3, NORTH);
+        p.station(4, 1, 3, SOUTH).station(6, 1, 3, SOUTH).station(2, 1, 3, NORTH).flag(5, 3, 3, NORTH);
         if (level < 2) return;
         p.fill(8, 1, 0, 9, 1, 1, Blocks.COBBLESTONE).set(9, 2, 1, Blocks.COBBLESTONE_SLAB).set(9, 1, 2, Blocks.COBBLED_DEEPSLATE);
         if (level < 3) return;
@@ -206,10 +207,10 @@ public final class Plans {
         p.fill(0, 0, 0, 12, 0, 8, Blocks.POLISHED_ANDESITE);
         stall(p, 1, Blocks.PURPLE_WOOL, Blocks.WHITE_WOOL);
         p.core(3, 1, 7, Blocks.CARTOGRAPHY_TABLE);
-        p.station(3, 1, 6, NORTH);
+        p.station(3, 1, 6, NORTH).flag(1, 2, 3, NORTH);
         if (level >= 2) {
             stall(p, 7, Blocks.RED_WOOL, Blocks.WHITE_WOOL);
-            p.station(9, 1, 6, NORTH);
+            p.station(9, 1, 6, NORTH).flag(11, 2, 3, NORTH);
         }
         if (level >= 3) {
             p.fill(6, 1, 2, 6, 3, 2, Blocks.POLISHED_DEEPSLATE_WALL).lamp(6, 4, 2);
@@ -244,6 +245,7 @@ public final class Plans {
         // Primero los instructores, de cara a la clase; después, los alumnos en filas.
         p.station(8, 1, 8, NORTH).station(5, 1, 8, NORTH).station(11, 1, 8, NORTH);
         for (int[] at : new int[][] {{6, 5}, {10, 5}, {8, 4}, {4, 4}, {12, 4}}) p.station(at[0], 1, at[1], SOUTH);
+        p.flag(4, 4, 9, NORTH).flag(12, 4, 9, NORTH).flag(8, 3, 15, NORTH);
         if (level < 2) return;
         p.set(2, 1, 6, ModBlocks.TRAINING_DUMMY.get()).set(14, 1, 6, ModBlocks.TRAINING_DUMMY.get());
         for (int x = 0; x <= 16; x += 16) p.set(x, 0, 5, Blocks.MOSS_BLOCK).set(x, 1, 5, Blocks.FLOWERING_AZALEA);
@@ -267,7 +269,7 @@ public final class Plans {
         path(p, 3, 0, 5, 1);
         p.core(4, 1, 5, Blocks.SMITHING_TABLE).set(3, 1, 7, Blocks.BLAST_FURNACE.defaultBlockState()).set(5, 1, 7, Blocks.LAVA_CAULDRON);
         p.set(2, 1, 5, Blocks.ANVIL).set(6, 1, 7, Blocks.BARREL).hang(4, 4, 4);
-        p.station(4, 1, 4, SOUTH).station(2, 1, 4, SOUTH);
+        p.station(4, 1, 4, SOUTH).station(2, 1, 4, SOUTH).flag(1, 4, 1, NORTH).flag(7, 4, 1, NORTH).flag(4, 3, 7, NORTH);
         if (level < 2) return;
         p.fill(4, 5, 7, 4, 9, 7, Blocks.BRICKS).set(4, 10, 7, Blocks.CAMPFIRE).set(2, 1, 7, Blocks.FURNACE);
         if (level < 3) return;
@@ -283,7 +285,7 @@ public final class Plans {
         p.fill(2, 0, 3, 8, 0, 7, Blocks.SMOOTH_QUARTZ).hang(3, 3, 5).hang(7, 3, 5);
         p.core(5, 1, 7, Blocks.BREWING_STAND);
         p.bed(2, 1, 6, SOUTH, Blocks.WHITE_BED, 3, 6).bed(8, 1, 6, SOUTH, Blocks.WHITE_BED, 7, 6);
-        p.station(5, 1, 6, SOUTH).station(5, 1, 4, NORTH);
+        p.station(5, 1, 6, SOUTH).station(5, 1, 4, NORTH).flag(2, 3, 1, NORTH).flag(8, 3, 1, NORTH).flag(5, 3, 7, NORTH);
         if (level < 2) return;
         p.bed(2, 1, 4, NORTH, Blocks.WHITE_BED, 3, 4).set(4, 1, 7, Blocks.BOOKSHELF).set(6, 1, 7, Blocks.WATER_CAULDRON.defaultBlockState());
         p.set(1, 1, 0, Blocks.AZALEA).set(9, 1, 0, Blocks.AZALEA);
@@ -302,7 +304,7 @@ public final class Plans {
         p.fill(4, 1, 5, 6, 1, 6, Blocks.BROWN_CARPET).hang(5, 3, 6);
         p.core(5, 1, 8, Blocks.FLETCHING_TABLE).set(4, 1, 8, Blocks.BARREL).set(2, 1, 5, Blocks.STRIPPED_OAK_LOG).set(8, 1, 5, Blocks.CAULDRON);
         p.bed(8, 1, 7, SOUTH, Blocks.GREEN_BED, 7, 7);
-        p.station(5, 1, 7, NORTH).station(3, 1, 5, WEST).station(7, 1, 5, EAST);
+        p.station(5, 1, 7, NORTH).station(3, 1, 5, WEST).station(7, 1, 5, EAST).flag(4, 3, 2, NORTH).flag(6, 3, 2, NORTH).flag(5, 3, 8, NORTH);
         // El secadero, a un lado de la entrada; al otro, la diana.
         for (int x = 1; x <= 3; x += 2) p.fill(x, 1, 1, x, 2, 1, Blocks.SPRUCE_FENCE);
         p.fill(1, 3, 1, 3, 3, 1, Blocks.SPRUCE_FENCE).set(2, 2, 1, Blocks.BROWN_WOOL);
@@ -334,6 +336,7 @@ public final class Plans {
         p.core(6, 1, 6, Blocks.LECTERN).set(4, 1, 8, Blocks.BARREL).set(5, 1, 8, Blocks.BARREL).set(4, 2, 8, Blocks.BARREL).set(8, 1, 4, Blocks.CHEST);
         for (int x = 2; x <= 10; x += 8) p.lamp(x, 9, 10);
         p.station(6, 1, 5, SOUTH);
+        for (int z = 3; z <= 9; z += 6) p.flag(2, 5, z, WEST).flag(10, 5, z, EAST);
         if (level < 2) return;
         p.fill(6, 8, 9, 6, 15, 9, Blocks.STRIPPED_DARK_OAK_LOG).set(6, 16, 9, ModBlocks.AURA_LANTERN.get());
         p.set(4, 8, 4, Blocks.BARREL).set(4, 8, 5, Blocks.HAY_BLOCK).set(8, 8, 8, Blocks.CARTOGRAPHY_TABLE);

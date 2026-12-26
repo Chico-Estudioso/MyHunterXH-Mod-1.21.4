@@ -3,9 +3,10 @@ package com.myhunterxh.client.screen;
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ui.NenUI;
 import com.myhunterxh.common.config.NenConfig;
-import com.myhunterxh.common.registry.ModBlocks;
+import com.myhunterxh.client.render.FlagCloth;
 import com.myhunterxh.company.Clan;
 import com.myhunterxh.company.Clans;
+import com.myhunterxh.company.Flag;
 import com.myhunterxh.nen.HunterRank;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.ClanActionPacket;
@@ -15,10 +16,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Fundar un clan o cambiarle el nombre: lo mismo, con lo que cuesta y lo que trae si es nuevo. */
@@ -33,6 +34,8 @@ public class ClanNameScreen extends NenScreen {
     private final Component problem;
     private String name;
     private EditBox box;
+    /** En qué hueco va el estandarte elegido, o {@link ClanFlagScreen#USUAL}. */
+    private int flagSlot = ClanFlagScreen.USUAL;
 
     /** Fundar. {@code problem}: por qué no se puede todavía, o vacío. */
     public ClanNameScreen(BlockPos at, Component problem) {
@@ -49,6 +52,12 @@ public class ClanNameScreen extends NenScreen {
         this.at = null;
         this.problem = CommonComponents.EMPTY;
         this.name = name;
+    }
+
+    /** El que lleva elegido, tal como está ahora en ese hueco. */
+    private Flag flag() {
+        var player = this.minecraft.player;
+        return Flag.open(flagSlot < 0 ? Flag.NONE : Flag.of(player.getInventory().getItem(flagSlot), player.registryAccess()), player.registryAccess());
     }
 
     private boolean founds() { return at != null; }
@@ -78,7 +87,7 @@ public class ClanNameScreen extends NenScreen {
         frame(g, l, t, W, h(), this.title, closeLabel(), mouseX, mouseY);
         if (founds()) {
             stage(g, l + 10, t + HEAD, 80, 92, PURPLE);
-            showcase(g, new ItemStack(ModBlocks.CLAN_BANNER.get()), l + 50, t + HEAD + 46, 52, PURPLE);
+            FlagCloth.inScreen(g, flag(), l + 50, t + HEAD + 5, 66);
             lines(g, Clan.tr("ui.found_what"), l + 98, t + HEAD + 2, W - 108, 9, TEXT);
             INenCapability cap = ClientNenData.localPlayer();
             int times = NenConfig.COMMON.clanRebirths.get(), cost = NenConfig.COMMON.clanCost.get(), y = t + HEAD + 98;
@@ -96,11 +105,15 @@ public class ClanNameScreen extends NenScreen {
 
     @Override
     protected List<Act> acts() {
-        return List.of(new Act(Clan.tr(founds() ? "ui.found" : "ui.save"), left() + 12, top() + h() - 26, W - 24, 18, ready(), this::send));
+        List<Act> out = new ArrayList<>();
+        if (founds()) out.add(new Act(Clan.tr("ui.flag"), left() + 13, top() + HEAD + 75, 74, 14, true, () -> this.minecraft.setScreen(new ClanFlagScreen(this, flagSlot, slot -> flagSlot = slot))));
+        out.add(new Act(Clan.tr(founds() ? "ui.found" : "ui.save"), left() + 12, top() + h() - 26, W - 24, 18, ready(), this::send));
+        return out;
     }
 
     private void send() {
         PacketDistributor.sendToServer(founds() ? new ClanActionPacket("found|" + name.replace('|', ' '), at) : new ClanActionPacket("rename|" + name.replace('|', ' ')));
+        if (founds() && flagSlot >= 0) PacketDistributor.sendToServer(new ClanActionPacket("flag|" + flagSlot));
         this.minecraft.setScreen(parent);
     }
 

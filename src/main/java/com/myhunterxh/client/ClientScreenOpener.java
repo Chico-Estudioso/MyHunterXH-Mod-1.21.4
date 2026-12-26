@@ -111,6 +111,7 @@ public final class ClientScreenOpener {
             case SHUT -> mc.setScreen(null);
             case REFRESH -> {
                 if (mc.screen instanceof com.myhunterxh.client.screen.ClanScreen open) open.update(com.myhunterxh.company.Clan.load(data.clan()), data.note());
+                else if (mc.screen instanceof com.myhunterxh.client.screen.ClanFlagScreen open && open.follows()) open.update(com.myhunterxh.company.Clan.load(data.clan()), data.note());
                 else if (mc.screen instanceof com.myhunterxh.client.screen.HuntmasterScreen open) open.update(com.myhunterxh.company.Clan.load(data.clan()), data.note());
                 else if (mc.player != null && !data.note().getString().isEmpty()) mc.player.displayClientMessage(data.note(), true);
             }

@@ -19,14 +19,19 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -52,6 +57,34 @@ public final class ServerSmokeTests {
         checkLevel(helper, ModWorldNpcs.FORZADO, 5);
         checkLevel(helper, ModWorldNpcs.CARMESI_VENA, 20);
         checkLevel(helper, ModWorldNpcs.CARMESI_SANGRADOR, 22);
+        helper.succeed();
+    }
+
+    /** Soltar terreno al cerrar no puede acaparar el hilo principal: un trozo a medio generar lo necesita para terminar ({@code ClosingMixin}). */
+    @GameTest(template = FLOOR)
+    public static void closingNeverSpins(GameTestHelper helper) {
+        ChunkMap map = helper.getLevel().getChunkSource().chunkMap;
+        long start = System.nanoTime();
+        try {
+            Field field = ChunkMap.class.getDeclaredField("unloadQueue");
+            field.setAccessible(true);
+            @SuppressWarnings("unchecked") Queue<Runnable> queue = (Queue<Runnable>) field.get(map);
+            // Como un trozo que nunca está listo: cada vez que le toca, se pone otra vez a la cola. A los cinco segundos se rinde, para que la prueba acabe.
+            queue.add(new Runnable() {
+                @Override
+                public void run() {
+                    if (System.nanoTime() - start < 5_000_000_000L) queue.add(this);
+                }
+            });
+            Method unloads = ChunkMap.class.getDeclaredMethod("processUnloads", BooleanSupplier.class);
+            unloads.setAccessible(true);
+            unloads.invoke(map, (BooleanSupplier) () -> true);
+        } catch (ReflectiveOperationException e) {
+            helper.fail("No se puede probar el cierre: " + e);
+            return;
+        }
+        long ms = (System.nanoTime() - start) / 1_000_000;
+        if (ms > 2_000) helper.fail("Soltando terreno se ha quedado " + ms + " ms sin dejar pasar a nadie");
         helper.succeed();
     }
 

@@ -36,6 +36,10 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
   al irse. `Talk` es lo que se dice de alguien y a cuánto le venden. `FleeGoal` y `HeedGoal` son cómo reacciona la gente. Cliente: `client/happening/` y el GPS del Teléfono. Doc: `DISENO-MUNDO-VIVO.md`.
 - **Alguien de tu clan va contigo** ✅ (`company/Escort`, sin confirmar en juego): sigue, pelea, hace lo suyo según su tipo y aprende. Es la misma figura del pueblo (`ClanMemberEntity`), que mientras tanto deja de
   hacer caso a `Townsfolk`. La mochila la guarda `Clans`. Se pide y se despide en la ficha de `ClanScreen`. Doc: `DISENO-ACOMPANANTE.md`.
+- **Interruptores y corazones** ✅ (sin confirmar en juego): `nen/QuickUse` dice si la Mau y el Shu están apagados y `shu/ShuTouch` qué se puede recubrir. `nen/system/HeartRow` reparte la vida en una fila de colores
+  y `client/hud/HeartOverlay` la pinta. Doc: `DISENO-AJUSTES.md`.
+- **Las llamadas** ✅ (sin confirmar en juego): todo lo que se dice en la historia pasa por `story/Speech`, que decide si te llaman o te hablan en persona y lo guarda en `SpeechLog`. Quién es cada voz, en `story/Speaker`. Lo
+  enseña `client/speech/` y se vuelve a leer en la pestaña *Mensajes* del Teléfono. Doc: `DISENO-LLAMADAS.md`.
 - **Progresión** ✅: `NenProgression` (nivel 1-100, curva √), `NenXp`, `HunterRank` (→ ★5 Élite), `SkillTree`.
   Cuánto da cada cosa y sus topes: `BALANCE.md` §14. A qué ritmo se juega: `common/config/Pace`.
 - **Pruebas de estrella** ✅ (sin confirmar en juego): `nen/system/StarTrials` es el único sitio que dice qué pide cada estrella; `nen/StarState` guarda lo hecho en esta vida. Solo para personas.
@@ -64,7 +68,7 @@ Hatsus (aprendidos/equipados/cooldowns/custom), misiones, reputación, Jenny, lo
   (cegados, confundidos y dominados). `AuraCrystal` es el Cristal; `items/ConjuredCopy`, las copias que se deshacen.
 - **`HatsuTests`** lanza las 62 en la CI y falla si alguna no hace lo que dice. Lo medido, en `HATSU_MECHANICS.md`.
 - **Primitivas de efecto**: `NenProjectile` (GeoEntity 3D), `NenBeam`, `NenChain`, `NenZone`, `NenControl`, `NenImpact`, `NenDash`, `HatsuImpact`, `NenFlavor`.
-- **Animaciones de carga** ✅ (sin confirmar en juego): `CastFocus` dice dónde junta la energía cada técnica y
+- **Animaciones de carga** ✅ (sin confirmar en juego): `CastFocus` dice dónde junta la energía cada técnica (y cada Mau, con sus gestos rápidos) y
   `client/pose/` la anima. `CastPoses` guarda quién está en qué postura, `PlayerPoser` mueve el cuerpo (vía `PlayerModelMixin`),
   `FirstPersonCast` las manos y `EnergyRenderer` la energía. Clips en `assets/myhunterxh/player_animations/`; se retocan con
   `docs/blockbench/LEEME.md`.
@@ -169,7 +173,7 @@ Inframundo. Doc: `DISENO-GACHA.md`.
   - `Teacher`: los dieciocho, con su rango, dónde viven, qué enseñan, su prueba y cuándo empiezan a enseñar.
   - `Learning`: lo que falta para aprender una técnica, se mire desde donde se mire. `Bonds`: el vínculo (0 a 100) y lo que da. `BondState`, lo que se guarda.
   - `lesson/`: siete lecciones (`Lesson` y una clase por cada una). Quien la da es un `Coach`: un instructor o alguien del clan.
-- **Tu clan** 🟡 (`company/`): **sin confirmar en juego**. Diseño en `DISENO-CLAN.md`.
+- **Tu clan** 🟡 (`company/`): **sin confirmar en juego**. Diseño en `DISENO-CLAN.md`. Su estandarte es `Flag`: lo cuelga `Works.hang` donde dice cada plano, y se elige en `ClanFlagScreen`.
   - `Clans` guarda los del mundo (fichero `myhunterxh_clanes`) y cuenta los segundos; `Clan` es uno: gente, caja, Arca, edificios, encargos y libro.
   - `BuildingKind` y `Plans`: los once edificios y sus planos a tres niveles. `Plots` dice si caben y `Works` los levanta bloque a bloque y los vigila.
   - `Job`, `Goods`, `Dojo`, `Errand` y `Dispatch`: oficios, lo que producen, las clases y exámenes, y los encargos.
@@ -268,6 +272,8 @@ Inframundo. Doc: `DISENO-GACHA.md`.
 - `COMPARATIVA-NAMHS.md` — nuestro mod frente a uno de los de anime que más crecen: qué tiene cada uno, horas por tramo y once propuestas sin decidir.
 - `DISENO-FORMA-HIBRIDA.md` — fundirse con una bestia de Nen. Los ataques están hechos; el cuerpo espera a Blockbench.
 - `DISENO-SHU-APLICACIONES.md`, `DISENO-SHU-ORERUTI.md` — Shu.
+- `DISENO-AJUSTES.md` — apagar la Mau y el Shu, sus gestos, los corazones y el estandarte del clan.
+- `DISENO-LLAMADAS.md` — la historia contada en 3D y por Teléfono.
 - `HATSU_MECHANICS.md` — qué hace, cuánto cuesta y cuánto daña cada Hatsu, medido. `HATSU_DESIGN.md` — cómo deberían verse.
 - `PENDIENTE-TESTEO-HATSUS.md` — lo que falta de su aspecto.
 - `TEXTURAS-PENDIENTES.md`, `ART_CHECKLIST.md` — arte pendiente.

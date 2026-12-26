@@ -1,5 +1,6 @@
 package com.myhunterxh.company;
 
+import com.myhunterxh.block.ClanBannerEntity;
 import com.myhunterxh.common.config.NenConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -8,6 +9,8 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.WallBannerBlock;
+import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -78,6 +81,7 @@ public final class Works {
             if (build(level, b, MOST)) {
                 boolean fixed = b.target == b.level;
                 b.finish();
+                hang(level, clan, b);
                 Staff.place(clan);
                 Roads.redo(clan);
                 if (!fixed) clan.addFame(15 * (1 << b.level - 1));
@@ -88,7 +92,33 @@ public final class Works {
         }
         if (clan.clock % 5 != 0) return;
         for (Building b : clan.buildings) if (!b.works && b.level > 0) inspect(level, clan, b);
+        fly(level, clan);
         camp(level, clan);
+    }
+
+    /** El estandarte del clan, en todas partes: el del suelo y los de cada edificio que lo tenga viejo o no lo tenga. */
+    static void fly(ServerLevel level, Clan clan) {
+        ClanBannerEntity.refresh(level, clan);
+        for (Building b : clan.buildings) hang(level, clan, b);
+    }
+
+    /** Lo cuelga en los sitios que dice el plano, si no hay nada puesto. Lo que cuelgue alguien por su cuenta no se toca. */
+    static void hang(ServerLevel level, Clan clan, Building b) {
+        if (b.works || b.level == 0 || b.hung == clan.flagId() + 1) return;
+        List<Plan.Spot> spots = Plans.of(b.kind, b.level).flags;
+        for (Plan.Spot s : spots) if (!level.isLoaded(b.at(s.x(), s.y(), s.z()))) return;
+        Flag flag = Flag.open(clan.flag(), level.registryAccess());
+        for (Plan.Spot s : spots) {
+            BlockPos at = b.at(s.x(), s.y(), s.z());
+            BlockState now = level.getBlockState(at), want = flag.wall().defaultBlockState().setValue(WallBannerBlock.FACING, b.turn.rotate(s.face()));
+            if (!now.isAir() && !(now.getBlock() instanceof WallBannerBlock) || !want.canSurvive(level, at)) continue;
+            level.setBlock(at, want, FLAGS);
+            if (!(level.getBlockEntity(at) instanceof BannerBlockEntity cloth)) continue;
+            cloth.applyComponentsFromItemStack(flag.stack());
+            cloth.setChanged();
+            level.sendBlockUpdated(at, want, want, Block.UPDATE_ALL);
+        }
+        b.hung = clan.flagId() + 1;
     }
 
     /** La hoguera, a unos pasos del estandarte: es lo primero que hay, y si se quita se vuelve a encender. */
@@ -172,6 +202,7 @@ public final class Works {
     static void rush(ServerLevel level, Clan clan, Building b) {
         for (int i = 0; i < 400 && !build(level, b, Integer.MAX_VALUE); i++) { }
         b.finish();
+        hang(level, clan, b);
         clan.settle();
     }
 }

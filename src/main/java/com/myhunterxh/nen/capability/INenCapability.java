@@ -451,6 +451,13 @@ public interface INenCapability {
     /** Lo que se dice de él estos días y cuándo le toca el próximo suceso. */
     com.myhunterxh.happening.Talk talk();
 
+    /** Lo último que le han dicho en la historia. */
+    com.myhunterxh.story.SpeechLog speech();
+
+    /** Los gestos de agachado y clic derecho que ha apagado (bits de {@link com.myhunterxh.nen.QuickUse}). */
+    int getQuickOff();
+    void setQuickOff(int bits);
+
     /** El color con el que se ve su aura: el de su tipo o, si se ha puesto otro, ese. */
     default int auraColor() {
         com.myhunterxh.nameless.Tint tint = com.myhunterxh.nameless.Tint.byId(nameless().tint());

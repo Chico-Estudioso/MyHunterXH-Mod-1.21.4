@@ -1,67 +1,67 @@
 package com.myhunterxh.client;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.QuickUse;
+import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.ActivateMauPacket;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Entrada de cliente para la tecnica Mau (触): Shift + clic derecho con la mano vacia.
- * Se cubren los tres casos de clic derecho con mano vacia (aire, bloque y entidad);
- * cuando el jugador esta agachado y sin nada en las manos, se envia
- * {@link ActivateMauPacket} al servidor (que valida tipo/cooldown/aura). Un pequeno
- * anti-rebote evita disparos multiples por el mismo gesto.
+ * La Mau (触): agachado y clic derecho con las manos vacías. Si va a salir, el clic es suyo y no llega a nadie más: ni al cofre de
+ * delante ni a otro mod. Si no va a salir (apagada, recargando), el clic pasa como si no estuviera.
  */
 @EventBusSubscriber(modid = MyHunterXH.MOD_ID, value = Dist.CLIENT)
 public final class MauInput {
 
-    private static int cooldownClient = 0;
+    /** Ha salido con este clic: hasta que suelte el botón, no hace nada más. */
+    private static boolean held;
+    private static long ticks;
+    /** La recarga que dijo el servidor por última vez, y cuándo se cumple contando desde entonces: solo la manda cada segundo. */
+    private static int told;
+    private static long readyAt;
 
     private MauInput() {}
 
     @SubscribeEvent
     public static void onClientTick(final ClientTickEvent.Post event) {
-        if (cooldownClient > 0) cooldownClient--;
-    }
-
-    @SubscribeEvent
-    public static void onRightClickEmpty(final PlayerInteractEvent.RightClickEmpty event) {
-        tryActivate(event.getEntity());
-    }
-
-    @SubscribeEvent
-    public static void onRightClickBlock(final PlayerInteractEvent.RightClickBlock event) {
-        if (tryActivate(event.getEntity())) {
-            event.setCanceled(true);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onEntityInteract(final PlayerInteractEvent.EntityInteract event) {
-        if (tryActivate(event.getEntity())) {
-            event.setCanceled(true);
-        }
-    }
-
-    /** Envia el paquete si el gesto es valido (agachado + ambas manos vacias). Devuelve true si disparó. */
-    private static boolean tryActivate(Player player) {
-        if (player == null || !player.level().isClientSide()) return false;
-        if (cooldownClient > 0) return false;
-        if (!player.isShiftKeyDown()) return false;
-        if (!player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty()) return false;
-
-        // Solo si el Nen ya está revelado: evita spam antes de la copa.
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return false;
+        if (mc.player == null || mc.isPaused()) return;
+        ticks++;
+        if (!mc.options.keyUse.isDown()) held = false;
+        int left = ClientNenData.localPlayer() == null ? 0 : ClientNenData.localPlayer().getHatsuCooldown(ActivateMauPacket.MAU_COOLDOWN_KEY);
+        if (left == told) return;
+        told = left;
+        readyAt = ticks + left;
+    }
 
-        PacketDistributor.sendToServer(new ActivateMauPacket());
-        cooldownClient = 6; // anti-rebote (~0.3s); el cooldown real lo impone el servidor
-        return true;
+    /** Va antes que nada: lo que se corta aquí no sale hacia el servidor. */
+    @SubscribeEvent
+    public static void onClick(final InputEvent.InteractionKeyMappingTriggered event) {
+        if (!event.isUseItem() || event.isCanceled() || !fires(Minecraft.getInstance())) return;
+        event.setCanceled(true);
+        event.setSwingHand(false);
+    }
+
+    private static boolean fires(Minecraft mc) {
+        if (held) return true;
+        LocalPlayer p = mc.player;
+        INenCapability cap = ClientNenData.localPlayer();
+        if (p == null || cap == null || !p.isShiftKeyDown() || !p.getMainHandItem().isEmpty() || !p.getOffhandItem().isEmpty()) return false;
+        if (!cap.isNenUnlocked() || QuickUse.MAU.isOff(cap)) return false;
+        boolean air = mc.hitResult == null || mc.hitResult.getType() == HitResult.Type.MISS;
+        boolean ready = cap.getNenType() != NenType.UNKNOWN && ticks >= readyAt;
+        // Al aire no se le quita el clic a nadie: que conteste el servidor, que es quien lleva la cuenta.
+        if (ready || air) PacketDistributor.sendToServer(new ActivateMauPacket());
+        held = ready;
+        return ready;
     }
 }

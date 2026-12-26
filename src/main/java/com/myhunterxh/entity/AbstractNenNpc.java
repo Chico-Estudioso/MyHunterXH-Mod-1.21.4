@@ -104,6 +104,9 @@ public abstract class AbstractNenNpc extends PathfinderMob implements GeoEntity 
         controllers.add(new AnimationController<>(this, "move", 4, this::moveController));
         AnimationController<AbstractNenNpc> action = new AnimationController<>(this, "action", 2, state -> PlayState.STOP)
                 .triggerableAnim("greet", GREET)
+                .triggerableAnim("talk_right", RawAnimation.begin().thenPlay("talk_right"))
+                .triggerableAnim("talk_left", RawAnimation.begin().thenPlay("talk_left"))
+                .triggerableAnim("talk_both", RawAnimation.begin().thenPlay("talk_both"))
                 .triggerableAnim("attack", ATTACK)
                 .triggerableAnim("cast", CAST);
         // Peleas de jefe: el aviso se queda en la última postura hasta que cae el golpe.

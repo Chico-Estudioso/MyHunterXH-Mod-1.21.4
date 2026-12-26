@@ -25,6 +25,7 @@ import com.myhunterxh.client.screen.HuntmasterScreen;
 import com.myhunterxh.client.screen.StarTrialScreen;
 import com.myhunterxh.coliseum.Coliseum;
 import com.myhunterxh.coliseum.ColiseumTravel;
+import com.myhunterxh.client.speech.ClientSpeech;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.config.Pace;
 import com.myhunterxh.company.Building;
@@ -80,6 +81,7 @@ import com.myhunterxh.expedition.WallCall;
 import com.myhunterxh.network.ExpeditionSyncPacket;
 import com.myhunterxh.network.OpenContinentMapPacket;
 import com.myhunterxh.network.PartyPacket;
+import com.myhunterxh.story.Speech;
 import com.myhunterxh.story.StoryDialogue;
 import com.myhunterxh.story.StoryEncounters;
 import com.myhunterxh.entity.NenMentor;
@@ -182,6 +184,7 @@ import com.myhunterxh.client.screen.RobeScreen;
 import com.myhunterxh.hatsu.element.Elements;
 import com.myhunterxh.hatsu.element.Reaction;
 import com.myhunterxh.network.CastPosePacket;
+import com.myhunterxh.network.ClanActionPacket;
 import com.myhunterxh.network.ChargedHatsuPacket;
 import com.myhunterxh.network.ClashPacket;
 import com.myhunterxh.network.HeraldPacket;
@@ -214,14 +217,20 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -473,6 +482,10 @@ public final class ClientCheck {
         int n = 0;
         for (CastFocus focus : CastFocus.values()) {
             NenType type = types[n++ % types.length];
+            if (focus.isQuick()) {
+                quick(mc, focus, type);
+                continue;
+            }
             then(6, () -> { outside(mc, 1.7, 1.5, 2.0); pose(mc, Phase.CHARGE, focus, type, 24); });
             then(45, () -> photo(mc, "fuera-carga-" + focus.id));
             then(1, () -> pose(mc, Phase.RELEASE, focus, type, 0));
@@ -526,6 +539,43 @@ public final class ClientCheck {
         }
         then(1, () -> { inside(mc); server(p -> Stances.rest(p, NenCapabilityProvider.get(p))); });
         then(10, () -> photo(mc, "hud"));
+        // La vida en una sola fila: 23 corazones, 6 y medio, y muchos con absorción.
+        float[][] hearts = {{46, 37, 0}, {46, 13, 0}, {150, 131, 8}};
+        for (int k = 0; k < hearts.length; k++) {
+            float[] h = hearts[k];
+            int shot = k + 1;
+            then(1, () -> server(p -> {
+                p.setGameMode(GameType.SURVIVAL); // en creativo no se pinta la vida
+                var max = p.getAttribute(Attributes.MAX_HEALTH);
+                max.removeModifier(MyHunterXH.id("photo"));
+                max.addTransientModifier(new AttributeModifier(MyHunterXH.id("photo"), h[0] - max.getValue(), AttributeModifier.Operation.ADD_VALUE));
+                p.setHealth(h[1]);
+                p.getAttribute(Attributes.MAX_ABSORPTION).setBaseValue(h[2]);
+                p.setAbsorptionAmount(h[2]);
+            }));
+            then(25, () -> photo(mc, "hud-corazones-" + shot));
+        }
+        then(1, () -> server(p -> {
+            p.getAttribute(Attributes.MAX_HEALTH).removeModifier(MyHunterXH.id("photo"));
+            p.setAbsorptionAmount(0);
+            p.getAttribute(Attributes.MAX_ABSORPTION).setBaseValue(0);
+            p.setHealth(p.getMaxHealth());
+            p.setGameMode(GameType.CREATIVE);
+        }));
+        // Quien te habla en la historia: llamando, en 3D, sin cara, una voz, un cuaderno, una acotación y lo que toca.
+        String[][] said = {{"corredor", "§8[Corredor] §fEs el §cCorazón Carmesí§f. El núcleo viste de rojo; su gente, de púrpura. No roban oro: roban §baura§f."},
+                {"primero", "§5[El Primero] §fLadrones, reyes, hormigas. Todos lo usaron para ser más. Tú también. No pasa nada."},
+                {"voz", "§7[Voz de la isla] §fHas tardado."}, {"cuaderno", "§e[Cuaderno de Dorn] §rDía 1. Somos ciento cuarenta y nueve. Beyra dice que las Puertas ya estaban abiertas."},
+                {"acotacion", "§8§o(Se apagan las luces. Cuando vuelven, todos los guardias visten de púrpura.)"},
+                {"toca", "§8[Objetivo] §fLlama a Killua Zoldyck para que venga. Pasa su prueba y te enseñará tu primer Hatsu."},
+                {"netero", "§6[Netero] §fHola. No nos conocemos, creo. Pero esa mirada sí la he visto antes. Nadie va a acordarse de ti. Es lo más parecido a la libertad que conozco."}};
+        for (String[] line : said) {
+            then(1, () -> { ClientSpeech.clear(); server(p -> Speech.tell(p, line[1])); });
+            if (line[0].equals("netero")) then(14, () -> photo(mc, "habla-llamada"));
+            then(line[0].equals("netero") ? 62 : 45, () -> photo(mc, "habla-" + line[0]));
+            then(line[0].equals("netero") ? 130 : 0, () -> { if (line[0].equals("netero")) photo(mc, "habla-netero-fin"); });
+        }
+        then(1, ClientSpeech::clear);
         // El cartel grande con el nombre más largo del Continente: entero, no cortado por los lados.
         then(1, () -> {
             mc.gui.setTimes(0, 14, 0);
@@ -592,7 +642,7 @@ public final class ClientCheck {
         screen(mc, "creador-cadena", () -> creator(HatsuCreatorScreen.Tab.EFFECTS, 17, HatsuCastMode.INSTANT,
                 List.of(CustomEffect.CHAIN, CustomEffect.DASH), List.of(Counterpart.NEN_FAST, Counterpart.LOW_HP_ONLY)));
         screen(mc, "logros", AchievementsScreen::new);
-        String[] tabs = {"telefono", "telefono-gps", "telefono-encargo", "telefono-tarjeta", "telefono-jugadores", "telefono-bestiario", "telefono-coliseo"};
+        String[] tabs = {"telefono", "telefono-mensajes", "telefono-gps", "telefono-encargo", "telefono-tarjeta", "telefono-jugadores", "telefono-bestiario", "telefono-coliseo"};
         for (int i = 0; i < tabs.length; i++) {
             int tab = i;
             screen(mc, tabs[i], () -> phone().tab(tab));
@@ -671,7 +721,7 @@ public final class ClientCheck {
         then(1, () -> server(p -> HunterContracts.accept(p, HunterContracts.Category.MASS)));
         then(6, () -> { });
         screen(mc, "contrato-en-curso", MissionBoardScreen::new);
-        screen(mc, "telefono-encargo-activo", () -> phone().tab(2));
+        screen(mc, "telefono-encargo-activo", () -> phone().tab(3));
         screen(mc, "roles", RoleSelectScreen::new);
         screen(mc, "personaje", CharacterCreationScreen::new);
         screen(mc, "personaje-clan", () -> new CharacterCreationScreen().step(1, 1));
@@ -1521,6 +1571,16 @@ public final class ClientCheck {
         then(20, () -> photo(mc, "gui-clan-obra-sede"));
         then(1, () -> { if (mc.screen instanceof ClanScreen s) s.show(ClanScreen.Tab.OBRAS).row(s.rows() - 1); });
         then(20, () -> photo(mc, "gui-clan-obra-nueva"));
+        // Un estandarte propio: elegirlo y verlo por todo el pueblo.
+        then(1, () -> server(p -> p.getInventory().setItem(6, designed(p))));
+        then(10, () -> {
+            if (!(mc.screen instanceof ClanScreen s)) return;
+            s.show(ClanScreen.Tab.SEDE);
+            PacketDistributor.sendToServer(new ClanActionPacket("flag|6"));
+        });
+        then(20, () -> photo(mc, "gui-clan-sede-2"));
+        then(1, () -> { if (mc.screen instanceof ClanScreen s) mc.setScreen(s.flags()); });
+        then(20, () -> photo(mc, "gui-clan-estandarte"));
         then(1, () -> mc.setScreen(null));
         then(120, () -> look(mc, new Vec3(-30, 26, -30), new Vec3(6, 0, 2)));
         then(60, () -> photo(mc, "clan-pueblo"));
@@ -1528,6 +1588,8 @@ public final class ClientCheck {
         then(40, () -> photo(mc, "clan-pueblo-2"));
         then(1, () -> look(mc, new Vec3(1, 3.2, 1), new Vec3(3, 2, -14)));
         then(40, () -> photo(mc, "clan-dojo"));
+        then(1, () -> look(mc, new Vec3(-0.5, 2.6, -3.2), new Vec3(3.5, 1.2, 0.5)));
+        then(40, () -> photo(mc, "clan-estandarte"));
         // El pabellón de Mauro, de frente y a media altura.
         Vec3[] lodge = new Vec3[2];
         then(1, () -> server(p -> {
@@ -1773,7 +1835,7 @@ public final class ClientCheck {
         }));
         then(10, () -> inside(mc));
         screen(mc, "coliseo", ColiseumScreen::new);
-        screen(mc, "telefono-coliseo-dentro", () -> phone().tab(6));
+        screen(mc, "telefono-coliseo-dentro", () -> phone().tab(7));
         then(5, () -> server(HeavensArena::requestBout));
         then(40, () -> {
             if (mc.player.getY() < arena.getY() + 10) error("En el Coliseo no se sube a la pista");
@@ -1979,9 +2041,9 @@ public final class ClientCheck {
             if (ClientParty.others().size() != 3 || !ClientParty.iLead()) error("el grupo no se cuenta bien");
             photo(mc, "grupo");
         });
-        screen(mc, "telefono-grupo", () -> phone().tab(4));
+        screen(mc, "telefono-grupo", () -> phone().tab(5));
         then(1, () -> ClientParty.receive(new PartyPacket("Marea", false, List.of())));
-        screen(mc, "telefono-invitacion", () -> phone().tab(4));
+        screen(mc, "telefono-invitacion", () -> phone().tab(5));
         then(1, () -> ClientParty.receive(new PartyPacket("", false, List.of())));
     }
 
@@ -2009,7 +2071,7 @@ public final class ClientCheck {
             if (kind == HappeningKind.WANTED) {
                 then(1, () -> PacketDistributor.sendToServer(new PhoneActionPacket("gps:happening")));
                 then(8, () -> { if (ClientNenData.gpsTarget() == null) error("el Teléfono no marca el suceso"); });
-                screen(mc, "telefono-suceso", () -> phone().tab(1));
+                screen(mc, "telefono-suceso", () -> phone().tab(2));
             }
             then(2, () -> server(Happenings::drop));
             then(6, () -> { if (ClientHappening.kind() != null || ClientNenData.gpsTarget() != null) error("el suceso se queda apuntado"); });
@@ -2107,6 +2169,19 @@ public final class ClientCheck {
         });
     }
 
+    /** Un estandarte hecho en el telar. */
+    private static ItemStack designed(ServerPlayer p) {
+        var patterns = p.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN);
+        ItemStack stack = new ItemStack(Items.BLACK_BANNER);
+        stack.set(DataComponents.BANNER_PATTERNS, new BannerPatternLayers.Builder()
+                .add(patterns.getOrThrow(BannerPatterns.GRADIENT_UP), DyeColor.RED)
+                .add(patterns.getOrThrow(BannerPatterns.STRIPE_DOWNRIGHT), DyeColor.WHITE)
+                .add(patterns.getOrThrow(BannerPatterns.CIRCLE_MIDDLE), DyeColor.WHITE)
+                .add(patterns.getOrThrow(BannerPatterns.CREEPER), DyeColor.BLACK)
+                .add(patterns.getOrThrow(BannerPatterns.TRIANGLES_BOTTOM), DyeColor.ORANGE).build());
+        return stack;
+    }
+
     private static void screen(Minecraft mc, String name, Supplier<Screen> open) {
         then(4, () -> mc.setScreen(open.get()));
         then(14, () -> { mc.getToasts().clear(); }); // un aviso de receta taparía la esquina
@@ -2122,6 +2197,27 @@ public final class ClientCheck {
         e.setNoAi(true);
         e.setPosture(posture);
         p.serverLevel().addFreshEntity(e);
+    }
+
+    /** Un gesto rápido: cogiendo impulso y en su momento fuerte, desde fuera y desde los ojos. El del Shu lleva una espada. */
+    private static void quick(Minecraft mc, CastFocus focus, NenType type) {
+        boolean edge = focus == CastFocus.EDGE;
+        int first = edge ? 5 : 2, second = focus.peak + 1 - first;
+        if (edge) then(1, () -> {
+            mc.player.getInventory().selected = 7;
+            server(p -> p.getInventory().setItem(7, new ItemStack(Items.DIAMOND_SWORD)));
+        });
+        then(edge ? 30 : 6, () -> { outside(mc, edge ? 0.9 : 1.7, 1.5, 2.0); pose(mc, Phase.RELEASE, focus, type, 0); });
+        then(first, () -> photo(mc, "fuera-impulso-" + focus.id));
+        then(second, () -> photo(mc, "fuera-suelta-" + focus.id));
+        then(18, () -> { inside(mc); pose(mc, Phase.RELEASE, focus, type, 0); });
+        then(first, () -> photo(mc, "ojos-impulso-" + focus.id));
+        then(second, () -> photo(mc, "ojos-suelta-" + focus.id));
+        then(18, () -> {
+            if (CastPoses.frame(mc.player, 0.0F) != null) error("El gesto " + focus.id + " no se quita solo");
+            if (edge) server(p -> p.getInventory().setItem(7, ItemStack.EMPTY));
+            mc.player.getInventory().selected = 0;
+        });
     }
 
     private static void pose(Minecraft mc, Phase phase, CastFocus focus, NenType type, int ticks) {

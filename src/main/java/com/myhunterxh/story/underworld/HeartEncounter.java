@@ -2,6 +2,7 @@ package com.myhunterxh.story.underworld;
 
 import com.myhunterxh.boss.fight.CueArea;
 import com.myhunterxh.network.BossCuePacket;
+import com.myhunterxh.story.Speech;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import com.myhunterxh.common.config.NenConfig;
@@ -84,7 +85,7 @@ final class HeartEncounter extends UnderworldEncounter {
         secondPhase = true;
         heart.setHealth(heart.getMaxHealth() * NenConfig.COMMON.heartPhaseHeal.get().floatValue());
         for (String line : Retold.of(p, "corazon_fase2", List.of(Voices.scene("Aprieta el talismán contra el pecho."),
-                Voices.corazon("Late. ¿Lo oyes? No es mío... ¿De quién es este latido?")))) p.sendSystemMessage(Component.literal(line));
+                Voices.corazon("Late. ¿Lo oyes? No es mío... ¿De quién es este latido?")))) Speech.tell(p, line);
         switchNodes(p, true);
     }
 

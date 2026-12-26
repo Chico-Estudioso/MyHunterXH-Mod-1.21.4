@@ -96,6 +96,21 @@ public final class EnergyRenderer {
         quad(buffers, GLOW, pose, 0, 0, core, 0, 0xFFFFFF, 1.0F);
     }
 
+    /** El aura que va dejando la palma en el arma: del punto {@code from} al {@code to}, los dos en el espacio de {@code buffers}. */
+    public static void blade(MultiBufferSource buffers, Vector3f from, Vector3f to, Quaternionf camera, float scale, CastPoses.Frame f, float alpha) {
+        int rgb = f.color() & 0xFFFFFF, pale = lighten(rgb, 0.55F), n = 9;
+        for (int i = 0; i <= n; i++) {
+            Vector3f at = new Vector3f(from).lerp(to, i / (float) n);
+            float beat = 0.85F + 0.15F * Mth.sin(f.age() * 0.7F - i * 0.8F);
+            PoseStack pose = new PoseStack();
+            pose.translate(at.x, at.y, at.z);
+            pose.mulPose(camera);
+            pose.scale(scale, scale, scale);
+            quad(buffers, GLOW, pose, 0, 0, 0.20F * beat, 0, rgb, 0.55F * alpha);
+            quad(buffers, GLOW, pose, 0, 0, 0.09F * beat, 0, pale, 0.85F * alpha);
+        }
+    }
+
     /** El sello de cada tipo. */
     private static void accent(MultiBufferSource buffers, PoseStack pose, NenType type, int rgb, int pale, float e, float age) {
         float r = 0.22F + 0.34F * e;

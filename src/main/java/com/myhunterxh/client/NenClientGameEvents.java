@@ -11,12 +11,14 @@ import com.myhunterxh.hatsu.Dust;
 import com.myhunterxh.hatsu.HatsuTechnique;
 import com.myhunterxh.items.NenImbuedItem;
 import com.myhunterxh.nen.NenType;
+import com.myhunterxh.nen.QuickUse;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.technique.EnHandler;
 import com.myhunterxh.nen.technique.GyoHandler;
 import com.myhunterxh.network.ActivateHatsuPacket;
 import com.myhunterxh.network.ChargedHatsuPacket;
 import com.myhunterxh.network.NenTechniquePacket;
+import com.myhunterxh.network.QuickUsePacket;
 import com.myhunterxh.client.pose.CastPoses;
 import com.myhunterxh.network.CastPosePacket.Phase;
 import com.myhunterxh.network.StartCastPacket;
@@ -185,6 +187,12 @@ public final class NenClientGameEvents {
         event.setPosY(com.myhunterxh.client.hud.AuraMedallion.chatBottom(window.getGuiScaledWidth(), window.getGuiScaledHeight(), event.getPosY()));
     }
 
+    /** Enciende o apaga la Mau o el Shu. */
+    public static void flip(QuickUse what) {
+        INenCapability cap = ClientNenData.localPlayer();
+        if (cap != null) PacketDistributor.sendToServer(new QuickUsePacket(what, !what.isOff(cap)));
+    }
+
     /** True si la tecla de hotbar de la ranura {@code i} está físicamente pulsada. */
     private static boolean isSlotKeyDown(Minecraft mc, int i) {
         if (i < 0 || i >= mc.options.keyHotbarSlots.length) return false;
@@ -203,6 +211,7 @@ public final class NenClientGameEvents {
         com.myhunterxh.client.pose.RestPoses.tick(mc);
         com.myhunterxh.client.render.Trails.tick(mc);
         com.myhunterxh.client.render.LitEyes.tick(mc);
+        com.myhunterxh.client.speech.ClientSpeech.tick(mc);
         if (mc.player == null || mc.level == null) return;
 
         // Agilidad 60: doble toque lateral o atrás para esquivar.
@@ -263,6 +272,9 @@ public final class NenClientGameEvents {
         }
 
         // Teclas (consumiendo el click para evitar repeticiones).
+        while (NenKeyMappings.SPEECH_NEXT.consumeClick()) com.myhunterxh.client.speech.ClientSpeech.next();
+        while (NenKeyMappings.QUICK_MAU.consumeClick()) flip(QuickUse.MAU);
+        while (NenKeyMappings.QUICK_SHU.consumeClick()) flip(QuickUse.SHU);
         while (NenKeyMappings.TOGGLE_AURA.consumeClick()) {
             PacketDistributor.sendToServer(new NenTechniquePacket(NenTechniquePacket.Action.TOGGLE_AURA));
         }

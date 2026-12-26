@@ -19,6 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -71,6 +72,7 @@ public final class ClanActions {
     private static Component run(ServerPlayer p, Clan clan, String[] a, BlockPos at) {
         switch (a[0]) {
             case "rename" -> clan.name = Clans.clean(arg(a, 1), p);
+            case "flag" -> { return fly(p, clan, Integer.parseInt(arg(a, 1))); }
             case "ad" -> { return Recruiting.advertise(clan, p.getRandom()); }
             case "join" -> {
                 Candidate c = candidate(clan, arg(a, 1));
@@ -231,6 +233,16 @@ public final class ClanActions {
         Stock.pay(clan, p.getInventory(), cost);
         b.begin(b.broken ? b.level : b.level + 1);
         return Clan.tr("build.started", b.kind.label());
+    }
+
+    /** El estandarte que lleva en ese hueco pasa a ser el del clan; con -1, el de siempre. No se gasta. */
+    public static Component fly(ServerPlayer p, Clan clan, int slot) {
+        boolean bag = slot >= 0 && slot < p.getInventory().getContainerSize();
+        ItemStack stack = bag ? p.getInventory().getItem(slot) : ItemStack.EMPTY;
+        if (slot != -1 && !(stack.getItem() instanceof BannerItem)) return Clan.tr("flag.gone");
+        clan.setFlag(Flag.of(stack, p.registryAccess()));
+        Works.fly(p.server.overworld(), clan);
+        return Clan.tr("flag.done");
     }
 
     /** Se recoge el estandarte para plantarlo en otro sitio. La gente, la caja y el Arca se vienen; los edificios se quedan. */

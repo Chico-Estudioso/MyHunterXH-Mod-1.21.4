@@ -1,6 +1,8 @@
 package com.myhunterxh.client.entity;
 
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.client.render.ClanBannerRenderer;
+import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.common.registry.ModEntities;
 import com.myhunterxh.common.registry.ModWorldNpcs;
 import com.myhunterxh.entity.MentorEntity;
@@ -39,5 +41,6 @@ public final class ModEntityRenderers {
             event.registerEntityRenderer(npc.get(), NenNpcRenderer::new);
         }
         event.registerEntityRenderer(ModWorldNpcs.JEFE_MAFIOSO.get(), NenNpcRenderer::new);
+        event.registerBlockEntityRenderer(ModBlocks.CLAN_BANNER_ENTITY.get(), ClanBannerRenderer::new);
     }
 }

@@ -225,13 +225,16 @@ public final class AttributeTests {
         for (HatsuTechnique t : HatsuRegistry.all()) {
             if (!CastFocus.isMapped(t.id())) helper.fail("Técnica sin postura en CastFocus: " + t.id());
         }
+        for (String mau : com.myhunterxh.nen.mau.MauRegistry.allIds()) {
+            if (!CastFocus.isMauMapped(mau)) helper.fail("Mau sin gesto en CastFocus: " + mau);
+        }
         for (String file : new String[] {"nen_cast", "nen_cast_fp"}) {
             String path = "/assets/myhunterxh/player_animations/" + file + ".animation.json";
             try (var in = AttributeTests.class.getResourceAsStream(path)) {
                 var clips = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject()
                         .getAsJsonObject("animations");
                 for (CastFocus f : CastFocus.values()) {
-                    for (String part : new String[] {".charge", ".release"}) {
+                    for (String part : f.isQuick() ? new String[] {".release"} : new String[] {".charge", ".release"}) {
                         if (!clips.has(f.id + part)) helper.fail(file + " no tiene " + f.id + part);
                     }
                 }

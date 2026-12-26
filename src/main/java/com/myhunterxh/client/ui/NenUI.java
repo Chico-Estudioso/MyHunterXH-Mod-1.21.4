@@ -389,13 +389,27 @@ public final class NenUI {
             // lo dibujado antes en el frame se recortaría a esa caja (y desaparecería).
             g.flush();
             if (entity instanceof software.bernie.geckolib.animatable.GeoEntity) {
-                puppet(g, x1, y1, x2, y2, scale, faceX, faceY, entity);
+                puppet(g, x1, y1, x2, y2, (x1 + x2) / 2.0F, (y1 + y2) / 2.0F, scale, faceX, faceY, entity);
                 return true;
             }
             net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(
                     g, x1, y1, x2, y2, scale, 0.0625F, faceX, faceY, entity);
             return true;
         } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** De cintura para arriba: la caja enseña bloque y medio, con la cabeza cerca del borde de arriba. */
+    public static boolean bust(GuiGraphics g, int x1, int y1, int x2, int y2, float turn, float nod, net.minecraft.world.entity.LivingEntity e) {
+        int scale = Math.round((y2 - y1) / 1.6F);
+        float cx = (x1 + x2) / 2.0F, cy = y1 + 10 + scale * e.getBbHeight() / e.getScale() / 2;
+        if (!(e instanceof software.bernie.geckolib.animatable.GeoEntity)) return entityModel(g, x1, y1, x2, y2, cx + turn, (y1 + y2) / 2.0F + nod, e);
+        try {
+            g.flush();
+            puppet(g, x1, y1, x2, y2, cx, cy, scale, cx + turn, cy + nod, e);
+            return true;
+        } catch (RuntimeException ex) {
             return false;
         }
     }
@@ -407,11 +421,10 @@ public final class NenUI {
      * los recoloca si el tiempo ha cambiado desde la última vez. Vanilla dibuja siempre a tick entero: entre tick y tick, la figura
      * salía con la postura del último PNJ dibujado en el mundo (de rodillas, si detrás había un Guardián de rodillas).
      */
-    private static void puppet(GuiGraphics g, int x1, int y1, int x2, int y2, int scale, float faceX, float faceY,
+    private static void puppet(GuiGraphics g, int x1, int y1, int x2, int y2, float cx, float cy, int scale, float faceX, float faceY,
                                net.minecraft.world.entity.LivingEntity e) {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         float partial = mc.getTimer().getGameTimeDeltaPartialTick(false) + (nudge = (nudge + 1) % 64) * 0.001F;
-        float cx = (x1 + x2) / 2.0F, cy = (y1 + y2) / 2.0F;
         float yaw = (float) Math.atan((cx - faceX) / 40.0F), pitch = (float) Math.atan((cy - faceY) / 40.0F);
         org.joml.Quaternionf tilt = new org.joml.Quaternionf().rotateX(pitch * 20 * (float) (Math.PI / 180));
         org.joml.Quaternionf pose = new org.joml.Quaternionf().rotateZ((float) Math.PI).mul(tilt);

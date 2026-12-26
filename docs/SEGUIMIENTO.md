@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| **Recién hecho** | La [marca de caza](DISENO-CAZA-Y-PRESTIGIO.md#la-marca-de-caza): eliges a qué presa vas (#326). Antes, [alguien de tu clan va contigo](DISENO-ACOMPANANTE.md) y [un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
-| **Siguiente** | De la [comparativa](COMPARATIVA-NAMHS.md) solo queda la 8, la bestia que habla: tiene [borrador](GUION-BESTIAS.md) y espera a que el autor lo confirme |
-| **Después** | Razas, tu origen y un mundo con más cosas: bloque del autor del 2026-12-26, ya [estructurado](PROPUESTA-RAZAS-Y-MUNDO.md). **No empezar nada hasta que lo confirme** · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench |
-| **Esperando al autor** | Nueve de las [doce decisiones](PROPUESTA-RAZAS-Y-MUNDO.md#lo-que-necesito-que-decidas) de razas y mundo · que avise para preparar el próximo ejecutable: hasta entonces se sigue en la 1.21.1 sin publicar (2026-12-26) · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T234 |
+| **Recién hecho** | Fase 2 del bloque de razas y mundo: [las llamadas](DISENO-LLAMADAS.md), la historia en 3D y fuera del chat. Antes, la fase 1: [interruptores, gestos, corazones y estandarte del clan](DISENO-AJUSTES.md) (las dos, #327). Antes, la [marca de caza](DISENO-CAZA-Y-PRESTIGIO.md#la-marca-de-caza): eliges a qué presa vas (#326). Antes, [alguien de tu clan va contigo](DISENO-ACOMPANANTE.md) y [un mundo que se mueve](DISENO-MUNDO-VIVO.md) (#325). Antes, [jugar con amigos](DISENO-GRUPO.md) y los [elementos que se combinan](DISENO-ELEMENTOS.md) (#324). Antes, el [choque de Hatsus](DISENO-CHOQUE.md) (#323) |
+| **Siguiente** | La [fase 3](PROPUESTA-RAZAS-Y-MUNDO.md#en-qué-orden): estructuras y texturas viejas. Después, escuadrones (4) y el mundo entre Pórpora y el Continente (5). Ninguna toca la historia |
+| **Después** | Fases 6 a 11: razas, tu origen y lo demás. **No empezar lo que dependa de una decisión sin confirmar** · la escena de la R2, en cuanto confirme L2–L5 · la bestia que habla ([borrador](GUION-BESTIAS.md)) · la trama del primer renacer, cuando el autor la amplíe ([borrador](GUION-PRIMER-RENACER.md)) · lo que falta de la forma híbrida (Y1 y Y2) con la primera bestia de Blockbench |
+| **Esperando al autor** | Siete de las [doce decisiones](PROPUESTA-RAZAS-Y-MUNDO.md#lo-que-necesito-que-decidas) de razas y mundo: R4 y R6–R11. **Recordarle la R7** al acabar un bloque grande, como pidió · L2–L6 del [primer renacer](GUION-PRIMER-RENACER.md) · que avise para preparar el próximo ejecutable: hasta entonces se sigue en la 1.21.1 sin publicar (2026-12-26) · D8–D27 del [plan](PLAN-NUEVA-ERA.md) · acceso a Blockbench · probar T11 y T13–T246 |
 
 ## Cómo se lee
 
@@ -410,6 +410,30 @@ Idea del autor. Diseño: [`DISENO-CAZA-Y-PRESTIGIO.md`](DISENO-CAZA-Y-PRESTIGIO.
 | MA2 | El cuchillo marca mientras no haya Gyo, y así solo da para cuatro presas | 🔀 | #326 |
 | MA3 | Marca de manada, truco de Mauro | 🔀 | #326 |
 
+### Bloque 31 — Interruptores, gestos, corazones y estandarte
+
+Fase 1 del bloque de [razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md). Diseño: [`DISENO-AJUSTES.md`](DISENO-AJUSTES.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| AJ1 | Apagar la Mau y el Shu, sin saltarse la recarga | 🔀 | #327 |
+| AJ2 | Un gesto para cada Mau y otro para el Shu, en primera y en tercera persona | 🔀 | #327 |
+| AJ3 | Los corazones en una fila que cambia de color | 🔀 | #327 |
+| AJ4 | El estandarte del clan, hecho en el telar y colgado en todos sus edificios | 🔀 | #327 |
+
+### Bloque 32 — Las llamadas
+
+Fase 2 del bloque de [razas y mundo](PROPUESTA-RAZAS-Y-MUNDO.md). Diseño: [`DISENO-LLAMADAS.md`](DISENO-LLAMADAS.md).
+
+| Código | Qué | Estado | PR |
+|---|---|---|---|
+| LL1 | Quien habla en la historia sale en 3D y el texto se va escribiendo, sin parar el juego | 🔀 | #327 |
+| LL2 | Si no está delante, suena el Teléfono | 🔀 | #327 |
+| LL3 | Intro para pasar de frase, sin saltarse nada | 🔀 | #327 |
+| LL4 | Pestaña Mensajes: lo dicho se puede volver a leer | 🔀 | #327 |
+| LL5 | Timbre, descolgar, colgar y una voz con su tono para cada persona | 🔀 | #327 |
+| LL6 | Que cerrar la partida no se quede en «Guardando mundo» (fallo de Minecraft) | 🔀 | #327 |
+
 ### En paralelo
 
 | Código | Qué | Estado |
@@ -670,12 +694,48 @@ El autor confirmó el 2026-12-23 que había probado prácticamente todo y que ib
 | T232 | Marcar con el Gyo | #326 | 🔀 | Encenderlo y aguantarle la mirada a un animal hasta que se cierre el círculo. ¿Se ve bien? ¿Dos segundos es mucho o poco? ¿Se marca algo sin querer? |
 | T233 | Marcar y atacar por sorpresa | #326 | 🔀 | Marcarla, pasar a Zetsu y atacar: el cuerpo dice que no te vio venir |
 | T234 | Marca de manada | #326 | 🔀 | Aprenderla con Mauro y mirar a una vaca de un rebaño. Agachándote, solo esa |
+| T235 | Apagar la Mau y el Shu | #327 | 🔀 | En sus pantallas, arriba a la derecha. Apagados, usar agachado un cofre o algo de otro mod. ¿Hace lo suyo? |
+| T236 | Shu solo en armas | #327 | 🔀 | Agachado: comer, disparar un arco y abrir un cofre con la espada ya recubierta |
+| T237 | Los gestos de la Mau | #327 | 🔀 | Con F5 y en primera persona. ¿Se nota cuál es cuál? ¿Alguno estorba al pelear? |
+| T238 | El gesto del Shu | #327 | 🔀 | Recubrir una espada y atacar a medias: el golpe no espera |
+| T239 | Muchos corazones | #327 | 🔀 | Con más de diez, y luego con más de veinte. ¿Se entiende el color? ¿Se lee el número? |
+| T240 | El estandarte del clan | #327 | 🔀 | Hacer uno en el telar y elegirlo en la Sede. Mirar las fachadas y dentro de una casa. En un clan que ya existía, también |
+| T241 | Te llama Gon | #327 | 🔀 | En una partida nueva, tras el examen. ¿Se ve bien quién es? ¿Tapa algo? ¿Da tiempo a leer? |
+| T242 | Pasar de frase | #327 | 🔀 | Con Intro, en una conversación larga. ¿Estorba esa tecla? |
+| T243 | Hablar en persona | #327 | 🔀 | Con alguien de la historia delante: no tiene que sonar el Teléfono |
+| T244 | Hablar en mitad de algo | #327 | 🔀 | Con el inventario abierto cuando te hablan: al cerrarlo, sigue donde iba |
+| T245 | Pestaña Mensajes | #327 | 🔀 | Volver a leer una conversación. También después de renacer |
+| T246 | Las voces | #327 | 🔀 | ¿Gusta el soniquete al escribirse el texto, o cansa? ¿Y el timbre? |
 
 ---
 
 ## Diario
 
 Lo más nuevo arriba. Una entrada por sesión de trabajo.
+
+### 2026-12-26 — Las llamadas (#327)
+
+- **Hecho:** LL1 a LL5, la segunda fase del bloque. Todo lo que se decía por el chat en la historia pasa por el mismo sitio: `story/Speech`.
+- **No cambia ni una frase.** Solo cómo se cuentan.
+- **Decidido:** no hay que descolgar. Una llamada que hay que coger, en mitad de una pelea, acaba perdida.
+- **Decidido:** con una pantalla abierta, espera. Antes, lo dicho con el inventario abierto pasaba de largo.
+- **Decidido:** lo que gritan los jefes en plena pelea sigue en el chat.
+- **Arreglado de paso:** el examinador explicaba el examen con el test ya abierto delante. Ahora habla y luego se abre.
+- **Pruebas:** `SpeechTests` lee los nombres del propio código: si alguien nuevo habla y no está en `Speaker`, la CI falla.
+- **Sin probar en juego:** T241–T246.
+- **El cuelgue al cerrar, arreglado:** volvió a salir en la CI y `ClosingWatch` dijo dónde. Al cerrar, `ChunkMap.processUnloads` no tiene límite de tiempo: el hilo principal da vueltas esperando un trozo a medio
+  generar, y ese trozo lo necesita a él para terminar. `mixin/ClosingMixin` le pone el límite de un tick normal. `ServerSmokeTests.closingNeverSpins` lo repite siempre.
+
+### 2026-12-26 — Interruptores, gestos, corazones y estandarte (#327)
+
+- **Hecho:** AJ1 a AJ4, la primera de las once fases del bloque de razas y mundo.
+- **Confirmado por el autor:** el orden (R12) y que un personaje de la aventura vea al jugador renacer (R2, que es la L1). Falta que confirme L2–L5 para construir esa escena.
+- **Decidido:** la recarga de la Mau la sigue llevando el servidor, así que apagarla y encenderla no la acorta. Era lo que preocupaba al autor.
+- **Decidido:** el gesto del Shu se corta si atacas. Una animación que frena un golpe es un castigo por usar el Shu.
+- **Decidido:** el estandarte sale del telar de Minecraft, sin editor propio. Ya hay uno muy bueno, y quien lo hizo antes ya lo tiene. Elegirlo no lo gasta.
+- **Arreglado:** la Mau también abría el cofre, el clic se perdía con la Mau recargando, el Shu no dejaba comer ni disparar agachado, y recubrir un arma con el Sello le quitaba lo permanente.
+- **Pruebas:** `AdjustTests` (interruptores, qué admite Shu, corazones, de dónde cuelga cada estandarte) y `ClanTests.village`, que lo cambia en un pueblo entero.
+- **Sin probar en juego:** T235–T240.
 
 ### 2026-12-26 — La marca de caza (#326)
 
@@ -758,7 +818,7 @@ Lo más nuevo arriba. Una entrada por sesión de trabajo.
 - **Con otros mods:** Sodium pide NeoForge 21.1.262. El mod se compila con esa, y el `.jar` se sigue probando en la 21.1.213.
   Con ellos puestos, la mena no se veía a través de la roca: pintan más tarde lo que va al búfer compartido. Ahora lleva el suyo. El resto de las fotos sale igual.
 - **El cuelgue al cerrar no es del mod:** un servidor y un cliente se quedaron en «Saving worlds». Se abrieron y cerraron 563 mundos, la mitad sin el mod ni GeckoLib, y el único que se colgó fue uno sin ellos (1 de 178, generando
-  terreno justo antes de cerrar). Minecraft espera para siempre a soltar un trozo de terreno que se quedó a medias (`ChunkMap.scheduleUnload`). Si vuelve a pasar en la CI, `ClosingWatch` dice dónde.
+  terreno justo antes de cerrar). Minecraft espera para siempre a soltar un trozo de terreno que se quedó a medias (`ChunkMap.scheduleUnload`). Si vuelve a pasar en la CI, `ClosingWatch` dice dónde. *(Arreglado en #327.)*
 - **Sin explicar:** Pap le dio cinco veces a quien esquiva en una partida larga, y en las siguientes, ninguna. Si vuelve a pasar, la línea `ALIENTO … golpes` dice con qué y desde dónde.
 - **Sin probar en juego:** T198–T205.
 

@@ -94,7 +94,7 @@ Para no gastar las sorpresas de los actos 3 y 4: que la expedición eran 149, qu
 
 | | Pregunta | Lo que propongo |
 |---|---|---|
-| **L1** | ¿La partida empezaba **después** de haber perdido ya una vez? | Sí. Es el giro. Si no te gusta: la sala fue el talismán eligiéndote, y se quita el punto 2 |
+| ✅ **L1** | ¿La partida empezaba **después** de haber perdido ya una vez? | **Confirmado** (2026-12-26). Es el giro |
 | **L2** | ¿El talismán era un cebo del Primero? | Sí: ya lo dice él, solo se explica |
 | **L3** | ¿«La gente recuerda auras, no caras» como razón de que te olviden? | Sí |
 | **L4** | ¿Tu clan te reconoce por el estandarte? | Sí. Hace falta: ahora se funda en la primera vida |

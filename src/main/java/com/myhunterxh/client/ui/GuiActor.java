@@ -18,11 +18,28 @@ public final class GuiActor {
     private LivingEntity entity;
     private boolean failed;
     private AbstractNenNpc.Posture posture = AbstractNenNpc.Posture.NONE;
+    /** Con qué se presenta. */
+    private String hello = "attack";
 
     /** Se enseña en esa postura. */
     public GuiActor posed(AbstractNenNpc.Posture value) {
         posture = value;
         return this;
+    }
+
+    /** Se presenta con ese gesto en vez de con un golpe. */
+    public GuiActor greets(String anim) {
+        hello = anim;
+        return this;
+    }
+
+    /** Hace un gesto, si es de los nuestros. */
+    public void play(String anim) { if (entity instanceof AbstractNenNpc npc) npc.triggerAnim(anim); }
+
+    /** Solo de cintura para arriba, llenando la caja. {@code turn} y {@code nod}: hacia dónde mira, en píxeles desde su cara. */
+    public boolean bust(GuiGraphics g, String entityId, int x1, int y1, int x2, int y2, float turn, float nod) {
+        LivingEntity shown = get(entityId);
+        return shown != null && NenUI.bust(g, x1, y1, x2, y2, turn, nod, shown);
     }
 
     /** Lo dibuja mirando al ratón, ajustado a la caja. Sin espacio de nombres, es del mod. False si no se puede (pinta tú otra cosa). */
@@ -50,7 +67,7 @@ public final class GuiActor {
                         .create(mc.level) instanceof LivingEntity living) entity = living;
                 if (entity instanceof AbstractNenNpc npc) {
                     npc.setPosture(posture);
-                    if (posture == AbstractNenNpc.Posture.NONE) npc.triggerAnim("attack"); // se presenta con un golpe
+                    if (posture == AbstractNenNpc.Posture.NONE) npc.triggerAnim(hello);
                 }
             } catch (RuntimeException e) {
                 MyHunterXH.LOGGER.warn("No se puede mostrar en 3D a {}", id, e);

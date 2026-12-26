@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -39,7 +40,8 @@ public final class FirstPersonCast {
         AbstractClientPlayer player = mc.player;
         if (player == null || player.isInvisible() || player.isScoping()) return;
         CastPoses.Frame f = CastPoses.frame(player, event.getPartialTick());
-        if (f == null || f.handsPose() == null) {
+        // El gesto del Shu cortado a medias devuelve el arma al momento: hay un golpe esperando.
+        if (f == null || f.handsPose() == null || f.focus() == CastFocus.EDGE && f.phase() == Phase.STOP) {
             if (holding) {
                 holding = false;
                 mc.gameRenderer.itemInHandRenderer.itemUsed(InteractionHand.MAIN_HAND);
@@ -66,13 +68,20 @@ public final class FirstPersonCast {
         Quaternionf camera = mc.getEntityRenderDispatcher().cameraOrientation();
         switch (f.focus()) {
             case PALMS, CLASP -> EnergyRenderer.draw(buffers, new Vector3f(main).add(second).mul(0.5F), camera, 0.62F, f);
-            case BODY -> {
+            case BODY, LEAP, STRINGS, RAISE, GUARD -> {
                 EnergyRenderer.draw(buffers, main, camera, 0.5F, f);
                 EnergyRenderer.draw(buffers, second, camera, 0.5F, f);
+            }
+            case EDGE -> {
+                EnergyRenderer.blade(buffers, hilt, new Vector3f(hilt).lerp(tip, CastPoses.edgeReach(f)), camera, 0.8F, f, CastPoses.edgeGlow(f));
+                EnergyRenderer.draw(buffers, second, camera, 0.4F, f);
             }
             default -> EnergyRenderer.draw(buffers, main, camera, 0.55F, f);
         }
     }
+
+    /** Los dos extremos de la hoja, cuando el gesto es el del Shu. Los deja {@link #arm}. */
+    private static final Vector3f hilt = new Vector3f(), tip = new Vector3f();
 
     /** Dibuja un brazo y devuelve dónde ha quedado su mano. */
     private static Vector3f arm(AbstractClientPlayer player, PlayerRenderer renderer, Pose hands, HumanoidArm side,
@@ -88,6 +97,19 @@ public final class FirstPersonCast {
         pose.scale(-1.0F, -1.0F, 1.0F);
         float down = focus == CastFocus.SKY ? 15.0F : focus == CastFocus.FINGER ? 12.0F : 10.5F;
         Vector3f hand = EnergyRenderer.point(pose, right ? -1.0F : 1.0F, down, 0.0F);
+        if (focus == CastFocus.EDGE && side == player.getMainArm()) {
+            float x = right ? -1.0F : 1.0F;
+            hilt.set(EnergyRenderer.point(pose, x, 9.0F, -3.2F));
+            tip.set(EnergyRenderer.point(pose, x, 11.0F, -15.0F));
+            // El arma, como la lleva el modelo en tercera persona: la mano que pasa por ella tiene que encontrarla.
+            pose.pushPose();
+            pose.mulPose(Axis.XP.rotationDegrees(-90.0F));
+            pose.mulPose(Axis.YP.rotationDegrees(180.0F));
+            pose.translate((right ? 1.0F : -1.0F) / 16.0F, 0.125F, -0.625F);
+            Minecraft.getInstance().gameRenderer.itemInHandRenderer.renderItem(player, player.getMainHandItem(),
+                    right ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : ItemDisplayContext.THIRD_PERSON_LEFT_HAND, !right, pose, buffers, light);
+            pose.popPose();
+        }
         // El modelo trae el hombro puesto en su sitio del cuerpo: se deshace para que gire desde aquí.
         pose.translate(right ? 5.0F / 16.0F : -5.0F / 16.0F, -2.0F / 16.0F, 0.0F);
         if (right) renderer.renderRightHand(pose, buffers, light, player);

@@ -99,6 +99,6 @@ public final class RestPoses {
     private static CastPoses.Frame frame(String id, float weight, float age) {
         PoseClip clip = clips.get(id);
         return clip == null ? null : new CastPoses.Frame(Phase.STOP, CastFocus.BODY, NenType.UNKNOWN, 0, clip.sample(age / 20.0F), null,
-                weight, 0.0F, 0.0F, -1.0F, age);
+                weight, 0.0F, 0.0F, -1.0F, 0.0F, age);
     }
 }

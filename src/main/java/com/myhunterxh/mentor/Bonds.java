@@ -14,6 +14,8 @@ import com.myhunterxh.nen.system.NenProgression;
 import com.myhunterxh.phone.Bestiary;
 import com.myhunterxh.quimera.Essences;
 import com.myhunterxh.story.underworld.UnderworldEnding;
+import com.myhunterxh.story.Speaker;
+import com.myhunterxh.story.Speech;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -280,6 +282,6 @@ public final class Bonds {
 
     /** Algo que dice un instructor. */
     public static void say(ServerPlayer p, Teacher t, String key, Object... args) {
-        p.sendSystemMessage(Component.translatable("mentor.myhunterxh.says", t.display(), Component.translatable("mentor.myhunterxh.say." + key, args)));
+        Speech.tell(p, Speaker.of(t), Component.translatable("mentor.myhunterxh.says", t.display(), Component.translatable("mentor.myhunterxh.say." + key, args)));
     }
 }

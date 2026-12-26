@@ -3,6 +3,7 @@ package com.myhunterxh.gametest;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.myhunterxh.MyHunterXH;
+import com.myhunterxh.block.ClanBannerEntity;
 import com.myhunterxh.common.config.NenConfig;
 import com.myhunterxh.common.registry.ModBlocks;
 import com.myhunterxh.company.Advice;
@@ -16,6 +17,7 @@ import com.myhunterxh.company.Clans;
 import com.myhunterxh.company.Dispatch;
 import com.myhunterxh.company.Dojo;
 import com.myhunterxh.company.Errand;
+import com.myhunterxh.company.Flag;
 import com.myhunterxh.company.Huntmaster;
 import com.myhunterxh.company.Job;
 import com.myhunterxh.company.Member;
@@ -50,9 +52,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -300,9 +304,39 @@ public final class ClanTests {
             }
             faults.forEach(f -> MyHunterXH.LOGGER.error("CLAN ERROR: {}", f));
             if (!faults.isEmpty()) helper.fail(faults.size() + " fallos en el pueblo; el primero: " + faults.get(0));
+            flies(helper, p, clan, at);
             level.setDayTime(3_000);
             seen(helper, p, clan, at);
         });
+    }
+
+    /** El estandarte que se elige ondea en el suelo y en cada edificio, sin gastarse; y con otro, cambian todos. */
+    private static void flies(GameTestHelper helper, ServerPlayer p, Clan clan, BlockPos at) {
+        ServerLevel level = helper.getLevel();
+        hangs(helper, clan, at, Flag.open(Flag.NONE, level.registryAccess()));
+        ItemStack red = new Flag(DyeColor.RED, Flag.open(Flag.NONE, level.registryAccess()).patterns()).stack();
+        p.getInventory().setItem(4, ItemStack.EMPTY);
+        p.getInventory().setItem(5, red.copy());
+        ClanActions.act(p, "flag|4", BlockPos.ZERO);
+        if (!clan.flag().isEmpty()) helper.fail("Se elige un hueco donde no hay estandarte");
+        ClanActions.act(p, "flag|5", BlockPos.ZERO);
+        if (!ItemStack.matches(p.getInventory().getItem(5), red)) helper.fail("Elegir el estandarte lo gasta");
+        hangs(helper, clan, at, Flag.open(Flag.of(red, level.registryAccess()), level.registryAccess()));
+        Clan again = Clan.load(clan.save());
+        if (!again.flag().equals(clan.flag())) helper.fail("El estandarte no se guarda con el clan");
+        ClanActions.act(p, "flag|-1", BlockPos.ZERO);
+        hangs(helper, clan, at, Flag.open(Flag.NONE, level.registryAccess()));
+        p.getInventory().setItem(5, ItemStack.EMPTY);
+    }
+
+    private static void hangs(GameTestHelper helper, Clan clan, BlockPos at, Flag want) {
+        ServerLevel level = helper.getLevel();
+        if (!(level.getBlockEntity(at) instanceof ClanBannerEntity e) || !e.flag(level.registryAccess()).equals(want)) helper.fail("El estandarte del suelo no lleva el dibujo del clan");
+        for (Building b : clan.buildings) for (Plan.Spot s : Plans.of(b.kind, b.level).flags) {
+            BlockPos on = b.at(s.x(), s.y(), s.z());
+            if (!level.getBlockState(on).is(want.wall())) helper.fail(b.kind + " " + b.level + " no tiene colgado el estandarte en " + s + ": " + level.getBlockState(on));
+            if (!(level.getBlockEntity(on) instanceof BannerBlockEntity cloth) || !cloth.getPatterns().equals(want.patterns())) helper.fail(b.kind + " tiene colgado otro dibujo en " + s);
+        }
     }
 
     /** Mauro se queda en cuanto ve algo cazado, enseña lo que se ha ganado y compra lo justo cada día. */

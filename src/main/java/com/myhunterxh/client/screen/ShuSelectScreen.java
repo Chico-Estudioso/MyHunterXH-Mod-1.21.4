@@ -2,6 +2,7 @@ package com.myhunterxh.client.screen;
 
 import com.myhunterxh.client.ClientNenData;
 import com.myhunterxh.client.ui.NenUI;
+import com.myhunterxh.nen.QuickUse;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.network.SelectShuAppPacket;
 import com.myhunterxh.shu.ShuApp;
@@ -86,6 +87,9 @@ public class ShuSelectScreen extends PickScreen {
     protected int rowH() { return 24; }
 
     @Override
+    protected QuickUse quick() { return QuickUse.SHU; }
+
+    @Override
     protected String backLabel() { return Component.translatable("screen.myhunterxh.back").getString(); }
 
     @Override
@@ -136,9 +140,10 @@ public class ShuSelectScreen extends PickScreen {
         g.drawString(this.font, kind, x + w - this.font.width(kind), y + 85, DIM, false);
         lines(g, Component.translatable(app.displayKey() + ".desc"), x, y + 98, w, 4, TEXT);
         int wait = hasSecond() ? Math.min(waiting(false), waiting(true)) : waiting(false);
+        boolean off = ClientNenData.localPlayer() != null && QuickUse.SHU.isOff(ClientNenData.localPlayer());
         NenUI.fitText(g, this.font, wait > 0 ? Component.translatable("screen.myhunterxh.shu_select.wait", wait)
-                : Component.translatable(hasSecond() ? "screen.myhunterxh.shu_select.rule_two" : "screen.myhunterxh.shu_select.rule"),
-                x, y + h - 30, w, wait > 0 ? BAD : DIM);
+                : off ? Component.translatable("quick.myhunterxh.is_off") : Component.translatable(hasSecond() ? "screen.myhunterxh.shu_select.rule_two" : "screen.myhunterxh.shu_select.rule"),
+                x, y + h - 30, w, wait > 0 || off ? BAD : DIM);
     }
 
     @Override

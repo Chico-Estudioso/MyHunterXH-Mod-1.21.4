@@ -120,6 +120,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     private final com.myhunterxh.nen.StarState stars = new com.myhunterxh.nen.StarState();
     private final com.myhunterxh.coliseum.ColiseumPass coliseum = new com.myhunterxh.coliseum.ColiseumPass();
     private final com.myhunterxh.happening.Talk talk = new com.myhunterxh.happening.Talk();
+    private final com.myhunterxh.story.SpeechLog speech = new com.myhunterxh.story.SpeechLog();
+    private int quickOff;
     /** Lo que le falta al ritmo lento para dar otro punto de experiencia. No se guarda. */
     private double xpRest;
     private final Map<String, Integer> trainingBest = new HashMap<>();
@@ -482,6 +484,9 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
     @Override public com.myhunterxh.nen.StarState stars() { return stars; }
     @Override public com.myhunterxh.coliseum.ColiseumPass coliseum() { return coliseum; }
     @Override public com.myhunterxh.happening.Talk talk() { return talk; }
+    @Override public com.myhunterxh.story.SpeechLog speech() { return speech; }
+    @Override public int getQuickOff() { return quickOff; }
+    @Override public void setQuickOff(int bits) { quickOff = bits; }
     @Override public com.myhunterxh.nameless.NamelessState nameless() { return nameless; }
     @Override public com.myhunterxh.fusion.FusionState fusion() { return fusion; }
 
@@ -632,6 +637,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         this.stars.copyFrom(other.stars());
         this.coliseum.copyFrom(other.coliseum());
         this.talk.copyFrom(other.talk());
+        this.speech.copyFrom(other.speech());
+        this.quickOff = other.getQuickOff();
         for (IslandZone zone : IslandZone.sectors()) {
             this.trainingBest.put(zone.id, other.getTrainingBest(zone.id));
             this.trainingDay.put(zone.id, other.getTrainingDay(zone.id));
@@ -811,6 +818,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         tag.put("stars", stars.save());
         tag.put("coliseum", coliseum.save());
         tag.put("talk", talk.save());
+        tag.put("speech", speech.save());
+        tag.putInt("quickOff", quickOff);
         CompoundTag training = new CompoundTag();
         for (IslandZone zone : IslandZone.sectors()) {
             if (getTrainingBest(zone.id) > 0) training.putInt(zone.id, getTrainingBest(zone.id));
@@ -1008,6 +1017,8 @@ public class NenCapability implements INenCapability, INBTSerializable<CompoundT
         stars.load(tag.getCompound("stars"));
         coliseum.load(tag.getCompound("coliseum"));
         talk.load(tag.getCompound("talk"));
+        speech.load(tag.getCompound("speech"));
+        quickOff = tag.getInt("quickOff");
         CompoundTag training = tag.getCompound("islandTraining");
         trainingBest.clear();
         trainingDay.clear();

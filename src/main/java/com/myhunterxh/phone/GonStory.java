@@ -7,6 +7,7 @@ import com.myhunterxh.mentor.Teacher;
 import com.myhunterxh.nen.NenType;
 import com.myhunterxh.nen.capability.INenCapability;
 import com.myhunterxh.nen.capability.NenCapabilityProvider;
+import com.myhunterxh.story.Speech;
 import com.myhunterxh.story.StoryGuide;
 import com.myhunterxh.story.underworld.UnderworldChapter;
 import net.minecraft.network.chat.Component;
@@ -85,11 +86,11 @@ public final class GonStory {
         else if (cap.innate().isReborn()) say(sp, "chat_reborn");
         else if (now.startsWith("a4_")) say(sp, "chat_palace");
         else say(sp, "chat_island");
-        sp.sendSystemMessage(Component.translatable("phone.myhunterxh.gon.next", step.text()));
+        Speech.tell(sp, StoryGuide.NEXT + step.text());
     }
 
     private static void say(ServerPlayer sp, String key, Object... args) {
-        sp.sendSystemMessage(Component.translatable("phone.myhunterxh.gon", Component.translatable("phone.myhunterxh.gon." + key, args)));
+        Speech.tell(sp, Component.translatable("phone.myhunterxh.gon", Component.translatable("phone.myhunterxh.gon." + key, args)));
     }
 
     private static void advance(ServerPlayer sp, INenCapability cap, int stage) {

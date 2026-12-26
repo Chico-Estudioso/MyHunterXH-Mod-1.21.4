@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=north": {
-      "model": "myhunterxh:block/clan_banner"
+      "model": "myhunterxh:block/clan_banner_pole"
     },
     "facing=east": {
-      "model": "myhunterxh:block/clan_banner",
+      "model": "myhunterxh:block/clan_banner_pole",
       "y": 90
     },
     "facing=south": {
-      "model": "myhunterxh:block/clan_banner",
+      "model": "myhunterxh:block/clan_banner_pole",
       "y": 180
     },
     "facing=west": {
-      "model": "myhunterxh:block/clan_banner",
+      "model": "myhunterxh:block/clan_banner_pole",
       "y": 270
     }
   }

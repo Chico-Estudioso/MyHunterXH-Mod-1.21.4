@@ -15,6 +15,38 @@ implementación definido en el mega-prompt del Sistema de Nen.
 
 Las bestias, las personas y las Calamidades del Continente, y los cuerpos de la forma híbrida, en cuanto haya Blockbench. La forma híbrida se elegirá al renacer **en vez de** una habilidad nata.
 
+## [0.98.0] — 2026-12-26 — Las llamadas
+
+**La historia sale del chat: quien te habla aparece en 3D y, si no está contigo, te llama por Teléfono.**
+
+- **Suena, sale quién es y te habla** mientras sigues a lo tuyo. No para el juego ni hay que descolgar.
+- **El texto se va escribiendo** y cada persona tiene su voz. Con Intro pasas a la siguiente frase; la tecla se cambia en los controles.
+- **Lo que tienes que hacer se apunta en el mismo sitio:** *Qué toca ahora*.
+- **Pestaña Mensajes en el Teléfono:** vuelve a leer lo que te han dicho. Se conserva al renacer.
+- Si te hablan con una pantalla abierta, espera a que la cierres.
+- Quien lo prefiera como antes, en el chat: `story_calls`.
+
+**Arreglado:**
+
+- El examinador explicaba el examen con el test ya abierto delante.
+- **La partida podía quedarse en «Guardando mundo» para siempre** si salías con terreno a medio generar, por ejemplo recién llegado de un viaje. Es un fallo de Minecraft, y pasa también sin el mod: con él, ya no.
+
+## [0.97.0] — 2026-12-26 — Interruptores, gestos, corazones y estandarte
+
+**Cuatro cosas pequeñas que se notan todo el rato.**
+
+- **Apaga la Mau o el Shu** cuando quieras, arriba a la derecha en sus pantallas o con dos teclas sin asignar. Así agacharte y pulsar clic derecho es de otro mod, si lo prefieres. La recarga no se salta por apagarlos.
+- **Cada Mau tiene su gesto**: el salto se impulsa, la pistola se desenfunda, los hilos se tiran, el muro se alza. **El Shu tiene el suyo**: pasas la palma por el arma. En primera y en tercera persona.
+- **Los corazones caben en una fila.** Cada diez cambia de color, y pone cuánta vida tienes. Se quita con `single_row_hearts`.
+- **Tu clan ondea el estandarte que quieras.** Hazlo en el telar y elígelo en la Sede o al fundarlo: se cuelga en cada edificio, dentro de las casas y en el del suelo. No se gasta.
+
+**Arreglado:**
+
+- La Mau ya no abre también el cofre que tengas delante.
+- Con la Mau recargando, el clic ya no se pierde.
+- El Shu solo se pone en armas y herramientas: agachado se puede volver a comer, disparar o colocar cosas.
+- Recubrir un arma con el Sello de Shu ya no le quita lo permanente.
+
 ## [0.96.0] — 2026-12-26 — La marca de caza
 
 **Ahora eliges a qué presa vas: un animal o un monstruo corriente solo deja su cuerpo si lo has marcado antes.**
